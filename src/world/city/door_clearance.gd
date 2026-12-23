@@ -1,7 +1,7 @@
 class_name DoorClearance
 extends RefCounted
-## Kept-free zones in front of building entrances: nothing (trees, bins, benches …)
-## may stand in the doorway. Per entrance a rectangle in xz: door width plus
+## Kept-free zones in front of building entrances and in the driveways of factory gates:
+## nothing (trees, bins, benches …) may stand in the doorway. Per entrance a rectangle in xz: door width plus
 ## [constant SIDE_MARGIN] on each side, from just behind the facade to [constant DEPTH]
 ## in front of it. Planners ask [method blocks] and move the object along the sidewalk
 ## ([method shifted]) or drop it.
@@ -41,6 +41,8 @@ static func build(buildings: Array[GlbPlacement]) -> DoorClearance:
 			continue
 		for e: Dictionary in BuildingAssets.entrances(key):
 			out._add(b.transform, e)
+		if key == IndustryFence.GATE:
+			out._add_lanes(b.transform)
 		for r: Dictionary in StationCars.rules(key):
 			out._add_gate(b.transform, r)
 	GroundOpenings.add_to(out)
@@ -112,6 +114,15 @@ func sample_points(step: float = 1.0) -> PackedVector2Array:
 				d += step
 			a += step
 	return out
+
+
+## Both driveways of a factory gate: out over the sidewalk and in through the gate.
+func _add_lanes(xf: Transform3D) -> void:
+	var out3 := xf.basis * Vector3.FORWARD
+	for x: float in IndustryFence.LANES:
+		for z: float in [IndustryFence.GATE_FRONT, IndustryFence.GATE_FRONT + DEPTH]:
+			var pos := xf * Vector3(x, 0.0, z)
+			add_zone(Vector2(pos.x, pos.z), Vector2(out3.x, out3.z), IndustryFence.LANE_WIDTH)
 
 
 ## The way out of the gate of bay [param r] stays free up to the street.

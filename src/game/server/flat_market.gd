@@ -34,7 +34,7 @@ static func of(placements: Array[GlbPlacement]) -> FlatMarket:
 		return market
 	for p: GlbPlacement in placements:
 		var key := "%s/%s" % [p.group, p.model]
-		if not (data as Dictionary).has(key):
+		if not (data as Dictionary).has(key) or not FlatDoors.has_flats(key):
 			continue
 		var counts := PackedInt32Array((data as Dictionary)[key])
 		(

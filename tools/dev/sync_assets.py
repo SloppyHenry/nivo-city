@@ -97,6 +97,13 @@ PACKAGE_GROUPS = {
     "neonpixel-ubahn-zugaenge-v3": "ubahn",
     "neonpixel-ubahn-tunnel-v3": "ubahn",
     "neonpixel-ubahnzug-v3": "ubahn",
+    "nivocity-props-park": "props",
+    "nivocity-props-strasse": "props",
+    "nivocity-props-wasser": "props",
+    "nivocity-props-stadtrand": "props",
+    "nivocity-props-steine": "props",
+    "nivocity-props-hecken": "pflanzen",
+    "nivocity-props-vegetation": "pflanzen",
 }
 
 

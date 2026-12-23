@@ -29,6 +29,8 @@ static func of(placements: Array[GlbPlacement], map: MapData) -> Array[Dictionar
 	for p: GlbPlacement in placements:
 		if not SEATS.has(p.group) or p.footprint.size() < 3:
 			continue
+		if not FlatDoors.has_flats("%s/%s" % [p.group, p.model]):
+			continue
 		var c := BuildingOverrides.centroid_of(p.footprint)
 		var home := {
 			"id": "%s/%s@%d,%d" % [p.group, p.model, roundi(c.x), roundi(c.y)],
