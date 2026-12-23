@@ -100,6 +100,10 @@ func build(root: Node3D) -> void:
 		motifs[str(w["knoten"])] = str(w["motiv"])
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		_sort_in(n as MeshInstance3D, motifs)
+	var sizes: Variant = GlbMeta.json_extra(root, &"kacheln_json")
+	var missing := TiledSurfaces.dress(root, sizes if sizes is Dictionary else {})
+	if not missing.is_empty():
+		push_warning("Arena: no texture for %s" % ", ".join(missing))
 	for n: Node in root.find_children("*", "CollisionShape3D", true, false):
 		var shape := (n as CollisionShape3D).shape as ConcavePolygonShape3D
 		if shape != null:

@@ -20,6 +20,8 @@ free of streets and houses. Without the prop or without the model
 | `led_aussen_*`, `led_platz_*`, `led_*` | LED walls outside, on the forecourt, inside; UV 0 to 1 |
 | `led_json` at the root | which picture each LED wall shows: `led_`, `cover_` or `plakat_` |
 | `plaetze_json` at the root | seats, Blender axes, z = floor under the feet |
+| material `vx_kachel_<motif>` | tiled texture `assets/textures/konzert/flaechen/<motif>_albedo.png` (and `_normal.png`), no UVs needed |
+| `kacheln_json` at the root | edge of a tile in m by motif, 2 without an entry |
 
 On the lot the player walks on the collision of the hall (`InteriorBody`), like inside a house.
 Cars and pedestrians are kept out by the outline of the building (`Arena.OUTLINE`), also on the
