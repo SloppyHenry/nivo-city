@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c0wgwx6q3ml6k"
-path="res://.godot/imported/shuttle.glb-5166216235f57bb0bf743706596458b8.scn"
+uid="uid://b7ehm11h324ii"
+path="res://.godot/imported/bus_double_decker_open.glb-ae1ec8bd0c2fd98dc9767a4a359a3c58.scn"
 
 [deps]
 
-source_file="res://assets/models/busse/shuttle.glb"
-dest_files=["res://.godot/imported/shuttle.glb-5166216235f57bb0bf743706596458b8.scn"]
+source_file="res://assets/models/busse/bus_double_decker_open.glb"
+dest_files=["res://.godot/imported/bus_double_decker_open.glb-ae1ec8bd0c2fd98dc9767a4a359a3c58.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cff5huu8k8mxu"
-path="res://.godot/imported/doppeldecker.glb-1439831ba85d20a1ba15a4483b682b77.scn"
+uid="uid://dvq74olybgotx"
+path="res://.godot/imported/boat_police_patrol.glb-8b6d798736ffc11177f6913e0c987881.scn"
 
 [deps]
 
-source_file="res://assets/models/busse/doppeldecker.glb"
-dest_files=["res://.godot/imported/doppeldecker.glb-1439831ba85d20a1ba15a4483b682b77.scn"]
+source_file="res://assets/models/fahrzeuge/boat_police_patrol.glb"
+dest_files=["res://.godot/imported/boat_police_patrol.glb-8b6d798736ffc11177f6913e0c987881.scn"]
 
 [params]
 

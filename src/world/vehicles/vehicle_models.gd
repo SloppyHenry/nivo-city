@@ -1,7 +1,6 @@
 class_name VehicleModels
 extends RefCounted
-## Car models from the Blender package `neonpixel-fahrzeuge` (GLBs in
-## `assets/models/fahrzeuge/`).
+## Car models (GLBs in `assets/models/fahrzeuge/`).
 ##
 ## For AI cars every type is flattened once into two meshes (near and far LOD)
 ## with two surfaces each: a plain surface (vertex colours, the `lack` role is
@@ -19,21 +18,9 @@ const AI_TYPES: Array[StringName] = VehicleTypes.AI_TRAFFIC
 ## The player's car (A3.2).
 const PLAYER_TYPE: StringName = &"car_jdm_coupe"
 
-## Parts that never go into the AI body: interior, moving lights, far LOD.
+## Parts that never go into the AI body: moving lights and far LOD ([BusModels]: interior).
 const AI_SKIP: PackedStringArray = [
-	"_fern",
-	"_armaturen",
-	"_lenkrad",
-	"_radio_display",
-	"_radio_knopf_l",
-	"_radio_knopf_r",
-	"_funk_display",
-	"_funk_mikro",
-	"_zeiger_tacho",
-	"_zeiger_drehzahl",
-	"_blinker_l",
-	"_blinker_r",
-	"_bremslicht",
+	"_fern", "_armaturen", "_blinker_l", "_blinker_r", "_bremslicht"
 ]
 ## Marker in the part name of a wheel (`<type>_rad_vl` …).
 const WHEEL_MARK := "_rad_"
@@ -77,6 +64,7 @@ class Model:
 	## Joint to rear axle in m (how fast the rear section follows).
 	var rear_len: float = 0.0
 	var rad_hinten: Array[bool] = []
+	var rad_lenkbar: Array[bool] = []
 	var wheel: ArrayMesh = null
 
 	## Mean wheel radius (for rolling).
@@ -119,6 +107,7 @@ static func ai_type_for(n: int) -> StringName:
 
 
 static func path_of(typ: StringName) -> String:
+	typ = BusModels.FORMER.get(typ, typ)
 	return (BusModels.PATH if BusModels.is_bus(typ) else PATH) % typ
 
 
@@ -132,6 +121,12 @@ static func instantiate(typ: StringName) -> Node3D:
 static func light_roles(root: Node) -> Dictionary:
 	var roles: Variant = GlbMeta.json_extra(root, &"lichtrollen")
 	return roles as Dictionary if roles is Dictionary else {}
+
+
+## Whether traffic gives [param typ] a random paint; service cars, taxis and buses
+## (extra `nivo_farbbar`) keep the colours of their model.
+static func paintable(typ: StringName, root: Node) -> bool:
+	return not BusModels.is_bus(typ) and str(GlbMeta.extras(root).get("nivo_farbbar")) != "False"
 
 
 ## Reads measurements and builds the meshes.
@@ -150,8 +145,9 @@ static func _read(typ: StringName, root: Node3D) -> Model:
 	if lights is Array:
 		for p: Variant in lights:
 			m.scheinwerfer_m.append(to_car(GlbMeta.to_godot(p as Array)))
-	var roles := light_roles(root)
-	var lack := _role_names(roles, "lack")
+	var lack := PackedStringArray()
+	if paintable(typ, root):
+		lack = _role_names(light_roles(root), "lack")
 	m.body_near = _flatten(root, lack, false)
 	m.body_far = _flatten(root, lack, true)
 	_read_wheels(m, root, lack)
@@ -183,6 +179,7 @@ static func _read_wheels(m: Model, root: Node3D, lack: PackedStringArray) -> voi
 		m.rad_radius.append(float(GlbMeta.extras(mi).get("radius_m", 0.3)))
 		m.rad_rechts.append(rel.origin.x > 0.0)
 		m.rad_hinten.append(BusModels.on_rear(mi, root))
+		m.rad_lenkbar.append(bool(GlbMeta.extras(mi).get("lenkbar", rel.origin.z < 0.0)))
 		if m.wheel == null:
 			var b := _buckets()
 			_add_mesh(b, mi.mesh, Transform3D.IDENTITY, lack)
@@ -207,7 +204,8 @@ static func _is_wheel(n: String) -> bool:
 
 ## Centre of the brake light part (car frame); fallback at the rear.
 static func _brake_centre(m: Model, root: Node3D) -> Vector3:
-	var part := GlbMeta.find_part(root, "_bremslicht") as MeshInstance3D
+	var parts := root.find_children("*_bremslicht", "MeshInstance3D", true, false)
+	var part := parts[0] as MeshInstance3D if not parts.is_empty() else null
 	if part == null:
 		return Vector3(0.0, m.hoehe_m * 0.55, -m.laenge_m * 0.5)
 	var rel := GlbFlattener._relative(part, root)

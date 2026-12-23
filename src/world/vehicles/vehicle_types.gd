@@ -68,13 +68,47 @@ const LATER: Array[StringName] = [
 	&"car_luxury_damaged",
 	&"trailer_semi_box",
 	&"util_forklift",
+	&"camper_motorhome",
+	&"camper_sprinter_van",
+	&"trailer_beer_pavilion",
+	&"trailer_boat",
+	&"trailer_caravan_tandem",
 ]
 
-## Vehicles without wheels (helicopters, boat, swap body; root extra `fahrzeugart`):
-## loadable, never on the road.
-const NO_ROAD: Array[StringName] = [
-	&"air_police_heli",
+## Aircraft: loadable, never on the road.
+const AIR: Array[StringName] = [
+	&"air_airliner",
+	&"air_biplane",
+	&"air_cargo_plane",
+	&"air_delivery_drone",
+	&"air_glider",
+	&"air_hot_air_balloon",
 	&"air_news_heli",
-	&"boat_smuggler",
-	&"cargo_swap_body",
+	&"air_police_heli",
+	&"air_private_jet",
+	&"air_prop_cessna",
+	&"air_rescue_heli",
+	&"air_seaplane",
+	&"air_vtol_taxi",
+	&"air_zeppelin",
 ]
+
+## Boats and ships, waterline at height 0: loadable, never on the road.
+const WATER: Array[StringName] = [
+	&"boat_fireboat",
+	&"boat_fishing_small",
+	&"boat_houseboat",
+	&"boat_motor_yacht",
+	&"boat_police_patrol",
+	&"boat_sailboat",
+	&"boat_smuggler",
+	&"ship_car_ferry",
+	&"ship_container",
+	&"ship_cruise_club",
+	&"ship_oil_tanker",
+	&"ship_passenger_ferry",
+	&"ship_tugboat",
+]
+
+## Loads without wheels of their own.
+const LOADS: Array[StringName] = [&"cargo_swap_body"]
