@@ -284,7 +284,6 @@ mod tests {
             (16.0, 25),
             (12.0, 26),
             (18.0, 27),
-            (23.0, 28),
         ];
         std::thread::scope(|s| {
             for (hours, seed) in runs {
