@@ -82,6 +82,30 @@ fn own_sounds_must_be_named_one_by_one() {
 }
 
 #[test]
+fn own_logos_must_be_named_one_by_one() {
+    let mut q = quellen();
+    q.credits_md += "| `ui/**` | Pictures | this project | MIT (`LICENSE`) | generated | |\n";
+    assert!(pruefen(&q, &dateien(&["ui/settings/a.webp"])).is_empty());
+    ein_problem(&q, &dateien(&["ui/radio/a.png"]), &["ui/radio/a.png"]);
+}
+
+/// Software of a package may have any license, but needs its text; it is shown as software.
+#[test]
+fn software_of_a_package_needs_its_license_text() {
+    let zeile = "| `tools/release/x.sh` | Loader | Lee | MIT, Zlib (`licenses/x.txt`) | https://x.example | |\n";
+    let mut q = quellen();
+    q.credits_md += zeile;
+    assert!(pruefen(&q, &dateien(&[])).is_empty());
+    let software = register(&q).pop().unwrap();
+    let e = software.gruppen.iter().flat_map(|g| &g.eintraege);
+    let e = e.clone().find(|e| e.werk == "Loader").unwrap();
+    assert_eq!(e.lizenz, "MIT, Zlib");
+    assert_eq!(e.texte, ["datei:assets/licenses/x.txt"]);
+    q.credits_md = MD.to_string() + &zeile.replace(" (`licenses/x.txt`)", "");
+    ein_problem(&q, &dateien(&[]), &["Loader", "Lizenztext"]);
+}
+
+#[test]
 fn a_forbidden_license_is_named() {
     let mut q = quellen();
     q.katalog.titel[0].lizenz = "CC-BY-NC-4.0".into();

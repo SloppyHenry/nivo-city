@@ -8,6 +8,8 @@ use super::{
 
 /// Row of `assets/CREDITS.md` that describes the radio music as a whole.
 pub const KATALOG: &str = "resources/musik/katalog.json";
+/// Rows for software that only a package contains name the script that builds it.
+pub const PAKETBAU: &str = "tools/release/";
 
 /// All sections in the order of the tabs.
 pub fn register(q: &Quellen) -> Vec<Abschnitt> {
@@ -38,7 +40,11 @@ pub fn register(q: &Quellen) -> Vec<Abschnitt> {
         ),
         abschnitt("modelle", "Figuren & Modelle", fremd("models/")),
         abschnitt("schriften", "Schriften", fremd("fonts/")),
-        abschnitt("software", "Software", software(&q.engine, &q.rust)),
+        abschnitt(
+            "software",
+            "Software",
+            software(&q.engine, &q.rust, &zeilen),
+        ),
     ]
 }
 
@@ -84,7 +90,6 @@ fn link(name: &str) -> String {
 
 fn anzeige(name: &str) -> String {
     match name {
-        "own license" => "Eigene Lizenz",
         "free (generated)" => "Frei (selbst erzeugt)",
         _ => lizenz(name).map_or(name, |l| l.name),
     }
@@ -154,7 +159,7 @@ fn projekt(text: &str, zeilen: &[Zeile]) -> Vec<Gruppe> {
     gruppieren(std::iter::once(("Spiel".to_string(), spiel)).chain(eigene))
 }
 
-fn software(engine: &Engine, rust: &RustPakete) -> Vec<Gruppe> {
+fn software(engine: &Engine, rust: &RustPakete, zeilen: &[Zeile]) -> Vec<Gruppe> {
     let godot = Eintrag {
         werk: format!("Godot Engine {}", engine.version)
             .trim_end()
@@ -187,8 +192,12 @@ fn software(engine: &Engine, rust: &RustPakete) -> Vec<Gruppe> {
         };
         ("Rust-Pakete der Spielbibliothek".to_string(), e)
     });
+    let paketbau = zeilen
+        .iter()
+        .filter(|z| liegt_in(z, PAKETBAU))
+        .map(|z| ("Nur im Linux-AppImage".to_string(), aus_zeile(z)));
     let alle = std::iter::once(("Spiel-Engine".to_string(), godot));
-    gruppieren(alle.chain(teile).chain(pakete))
+    gruppieren(alle.chain(paketbau).chain(teile).chain(pakete))
 }
 
 /// The engine lists a library once per folder: one entry per library and license, without the
