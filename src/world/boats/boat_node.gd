@@ -24,6 +24,8 @@ var driver := ""
 var physics := BoatPhysics.new()
 ## Height of the water here (m).
 var level := 0.0
+## Height at which the water is drawn here (m), for the picture only.
+var surface := 0.0
 ## Where the driver sits (surface of the cushion, boat frame).
 var seat := SEAT
 
@@ -101,8 +103,9 @@ func show_pose(delta: float) -> void:
 	var water := WaterQuery.at(at)
 	if water.wet():
 		level = water.level
+	surface = level - WaterQuery.surface_drop()
 	var look := physics.attitude(_time, nr * SEED_STEP)
-	position = Vector3(at.x, level - BoatPhysics.HULL.z + look.x, at.y)
+	position = Vector3(at.x, surface - BoatPhysics.HULL.z + look.x, at.y)
 	rotation = Vector3(-look.y, physics.yaw, -look.z)
 
 

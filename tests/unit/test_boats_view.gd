@@ -75,6 +75,48 @@ func test_other_driver_sits_at_the_helm() -> void:
 	assert_true(ben.body.visible and ben.body.motion.is_sitting(), "sichtbar, im Sitzen")
 
 
+## A deep map river (level 3 m) along the city river of [method before_each].
+func _river_field() -> HeightField:
+	var f := HeightField.create(Rect2(-512, -128, 1024, 256))
+	f.heights.fill(4.0)
+	var r := PackedFloat32Array()
+	for x: int in [-500, 0, 500]:
+		r.append_array(PackedFloat32Array([x, 0.0, 20.0, 4.0, 3.0]))
+	f.waters.add_river(r)
+	return f
+
+
+## Depth of the keel [param z] m ahead of the middle below the drawn water.
+func _under(boat: BoatNode, drawn: float, z: float) -> float:
+	return drawn - (boat.transform * Vector3(0, 0, z)).y
+
+
+## The hull lies as deep as it should in the water as drawn: city water at its level, map water
+## [constant TerrainMesh.SINK] lower. At full speed the bow comes out, the stern stays in.
+func test_draught_against_the_drawn_water() -> void:
+	for map_water: bool in [false, true]:
+		var what := "Kartenwasser" if map_water else "Stadtwasser"
+		if map_water:
+			WaterQuery.reset()
+			WaterQuery.use_field(_river_field())
+		var boat := BoatNode.new()
+		boat.setup(0, null)
+		boat.place(Vector2(-300, 0), PI / 2)
+		var level := WaterQuery.at(Vector2(-300, 0)).level
+		var drawn := level - (TerrainMesh.SINK if map_water else 0.0)
+		assert_almost_eq(_under(boat, drawn, 0.0), 0.45, 0.03, what + ", stehend")
+		var least := INF
+		for i: int in 900:
+			boat.drive(1.0 / 60.0, 1.0, 0.0, false, PackedVector3Array())
+			boat.show_pose(1.0 / 60.0)
+			least = minf(least, _under(boat, drawn, -3.2))
+		assert_true(boat.physics.ahead > 15.0, what + ", schnell: %.1f" % boat.physics.ahead)
+		assert_true(least >= 0.2, what + ", Heck in Fahrt: %.2f m" % least)
+		assert_true(_under(boat, drawn, 3.2) < least, what + ", Bug höher als das Heck")
+		assert_almost_eq(boat.level, level, 0.001, "Pegel für Regeln und Wellen bleibt")
+		boat.free()
+
+
 ## Keel at the waterline's draught and the driver on the seat, whatever origin the model has.
 func test_model_decides_keel_and_seat() -> void:
 	_fleet.show_list([_entry(0, 0.0)])

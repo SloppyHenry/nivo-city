@@ -1,0 +1,59 @@
+extends RefCounted
+## Part of boote_test.gd: where the hull lies against the water as it is drawn, measured on the
+## visible water meshes themselves, not on what the water query says. Untyped (--script).
+
+## Render layer of the water surfaces ([constant CityMirror.WATER_LAYER]).
+const LAYER := 1 << 16
+## Bow and stern of the keel (m from the middle of the boat).
+const END := 3.2
+
+
+## Prints and checks the draught: at rest the hull's own, at speed the stern stays in.
+static func measure(test: Object, boat: Node3D, name: String) -> void:
+	var stern := _below(test, boat, -END)
+	var middle := _below(test, boat, 0.0)
+	var bow := _below(test, boat, END)
+	var info := "Heck %.2f Mitte %.2f Bug %.2f m unter Wasser" % [stern, middle, bow]
+	if name == "liegeplatz":
+		test.call("check", "Tiefgang am " + name, absf(middle - 0.45) < 0.06, info)
+	elif name.begins_with("schnelle_fahrt"):
+		test.call("check", "Heck im Wasser, " + name, stern >= 0.2, info)
+	else:
+		print("BOOTE TIEFGANG %s %s" % [name, info])
+
+
+## Depth of the keel [param z] m ahead of the middle below the drawn surface; NAN without one.
+static func _below(test: Object, boat: Node3D, z: float) -> float:
+	var p: Vector3 = boat.global_transform * Vector3(0.0, 0.0, z)
+	return _surface(test.call("_scene"), p) - p.y
+
+
+## Height of the highest visible water triangle over or under [param p].
+static func _surface(scene: Node, p: Vector3) -> float:
+	var top := NAN
+	for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
+		var inst := node as MeshInstance3D
+		if inst.layers != LAYER or not inst.is_visible_in_tree() or inst.mesh == null:
+			continue
+		var at := inst.global_transform.affine_inverse() * p
+		var tris := inst.mesh.get_faces()
+		for i: int in range(0, tris.size(), 3):
+			var y := _height(tris[i], tris[i + 1], tris[i + 2], at)
+			if not is_nan(y) and (is_nan(top) or y > top):
+				top = y + inst.global_position.y
+	return top
+
+
+static func _height(a: Vector3, b: Vector3, c: Vector3, p: Vector3) -> float:
+	var flat := func(v: Vector3) -> Vector2: return Vector2(v.x, v.z)
+	var ab: Vector2 = flat.call(b - a)
+	var ac: Vector2 = flat.call(c - a)
+	var ap: Vector2 = flat.call(p - a)
+	var area := ab.cross(ac)
+	if absf(area) < 0.0001:
+		return NAN
+	var u := ap.cross(ac) / area
+	var v := ab.cross(ap) / area
+	if u < 0.0 or v < 0.0 or u + v > 1.0:
+		return NAN
+	return a.y + (b.y - a.y) * u + (c.y - a.y) * v

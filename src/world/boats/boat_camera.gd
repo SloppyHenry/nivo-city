@@ -58,7 +58,7 @@ func step(delta: float) -> void:
 	var share := maxf(OrbitCamera.grid_share(walls, pivot, _free), 0.15)
 	camera.position = _clamped(pivot.lerp(_free, share))
 	var f := _ahead()
-	var to := Vector3(boat.position.x, boat.level, boat.position.z)
+	var to := Vector3(boat.position.x, boat.surface, boat.position.z)
 	camera.look_at(to + Vector3(f.x * LOOK_AHEAD, LOOK_HEIGHT, f.y * LOOK_AHEAD), Vector3.UP)
 
 
@@ -74,13 +74,13 @@ func _ahead() -> Vector2:
 
 func _goal() -> Vector3:
 	var f := _ahead() * BACK
-	var y := boat.level + HEIGHT - sin(head.look.y) * BACK
+	var y := boat.surface + HEIGHT - sin(head.look.y) * BACK
 	return Vector3(boat.position.x - f.x, y, boat.position.z - f.y)
 
 
 ## Above the water, and below a bridge while the boat is under it.
 func _clamped(p: Vector3) -> Vector3:
-	var low := boat.level + DRY
+	var low := boat.surface + DRY
 	if road != null:
 		var deck := road.height_at(p.x, p.z)
 		if not is_nan(deck) and deck > low + UNDER_DECK:

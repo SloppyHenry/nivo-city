@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/boote_test.gd <args>
 ## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
-## `ohne`: only 20 s of play, nobody touches a boat (compares the time to quit).
+## `ohne`: only 20 s of play, nobody touches a boat. `kurz`: only the pictures in [KURZ].
 ## The second player is a guest on the same server over a [LocalLink]. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
 
@@ -11,11 +11,13 @@ const SHOTS := "res://.tmp/shots/boote/%s.png"
 const DT := 1.0 / 60.0
 const BOOT := 4
 const FUSS := 1
+const KURZ := ["liegeplatz", "schnelle_fahrt_seite", "kaimauer", "kaimauer_ausgestiegen"]
 
 var _bm: Node = null
 var _cam := Camera3D.new()
 var _fails := 0
 var _pre := ""
+var _short := OS.get_cmdline_user_args().has("kurz")
 var _guest: Object
 var _guest_id := ""
 var _msg: GDScript = load("res://src/game/net/game_message.gd")
@@ -58,9 +60,11 @@ func _run() -> void:
 		await _berth(boats[0])
 		if int(_modes().get("mode")) == BOOT:
 			await _drive(boats[0])
-		if DisplayServer.get_name() == "headless":
-			await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, boats.slice(1))
-		await _second_player(boats[1])
+		var headless := DisplayServer.get_name() == "headless"
+		var banks := boats.slice(1) if headless else boats.slice(4, 5) if _short else []
+		await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, banks)
+		if not _short:
+			await _second_player(boats[1])
 	print("BOOTE FERTIG fehler=%d" % _fails)
 	quit()
 
@@ -72,7 +76,7 @@ func _berth(boat: Node3D) -> void:
 	check("Liegeplatz am Ufer", bank.z == 1.0, "%s" % bank)
 	_stand(Vector2(bank.x, bank.y))
 	await _frames(60)
-	await _play_shot("vor_dem_einsteigen")
+	await _save("vor_dem_einsteigen")
 	var helm := root.find_child("BoatController", true, false)
 	helm.client.rejected.connect(
 		func(code: String, text: String) -> void: print("BOOTE ABGELEHNT %s: %s" % [code, text])
@@ -95,10 +99,10 @@ func _drive(boat: Node3D) -> void:
 	_modes().call("put", goal, 0.0 if _pre == "editor" else _along(goal), BOOT)
 	_key(KEY_W, true)
 	await _wait(1.2)
-	await _play_shot("anfahren")
+	await _save("anfahren")
 	if _pre == "editor":
 		await _until(func() -> bool: return boat.position.z > 52.0, 12.0)
-		await _play_shot("unter_bruecke_kamera")
+		await _save("unter_bruecke_kamera")
 		await _until(func() -> bool: return boat.position.z > 60.0, 6.0)
 		check("unter der Brücke", absf(boat.position.z - 60.0) < 12.0, "%s" % boat.position)
 		await _side(boat, "unter_bruecke", Vector3(10, 2.5, -16), false)
@@ -106,11 +110,11 @@ func _drive(boat: Node3D) -> void:
 	else:
 		await _wait(5.0)
 	print("BOOTE TEMPO %.1f m/s bei %s" % [boat.physics.ahead, boat.position])
-	await _play_shot("schnelle_fahrt")
+	await _save("schnelle_fahrt")
 	await _side(boat, "schnelle_fahrt_seite", Vector3(9, 2.2, 3), false)
 	_key(KEY_D, true)
 	await _wait(0.7)
-	await _play_shot("kurve")
+	await _save("kurve")
 	await _side(boat, "kurve_seite", Vector3(8, 3.0, 8), false)
 	_key(KEY_D, false)
 	_key(KEY_W, false)
@@ -123,7 +127,7 @@ func _drive(boat: Node3D) -> void:
 	check("kann wieder einsteigen", helm.can_board(), "%.2f m" % helm.distance())
 	var a: Node3D = _modes().get("avatar")
 	print("BOOTE AUSSTIEG boot=%s figur=%s" % [boat.position, a.position])
-	await _play_shot("ausgestiegen")
+	await _save("ausgestiegen")
 
 
 ## A guest boards the second boat over the server and drives; seen by the local player.
@@ -227,24 +231,17 @@ func _side(body: Node3D, name: String, off: Vector3, settle := true) -> void:
 		back.make_current()
 
 
-func _play_shot(name: String) -> void:
-	await _save(name)
-
-
 func _save(name: String) -> void:
-	print("BOOTE BILD %s boot=%s modus=%s" % [name, _boat_now(), _modes().get("mode")])
+	print("BOOTE BILD %s modus=%s" % [name, _modes().get("mode")])
+	if name in ["liegeplatz", "schnelle_fahrt_seite"]:
+		var boat: Node3D = _fleet().get("boats")[0]
+		load("res://tools/dev/abnahme/boote_wasser.gd").call("measure", self, boat, name)
 	if DisplayServer.get_name() == "headless":
+		return
+	if _short and name not in KURZ:
 		return
 	await RenderingServer.frame_post_draw
 	_sv().get_texture().get_image().save_png(SHOTS % ("%s_%s" % [_pre, name]))
-
-
-## Where the first boats are and who drives them (for the log).
-func _boat_now() -> String:
-	var out := ""
-	for b: Node3D in (_fleet().get("boats") as Array).slice(0, 2):
-		out += "%s/%s " % [b.position.snapped(Vector3.ONE * 0.1), b.get("driver")]
-	return out
 
 
 func _key(code: Key, on: bool) -> void:
