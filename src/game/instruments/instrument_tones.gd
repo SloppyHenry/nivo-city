@@ -44,15 +44,18 @@ static func tone(kind: String, note: int, stop: int) -> AudioStreamWAV:
 	return out
 
 
-## Makes all keys of a stop in the background.
+## Makes all keys of a stop in the background, the middle ones first.
 static func prepare(kind: String, stop: int) -> void:
 	var id := "%s%d" % [kind, stop]
 	if _asked.has(id) or not available():
 		return
 	_asked[id] = true
 	var span := keys()
+	var middle := (span.x + span.y) / 2
+	var order := range(span.x, span.y + 1)
+	order.sort_custom(func(a: int, b: int) -> bool: return absi(a - middle) < absi(b - middle))
 	WorkerThreadPool.add_group_task(
-		func(i: int) -> void: tone(kind, span.x + i, stop),
+		func(i: int) -> void: tone(kind, order[i], stop),
 		span.y - span.x + 1,
 		2,
 		false,
