@@ -210,8 +210,23 @@ fn service(doc: &Doc, l: &Service, out: &mut Vec<Finding>) {
     let times = Timetable::new(route, l);
     if let Some(s) = times.conflict() {
         let q = times.route.spot(s, true);
-        out.push(found(Kind::Headway, [q.x, q.z], l.id, l.headway));
+        let next = next_headway(doc, l).unwrap_or(0.0);
+        out.push(found(Kind::Headway, [q.x, q.z], l.id, next));
     }
+}
+
+/// Next longer time between two trains (whole 10 s) at which none come too close.
+fn next_headway(doc: &Doc, l: &Service) -> Option<f64> {
+    let first = (l.headway / 10.0).floor() as u32 + 1;
+    let all = (first..=60).map(|i| f64::from(10 * i));
+    all.into_iter().find(|h| {
+        let slower = Service {
+            headway: *h,
+            ..l.clone()
+        };
+        let route = Route::new(doc, &slower);
+        route.is_ok_and(|r| Timetable::new(r, &slower).conflict().is_none())
+    })
 }
 
 /// Own rooms against each other and against everything else; one finding per pair.
