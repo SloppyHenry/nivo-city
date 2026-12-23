@@ -1,0 +1,79 @@
+class_name WaveHull
+extends RefCounted
+## Hulls of boats and ships for the wave field: a body with the meta [constant META]
+## (Vector3: length, width, draught in m) is not a round blob but a box along its heading.
+## A boat that wants waves only reports itself through [code]WaterQuery.bodies.report[/code]
+## and carries this meta; heading comes from its velocity, standing from its basis.
+
+const META := &"wave_hull"
+## Most hulls the field knows at once (the step shader has as many slots).
+const MOST := 4
+## Disturbance points along the keel at most, and the speed (m/s) where push stops growing.
+const POINTS := 6
+const SOFT_SPEED := 6.0
+const PUSH := 0.006
+const BOW := 0.5
+const STERN := 0.35
+
+
+## Hull size of [param body], or zero when it has none.
+static func of(body: Object) -> Vector3:
+	if body is Node and (body as Node).has_meta(META):
+		return (body as Node).get_meta(META) as Vector3
+	return Vector3.ZERO
+
+
+## Heading (unit, xz) from [param velocity], or the body's forward when slow.
+static func heading(body: Object, velocity: Vector3) -> Vector2:
+	var flat := Vector2(velocity.x, velocity.z)
+	if flat.length() > 0.3:
+		return flat.normalized()
+	if body is Node3D:
+		var f := -(body as Node3D).global_basis.z
+		var d := Vector2(f.x, f.z)
+		if d.length() > 0.01:
+			return d.normalized()
+	return Vector2(0, 1)
+
+
+## Push that keeps growing above [constant SOFT_SPEED] but ever slower, so fast boats stay clean.
+static func soft_speed(v: float) -> float:
+	return SOFT_SPEED * tanh(v / SOFT_SPEED)
+
+
+## Drops (x, z, radius m, strength) of a hull [param hull] at [param pos] heading [param dir]
+## with speed [param v]: pushed water along the keel, a bow wave left and right, the stern dip.
+static func drops(pos: Vector3, dir: Vector2, hull: Vector3, v: float) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	var s := soft_speed(v)
+	var beam := hull.y * 0.5
+	var size := sqrt(hull.x * hull.y) * minf(hull.z / 0.6, 1.5)
+	var n := clampi(ceili(hull.x / maxf(hull.y, 0.5)), 2, POINTS)
+	var c := Vector2(pos.x, pos.z)
+	var push := (0.002 + PUSH * s) * size / float(n)
+	for i: int in n:
+		var along := (float(i) / float(n - 1) - 0.5) * hull.x
+		var p := c + dir * along
+		out.append(Vector4(p.x, p.y, beam, push))
+	if s < 0.25:
+		return out
+	var side := Vector2(-dir.y, dir.x)
+	var bow := c + dir * hull.x * 0.5
+	var lift := -BOW * PUSH * s * size
+	for k: float in [-1.0, 1.0]:
+		var b := bow + side * k * beam * 0.8 - dir * beam * 0.3
+		out.append(Vector4(b.x, b.y, beam * 0.7, lift))
+	var stern := c - dir * hull.x * 0.55
+	out.append(Vector4(stern.x, stern.y, beam * 0.8, STERN * PUSH * s * size))
+	return out
+
+
+## Shader slot of a hull: centre x, z, half length, half width; and its heading.
+static func slot(pos: Vector3, dir: Vector2, hull: Vector3) -> Array[Vector4]:
+	return [Vector4(pos.x, pos.z, hull.x * 0.5, hull.y * 0.5), Vector4(dir.x, dir.y, 0, 0)]
+
+
+## Light pitch and roll (rad) for a lying boat's picture only, never its collision.
+static func rock(t: float, seed: int) -> Vector2:
+	var o := float(seed % 97) * 0.37
+	return Vector2(sin(t * 0.9 + o) * 0.012, sin(t * 0.63 + o * 1.7) * 0.02)

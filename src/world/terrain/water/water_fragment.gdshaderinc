@@ -15,6 +15,9 @@ void fragment() {
 	vec3 up = normalize(vec3(0.0, 1.0, 0.0)
 		+ (side * slope.x + along * slope.y) * wave_strength * mix(1.0, 0.12, calm));
 	// Waves from movement and rain rings (water_waves.gdshaderinc), slopes in world space.
+	if (field_held(world) < 0.5) {
+		discard;
+	}
 	vec3 moved = field_wave(world);
 	vec2 stir = moved.xy + rain_rings(world.xz, dist);
 	up = normalize(up - vec3(stir.x, 0.0, stir.y));

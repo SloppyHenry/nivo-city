@@ -12,7 +12,7 @@ const SAME_LEVEL := 0.25
 ## Shallower than this (m) is shore: waves run back from it.
 const SHORE := 0.03
 ## Most drops per step (array size in the step shader).
-const MAX_DROPS := 16
+const MAX_DROPS := 24
 ## Radius (m) around the focus whose water decides the field's level.
 const LEVEL_REACH := 8.0
 
@@ -158,4 +158,16 @@ func pack(drops: Array[Vector4]) -> PackedVector4Array:
 			continue
 		var uv := uv_of(p)
 		out.append(Vector4(uv.x, uv.y, d.z / meters, d.w))
+	return out
+
+
+## Hull slots ([method WaveHull.slot] pairs, world) in field uv, padded to [constant WaveHull.MOST].
+func pack_hulls(slots: Array[Vector4]) -> PackedVector4Array:
+	var out := PackedVector4Array()
+	out.resize(WaveHull.MOST * 2)
+	for i: int in mini(slots.size(), out.size()) / 2:
+		var c := slots[i * 2]
+		var uv := uv_of(Vector2(c.x, c.y))
+		out[i * 2] = Vector4(uv.x, uv.y, c.z / meters, c.w / meters)
+		out[i * 2 + 1] = slots[i * 2 + 1]
 	return out
