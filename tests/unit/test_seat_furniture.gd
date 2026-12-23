@@ -9,8 +9,12 @@ const HIGH := 0.85
 const HIGH_BUNK := 1.7
 const USES := {"sitzen": SeatPoint.SEAT, "schlafen": SeatPoint.BED}
 const BUNKS: PackedStringArray = ["hochbett", "etagenbett"]
-## Seats without a back, the same from all sides.
-const ROUND: PackedStringArray = ["hocker", "kapsel", "pod", "hochbett", "etagenbett"]
+## Hospital beds and stretchers, at the height of a nurse's hands.
+const HIGH_CLINIC := 0.95
+## Seats without a back, the same from all sides, or with a desk higher than their back.
+const ROUND: PackedStringArray = [
+	"hocker", "kapsel", "pod", "hochbett", "etagenbett", "hoersaalbank"
+]
 
 
 func test_backs_are_behind_and_points_on_the_cushion() -> void:
@@ -53,6 +57,8 @@ func _points(node: Node3D, m: Dictionary, art: String) -> void:
 		var inside := absf(at.x) < float(m["breite"]) * 0.5 and absf(at.z) < float(m["tiefe"]) * 0.5
 		assert_true(inside, "%s: point %s beside the piece" % [teil, at])
 		var top := HIGH_BUNK if _any(teil, BUNKS) else HIGH
+		if teil.begins_with("med_"):
+			top = HIGH_CLINIC
 		assert_true(at.y > LOW and at.y < top, "%s: point at height %.2f" % [teil, at.y])
 
 
