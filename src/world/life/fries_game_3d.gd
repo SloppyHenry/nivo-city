@@ -21,12 +21,15 @@ const STOOL_OFFSETS: Array[Vector3] = [
 const SIT_DIST := 2.0
 ## Seat top of the bar stools above the ground (m).
 const STOOL_TOP := 0.76
+## A map without a stand is looked at again after this time (ms), e.g. while building.
+const LOOK_MS := 5000
 
 var _scene: Node3D
 var _modes: PlayerModeSwitch
 var _verb := ""
 var _active := false
 var _stand: Node3D
+var _look_at := 0
 var _tray: Array[Node3D] = []
 var _sitting := false
 var _stand_up_pos := Vector3.ZERO
@@ -48,8 +51,6 @@ func show_state(state: ClientState) -> void:
 	if _active:
 		if _sitting:
 			_stand_up()
-		if _stand == null:
-			_spawn_stand()
 	else:
 		_clear_tray()
 
@@ -59,7 +60,8 @@ func _process(_delta: float) -> void:
 	if av == null:
 		_verb = ""
 		return
-	if _stand == null:
+	if _stand == null and Time.get_ticks_msec() >= _look_at:
+		_look_at = Time.get_ticks_msec() + LOOK_MS
 		_spawn_stand()
 	if _sitting:
 		_verb = "Aufstehen"
@@ -104,38 +106,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			_serve_tray()
 
 
+## The stand at its place on the map ([FriesStand]); without one there is none.
 func _spawn_stand() -> void:
 	if _scene == null or _modes == null or _modes.avatar == null:
 		return
-	var av := _modes.avatar
-	var spot: Variant = _dry_spot(av, Vector3(sin(av.yaw), 0.0, cos(av.yaw)))
-	if spot == null:
+	var life := _scene.get_node_or_null("CityLife") as CityLife
+	var streets := _scene.get_node_or_null("Streets") as StreetBuilder
+	if life == null or streets == null:
+		return
+	var map := MapSource.map_for(CityBuildings.PLAN)
+	var spot := FriesStand.spot(map, streets.graph, life.walls.polys())
+	if spot.is_empty():
 		return
 	var packed := load(STAND_MODEL) as PackedScene
-	if packed == null:
-		return
-	var inst := packed.instantiate() as Node3D
+	var inst := packed.instantiate() as Node3D if packed != null else null
 	if inst == null:
 		return
+	var at: Vector2 = spot["pos"]
 	inst.name = "PommesbudeStand"
-	inst.position = spot
-	inst.rotation.y = av.yaw
+	inst.position = Vector3(at.x, _floor(life.road, at), at.y)
+	inst.rotation.y = spot["yaw"]
 	PlayerCarModel.tame_lights(inst)
 	_scene.add_child(inst)
 	_stand = inst
 
 
-## 5 m ahead of the figure, else behind or beside it: never in a river or lake. null while
-## all four are wet (swimming); [method _process] tries again.
-static func _dry_spot(av: AvatarController, fwd: Vector3) -> Variant:
-	var at := av.global_position
-	for turn: float in [0.0, PI, PI * 0.5, -PI * 0.5]:
-		var p := at + fwd.rotated(Vector3.UP, turn) * 5.0
-		if not WaterQuery.at(p).wet():
-			if av.ground.is_valid():
-				p.y = float(av.ground.call(p.x, p.z, at.y))
-			return p
-	return null
+static func _floor(road: RoadHeight, at: Vector2) -> float:
+	var paved := road.height_at(at.x, at.y)
+	return road.ground_at(at.x, at.y) if is_nan(paved) else paved
 
 
 func _nearest_stool(av: AvatarController) -> int:
