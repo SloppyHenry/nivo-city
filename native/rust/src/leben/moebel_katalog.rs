@@ -823,7 +823,7 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
             s * (rx - 0.35),
             BODEN_Y,
             rz - 0.31,
-            2,
+            0,
             "",
         ),
         (
@@ -862,7 +862,7 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
             "",
         ),
         ("tisch_schrott", -s * (rx - 1.6), BODEN_Y, rz - 0.6, 0, ""),
-        ("stuhl_schrott", -s * (rx - 1.6), BODEN_Y, rz - 1.4, 0, ""),
+        ("stuhl_schrott", -s * (rx - 1.6), BODEN_Y, rz - 1.05, 2, ""),
         (
             "bild_poster_schrott",
             -s * (rx - 0.03),

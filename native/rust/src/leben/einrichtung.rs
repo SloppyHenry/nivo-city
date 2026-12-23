@@ -271,6 +271,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
         }
     }
     super::umbau::umrechnen(&mut out);
+    super::einrichtung_richtung::richten(&mut out);
     out
 }
 
@@ -943,7 +944,10 @@ pub fn pruefen(
         let (ohx, ohz) = half_size(odef, o.rot);
         let overlap_x = (st.x - o.x).abs() < hx + ohx - EPS;
         let overlap_z = (st.z - o.z).abs() < hz + ohz - EPS;
-        if overlap_x && overlap_z {
+        if overlap_x
+            && overlap_z
+            && !super::einrichtung_richtung::untergeschoben((st, def), (o, odef))
+        {
             return Err("Dort steht schon etwas");
         }
     }

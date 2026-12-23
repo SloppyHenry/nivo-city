@@ -28,6 +28,7 @@ pub mod einrichtung_nutzung;
 mod einrichtung_ort;
 pub mod einrichtung_pakete;
 pub mod einrichtung_probe;
+pub mod einrichtung_richtung;
 pub mod einrichtung_sammeln;
 pub mod einrichtung_schlaf;
 pub mod einrichtung_vorlage;
