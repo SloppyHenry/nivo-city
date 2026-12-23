@@ -59,6 +59,7 @@ func show_profile(profile: Dictionary) -> void:
 	var had := _profile.has("teile") or _profile.has("seed")
 	_profile = profile.duplicate(true)
 	body.apply(AvatarProfile.config(profile))
+	HouseOccluder.never_hide(body)
 	# Music on foot ([MusicDesk]): animated only for a figure already in view.
 	body.headphones.wear(int(profile.get("kopfhoerer", 0)) == 1, had and visible)
 

@@ -73,6 +73,13 @@ static func close(who: Object) -> void:
 		_refresh(area)
 
 
+## Everything below [param root] is drawn even behind an occluder: it may stand inside a house
+## and be seen through an open door.
+static func never_hide(root: Node) -> void:
+	for part: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		(part as GeometryInstance3D).ignore_occlusion_culling = true
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_all.erase(self)

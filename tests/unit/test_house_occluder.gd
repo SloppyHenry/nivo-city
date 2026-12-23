@@ -93,3 +93,19 @@ func test_small_models_get_none() -> void:
 	var small := BoxMesh.new()
 	small.size = Vector3(2, 12, 10)
 	assert_true(HouseOccluder.bake(small, small).is_empty())
+
+
+func test_house_hides_until_someone_is_inside() -> void:
+	var node := _stack()
+	var room := _add(InteriorRoom.new(true)) as InteriorRoom
+	var part := MeshInstance3D.new()
+	room.add_child(part)
+	room.model = InteriorModel.new()
+	room.model.bounds = AABB(Vector3(-5, 0, -4), Vector3(10, 10, 8))
+	room.show_shell(false)
+	assert_eq(_corners(node).size(), 16, "closed from outside")
+	assert_true(part.ignore_occlusion_culling, "the interior shows through the door")
+	room.show_shell(true)
+	assert_eq(_corners(node).size(), 8, "open while someone is inside")
+	room.show_shell(false)
+	assert_eq(_corners(node).size(), 16)
