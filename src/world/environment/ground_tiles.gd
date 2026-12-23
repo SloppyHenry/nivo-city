@@ -8,6 +8,39 @@ extends RefCounted
 const PER := 32
 
 
+## Tile grid (as in [param holes]) with the tiles under the "blocks" of the map mask
+## [param cut] ([method GroundCut.mask]) marked as well; grows if the map is larger.
+static func merged(holes: Dictionary, cut: Dictionary) -> Dictionary:
+	if cut.is_empty():
+		return holes
+	var tile := float(holes.get("tile", PER * CityBed.MASK_CELL))
+	var old := int(holes.get("tile_cols", 0))
+	var area := Rect2(cut["origin"], cut["size"])
+	var far := maxf(
+		area.position.abs()[area.position.abs().max_axis_index()], maxf(area.end.x, area.end.y)
+	)
+	var cols := maxi(old, ceili(far / tile) * 2)
+	var shift := (cols - old) / 2
+	var flags := PackedByteArray()
+	flags.resize(cols * cols)
+	for i: int in old * old:
+		flags[(i / old + shift) * cols + i % old + shift] = holes["tiles"][i]
+	var origin := Vector2.ONE * -0.5 * cols * tile
+	for b: Rect2 in cut["blocks"]:
+		var lo := ((b.position - origin) / tile).floor()
+		var hi := ((b.end - origin) / tile).ceil()
+		for z: int in range(int(lo.y), mini(int(hi.y), cols)):
+			for x: int in range(int(lo.x), mini(int(hi.x), cols)):
+				flags[z * cols + x] = 1
+	return {
+		"origin": origin,
+		"size": Vector2.ONE * cols * tile,
+		"tile": tile,
+		"tile_cols": cols,
+		"tiles": flags
+	}
+
+
 ## Base plane of edge [param size] at [param y]: [plain triangles, triangles with holes].
 static func base(size: float, y: float, holes: Dictionary) -> Array[PackedVector3Array]:
 	var plain := PackedVector3Array()

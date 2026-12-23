@@ -46,6 +46,14 @@ static func apply(key: String, near: ArrayMesh, far: Mesh) -> Mesh:
 	return scaled(far as ArrayMesh, gain)
 
 
+## [method apply] with coarser lists per distance ([MeshLods]). Models that keep their near mesh
+## at a distance take the hand-built stage [param mid] instead, if there is one.
+static func stage(key: String, near: ArrayMesh, mid: ArrayMesh, far: Mesh) -> Mesh:
+	var close := near if mid == null else mid
+	var out := apply(key, close, far)
+	return out if out == close or not out is ArrayMesh else MeshLods.auto(out as ArrayMesh)
+
+
 ## Copy of [param far] whose colors and emission are scaled per channel by [param gain].
 static func scaled(far: ArrayMesh, gain: Vector3) -> ArrayMesh:
 	var out := far.duplicate() as ArrayMesh

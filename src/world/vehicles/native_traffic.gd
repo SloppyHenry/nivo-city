@@ -3,8 +3,12 @@ extends RefCounted
 ## The Rust part of [VehicleTraffic] ([member VehicleTraffic.sim]): spawning, stepping and
 ## removing in [code]TrafficSimNative[/code]; GDScript only provides the nodes.
 
+## Up to this distance (m) from the camera wheels, steering and dents are kept current; farther
+## than any near model ([member VehicleModels.Model.far_from_m]).
+const DETAIL_M := 160.0
 
-## Gives Rust the road surface for posing (otherwise [method Vehicle.apply_pose] does it).
+
+## Gives Rust the road surface for posing (in build mode [RoadFeed] does it).
 static func setup_road(t: VehicleTraffic) -> void:
 	if t.road == null:
 		return
@@ -17,6 +21,7 @@ static func setup_road(t: VehicleTraffic) -> void:
 static func spawn(t: VehicleTraffic, count: int) -> void:
 	var colors: PackedInt32Array = t.sim.call(&"spawn", count, VehicleParts.BODY_COLORS.size())
 	t.native_state = t.sim.call(&"state")
+	_style(t)
 	for c: int in colors:
 		var i := t.vehicles.size()
 		var v := t.add_driver(NativeDriver.new(t, i), VehicleParts.BODY_COLORS[c])
@@ -24,15 +29,19 @@ static func spawn(t: VehicleTraffic, count: int) -> void:
 			t.sim.call(&"set_length", i, BusModels.length_of(v.typ))
 		if t.sim.has_method(&"set_build"):
 			t.sim.call(&"set_build", i, String(v.typ), VehicleBuild.size(v.model))
+		var lamps := VehicleLights.car_lamps(v)
+		var beam := VehicleBeamVolumes.volume_local(lamps.y)
+		t.sim.call(&"attach", v, beam, VehicleLights.rear_local(v.half_length()), lamps.x)
+		if v.body_rear != null:
+			t.articulated.append(v)
 
 
-## One step with the levels [param levels]; then brake light, speed and pose of the
-## computed cars.
-static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
-	var lv := PackedByteArray()
-	lv.resize(levels.size())
-	for i: int in levels.size():
-		lv[i] = levels[i]
+## One step with the levels [param levels]. Rust moves the car nodes; details of the few cars
+## close enough to see them follow here.
+static func step(t: VehicleTraffic, levels: PackedByteArray, delta: float) -> void:
+	var streets := t.road.store() if t.road != null else null
+	if streets != null:
+		t.road_feed.update(t.sim, streets)
 	var times := PackedFloat64Array()
 	var occupied := PackedByteArray()
 	var lights := t.lights_controller
@@ -44,49 +53,90 @@ static func step(t: VehicleTraffic, levels: Array[int], delta: float) -> void:
 	var people := crowd != null and t.sim.has_method(&"set_people")
 	if people:
 		t.sim.call(&"set_people", crowd.call(&"road_people"))
-	t.sim.call(&"step", delta, times, occupied, lv, extra, Time.get_ticks_msec())
+	t.sim.call(&"step", delta, times, occupied, levels, extra, Time.get_ticks_msec())
 	if people:
 		crowd.call(&"set_traffic", t.sim.call(&"car_poses"))
 	t.native_state = t.sim.call(&"state")
 	if DisplayServer.get_name() != "headless":
 		CarSignals.of(t).show_flags(t.vehicles, t.sim.call(&"signal_flags"), delta)
+	var cam := t._camera()
+	var eye := Vector3.ZERO if cam == null else _inside(t) * cam.global_position
+	var reach := DETAIL_M
+	if cam == null:
+		reach = -1.0 if t.headless else INF
+	# The build mode city has never shown the lean of the bodies.
+	var tilt: PackedFloat32Array = t.sim.call(&"tilts") if streets == null else PackedFloat32Array()
+	for i: int in t.sim.call(&"place", t.native_state, tilt, eye, reach) as PackedInt32Array:
+		_follow_up(t, i, tilt)
+	_drag_rears(t)
+
+
+## Wheels, lean and dents of car [param i], whose node Rust has already moved.
+static func _follow_up(t: VehicleTraffic, i: int, tilt: PackedFloat32Array) -> void:
 	var st := t.native_state
-	var n := t.native_stride
-	var tilt: PackedFloat32Array = (
-		t.sim.call(&"tilts") if t.sim.has_method(&"tilts") else PackedFloat32Array()
-	)
-	for i: int in t.vehicles.size():
-		var d := t.vehicles[i].driver
-		d.speed = st[i * n + 5]
-		d.braking = st[i * n + 6] > 0.5
-		d.ghost = st[i * n + 8] > 0.5
-		t.vehicles[i].steer_angle = st[i * n + 13]
-		t.vehicles[i].show_damage(st, i * n + 14)
-		if st[i * n + 7] < 0.5:
-			continue
-		var v := t.vehicles[i]
-		var y := st[i * n + 10]
-		if is_nan(y):
-			v.lean = Vector2.ZERO
-			v.apply_pose()
-		else:
-			v.position = Vector3(st[i * n], y, st[i * n + 2])
-			v.rotation = Vector3(st[i * n + 11], st[i * n + 9], st[i * n + 12])
-			if tilt.size() > i * 2 + 1:
-				# Body on its springs: dives when braking, leans out of curves.
-				v.lean = Vector2(tilt[i * 2], tilt[i * 2 + 1])
-				v.rotation += Vector3(v.lean.x, 0.0, v.lean.y)
-		v.roll()
+	var at := i * t.native_stride
+	var v := t.vehicles[i]
+	v.steer_angle = st[at + 13]
+	v.show_damage(st, at + 14)
+	if st[at + 7] < 0.5:
+		return
+	if is_nan(st[at + 10]):
+		v.lean = Vector2.ZERO
+		v.apply_pose()
+	else:
+		# Body on its springs: dives when braking, leans out of curves.
+		v.lean = Vector2.ZERO if tilt.is_empty() else Vector2(tilt[i * 2], tilt[i * 2 + 1])
+	v.roll()
+
+
+## Articulated buses drag their rear section, which carries the tail light.
+static func _drag_rears(t: VehicleTraffic) -> void:
+	for v: Vehicle in t.articulated:
 		v.follow_rear()
+		var h := v.tail_heading()
+		var tail := Transform3D(Basis(Vector3.UP, atan2(h.x, h.y)), v.tail_origin())
+		if v.is_inside_tree():
+			tail = Transform3D(tail.basis, _inside(t) * tail.origin)
+		t.sim.call(&"set_tail", (v.driver as NativeDriver).index, tail)
+
+
+## From the world into the frame of the traffic node, in which Rust computes.
+static func _inside(t: VehicleTraffic) -> Transform3D:
+	return t.global_transform.affine_inverse() if t.is_inside_tree() else Transform3D.IDENTITY
+
+
+## Low beam volumes and tail light spots of all cars, one instance per car in each batch.
+static func lights(
+	t: VehicleTraffic, volumes: MultiMeshInstance3D, tails: MultiMeshInstance3D
+) -> void:
+	var frame := tails.global_transform.affine_inverse() * t.global_transform
+	t.sim.call(&"lights", t.native_state, volumes.multimesh, tails.multimesh, frame)
+
+
+## Hands the colours and strengths of the car lights to Rust.
+static func _style(t: VehicleTraffic) -> void:
+	var data: Array[float] = [VehicleBeamVolumes.ENERGY, VehicleBeamVolumes.OPACITY]
+	data.append_array([VehicleLights.PLAIN_ENERGY, VehicleLights.BRAKE_FACTOR])
+	data.append(VehicleLights.REAR_OPACITY)
+	var strengths := PackedFloat32Array(data)
+	t.sim.call(&"style_lights", NeonPalette.HEADLIGHT, NeonPalette.TAILLIGHT, strengths)
+
+
+## Activity level per car (see [method VehicleTraffic._apply_activity]).
+static func grade(t: VehicleTraffic, origin: Vector3) -> PackedByteArray:
+	var to := _inside(t)
+	var others := to * PackedVector3Array(t.extra_origins)
+	var eye := to * origin if origin.is_finite() else origin
+	return t.sim.call(&"grade", eye, others, ActivityLevel.NEAR_M)
 
 
 ## Cars in view do not jump to another lane.
 static func mark_watched(t: VehicleTraffic, cam: Camera3D) -> void:
-	var seen := PackedByteArray()
-	seen.resize(t.vehicles.size())
-	for i: int in t.vehicles.size():
-		seen[i] = int(cam.is_position_in_frustum(t.vehicles[i].global_position))
-	t.sim.call(&"set_watched", seen)
+	var to := _inside(t)
+	var planes: Array[Plane] = []
+	for p: Plane in cam.get_frustum():
+		planes.append(to * p)
+	t.sim.call(&"watch", planes)
 
 
 ## Removes [param vehicle] from Rust and the list; false if it is not a Rust car.
@@ -99,6 +149,7 @@ static func remove(t: VehicleTraffic, vehicle: Vehicle) -> bool:
 	t.sim.call(&"remove", at)
 	t.native_state = t.sim.call(&"state")
 	t.vehicles.remove_at(at)
+	t.articulated.erase(vehicle)
 	for i: int in range(at, t.vehicles.size()):
 		(t.vehicles[i].driver as NativeDriver).index = i
 	vehicle.queue_free()

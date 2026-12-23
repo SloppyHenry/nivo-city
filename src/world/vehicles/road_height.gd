@@ -52,13 +52,18 @@ func use_surfaces(surfaces: Dictionary) -> void:
 		_add_cells(label, surfaces[label])
 
 
+## The streets of the build mode; null without it.
+func store() -> RoadStore:
+	return _store
+
+
 ## Counts changes of the road surface (cars then pose themselves anew).
 func stamp() -> int:
 	return 0 if _store == null else _store.stamp
 
 
 ## All drivable areas in one piece ([code][corners, indices][/code]) for the
-## Rust traffic; empty in build mode (the road surface changes) and without streets.
+## Rust traffic; empty in build mode ([RoadFeed] does it there) and without streets.
 func merged_surfaces() -> Array:
 	if _store != null or _streets == null:
 		return []

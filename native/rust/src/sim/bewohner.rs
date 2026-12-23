@@ -49,6 +49,7 @@ pub fn doing(c: &Crowd, i: usize) -> String {
             Some(Kind::Shop | Kind::Stall) => "will noch einkaufen",
             Some(Kind::Food | Kind::Snack | Kind::Table) => "geht etwas essen",
             Some(Kind::Bar) => "geht in die Kneipe",
+            Some(Kind::Club) => "geht tanzen",
             Some(Kind::Bench | Kind::Fountain | Kind::Sight) => "will sich draußen hinsetzen",
             Some(Kind::Stop) => "will den Bus nehmen",
             _ => "hat noch Besorgungen",

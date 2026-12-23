@@ -168,13 +168,24 @@ static func item_tile(entry: Dictionary, selected: bool, on_pick: Callable) -> B
 	return b
 
 
-static func info_tile(title_text: String, sub_text: String, accent: Color) -> PanelContainer:
+## A text tile; with the picture of [param image_id] ([ItemThumb]) beside it if there is one.
+static func info_tile(
+	title_text: String, sub_text: String, accent: Color, image_id := ""
+) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", HoloFrame.tile_card(accent, false, 5.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
-	card.add_child(col)
+	if ItemThumb.image_of(image_id) == null:
+		card.add_child(col)
+	else:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 5)
+		card.add_child(row)
+		row.add_child(ItemThumb.new(image_id, "", 30.0))
+		col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(col)
 	_lbl(col, title_text, 7, NeonPalette.MOON, true)
 	_lbl(col, sub_text, 6, NeonPalette.UI_TEXT_DIM)
 	return card

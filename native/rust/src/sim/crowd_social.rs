@@ -162,7 +162,9 @@ pub fn offset(c: &Crowd, i: usize) -> [f32; 2] {
     }
     let off = [r[0] * s + o[0] + p[0], r[1] * s + o[1] + p[1]];
     // On the sidewalk the shown spot stays inside it ([`super::crowd_way`]).
-    let free = l.state != super::crowd::State::Cross && l.visit.is_none() && l.stop.is_none();
+    // (companions also while their leader steps aside).
+    let on_way = l.state != super::crowd::State::Cross && l.visit.is_none();
+    let free = on_way && (l.stop.is_none() || lead != i);
     if !free || !c.way.active() {
         return off;
     }

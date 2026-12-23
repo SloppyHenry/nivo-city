@@ -89,9 +89,8 @@ func setup_native(
 		dog.setup(profile, brain.position, brain.heading)
 
 
-## Takes over the state from Rust ([param st] from [param k], see [NativeCrowd]); body
-## and dog only with [param animate] (not on the server).
-func apply_native(st: PackedFloat32Array, k: int, delta: float, animate: bool) -> void:
+## Position and heading from Rust ([param st] from [param k], see [NativeCrowd]).
+func move_native(st: PackedFloat32Array, k: int) -> void:
 	brain.position = Vector2(st[k], st[k + 1])
 	brain.heading = Vector2(st[k + 4], st[k + 5])
 	brain.moving = st[k + 6] > 0.5
@@ -99,13 +98,28 @@ func apply_native(st: PackedFloat32Array, k: int, delta: float, animate: bool) -
 	_ground_y = st[k + 2]
 	position = Vector3(st[k], _ground_y, st[k + 1])
 	rotation.y = st[k + 3]
+	if body != null:
+		visible = int(st[k + 18]) != CitizenBody.INSIDE
+
+
+## Stops the clips of the figure while nobody sees it.
+func rest(on: bool) -> void:
+	if body != null:
+		body.process_mode = PROCESS_MODE_DISABLED if on else PROCESS_MODE_INHERIT
+
+
+## Takes over the state from Rust ([param st] from [param k], see [NativeCrowd]); body
+## and dog only with [param animate] (not on the server). [param delta] covers [param frames]
+## steps since the last call.
+func apply_native(
+	st: PackedFloat32Array, k: int, delta: float, animate: bool, frames: float = 1.0
+) -> void:
+	move_native(st, k)
 	if not animate or body == null:
 		return
-	body.animate(delta, st[k + 8], brain.moving)
+	body.animate(delta, st[k + 8] * frames, brain.moving)
 	body.gesture(delta, st[k + 10], st[k + 11] - rotation.y, st[k + 12], st[k + 13] - rotation.y)
-	var pose := int(st[k + 18])
-	visible = pose != CitizenBody.INSIDE
-	body.pose_at(delta, pose)
+	body.pose_at(delta, int(st[k + 18]))
 	CitizenKo.show_on(body, st[k + 21], int(st[k + 20]) == CitizenKo.OUT)
 	CitizenRise.show_on(body, int(st[k + 22]), st[k + 23], st[k + 24])
 	body.react(int(st[k + 25]), st[k + 26] - rotation.y)

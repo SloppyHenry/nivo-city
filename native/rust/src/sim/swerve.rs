@@ -85,7 +85,7 @@ pub struct Scene<'a> {
 }
 
 /// Distance ahead and signed side (positive = to the right of `h`) of `o` seen from `at`.
-fn local(at: [f32; 2], h: [f32; 2], o: [f32; 2]) -> (f32, f32) {
+pub(super) fn local(at: [f32; 2], h: [f32; 2], o: [f32; 2]) -> (f32, f32) {
     let rel = [o[0] - at[0], o[1] - at[1]];
     (
         rel[0] * h[0] + rel[1] * h[1],

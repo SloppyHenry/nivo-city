@@ -253,7 +253,7 @@ func _on_floor_ready(model_key: String, floor_index: int) -> void:
 func _show(s: Dictionary, data: Dictionary) -> void:
 	var room: InteriorRoom = s["room"]
 	if room == null:
-		room = InteriorRoom.new()
+		room = InteriorRoom.new(s["shell"] != null)
 		room.name = "Innen_" + String(s["key"]).get_file()
 		room.transform = s["xf"]
 		room.home_key = bool(s.get("wohnung", false))

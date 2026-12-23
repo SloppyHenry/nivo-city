@@ -11,6 +11,8 @@ var houses: BuildHouses
 var terrain: BuildTerrain
 ## Water tool (rivers, lakes); hooks itself into the dock and the scene ([BuildWiring]).
 var water := BuildWater.new()
+## Demolish tool for everything on the map (rail "Abreißen", key X).
+var demolish := BuildDemolish.new()
 ## Map border: far scenery, soft border, terrain step of the map settings.
 var edge := BuildEdge.new()
 ## Views over terrain and streets ([BuildViews]); V / Shift+V, Esc stops a traffic run.
@@ -30,6 +32,8 @@ var save: Callable
 var choose_tool: Callable
 ## Esc: closes the properties panel; true if it was open.
 var close_props: Callable
+## Esc with nothing left to cancel: back to "Auswählen"; true if another tool was active.
+var leave_tool: Callable
 var toggle_debug: Callable
 var toggle_minimap: Callable
 var daylight: Callable
@@ -117,6 +121,7 @@ func _mouse(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).has_meta(&"b6_pad"):
 		pointer.handle(event)
 		water.input(event)
+		demolish.input(event)
 		if b6.handle_input(event):
 			return true
 	if event is InputEventMouseButton and (event as InputEventMouseButton).has_meta(&"b6_pad"):
@@ -131,18 +136,45 @@ func _mouse(event: InputEvent) -> bool:
 	return false
 
 
+## The active tool: first its actions ([ToolKeys]), then clicks and pointer movement.
 func _tools(event: InputEvent) -> bool:
+	var action := ToolKeys.action(event)
+	if not action.is_empty() and act(action[0] as StringName, int(action[1])):
+		return true
 	return (
 		b6.handle_input(event)
 		or roads.input(event)
 		or houses.input(event)
 		or terrain.input(event)
 		or water.input(event)
+		or demolish.input(event)
 	)
 
 
-## Digits 1…0 (tool of the rail), F3 (frame rate), U (overview map), T (day light),
-## Esc (closes the properties); true if handled. Shift+digit stays with the tools.
+## Hands tool action [param name] of [ToolKeys] to the active tool; true if it used it.
+func act(name: StringName, arg: int = 0) -> bool:
+	return (
+		(roads.active and roads.act(name, arg))
+		or (houses.active and houses.act(name, arg))
+		or (terrain.active and terrain.act(name, arg))
+		or (water.active and water.act(name, arg))
+		or (demolish.active and demolish.act(name, arg))
+		or b6.areas.act(name, arg)
+	)
+
+
+## Esc and gamepad B, the same for every tool: cancel what is being drawn, else close the
+## properties, else go back to "Auswählen". True if there was something to do.
+func cancel_step() -> bool:
+	if act(&"cancel"):
+		return true
+	if close_props.is_valid() and close_props.call():
+		return true
+	return leave_tool.is_valid() and leave_tool.call()
+
+
+## Digits 1…0 (tool of the rail), X (demolish), F3 (frame rate), U (overview map), T (day
+## light), Esc ([method cancel_step]); true if handled. Shift+digit stays with the tools.
 func _frame_key(key: InputEventKey) -> bool:
 	var code := key.physical_keycode
 	var plain := not (key.ctrl_pressed or key.meta_pressed or key.alt_pressed or key.shift_pressed)
@@ -156,10 +188,12 @@ func _frame_key(key: InputEventKey) -> bool:
 			cb = toggle_minimap if plain else Callable()
 		KEY_T:
 			cb = daylight if plain else Callable()
+		KEY_X:
+			cb = demolish.choose if plain else Callable()
 		KEY_O:
 			cb = underground if plain else Callable()
 		KEY_ESCAPE:
-			return close_props.is_valid() and close_props.call()
+			return cancel_step()
 	if not cb.is_valid():
 		return false
 	cb.call()

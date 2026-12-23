@@ -6,6 +6,7 @@ extends Node3D
 ## (`resources/world/world_map.json`). No terrain, everything flat just below
 ## the street level; the fog hides the edge.
 
+const GROUP := &"world_ground"
 const MAP := "res://resources/world/world_map.json"
 const HOLE_SHADER := preload("res://src/world/environment/ground_hole.gdshader")
 ## Edge length of the ground area (the world map spans -5000 to 5000 m).
@@ -35,9 +36,16 @@ var tri_counts := {}
 var _fresh_water: MeshInstance3D
 ## Mask of the deep city water ([CityBed.mask]); empty in the editor and without the library.
 var _holes := {}
+## Land triangles per color name, kept for cutting them anew ([method cut_for_map]).
+var _land := {}
+## Tiles near openings ([method GroundTiles.merged]) and the materials that cut there.
+var _tiles := {}
+var _cut_mats: Array[ShaderMaterial] = []
+var _ground_parts: Array[Node] = []
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	build()
 
 
@@ -49,18 +57,14 @@ func build() -> void:
 		WaterQuery.use_city(data, MIN_RIVER)
 		_holes = CityBed.mask()
 		_add_bed(data)
-	_add_base()
-	var by_color := {}
 	for lu: Dictionary in data.get("land_use", []):
 		var kind: String = lu.get("kind", "")
 		if LAND_COLORS.has(kind):
-			var tris: PackedVector3Array = by_color.get(kind, PackedVector3Array())
+			var tris: PackedVector3Array = _land.get(kind, PackedVector3Array())
 			tris.append_array(polygon_tris(lu["polygon"], Y_LAND))
-			by_color[kind] = tris
-	for kind: String in by_color:
-		var parts := GroundTiles.split(by_color[kind], _holes)
-		_add_tris("Land_" + kind, parts[0], LAND_COLORS[kind])
-		_add_tris("Land_" + kind + "_Loch", parts[1], LAND_COLORS[kind])
+			_land[kind] = tris
+	_tiles = GroundTiles.merged(_holes, GroundCut.current)
+	_add_ground()
 	var water := PackedVector3Array()
 	for lake: Dictionary in data.get("lakes", []):
 		water.append_array(polygon_tris(lake["polygon"], Y_WATER))
@@ -150,16 +154,37 @@ static func ribbon_tris(points: Array, width: float, y: float) -> PackedVector3A
 	return out
 
 
-func _add_base() -> void:
-	var parts := GroundTiles.base(SIZE, Y_BASE, _holes)
-	_add_tris("Grund", parts[0], NeonPalette.GRASS)
-	_add_tris("GrundLoch", parts[1], NeonPalette.GRASS)
+## Opens the ground over the beds of map waters ([param mask] from [method GroundCut.mask]).
+## Called through the group [constant GROUP].
+func cut_for_map(mask: Dictionary) -> void:
+	var tiles := GroundTiles.merged(_holes, mask)
+	if tiles != _tiles:
+		_tiles = tiles
+		_add_ground()
+	for mat: ShaderMaterial in _cut_mats:
+		_set_map_mask(mat, mask)
 
 
-func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> void:
+## Base plane and land, split into plain parts and parts with openings.
+func _add_ground() -> void:
+	for n: Node in _ground_parts:
+		n.free()
+	_ground_parts.clear()
+	_cut_mats.clear()
+	var parts := GroundTiles.base(SIZE, Y_BASE, _tiles)
+	_ground_parts.append(_add_tris("Grund", parts[0], NeonPalette.GRASS))
+	_ground_parts.append(_add_tris("GrundLoch", parts[1], NeonPalette.GRASS))
+	for kind: String in _land:
+		parts = GroundTiles.split(_land[kind], _tiles)
+		_ground_parts.append(_add_tris("Land_" + kind, parts[0], LAND_COLORS[kind]))
+		_ground_parts.append(_add_tris("Land_" + kind + "_Loch", parts[1], LAND_COLORS[kind]))
+	_ground_parts = _ground_parts.filter(func(n: Node) -> bool: return n != null)
+
+
+func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshInstance3D:
 	tri_counts[label] = tris.size() / 3
 	if tris.is_empty():
-		return
+		return null
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = tris
@@ -181,6 +206,7 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> void:
 		inst.material_override = _flat(color)
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
+	return inst
 
 
 ## Bed of rivers and lakes below the water ([CityBed]).
@@ -198,17 +224,24 @@ func _add_bed(data: Dictionary) -> void:
 	add_child(inst)
 
 
-## Ground material, with holes over deep water once the mask exists.
+## Ground material with holes over deep city water and the beds of map waters.
 func _ground(color: Color) -> Material:
-	if _holes.is_empty():
-		return _flat(color)
 	var mat := ShaderMaterial.new()
 	mat.shader = HOLE_SHADER
 	mat.set_shader_parameter(&"color", color)
-	mat.set_shader_parameter(&"deep", _holes["texture"])
-	mat.set_shader_parameter(&"mask_origin", _holes["origin"])
-	mat.set_shader_parameter(&"mask_size", _holes["size"])
+	if not _holes.is_empty():
+		mat.set_shader_parameter(&"deep", _holes["texture"])
+		mat.set_shader_parameter(&"mask_origin", _holes["origin"])
+		mat.set_shader_parameter(&"mask_size", _holes["size"])
+	_set_map_mask(mat, GroundCut.current)
+	_cut_mats.append(mat)
 	return mat
+
+
+static func _set_map_mask(mat: ShaderMaterial, mask: Dictionary) -> void:
+	mat.set_shader_parameter(&"map_deep", mask.get("texture"))
+	mat.set_shader_parameter(&"map_origin", mask.get("origin", Vector2.ZERO))
+	mat.set_shader_parameter(&"map_size", mask.get("size", Vector2.ZERO))
 
 
 static func _flat(color: Color) -> StandardMaterial3D:

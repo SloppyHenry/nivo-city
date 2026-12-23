@@ -10,6 +10,7 @@ use super::crowd_doorstep;
 use super::crowd_night;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
 use super::crowd_routine;
+use super::crowd_venue;
 
 /// How far away (m) a place catches the eye (a shop or pub from further), and how often
 /// (s) people look around.
@@ -62,7 +63,7 @@ pub enum Stage {
 
 /// Queue: gap (m) between people, how many stand in line at most, serving time (s).
 const LINE_GAP: f32 = 0.75;
-const LINE_MAX: usize = 5;
+pub(super) const LINE_MAX: usize = 5;
 const ORDER: (f32, f32) = (4.0, 9.0);
 /// Standing spots around a counter: pairs (two bits each) facing each other.
 const HANG_PAIRS: u8 = 3;
@@ -128,8 +129,8 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
         if matches!(kind, Kind::Building | Kind::Home) {
             out.extend(crowd_doorstep::make(pos, [d[2], d[3]], graph));
         }
-        if kind == Kind::Bar && front >= 0.5 {
-            out.extend(out.last().and_then(|bar| crowd_night::door(bar, graph)));
+        if matches!(kind, Kind::Bar | Kind::Club) && front >= 0.5 {
+            out.extend(out.last().map(crowd_venue::doors).unwrap_or_default());
         }
     }
     out
@@ -177,7 +178,8 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
                 let d = [p.spot[0] - at[0], p.spot[1] - at[1]];
                 (p.kind != Kind::PubDoor || crowd_night::room(c, k, c.walkers[i].party))
                     && c.places.room(k)
-                    && (!p.counter() || p.line.len() < LINE_MAX)
+                    && !p.queue_full()
+                    && !super::crowd_chat::full(c, p.spot)
                     && d[0] * d[0] + d[1] * d[1] <= reach * reach
                     && !c
                         .places
@@ -214,7 +216,7 @@ pub fn decide(c: &mut Crowd, dt: f32, run: &[bool]) {
 pub(super) fn book(c: &mut Crowd, i: usize, k: usize, force: bool) -> bool {
     let r = rule(c.places.list[k].kind);
     let p = &c.places.list[k];
-    let full = p.users >= r.cap || (p.counter() && p.line.len() >= LINE_MAX);
+    let full = p.users >= r.cap || p.queue_full();
     if full && !force {
         return false;
     }
@@ -237,12 +239,15 @@ pub(super) fn book(c: &mut Crowd, i: usize, k: usize, force: bool) -> bool {
         seat_spot(p, bit.unwrap_or(p.users))
     };
     p.users += 1;
-    let counter = p.counter();
-    if counter {
+    let queue = p.queue_max() > 0;
+    if queue {
         p.line.push(i);
     }
     let face = p.face;
-    let order = c.rng.randf_range(ORDER.0 as f64, ORDER.1 as f64) as f32;
+    let mut order = c.rng.randf_range(ORDER.0 as f64, ORDER.1 as f64) as f32;
+    if c.places.list[k].kind == Kind::Club {
+        order *= crowd_venue::DOORMAN;
+    }
     let w = &mut c.walkers[i];
     w.visit = Some(Visit {
         place: k,
@@ -251,7 +256,7 @@ pub(super) fn book(c: &mut Crowd, i: usize, k: usize, force: bool) -> bool {
         rest_after,
         back: w.pos,
         spot,
-        stage: if counter { Stage::Line } else { Stage::Plain },
+        stage: if queue { Stage::Line } else { Stage::Plain },
         order,
         pose: r.pose,
         face,
@@ -310,6 +315,9 @@ fn side(face: [f32; 2]) -> [f32; 2] {
 
 /// Spot `j` in the queue of `p`: along the front, slightly fanning out to the street.
 fn line_spot(p: &Place, j: usize) -> [f32; 2] {
+    if p.kind == Kind::Club {
+        return crowd_venue::line_spot(p, j);
+    }
     let (s, f, j) = (side(p.face), p.face, j as f32);
     [
         p.spot[0] + s[0] * j * LINE_GAP - f[0] * j * 0.25,
@@ -481,7 +489,9 @@ fn queue(w: &mut Walker, v: &mut Visit, dt: f32, speed: f32, places: &mut Places
         v.phase = Phase::Stay;
         if j == 0 {
             v.order -= dt;
-            if v.order <= 0.0 {
+            if v.order <= 0.0 && places.list[v.place].kind == Kind::Club {
+                crowd_venue::let_in(v, &mut places.list[v.place]);
+            } else if v.order <= 0.0 {
                 served(w, v, places);
             }
         }

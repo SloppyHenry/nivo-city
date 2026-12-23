@@ -1,7 +1,8 @@
 extends SceneTree
 ## Sidewalk check of the pedestrian graph on the default map (headless): every walking link
 ## (not a crossing) is sampled; points over asphalt are counted per link.
-##   godot --headless --path . --script tools/dev/npc/gehweg_pruefung.gd
+##   godot --headless --path . --script tools/dev/start.gd -- \
+##     res://tools/dev/npc/gehweg_pruefung.gd
 ## Also the size of the connected parts and the build time.
 ## End: "GEHWEG ERGEBNIS <links over asphalt> / <links>".
 
@@ -11,9 +12,10 @@ func _initialize() -> void:
 	var g := basis.graph
 	var layout := GraphTrafficLayout.build(g, basis.plan)
 	var start := Time.get_ticks_msec()
-	var sg := GraphSidewalks.build(g, layout).graph
+	var walks := GraphSidewalks.build(g, layout)
+	var sg := walks.graph
 	print("  Aufbau %d ms" % (Time.get_ticks_msec() - start))
-	var roads := RoadCover.new(g)
+	var roads := walks.roads
 	var links := 0
 	var worst: Array = []
 	for a: int in sg.nodes.size():
@@ -36,6 +38,7 @@ func _initialize() -> void:
 func _parts(sg: SidewalkGraph) -> void:
 	var seen := {}
 	var sizes: Array[int] = []
+	var parts: Array = []
 	var lone := 0
 	for a: int in sg.nodes.size():
 		lone += int(sg.neighbors[a].is_empty())
@@ -52,6 +55,9 @@ func _parts(sg: SidewalkGraph) -> void:
 					seen[b] = true
 					todo.append(b)
 		sizes.append(count)
+		parts.append([count, sg.nodes[a]])
+	parts.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	print("  größte Teile bei %s" % [parts.slice(0, 12)])
 	sizes.sort()
 	sizes.reverse()
 	print("  %d Knoten, Teile %d, größte %s" % [sg.nodes.size(), sizes.size(), sizes.slice(0, 8)])

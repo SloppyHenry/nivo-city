@@ -141,10 +141,12 @@ static func current(dock: BuildDock, list: Array[Control]) -> Control:
 	for c: Control in list:
 		if owner != null and (c == owner or c.is_ancestor_of(owner)):
 			return c
-	return list[0]
+	# The bar was rebuilt: the control at the same place takes over.
+	return list[clampi(int(dock.get_meta(&"pad_index", 0)), 0, list.size() - 1)]
 
 
 static func _go(dock: BuildDock, c: Control) -> void:
 	dock.pad_item = c
+	dock.set_meta(&"pad_index", items(dock.pad_focus).find(c))
 	BuildDockFrame.pad_ring(dock)
 	PadControls.focus(c)

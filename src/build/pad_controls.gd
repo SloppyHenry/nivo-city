@@ -42,6 +42,10 @@ static func change(c: Control, delta: int) -> bool:
 			o.select(i)
 			o.item_selected.emit(i)
 		return true
+	var stepper := ToolStepper.of(c)
+	if stepper != null:
+		stepper.nudge(delta)
+		return true
 	if c is Slider or c is SpinBox:
 		var r := c as Range
 		var step := r.step if r.step > 0.0 else 1.0

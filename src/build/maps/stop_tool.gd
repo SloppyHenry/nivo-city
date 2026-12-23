@@ -1,14 +1,15 @@
 class_name StopTool
 extends RefCounted
 ## Stops tool: marks taxi stands and bus stops on a street side ([member MapData.stops]).
-## A click beside a street sets a stop of the chosen [member kind] on that kerb, a click on a
-## marked stop removes it. Glowing posts show the stops while building, a ghost follows the mouse.
+## A click beside a street sets a stop of the chosen [member kind] on that kerb; the demolish
+## tool ([BuildDemolish]) removes them. Glowing posts show the stops while building, a ghost
+## follows the mouse.
 
 signal message(text: String)
 
-## Clicks further from a street are ignored, clicks this close to a stop remove it (m).
+## Clicks further from a street are ignored, this close to a stop there is no room for another (m).
 const MAX_DIST := 30.0
-const REMOVE_M := 8.0
+const NEAR_M := 8.0
 ## The posts stand this far beside the roadway line, towards the kerb of the stop (m).
 const SIDE_M := 4.0
 const COLORS := {"taxi": NeonPalette.NEON_YELLOW, "bus": NeonPalette.NEON_CYAN}
@@ -73,7 +74,7 @@ func motion(event: InputEventMouseMotion) -> void:
 		_tint(_ghost, COLORS[kind] as Color, 0.4)
 
 
-## Left click sets or removes a stop.
+## Left click sets a stop.
 func input(event: InputEvent) -> bool:
 	if not active or map == null or cam == null or _sv == null:
 		return false
@@ -83,14 +84,10 @@ func input(event: InputEvent) -> bool:
 	var click: Variant = _ground(mb.position)
 	if click == null:
 		return true
-	var before := MapState.capture(map)
-	var hit := _marked_near(click as Vector2)
-	if hit >= 0:
-		var gone := str(map.stops[hit].get("art", ""))
-		map.stops.remove_at(hit)
-		_record("%s entfernen" % NAMES.get(gone, "Haltepunkt"), before)
-		message.emit("%s entfernt" % NAMES.get(gone, "Haltepunkt"))
+	if marked_near(click as Vector2) >= 0:
+		message.emit("Hier steht schon ein Haltepunkt · X: abreißen")
 		return true
+	var before := MapState.capture(map)
 	var stop := _stop_at(click)
 	if stop.is_empty():
 		message.emit("%s nur an Straßen" % NAMES[kind])
@@ -123,10 +120,20 @@ func _stop_at(click: Variant) -> Dictionary:
 	return StreetStops.make(kind, s["pos"] as Vector2, s["dir"] as Vector2, click as Vector2)
 
 
-func _marked_near(at: Vector2) -> int:
+## Removes stop [param i] (demolish tool).
+func remove(i: int) -> void:
+	var before := MapState.capture(map)
+	var name := str(NAMES.get(str(map.stops[i].get("art", "")), "Haltepunkt"))
+	map.stops.remove_at(i)
+	_record("%s entfernen" % name, before)
+	message.emit("%s entfernt" % name)
+
+
+## Index of the stop whose post is at [param at]; -1 if none.
+func marked_near(at: Vector2) -> int:
 	for i: int in map.stops.size():
 		var p := _post_spot(map.stops[i])
-		if Vector2(p.x, p.z).distance_to(at) <= REMOVE_M:
+		if Vector2(p.x, p.z).distance_to(at) <= NEAR_M:
 			return i
 	return -1
 

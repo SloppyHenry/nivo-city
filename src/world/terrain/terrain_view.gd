@@ -31,6 +31,7 @@ var _results: Array = []
 var _pending := {}
 var _t_fine := 0
 var _snapshot: HeightField
+var _cut := GroundCut.new()
 
 
 func _ready() -> void:
@@ -42,6 +43,10 @@ func _ready() -> void:
 	_mat.next_pass = RoadTextures.snow_pass()
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
+
+
+func _exit_tree() -> void:
+	GroundCut.current = {}
 
 
 ## Rebuild coarse tiles (instantly); the fine stage follows in the background.
@@ -161,6 +166,8 @@ func _finish_fine() -> void:
 			continue
 		if _results[i] != null:
 			_set_tile(t, _results[i])
+			_cut.set_tile(t, _results[i][4])
+	_cut.publish(self, field)
 	_job_tiles = []
 	_results = []
 	last_fine_ms = float(Time.get_ticks_usec() - _t_fine) / 1000.0
@@ -173,6 +180,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 			inst.queue_free()
 			_tiles.erase(t)
 			tile_count = _tiles.size()
+		_cut.set_tile(t, PackedByteArray())
 		return
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)

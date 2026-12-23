@@ -305,6 +305,9 @@ static func outfit_id_for(cfg: AvatarConfig) -> String:
 	var top: String = str(cfg.parts.get("oberteil", "tshirt"))
 	var fem: bool = hose in ["rock", "midirock", "kleid", "leggings"] or top == "bauchfrei"
 	var sfx := "_f" if fem else "_m"
+	var own := V2Jackets.body_of(jacke)
+	if not own.is_empty():
+		return own + sfx
 	match jacke:
 		"warnweste":
 			return "strassenfeger"
@@ -316,10 +319,8 @@ static func outfit_id_for(cfg: AvatarConfig) -> String:
 			return "doctor" + sfx
 		"feuerwehrjacke":
 			return "soldier" + sfx
-		"blazer", "mantel", "trenchcoat":
+		"blazer", "trenchcoat":
 			return "classy" + sfx
-		"lederjacke", "bomber":
-			return "casual3" + sfx
 	if hose == "overall":
 		return "worker" + sfx
 	if top == "hemd":

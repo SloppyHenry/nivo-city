@@ -139,8 +139,7 @@ func test_brush_never_denser_than_density() -> void:
 	var cap := int(1.0 * PI * 20.0 * 20.0 / 100.0)
 	assert_true(first > 0 and first <= cap, "erster Abdruck füllt bis zur Dichte (%d)" % first)
 	assert_eq(again, 0, "zweiter Abdruck füllt nichts nach")
-	g.mode = GreenTool.Mode.ERASE
-	assert_eq(g.stamp(), first, "Entfernen räumt den Kreis")
+	assert_eq(actions.erase_green(g._pos, g.radius), first, "Entfernen räumt den Kreis")
 	assert_eq(m.greenery_objects.size(), 0)
 	actions.band_cache.get_bands(true)
 

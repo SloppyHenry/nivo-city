@@ -209,11 +209,6 @@ func cancel_tool() -> void:
 	if panel != null and panel.visible:
 		close_panel()
 		return
-	if start_tool != null:
-		start_tool.set_active(false)
-		stop_tool.set_active(false)
-	areas.zones.cancel()
-	areas.places.cancel()
 	_run(_cancel_tool)
 
 

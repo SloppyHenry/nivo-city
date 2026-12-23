@@ -29,7 +29,8 @@ static func cover_multimesh(root: Node, mode := SnowCaps.PROP) -> void:
 				cap.multimesh = mm
 				cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				cap.visibility_range_end = mmi.visibility_range_end
-				mmi.add_child(cap),
+				mmi.add_child(cap)
+				SnowCapSwitch.add(cap),
 			mode
 		)
 
@@ -49,4 +50,5 @@ static func cover_scene(root: Node3D) -> void:
 					cap.name = "Schnee"
 					cap.mesh = caps
 					mi.add_child(cap)
+					SnowCapSwitch.add(cap)
 		)

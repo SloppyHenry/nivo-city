@@ -2,15 +2,18 @@ class_name InteriorBody
 extends RefCounted
 ## Player movement indoors. Outdoors the
 ## [AvatarController] pushes the figure out of lot rectangles; indoors the
-## floor collision of the [InteriorRoom] applies: a sphere at hip height slides along
-## walls, a ray downward finds the floor (ramp, floor).
+## floor collision of the [InteriorRoom] applies: a sphere at hip height glides along
+## walls and over steps ([InteriorWalk]), a ray downward finds the floor (ramp, floor).
 
 const RADIUS := 0.3
-## Sphere center above the feet: edges below 0.25 m (threshold, ramp) don't block.
-const HIP := 0.55
+## Sphere center above the feet. Its lower side is just above 0.25 m, the height of a stair
+## riser in the building models: thresholds, ramps and single steps don't touch it.
+const HIP := 0.57
 ## The ray searches for the floor from this far above the feet (step height).
 ## Stair risers in the building models are up to 0.5 m.
 const STEP := 0.5
+## Longest distance moved in one go (m).
+const PART := 0.12
 const DROP := 2.0
 ## Without a floor within [const DROP], the figure falls up to this far.
 const FALL := 60.0
@@ -20,35 +23,84 @@ const SINK := 1.0
 const HEADROOM := 1.2
 ## Steeper surfaces (normal.y below this, about 50°) can't be walked up.
 const MAX_SLOPE_Y := 0.64
+## Width of the bevel along the edge of a step (m).
+const BEVEL := 0.08
 ## Camera distance in front of a wall.
 const CAMERA_GAP := 0.2
 
-static var _sphere: SphereShape3D = null
 
-
-## New position for a step from [from] to [to] (y from the floor).
+## New position for a step from [from] to [to] (y from the floor). Long steps (running at a
+## low frame rate) go in parts, so stairs are climbed the same way.
 static func move(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Vector3:
-	var step := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var way := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var parts := maxi(ceili(way.length() / PART), 1)
 	var at := from
-	if step.length() > 0.0001:
-		at = _slide(space, from, step)
+	for i: int in parts:
+		at = _part(space, at, way / parts)
+	return at
+
+
+static func _part(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3) -> Vector3:
+	var under := _floor_hit(space, from, from.y)
+	var gap := INF if under.is_empty() else from.y - (under["position"] as Vector3).y
 	# Feet already stuck inside a floor slab (teleport to an estimated height): lift
 	# out. Checked at the old position only: after a step the new point may sit in a
 	# stair flight or wall edge, and lifting there would climb it.
-	var sunk: Variant = null if _stands(space, from) else _sunk_floor(space, from)
-	if sunk != null:
-		at.y = sunk
-		return at
-	var hit := _floor_hit(space, at, from.y)
+	# Where the hip sphere is free the feet are in no slab: many floors have no underside, and
+	# a figure right below one would be lifted through it.
+	if absf(gap) >= 0.05 and InteriorWalk.fit(space, from) < InteriorWalk.SNUG:
+		var sunk: Variant = _sunk_floor(space, from)
+		if sunk != null:
+			return Vector3(from.x, sunk, from.z)
+	# On the edge of a step the feet are above the floor; steps count from the floor.
+	var base := from.y - gap if gap > 0.0 and gap <= STEP else from.y
+	var at := from
+	if way.length() > 0.0001:
+		at = InteriorWalk.glide(space, from, way, base)
+	return _settle(space, from, at, base)
+
+
+## Puts the feet at [param at] on the floor, or back to [param from] where nobody can stand.
+static func _settle(
+	space: PhysicsDirectSpaceState3D, from: Vector3, at: Vector3, base: float
+) -> Vector3:
+	var ref_y := base + InteriorWalk.STEP_EPS
+	var hit := _floor_hit(space, at, ref_y)
 	if hit.is_empty():  # over a stairwell or gap: fall instead of floating
-		hit = _floor_hit(space, at, from.y, FALL)
+		hit = _floor_hit(space, at, ref_y, FALL)
 	if hit.is_empty():
-		return at
+		return Vector3(at.x, from.y, at.z)
 	var y := (hit["position"] as Vector3).y
-	if y > from.y + 0.05 and (hit["normal"] as Vector3).abs().y < MAX_SLOPE_Y:
-		return from  # wall or steep roof: no climbing
-	at.y = y
-	return at
+	if y > base + 0.05 and (hit["normal"] as Vector3).abs().y < MAX_SLOPE_Y:
+		y = _above_bevel(space, at, hit["normal"], ref_y)
+		if y == INF:
+			return from  # wall or steep roof: no climbing
+	var fall := Vector3.UP * (y - at.y)
+	if absf(fall.y) < 0.001:
+		return Vector3(at.x, y, at.z)
+	# The sphere rolls over the edges of steps, up and down, and never sinks into one.
+	var radius := InteriorWalk.fit(space, at)
+	var share := InteriorWalk.clear_share(space, at, fall, radius)
+	if share < 1.0 and fall.y < 0.0:
+		at = InteriorWalk.beside_edge(space, at, fall * share, radius)
+		share = InteriorWalk.clear_share(space, at, fall, radius)
+	if share >= 1.0:
+		return Vector3(at.x, y, at.z)
+	if fall.y > 0.0:
+		return from  # no room for the figure up there
+	return at + fall * share + Vector3.UP * InteriorWalk.SKIN
+
+
+## The steps of the building models have a narrow steep bevel along their edge: height of the
+## tread right behind it. INF if the slope goes on (roof) or leads higher than a step.
+static func _above_bevel(
+	space: PhysicsDirectSpaceState3D, at: Vector3, normal: Vector3, ref_y: float
+) -> float:
+	var inward := -Vector3(normal.x, 0.0, normal.z).normalized() * signf(normal.y)
+	var hit := _floor_hit(space, at + inward * BEVEL, ref_y)
+	if hit.is_empty() or (hit["normal"] as Vector3).abs().y < MAX_SLOPE_Y:
+		return INF
+	return (hit["position"] as Vector3).y
 
 
 ## Floor height below [p], searched from [ref_y] + [const STEP]; null without floor.
@@ -95,12 +147,6 @@ static func _sunk_floor(space: PhysicsDirectSpaceState3D, p: Vector3) -> Variant
 	return y_up
 
 
-## True if there is floor right at the feet (also under a thin landing above).
-static func _stands(space: PhysicsDirectSpaceState3D, p: Vector3) -> bool:
-	var hit := _floor_hit(space, p, p.y)
-	return not hit.is_empty() and absf((hit["position"] as Vector3).y - p.y) < 0.05
-
-
 static func _covered(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
 	var from := at + Vector3.UP * 0.02
 	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * HEADROOM)
@@ -117,26 +163,3 @@ static func clip_camera(space: PhysicsDirectSpaceState3D, pivot: Vector3, at: Ve
 	if pivot.distance_to(p) <= CAMERA_GAP:
 		return pivot
 	return p - dir * CAMERA_GAP
-
-
-## Full step, otherwise per axis (slide along the wall).
-static func _slide(space: PhysicsDirectSpaceState3D, from: Vector3, step: Vector3) -> Vector3:
-	for s: Vector3 in [step, Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
-		if s.length() < 0.0001:
-			continue
-		var share := _free(space, from, s)
-		if share > 0.0:
-			return from + s * share
-	return from
-
-
-static func _free(space: PhysicsDirectSpaceState3D, from: Vector3, motion: Vector3) -> float:
-	if _sphere == null:
-		_sphere = SphereShape3D.new()
-		_sphere.radius = RADIUS
-	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = _sphere
-	q.transform = Transform3D(Basis(), from + Vector3.UP * HIP)
-	q.motion = motion
-	var r := space.cast_motion(q)
-	return r[0] if not r.is_empty() else 1.0

@@ -27,8 +27,7 @@ func _process(_delta: float) -> bool:
 	var crowd: RefCounted = life.citizens.crowd
 	crowd.call(&"set_hours", hours)
 	var stats: PackedInt32Array = crowd.call(&"place_stats")
-	var kinds := stats.size() / 2
-	print("Orte: Gebäude %d, Eingänge %d" % [stats[kinds - 2], stats[kinds - 1]])
+	print("Orte: Gebäude %d, Eingänge %d" % [stats[14], stats[15]])
 	print("DICHTE Stunde=%.1f Leute=%d" % [hours, life.citizens.citizens.size()])
 	cam = Vector3.INF
 	if args.size() > 3:

@@ -132,7 +132,8 @@ static func spot_local(car: Vehicle) -> Vector3:
 
 ## Lamps of [param car]: see [method lamp_layout].
 static func car_lamps(car: Vehicle) -> Vector2:
-	return lamp_layout([] if car.model == null else car.model.scheinwerfer_m)
+	var none: Array[Vector3] = []
+	return lamp_layout(none if car.model == null else car.model.scheinwerfer_m)
 
 
 ## The direction a headlight shines in the car frame; for tests.
@@ -197,7 +198,7 @@ func _resize_pool() -> void:
 	_switching.resize(_spots.size())
 
 
-## Alle sichtbaren Autos.
+## All visible cars.
 func _visible_cars() -> Array[Vehicle]:
 	var cars: Array[Vehicle] = []
 	for car: Vehicle in traffic.vehicles:
@@ -208,6 +209,8 @@ func _visible_cars() -> Array[Vehicle]:
 
 ## Beam volume and tail light spot per visible car, rigid in the car frame.
 func _update_beams() -> void:
+	if traffic.sim != null and not traffic.mirrored:
+		return NativeTraffic.lights(traffic, _volumes, _beams)
 	var cars: Array[Vehicle] = _visible_cars()
 	_volumes.update(cars)
 	var mm: MultiMesh = _beams.multimesh

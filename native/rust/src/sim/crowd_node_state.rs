@@ -51,8 +51,20 @@ impl CrowdSimNative {
         PackedByteArray::from(out)
     }
 
-    /// The player's car this frame: position (xz), facing, velocity (m/s). People jump out of
-    /// its way or are knocked out.
+    /// Per person: 1 if inside all camera `planes` or at most `margin` m outside.
+    #[func]
+    fn in_view(&self, planes: Array<Plane>, margin: f32) -> PackedByteArray {
+        let planes: Vec<Plane> = planes.iter_shared().collect();
+        self.crowd.as_ref().map_or(PackedByteArray::new(), |c| {
+            (c.walkers.iter())
+                .map(|w| {
+                    let p = Vector3::new(w.pos[0], w.ground_y as f32 + 1.0, w.pos[1]);
+                    planes.iter().all(|k| k.normal.dot(p) <= k.d + margin) as u8
+                })
+                .collect()
+        })
+    }
+
     /// Diagnosis per person: state (0 walk, 1 wait, 2 cross, 3 pause), visiting a place
     /// (place kind index or -1), resident (0/1), companion (0/1), goal node, current node.
     #[func]

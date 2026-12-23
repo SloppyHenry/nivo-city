@@ -25,7 +25,20 @@ static var others := PackedVector3Array()
 static var nudge := Vector3.ZERO
 static var _parts: Dictionary = {}
 
+## true while every door stands still ([DoorWatch]).
+var idle := true
 var _doors: Array[Dictionary] = []
+
+
+## Rests until [param watch] sees the figure near one of the doors.
+func watched_by(watch: DoorWatch) -> void:
+	var at: PackedVector3Array = []
+	var trigger := 0.0
+	for d: Dictionary in _doors:
+		at.append((d["base"] as Transform3D).origin)
+		trigger = maxf(trigger, (d["state"] as DoorTurn).cfg["radius"])
+	if not at.is_empty():
+		watch.add(self, at, trigger)
 
 
 ## Adds one door per transform in [xfs] for model [key], if it has a revolving door.
@@ -49,6 +62,7 @@ func add_for(key: String, xfs: Array[Transform3D]) -> void:
 
 func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
+	idle = true
 	for d: Dictionary in _doors:
 		var mi: MeshInstance3D = d["node"]
 		var base: Transform3D = d["base"]
@@ -57,6 +71,7 @@ func _process(delta: float) -> void:
 		var before := turn.angle
 		var pace := WALK_FACTOR if flat.length() < float(turn.cfg["drum"]) else 1.0
 		if turn.step(flat.length(), now, delta * pace):
+			idle = false
 			mi.transform = base * Transform3D(Basis(Vector3.UP, deg_to_rad(turn.angle)))
 			if (
 				flat.length() < float(turn.cfg["drum"]) + 0.5

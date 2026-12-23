@@ -10,6 +10,7 @@ const ARM_REACTIONS: Array[int] = [
 	CitizenReact.SHOUT,
 	CitizenReact.PLAY,
 	CitizenReact.HAIL,
+	CitizenReact.SMOKE,
 	CitizenReact.SCARED,
 	CitizenReact.HOP,
 	CitizenReact.BACK
@@ -60,6 +61,12 @@ func _process_modification_with_delta(delta: float) -> void:
 		# One arm high, waving.
 		upper_r = 2.6 + sin(t * 5.0) * 0.12
 		lower_r = 0.35 + sin(t * 5.0) * 0.45
+	elif react == CitizenReact.SMOKE:
+		# Cigarette beside the body, every few seconds a slow drag.
+		var drag := smoothstep(0.55, 0.9, sin(t * 0.9))
+		upper_r = lerpf(0.2, 0.75, drag)
+		lower_r = lerpf(0.75, 2.2, drag)
+		lower_l = 0.25
 	elif gesture == CitizenBody.TALK:
 		upper_r = 0.2 + sin(t * 3.1) * 0.15
 		lower_r = 0.8 + sin(t * 4.3) * 0.3

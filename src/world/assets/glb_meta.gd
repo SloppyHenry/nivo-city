@@ -71,6 +71,25 @@ static func plot(root: Node, box: AABB, foot: PackedVector2Array) -> AABB:
 	return AABB(Vector3(x0, box.position.y, z0), Vector3(x1 - x0, box.size.y, z1 - z0))
 
 
+## Footprint (`grundriss_json`, Blender xy); empty without one.
+static func footprint(root: Node) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var raw: Variant = json_extra(root, &"grundriss_json")
+	if raw is Array:
+		for v: Variant in raw:
+			out.append(Vector2(float(v[0]), float(v[1])))
+	return out
+
+
+## Where a top attachment sits (`spitze_anschluss_json`); null without one.
+static func anchor(root: Node) -> Variant:
+	var raw: Variant = json_extra(root, &"spitze_anschluss_json")
+	if not raw is Dictionary:
+		return null
+	var d: Dictionary = raw
+	return Vector3(float(d["x_m"]), float(d["z_m"]), -float(d["y_m"]))
+
+
 ## Blender coordinates [x, y, z] to Godot: Vector3(x, z, -y).
 static func to_godot(v: Array) -> Vector3:
 	return Vector3(float(v[0]), float(v[2]), -float(v[1]))
