@@ -14,6 +14,9 @@ const DEPTH := 6.0
 const BACK := 0.5
 ## Door width if the GLB gives none (m).
 const DEFAULT_WIDTH := 1.6
+## Vehicle gates: width of the way (m) and how many zones in a row, up to the kerb.
+const GATE_WIDTH := 5.0
+const GATE_ZONES := 2
 ## Cell size of the lookup grid (m).
 const CELL := 8.0
 ## Shifts along the sidewalk tried in order (m).
@@ -38,6 +41,8 @@ static func build(buildings: Array[GlbPlacement]) -> DoorClearance:
 			continue
 		for e: Dictionary in BuildingAssets.entrances(key):
 			out._add(b.transform, e)
+		for r: Dictionary in StationCars.rules(key):
+			out._add_gate(b.transform, r)
 	return out
 
 
@@ -106,6 +111,17 @@ func sample_points(step: float = 1.0) -> PackedVector2Array:
 				d += step
 			a += step
 	return out
+
+
+## The way out of the gate of bay [param r] stays free up to the street.
+func _add_gate(xf: Transform3D, r: Dictionary) -> void:
+	var at: Vector2 = r["at"]
+	var dir: Vector2 = r["out"]
+	var out3 := (xf.basis * Vector3(dir.x, 0.0, dir.y)).normalized()
+	var pos := xf * Vector3(at.x, 0.0, at.y)
+	for k: int in GATE_ZONES:
+		var p := pos + out3 * DEPTH * k
+		add_zone(Vector2(p.x, p.z), Vector2(out3.x, out3.z), GATE_WIDTH)
 
 
 func _add(xf: Transform3D, e: Dictionary) -> void:

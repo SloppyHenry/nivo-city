@@ -98,7 +98,8 @@ func test_wheels_stay_on_the_road_when_the_body_leans() -> void:
 		car.parts.animate(car.physics, DT)
 	assert_true(car.physics.springs().x > 0.02, "taucht ein: %s" % car.physics.springs())
 	for w: Node3D in car.parts.wheels:
-		var at := car.transform * car.parts.scene.transform * w.position
+		var rest := GlbFlattener._relative(w, car.parts.scene).origin
+		var at := car.transform * car.parts.scene.transform * rest
 		assert_almost_eq(at.y, car.parts.model.radius(), 0.03, w.name)
 	car.free()
 

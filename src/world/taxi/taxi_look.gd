@@ -36,7 +36,9 @@ static func _stage(parts: PlayerCarModel) -> void:
 	for part: GeometryInstance3D in parts.scene.find_children(
 		"*", "GeometryInstance3D", true, false
 	):
-		part.visibility_range_end = from
+		# The interior already ends nearer.
+		if part.visibility_range_end <= 0.0:
+			part.visibility_range_end = from
 	far.visible = true
 	var coarse: Array[Node] = [far]
 	coarse.append_array(far.find_children("*", "GeometryInstance3D", true, false))

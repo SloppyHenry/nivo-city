@@ -1,0 +1,20 @@
+{
+	"models": {
+		"oeffentlich/feuerwache": [
+			{"at": [-14.75, -4.2], "floor": 0.25, "out": [0, -1], "door": 5.3, "gate": "tor_1", "lift": 3.75, "vehicle": "emg_fire_truck"},
+			{"at": [-9.25, -4.2], "floor": 0.25, "out": [0, -1], "door": 5.3, "gate": "tor_2", "lift": 3.75, "vehicle": "emg_fire_truck"},
+			{"at": [-3.75, -4.2], "floor": 0.25, "out": [0, -1], "door": 5.3, "gate": "tor_3", "lift": 3.75, "vehicle": ""},
+			{"at": [1.75, -5.4], "floor": 0.25, "out": [0, -1], "door": 4.1, "gate": "tor_4", "lift": 3.75, "vehicle": "emg_ambulance"},
+			{"at": [7.25, -5.9], "floor": 0.25, "out": [0, -1], "door": 3.6, "gate": "tor_5", "lift": 3.75, "vehicle": "emg_paramedic_suv"}
+		],
+		"justiz/polizeiwache": [
+			{"at": [-6.0, 5.0], "floor": 0.25, "out": [0, 1], "door": 3.5, "gate": "tor_garage", "lift": 2.25, "vehicle": "emg_police_patrol"}
+		]
+	},
+	"vehicles": {
+		"emg_ambulance": {"unit": "ambulance", "length": 5.5},
+		"emg_police_patrol": {"unit": "police", "length": 5.2},
+		"emg_fire_truck": {"unit": "fire", "length": 7.9},
+		"emg_paramedic_suv": {"unit": "", "length": 5.3}
+	}
+}

@@ -14,7 +14,7 @@ pub fn flags(sim: &TrafficSim, i: usize) -> u8 {
     let Some(s) = sim.signals.get(i) else {
         return 0;
     };
-    let unit = match super::traffic_services::unit_of(sim.drivers[i].id) {
+    let unit = match super::traffic_services::unit_of(sim, i) {
         super::services::AMBULANCE => AMBULANCE,
         super::services::POLICE => POLICE,
         _ => 0,
