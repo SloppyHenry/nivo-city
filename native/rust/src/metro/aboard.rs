@@ -1,6 +1,7 @@
 //! Places inside a car: whoever rides keeps the place relative to the car.
 
-use super::route::Spot;
+use super::doc::{Doc, Service};
+use super::route::{Route, Spot};
 use super::timetable::{Timetable, Train};
 
 /// Room inside a car around its middle: half width, half length, height above the rail.
@@ -67,4 +68,35 @@ pub fn aboard(t: &Timetable, q: &Train, p: [f64; 3]) -> Option<(u32, [f64; 3])> 
             l[0].abs() < HALF[0] && l[2].abs() < HALF[1] && l[1] > HEIGHT[0] && l[1] < HEIGHT[1];
         inside.then_some((n, l))
     })
+}
+
+/// A platform where trains of a line leave: station, its side (1 right of the axis, -1 left)
+/// and the last station they go to.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Call {
+    pub station: u32,
+    pub side: f64,
+    pub to: u32,
+}
+
+/// Where one gets on, for every stop and direction of the line `s`.
+pub fn calls(doc: &Doc, s: &Service) -> Vec<Call> {
+    let Ok(route) = Route::new(doc, s) else {
+        return Vec::new();
+    };
+    let last = s.stops.len() - 1;
+    let ways = [(true, s.stops[last], last), (false, s.stops[0], 0)];
+    let one = |k: usize, (forward, to, end): (bool, u32, usize)| {
+        let hall = doc.halls.iter().find(|h| h.station.id == s.stops[k])?;
+        let (h, at) = (&hall.station, route.spot(route.stops[k], forward));
+        let across = (at.z - h.z) * h.h.cos() - (at.x - h.x) * h.h.sin();
+        let call = Call {
+            station: h.id,
+            side: across.signum(),
+            to,
+        };
+        (k != end).then_some(call)
+    };
+    let all = (0..s.stops.len()).flat_map(|k| ways.map(|w| one(k, w)));
+    all.flatten().collect()
 }

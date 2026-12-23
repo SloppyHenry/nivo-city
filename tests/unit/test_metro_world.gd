@@ -39,6 +39,20 @@ func test_layout_of_the_map() -> void:
 	assert_true(MetroLayout.of(plain) == null)
 
 
+func test_signs_tell_the_platform() -> void:
+	var l := _layout()
+	var ends: Array[String] = []
+	for side: float in [-1.0, 1.0]:
+		ends.append_array(l.signs(l.halls[0].id, side))
+	ends.sort()
+	assert_eq(ends, ["U1 → Parkallee", "Züge gegenüber"] as Array[String])
+	var middle: Array[String] = []
+	for side: float in [-1.0, 1.0]:
+		middle.append_array(l.signs(l.halls[1].id, side))
+	middle.sort()
+	assert_eq(middle, ["U1 → Parkallee", "U1 → Westtor"] as Array[String])
+
+
 func test_ground_opens_at_the_stairs() -> void:
 	var m := Maps.make()
 	GroundOpenings.use(m)

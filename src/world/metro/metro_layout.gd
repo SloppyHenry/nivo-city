@@ -40,6 +40,8 @@ class Line:
 	var stops: Array[int] = []
 	var native: RefCounted
 	var trains := 0
+	## Where its trains leave: station, platform side (1 = +x, -1), last station each.
+	var calls := PackedFloat64Array()
 
 
 var native: RefCounted
@@ -92,6 +94,24 @@ func nearest(p: Vector2) -> Hall:
 	return best
 
 
+## What leaves from platform [param side] (1 = +x, -1) of station [param id], one text per
+## line and direction. A last stop only uses one platform, so the other one says so.
+func signs(id: int, side: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	var others := false
+	for l: Line in lines:
+		for i: int in range(0, l.calls.size(), 3):
+			if int(l.calls[i]) != id:
+				continue
+			if l.calls[i + 1] == side:
+				out.append("%s → %s" % [l.name, hall(int(l.calls[i + 2])).name])
+			else:
+				others = true
+	if out.is_empty():
+		out.append("Züge gegenüber" if others else "Kein Zugverkehr")
+	return out
+
+
 func _read(metro: Dictionary) -> bool:
 	var json := JSON.stringify(metro, "", true, true)
 	native = _parsed(json)
@@ -137,6 +157,7 @@ func _add_line(d: Dictionary, json: String) -> void:
 	line.cars = int(d.get("wagen", 1))
 	line.stops.assign((d["halte"] as Array).map(func(v: Variant) -> int: return int(v)))
 	line.trains = line.native.call(&"train_count")
+	line.calls = line.native.call(&"calls", line.id)
 	lines.append(line)
 
 

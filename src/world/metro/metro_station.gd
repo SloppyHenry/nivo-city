@@ -17,6 +17,9 @@ const LIFT_DOOR := Vector2(8.25, 6.25)
 const LIFT_DOOR_SIZE := Vector3(0.12, 2.4, 1.5)
 ## Name boards per module side: beside the axis and above the rail (m).
 const BOARD_AT := Vector2(7.04, 2.45)
+## Direction signs: width, upper edge beside the axis and above the rail (m).
+const SIGN_WIDTH := 3.0
+const SIGN_AT := Vector2(5.4, 3.9)
 
 var hall: MetroLayout.Hall
 var mouths := Node3D.new()
@@ -35,9 +38,12 @@ static func create(
 	out.add_child(out.mouths)
 	out.add_child(out._body)
 	out._build_modules(color)
+	for side: float in [-1.0, 1.0]:
+		out._build_signs(side, layout.signs(p_hall.id, side))
 	for s: MetroLayout.Shaft in layout.shafts:
 		if s.station == p_hall.id:
-			out._build_shaft(s, color, ground)
+			var side := signf((out.transform.affine_inverse() * s.xf.origin).x)
+			out._build_shaft(s, color, layout.signs(p_hall.id, side), ground)
 	return out
 
 
@@ -60,6 +66,16 @@ func _build_modules(color: Color) -> void:
 			_close_lifts(xf)
 
 
+## Hanging direction signs above platform [param side].
+func _build_signs(side: float, rows: PackedStringArray) -> void:
+	var n := roundi(hall.length / MetroKit.MODULE)
+	for i: int in range(1, n):
+		var board := MetroSign.create(rows, SIGN_WIDTH)
+		var z := i * MetroKit.MODULE - hall.length * 0.5
+		board.position = Vector3(side * SIGN_AT.x, SIGN_AT.y, z)
+		inside.add_child(board)
+
+
 ## Nobody uses the lifts yet: slab above, closed doors in front.
 func _close_lifts(xf: Transform3D) -> void:
 	for side: float in [-1.0, 1.0]:
@@ -70,7 +86,9 @@ func _close_lifts(xf: Transform3D) -> void:
 		_box(LIFT_DOOR_SIZE, Transform3D(Basis.IDENTITY, at), NeonPalette.METAL)
 
 
-func _build_shaft(s: MetroLayout.Shaft, color: Color, ground: Callable) -> void:
+func _build_shaft(
+	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, ground: Callable
+) -> void:
 	var local := transform.affine_inverse() * s.xf
 	if not s.used:
 		var at := Vector3(local.origin.x, SLAB_Y, local.origin.z)
@@ -79,7 +97,7 @@ func _build_shaft(s: MetroLayout.Shaft, color: Color, ground: Callable) -> void:
 	var stairs := MetroKit.mesh("treppe_fest")
 	_show(mouths, stairs, local)
 	_solid(MetroKit.shape(stairs), local)
-	var mouth := MetroMouth.create(s, color, ground)
+	var mouth := MetroMouth.create(s, color, rows, ground)
 	mouth.transform = local
 	mouths.add_child(mouth)
 

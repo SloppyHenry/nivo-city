@@ -1,6 +1,6 @@
 //! What one stands in: stairs, bent tunnels, places in a car.
 
-use super::aboard::{Pose, aboard};
+use super::aboard::{Pose, aboard, calls};
 use super::line::Line;
 use super::route::{LANE, Route};
 use super::shafts::shafts;
@@ -141,4 +141,38 @@ fn a_passenger_keeps_the_place_in_the_car() {
     let q = t.train(0, 1.0);
     let outside = Pose::new(t.car(&q, 2)).world([LANE, 0.95, 0.0]);
     assert!(aboard(&t, &q, outside).is_none(), "the platform is outside");
+}
+
+#[test]
+fn signs_name_the_platform_the_train_really_uses() {
+    let doc = line_doc();
+    let line = &doc.services[0];
+    let t = Timetable::new(Route::new(&doc, line).expect("route"), line);
+    let all = calls(&doc, line);
+    let last = line.stops.len() - 1;
+    assert_eq!(
+        all.len(),
+        2 * last,
+        "each direction leaves everywhere but at its end"
+    );
+    for second in 0..t.round.ceil() as usize {
+        let q = t.train(0, second as f64);
+        let Some(k) = q.stop else { continue };
+        let to = line.stops[if (q.forward && k != last) || k == 0 {
+            last
+        } else {
+            0
+        }];
+        let hall = &doc
+            .halls
+            .iter()
+            .find(|h| h.station.id == line.stops[k])
+            .expect("hall");
+        let s = &hall.station;
+        let at = Pose::new(t.car(&q, 0)).at;
+        let across = (at[2] - s.z) * s.h.cos() - (at[0] - s.x) * s.h.sin();
+        let fits = |c: &&super::aboard::Call| c.station == s.id && c.to == to;
+        let call = all.iter().find(fits).expect("call");
+        assert_eq!(call.side, across.signum(), "stop {k} at {second} s");
+    }
 }

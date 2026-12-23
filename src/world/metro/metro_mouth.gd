@@ -6,18 +6,26 @@ extends Node3D
 
 const POST := 0.1
 const SIGN_HEIGHT := 2.9
+## The direction sign spans the back end of the opening (m).
+const SIGN_WIDTH := 2.6
 ## Floor in front of the stairs (across, along) in m; it lies in the pavement.
 const FLOOR := Vector2(4.0, 3.0)
 const FLOOR_THICK := 0.3
 
 
-static func create(s: MetroLayout.Shaft, color: Color, ground: Callable) -> MetroMouth:
+## [param rows] tell where the trains of the platform below go.
+static func create(
+	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, ground: Callable
+) -> MetroMouth:
 	var out := MetroMouth.new()
 	var front := s.xf * Vector3(0.0, 0.0, -MetroLayout.OPENING.y * 0.5 - 1.0)
 	var lift := 0.0
 	if ground.is_valid():
 		lift = float(ground.call(front.x, front.z)) - s.xf.origin.y
 	out._build(color, lift)
+	var board := MetroSign.create(rows, SIGN_WIDTH)
+	board.position = Vector3(0.0, lift + SIGN_HEIGHT, MetroLayout.OPENING.y * 0.5)
+	out.add_child(board)
 	return out
 
 

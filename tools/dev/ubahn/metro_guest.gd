@@ -49,11 +49,13 @@ func _together() -> void:
 		if client.state.welcomed and not client.holding and _modes.avatar != null:
 			break
 	await _seconds(2.0)
-	var stairs: Object = _stairs(_metro.layout.halls[0].id, 0)
+	var stairs: Object = _stairs(_metro.layout.halls[0])
 	await _walk(stairs.xf * Vector3(0, 0, -7.5), 60.0)
-	await _walk(stairs.xf * Vector3(0, -5, 8.0), 20.0)
+	var foot: Vector3 = stairs.xf * Vector3(0, -5, 8.0)
+	await _walk(foot, 20.0)
 	var hall: Object = _metro.layout.halls[0]
 	var side := signf((hall.xf.affine_inverse() * _at()).x)
+	await _into_hall(hall, foot, side)
 	await _walk(hall.xf * Vector3(side * (4.6 + _spot), 0.95, 1.0 + 2.0 * _spot), 30.0)
 	_check("am Bahnsteig", _metro.walk.below(), _at())
 	var until := Time.get_ticks_msec() + 180000

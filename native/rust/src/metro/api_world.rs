@@ -1,7 +1,7 @@
 //! The subway as something to stand in: places of stations and stairs, bent tunnels and the
 //! place of a passenger.
 
-use super::aboard::{Pose, aboard};
+use super::aboard::{Pose, aboard, calls};
 use super::api_map::MetroMapNative;
 use super::line::Line;
 use super::mesh;
@@ -60,6 +60,17 @@ impl MetroMapNative {
     #[func]
     fn lines(&self) -> PackedInt32Array {
         self.doc.services.iter().map(|s| s.id as i32).collect()
+    }
+
+    /// Where trains of line `id` leave: station, platform side (1 = +x of the station, -1) and
+    /// last station they go to, each.
+    #[func]
+    fn calls(&self, id: u32) -> PackedFloat64Array {
+        let line = self.doc.services.iter().find(|s| s.id == id);
+        let all = line.map_or_else(Vec::new, |s| calls(&self.doc, s));
+        all.iter()
+            .flat_map(|c| [f64::from(c.station), c.side, f64::from(c.to)])
+            .collect()
     }
 
     /// All tracks: id and length each.

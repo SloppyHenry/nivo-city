@@ -51,7 +51,7 @@ func _boot() -> bool:
 
 
 func _ride() -> void:
-	var stairs: Object = _stairs(_metro.layout.halls[0].id, 0)
+	var stairs: Object = _stairs(_metro.layout.halls[0])
 	var top: Vector3 = stairs.xf * Vector3(0, 0, -7.5)
 	_modes.put(Vector2(top.x, top.z), 0.0, PlayerModeSwitch.Mode.FUSS)
 	await _seconds(1.5)
@@ -66,6 +66,7 @@ func _ride() -> void:
 	_check("unten am Bahnsteig", absf(_at().y + 5.0) < 0.1, _at())
 	var hall: Object = _metro.layout.halls[0]
 	var side := signf((hall.xf.affine_inverse() * foot).x)
+	await _into_hall(hall, foot, side)
 	await _walk(hall.xf * Vector3(side * 5.5, 0.95, 4.0), 25.0)
 	await _shot("3_bahnsteig", hall.xf * Vector3(side * 5.0, 1.0, -24.0))
 	await _walk(hall.xf * Vector3(0.0, 0.95, 4.0), 2.5)
@@ -150,14 +151,22 @@ func _leave(train: Object) -> void:
 	await _shot("8_oben", stairs.xf * Vector3(0, 0, -20))
 
 
+## From the foot of the stairs straight through the opening onto the platform.
+func _into_hall(hall: Object, foot: Vector3, side: float) -> void:
+	var at: Vector3 = hall.xf.affine_inverse() * foot
+	await _walk(hall.xf * Vector3(side * 5.5, 0.95, at.z), 6.0)
+
+
 func _left(t: Object) -> float:
 	var v: PackedFloat64Array = t.line.native.trains(_metro.now)
 	return v[t.index * 9 + 7]
 
 
-func _stairs(station: int, place: int) -> Object:
+## Used stairs of station [param hall] whose platform has trains.
+func _stairs(hall: Object) -> Object:
 	for s: Object in _metro.layout.shafts:
-		if s.station == station and s.place == place:
+		var side := signf((hall.xf.affine_inverse() * s.xf.origin).x)
+		if s.station == hall.id and s.used and "→" in _metro.layout.signs(hall.id, side)[0]:
 			return s
 	return null
 
