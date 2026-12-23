@@ -148,6 +148,7 @@ static func instantiate_piece(teil: String, farbe: String = "standard") -> Node3
 	_tune_pbr(node)
 	if farbe != "standard" and not farbe.is_empty():
 		_apply_color(node, teil, farbe)
+	HomeSurfaceLook.weave(node, teil)
 	return node
 
 

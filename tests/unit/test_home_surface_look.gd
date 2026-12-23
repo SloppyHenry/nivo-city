@@ -12,6 +12,22 @@ func test_every_look_belongs_to_a_preset_and_has_its_textures() -> void:
 		assert_true(float(sm.get_shader_parameter("surf_tile")) > 0.0, "%s has a tile size" % id)
 
 
+func test_plain_rug_is_woven_in_its_own_colour() -> void:
+	for id: String in HomeSurfaceLook.RUGS:
+		var node := HomeFurnishing.instantiate_piece(id)
+		var woven := 0
+		for n: Node in node.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			for s: int in mi.mesh.get_surface_count():
+				var sm := mi.get_active_material(s) as ShaderMaterial
+				if sm != null:
+					woven += 1
+					var tint: Color = sm.get_shader_parameter("surf_tint")
+					assert_true(tint.b > tint.r, "stays blue-grey")
+		assert_eq(woven, 1, id)
+		node.free()
+
+
 func test_wall_cut_reaches_outer_and_own_walls_of_a_bought_flat() -> void:
 	var room := InteriorRoom.new()
 	var floor_node := Node3D.new()
