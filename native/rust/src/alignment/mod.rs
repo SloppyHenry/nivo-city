@@ -8,8 +8,8 @@
 mod design;
 #[cfg(test)]
 mod design_tests;
-mod element;
-mod fit;
+pub(crate) mod element;
+pub(crate) mod fit;
 #[cfg(test)]
 mod tests;
 

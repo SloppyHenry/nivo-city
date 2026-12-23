@@ -79,3 +79,16 @@ func test_fence_open_where_a_street_runs() -> void:
 	for line: PackedVector2Array in IndustryFence.lines(lot, none, GATE, null, roads):
 		for v: Vector2 in line:
 			assert_false(roads.on_road(v, 0.0), "kein Zaun auf der Fahrbahn")
+
+
+## Both driveways of a gate stay free, out over the sidewalk and in through the gate.
+func test_driveways_stay_free() -> void:
+	var none: Array[PackedVector2Array] = []
+	var gates := IndustryFence.plan_gates(_lot(), none, GATE)
+	var doors := DoorClearance.build(gates)
+	var xf := gates[0].transform
+	for x: float in IndustryFence.LANES:
+		for z: float in [-10.0, -7.0, -5.0, 0.0]:
+			assert_true(doors.blocks(xf * Vector3(x, 0.0, z)), "Fahrspur %s/%s" % [x, z])
+	assert_false(doors.blocks(xf * Vector3(0.0, 0.0, -7.0)), "vor dem Pförtnerhaus")
+	assert_false(doors.blocks(xf * Vector3(11.0, 0.0, -7.0)), "neben dem Tor")
