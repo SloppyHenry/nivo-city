@@ -26,7 +26,7 @@ var _with_lan := true
 
 ## [param with_lan] false: only the public list.
 func _init(with_lan: bool = true) -> void:
-	super._init("SERVER SUCHEN", HINT, PAD_HINT)
+	super._init("Server suchen", HINT, PAD_HINT)
 	_with_lan = with_lan
 	name = "ServerBrowser"
 	limit_height(240.0)

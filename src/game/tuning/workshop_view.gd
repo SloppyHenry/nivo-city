@@ -232,7 +232,7 @@ static func _arrow(parent: Control, glyph: StringName, pressed: Callable) -> voi
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(22, 22)
-	b.add_child(WorkshopIcon.new(glyph, 22.0))
+	b.add_child(UiIcon.new(glyph, NeonPalette.UI_TEXT, 22.0))
 	b.pressed.connect(pressed)
 	parent.add_child(b)
 

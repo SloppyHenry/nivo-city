@@ -38,11 +38,11 @@ static func add_player_card(root: Control) -> PanelContainer:
 	card.offset_top = -60.0
 	card.offset_bottom = -30.0
 	root.add_child(card)
-	NeonMenuStyle.glass_panel(card, NeonMenuBg.Kind.CARD, 5.0)
+	NeonMenuStyle.glass_panel(card, NeonMenuBg.Kind.CARD, NeonMenuStyle.RADIUS)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	card.add_child(row)
-	var ring := NeonMenuIcon.new(&"user", NeonPalette.MOON, 18.0, 1.2)
+	var ring := UiIcon.new(&"user", NeonPalette.MOON, 18.0)
 	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(ring)
 	var col := VBoxContainer.new()

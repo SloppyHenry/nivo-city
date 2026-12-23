@@ -25,7 +25,10 @@ func _init(title: String, lo: float, hi: float, step: float, start: float, suffi
 	_suffix = suffix
 	value = start
 	add_theme_stylebox_override(
-		"panel", NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.35), 5, 5.0, 1.0, 0.78)
+		"panel",
+		NeonGlassStyle.glass(
+			Color(NeonPalette.NEON_VIOLET, 0.35), NeonMenuStyle.RADIUS, 5.0, 1.0, 0.78
+		)
 	)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
@@ -106,7 +109,10 @@ func _button(text: String, tip: String, direction: int) -> Button:
 	b.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
 	b.add_theme_stylebox_override("normal", NeonGlassStyle.empty_box(1.0, 0.0))
 	b.add_theme_stylebox_override(
-		"hover", NeonGlassStyle.glass(Color(NeonMenuStyle.rim, 0.8), 3, 1.0, 0.0, 0.5)
+		"hover",
+		NeonGlassStyle.glass(
+			Color(NeonMenuStyle.rim, 0.8), NeonMenuStyle.RADIUS_SMALL, 1.0, 0.0, 0.5
+		)
 	)
 	b.pressed.connect(nudge.bind(direction))
 	return b

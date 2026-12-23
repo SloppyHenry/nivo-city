@@ -75,7 +75,7 @@ static func _labels(theme: Theme) -> void:
 		NeonMenuStyle.box(
 			Color(NeonPalette.NIGHT_SKY.lerp(NeonPalette.FOG, 0.35), 0.95),
 			Color(NeonPalette.NEON_VIOLET, 0.7),
-			4,
+			NeonMenuStyle.RADIUS_SMALL,
 			3.0,
 			5.0,
 			3.0
@@ -153,7 +153,7 @@ static func _popups(theme: Theme) -> void:
 		NeonMenuStyle.box(
 			Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.35), 0.92),
 			Color(NeonMenuStyle.rim, 0.8),
-			4,
+			NeonMenuStyle.RADIUS_SMALL,
 			0.0,
 			5.0,
 			2.0
@@ -167,7 +167,7 @@ static func _popups(theme: Theme) -> void:
 ## Round bright knob of the sliders, like the one of the switches.
 static func _knob() -> Texture2D:
 	var shade := Gradient.new()
-	shade.offsets = PackedFloat32Array([0.0, 0.8, 1.0])
+	shade.offsets = PackedFloat32Array([0.0, 0.88, 1.0])
 	shade.colors = PackedColorArray(
 		[NeonPalette.MOON, NeonPalette.MOON, Color(NeonPalette.MOON, 0.0)]
 	)
@@ -176,8 +176,8 @@ static func _knob() -> Texture2D:
 	knob.fill = GradientTexture2D.FILL_RADIAL
 	knob.fill_from = Vector2(0.5, 0.5)
 	knob.fill_to = Vector2(1.0, 0.5)
-	knob.width = 10
-	knob.height = 10
+	knob.width = 9
+	knob.height = 9
 	return knob
 
 
@@ -242,7 +242,11 @@ static func _scrollbars(theme: Theme) -> void:
 
 static func _tabs(theme: Theme) -> void:
 	var clear := Color(NeonPalette.NIGHT_SKY, 0.0)
-	theme.set_stylebox("panel", "TabContainer", box(clear, NeonPalette.AMBIENT))
+	theme.set_stylebox(
+		"panel",
+		"TabContainer",
+		NeonMenuStyle.box(clear, Color(NeonMenuColors.violet, 0.45), NeonMenuStyle.RADIUS, 0.0, 4.0)
+	)
 	theme.set_stylebox("tab_selected", "TabContainer", underline(NeonMenuStyle.rim))
 	theme.set_stylebox("tab_unselected", "TabContainer", underline(NeonPalette.AMBIENT))
 	theme.set_stylebox("tab_hovered", "TabContainer", underline(NeonPalette.UI_TEXT_DIM))
@@ -276,7 +280,7 @@ static func _menu_entries(theme: Theme) -> void:
 	if medium != null:
 		theme.set_font("font", MENU_TITLE, medium)
 	theme.set_font_size("font_size", MENU_TITLE, UiFonts.SIZE + 1)
-	theme.set_color("font_color", MENU_TITLE, NeonMenuStyle.heading_color)
+	theme.set_color("font_color", MENU_TITLE, NeonPalette.MOON)
 
 
 ## Menu entry box: rounded glass, text indented for the icon slot.

@@ -52,8 +52,8 @@ static func label(parent: Node, text: String, size: int, col: Color, medium := f
 
 static func icon(
 	parent: Node, id: StringName, side: float, col: Color = NeonPalette.MOON
-) -> NeonMenuIcon:
-	var ic := NeonMenuIcon.new(id, col, side, 1.1)
+) -> UiIcon:
+	var ic := UiIcon.new(id, col, side)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(ic)
@@ -69,7 +69,7 @@ static func flat_icon(id: StringName, tip: String, side: Vector2) -> Button:
 	var clear := StyleBoxEmpty.new()
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state, clear)
-	var ic := NeonMenuIcon.new(id, NeonPalette.UI_TEXT, minf(side.x, side.y) - 3.0, 1.1)
+	var ic := UiIcon.new(id, NeonPalette.UI_TEXT, minf(side.x, side.y) - 3.0)
 	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(ic)
@@ -94,7 +94,7 @@ static func square(id: StringName, tip: String, lit: bool, cb: Callable, side :=
 	b.tooltip_text = tip
 	b.custom_minimum_size = Vector2(side, side)
 	NeonMenuStyle.style_button(b, lit)
-	var ic := NeonMenuIcon.new(id, NeonPalette.MOON, side * 0.6, 1.1)
+	var ic := UiIcon.new(id, NeonPalette.MOON, side * 0.6)
 	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(ic)
