@@ -12,7 +12,8 @@ const PREVIEW := "vorschau.png"
 const VERSION := 2
 ## Oldest version that is still read.
 const FIRST_VERSION := 1
-const MAX_BYTES := 64 * 1024
+## Room for every home a player can own, fully furnished (about 20 KB each).
+const MAX_BYTES := 2 * 1024 * 1024
 const SLOT_COUNT := 5
 const QUICK := "schnell"
 const AUTO := "auto"
@@ -168,6 +169,9 @@ static func sanitize(raw: Variant) -> Dictionary:
 	if not place.is_empty():
 		out["spieler"]["ort"] = place
 	out.merge(ServerSections.sanitize(d if int(version) == VERSION else _from_v1(d)))
+	# Furnished homes and the furniture storage; [method GameHost.restore] validates them.
+	if d.get("wohnungen") is Dictionary:
+		out["wohnungen"] = d["wohnungen"]
 	return out
 
 
