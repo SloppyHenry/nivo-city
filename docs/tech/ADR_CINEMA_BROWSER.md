@@ -1,6 +1,6 @@
 # ADR: Browser for the cinema screen
 
-Status: proposed. macOS (Apple M1) measured, Linux, Windows and Steam Deck not yet run.
+Status: proposed. macOS (Apple M1) works. Linux loses the video after about 30 s on a virtual display; a real Linux desktop, Windows and Steam Deck are not yet run.
 
 ## Decision so far
 
@@ -15,10 +15,21 @@ Use [Godot CEF](https://github.com/dsh0416/godot-cef) 2.2.1 (MIT, Rust, Chromium
 | CPU path | Works. Use `enable_accelerated_osr = false` on macOS. |
 | Load of the game process | About 9 % CPU without and 37 to 49 % with the browser in the test room, plus helper processes. |
 | Memory | Helper processes about 0.7 GB resident in sum (shared pages counted more than once). |
-| Frame time | Not measured: the machine was too busy for valid numbers. |
+| Frame time | 16.7 ms on average and at p99 over 150 s in the bare test room with vsync at 60 Hz. The cost inside the full game is not measured. |
+| Long run | 150 s without an interruption. |
 | Sync of two games | Within about 0.1 s once settled, measured on the audible sound; a few seconds off while joining, up to about 0.5 s in the window around a seek. |
 | Crash of GPU or page process | The game keeps running. After a page crash it gets `render_process_terminated`. |
 | Crash inside the game process | Not covered. Chromium's main part runs in the game process. |
+
+## Measured on Linux x86_64 (NVIDIA, virtual display without desktop, dummy audio)
+
+| Question | Result |
+|---|---|
+| Start | The page only loads with the switch `password-store=basic`. Without it nothing loads and no error is reported. |
+| CPU path | Picture and sound work, but in every run the player stops after about 25 to 35 s with error 5. Loading the video again does not help. |
+| Requests | All video requests are answered with status 200, so the allow list is not the cause. The cause is unknown; YouTube may not accept this environment as a normal viewer. |
+| GPU path | The video plays, but the screen stays empty: the virtual display has no DRI3. |
+| First import | The first headless import of the test project aborted with a core dump. It matters for CI and needs its own check. |
 
 ## Compressed size per platform
 
