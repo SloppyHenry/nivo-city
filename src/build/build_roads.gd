@@ -125,6 +125,7 @@ func _refresh_places_when_idle() -> void:
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		return
 	_life.refresh_places(_places_cells.all_placed())
+	CityGroundView.renew(_life, _graph, editor.plan, _map, _places_cells.all_placed())
 	_places_cells = null
 
 
@@ -294,5 +295,6 @@ func rebuild_life() -> void:
 		_graph_edits = editor.life_stamp()
 		_graph_roads = editor.edits
 	_life.rebuild_traffic(_graph, editor.plan)
+	CityGroundView.renew(_life, _graph, editor.plan, _map)
 	_life_edits = editor.life_stamp()
 	lanes_ms = float(Time.get_ticks_usec() - t0) / 1000.0

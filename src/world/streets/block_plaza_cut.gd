@@ -109,6 +109,7 @@ static func _piece(src: BlockFinder.Block, poly: PackedVector2Array) -> BlockFin
 	b.area_name = src.area_name
 	b.base_height = src.base_height
 	b.outer = src.outer
+	b.ring = src.ring
 	return b
 
 
