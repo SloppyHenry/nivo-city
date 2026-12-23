@@ -20,6 +20,8 @@ const DRIFT := 0.6
 ## often a parked car looks (s).
 const ENGINE_OFF := 0.8
 const CHECK_EVERY := 0.5
+## Deeper than this (m, water level above the car's origin) the car counts as under water.
+const UNDER := 1.4
 
 ## The car came back to the shore at [param at].
 signal returned(at: Vector2)
@@ -36,6 +38,8 @@ var _t := 0.0
 var _flooded := 0.0
 ## Height of the wheels while floating and sinking (the pose would put them back up).
 var _y := 0.0
+## Height in the last step, for the falling speed reported to the waves.
+var _last_y := 0.0
 
 
 static func attach(car: PlayerCar) -> CarWater:
@@ -120,6 +124,7 @@ func _step(delta: float, driven: bool) -> void:
 	if state != State.DRIVE:
 		_car.rotation.x = ClassDB.class_call_static(NATIVE, &"pitch", state, r.z, water.level)
 	_lights(not ClassDB.class_call_static(NATIVE, &"lights_out", state, r.z, water.level))
+	_report(phys)
 	if state != State.DRIVE:
 		_flooded += delta
 		wants_out = _flooded >= OUT_AFTER
@@ -136,7 +141,20 @@ func _lights(on: bool) -> void:
 		(l as Light3D).visible = on and (l.name != "Scheinwerfer" or not _car.is_parked())
 
 
+## Tells [member WaterQuery.bodies] where the car is in the water (waves, splashes, sounds).
+func _report(phys: CarPhysics) -> void:
+	var p := _car.position
+	var dir := Vector2(sin(phys.yaw), cos(phys.yaw)) * phys.speed
+	var vy := (p.y - _last_y) / maxf(get_physics_process_delta_time(), 0.001)
+	_last_y = p.y
+	var vel := Vector3(dir.x, vy, dir.y)
+	var deep := water.level - p.y
+	WaterQuery.bodies.report(_car, p, vel, deep, water.level, deep > UNDER)
+
+
 func _dry() -> void:
+	WaterQuery.bodies.report(_car, _car.position, Vector3.ZERO, 0.0, water.level)
+	_last_y = _car.position.y
 	if state != State.DRIVE and _car.engine != null and not _car.is_parked():
 		_car.engine.play()
 	state = State.DRIVE

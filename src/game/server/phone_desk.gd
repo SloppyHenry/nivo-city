@@ -42,7 +42,7 @@ static func mailbox(core: ServerCore, player: PlayerRecord) -> Dictionary:
 	for entry: Variant in out.get("nachrichten", []):
 		var with := str((entry as Dictionary).get("mit", ""))
 		if not names.has(with):
-			names[with] = _name(core, with)
+			names[with] = _name(core, player, with)
 	out["namen"] = names
 	return {"typ": PhoneMessage.POST_STAND, "spieler_id": player.id, "post": out}
 
@@ -72,7 +72,7 @@ static func note(
 		return []
 	player.post = done["post"]
 	core.dirty = true
-	return [PhoneMessage.arrived(player.id, done["nachricht"], _name(core, from))]
+	return [PhoneMessage.arrived(player.id, done["nachricht"], _name(core, player, from))]
 
 
 static func _change_app(
@@ -143,12 +143,16 @@ static func _directory(core: ServerCore, msg: Dictionary, player: PlayerRecord) 
 	}
 
 
-static func _name(core: ServerCore, id: String) -> String:
+## Name shown for [param id] in the mailbox of [param player], who may know them as a resident.
+static func _name(core: ServerCore, player: PlayerRecord, id: String) -> String:
 	var other := core.record(id)
 	if other != null:
 		return other.name
 	var npc := LifeRules.view({"kontakte": [{"id": id, "art": "npc", "seit": 0}]}, {})
 	for entry: Variant in npc.get("kontakte", []):
+		if str(entry["id"]) == id:
+			return str(entry["name"])
+	for entry: Dictionary in RelationRules.contacts(player.beziehungen):
 		if str(entry["id"]) == id:
 			return str(entry["name"])
 	if id == MarketDesk.SENDER:

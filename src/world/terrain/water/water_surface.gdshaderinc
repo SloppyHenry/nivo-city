@@ -5,6 +5,8 @@
 // see-through things, where the engine has no screen space reflections: WATER_FULL traces its
 // own. COLOR: r = depth 0..1, g = gradient 0..1, b = 1 river, a = half width / 64 m (rivers).
 
+#include "res://src/world/terrain/water/waves/water_waves.gdshaderinc"
+
 uniform vec3 deep_color : source_color;
 uniform vec3 shallow_color : source_color;
 uniform vec3 foam_color : source_color;
