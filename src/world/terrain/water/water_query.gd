@@ -33,6 +33,9 @@ static func available() -> bool:
 
 ## Water at [param pos] (xz of a Vector3, or a Vector2).
 static func at(pos: Variant) -> WaterSample:
+	var pool := HousePools.at(pos)
+	if pool != null:
+		return pool.sample()
 	var p := _xz(pos)
 	var n := _lookup()
 	if n == null:
@@ -44,8 +47,8 @@ static func at(pos: Variant) -> WaterSample:
 static func at_many(points: PackedVector2Array) -> PackedFloat32Array:
 	var n := _lookup()
 	if n == null:
-		return PackedFloat32Array()
-	return n.call(&"sample_many", points)
+		return HousePools.overlay(points, PackedFloat32Array())
+	return HousePools.overlay(points, n.call(&"sample_many", points))
 
 
 ## Mask of the water deeper than [param below] on a grid ([CityBed]); empty without the library.
@@ -102,6 +105,7 @@ static func reset() -> void:
 	_city_widths.clear()
 	_city_lakes.clear()
 	_native = null
+	HousePools.clear()
 	bodies.clear()
 	stairs.clear()
 

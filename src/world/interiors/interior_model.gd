@@ -21,6 +21,8 @@ const CEILING_ENERGY := 1.5
 const CEILING_RANGE := 8.0
 ## Fill lights of a whole house with stairs.
 const MAX_FILL := 20
+## The ground floor of a house with a basin reaches this far down (m).
+const DUG := 6.0
 
 var key := ""
 var entry: Dictionary = {}
@@ -45,6 +47,7 @@ var _shell: ArrayMesh = null
 var _extra: Array[ArrayMesh] = []
 var _ceiling: ArrayMesh = null
 var _unsplit := false
+var _dug := false
 var _inner_s: Array = []
 var _shell_s: Array = []
 var _extra_s: Array = []
@@ -113,7 +116,7 @@ func is_instance() -> bool:
 func floor_data(index: int, with_shell: bool) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	index = clampi(index, 0, floors - 1)
-	var y0 := index * floor_height
+	var y0 := index * floor_height - (DUG if _dug and index == 0 else 0.0)
 	var y1 := y0 + floor_height if floors > 1 else 1000.0
 	var visual: Array[ArrayMesh] = []
 	var solid := []
@@ -255,6 +258,7 @@ func _fill_order() -> Array:
 
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
+	_dug = ex.has(BuildingPlaces.WATER)
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	room_meta = {

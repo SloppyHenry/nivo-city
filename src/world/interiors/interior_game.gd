@@ -275,6 +275,7 @@ func _attach(avatar: AvatarController) -> void:
 	if avatar != null:
 		avatar.blocker = _block
 		avatar.camera_clip = _clip
+		avatar.swim.rim = _rim
 
 
 func _block(from: Vector3, to: Vector3) -> Variant:
@@ -285,6 +286,13 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 	if streamer.is_riding() or _panel != null or editor.active or look_open:
 		return from
 	return InteriorBody.move(_avatar.get_world_3d().direct_space_state, from, to)
+
+
+## Floor beside a basin in the house ([member AvatarSwim.rim]); null outdoors.
+func _rim(at: Vector3) -> Variant:
+	if _avatar == null or _closest(at, true) < 0:
+		return null
+	return InteriorBody.floor_at(_avatar.get_world_3d().direct_space_state, at, at.y)
 
 
 func _clip(pivot: Vector3, at: Vector3) -> Vector3:
