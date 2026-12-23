@@ -58,6 +58,10 @@ impl Wirkung {
 pub fn nutzung(def: &MoebelDef) -> &'static str {
     let id = def.id.as_str();
     let hat = |teile: &[&str]| teile.iter().any(|t| id.contains(t));
+    // Names that only sound like a seat, a radio or a fridge with food in it.
+    if hat(&["werkbank", "laborbank", "blutbank", "waschanlage"]) {
+        return "";
+    }
     if def.untergruppe == "bett" || id.starts_with("bett") || id.contains("hochbett") {
         SCHLAFEN
     } else if hat(&["sofa", "sessel", "stuhl", "hocker", "bank"]) && !hat(&["tisch", "schulbank"]) {

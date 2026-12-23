@@ -8,8 +8,9 @@ const LOW := 0.2
 const HIGH := 0.85
 const HIGH_BUNK := 1.7
 const USES := {"sitzen": SeatPoint.SEAT, "schlafen": SeatPoint.BED}
+const BUNKS: PackedStringArray = ["hochbett", "etagenbett"]
 ## Seats without a back, the same from all sides.
-const ROUND: PackedStringArray = ["hocker", "kapsel", "pod", "hochbett"]
+const ROUND: PackedStringArray = ["hocker", "kapsel", "pod", "hochbett", "etagenbett"]
 
 
 func test_backs_are_behind_and_points_on_the_cushion() -> void:
@@ -23,8 +24,9 @@ func test_backs_are_behind_and_points_on_the_cushion() -> void:
 		var teil := str(m["id"])
 		var node := (load(DIR % [m["ordner"], teil]) as PackedScene).instantiate() as Node3D
 		if not _any(teil, ROUND):
-			var back := _top_z(node)
-			assert_true(back > 0.02, "%s: back at z %.2f" % [teil, back])
+			var turn := SeatPoint.turn(node, teil, str(USES[use]))
+			var back := _top(node).dot(Vector3.BACK.rotated(Vector3.UP, turn))
+			assert_true(back > 0.02, "%s: back at %.2f" % [teil, back])
 		if str(m["ordner"]) == "wohnungsmoebel":
 			_points(node, m, str(USES[use]))
 		node.free()
@@ -46,14 +48,16 @@ func _points(node: Node3D, m: Dictionary, art: String) -> void:
 	assert_false(points.is_empty(), "%s has no point to sit or lie" % teil)
 	for p: Node3D in points:
 		var at := SeatPoint._local(p, node)
+		if at.y < SeatPoint.LOW:
+			at = SeatPoint._on_top(node, at)
 		var inside := absf(at.x) < float(m["breite"]) * 0.5 and absf(at.z) < float(m["tiefe"]) * 0.5
 		assert_true(inside, "%s: point %s beside the piece" % [teil, at])
-		var top := HIGH_BUNK if teil.contains("hochbett") else HIGH
+		var top := HIGH_BUNK if _any(teil, BUNKS) else HIGH
 		assert_true(at.y > LOW and at.y < top, "%s: point at height %.2f" % [teil, at.y])
 
 
-## Mean z of the highest fifth of the model.
-static func _top_z(node: Node3D) -> float:
+## Middle of the highest fifth of the model.
+static func _top(node: Node3D) -> Vector3:
 	var all := PackedVector3Array()
 	var lo := INF
 	var hi := -INF
@@ -66,11 +70,11 @@ static func _top_z(node: Node3D) -> float:
 			all.append(at)
 			lo = minf(lo, at.y)
 			hi = maxf(hi, at.y)
-	var sum := 0.0
+	var sum := Vector3.ZERO
 	var count := 0
 	for v: Vector3 in all:
 		if v.y > lerpf(lo, hi, 0.8):
-			sum += v.z
+			sum += v
 			count += 1
 	return sum / maxf(count, 1.0)
 
