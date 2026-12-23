@@ -179,20 +179,24 @@ static func wall(t: SceneTree, m: Node) -> void:
 	# Low over the river, looking at the wall: rings run against it and back.
 	await look(t, at + Vector3(-7.0, 2.0, 1.5), at + Vector3(1.0, 0.0, 1.5), 50)
 	await t.call("shot", "kaimauer_ringe", true)
-	await swim_rain(t, a)
+	await swim_rain(t, m, a)
 
 
-## Swims on from the wall: wake in a flat view, then rain rings on the same water.
-static func swim_rain(t: SceneTree, a: Node3D) -> void:
+## Turns away from the wall (east) and swims west over open water: the wake from behind, then
+## rain rings on the same water, the camera at the wall looking out over the river.
+static func swim_rain(t: SceneTree, m: Node, a: Node3D) -> void:
+	var at := a.global_position
+	m.call("put", Vector2(at.x, at.z), PI / 2, 1)
+	await t.call("frames", 20)
 	SWIM.press("vor", true, false)
-	await follow(t, a, Vector3(0, 2.0, 5.0), 3.0)
-	await flat(t, a, 1.0)
+	await follow(t, a, Vector3(4.5, 2.0, 0.6), 4.0)
 	SWIM.press("vor", false, false)
 	t.call("check", "editor: schwimmt weiter", SWIM.posture(a) == 2, SWIM.line(a))
 	await t.call("shot", "editor_kielwasser", true)
 	var wv: GDScript = load(WEATHER)
 	wv.set("forced", "regen")
-	await flat(t, a, 10.0)
+	var p := a.global_position
+	await look(t, p + Vector3(4.0, 1.8, 0.0), p + Vector3(-20.0, 0.0, 0.0), 600)
 	t.call("check", "editor: regnet", float(wv.get("rain_now")) > 0.3, "%s" % wv.get("rain_now"))
 	await t.call("shot", "editor_regen", true)
 	wv.set("forced", "klar")

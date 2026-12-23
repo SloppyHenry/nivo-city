@@ -37,7 +37,7 @@ void fragment() {
 	// Flank of the moved water: > 0 where it faces the camera, so one side of a ring is lighter,
 	// the other darker, and the calm water shows between them.
 	vec3 eye = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
-	float flank = dot(stir, normalize(eye.xz + vec2(0.0001))) * 1.6;
+	float flank = dot(stir, normalize(eye.xz + vec2(0.0001))) * 1.1;
 	body *= 1.0 + (0.5 * (slope.x + slope.y) + flank) * (1.0 - calm);
 
 	// A narrow quiet seam at the edge, white water on rapids.

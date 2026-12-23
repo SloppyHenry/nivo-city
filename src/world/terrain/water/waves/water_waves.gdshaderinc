@@ -8,8 +8,8 @@ global uniform vec4 wave_info;
 
 // Height of the field turned into slope; slopes are bent softly towards WAVE_TOP so a steep
 // ring never tilts the normal so far that the reflection sits at its limit everywhere.
-const float WAVE_GAIN = 2.0;
-const float WAVE_TOP = 0.32;
+const float WAVE_GAIN = 2.5;
+const float WAVE_TOP = 0.42;
 // Rain: cell size in m, rings per cell and second, ring life, distance where they fade (m).
 const float RAIN_CELL = 0.55;
 const float RAIN_RATE = 0.7;
@@ -74,13 +74,14 @@ vec2 rain_rings(vec2 p, float dist) {
 }
 
 // Foam of splashes broken into flakes: a threshold on fine noise, never more than a quarter
-// of the surface covered, so it never lies on the water like a sheet.
+// of the surface covered and thinning fast, so it never lies on the water like a sheet.
 float foam_flakes(vec2 p, float foam) {
 	if (foam <= 0.02) {
 		return 0.0;
 	}
 	vec2 c = floor(p * 16.0);
 	float n = wave_hash(c) * 0.6 + wave_hash(floor(p * 5.0) + 7.3) * 0.4;
-	float cover = min(foam * 0.6, 0.3);
-	return n < cover ? 0.7 : 0.0;
+	// Square: fresh foam covers up to a quarter, after 1 s (foam ~0.3) under a tenth, then gone.
+	float cover = min(foam * foam * 0.3, 0.25);
+	return n < cover ? 0.55 : 0.0;
 }
