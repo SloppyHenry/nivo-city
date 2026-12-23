@@ -7,6 +7,8 @@ extends RefCounted
 enum Part { LEGS, BODY, HEAD, ARM_LEFT, ARM_RIGHT }
 
 const SHADER := preload("res://src/world/arena/audience_figure.gdshader")
+## Colors of hair and faces in the shader.
+const LOOKS := 5
 ## Middle and size of the boxes (m); the figure looks to -z.
 const BOXES: Array[Array] = [
 	[Part.LEGS, Vector3(-0.09, 0.4, 0.0), Vector3(0.14, 0.8, 0.17)],
@@ -35,8 +37,8 @@ static func material() -> ShaderMaterial:
 	var out := ShaderMaterial.new()
 	out.shader = SHADER
 	out.set_shader_parameter(&"legs", NeonPalette.METAL_DARK)
-	out.set_shader_parameter(&"casing", NeonPalette.METAL)
-	out.set_shader_parameter(&"face", NeonPalette.NEON_CYAN)
+	out.set_shader_parameter(&"hair", PackedColorArray(NeonPalette.HAIR_COLORS.slice(0, LOOKS)))
+	out.set_shader_parameter(&"face", PackedColorArray(NeonPalette.NEON_COLORS.slice(0, LOOKS)))
 	return out
 
 

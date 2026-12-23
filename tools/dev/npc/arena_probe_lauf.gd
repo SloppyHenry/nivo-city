@@ -10,13 +10,13 @@ const NOON := 900.0
 const SPOT := {"typ": Arena.PROP, "x": 551.5, "z": -264.0, "rot": 90.0}
 ## Pictures: name, eye and goal in the hall's space.
 const VIEWS := {
-	"vorplatz": [Vector3(30, 5, -118), Vector3(0, 14, -40)],
+	"vorplatz": [Vector3(18, 7, -104), Vector3(0, 14, -40)],
 	"fern": [Vector3(150, 40, -330), Vector3(0, 12, 0)],
 	"foyer": [Vector3(-26, 3, -57), Vector3(20, 4, -58)],
 	"saal_hinten": [Vector3(9, 2.2, -15), Vector3(0, 7, 30)],
-	"rang": [Vector3(-27, 9, -20), Vector3(4, 3, 24)],
+	"rang": [Vector3(-30, 14, -30), Vector3(4, 3, 24)],
 	"buehne": [Vector3(3, 3.6, 24), Vector3(-2, 6, -20)],
-	"menge": [Vector3(10, 1.7, 8), Vector3(4, 2, -4)],
+	"menge": [Vector3(10, 3.4, 14), Vector3(5, 1, 0)],
 }
 ## The way of a player from the forecourt through a tunnel to the floor (x, z).
 const WAY: Array[Vector2] = [
@@ -51,13 +51,14 @@ func start() -> void:
 func _place() -> void:
 	var world := get_tree().current_scene
 	var interiors := world.get_node("InteriorGame") as InteriorGame
+	var life := world.get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife
 	if interiors.halls.is_empty():
 		var map := MapSource.map_for(MapSource.LEGACY_PLAN)
 		map.props.append(SPOT)
+		life.ground.show_ground(life.ground.data)
 		ArenaSetup.attach(world, _use.client, interiors)
 		map.props.pop_back()
 	_hall = interiors.halls[0]
-	var life := world.get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife
 	var ground := Arena.heights(_hall.transform, life.road.ground_at)
 	print("ARENA bei %s, Boden %.2f bis %.2f m" % [_hall.position, ground.x, ground.y])
 
@@ -120,6 +121,7 @@ func _walk_in() -> void:
 	var goal := WAY[-1]
 	_check(Vector2(at.x, at.z).distance_to(goal) < 0.5, "im Innenraum, bei %s" % at)
 	_check(absf(at.y) < 0.1, "Füße auf %.2f m" % at.y)
+	await _wait(3.0)
 	await _save("spieler_innenraum")
 	await _walk_to(_hall.to_global(Vector3(16.5, 0.0, 0.0)))
 	await _walk_to(_hall.to_global(Vector3(30.0, 0.0, 0.0)))

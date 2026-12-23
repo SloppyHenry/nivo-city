@@ -4,8 +4,8 @@ render_mode diffuse_lambert, specular_disabled;
 // phase of the moves, 1 = seated, how readily the arms go up, height.
 
 uniform vec3 legs : source_color;
-uniform vec3 casing : source_color;
-uniform vec3 face : source_color;
+uniform vec3 hair[5] : source_color;
+uniform vec3 face[5] : source_color;
 // Seconds of the show, how much everybody moves (0..1) and 1 while they clap.
 uniform float beat_s = 0.0;
 uniform float energy = 0.0;
@@ -17,12 +17,16 @@ const vec3 SHOULDER = vec3(0.26, 1.3, 0.0);
 
 varying flat float part;
 varying vec3 own;
+varying vec3 at;
+varying flat int look;
 
 void vertex() {
 	part = UV.x;
 	float along = UV.y;
 	vec4 me = INSTANCE_CUSTOM;
 	own = NORMAL;
+	at = VERTEX;
+	look = int(me.x * 97.0);
 	float move = energy * (me.y > 0.5 ? 0.25 : 1.0);
 	bool arm = part > 2.5;
 	if (arm) {
@@ -58,11 +62,18 @@ void fragment() {
 	if (part < 0.5) {
 		col = legs;
 	} else if (part > 1.5 && part < 2.5) {
-		col = casing;
-		// Monitor heads: the front is the screen.
-		glow = step(0.5, -own.z);
+		col = hair[look % 5];
+		if (own.z < -0.5) {
+			// Monitor heads: the front is a dark screen with two eyes and a mouth.
+			vec2 p = vec2(abs(at.x), at.y - 1.52);
+			bool eye = abs(p.x - 0.065) < 0.022 && abs(p.y - 0.03) < 0.035;
+			bool mouth = p.x < 0.05 && abs(p.y + 0.07) < 0.012;
+			bool rim = p.x > 0.135 || abs(p.y) > 0.125;
+			col = rim ? col : legs * 0.3;
+			glow = eye || mouth ? 1.0 : 0.0;
+		}
 	}
 	ALBEDO = col;
-	EMISSION = face * glow * 0.35;
+	EMISSION = face[(look / 5) % 5] * glow;
 	ROUGHNESS = 1.0;
 }

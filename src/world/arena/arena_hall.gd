@@ -30,12 +30,16 @@ const ROOF_Y := 48.0
 const OUTSIDE_BRIGHT := 1.5
 const INSIDE_BRIGHT := 1.15
 const LAMP_FADE_M := 90.0
+## Energy of a lamp that reaches [constant LAMP_REACH] m; it grows with the square of the reach,
+## so high halls get as bright as low rooms.
 const LAMP_ENERGY := 1.4
+const LAMP_REACH := 7.0
 ## The list of seats gives the height one sits at, the figures stand on the floor (m).
 const SEAT_Y := 0.45
 ## Where the audience sits: stands and boxes, not foyer, corridors or dressing rooms (x, z).
 const STANDS := Rect2(-37.0, -37.0, 74.0, 74.0)
 ## Small parts without a section of their own.
+const INDOORS: Array[String] = ["foyer", "foyer_glas", "umgang", "saal", "rang", "vip", "backstage"]
 const PARTS_OF := {"aufzug": "backstage", "tuer": "huelle"}
 var walls: Array[LedWall] = []
 ## Seats: x, y, z in the hall and degrees about y (0 looks to -z).
@@ -205,7 +209,10 @@ func _sort_in(mesh: MeshInstance3D, motifs: Dictionary) -> void:
 			_add_to("led_innen", mesh)
 	elif label.begins_with(PREFIX):
 		var section := label.trim_prefix(PREFIX)
-		_add_to(PARTS_OF.get(section.get_slice("_", 0), section), mesh)
+		section = PARTS_OF.get(section.get_slice("_", 0), section)
+		_add_to(section, mesh)
+		if section in INDOORS:
+			InteriorLook.apply(mesh)
 
 
 func _add_to(section: String, mesh: Node3D) -> void:
@@ -232,7 +239,7 @@ func _lamp(l: Dictionary) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(float(l["x"]), float(l["z"]), -float(l["y"]))
 	lamp.omni_range = float(l["reichweite_m"])
-	lamp.light_energy = LAMP_ENERGY
+	lamp.light_energy = LAMP_ENERGY * pow(lamp.omni_range / LAMP_REACH, 2.0)
 	lamp.light_color = Color.html(str(l["farbe"]))
 	lamp.distance_fade_enabled = true
 	lamp.distance_fade_begin = LAMP_FADE_M

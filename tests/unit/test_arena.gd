@@ -198,3 +198,24 @@ func test_named_surfaces_get_their_tiles() -> void:
 	assert_almost_eq(tiled.uv1_scale.x, 0.25)
 	assert_true((root.get_child(1) as MeshInstance3D).get_surface_override_material(0) == null)
 	root.free()
+
+
+## The shader takes this many colors for hair and faces.
+func test_colors_of_the_figures_fill_the_shader() -> void:
+	for part: StringName in [&"hair", &"face"]:
+		var colors: PackedColorArray = AudienceFigure.material().get_shader_parameter(part)
+		assert_eq(colors.size(), AudienceFigure.LOOKS)
+
+
+func test_no_grass_grows_on_the_lot() -> void:
+	var ground := CityGround.new()
+	ground.rings = [
+		PackedVector2Array([Vector2(0, 0), Vector2(99, 0), Vector2(99, 99), Vector2(0, 99)])
+	]
+	ground.bases = PackedByteArray([CityGround.Kind.LAWN])
+	var lot := PackedVector2Array(
+		[Vector2(20, 20), Vector2(60, 20), Vector2(60, 60), Vector2(20, 60)]
+	)
+	var lots: Array[PackedVector2Array] = [lot]
+	assert_true(int(ground.field([]).call(&"grass_at", Vector2(40, 40))) > 0, "lawn")
+	assert_eq(int(ground.field([], [], lots).call(&"grass_at", Vector2(40, 40))), 0, "lot")

@@ -64,9 +64,25 @@ static func heights(xf: Transform3D, ground: Callable) -> Vector2:
 static func outline(xf: Transform3D) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p: Vector2 in OUTLINE:
-		var q := xf * Vector3(p.x, 0.0, p.y)
-		out.append(Vector2(q.x, q.z))
+		out.append(_flat(xf, p))
 	return out
+
+
+## The lots of all arenas on the map (x, z): no grass grows there.
+static func lots() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for xf: Transform3D in spots(func(_x: float, _z: float) -> float: return 0.0):
+		var lot := PackedVector2Array()
+		for p: Vector2 in [LOT.position, Vector2(LOT.end.x, LOT.position.y), LOT.end]:
+			lot.append(_flat(xf, p))
+		lot.append(_flat(xf, Vector2(LOT.position.x, LOT.end.y)))
+		out.append(lot)
+	return out
+
+
+static func _flat(xf: Transform3D, p: Vector2) -> Vector2:
+	var q := xf * Vector3(p.x, 0.0, p.y)
+	return Vector2(q.x, q.z)
 
 
 ## Makes the arenas solid for cars and pedestrians.
