@@ -1,7 +1,7 @@
 //! Where the driver gets out: on dry land if some is in reach, else to the shallowest place
 //! at the bank, otherwise into the water beside the hull; never into a wall and never onto ground too high to climb.
 
-use super::{HALF, REACH, V2, water_at, world};
+use super::{HALF, REACH, V2, world};
 use crate::solid::grid::{Figure, Solids};
 use crate::water::query::Scene;
 use crate::water::swim::CLIMB;
@@ -13,9 +13,9 @@ const BESIDE: f32 = 0.6;
 
 /// The place and whether it is land.
 pub fn spot(water: &Scene, solids: Option<&Solids>, at: V2, yaw: f32, f: Figure) -> (V2, bool) {
-    let level = water_at(water, at).level;
+    let level = water.sample(at[0], at[1]).level;
     let level = if level.is_nan() {
-        water_at(water, at).bed
+        water.sample(at[0], at[1]).bed
     } else {
         level
     };
@@ -32,7 +32,7 @@ pub fn spot(water: &Scene, solids: Option<&Solids>, at: V2, yaw: f32, f: Figure)
         let d = BESIDE + 0.35 * i as f32;
         for (dir, base) in around() {
             let p = world(at, yaw, [base[0] + dir[0] * d, base[1] + dir[1] * d]);
-            let s = water_at(water, p);
+            let s = water.sample(p[0], p[1]);
             let from = world(at, yaw, [base[0] + dir[0] * 0.3, base[1] + dir[1] * 0.3]);
             if s.depth() < WET_FEET {
                 let better = shallow.is_none_or(|(_, d)| s.depth() < d - 0.05);

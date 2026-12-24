@@ -11,9 +11,6 @@ mod node;
 #[cfg(test)]
 mod tests;
 
-use crate::water::grid::Grid;
-use crate::water::query::{Sample, Scene};
-
 pub type V2 = [f32; 2];
 
 /// Half width and half length (m) of the hull.
@@ -26,32 +23,6 @@ pub const AIR: f32 = 1.9;
 pub const DEPTH: f32 = DRAUGHT + 0.1;
 /// Reach (m) from the hull for getting in, and out onto land.
 pub const REACH: f32 = 3.5;
-
-/// The ground of a map is drawn this much below its height (`TerrainMesh.SINK`).
-const SINK: f32 = 0.25;
-
-/// Water at `p` as a boat finds it. The city water has one flat level and knows no hills: where
-/// the ground of the map lies over it, there is land.
-pub fn water_at(water: &Scene, p: V2) -> Sample {
-    let s = water.sample(p[0], p[1]);
-    let f = &water.field;
-    let g = Grid {
-        heights: &f.heights,
-        cols: f.cols,
-        rows: f.rows,
-        ox: f.ox,
-        oz: f.oz,
-        cell: f.cell,
-    };
-    if !s.wet() || !g.valid() {
-        return s;
-    }
-    let ground = g.height_at(p[0], p[1]);
-    if ground - SINK > s.level && water.city.at(p[0], p[1]).is_some() {
-        return Sample::dry(ground);
-    }
-    s
-}
 
 /// Bow direction (xz) of `yaw`: 0 = +z, increasing turns left (as for cars).
 pub fn bow(yaw: f32) -> V2 {

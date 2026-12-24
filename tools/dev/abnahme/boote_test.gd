@@ -233,9 +233,10 @@ func _side(body: Node3D, name: String, off: Vector3, settle := true) -> void:
 
 func _save(name: String) -> void:
 	print("BOOTE BILD %s modus=%s" % [name, _modes().get("mode")])
+	var water: GDScript = load("res://tools/dev/abnahme/boote_wasser.gd")
+	water.call("camera_above", self, name)
 	if name in ["liegeplatz", "schnelle_fahrt_seite"]:
 		var boat: Node3D = _fleet().get("boats")[0]
-		var water: GDScript = load("res://tools/dev/abnahme/boote_wasser.gd")
 		water.call("measure", self, boat, name)
 		water.call("open_sky", self, boat)
 	if DisplayServer.get_name() == "headless":

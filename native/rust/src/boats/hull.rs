@@ -3,7 +3,7 @@
 //! ends up anywhere it does not fit.
 
 use super::dynamics::Boat;
-use super::{AIR, DEPTH, DRAUGHT, HALF, V2, water_at, world};
+use super::{AIR, DEPTH, DRAUGHT, HALF, V2, world};
 use crate::sim::traffic_wreck::overlap_sized;
 use crate::solid::grid::Solids;
 use crate::water::query::Scene;
@@ -73,7 +73,7 @@ pub fn probes() -> impl Iterator<Item = V2> {
 impl Around<'_> {
     /// Why no hull may be over `p`, seen from a boat floating at `level`.
     fn blocked(&self, p: V2, level: f32) -> bool {
-        let s = water_at(self.water, p);
+        let s = self.water.sample(p[0], p[1]);
         !s.wet()
             || s.depth() < DEPTH
             || (s.level - level).abs() > LEVEL_STEP
@@ -83,7 +83,7 @@ impl Around<'_> {
 
     /// Water level under the middle of the hull; NAN on land.
     fn level(&self, at: V2) -> f32 {
-        water_at(self.water, at).level
+        self.water.sample(at[0], at[1]).level
     }
 
     /// Number of hull points that lie where they must not.

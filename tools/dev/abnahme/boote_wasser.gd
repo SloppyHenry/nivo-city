@@ -24,6 +24,17 @@ static func measure(test: Object, boat: Node3D, name: String) -> void:
 		print("BOOTE TIEFGANG %s %s" % [name, info])
 
 
+## The camera of picture [param name] must not be below the drawn ground.
+static func camera_above(test: Object, name: String) -> void:
+	var tiles: Node = (test.call("_scene") as Node).get_node_or_null(^"TerrainView")
+	var cam: Camera3D = (test.call("_sv") as SubViewport).get_camera_3d()
+	if tiles == null or cam == null:
+		return
+	var over := _surface(tiles, cam.global_position, 0)
+	var free := is_nan(over) or over < cam.global_position.y
+	test.call("check", "Kamera über dem Boden, " + name, free, "%.2f" % over)
+
+
 ## The boat must lie under the open sky: no ground drawn over it.
 static func open_sky(test: Object, boat: Node3D) -> void:
 	var tiles: Node = (test.call("_scene") as Node).get_node_or_null(^"TerrainView")
