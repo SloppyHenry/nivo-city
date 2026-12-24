@@ -165,6 +165,12 @@ impl WaterQueryNative {
         PackedByteArray::from(t.as_slice())
     }
 
+    /// City water below the ground of the map counts (true) or is land (false, the default).
+    #[func]
+    fn set_covered(&mut self, on: bool) {
+        self.scene.covered = on;
+    }
+
     /// true if anything wet is known.
     #[func]
     fn has_water(&self) -> bool {

@@ -46,6 +46,26 @@ func test_editor_river_and_basin() -> void:
 	assert_eq(many.size(), 2 * WaterQuery.STRIDE)
 
 
+## The city river runs on below the hills of a map: land there, for the lookup and for whoever
+## asks many points. What draws the city water sees all of it, whatever map is in use.
+func test_city_water_below_the_ground_is_land() -> void:
+	WaterQuery.use_city(_city(), 8.0)
+	var spots := PackedVector2Array([Vector2(40, 0), Vector2(160, 0)])
+	var before := WaterQuery.at_many(spots)
+	var f := HeightField.create(Rect2(-64, -64, 384, 128))
+	for i: int in f.heights.size():
+		f.heights[i] = 6.0 if i % f.cols > f.cols / 2 else 0.0
+	WaterQuery.use_field(f)
+	assert_true(WaterQuery.at(spots[0]).wet(), "Gelände 0: Wasser wie bisher")
+	var hill := WaterQuery.at(spots[1])
+	assert_false(hill.wet(), "unter dem Hügel ist Land")
+	assert_almost_eq(hill.bed, 6.0, 0.01)
+	var drawn: Array[PackedFloat32Array] = []
+	WaterQuery.with_covered(func() -> void: drawn.append(WaterQuery.at_many(spots)))
+	assert_eq(drawn[0], before, "Bett und Öffnungen wie ohne Karte")
+	assert_false(WaterQuery.at(spots[1]).wet(), "danach wieder Land")
+
+
 func test_occupants_enter_and_leave() -> void:
 	var o := WaterOccupants.new()
 	var seen: Array[String] = []
