@@ -103,18 +103,11 @@ static func growth(kind: String, smooth: float, inner: bool) -> float:
 	return fine(r) / maxf(start, 1e-9)
 
 
-func test_edges_sweep() -> void:
-	return  # TEMP: sweep done (see card 495)
+func test_edges_let_fine_ripples_die() -> void:
 	for kind: String in ["treppe", "schraeg", "rumpf"]:
-		for smooth: float in [0.0, 0.0015, 0.002, 0.003]:
-			for inner: bool in [false, true]:
-				var g := growth(kind, smooth, inner)
-				print(
-					(
-						"WELLEN RAND %s glatt=%.4f innen=%s wachstum=%s"
-						% [kind, smooth, inner, String.num_scientific(g)]
-					)
-				)
+		var g := growth(kind, WaveField.SMOOTH, false)
+		print("WELLEN RAND %s wachstum=%s" % [kind, g])
+		assert_true(g < 0.05, "%s: finest ripples fade (%s)" % [kind, g])
 
 
 ## Water of the world around the field: a straight wall at x < 18 and a stepped one at the top.
