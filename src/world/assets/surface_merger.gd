@@ -57,6 +57,14 @@ static func material() -> ShaderMaterial:
 	return _material
 
 
+## Meshes from the disk cache bring copies of the material: back to the shared one.
+static func share_material(mesh: ArrayMesh) -> void:
+	for i: int in mesh.get_surface_count() if mesh != null else 0:
+		var mat := mesh.surface_get_material(i) as ShaderMaterial
+		if mat != null and mat != _material and mat.shader.resource_path == SHADER_PATH:
+			mesh.surface_set_material(i, material())
+
+
 ## Appends a surface; [param mat] null = the plain surface with its colors per vertex.
 static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D) -> void:
 	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]

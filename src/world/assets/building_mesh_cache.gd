@@ -34,6 +34,8 @@ static func read(glb: String, language: String = "") -> BuildingMeshCache:
 	if res == null or res.near == null or res.far == null:
 		DirAccess.remove_absolute(p)
 		return null
+	SurfaceMerger.share_material(res.near)
+	SurfaceMerger.share_material(res.mid)
 	return res
 
 

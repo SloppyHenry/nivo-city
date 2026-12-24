@@ -30,8 +30,8 @@ func test_table_names_real_models_and_tiles() -> void:
 func test_layers_match_the_shader() -> void:
 	var code := (load(SurfaceMerger.SHADER_PATH) as Shader).code
 	assert_true(code.contains("tile_depth[%d]" % FacadeTiles.names().size()))
-	var small := load(FacadeTiles.DIR + "tiles_2m.png") as Texture2DArray
-	var big := load(FacadeTiles.DIR + "tiles_8m.png") as Texture2DArray
+	var small := load(FacadeTiles.DIR + "tiles_2m.png") as TextureLayered
+	var big := load(FacadeTiles.DIR + "tiles_8m.png") as TextureLayered
 	assert_eq(small.get_layers() + big.get_layers(), FacadeTiles.names().size())
 
 
@@ -50,6 +50,15 @@ func test_tiles_reach_the_merged_mesh() -> void:
 	assert_eq(uvs.size(), 72)
 	assert_eq(uvs.count(Vector2(3, 5)), 24)
 	assert_eq(uvs.count(Vector2.ZERO), 48)
+
+
+func test_stored_meshes_share_one_material() -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+	mesh.surface_set_material(0, SurfaceMerger.material().duplicate())
+	SurfaceMerger.share_material(mesh)
+	assert_true(mesh.surface_get_material(0) == SurfaceMerger.material())
+	SurfaceMerger.share_material(null)
 
 
 func test_a_real_house_wears_tiles() -> void:
