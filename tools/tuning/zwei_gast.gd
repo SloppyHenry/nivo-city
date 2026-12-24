@@ -39,13 +39,30 @@ func _go() -> void:
 		quit(1)
 		return
 	print("NACHT %s: verbunden" % _name)
+	_log_memory()
 	_modes().get_parent().get_node("PixelViewport/SubViewport/Scene3D").add_child(_cam)
 	await create_timer(8.0).timeout
 	if _name == "Anna":
 		await _anna()
 	else:
 		await _ben()
+	if not OS.get_environment("SPEICHER").is_empty():
+		await _keep_swapping()
 	quit()
+
+
+## With SPEICHER=1: Anna changes cars forty times, Ben watches; both log their memory.
+func _keep_swapping() -> void:
+	if _name != "Anna":
+		await _for("gewechselt")
+		return
+	for _k: int in 20:
+		await _tune(FIRST)
+		await create_timer(1.0).timeout
+		await _tune(SECOND)
+		await create_timer(1.0).timeout
+	await create_timer(30.0).timeout
+	_mark("gewechselt", 1)
 
 
 func _anna() -> void:
@@ -73,6 +90,14 @@ func _anna() -> void:
 	await create_timer(1.0).timeout
 	_mark("steht", 1)
 	await _for("Ben_4")
+
+
+## Memory every half minute into the log of this client (see speicher_lauf.gd).
+func _log_memory() -> void:
+	var probe: GDScript = load("res://tools/tuning/speicher_lauf.gd")
+	while true:
+		probe.call("line", _name)
+		await create_timer(30.0).timeout
 
 
 ## On foot to the door of [param own]: the server refuses jumps. Small steps where the way is
@@ -152,7 +177,8 @@ func _say(step: String, car: Node3D, plan: Dictionary) -> void:
 	_cam.look_at_from_position(at + Vector3(3.6, 2.6, 5.2), at + Vector3.UP * 0.6)
 	_cam.make_current()
 	await create_timer(1.5).timeout
-	root.get_texture().get_image().save_png("%sBen_%s.png" % [DIR, step])
+	if DisplayServer.get_name() != "headless":
+		root.get_texture().get_image().save_png("%sBen_%s.png" % [DIR, step])
 	_mark("Ben_" + step, 1)
 
 
