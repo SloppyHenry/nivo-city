@@ -32,6 +32,8 @@ static func build(
 		var points := out.points()
 		points.append_array(GroundOpenings.points())
 		life.citizens.crowd.call(&"set_props", points)
+	ParkingDecks.raise(out, placed)  # last: people do not walk in there
+	ParkingWorld.attach(life, placed)
 
 
 ## Same streets with [param placed] (houses changed), or same houses with new streets.

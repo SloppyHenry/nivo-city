@@ -19,6 +19,8 @@ const ANSWERS: Array[String] = [
 	NightMessage.NACHT_STAND,
 	InstrumentMessage.NACHT_KLANG,
 	PULT_STAND,
+	ParkingMessage.PARKEN_STAND,
+	ParkingMessage.PARKEN_UMGESETZT,
 ]
 
 const REQUESTS: Array[String] = [PULT_STELLEN]

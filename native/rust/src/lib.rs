@@ -15,6 +15,7 @@ mod arena;
 mod car_gaps;
 mod cinema;
 mod city_ground;
+mod decks;
 mod editor_fast;
 mod fern;
 mod greenery;

@@ -10861,6 +10861,48 @@
       "sha256": "58a414ea8a9d4b09c40d758f6aab1a1af53acb8f39bcabfa0109638ad5314df9",
       "source_package": "neonpixel-park"
     },
+    "parken/park_garage_modern_nivo.glb": {
+      "file": "park_garage_modern_nivo.glb",
+      "group": "parken",
+      "sha256": "1945e2bc526786353e8fdb9d0f6b76195e66ebbbf260a07ab282db92b506ed12",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_garage_multi.glb": {
+      "file": "park_garage_multi.glb",
+      "group": "parken",
+      "sha256": "aeaf58c0e868a327c9ac1cd7752caf4ca9d291c31e5109317137db76881ef595",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_lot_city.glb": {
+      "file": "park_lot_city.glb",
+      "group": "parken",
+      "sha256": "5f00fe6407424f77d912881fac38dbeb9258e3cbed9a63d71687037a660c0ead",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_lot_ev_hub.glb": {
+      "file": "park_lot_ev_hub.glb",
+      "group": "parken",
+      "sha256": "6ef273743cff0dc507a946330fea0c18f1a8234ba69b451583fa299ebc32119d",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_truck_yard.glb": {
+      "file": "park_truck_yard.glb",
+      "group": "parken",
+      "sha256": "a801c8b6a43740c8c6dd28a3d41885a83d1d8e6efeaf5fbb2cdfec89ccf6a7fb",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_underground_entry.glb": {
+      "file": "park_underground_entry.glb",
+      "group": "parken",
+      "sha256": "b7f1fed3a2c398d0278010b018af8a946eaf81276a619dc1c85500fbc9dba30f",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_underground_interior.glb": {
+      "file": "park_underground_interior.glb",
+      "group": "parken",
+      "sha256": "a9df1501b3dec094e5337d3851e9fa3e198702eae646af7d56ce5415da27253b",
+      "source_package": "nivocity-parken"
+    },
     "partyschiff/anleger.glb": {
       "file": "anleger.glb",
       "group": "partyschiff",

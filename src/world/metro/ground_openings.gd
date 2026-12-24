@@ -1,7 +1,8 @@
 class_name GroundOpenings
 extends RefCounted
 ## Stairs that lead from the pavement below the ground: every ground mesh is cut open there
-## ([method cut]), and lamps, trees, furniture and people keep away.
+## ([method cut]), and lamps, trees, furniture and people keep away. The ramps and stairs of
+## underground car parks open the ground as well ([method use_buildings]).
 
 const NATIVE := &"MeshCutNative"
 ## The pavement ends this far beside the stairs, under the railing (m).
@@ -13,6 +14,8 @@ const RAIL_HALF := 0.08
 static var _holes := PackedVector2Array()
 static var _at: Array[Transform3D] = []
 static var _map: MapData = null
+## Four corners per opening of the buildings.
+static var _built := PackedVector2Array()
 
 
 ## Takes over the stairs of [param map]; cheap if it is still the same.
@@ -35,6 +38,18 @@ static func use(map: MapData) -> void:
 			_holes.append(Vector2(p.x, p.z))
 
 
+## Takes over the openings of [param placed] (instead of the ones before).
+static func use_buildings(placed: Array[GlbPlacement]) -> void:
+	_built.clear()
+	for p: GlbPlacement in placed:
+		for hole: Rect2 in ParkingModels.HOLES.get("%s/%s" % [p.group, p.model], []):
+			_built.append_array(BuildingOverrides.footprint_of(p.transform, hole))
+
+
+static func in_buildings() -> bool:
+	return not _built.is_empty()
+
+
 ## Middles of the openings (xz).
 static func places() -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -54,9 +69,10 @@ static func count() -> int:
 
 ## Mesh arrays [param arrays] without the openings.
 static func cut(arrays: Array) -> Array:
-	if _holes.is_empty() or not ClassDB.class_exists(NATIVE):
+	var all := _holes + _built
+	if all.is_empty() or not ClassDB.class_exists(NATIVE):
 		return arrays
-	return ClassDB.class_call_static(NATIVE, &"holes", arrays, _holes)
+	return ClassDB.class_call_static(NATIVE, &"holes", arrays, all)
 
 
 ## Keeps the stairs and the way to them free in [param doors].

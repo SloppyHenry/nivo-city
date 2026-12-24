@@ -2,9 +2,9 @@ class_name BuildingAssets
 extends RefCounted
 ## City building GLBs: footprint, top attachment and LOD meshes per
 ## model ("group/model" under `res://assets/models/`). Near mesh without
-## `_innen`/`_fern` (non-emissive materials merged), far mesh from
-## `_fern` or – if missing (high-rises, civic buildings) – a dark box of the
-## model AABB. Loads every GLB once and caches it.
+## `_innen`/`_fern` (non-emissive materials merged), far mesh from `_fern`
+## or – if missing (high-rises, civic buildings) – a dark box of the model
+## AABB. Loads every GLB once and caches it.
 
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props, subway): no catalog, no far stage and no plan.
@@ -20,8 +20,7 @@ const FIGURE_GROUPS: Array[String] = [
 ]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
-## Entrance door leaves: not merged into the near mesh; [EntranceDoors] shows them
-## separately and slides them open when the figure comes close.
+## Entrance door leaves, not in the near mesh: [EntranceDoors] slides them open near the figure.
 const LEAVES: PackedStringArray = [
 	"_tuer_eingang_l",
 	"_tuer_eingang_r",
@@ -36,13 +35,16 @@ const LEAVES: PackedStringArray = [
 	"_tuer_lokal",
 	"_tuer_lokal_l",
 	"_tuer_lokal_r",
+	"_tuer_treppenhaus_l",
+	"_tuer_treppenhaus_r",
+	"_nivo_tuer_laden_l",
+	"_nivo_tuer_laden_r",
 ]
 const SKIP: PackedStringArray = ["_innen", "_fern", MITTE, "_schnee"]  # _schnee: seasonal layer
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
 const WINDOW_LIGHT := "glaslicht"
 const WINDOW_ENERGY := 0.8
-## Suffix of the hand-built mid stage (only very detailed models, e.g. the Kölner Dom).
-const MITTE := "_mitte"
+const MITTE := "_mitte"  # hand-built mid stage (only very detailed models)
 ## Far and mid stage suffixes (not part of the near stage or a house shell).
 const FAR_AND_MID: PackedStringArray = ["_fern", MITTE]
 const FERN_FACADE := "vx_fern_"
