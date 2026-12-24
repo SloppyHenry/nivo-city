@@ -14,7 +14,6 @@ const GROWTH_READY := true
 
 ## Size spread at variety 100.
 const SCALE_SPREAD := 0.35
-const MARGIN := 1.5
 const LINE_GAP := 10.0
 
 var mode := Mode.BRUSH
@@ -23,6 +22,8 @@ var variety := 50.0
 var radius := 12.0
 ## Fixed direction of single objects in degrees (key R); NAN = random.
 var turn := NAN
+## Height of signs on walls (key R); NAN = the usual one ([WallMount]).
+var lift := NAN
 ## Terrain for the growth rules ([GrowthBrush]); null = no growth brush.
 var field: HeightField
 ## Chosen preset of the bar (growth mix).
@@ -81,6 +82,9 @@ func drop_line() -> bool:
 
 ## Key R: single objects face the same way, 45° (fine: 15°) further each time.
 func rotate_step(fine: bool = false) -> void:
+	if _on_wall():
+		lift = WallMount.next_height(species[0], lift, fine)
+		return _show()
 	turn = 0.0 if is_nan(turn) else fposmod(turn + (15.0 if fine else 45.0), 360.0)
 	_show()
 
@@ -161,21 +165,32 @@ func _place_one() -> void:
 		o["rot"] = turn
 	if not is_nan(float(s["rot"])):
 		o["rot"] = snappedf(float(s["rot"]), 0.1)
+	if s.has("y"):
+		o["y"] = s["y"]
 	actions.map.greenery_objects.append(o)
 
 
 ## Where a single object would go: {"pos", "rot", "ok"}.
 func _single_spot() -> Dictionary:
+	if _on_wall():
+		return WallMount.place(species[0], _pos, _blocked(_pos, 30.0), lift, _free_place)
 	var bands := actions.bands_near(_pos, 40.0)
 	var blocked := _blocked(_pos, 6.0)
 	if not species.is_empty() and StreetFurnitureSnap.applies(species[0]):
 		var s := StreetFurnitureSnap.place(species[0], _pos, bands, _free_place)
-		s["ok"] = s["ok"] and _outside(s["pos"], blocked)
+		s["ok"] = s["ok"] and GreenSpots.outside(s["pos"], blocked)
 		return s
-	return {"pos": _pos, "rot": NAN, "ok": _free(_pos, blocked, bands)}
+	return {"pos": _pos, "rot": NAN, "ok": GreenSpots.is_free(_pos, blocked, bands)}
+
+
+## The chosen object hangs on house walls.
+func _on_wall() -> bool:
+	return not species.is_empty() and WallMount.applies(species[0])
 
 
 func _fill() -> int:
+	if _on_wall():
+		return 0
 	var near := cells.kit_near(_pos, radius + 6.0)
 	var have: Array[Vector2] = []
 	for p: GlbPlacement in near:
@@ -195,7 +210,7 @@ func _fill() -> int:
 	var added := 0
 	for i: int in need * 6:
 		var c := _pos + Vector2.from_angle(_rng.randf() * TAU) * radius * sqrt(_rng.randf())
-		if not _free(c, blocked, bands) or _too_close(c, have, gap):
+		if not GreenSpots.is_free(c, blocked, bands) or GreenSpots.too_close(c, have, gap):
 			continue
 		var o := _object(c, false)
 		actions.map.greenery_objects.append(o)
@@ -210,28 +225,6 @@ func _fill() -> int:
 ## House footprints in the surrounding area (to keep clear).
 func _blocked(c: Vector2, r: float) -> Array[PackedVector2Array]:
 	return cells.footprints_near(c, r + 30.0)
-
-
-func _free(p: Vector2, blocked: Array[PackedVector2Array], bands: Array[BuildingSnap.Band]) -> bool:
-	if not bands.is_empty():
-		var n := BuildingSnap.nearest(p, bands)
-		if float(n["dist"]) - bands[int(n["index"])].half < MARGIN:
-			return false
-	return _outside(p, blocked)
-
-
-static func _outside(p: Vector2, blocked: Array[PackedVector2Array]) -> bool:
-	for poly: PackedVector2Array in blocked:
-		if Geometry2D.is_point_in_polygon(p, poly):
-			return false
-	return true
-
-
-static func _too_close(p: Vector2, have: Array[Vector2], gap: float) -> bool:
-	for v: Vector2 in have:
-		if v.distance_squared_to(p) < gap * gap:
-			return true
-	return false
 
 
 ## New plant at [p]: species by variety, size ±[constant SCALE_SPREAD] × variety.
@@ -254,6 +247,8 @@ func _show() -> void:
 	if mode == Mode.SINGLE:
 		preview.hide_ghost()
 		var s := _single_spot()
+		if s.has("y"):
+			WallMount.show(preview, species[0], s)
 		preview.show_circle(s["pos"], 1.5, s["ok"])
 	else:
 		preview.show_circle(_pos, radius)
@@ -265,6 +260,8 @@ func _text() -> String:
 	match mode:
 		Mode.SINGLE:
 			var name := "Einzeln" if species.is_empty() else GreeneryCatalog.label_of(species[0])
+			if _on_wall():
+				return WallMount.text(species[0], lift)
 			return name if is_nan(turn) else "%s · %d°" % [name, roundi(turn)]
 	return "%.1f je 100 m² · Vielfalt %d" % [density, roundi(variety)]
 

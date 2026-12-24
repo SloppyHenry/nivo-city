@@ -9007,6 +9007,18 @@
       "sha256": "4179c60d551e5c49a13095315d5a82d95c00e914d10afc92146db9dcc4086882",
       "source_package": "nivocity-props-steine"
     },
+    "props/parkanzeige_wand.glb": {
+      "file": "parkanzeige_wand.glb",
+      "group": "props",
+      "sha256": "de5a7238694a42659498f4efe6b26a19874ecf9daddd3835d3396cabde8251f6",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkanzeige_wand_neon.glb": {
+      "file": "parkanzeige_wand_neon.glb",
+      "group": "props",
+      "sha256": "86d1a1cd52471aadbe98ef1e317a0cfa0632fd46bb2bf284eb3af4f7d4f46679",
+      "source_package": "nivocity-props-parken"
+    },
     "props/parkbank_klassisch.glb": {
       "file": "parkbank_klassisch.glb",
       "group": "props",
@@ -9067,6 +9079,18 @@
       "sha256": "2a9c282f689e052a6bbb5bf2cb8682d3a8b7ba9947062b3a0e95aa818f03b02a",
       "source_package": "nivocity-props-strasse"
     },
+    "props/parkschild_aufsatz.glb": {
+      "file": "parkschild_aufsatz.glb",
+      "group": "props",
+      "sha256": "e31a0af9c20a5312e9d49acf91a273911a1262aaa48a088e53b6faa7ae8a0bcd",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_aufsatz_neon.glb": {
+      "file": "parkschild_aufsatz_neon.glb",
+      "group": "props",
+      "sha256": "d2c6bca1ff64d46a9b9b263735199a9987a9fb95fdec113f8c2f3bc7046b1812",
+      "source_package": "nivocity-props-parken"
+    },
     "props/parkschild_frei.glb": {
       "file": "parkschild_frei.glb",
       "group": "props",
@@ -9101,6 +9125,30 @@
       "file": "parkschild_lkw_neon.glb",
       "group": "props",
       "sha256": "bb25626691fa83f791727585ecfaab1c546446abeaee4b445bc1d10f02c4f27b",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand.glb": {
+      "file": "parkschild_wand.glb",
+      "group": "props",
+      "sha256": "5f27a181779b655b2df19c9c21a64aa9c6d4a872ebef335349d83714f08cb334",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand_gross.glb": {
+      "file": "parkschild_wand_gross.glb",
+      "group": "props",
+      "sha256": "c1f37441f77fd3fbdbe95fdc3c425e542cbbf5e7394630b2643e4e321ec7a678",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand_gross_neon.glb": {
+      "file": "parkschild_wand_gross_neon.glb",
+      "group": "props",
+      "sha256": "95b67d74c03f012dda0ff5c4d829cdde48e634304c7d4e7eb4e12a3dbd742c85",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand_neon.glb": {
+      "file": "parkschild_wand_neon.glb",
+      "group": "props",
+      "sha256": "dee45a67a975f0b3d00a009cdad4a139f28402d7908048844436be2da0f985f4",
       "source_package": "nivocity-props-parken"
     },
     "props/parkschranke.glb": {
@@ -9282,6 +9330,30 @@
       "group": "props",
       "sha256": "5a95b258bd62a8ab676d7616187e367446f3887be493fa9c400624a3600c372a",
       "source_package": "nivocity-props-park"
+    },
+    "props/spursignal_frei.glb": {
+      "file": "spursignal_frei.glb",
+      "group": "props",
+      "sha256": "ee38611dc64c64dee75e69aacc00b9843ceea6c964c91fa968a7a3b9f886c005",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/spursignal_frei_neon.glb": {
+      "file": "spursignal_frei_neon.glb",
+      "group": "props",
+      "sha256": "08544acc392ad0d3ead17be74a97ecffbf0b24c0e9dbbb3630b11535297dd06e",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/spursignal_gesperrt.glb": {
+      "file": "spursignal_gesperrt.glb",
+      "group": "props",
+      "sha256": "c0f87a8835433f5fe56feeb6d993e148603ca77a334826c1cac278e45af7607a",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/spursignal_gesperrt_neon.glb": {
+      "file": "spursignal_gesperrt_neon.glb",
+      "group": "props",
+      "sha256": "ee5d31b924b3dbb6c6ca2e3dd162c1518d5840948e7eb2c1c2582a62dc928ff0",
+      "source_package": "nivocity-props-parken"
     },
     "props/stamm_hohl.glb": {
       "file": "stamm_hohl.glb",

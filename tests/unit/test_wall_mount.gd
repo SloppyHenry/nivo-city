@@ -1,0 +1,95 @@
+extends "res://tests/test_case.gd"
+## Signs on house walls in the map editor ([WallMount]): snapping, height, saving, demolition.
+
+const SIGN := "props/parkschild_wand"
+## A house from (0, 0) to (20, 10).
+const HOUSE: PackedVector2Array = [Vector2(0, 0), Vector2(20, 0), Vector2(20, 10), Vector2(0, 10)]
+
+
+func _at(p: Vector2, height: float = NAN) -> Dictionary:
+	return WallMount.place(SIGN, p, [HOUSE] as Array[PackedVector2Array], height, false)
+
+
+## Where the front (local −Z) of a placed object looks.
+static func _front(s: Dictionary) -> Vector2:
+	var o := {"key": SIGN, "x": s["pos"].x, "z": s["pos"].y, "rot": s["rot"], "y": s["y"]}
+	var f := -GreeneryGenerator.to_transform(o).basis.z
+	return Vector2(f.x, f.z).normalized()
+
+
+func test_only_signs_without_a_foot_hang() -> void:
+	for name: String in PropModels.WALL:
+		for look: String in ["", "_neon"]:
+			var key := "props/" + name + look
+			assert_true(BuildingAssets.exists(key), key)
+			assert_true(WallMount.applies(key), key)
+			assert_false(SolidShapes.wanted(key), "%s hält niemanden auf" % key)
+	for key: String in ["props/parkschild_frei", "props/parkschild_aufsatz", "baeume/linde", ""]:
+		assert_false(WallMount.applies(key), key)
+
+
+func test_it_hangs_on_the_nearest_wall_and_looks_away() -> void:
+	for c: Array in [
+		[Vector2(10, -2), Vector2(10, 0), Vector2(0, -1)],
+		[Vector2(10, 1), Vector2(10, 0), Vector2(0, -1)],
+		[Vector2(23, 5), Vector2(20, 5), Vector2(1, 0)],
+		[Vector2(8, 13), Vector2(8, 10), Vector2(0, 1)],
+	]:
+		var s := _at(c[0])
+		assert_true(s["ok"], str(c[0]))
+		assert_true((s["pos"] as Vector2).distance_to(c[1]) < 0.05, "%s: %s" % [c[0], s["pos"]])
+		assert_true(_front(s).distance_to(c[2]) < 0.01, "Schauseite bei %s" % c[0])
+
+
+func test_it_stays_clear_of_the_corners() -> void:
+	var half := BuildingAssets.rect(SIGN).size.x * 0.5
+	assert_true(half > 1.0)
+	assert_true(absf(float(_at(Vector2(0.2, -1))["pos"].x) - half) < 0.01)
+
+
+func test_without_a_wall_only_freely() -> void:
+	assert_false(_at(Vector2(100, 100))["ok"])
+	var none: Array[PackedVector2Array] = []
+	var s := WallMount.place(SIGN, Vector2(5, 5), none, NAN, true)
+	assert_true(s["ok"])
+	assert_eq(s["pos"], Vector2(5, 5))
+	assert_eq(s["y"], PropModels.wall_height(SIGN))
+
+
+func test_r_changes_the_height() -> void:
+	var usual := PropModels.wall_height(SIGN)
+	assert_eq(WallMount.next_height(SIGN, NAN, false), usual + WallMount.STEP)
+	assert_eq(WallMount.next_height(SIGN, 5.0, true), 5.0 + WallMount.FINE_STEP)
+	assert_eq(WallMount.next_height(SIGN, WallMount.MAX_HEIGHT, false), WallMount.MIN_HEIGHT)
+	assert_eq(_at(Vector2(10, -2), 7.0)["y"], 7.0)
+
+
+func test_height_is_part_of_the_map() -> void:
+	var o := {"key": SIGN, "x": 1.0, "z": 2.0, "rot": 0.0, "scale": 1.0, "y": 4.5}
+	assert_eq(GreeneryGenerator.to_transform(o).origin, Vector3(1.0, 4.5, 2.0))
+	assert_eq(MapValidator._object(o).size(), 0)
+	o["y"] = "hoch"
+	assert_eq(MapValidator._object(o).size(), 1)
+	o["y"] = 4.5
+	var higher := o.duplicate()
+	higher["y"] = 9.0
+	assert_true(HouseSync.green_sig(o) != HouseSync.green_sig(higher), "zwei übereinander")
+	var p := HouseSync.make_green(o)
+	p.transform.origin.y += 12.0  # terrain
+	assert_eq(HouseSync.green_sig_of(p), HouseSync.green_sig(o))
+
+
+func test_signs_go_with_their_house() -> void:
+	var map := MapData.new()
+	for key: String in [SIGN, "props/parkschild_frei"]:
+		map.greenery_objects.append({"key": key, "x": 10.0, "z": -0.03, "rot": 0.0})
+	map.greenery_objects.append({"key": SIGN, "x": 10.0, "z": -3.0, "rot": 0.0})
+	var house := GlbPlacement.new()
+	house.group = "haeuser"
+	house.model = "x"
+	house.transform = Transform3D(Basis(), Vector3(10, 0, 5))
+	house.footprint = HOUSE
+	var found := {"houses": [house], "kit": [], "props": [], "green": []}
+	RoadBlockers.remove_from_map(map, found)
+	assert_eq(map.greenery_objects.size(), 2, "nur das Schild an der Wand fällt weg")
+	assert_eq(str(map.greenery_objects[0]["key"]), "props/parkschild_frei")
