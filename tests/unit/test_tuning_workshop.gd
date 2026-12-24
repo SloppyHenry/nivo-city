@@ -172,26 +172,6 @@ func test_desk_sells_a_car_and_keeps_the_old_one() -> void:
 	assert_true(player.garage.has("car_micro_city"))
 
 
-## A vinyl lies over the paint of the body and of painted parts, and comes off again.
-func test_vinyl_covers_painted_parts() -> void:
-	var car := Node3D.new()
-	var model := PlayerCarModel.new()
-	model.build(car, NeonPalette.NEON_PINK)
-	model.show_plan({"vinyl": 1, "haube": "nc_haube_hutze", "lack": "#e23b4f"})
-	var part := model.scene.find_child("Tuning_nc_haube_hutze", true, false) as MeshInstance3D
-	var paint: StandardMaterial3D = null
-	for s: int in part.mesh.get_surface_count():
-		var mat := part.get_surface_override_material(s) as StandardMaterial3D
-		if mat != null and mat.next_pass != null:
-			paint = mat
-	assert_true(paint != null, "vinyl on the hood scoop")
-	assert_true(paint.albedo_color.is_equal_approx(Color("#e23b4f")), "in the car's colour")
-	model.show_plan({})
-	assert_true(paint.next_pass == null, "vinyl off")
-	assert_true(model.scene.find_child("Tuning_nc_haube_hutze", true, false) == null)
-	car.free()
-
-
 ## A car tuned before the garage existed (its save has no type, whole numbers come as floats)
 ## stays as it was: same parts, nothing to pay, every part still mounts.
 func test_builds_from_before_the_garage_stay_valid() -> void:

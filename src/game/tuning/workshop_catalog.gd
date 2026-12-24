@@ -21,6 +21,7 @@ const PAINT: Array[String] = [
 	"#2a2a33",
 	"#111116",
 ]
+const FINISH: Array[String] = ["Matt", "Glanz", "Metallic", "Perlglanz", "Hochglanz", "Chrom"]
 const ACCENT: Array[String] = ["#f2efe6", "#111116", "#22e7ff", "#ff2fd0", "#ffe14a", "#7cff4f"]
 const RIM: Array[String] = ["#c4c5c8", "#111116", "#d6a648", "#f2efe6", "#ff2fd0", "#22e7ff"]
 const LIGHT: Array[String] = ["#fff6e0", "#cfefff", "#ffcf85", "#c8a0ff", "#9affd0"]
@@ -29,8 +30,7 @@ const GLOW: Array[String] = ["#ff2fd0", "#22e7ff", "#ffe14a", "#7cff4f", "#a05cf
 ## field, title, icon, view, kind (`farbe`, `stufe`, `teil`, `text`) and the step names.
 const SUBS: Dictionary = {
 	"lack": ["Lack", "paint", View.SCHRAEG, "farbe", PAINT],
-	"finish":
-	["Finish", "finish", View.SCHRAEG, "stufe", ["Matt", "Glanz", "Metallic", "Perlmutt"]],
+	"finish": ["Finish", "finish", View.SCHRAEG, "stufe", FINISH],
 	"vinyl":
 	[
 		"Vinyls",
@@ -144,6 +144,7 @@ static func kinds(field: String) -> Array[String]:
 
 
 ## The choices of [param field] for [param typ]: [{wert, name, farbe}]; the first is factory.
+## Colours end with the freely mixed one (`frei`), which has no value of its own.
 static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 	var kind: String = SUBS[field][3]
 	var out: Array[Dictionary] = []
@@ -153,6 +154,7 @@ static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 				out.append({"wert": "", "name": "Serie" if field != "unterboden" else "Aus"})
 			for c: String in SUBS[field][4]:
 				out.append({"wert": c, "name": "", "farbe": c})
+			out.append({"wert": null, "name": "Eigene Farbe", "frei": true})
 		"stufe":
 			var names: Array = SUBS[field][4]
 			for i: int in names.size():

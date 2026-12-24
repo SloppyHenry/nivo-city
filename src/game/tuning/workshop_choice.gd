@@ -25,6 +25,7 @@ static func build(ui: WorkshopUi, v: Dictionary) -> void:
 	col.add_child(dots)
 	WorkshopView._arrow(col, &"down", ui.step_choice.bind(1))
 	v["leiste"] = strip
+	ui.add_child(ui.mixer)
 	v["punkte"] = dots
 	var line := WorkshopWidgets.panel(ui, LINE)
 	var row := HBoxContainer.new()
@@ -41,6 +42,7 @@ static func show(ui: WorkshopUi, v: Dictionary, s: Dictionary, open: bool) -> vo
 	var row := v["zeile_inhalt"] as HBoxContainer
 	for c: Node in row.get_children():
 		c.queue_free()
+	ui.mixer.show_color(open and bool(s.get("frei", false)), str(s.get("wert", "")))
 	strip.visible = open
 	line.visible = open
 	if not open:
@@ -57,24 +59,28 @@ static func show(ui: WorkshopUi, v: Dictionary, s: Dictionary, open: bool) -> vo
 	var at := int(s["gewaehlt"])
 	var mine := -1
 	for i: int in list.size():
-		if owned.get(field) == list[i]["wert"]:
-			mine = i
+		if owned.get(field) == (s["wert"] if list[i].has("frei") else list[i]["wert"]):
+			mine = i if mine < 0 else mine
 	var dots := v["punkte"] as Control
 	dots.set_meta(&"n", list.size())
 	dots.set_meta(&"at", at)
 	dots.set_meta(&"mine", mine)
+	dots.set_meta(
+		&"farben", list.map(func(c: Dictionary) -> String: return str(c.get("farbe", "")))
+	)
 	dots.queue_redraw()
 	var choice := list[at]
-	if choice.has("farbe"):
+	var value: Variant = s["wert"] if choice.has("frei") else choice["wert"]
+	if choice.has("farbe") or choice.has("frei"):
 		var sw := ColorRect.new()
-		sw.color = Color(str(choice["farbe"]))
+		sw.color = Color(str(value))
 		sw.custom_minimum_size = Vector2(12, 8)
 		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(sw)
 	var name := WorkshopWidgets.label(row, str(choice["name"]), 10, WorkshopWidgets.TEXT, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var price := TuningRules.cost(owned, WorkshopCatalog.with(owned, field, choice["wert"]))
+	var price := TuningRules.cost(owned, WorkshopCatalog.with(owned, field, value))
 	var tag := (
 		"eingebaut"
 		if at == mine
@@ -97,7 +103,13 @@ static func _draw_dots(dots: Control) -> void:
 	for i: int in n:
 		var c := Vector2(x, dot_y(i, n, dots.size.y))
 		var colour := WorkshopWidgets.GOOD if i == mine else WorkshopWidgets.TEXT
-		dots.draw_circle(c, DOT, Color(colour, 1.0 if i == at else 0.55))
+		var own := str((dots.get_meta(&"farben", []) as Array)[i])
+		if own.is_empty():
+			dots.draw_circle(c, DOT, Color(colour, 1.0 if i == at else 0.55))
+		else:
+			dots.draw_rect(Rect2(c - Vector2(5.0, DOT), Vector2(10.0, DOT * 2.0)), Color(own))
+			if i == mine:
+				dots.draw_circle(c, 1.5, colour)
 		if i == at:
 			var r := Rect2(c - Vector2(FRAME, FRAME), Vector2(FRAME, FRAME) * 2.0)
 			dots.draw_rect(r, WorkshopWidgets.accent, false, 1.0)
