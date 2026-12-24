@@ -39,6 +39,9 @@ func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: fl
 		batch.disable_shadows()
 		add_child(batch)
 		SnowCapCover.cover_multimesh(batch)
+		var prints := StreetPrints.batch("Furn_%s" % key.get_slice("/", 1), key, transforms)
+		if prints != null:
+			add_child(prints)
 
 
 ## Model ("group/model", see [method PropModels.street_key]) -> placements of [param specs].
