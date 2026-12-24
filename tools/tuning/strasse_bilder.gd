@@ -20,9 +20,10 @@ var _next := WARM
 
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args().filter(
-		func(a: String) -> bool: return not a.ends_with(".gd")
-	)
+	var args: Array[String] = []
+	for arg: String in OS.get_cmdline_user_args():
+		if not arg.ends_with(".gd"):
+			args.append(arg)
 	_jobs = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
 	if args.size() > 1:
 		_out = args[1]
@@ -36,6 +37,8 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frame += 1
+	if _frame % 100 == 0:
+		print("STRASSE Bild %d nach %d s" % [_frame, Time.get_ticks_msec() / 1000])
 	if _frame < _next:
 		return false
 	if _cam == null:
@@ -65,7 +68,10 @@ func _enter() -> void:
 	_cam.fov = 40.0
 	_cars.add_child(_cam)
 	var hud := root.find_child("Hud", true, false)
-	for c: Node in hud.get_children() if hud != null else []:
+	var shown: Array[Node] = []
+	if hud != null:
+		shown = hud.get_children()
+	for c: Node in shown:
 		if c is CanvasItem:
 			(c as CanvasItem).visible = false
 
