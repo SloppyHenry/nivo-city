@@ -61,6 +61,8 @@ var last_position := Vector2.ZERO
 var navi: Dictionary = {}
 var navi_checked: float = -INF
 var navi_routed: float = -INF
+## Height the car last reported, NAN = unknown (decks above each other, [ParkingDesk]); not saved.
+var drive_y := NAN
 ## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
 var borrowed_car: bool = false
 

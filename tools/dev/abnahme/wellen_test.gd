@@ -222,10 +222,18 @@ func shot(name: String, bare := false) -> void:
 		for b: int in mi.get_data():
 			wet += 1 if b > 127 else 0
 	var g: Object = f.get("grid")
+	var st: Image = f.call("current_texture").get_image()
+	var lo := 0.0
+	var hi := 0.0
+	for y: int in range(0, st.get_height(), 2):
+		for x: int in range(0, st.get_width(), 2):
+			var r := st.get_pixel(x, y).r
+			lo = minf(lo, r)
+			hi = maxf(hi, r)
 	print(
 		(
-			"WELLEN BILD %s pegel=%.2f maske_nass=%d feld_laeuft=%s"
-			% [name, g.get("level"), wet, f.get("running")]
+			"WELLEN BILD %s pegel=%.2f maske_nass=%d feld_laeuft=%s hoehe_max=%.3f (%.3f..%.3f fmt=%d)"
+			% [name, g.get("level"), wet, f.get("running"), maxf(-lo, hi), lo, hi, st.get_format()]
 		)
 	)
 	if not bare:
