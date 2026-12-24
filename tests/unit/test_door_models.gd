@@ -122,6 +122,8 @@ func test_inner_doors_of_any_room_are_leaves() -> void:
 	for leaf: Dictionary in InteriorLeaves.read(root):
 		floors[leaf["name"]] = leaf["etage"]
 	assert_eq(floors, {"h_tuer_e2_labor_1": 2, "h_tuer_dach": 3, "h_tuer_zelle_1": 0})
+	assert_true(InteriorLeaves._hinged(AABB(Vector3.ZERO, Vector3(1, 2, 0.2))), "at its edge")
+	assert_false(InteriorLeaves._hinged(AABB(Vector3(-1.25, 0, 0), Vector3(2.5, 2, 0.2))), "middle")
 	root.set_meta(&"extras", {"etagen": 4})
 	assert_eq(InteriorLeaves.read(root).size(), 0, "entrances unknown")
 	root.set_meta(&"extras", {})
@@ -148,6 +150,9 @@ func test_no_outer_portal_counts_as_an_inner_door() -> void:
 			root.free()
 	assert_true(checked > 200, "models with doors: %d" % checked)
 	assert_eq(bad, PackedStringArray())
+	var bank := _outline(BuildingAssets.MODELS_DIR + "bahnhofsviertel/pfandhaus.glb")
+	assert_true(InteriorLeaves.names(bank).has("pfandhaus_tuer_e0_laden"), "inner doors are found")
+	bank.free()
 	for key: String in ["koeln_kirchen/st_gereon", "bonn_wahrzeichen_p2/beethovenhalle"]:
 		var root := _outline(BuildingAssets.MODELS_DIR + key + ".glb")
 		assert_eq(InteriorLeaves.read(root).size(), 0, key)
@@ -178,16 +183,24 @@ func _outline(path: String) -> Node3D:
 			box = box.merge(part) if box.has_surface() else part
 		var mi := MeshInstance3D.new()
 		mi.name = str(n["name"])
-		var mesh := BoxMesh.new()
-		mesh.size = box.size
-		mi.mesh = mesh
-		mi.position = _vec(n.get("translation", [0, 0, 0])) + box.get_center()
+		mi.mesh = _filling(box)
+		mi.position = _vec(n.get("translation", [0, 0, 0]))
 		mi.set_meta(&"extras", extras)
 		root.add_child(mi)
 	if root.get_child_count() == 0:
 		root.free()
 		return null
 	return root
+
+
+## A mesh that fills [param box] (its corners are enough here); the hinge is the origin.
+static func _filling(box: AABB) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([box.position, box.end])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_POINTS, arrays)
+	return mesh
 
 
 static func _vec(a: Array) -> Vector3:
@@ -203,7 +216,7 @@ func _house(parts: Dictionary) -> Node3D:
 	for id: String in parts:
 		var mi := MeshInstance3D.new()
 		mi.name = id
-		mi.mesh = BoxMesh.new()
+		mi.mesh = _filling(AABB(Vector3.ZERO, Vector3(1, 2, 0.2)))
 		mi.set_meta(&"extras", parts[id])
 		mi.position.y = 12.25 if id == "h_tuer_dach" else 0.25
 		root.add_child(mi)

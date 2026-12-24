@@ -19,6 +19,8 @@ const ANGLE := "oeffnen_grad"
 const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+_[lr]|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
 ## A leaf this close (m) to the facade of an entrance and parallel to it is an outer door.
 const FACADE := 0.6
+## The hinge sits at most this far (m) from an edge of the leaf.
+const HINGE := 0.3
 const NODE_NAME := "Tueren"
 const DEFAULT_ANGLE := 90.0
 
@@ -42,8 +44,9 @@ static func read(root: Node3D) -> Array[Dictionary]:
 		var hit := _hit(mi, outer) if by_angle else _pattern.search(mi.name)
 		if hit == null or mi.mesh == null:
 			continue
-		if _pattern.search(mi.name) == null and _on_facade(root, mi, entrances):
-			continue
+		if _pattern.search(mi.name) == null:
+			if _on_facade(root, mi, entrances) or not _hinged(mi.mesh.get_aabb()):
+				continue
 		var stairs := not hit.get_string(1).is_empty()
 		var center := mi.mesh.get_aabb().get_center()
 		var angle := float(GlbMeta.extras(mi).get(ANGLE, DEFAULT_ANGLE))
@@ -89,6 +92,12 @@ static func _on_facade(root: Node3D, mi: MeshInstance3D, entrances: Array[Dictio
 		if not along_x and absf(dir.x) > 0.5 and absf(center.x - pos.x) < FACADE:
 			return true
 	return false
+
+
+## Whether the leaf turns on one of its edges; a wall panel turning on its middle is no door.
+static func _hinged(box: AABB) -> bool:
+	var axis := 0 if box.size.x >= box.size.z else 2
+	return minf(absf(box.position[axis]), absf(box.end[axis])) < HINGE
 
 
 ## Floor index from the name; the roof door belongs to the top floor, others go by height.
