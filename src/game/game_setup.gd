@@ -27,7 +27,7 @@ static func attach(world: Node) -> void:
 	modes.pose_changed.connect(client.report_movement)
 	var drive := world.get_node("DriveController") as DriveController
 	client.swim = func() -> Dictionary:
-		return MovementExtras.of(modes.avatar, drive.car if modes.car_mode() else null)
+		return MovementExtras.of(modes.avatar, _driven(modes, drive))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_limit = s.car_limit())
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_plan = s.car_plan)
@@ -109,6 +109,11 @@ static func attach(world: Node) -> void:
 		client
 	)
 	(world.get_node("Hud/InventoryPanel") as InventoryPanel).gift_to = talk.key
+
+
+## The car the player drives; null on foot and as a passenger.
+static func _driven(modes: PlayerModeSwitch, drive: DriveController) -> PlayerCar:
+	return drive.car if modes.mode == PlayerModeSwitch.Mode.AUTO else null
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.

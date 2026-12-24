@@ -114,3 +114,21 @@ func test_a_parked_car_keeps_its_level() -> void:
 	assert_true(absf(float(spot.get("hoehe", 0.0)) - World.AT.y - 7.05) < 0.02, str(spot))
 	_clean()
 	assert_false(OwnCarRules.parked_spot(life).has("hoehe"), "no car park there any more")
+
+
+## What the running game reports while the player drives and walks ([GameSetup]).
+func test_the_height_of_the_driven_car_is_reported() -> void:
+	var modes := PlayerModeSwitch.new()
+	var drive := DriveController.new()
+	drive.car = PlayerCar.new()
+	drive.car.position.y = 7.05
+	modes.mode = PlayerModeSwitch.Mode.AUTO
+	var driven := GameSetup._driven(modes, drive)
+	var fields := MovementExtras.of(null, driven)
+	assert_true(absf(float(fields.get("hoehe", 0.0)) - 7.05) < 0.001, str(fields))
+	modes.mode = PlayerModeSwitch.Mode.FUSS
+	assert_true(GameSetup._driven(modes, drive) == null, "on foot the car stays out of it")
+	assert_true(MovementExtras.of(null, null).is_empty())
+	drive.car.free()
+	drive.free()
+	modes.free()
