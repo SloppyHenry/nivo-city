@@ -110,3 +110,6 @@ the same scenes.
   a slow swell. Rust tests check both for every track of the clubs.
 - A lighting desk can override scene, color, speed, width and brightness (`desk.rs`,
   `LightRig.set_desk`); all values are limited there. The desk itself does not exist yet.
+- LED walls (`flaechen` next to the lamps: place, `rot`, `breite`, `hoehe`) show pictures from
+  `assets/textures/led` in three layers. `screen.rs` moves them: they glide, turn and grow a
+  little on the beat, but brightness changes by at most a tenth and never quickly.

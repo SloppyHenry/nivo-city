@@ -59,6 +59,22 @@ func pay_out(amount: int, reason: String, game_seconds: float) -> bool:
 	return true
 
 
+## Takes [param from_cash] and [param from_bank] in one booking; false (and nothing happens) if
+## either is not there.
+func charge(from_cash: int, from_bank: int, reason: String, game_seconds: float) -> bool:
+	if mini(from_cash, from_bank) < 0 or from_cash + from_bank == 0 or reason.is_empty():
+		return false
+	if from_cash > cash or from_bank > bank:
+		return false
+	cash -= from_cash
+	bank -= from_bank
+	var amount := -(from_cash + from_bank)
+	entries.append({"betrag": amount, "grund": reason, "bar": cash, "zeit": game_seconds})
+	if entries.size() > MAX_ENTRIES:
+		entries.pop_front()
+	return true
+
+
 ## Section `geld` in the state and save game.
 func to_dict() -> Dictionary:
 	return {"bar": cash, "konto": bank}

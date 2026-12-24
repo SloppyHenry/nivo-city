@@ -1,9 +1,8 @@
 class_name GameMessage
 extends RefCounted
 ## Messages between client and server: types, build and validation helpers.
-## A message is a dictionary of JSON base types with the required field `typ`;
-## requests also carry `anfrage_id`. [method encode] and [method decode] are the
-## way over the wire: anything that doesn't fit gives "" or {}.
+## A message is a dictionary of JSON base types with the required field `typ`; requests also carry
+## `anfrage_id`. [method encode] and [method decode]: anything that doesn't fit gives "" or {}.
 
 const HALLO := "hallo"
 const WILLKOMMEN := "willkommen"
@@ -23,8 +22,7 @@ const KARTE_HOLEN := "karte_holen"
 const KARTE_STUECK := "karte_stueck"
 ## Cars and people from the server (TrafficCodec in `daten`).
 const VERKEHR := "verkehr"
-## Player ID in single player.
-const LOCAL_PLAYER := "lokal"
+const LOCAL_PLAYER := "lokal"  # player ID in single player
 
 ## Feldarten: Text, Ganzzahl, Kommazahl, Dictionary, Array.
 enum Kind { TEXT, WHOLE, NUMBER, MAP, LIST }
@@ -221,7 +219,8 @@ static func required_of(type: String) -> Dictionary:
 
 
 static func _extra_of(type: String) -> Dictionary:
-	var shop: Dictionary = ShopMessage.FIELDS.get(type, NightMessage.FIELDS.get(type, {}))
+	var night: Dictionary = NightMessage.FIELDS.get(type, ParkingMessage.FIELDS.get(type, {}))
+	var shop: Dictionary = ShopMessage.FIELDS.get(type, night)
 	var music: Dictionary = MusicMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, shop))
 	var home: Dictionary = HomeMessage.FIELDS.get(type, music)
 	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))
@@ -239,6 +238,7 @@ static func optional_of(type: String) -> Dictionary:
 	out.merge(WeatherMessage.OPTIONAL.get(type, {}))
 	out.merge(PetMessage.OPTIONAL.get(type, {}))
 	out.merge(ResidentMessage.OPTIONAL.get(type, {}))
+	out.merge(ParkingMessage.OPTIONAL.get(type, {}))
 	return out
 
 
