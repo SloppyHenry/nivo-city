@@ -69,6 +69,7 @@ func _plant_material(low: bool) -> ShaderMaterial:
 		&"color", NeonPalette.FOREST.lerp(NeonPalette.WATER_SPARK, 0.45).lightened(0.3)
 	)
 	m.set_shader_parameter(&"tip", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.35))
+	m.set_shader_parameter(&"glow", NeonPalette.NEON_VIOLET if low else NeonPalette.NEON_CYAN)
 	return m
 
 

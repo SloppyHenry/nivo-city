@@ -241,3 +241,18 @@ func test_terrain_under_a_hill_over_city_water_stays() -> void:
 			assert_true(after[i].y < before[i].y, "open shore lowered at (%.0f, %.0f)" % [p.x, p.y])
 	assert_true(open > 4, "open points: %d" % open)
 	WaterQuery.reset()
+
+
+func test_glow_accents_are_few_and_from_the_palette() -> void:
+	# Plants, fish and specks: a small share glows, in neon colours, the rest stays calm.
+	var bed := UnderwaterBed.new()
+	for low: bool in [false, true]:
+		var m := bed._plant_material(low)
+		assert_true(m.get_shader_parameter(&"glow") in NeonPalette.NEON_COLORS, "plant glow neon")
+		assert_true(float(m.get_shader_parameter(&"glow_share")) <= 0.2, "few plants glow")
+	bed.free()
+	var fish := UnderwaterLife._fish_material()
+	assert_eq(fish.get_shader_parameter(&"glow"), NeonPalette.NEON_CYAN, "fish stripe")
+	assert_true(float(fish.get_shader_parameter(&"glow_share")) <= 0.2, "few fish glow")
+	var look := load("res://src/world/terrain/water/underwater_look.gdshader") as Shader
+	assert_true(look.code.contains("near_lift"), "soft light near the eye")

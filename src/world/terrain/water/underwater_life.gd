@@ -12,6 +12,7 @@ const SPECKS_FULL := 400
 const SPECKS_SIMPLE := 140
 
 const SPECK_SHADER: Shader = preload("res://src/world/terrain/water/underwater_speck.gdshader")
+const FISH_SHADER: Shader = preload("res://src/world/terrain/water/underwater_fish.gdshader")
 var _specks: GPUParticles3D
 var _bubbles: GPUParticles3D
 var _fish: MultiMeshInstance3D
@@ -25,6 +26,7 @@ func _ready() -> void:
 	var speck := ShaderMaterial.new()
 	speck.shader = SPECK_SHADER
 	speck.set_shader_parameter(&"color", Color(NeonPalette.WATER_SPARK, 0.16))
+	speck.set_shader_parameter(&"glow", NeonPalette.NEON_CYAN)
 	speck.render_priority = 127
 	(_specks.draw_pass_1 as QuadMesh).material = speck
 	_bubbles = _particles(18, 0.03, 2.5, Vector3(0.12, 0.05, 0.12), 0.6)
@@ -113,15 +115,7 @@ func _school(mm: MultiMesh, n: int, c: Vector2i, cam: Vector3) -> int:
 
 func _make_fish() -> MultiMeshInstance3D:
 	var body := _fish_mesh()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.WATER.lerp(NeonPalette.MOON, 0.35)
-	mat.metallic = 0.6
-	mat.roughness = 0.35
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	# Muted blue-silver flank that still reads in the dark haze.
-	mat.emission_enabled = true
-	mat.emission = NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.4)
-	mat.emission_energy_multiplier = 0.2
+	var mat := _fish_material()
 	body.surface_set_material(0, mat)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -134,6 +128,16 @@ func _make_fish() -> MultiMeshInstance3D:
 	node.custom_aabb = AABB(Vector3(-1e5, -1e3, -1e5), Vector3(2e5, 2e3, 2e5))
 	add_child(node)
 	return node
+
+
+## Blue-silver flank; a few fish carry a glowing stripe ([code]underwater_fish.gdshader[/code]).
+static func _fish_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = FISH_SHADER
+	mat.set_shader_parameter(&"color", NeonPalette.WATER.lerp(NeonPalette.MOON, 0.35))
+	mat.set_shader_parameter(&"flank", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.4))
+	mat.set_shader_parameter(&"glow", NeonPalette.NEON_CYAN)
+	return mat
 
 
 func _particles(

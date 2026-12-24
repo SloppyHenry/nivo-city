@@ -28,6 +28,8 @@ uniform float bend = 0.0;
 uniform float near_half = 0.03;
 // 1 at full quality: second caustic layer and light shafts.
 uniform float full = 1.0;
+// Soft moonlight on things in the first metres ahead (0: off).
+uniform float near_lift = 1.0;
 // 1: false colours of what each pixel hits (checking the surface test).
 uniform float debug_view = 0.0;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
@@ -118,7 +120,13 @@ void fragment() {
 		float grain = 0.8 + 0.4 * uw_noise(p.xz * 0.6) + 0.08 * sin(p.x * 4.0 + uw_noise(p.xz) * 6.0);
 		// Blue-green things (water plants) keep their colour, the rest turns to silt.
 		float teal = smoothstep(1.3, 1.8, scene.b / (scene.r + 0.002));
-		scene = mix(scene, silt.rgb * grain * (0.6 + lum * 2.0), wet * 0.55 * (1.0 - 0.85 * teal));
+		// Glowing tips, stripes and specks keep their colour too.
+		float bright = smoothstep(0.35, 0.8, lum);
+		scene = mix(scene, silt.rgb * grain * (0.6 + lum * 2.0), wet * 0.55 * (1.0 - 0.85 * teal) * (1.0 - bright));
+		// Soft moonlight near the eye: ground and figure in the first metres read, the far
+		// stays deep (the haze below takes over with distance).
+		float near_lit = exp(-dist / 5.0) * near_lift;
+		scene = scene * (1.0 + 0.9 * near_lit) + moon_tint.rgb * 0.025 * near_lit;
 		float c = caustics(p.xz, TIME, full, below_top) * exp(-below_top * 0.3);
 		scene *= 1.0 + c * (0.6 + lum * 3.0) * wet;
 		scene += window_tint.rgb * c * 0.03 * wet;
