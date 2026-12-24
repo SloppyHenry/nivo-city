@@ -4,7 +4,7 @@ extends SceneTree
 ## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
 ## `ohne`: only 20 s of play, nobody touches a boat. `kurz`: only the pictures in [KURZ].
-## The second player is a guest on the same server over a [LocalLink]. Pictures:
+## The second player comes from boote_gast.gd. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/boote/%s.png"
@@ -18,9 +18,6 @@ var _cam := Camera3D.new()
 var _fails := 0
 var _pre := ""
 var _short := OS.get_cmdline_user_args().has("kurz")
-var _guest: Object
-var _guest_id := ""
-var _msg: GDScript = load("res://src/game/net/game_message.gd")
 var _query: GDScript = load("res://src/world/terrain/water/water_query.gd")
 
 
@@ -64,7 +61,7 @@ func _run() -> void:
 		var banks := boats.slice(1) if headless else boats.slice(4, 5)
 		await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, banks)
 		if not _short:
-			await _second_player(boats[1])
+			await load("res://tools/dev/abnahme/boote_gast.gd").new().run(self, boats[1])
 	print("BOOTE FERTIG fehler=%d" % _fails)
 	quit()
 
@@ -130,49 +127,6 @@ func _drive(boat: Node3D) -> void:
 	await _save("ausgestiegen")
 
 
-## A guest boards the second boat over the server and drives; seen by the local player.
-func _second_player(boat: Node3D) -> void:
-	var ends: Array = load("res://src/game/net/local_link.gd").call("pair")
-	_guest = ends[0]
-	var host: Object = root.find_child("GameHost", true, false)
-	host.call("server_hub").call("add_guest", ends[1])
-	_guest_id = load("res://src/game/net/player_name.gd").call("id_of", "Ben")
-	_guest.call("send_request", _msg.call("hello", 1, _guest_id, "Ben", ""))
-	await _frames(20)
-	var at: Vector2 = boat.physics.position
-	var bank: Vector3 = boat.physics.exit_spot(Vector2(0.35, 0.3))
-	_send(Vector2(bank.x, bank.y), 0.0, FUSS)
-	await _frames(20)
-	var board: GDScript = load("res://src/game/net/boat_message.gd")
-	_guest.call("send_request", board.call("board", 3, _guest_id, boat.nr))
-	await _frames(20)
-	check("Ben am Steuer", str(boat.driver) == _guest_id, str(boat.driver))
-	_stand(Vector2(bank.x, bank.y))
-	var yaw: float = boat.physics.yaw
-	var to := Vector2(-250, at.y) if _pre == "editor" else _middle(boat)
-	var way := Vector2(sin(yaw), cos(yaw))
-	var speed := 1.0
-	var worst := 0.0
-	var before := boat.position
-	for i: int in 240:
-		speed = minf(speed + 0.04, 9.0)
-		at += way * speed * DT + (to - at).project(way.orthogonal()) * 0.01
-		if i % 6 == 0:
-			_send(at, yaw, BOOT)
-		if i == 150:
-			await _side(boat, "zweiter_spieler", Vector3(7, 3.0, 6), false)
-		await process_frame
-		if i > 60 and i != 151:
-			worst = maxf(worst, boat.position.distance_to(before))
-		before = boat.position
-	check("Bens Boot fährt mit", boat.physics.position.distance_to(at) < 6.0, "%s" % at)
-	check("ohne Sprünge", worst < 1.5, "%.2f m je Bild" % worst)
-	await _side(boat, "zweiter_spieler_nah", Vector3(-3.0, 1.9, 2.0), false)
-	_send(at, yaw, FUSS)
-	await _frames(40)
-	check("Ben ist ausgestiegen", str(boat.driver).is_empty(), "")
-
-
 ## The figure at [param at], on foot; its car stays where it was (`put` takes it along).
 func _stand(at: Vector2) -> void:
 	var car: Node3D = _modes().get("_drive").car
@@ -181,11 +135,6 @@ func _stand(at: Vector2) -> void:
 	if car != null:
 		car.call("place", Vector2(was.x, was.z), 0.0)
 	_modes().get("avatar").call("place", at, 0.0)  # `put` made way for the car
-
-
-func _send(at: Vector2, yaw: float, mode: int) -> void:
-	_guest.call("send_request", _msg.call("movement", 2, _guest_id, at, yaw, mode))
-	_guest.call("poll")
 
 
 ## Middle of the water around [param boat]: the deepest point within 40 m.
