@@ -161,6 +161,22 @@ static func use_piece(
 	return _parse(ClassDB.class_call_static(NATIVE, &"use_piece", raw, key, uid, player, now))
 
 
+## Presses control [param part] of piece [param uid] in home [param key] (`einrichtung_teile.rs`):
+## `{wohnungen, stand, wirkung, fehler}`.
+static func use_part(homes: Dictionary, key: String, uid: String, part: String) -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"use_part"):
+		return {"fehler": "Auf diesem Server nicht verfügbar"}
+	var raw := JSON.stringify(homes)
+	return _parse(ClassDB.class_call_static(NATIVE, &"use_part", raw, key, uid, part))
+
+
+## The controls of every piece `{teil: [{id, art, name, an, ort, …}]}` (`moebel_teile.json`).
+static func parts_table() -> Dictionary:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"parts_table"):
+		return {}
+	return _parse(ClassDB.class_call_static(NATIVE, &"parts_table"))
+
+
 ## Chooses the radio station of home [param key]: `{wohnungen, stand, fehler}`.
 static func set_station(homes: Dictionary, key: String, station: String) -> Dictionary:
 	if not available() or not ClassDB.class_has_method(NATIVE, &"set_station"):

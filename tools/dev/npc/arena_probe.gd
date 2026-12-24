@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/npc/arena_probe.gd
 ## With `menue` at the end it starts like the main menu (build_world.tscn), on the terrain of the
 ## map; then only the ground, a few pictures and the walk, no frame times.
+## `bilder` leaves out the frame times.
 ## Pictures: `.tmp/shots/arena/`. End: "ARENA ERGEBNIS ok|FEHLER".
 
 

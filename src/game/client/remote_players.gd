@@ -41,6 +41,8 @@ func show_players(list: Array) -> void:
 			figure.phone = _phones.get(id, {})
 			_figures[id] = figure
 			add_child(figure)
+		if _figures[id].mode != int(entry["mode"]):
+			_figures[id].buffer.clear()
 		_figures[id].mode = entry["mode"]
 		_figures[id].taken = entry["taken"]
 		_figures[id].water.report(entry["posture"], entry["height"])
