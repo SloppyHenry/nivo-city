@@ -38,7 +38,7 @@ func _run() -> void:
 	while not _bm.roads.store.is_ready():
 		await process_frame
 	_tool = _bm.input_handler.metro
-	_bm.cam.jump_to(Vector2(0, 30), 330.0)
+	_bm.cam.jump_to(Vector2(0, 40), 440.0)
 	await _frames(5)
 	await _stations()
 	await _tracks()
@@ -129,7 +129,7 @@ func _exits() -> void:
 
 func _lines() -> void:
 	await _key(KEY_4, false, true)
-	_bm.cam.jump_to(Vector2(0, 30), 330.0)
+	_bm.cam.jump_to(Vector2(0, 40), 440.0)
 	await _frames(10)
 	await _click(_screen(HALLS[2]))
 	_check("Bahnhof aus der Linie", _stops() == 2, str(_stops()))
