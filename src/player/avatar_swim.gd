@@ -16,6 +16,8 @@ const CHEST := 1.25
 const STEP_UP := 0.55
 ## Probe ahead of the figure for edges (m).
 const AHEAD := 0.6
+## ... and for the edge of an indoor basin, whose wall stops the figure half a body before it.
+const RIM_AHEAD := 0.45
 ## Pulling up takes this long (s), first up, then a step onto the edge.
 const CLIMB_TIME := 0.9
 ## Pressing against an edge this long pulls up without the jump key (s).
@@ -44,6 +46,9 @@ var off := false
 var scooter := false
 ## Dry ground for the help: `func(x, z, near) -> float` (the figure's own ground).
 var ground: Callable = Callable()
+## Floor of the room at a point: `func(p: Vector3) -> Variant` (height, null without floor); set
+## only while the figure is in a house ([InteriorGame]).
+var rim: Callable = Callable()
 
 var _climb_t := -1.0
 var _climb_from := Vector3.ZERO
@@ -66,7 +71,7 @@ static func ground_at(x: float, z: float, near: float, road: RoadHeight) -> floa
 	if not is_nan(deck):
 		return deck
 	var h := road.height_at(x, z, near)
-	var w := WaterQuery.at(Vector2(x, z))
+	var w := WaterQuery.at(Vector3(x, near, z))
 	if w.wet() and (is_nan(h) or h > near + STEP_UP):
 		return w.bed
 	return road.ground_at(x, z) if is_nan(h) else h
@@ -110,6 +115,13 @@ func resolve(from: Vector3, to: Vector3, dir: Vector2, keys: Dictionary, delta: 
 	if is_climbing():
 		return _climbing(delta)
 	var s := WaterQuery.at(to)
+	if rim.is_valid() and HousePools.at(to) != null:
+		# Indoors the walls and steps of the basin are solid: they are its real bed.
+		s.bed = minf(maxf(s.bed, to.y), s.level)
+		s.depth = s.level - s.bed
+		var edge: Variant = _rim_ahead(from, s.level, dir) if in_water() else null
+		if edge != null:
+			return _leave(from, edge, WaterSample.dry((edge as Vector3).y), dir, keys, delta)
 	var dry_ahead := not s.wet() or to.y >= s.level
 	if (posture == Posture.DRY and dry_ahead) or not available():
 		return to
@@ -117,6 +129,18 @@ func resolve(from: Vector3, to: Vector3, dir: Vector2, keys: Dictionary, delta: 
 		return _leave(from, to, s, dir, keys, delta)
 	_push = 0.0
 	return _float(to, from.y, s, keys, delta)
+
+
+## The edge of an indoor basin right ahead: dry floor just past its outline; null without one.
+func _rim_ahead(from: Vector3, level: float, dir: Vector2) -> Variant:
+	if dir.length() < 0.3:
+		return null
+	var way := dir.normalized() * RIM_AHEAD
+	var p := Vector3(from.x + way.x, level, from.z + way.y)
+	if HousePools.at(p) != null:
+		return null
+	var y: Variant = rim.call(p)
+	return Vector3(p.x, y, p.z) if y != null else null
 
 
 ## Dry ground ahead: walk on, pull up, or stay in the water at a wall.

@@ -35,6 +35,19 @@ static func use(map: MapData) -> void:
 			_holes.append(Vector2(p.x, p.z))
 
 
+## Middles of the openings (xz).
+static func places() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for xf: Transform3D in _at:
+		out.append(Vector2(xf.origin.x, xf.origin.z))
+	return out
+
+
+## The map's subway changed: the next [method use] reads it again.
+static func forget() -> void:
+	_map = null
+
+
 static func count() -> int:
 	return _at.size()
 

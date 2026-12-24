@@ -44,6 +44,9 @@ static func prepare(
 		field = TerrainCodec.decode(map.terrain)
 	if native():
 		job["input"] = MapCheckPack.pack(map, field)
+		if MapMetro.used(map.metro) and ClassDB.class_exists(MapMetro.NATIVE):
+			job["metro"] = JSON.stringify(map.metro, "", true, true)
+			job["around"] = MetroSurroundings.of(map, field)
 	else:
 		MapCheckLegacy.rules(map, job["pre"])
 	if map.buildings_placed.size() + maxi(generated_count, 0) < MIN_HOUSES:
@@ -71,8 +74,21 @@ static func finish(job: Dictionary) -> Array[Dictionary]:
 	if job.has("input"):
 		var raw: PackedFloat32Array = ClassDB.class_call_static(NATIVE, &"run", job["input"])
 		out.append_array(MapCheckText.findings(raw))
+	if job.has("metro"):
+		_check_metro(job["metro"] as String, job["around"] as Dictionary, out)
 	out.append_array(job["pre"] as Array[Dictionary])
 	return sorted(out)
+
+
+## Findings of the subway [param json] (rules in `metro/check.rs`).
+static func _check_metro(json: String, around: Dictionary, out: Array[Dictionary]) -> void:
+	var metro: RefCounted = ClassDB.instantiate(MapMetro.NATIVE)
+	if not (metro.call(&"read", json) as PackedStringArray).is_empty():
+		return  # already reported as an invalid map
+	for f: Dictionary in metro.call(&"check", around, null):
+		var sev := &"fehler" if bool(f["error"]) else &"hinweis"
+		var text := ("%s %s" % [f["text"], f["advice"]]).strip_edges()
+		_note(out, StringName(str(f["id"])), sev, text, f["where"] as Vector2)
 
 
 ## Errors before hints; otherwise in the order found.

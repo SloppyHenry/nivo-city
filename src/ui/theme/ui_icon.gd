@@ -125,6 +125,7 @@ const IDS: Array[StringName] = [
 	&"ter_noise",
 	&"ter_erode",
 	&"chevron_d",
+	&"subway",
 ]
 
 static var _theme_icons: Dictionary[String, Texture2D] = {}

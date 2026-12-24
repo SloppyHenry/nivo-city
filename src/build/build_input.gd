@@ -11,6 +11,8 @@ var houses: BuildHouses
 var terrain: BuildTerrain
 ## Water tool (rivers, lakes); hooks itself into the dock and the scene ([BuildWiring]).
 var water := BuildWater.new()
+## Subway tool: stations, tracks, exits, lines (key L).
+var metro := BuildMetro.new()
 ## Demolish tool for everything on the map (rail "Abreißen", key X).
 var demolish := BuildDemolish.new()
 ## Map border: far scenery, soft border, terrain step of the map settings.
@@ -125,6 +127,7 @@ func _mouse(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).has_meta(&"b6_pad"):
 		pointer.handle(event)
 		water.input(event)
+		metro.input(event)
 		demolish.input(event)
 		if b6.handle_input(event):
 			return true
@@ -151,6 +154,7 @@ func _tools(event: InputEvent) -> bool:
 		or houses.input(event)
 		or terrain.input(event)
 		or water.input(event)
+		or metro.input(event)
 		or demolish.input(event)
 	)
 
@@ -162,6 +166,7 @@ func act(name: StringName, arg: int = 0) -> bool:
 		or (houses.active and houses.act(name, arg))
 		or (terrain.active and terrain.act(name, arg))
 		or (water.active and water.act(name, arg))
+		or (metro.active and metro.act(name, arg))
 		or (demolish.active and demolish.act(name, arg))
 		or b6.areas.act(name, arg)
 	)
@@ -177,7 +182,7 @@ func cancel_step() -> bool:
 	return leave_tool.is_valid() and leave_tool.call()
 
 
-## Digits 1…0 (tool of the rail), X (demolish), F3 (frame rate), U (overview map), T (day
+## Digits 1…0 (tool of the rail), L (subway), X (demolish), F3 (frame rate), U (overview map), T (day
 ## light), Esc ([method cancel_step]); true if handled. Shift+digit stays with the tools.
 func _frame_key(key: InputEventKey) -> bool:
 	var code := key.physical_keycode
@@ -192,6 +197,8 @@ func _frame_key(key: InputEventKey) -> bool:
 			cb = toggle_minimap if plain else Callable()
 		KEY_T:
 			cb = daylight if plain else Callable()
+		KEY_L:
+			cb = metro.choose if plain else Callable()
 		KEY_X:
 			cb = demolish.choose if plain else Callable()
 		KEY_O:

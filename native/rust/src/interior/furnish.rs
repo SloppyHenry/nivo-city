@@ -84,7 +84,8 @@ pub fn furnish(rect: [f64; 4], door_x: f64, pub_room: bool) -> Vec<Piece> {
     room.pieces
 }
 
-/// Tables with two chairs along the other side wall and in the middle.
+/// Tables with two chairs, looking at them (0 turns: to -z), along the other side wall and in
+/// the middle.
 fn tables(room: &mut Room, wall: f64, s: f64) {
     let [x0, z0, x1, z1] = room.rect;
     let mut z = z0 + 0.9;
@@ -93,8 +94,8 @@ fn tables(room: &mut Room, wall: f64, s: f64) {
             let before = room.pieces.len();
             room.put(TABLE, [x, z], 1);
             if room.pieces.len() > before {
-                room.put(CHAIR, [x, z - 1.05], 0);
-                room.put(CHAIR, [x, z + 1.05], 2);
+                room.put(CHAIR, [x, z - 1.05], 2);
+                room.put(CHAIR, [x, z + 1.05], 0);
             }
         }
         z += 2.6;

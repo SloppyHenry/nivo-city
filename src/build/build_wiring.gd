@@ -14,6 +14,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.houses = m.houses
 	h.terrain = m.terrain
 	h.water.setup(m)
+	h.metro.setup(m)
 	h.demolish.setup(m)
 	_hints(m)
 	h.edge.setup(m, m.get_parent().get_node("DriveController") as DriveController, modes)
@@ -62,6 +63,8 @@ static func _hints(m: BuildMode) -> void:
 				return m.terrain.brush.mode
 			&"water":
 				return h.water.mode
+			&"metro":
+				return h.metro.mode
 			&"zones":
 				return m.b6.areas.zones.mode
 			&"places":
