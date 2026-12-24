@@ -1,6 +1,7 @@
 //! GDScript side of the lookup (`WaterQuery` in `src/world/terrain/water/`).
 
 use super::city::{City, CityLake, CityRiver, depth_for};
+use super::harbour::{Harbour, Harbours};
 use super::{Field, Sample, Scene};
 use crate::water::unpack;
 use crate::water::works::decode;
@@ -103,6 +104,23 @@ impl WaterQueryNative {
         self.scene.city = City::new(rs, ls, level, edge);
     }
 
+    /// Harbour basins of the map in the city water: outlines (xz) with their `depths` below
+    /// `level`, the level of the city water.
+    #[func]
+    fn set_harbours(
+        &mut self,
+        outlines: Array<PackedVector2Array>,
+        depths: PackedFloat32Array,
+        level: f32,
+    ) {
+        let list = outlines
+            .iter_shared()
+            .zip(depths.as_slice())
+            .map(|(o, d)| Harbour::new(o.as_slice().iter().map(|p| (p.x, p.y)).collect(), *d))
+            .collect();
+        self.scene.harbours = Harbours { list, level };
+    }
+
     /// Ground of a map without a grid.
     #[func]
     fn set_flat(&mut self, y: f32) {
@@ -176,6 +194,7 @@ impl WaterQueryNative {
     fn has_water(&self) -> bool {
         let s = &self.scene;
         !s.city.is_empty()
+            || !s.harbours.list.is_empty()
             || !s.rivers.is_empty()
             || !s.lake_cells.is_empty()
             || !s.works.is_empty()
