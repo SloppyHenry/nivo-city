@@ -18,6 +18,8 @@ const TIGHT: Array[float] = [0.297, 0.29, 0.25, 0.2, 0.1, 0.03]
 ## [const PUSH] per move (m), and climbs nothing.
 const SNUG := 0.295
 const PUSH := 0.02
+## No step leads from more room to less than this (radius, m): bars let smaller spheres pass.
+const ROOM := 0.26
 ## Edges up to this much above [const InteriorBody.STEP] still count as a step (m).
 const STEP_EPS := 0.03
 ## A step needs a floor this far behind its edge; rails and low walls have none (m).
@@ -26,6 +28,10 @@ const TREAD := 0.2
 const NOSE := 0.03
 ## Contacts flatter than this (normal.y) are walls beside the figure, not steps below it.
 const HANG := 0.1
+## On its way up a step the figure moves aside at most this far (m) for a handrail or the like,
+## and only if that is beside it (normal.y), not above its head.
+const DODGE := 0.06
+const BESIDE := 0.8
 ## Going up onto a step must get the figure at least this share of the way ahead.
 const MIN_SHARE := 0.25
 
@@ -43,6 +49,8 @@ static func glide(
 	if tight:
 		at = _push_out(space, from, radius)
 		radius = fit(space, at)
+	else:
+		at = _off_wall(space, from, radius)
 	var left := way
 	var walls: Array[Vector3] = []
 	for i: int in GLIDES:
@@ -107,10 +115,59 @@ static func beside_edge(
 	return at + aside * clear_share(space, at, aside, radius)
 
 
+## [param at], moved aside if on its way up by [param rise] the sphere catches on something that
+## sticks out beside it, such as the end of a handrail; unchanged if there is no room.
+static func under_rail(
+	space: PhysicsDirectSpaceState3D, at: Vector3, rise: Vector3, radius: float
+) -> Vector3:
+	var hit := space.get_rest_info(_query(at + rise, radius + SKIN))
+	if hit.is_empty() or absf((hit["normal"] as Vector3).y) > BESIDE:
+		return at
+	var off := at + rise + Vector3.UP * InteriorBody.HIP - (hit["point"] as Vector3)
+	var ways: Array[Vector3] = [_flat(off)]
+	# Straight away from it may lead on under it: also away from the wall it is fixed to.
+	var wall := space.get_rest_info(_query(at, radius + 2.0 * SKIN))
+	if not wall.is_empty():
+		ways.append(_flat(wall["normal"]))
+	var reach := radius + 2.0 * SKIN
+	# Enough for where the way up ends, else for the widest part of the sphere passing by.
+	for wide: float in [sqrt(maxf(reach * reach - off.y * off.y, 0.0)), reach]:
+		for out: Vector3 in ways:
+			var along := off.dot(out)
+			var across := Vector2(off.x, off.z).length_squared() - along * along
+			var aside := out * (sqrt(maxf(wide * wide - across, 0.0)) - along)
+			if aside.length() > DODGE or clear_share(space, at, aside, radius) < 1.0:
+				continue
+			if clear_share(space, at + aside, rise, radius) >= 1.0:
+				return at + aside
+	return at
+
+
 ## Distance between the sphere at [param at] and the surface of [param hit].
 static func _gap(at: Vector3, hit: Dictionary, radius: float) -> float:
 	var middle := at + Vector3.UP * InteriorBody.HIP
 	return (middle - (hit["point"] as Vector3)).dot(hit["normal"]) - radius
+
+
+## [param way] without the part that leads into what the sphere at [param at] touches.
+static func beside(space: PhysicsDirectSpaceState3D, at: Vector3, way: Vector3) -> Vector3:
+	var hit := space.get_rest_info(_query(at, InteriorBody.RADIUS + SKIN))
+	return way if hit.is_empty() else _along(way, [_flat(hit["normal"])])
+
+
+## [param at], or a little out of what it is stuck in, so that the next step finds its way.
+static func freed(space: PhysicsDirectSpaceState3D, at: Vector3) -> Vector3:
+	var radius := fit(space, at)
+	return at if radius >= SNUG else _push_out(space, at, radius)
+
+
+## Going up or down can end closer to a wall than [const SKIN]; it would stop nothing any more.
+static func _off_wall(space: PhysicsDirectSpaceState3D, at: Vector3, radius: float) -> Vector3:
+	var hit := space.get_rest_info(_query(at, radius + SKIN * 0.5))
+	if hit.is_empty() or absf((hit["normal"] as Vector3).y) > HANG:
+		return at
+	var way := _flat(hit["normal"]) * (SKIN - _gap(at, hit, radius))
+	return at + way * clear_share(space, at, way, radius)
 
 
 ## A little way out of what overlaps the full sphere, if that makes more room.
@@ -152,12 +209,42 @@ static func _step_up(
 		return at
 	if not _climbable(hit) or not _has_tread(space, edge, inward):
 		return at
-	var lift := Vector3.UP * InteriorBody.STEP
-	var raised := at + lift * clear_share(space, at, lift, radius) - Vector3.UP * SKIN
+	# Counted from the floor: feet on the edge of something don't get up twice. Where something
+	# above leaves no room for the full height, just as high as the step is.
+	for height: float in [base + InteriorBody.STEP - at.y, edge.y - at.y]:
+		var up := _over(space, at, left, height, radius)
+		if up != at:
+			return up
+	return at
+
+
+## [param at], raised by [param height] and moved along [param left]; unchanged if it gets
+## nowhere up there.
+static func _over(
+	space: PhysicsDirectSpaceState3D, at: Vector3, left: Vector3, height: float, radius: float
+) -> Vector3:
+	var lift := Vector3.UP * maxf(height, 0.0)
+	var start := at
+	var share := clear_share(space, at, lift, radius)
+	if share < 1.0:  # below the edge of a ceiling that sticks out beside the stairs
+		start = under_rail(space, at, lift, radius)
+		if start != at:
+			share = 1.0
+			left = _along(left, [_flat(start - at)])
+	var raised := start + lift * share - Vector3.UP * SKIN
 	if raised.y <= at.y:
 		return at
-	var share := clear_share(space, raised, left, radius)
-	return raised + left * share if share > MIN_SHARE else at
+	var least := left.length() * MIN_SHARE
+	share = clear_share(space, raised, left, radius)
+	if share < 1.0:  # leaning against the wall beside the stairs: on along it
+		var wall := _touched(space, raised, left, radius)
+		var on := Vector3.ZERO if wall.is_empty() else _along(left, [_flat(wall["normal"])])
+		var far := clear_share(space, raised, on, radius)
+		if on.length() * far > left.length() * share:
+			left = on
+			share = far
+	var go := left.length() * share - (SKIN if share < 1.0 else 0.0)
+	return raised + left.normalized() * go if go > least else at
 
 
 ## Stairs are part of the building mesh; furniture, doors and cabins are boxes.
