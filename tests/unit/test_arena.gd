@@ -298,3 +298,17 @@ func test_seats_near_a_player_are_found_by_square() -> void:
 		var p: Vector3 = house.stands[i]["pos"]
 		if Vector2(p.x - here.x, p.z - here.z).length() < NightUse.REACH + NightUse.MAX_SLACK:
 			assert_true(close.has(i), "stand %d" % i)
+
+
+func test_every_piece_of_the_list_is_there() -> void:
+	var list := ArenaFurnishing.of(_list_of_the_model())
+	var all := list.seats + list.forecourt + list.house
+	for row: String in list.trusses:
+		all.append_array(list.trusses[row]["teile"])
+	var showers := 0
+	for g: Dictionary in all:
+		var part := str(g["teil"])
+		assert_true(InteriorPiece.exists(part), part)
+		if part == "dusche_kabine":
+			showers += (g["xfs"] as Array).size()
+	assert_eq(showers, 2, "one in each dressing room")
