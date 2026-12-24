@@ -20,6 +20,8 @@ const POOL_END := 90.0
 ## Real lights for the [LightBudget]: a sign lights the wall and street from here (m).
 const LIGHT_OUT := 1.6
 const LIGHT_DOWN := 0.6
+## Share of the light of yellow and green signs.
+const WEAK_SHINE := 0.45
 
 ## Places and colors of the brightest signs for [method LightBudget.add_sources].
 var light_points: Array[Vector3] = []
@@ -119,9 +121,7 @@ func _batch(
 	for i: int in transforms.size():
 		colors.append(palette[items["colors"][i]])
 		customs.append(Color(motifs[i], phases[i], _rim(motifs[i]), 0.0))
-	var node := QuarterBatchNode.build(
-		label, mesh, transforms, colors, customs, mat, SPACING, role
-	)
+	var node := QuarterBatchNode.build(label, mesh, transforms, colors, customs, mat, SPACING, role)
 	node.disable_shadows()
 	add_child(node)
 	return transforms.size()
@@ -139,7 +139,14 @@ func _lights(items: Dictionary, palette: Array[Color]) -> void:
 		var foot := t.origin.y - t.basis.y.length() * 0.5 - LIGHT_DOWN
 		var at := Vector3(t.origin.x, foot, t.origin.z) + out * LIGHT_OUT
 		light_points.append(at - Vector3.UP * LightBudget.LIGHT_HEIGHT)
-		light_colors.append(palette[items["colors"][i]])
+		light_colors.append(_shine(palette[items["colors"][i]]))
+
+
+## Light of a sign on wall and street: yellow and green look sickly on a facade, so they
+## shine weaker than pink, cyan and violet.
+static func _shine(color: Color) -> Color:
+	var plain := clampf(color.g - maxf(color.r, color.b) * 0.5, 0.0, 1.0)
+	return color * (WEAK_SHINE if plain > 0.3 and color.b < 0.6 else 1.0)
 
 
 static func _rim(motif: int) -> float:

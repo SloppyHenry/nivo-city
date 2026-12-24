@@ -76,6 +76,8 @@ const BLADE_GAP: f32 = 5.0;
 const BANDS: usize = 4;
 const BAND_GAP: f32 = 1.0;
 const NEON_AWAY: f32 = 1.5;
+/// Share of the wall around a strip that glows when the model has letters there.
+const LETTERS: f32 = 0.14;
 const BLADE_M: [f32; 2] = [3.5, 14.0];
 /// Billboards: lowest edge, smallest and largest size (m).
 const BOARD_Y: f32 = 6.0;
@@ -243,7 +245,6 @@ fn blade_at(p: &Picture, i: usize) -> Option<(Spot, f32)> {
 /// The longest flat and dark strips between ground floor and first floor, side by side.
 fn bands(p: &Picture) -> Vec<Spot> {
     let high = cells(BAND_M[1]);
-    let away = cells(NEON_AWAY);
     let mut all: Vec<Spot> = Vec::new();
     for j in p.row(BAND_Y[0])..p.row(BAND_Y[1]).min(p.ny.saturating_sub(high)) {
         let column = |i: usize| -> Option<f32> {
@@ -253,9 +254,7 @@ fn bands(p: &Picture) -> Vec<Spot> {
                     && p.depth(i, j + k)
                         .is_some_and(|d| (d - first).abs() < FLAT_M)
             });
-            let near = (j.saturating_sub(away)..(j + high + away).min(p.ny))
-                .any(|r| p.glow(i, r) == Glow::Neon);
-            (flat && !near).then_some(first)
+            flat.then_some(first)
         };
         let mut from = 0;
         let mut last: Option<f32> = None;
@@ -264,7 +263,7 @@ fn bands(p: &Picture) -> Vec<Spot> {
             if let Some(a) = last
                 && now.is_none_or(|b| (a - b).abs() >= FLAT_M)
             {
-                if (i - from) as f32 * CELL >= BAND_M[0] {
+                if (i - from) as f32 * CELL >= BAND_M[0] && !lettered(p, [from, i], j) {
                     all.push(Spot {
                         kind: Kind::Band,
                         side: p.side,
@@ -290,6 +289,18 @@ fn bands(p: &Picture) -> Vec<Spot> {
         }
     }
     out
+}
+
+/// Whether the model has its own letters around a strip; a thin tube does not count.
+fn lettered(p: &Picture, u: [usize; 2], j: usize) -> bool {
+    let away = cells(NEON_AWAY);
+    let rows = j.saturating_sub(away)..(j + cells(BAND_M[1]) + away).min(p.ny);
+    let all = (rows.len() * (u[1] - u[0])) as f32;
+    let lit = rows
+        .flat_map(|r| (u[0]..u[1]).map(move |i| (i, r)))
+        .filter(|(i, r)| p.glow(*i, *r) == Glow::Neon)
+        .count() as f32;
+    lit > all * LETTERS
 }
 
 /// Lets a band grow upward over dark, flat wall, so a sign knows how high it may be.
