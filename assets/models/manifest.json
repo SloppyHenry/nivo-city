@@ -39,67 +39,67 @@
     "altstadt/eckhaus_63.glb": {
       "file": "eckhaus_63.glb",
       "group": "altstadt",
-      "sha256": "712a7829abf1b5b450c6df89c4de541d7c5d7f5286cd3fcf85b3820589177ac8",
+      "sha256": "4b005fbd60ef4075aab02704047d853b9173b3b22cd727d9ffe01b17186eea3f",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/eckhaus_90.glb": {
       "file": "eckhaus_90.glb",
       "group": "altstadt",
-      "sha256": "ed1d0ecfc26bdf8ad95f03c342f3dd3c116b00f150bcdea0524a38fd3f518118",
+      "sha256": "1df4bec9e0b13265cd8b5878154f14cbc68d613d88704ae24c8aae4ed3c469f6",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_baecker.glb": {
       "file": "haus_baecker.glb",
       "group": "altstadt",
-      "sha256": "e12b6a67153c4fb781173e4ddfc9364616c3c77dbff2093fd34f8295817b2541",
+      "sha256": "8477408974f661c54fb9cdaed26fb5641495364674a6adeb7ef5d75a06511b05",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_bar.glb": {
       "file": "haus_bar.glb",
       "group": "altstadt",
-      "sha256": "ec270ea3a3567e7820b819955d994ffa747dfcdf59d8c94259dfb41f59db14d2",
+      "sha256": "2f972209a0bfa3ec4f45abea5a17c0bd313fcf2ee8b67cef5555327f2a64af1b",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_buch.glb": {
       "file": "haus_buch.glb",
       "group": "altstadt",
-      "sha256": "1059a3b944778cf3c096c4c6c7178075a82f5012715d6bc9c821bb1a39533672",
+      "sha256": "432a79fbafbaa9236318c13ccd40e99ca128c8b5d877874f0b9dfcf078ae9fda",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_durchfahrt.glb": {
       "file": "haus_durchfahrt.glb",
       "group": "altstadt",
-      "sha256": "9357a75e163f1db597822a90c6cba606d061f289027d5ff1309067b52e0851dd",
+      "sha256": "935a2251e67f2db2481c992bd9bfd36a3a063882ff06ba0517207833475e5c01",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_erker.glb": {
       "file": "haus_erker.glb",
       "group": "altstadt",
-      "sha256": "6ce6a23bfc90c293e1b08ad58be06863ab38ce523fc05c74772f5dd35e67c69d",
+      "sha256": "fe25f46bd1b95c7a95cf2f809bfc1dd2eda2b6c6944243a5c4e2f13019df1b32",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_fachwerk.glb": {
       "file": "haus_fachwerk.glb",
       "group": "altstadt",
-      "sha256": "47c6a41c1b744bf36d58cf4b8149865e86cf24567cd9c0ac021ddac5b4807f01",
+      "sha256": "a7a448b8f07cf13381839e6562e488e4d2ad9194a53c6abfa3bb3da76361bbbe",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_hoch.glb": {
       "file": "haus_hoch.glb",
       "group": "altstadt",
-      "sha256": "c6c4a7a6294df68c2c0c53e542b82bdc4d9ddcf6916ea8d5106359c4719f2960",
+      "sha256": "085b64e3e63f1a09ec149e0e1187106b6011643650695dfdefe501c7d8743e3f",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_mansard.glb": {
       "file": "haus_mansard.glb",
       "group": "altstadt",
-      "sha256": "19192ac434a443e9727c8a3e7cb35454e8f9b338f779134c32ecedf160b439f4",
+      "sha256": "a06fbe9fcfc723c32762df4437adafb0c2378085e62a75c3e18d499d973f907c",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "altstadt/haus_schmal.glb": {
       "file": "haus_schmal.glb",
       "group": "altstadt",
-      "sha256": "10c3d4f6c039ae03c3a0d0c79c461a8921df47628a81ab462edd338c46bf2f79",
+      "sha256": "7e5dbc7f6de1c3b49fb535a621487fbb18ad45703994bec4824202a1c259883a",
       "source_package": "neonpixel-altstadt-cozy"
     },
     "arbeit/rack_gang_modul.glb": {
