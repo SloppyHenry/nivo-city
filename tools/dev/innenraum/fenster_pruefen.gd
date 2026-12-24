@@ -14,6 +14,7 @@ const TABLE := "res://resources/interiors/fenster.json"
 const UNITS := "res://resources/interiors/einheiten.json"
 ## Folders without houses.
 const NO_HOUSES: Array[String] = [
+	"arena",
 	"baeume",
 	"blumen",
 	"buesche",
