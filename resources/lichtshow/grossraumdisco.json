@@ -732,5 +732,10 @@
    "radius": 0.65,
    "hinweis": "feste Kugel im Hausmesh, pos = Mitte; dreht erst nach dem nächsten Hausbau"
   }
+ ],
+ "flaechen": [
+  {"id": "led_wand_01", "pos": [0, -10.5, 5.9], "rot": 0, "breite": 4.5, "hoehe": 1.5},
+  {"id": "led_wand_02", "pos": [-6.2, -10.5, 4.6], "rot": 0, "breite": 3.6, "hoehe": 1.2},
+  {"id": "led_wand_03", "pos": [6.2, -10.5, 4.6], "rot": 0, "breite": 3.6, "hoehe": 1.2}
  ]
 }
