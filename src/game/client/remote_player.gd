@@ -71,7 +71,7 @@ func show_profile(profile: Dictionary) -> void:
 ## and tilt.
 ## [param ground]: ground height on foot (indoors the floor, see [member RemotePlayers.ground_y]).
 func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) -> void:
-	var pose := buffer.sample(time)
+	var pose := buffer.follow(time)
 	if pose.is_empty():
 		return
 	var boating := mode == PlayerModeSwitch.Mode.BOOT
