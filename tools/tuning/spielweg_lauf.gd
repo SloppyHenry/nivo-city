@@ -22,6 +22,7 @@ func start() -> void:
 	if _spot._near():
 		await _shop()
 		await _to_the_car()
+		_failed.append("Neuladen abgebrochen")
 		await _reload()
 	print("SPIELWEG ERGEBNIS ", "ok" if _failed.is_empty() else "FEHLER %s" % [_failed])
 
@@ -193,7 +194,7 @@ func _reload() -> void:
 	var garage := _client.state.garage.duplicate(true)
 	var cash := _client.state.cash
 	var stood := _drive.own.position
-	var game: GameSession = _world.get_node("GameSession")
+	var game: GameSession = _world.find_children("*", "GameSession", true, false)[0]
 	_check("gespeichert", game.quick_save())
 	_check("Laden begonnen", game.quick_load())
 	if not await _enter_world(_world):
@@ -219,6 +220,7 @@ func _reload() -> void:
 	_check("sitzt nach dem Laden im eigenen Auto", _drive.car != null and _drive.driving_own)
 	if _drive.car != null:
 		_parts(_drive.car, "gefahren nach dem Laden")
+	_failed.erase("Neuladen abgebrochen")
 
 
 func _parts(car: PlayerCar, when: String) -> void:
