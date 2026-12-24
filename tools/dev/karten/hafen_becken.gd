@@ -31,10 +31,10 @@ const YARD: Array[Vector2] = [
 ]
 ## The river ends here (z); behind it the old ground rises within [constant STEEP] m.
 const END_Z := 409.0
-const STEEP := 14.0
+const STEEP := 28.0
 ## Flat strip beside the river and usual length of the slope behind it in m.
 const BANK := 12.0
-const SLOPE := 45.0
+const SLOPE := 50.0
 const UNEVEN := 14.0
 
 var _river := PackedVector2Array()

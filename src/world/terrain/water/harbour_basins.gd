@@ -12,9 +12,13 @@ const MAX_DEPTH := 20.0
 ## The terrain mesh dives below the basin this far (m) before the quay, so that no slanted
 ## triangle of it reaches into the water; [constant HarbourMesh.APRON] covers the gap.
 const NEAR := 2.9
+## Width of the paved strip on the quays in m; no grass grows there.
+const QUAY := 6.0
+const GRASS := 0.4
 
-## One {"punkte": PackedVector2Array, "tiefe": float, "nah": PackedVector2Array, "box": Rect2}
-## per basin; "nah" is the outline [constant NEAR] wider, "box" its bounds.
+## One {"punkte": PackedVector2Array, "tiefe": float, "nah", "kai": PackedVector2Array,
+## "box": Rect2} per basin; "nah" is the outline [constant NEAR] wider, "kai" the one with the
+## paved strip, "box" the bounds of that.
 var list: Array[Dictionary] = []
 
 
@@ -23,14 +27,20 @@ func is_empty() -> bool:
 
 
 func add(points: PackedVector2Array, depth: float) -> void:
-	var wide := points
-	for ring: PackedVector2Array in Geometry2D.offset_polygon(points, NEAR):
-		if not Geometry2D.is_polygon_clockwise(ring):
-			wide = ring
-	var box := Rect2(wide[0], Vector2.ZERO)
-	for p: Vector2 in wide:
+	var quay := _wider(points, QUAY + GRASS)
+	var box := Rect2(quay[0], Vector2.ZERO)
+	for p: Vector2 in quay:
 		box = box.expand(p)
-	list.append({"punkte": points, "tiefe": depth, "nah": wide, "box": box})
+	var near := _wider(points, NEAR)
+	list.append({"punkte": points, "tiefe": depth, "nah": near, "kai": quay, "box": box})
+
+
+static func _wider(points: PackedVector2Array, by: float) -> PackedVector2Array:
+	var join := Geometry2D.JOIN_MITER
+	for ring: PackedVector2Array in Geometry2D.offset_polygon(points, by, join):
+		if not Geometry2D.is_polygon_clockwise(ring):
+			return ring
+	return points
 
 
 func touches(r: Rect2) -> bool:
@@ -42,9 +52,18 @@ func touches(r: Rect2) -> bool:
 
 ## true if [param p] (xz) lies in a basin.
 func holds(p: Vector2) -> bool:
+	return _within(p, "punkte")
+
+
+## true if [param p] (xz) lies in a basin or on the paved strip of its quays.
+func paved(p: Vector2) -> bool:
+	return _within(p, "kai")
+
+
+func _within(p: Vector2, outline: String) -> bool:
 	for h: Dictionary in list:
 		if (h["box"] as Rect2).has_point(p):
-			if Geometry2D.is_point_in_polygon(p, h["punkte"]):
+			if Geometry2D.is_point_in_polygon(p, h[outline]):
 				return true
 	return false
 

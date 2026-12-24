@@ -43,7 +43,11 @@ func _rebuild(f: HeightField) -> void:
 	for h: Dictionary in basins.list:
 		area = area.merge(h["box"])
 	var bands := WaterQuery.city_bands(area)
-	_add_water(HarbourMesh.water(basins, bands))
+	_add_water(HarbourMesh.water(basins, []))
+	# The mist of the river goes on over the basins: only the rest gets its own.
+	var mist := WaterMist.create(HarbourMesh.water(basins, bands))
+	mist.position.y = WorldGround.MIST_DROP
+	add_child(mist)
 	var m := HarbourMesh.build(basins, bands)
 	var up := PackedVector3Array()
 	up.resize(m.ground.size())
@@ -67,9 +71,6 @@ func _add_water(tris: PackedVector3Array) -> void:
 	inst.layers = 1 << (CityMirror.WATER_LAYER - 1)
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
-	var mist := WaterMist.create(tris)
-	mist.position.y = WorldGround.MIST_DROP
-	add_child(mist)
 	var places := PackedVector3Array()
 	for h: Dictionary in _seen.waters.harbours.list:
 		var mid := (h["box"] as Rect2).get_center()

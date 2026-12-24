@@ -1,14 +1,14 @@
 class_name HarbourMesh
 extends RefCounted
-## Geometry of the harbour basins ([HarbourBasins]) in the city water: the water beside the
-## river (the river has its own surface), the even ground, the upright quay walls and a paved
+## Geometry of the harbour basins ([HarbourBasins]) in the city water: the surface (the river
+## has its own, which ends there), the even ground, the upright quay walls and a paved
 ## strip along the quays. Heights beside a basin come from [WaterQuery].
 
 ## Height of the land at a quay and of the paved strip on it, just below the streets.
 const LAND := 0.0
 const APRON_Y := -0.03
 ## Width of the paved strip in m.
-const APRON := 6.0
+const APRON := HarbourBasins.QUAY
 ## Wall pieces are at most this long (m); the ground beside them may change along an edge.
 const PIECE := 2.0
 ## Distance of the probes beside an edge in m.
@@ -42,7 +42,7 @@ static func build(basins: HarbourBasins, bands: Array[PackedVector2Array]) -> Ha
 	return m
 
 
-## Water of [param basins] beside the rivers [param bands], every spot once.
+## Surface of [param basins] without the rivers [param bands], every spot once.
 static func water(basins: HarbourBasins, bands: Array[PackedVector2Array]) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var done := bands.duplicate()
@@ -99,12 +99,11 @@ static func cut_triangles(
 ) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	for t: int in range(0, tris.size(), 3):
-		var flat := PackedVector2Array()
-		for k: int in 3:
-			flat.append(Vector2(tris[t + k].x, tris[t + k].z))
-		if not _meets(flat, cut):
-			out.append_array(tris.slice(t, t + 3))
+		var tri := tris.slice(t, t + 3)
+		if not meets(tri, cut):
+			out.append_array(tri)
 			continue
+		var flat := _flat(tri)
 		var plane := Plane(tris[t], tris[t + 1], tris[t + 2])
 		for piece: PackedVector2Array in without([flat], cut):
 			for i: int in Geometry2D.triangulate_polygon(piece):
@@ -114,7 +113,16 @@ static func cut_triangles(
 	return out
 
 
-static func _meets(flat: PackedVector2Array, cut: Array[PackedVector2Array]) -> bool:
+static func _flat(tri: PackedVector3Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector3 in tri:
+		out.append(Vector2(p.x, p.z))
+	return out
+
+
+## true if the triangle [param tri] seen from above reaches into a polygon of [param cut].
+static func meets(tri: PackedVector3Array, cut: Array[PackedVector2Array]) -> bool:
+	var flat := _flat(tri)
 	if absf((flat[1] - flat[0]).cross(flat[2] - flat[0])) < 1e-4:
 		return false
 	for c: PackedVector2Array in cut:

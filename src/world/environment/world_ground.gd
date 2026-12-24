@@ -89,13 +89,25 @@ func build() -> void:
 		_add_fresh_water(data)
 
 
-## The same water with the new surface; one of the two is visible ([member WaterMaterial.fresh]).
-func _add_fresh_water(data: Dictionary) -> void:
-	var arrays := CityWater.build(data, Y_WATER, MIN_RIVER)
+## Surface of the rivers and lakes without the harbour basins; null without water.
+func _surface() -> ArrayMesh:
+	var arrays := CityWater.build(_data, Y_WATER, MIN_RIVER, _basins())
 	if arrays.is_empty():
-		return
+		return null
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+static func _basins() -> Array[PackedVector2Array]:
+	return [] as Array[PackedVector2Array] if harbours == null else harbours.outlines()
+
+
+## The same water with the new surface; one of the two is visible ([member WaterMaterial.fresh]).
+func _add_fresh_water(data: Dictionary) -> void:
+	var mesh := _surface()
+	if mesh == null:
+		return
 	_fresh_water = MeshInstance3D.new()
 	_fresh_water.name = "WasserNeu"
 	_fresh_water.mesh = mesh
@@ -232,20 +244,19 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshIns
 	return inst
 
 
-## The harbour basins changed: the river beds end at them. Called through the group.
+## The harbour basins changed: rivers and their beds end at them. Called through the group.
 func dredge() -> void:
 	if not _data.is_empty():
 		WaterQuery.with_covered(_add_bed)
+	if _fresh_water != null:
+		_fresh_water.mesh = _surface()
 
 
 ## Bed of rivers and lakes below the water ([CityBed]).
 func _add_bed() -> void:
 	if _bed != null:
 		_bed.free()
-	var cut: Array[PackedVector2Array] = []
-	if harbours != null:
-		cut = harbours.outlines()
-	var arrays := CityBed.build(_data, MIN_RIVER, cut)
+	var arrays := CityBed.build(_data, MIN_RIVER, _basins())
 	if arrays.is_empty():
 		return
 	var mesh := ArrayMesh.new()

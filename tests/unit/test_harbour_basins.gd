@@ -25,9 +25,13 @@ func _box(x: float, z: float, w: float, d: float) -> PackedVector2Array:
 	)
 
 
+static func _river() -> Array:
+	return [{"width": 40, "points": [[-120, 0, 9], [120, 0, 9]]}]
+
+
 ## 256 x 256 m at 0 m, a city river of 40 m along z = 0, a basin beside it to z = 80.
 func _port() -> HeightField:
-	WaterQuery.use_city({"rivers": [{"width": 40, "points": [[-120, 0, 9], [120, 0, 9]]}]}, 8.0)
+	WaterQuery.use_city({"rivers": _river()}, 8.0)
 	var f := HeightField.create(Rect2(-128, -128, 256, 256))
 	f.waters.harbours.add(_box(-30, 5, 60, 75), 4.0)
 	WaterQuery.use_field(f)
@@ -78,6 +82,10 @@ func test_water_and_ground_are_drawn_once() -> void:
 	assert_almost_eq(_area(m.apron), 6.0 * (60.0 + 2.0 * 60.0 + 12.0), 3.0, "round the corners")
 	for v: Vector3 in m.walls:
 		assert_true(v.y <= 0.0 and v.y >= -4.21, "wall from the ground to the land: %s" % v)
+	var still := CityWater.build({"rivers": _river()}, WorldGround.Y_WATER, 8.0, basins.outlines())
+	assert_almost_eq(_area(still[Mesh.ARRAY_VERTEX]), 40.0 * 240.0 - 60.0 * 15.0, 1.0, "river ends")
+	assert_almost_eq(_area(HarbourMesh.water(basins, [])), 60.0 * 75.0, 1.0)
+	assert_true(basins.paved(Vector2(0, 85)) and not basins.paved(Vector2(0, 87)), "quay strip")
 	var plate := PackedVector3Array([Vector3(-60, 1, 0), Vector3(60, 1, 0), Vector3(60, 2, 120)])
 	var cut := HarbourMesh.cut_triangles(plate, basins.outlines())
 	assert_true(_area(cut) < _area(plate) - 1000.0, "the river bed ends at the basin")
