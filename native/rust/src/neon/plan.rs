@@ -12,8 +12,6 @@ type V = [f32; 3];
 const TUBE: f32 = 0.14;
 const TUBE_GAP: f32 = 0.1;
 /// Edges this close in height (m) belong to one ring; a ring needs this much length.
-/// With this much neon of its own (m²) a front gets no shop sign on top.
-const OWN_SIGN: f32 = 12.0;
 const RING_M: f32 = 0.6;
 const RING_LONG: f32 = 8.0;
 /// Signs: thickness, gap to the wall, sizes (m); band 4:1, blade 1:4, roof 4:1, board 4:3.
@@ -23,6 +21,8 @@ const BAND_HIGH: [f32; 2] = [0.55, 1.1];
 const BLADE_WIDE: [f32; 2] = [0.8, 1.7];
 const ROOF_HIGH: [f32; 2] = [1.2, 3.5];
 const BOARD_WIDE: [f32; 2] = [3.2, 9.0];
+/// Width of one shop (m); a longer strip gets several signs.
+const SHOP: f32 = 6.5;
 /// A billboard needs this much air in front of it (m).
 const AIR: f32 = 9.0;
 /// Neon area (m²) on the front of a model from which it gets only the smallest share.
@@ -129,6 +129,11 @@ impl Dice {
 
     fn pick(&mut self, n: usize) -> usize {
         ((self.next() * n as f32) as usize).min(n.saturating_sub(1))
+    }
+
+    /// How many pieces a chance gives; above 1 there is one for sure and maybe more.
+    fn count(&mut self, chance: f32) -> usize {
+        (chance + self.next()).max(0.0) as usize
     }
 
     fn phase(&mut self) -> f32 {
@@ -290,9 +295,8 @@ fn tubes(w: &mut Work, level: &Level, share: f32, out: &mut Plan) {
             }
         }
     }
-    if w.dice.next() < level.strip * share
-        && let Some(s) = of(w.model, Kind::Band).first()
-    {
+    let strip = w.dice.next() < level.strip * share;
+    for s in of(w.model, Kind::Band).iter().filter(|_| strip) {
         let mid = [(s.u[0] + s.u[1]) * 0.5, s.y[0], s.out + TUBE_GAP];
         let (at, along, face) = w.wall(s.side, mid);
         out.tubes.push(Item {
@@ -323,58 +327,76 @@ fn tubes(w: &mut Work, level: &Level, share: f32, out: &mut Plan) {
     }
 }
 
-/// Upright sign at one end of the front, sign above the ground floor, both with a light pool.
+/// Upright signs in front of the house, signs above the ground floor, each with a light pool.
 fn signs(w: &mut Work, level: &Level, share: f32, motifs: &[Motif], out: &mut Plan) {
-    let (blade, band) = (
-        w.dice.next() < level.blade * share,
-        w.dice.next() < level.band * share,
-    );
-    let blades: Vec<Spot> = of(w.model, Kind::Blade);
-    if blade && !blades.is_empty() {
-        let s = blades[w.dice.pick(blades.len())];
-        let wide = ((s.y[1] - s.y[0]) / 4.0).clamp(BLADE_WIDE[0], BLADE_WIDE[1]);
+    let count = [
+        w.dice.count(level.blade * share),
+        w.dice.count(level.band * share),
+    ];
+    let mut blades = of(w.model, Kind::Blade);
+    for n in 0..count[0].min(blades.len()) {
+        let s = blades.swap_remove(w.dice.pick(blades.len()));
         if let Some(motif) = w.motif(motifs, "blade") {
-            let mid = [
-                (s.u[0] + s.u[1]) * 0.5,
-                s.y[0] + wide * 2.0,
-                s.out + GAP + wide * 0.5,
-            ];
-            let (at, along, face) = w.wall(s.side, mid);
-            let phase = w.dice.phase();
-            // The panel stands across the wall: text faces along it, both ways.
-            let right = [along[2], 0.0, -along[0]];
-            out.signs.push(Item {
-                at,
-                x: times(right, wide),
-                y: [0.0, wide * 4.0, 0.0],
-                z: times(along, PANEL),
-                color: w.accent,
-                motif,
-                phase,
-            });
-            out.pools
-                .push(pool(w, [mid[0], 0.0, s.out], 4.0, face, w.accent));
+            let color = if n % 2 == 0 { w.accent } else { w.main };
+            blade(w, &s, motif, color, out);
         }
     }
-    if band
-        && w.model.lit < OWN_SIGN
-        && let Some(s) = of(w.model, Kind::Band).first()
-    {
+    // A long strip holds several shops.
+    let mut shops: Vec<Spot> = Vec::new();
+    for s in of(w.model, Kind::Band) {
         let long = s.u[1] - s.u[0];
-        let high = (long * 0.9 / 4.0)
-            .min((s.y[1] - s.y[0]) * 0.92)
-            .clamp(BAND_HIGH[0], BAND_HIGH[1]);
+        let parts = (long / SHOP).floor().max(1.0);
+        shops.extend((0..parts as usize).map(|k| Spot {
+            u: [k as f32, k as f32 + 1.0].map(|f| s.u[0] + long / parts * f),
+            ..s
+        }));
+    }
+    for n in 0..count[1].min(shops.len()) {
+        let s = shops.swap_remove(w.dice.pick(shops.len()));
         if let Some(motif) = w.motif(motifs, "band") {
-            let low = s.y[0] + (s.y[1] - s.y[0]) * 0.5;
-            let mid = [(s.u[0] + s.u[1]) * 0.5, low, s.out + GAP];
-            let mut sign = w.flat(s.side, mid, [high * 4.0, high], w.main, motif);
-            sign.phase = w.dice.phase();
-            out.signs.push(sign);
-            let (_, _, face) = w.wall(s.side, mid);
-            out.pools
-                .push(pool(w, [mid[0], 0.0, s.out], high * 5.0, face, w.main));
+            let color = if n % 2 == 0 { w.main } else { w.accent };
+            band(w, &s, motif, color, out);
         }
     }
+}
+
+/// Panel across the wall: its text faces along the wall, both ways.
+fn blade(w: &mut Work, s: &Spot, motif: usize, color: usize, out: &mut Plan) {
+    let wide = ((s.y[1] - s.y[0]) / 4.0).clamp(BLADE_WIDE[0], BLADE_WIDE[1]);
+    let mid = [
+        (s.u[0] + s.u[1]) * 0.5,
+        s.y[0] + wide * 2.0,
+        s.out + GAP + wide * 0.5,
+    ];
+    let (at, along, face) = w.wall(s.side, mid);
+    out.signs.push(Item {
+        at,
+        x: times([along[2], 0.0, -along[0]], wide),
+        y: [0.0, wide * 4.0, 0.0],
+        z: times(along, PANEL),
+        color,
+        motif,
+        phase: w.dice.phase(),
+    });
+    out.pools
+        .push(pool(w, [mid[0], 0.0, s.out], 4.0, face, color));
+}
+
+fn band(w: &mut Work, s: &Spot, motif: usize, color: usize, out: &mut Plan) {
+    let high = ((s.u[1] - s.u[0]) * 0.9 / 4.0)
+        .min((s.y[1] - s.y[0]) * 0.92)
+        .clamp(BAND_HIGH[0], BAND_HIGH[1]);
+    let mid = [
+        (s.u[0] + s.u[1]) * 0.5,
+        (s.y[0] + s.y[1]) * 0.5,
+        s.out + GAP,
+    ];
+    let mut sign = w.flat(s.side, mid, [high * 4.0, high], color, motif);
+    sign.phase = w.dice.phase();
+    out.signs.push(sign);
+    let (_, _, face) = w.wall(s.side, mid);
+    out.pools
+        .push(pool(w, [mid[0], 0.0, s.out], high * 5.0, face, color));
 }
 
 /// Billboard on the largest blank wall with air in front of it, letters on the roof.

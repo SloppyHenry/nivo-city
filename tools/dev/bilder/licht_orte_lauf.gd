@@ -67,13 +67,8 @@ func _stand(place: Dictionary) -> void:
 
 
 func _weather(name: String) -> void:
-	var clock := _host.server_core().clock
-	clock.seconds = LATE
-	var w: Dictionary = clock.weather.duplicate(true)
-	w["jahreszeit"] = "winter" if name == "schnee" else "sommer"
-	w["schneedecke"] = 1.0 if name == "schnee" else 0.0
-	w["manuell"] = {"lage": name, "ab": 0.0, "bis": -1.0}
-	clock.weather = w
+	_host.server_core().clock.seconds = LATE
+	WeatherView.forced = name
 
 
 ## Two pictures of every room in [constant ROOMS].

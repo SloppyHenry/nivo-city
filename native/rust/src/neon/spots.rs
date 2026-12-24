@@ -68,6 +68,14 @@ const BAND_Y: [f32; 2] = [2.75, 5.5];
 const BAND_M: [f32; 2] = [2.5, 0.75];
 /// A shop sign needs no more height than this (m).
 const BAND_MAX: f32 = 1.25;
+/// Upright signs may stand in front of balconies: steps up to this deep (m).
+const BLADE_STEP: f32 = 2.2;
+/// From this width of a part (m) a front gets a third upright sign in the middle.
+const BLADE_GAP: f32 = 5.0;
+/// Shop signs side by side, their distance, and the distance to the model's own neon (m).
+const BANDS: usize = 4;
+const BAND_GAP: f32 = 1.0;
+const NEON_AWAY: f32 = 1.5;
 const BLADE_M: [f32; 2] = [3.5, 14.0];
 /// Billboards: lowest edge, smallest and largest size (m).
 const BOARD_Y: f32 = 6.0;
@@ -86,7 +94,7 @@ pub fn find(tris: &[Tri]) -> (Vec<Spot>, f32) {
         if side == Side::Front {
             lit = pic.neon_m2();
             out.extend(blades(&pic));
-            out.extend(band(&pic));
+            out.extend(bands(&pic));
         }
         out.extend(corners(&pic, &edges));
         out.extend(edges);
@@ -178,11 +186,15 @@ fn corners(p: &Picture, edges: &[Spot]) -> Vec<Spot> {
     out
 }
 
-/// The best strip for an upright sign in the left and in the right part of the front.
+/// The best strip for an upright sign at both ends of the front, on wide houses also between.
 fn blades(p: &Picture) -> Vec<Spot> {
     let part = p.nu * 3 / 10;
+    let mut parts = vec![1..part.max(2), p.nu - part..p.nu.saturating_sub(2)];
+    if part as f32 * CELL > BLADE_GAP {
+        parts.push(p.nu * 4 / 10..p.nu * 6 / 10);
+    }
     let mut out = Vec::new();
-    for range in [1..part.max(2), p.nu - part..p.nu.saturating_sub(2)] {
+    for range in parts {
         let mut best: Option<(f32, Spot)> = None;
         for i in range {
             let Some((spot, windows)) = blade_at(p, i) else {
@@ -209,7 +221,7 @@ fn blade_at(p: &Picture, i: usize) -> Option<(Spot, f32)> {
             let Some(d) = p.depth(k, to) else {
                 break 'up;
             };
-            if p.glow(k, to) == Glow::Neon || d.max(hi) - d.min(lo) > WALL_M {
+            if p.glow(k, to) == Glow::Neon || d.max(hi) - d.min(lo) > BLADE_STEP {
                 break 'up;
             }
             (lo, hi) = (lo.min(d), hi.max(d));
@@ -228,20 +240,22 @@ fn blade_at(p: &Picture, i: usize) -> Option<(Spot, f32)> {
     (spot.y[1] - spot.y[0] >= BLADE_M[0]).then_some((spot, share))
 }
 
-/// The longest flat and dark strip between ground floor and first floor.
-fn band(p: &Picture) -> Option<Spot> {
+/// The longest flat and dark strips between ground floor and first floor, side by side.
+fn bands(p: &Picture) -> Vec<Spot> {
     let high = cells(BAND_M[1]);
-    let mut best: Option<Spot> = None;
+    let away = cells(NEON_AWAY);
+    let mut all: Vec<Spot> = Vec::new();
     for j in p.row(BAND_Y[0])..p.row(BAND_Y[1]).min(p.ny.saturating_sub(high)) {
         let column = |i: usize| -> Option<f32> {
             let first = p.depth(i, j)?;
-            (0..high)
-                .all(|k| {
-                    p.glow(i, j + k) == Glow::None
-                        && p.depth(i, j + k)
-                            .is_some_and(|d| (d - first).abs() < FLAT_M)
-                })
-                .then_some(first)
+            let flat = (0..high).all(|k| {
+                p.glow(i, j + k) == Glow::None
+                    && p.depth(i, j + k)
+                        .is_some_and(|d| (d - first).abs() < FLAT_M)
+            });
+            let near = (j.saturating_sub(away)..(j + high + away).min(p.ny))
+                .any(|r| p.glow(i, r) == Glow::Neon);
+            (flat && !near).then_some(first)
         };
         let mut from = 0;
         let mut last: Option<f32> = None;
@@ -250,9 +264,8 @@ fn band(p: &Picture) -> Option<Spot> {
             if let Some(a) = last
                 && now.is_none_or(|b| (a - b).abs() >= FLAT_M)
             {
-                let long = (i - from) as f32 * CELL;
-                if long >= BAND_M[0] && best.is_none_or(|b| long > b.u[1] - b.u[0]) {
-                    best = Some(Spot {
+                if (i - from) as f32 * CELL >= BAND_M[0] {
+                    all.push(Spot {
                         kind: Kind::Band,
                         side: p.side,
                         u: [p.u(from) - CELL * 0.5, p.u(i - 1) + CELL * 0.5],
@@ -268,7 +281,15 @@ fn band(p: &Picture) -> Option<Spot> {
             last = now;
         }
     }
-    best.map(|s| taller(p, s))
+    all.sort_by(|a, b| (b.u[1] - b.u[0]).total_cmp(&(a.u[1] - a.u[0])));
+    let mut out: Vec<Spot> = Vec::new();
+    for s in all {
+        let free = |o: &Spot| s.u[0] > o.u[1] + BAND_GAP || s.u[1] < o.u[0] - BAND_GAP;
+        if out.len() < BANDS && out.iter().all(free) {
+            out.push(taller(p, s));
+        }
+    }
+    out
 }
 
 /// Lets a band grow upward over dark, flat wall, so a sign knows how high it may be.
