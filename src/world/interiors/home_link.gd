@@ -77,10 +77,10 @@ static func _flat(interiors: InteriorGame, client: GameClient, hud: Node) -> Fla
 				interiors.editor.update_state(flat.furnishing.state(), s.cash)
 	)
 	flat.fetch_wanted.connect(
-		func(address: String, typ: String) -> void:
+		func(address: String, typ: String, owner: String) -> void:
 			client.request(
 				func(id: int, me: String) -> Dictionary:
-					var msg := HomeMessage.fetch(id, me, me, typ)
+					var msg := HomeMessage.fetch(id, me, me if owner.is_empty() else owner, typ)
 					msg["adresse"] = address
 					return msg
 			)
