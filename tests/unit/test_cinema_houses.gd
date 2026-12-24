@@ -121,12 +121,12 @@ func test_sign_and_panes_of_the_facade_glow_softly() -> void:
 		mat.emission_energy_multiplier = 3.0
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
-	BuildingAssets.brighten_windows(mesh, LUMO)
+	WindowGlow.brighten(mesh, LUMO)
 	var glow := range(3).map(
 		func(i: int) -> float:
 			return (mesh.surface_get_material(i) as StandardMaterial3D).emission_energy_multiplier
 	)
-	assert_true(glow[0] < 1.0 and glow[1] < BuildingAssets.WINDOW_ENERGY, str(glow))
+	assert_true(glow[0] < 1.0 and glow[1] < WindowGlow.ENERGY, str(glow))
 	assert_eq(glow[2], 3.0)
 
 
