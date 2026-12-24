@@ -23,6 +23,9 @@ const FLOW_MAX: f32 = 2.0;
 /// shore wall, the water shows and counts.
 const SPILL: f32 = 1.35;
 
+/// The ground of a map is drawn this much below its height (`TerrainMesh.SINK`).
+const SINK: f32 = 0.25;
+
 /// Water at a point. `level` is NAN on dry land; `bed` is always the ground there.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sample {
@@ -96,6 +99,8 @@ pub struct Scene {
     pub works: Vec<Work>,
     pub city: city::City,
     pub flat: f32,
+    /// The city water counts below the ground of the map too (its own bed is built that way).
+    pub covered: bool,
 }
 
 impl Default for Scene {
@@ -108,6 +113,7 @@ impl Default for Scene {
             works: Vec::new(),
             city: city::City::default(),
             flat: 0.0,
+            covered: false,
         }
     }
 }
@@ -120,7 +126,9 @@ impl Scene {
 
     /// Water at (x, z).
     pub fn sample(&self, x: f32, z: f32) -> Sample {
-        if let Some(h) = self.city.at(x, z) {
+        if let Some(h) = self.city.at(x, z)
+            && !self.below_ground(x, z, h.level)
+        {
             return Sample {
                 level: h.level,
                 bed: h.bed,
@@ -162,6 +170,16 @@ impl Scene {
             return still(SEA);
         }
         Sample::dry(bed)
+    }
+
+    /// The city water has one flat level and knows no hills: where the ground of the map is
+    /// drawn over `level`, there is land (or the water of the map).
+    fn below_ground(&self, x: f32, z: f32, level: f32) -> bool {
+        !self.covered
+            && self
+                .field
+                .grid()
+                .is_some_and(|g| g.height_at(x, z) - SINK > level)
     }
 
     /// Ground as the fine terrain mesh shows it: river beds carved in, structures applied.
