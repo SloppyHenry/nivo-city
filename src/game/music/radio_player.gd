@@ -137,6 +137,19 @@ func _source() -> Dictionary:
 	return _music.get("hintergrund", {})
 
 
+## The house whose music is heard, "" if it is none.
+func house() -> String:
+	if not _player.playing or not _playing.has("sender") or bool(_music.get("hoerbar", false)):
+		return ""
+	return str(_music.get("ort", ""))
+
+
+## Plays through the bus [param bus] ([HallSound]).
+func use_bus(bus: StringName) -> void:
+	if _player.bus != bus:
+		_player.bus = bus
+
+
 ## Position (ms) at which the track [param title] is heard right now; -1 if it isn't playing.
 func heard_ms(title: String) -> int:
 	if (
