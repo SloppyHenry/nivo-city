@@ -75,6 +75,8 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	if rooms.length() > 2:
 		out["ganz"] = not str(ex.get("aufzuege", "")).contains("kabine")
 		out["tueren"] = _doors(key, root_node, shell)
+		if not _exact_doors(root_node).is_empty():
+			out["hof"] = true
 		if PORCHES.has(key):
 			out["tueren"][0]["tiefe"] = PORCHES[key]
 		return out
@@ -96,6 +98,8 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 
 
 static func _art(ex: Dictionary) -> String:
+	if ex.has("dienst"):  # fire brigade, police, hospital
+		return "dienst"
 	var use := str(ex.get("nutzung", "wohnen"))
 	if ex.has("nachtleben_json") or use in ["cafe", "diner", "imbiss"]:
 		return "lokal"
@@ -110,6 +114,9 @@ func _doors(key: String, root_node: Node3D, shell: Mesh) -> Array:
 		for d: Array in FIXED_DOORS[key]:
 			out.append(_door(d[0], d[1]))
 		return out
+	var exact := _exact_doors(root_node)
+	if not exact.is_empty():
+		return exact.map(_side_door)
 	var known := BuildingEntrances.read(root_node)
 	if not known.is_empty():  # the model lists its main door first
 		var pos: Vector3 = known[0]["pos"]
@@ -192,6 +199,22 @@ static func _inside(rect: Rect2, hull: PackedVector2Array) -> bool:
 static func _door(x: float, z: float) -> Dictionary:
 	var r := _round([x, z])
 	return {"name": "eingang", "x": r[0], "z": r[1], "richtung": [0, -1]}
+
+
+## Doors of a model with an exact outline and a full list of its rooms.
+static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
+	return BuildingEntrances.read(root_node).filter(
+		func(e: Dictionary) -> bool: return str(e["art"]) == BuildingEntrances.DOOR
+	)
+
+
+## The door at entrance [param e], which may lie on any side of the house.
+static func _side_door(e: Dictionary) -> Dictionary:
+	var pos: Vector3 = e["pos"]
+	var dir: Vector2 = e["dir"]
+	var out := _door(pos.x, pos.z)
+	out["richtung"] = [roundi(dir.x), roundi(dir.y)]
+	return out
 
 
 static func _round(values: Array) -> Array:

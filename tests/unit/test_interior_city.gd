@@ -163,3 +163,31 @@ func test_apartment_hides_only_the_neighbours_it_reaches_into() -> void:
 	shell.set_shown(true)
 	assert_eq((mm.get_meta(InteriorCityShell.META_OFF) as Dictionary).keys(), [0])
 	city.free()
+
+
+## The drive-through of the hospital and the ground before the police garage lie within the
+## outline, but whoever stands there is outside.
+func test_open_ground_of_a_station_is_outside() -> void:
+	var cat := InteriorCatalog.load_file()
+	var spots := {
+		"wachen/bld_klinik": [Vector3(-7.0, 0.05, -5.0), Vector3(-7.0, 0.05, 2.0)],
+		"wachen/bld_polizei": [Vector3(-7.0, 0.05, -5.5), Vector3(-7.0, 0.05, 0.0)],
+	}
+	for key: String in spots:
+		var entry := cat.entry(key)
+		var scene := load(BuildingAssets.path(key)) as PackedScene
+		var room := InteriorRoom.new()
+		room.model = InteriorModel.from_scene(key, scene, entry)
+		assert_true(bool(entry["ganz"]), "one piece: its hall is higher than a storey")
+		assert_false(room.model.pieces.is_empty(), "furniture list")
+		assert_false(room.contains(spots[key][0]), "%s: open ground" % key)
+		assert_true(room.contains(spots[key][1]), "%s: room" % key)
+		assert_true(room.contains(spots[key][1] + Vector3.UP * 4.0), "%s: upper floor" % key)
+		room.free()
+
+
+func test_a_station_has_all_its_doors() -> void:
+	var cat := InteriorCatalog.load_file()
+	assert_eq((cat.entry("wachen/bld_klinik")["tueren"] as Array).size(), 4)
+	var side: Vector3 = cat.entry("wachen/bld_rettungswache")["tueren"][0]["richtung"]
+	assert_true(side.is_equal_approx(Vector3.LEFT), "door at the side")

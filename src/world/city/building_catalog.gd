@@ -143,6 +143,7 @@ const CATEGORY_OF_GROUP := {
 	"weltwahrzeichen": "Wahrzeichen",
 	"bruecke": "Wahrzeichen",
 	"justiz": "Öffentlich",
+	"wachen": "Öffentlich",
 	"fahrzeughandel": "Gewerbe",
 	"nachtleben": "Gewerbe",
 }
@@ -208,7 +209,7 @@ static func label_of(key: String) -> String:
 ## "buero_mittel" -> "Büro Mittel".
 static func display_words(raw: String) -> String:
 	var words: Array[String] = []
-	for w: String in raw.to_lower().split("_"):
+	for w: String in raw.to_lower().trim_prefix("bld_").split("_"):
 		words.append(str(UMLAUTS[w]) if UMLAUTS.has(w) else w.capitalize())
 	return " ".join(words)
 
