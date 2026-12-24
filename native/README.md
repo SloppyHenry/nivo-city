@@ -16,6 +16,8 @@ Reasoning and selection rules: `docs/tech/ADR_RUST_GDEXTENSION.md`.
 | `rust/src/interior_slice.rs` | Floor slicing of interiors (counterpart: `InteriorMesh.slice_surfaces`) |
 | `rust/src/iroh_link.rs`, `iroh_server.rs`, `fern/` | Remote access via iroh (`docs/multiplayer/REMOTE_ACCESS.md`) |
 | `rust/src/leben/` | Game rules: reputation, property, jobs, contacts (`docs/concepts/PHASE0_SYSTEMS.md`); Rust only, no GDScript version |
+| `rust/src/cinema/` | Cinema: halls, playlist, playing in step, link to the browser program (`docs/concepts/KINO.md`) |
+| `cinema_browser/` | The browser program of the cinema, built on its own (`tools/cinema_browser/`) |
 | `bin/` | Built libraries (not in the repository) |
 
 ## Rules

@@ -215,17 +215,7 @@ static func error(code: String, text: String, request: Dictionary = {}) -> Dicti
 ## Required fields of [param type], including account, chat and life messages.
 static func required_of(type: String) -> Dictionary:
 	var own: Dictionary = FIELDS.get(type, AccountMessage.FIELDS.get(type, {}))
-	return own if not own.is_empty() else _extra_of(type)
-
-
-static func _extra_of(type: String) -> Dictionary:
-	var night: Dictionary = NightMessage.FIELDS.get(type, ParkingMessage.FIELDS.get(type, {}))
-	var shop: Dictionary = ShopMessage.FIELDS.get(type, night)
-	var music: Dictionary = MusicMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, shop))
-	var home: Dictionary = HomeMessage.FIELDS.get(type, music)
-	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))
-	var pet: Dictionary = PetMessage.FIELDS.get(type, ResidentMessage.FIELDS.get(type, life))
-	return ChatMessage.FIELDS.get(type, TuningMessage.FIELDS.get(type, pet))
+	return own if not own.is_empty() else MessageFields.of(type)
 
 
 ## Optional fields of [param type] from all message classes.
