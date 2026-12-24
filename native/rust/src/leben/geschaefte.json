@@ -77,7 +77,7 @@
 			"sortiment": []
 		},
 		{
-			"id": "baeckerei", "name": "Bäckerei", "schild": "BÄCKEREI", "oeffnet": 5, "schliesst": 24, "anzahl": 2, "modelle": ["baecker"], "form": "theke", "stufe": 120, "nur_passend": true, "gruppen": ["backwaren"],
+			"id": "baeckerei", "name": "Bäckerei", "schild": "BÄCKEREI", "oeffnet": 5, "schliesst": 24, "anzahl": 2, "modelle": ["baecker"], "form": "theke", "stufe": 120, "nur_passend": true, "gruppen": ["backwaren", "getraenke"],
 			"sortiment": []
 		},
 		{
