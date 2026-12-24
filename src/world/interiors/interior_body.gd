@@ -54,10 +54,18 @@ static func _part(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3)
 			return Vector3(from.x, sunk, from.z)
 	# On the edge of a step the feet are above the floor; steps count from the floor.
 	var base := from.y - gap if gap > 0.0 and gap <= STEP else from.y
-	var at := from
-	if way.length() > 0.0001:
-		at = InteriorWalk.glide(space, from, way, base)
-	return _settle(space, from, at, base)
+	# What the sphere already touches stops it no longer: it would sink into a wall or a railing,
+	# and the small one that gets it out again fits between the bars. Then only along it.
+	for along: bool in [false, true]:
+		var go := InteriorWalk.beside(space, from, way) if along else way
+		var at := from
+		if go.length() > 0.0001:
+			at = InteriorWalk.glide(space, from, go, base)
+		var out := _settle(space, from, at, base)
+		var room := InteriorWalk.fit(space, out)
+		if room >= InteriorWalk.ROOM or room >= InteriorWalk.fit(space, from):
+			return out
+	return InteriorWalk.freed(space, from)
 
 
 ## Puts the feet at [param at] on the floor, or back to [param from] where nobody can stand.
@@ -84,6 +92,12 @@ static func _settle(
 	if share < 1.0 and fall.y < 0.0:
 		at = InteriorWalk.beside_edge(space, at, fall * share, radius)
 		share = InteriorWalk.clear_share(space, at, fall, radius)
+	elif share < 1.0:
+		var aside := InteriorWalk.under_rail(space, at, fall, radius)
+		var floor_y: Variant = floor_at(space, aside, ref_y) if aside != at else null
+		if floor_y != null and absf(float(floor_y) - y) < 0.01:
+			at = aside
+			share = 1.0
 	if share >= 1.0:
 		return Vector3(at.x, y, at.z)
 	if fall.y > 0.0:
