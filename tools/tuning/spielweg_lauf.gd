@@ -59,6 +59,9 @@ func _enter_world(old: Node) -> bool:
 			continue
 		if not _world.has_node("Werkstatt") or WorldLoadScreen.is_active():
 			continue
+		var session := _world.get_node_or_null("GameSession") as GameSession
+		if session == null or session.is_booting():
+			continue
 		_client = _world.get_node("GameClient")
 		if not _client.state.welcomed:
 			continue
@@ -194,7 +197,7 @@ func _reload() -> void:
 	var garage := _client.state.garage.duplicate(true)
 	var cash := _client.state.cash
 	var stood := _drive.own.position
-	var game: GameSession = _world.find_children("*", "GameSession", true, false)[0]
+	var game: GameSession = _world.get_node("GameSession")
 	_check("gespeichert", game.quick_save())
 	_check("Laden begonnen", game.quick_load())
 	if not await _enter_world(_world):
