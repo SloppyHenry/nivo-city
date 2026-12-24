@@ -37,6 +37,19 @@ fn catalog_pieces_get_their_use() {
     assert_eq!(n("herd_freistehend"), HERD);
     assert_eq!(n("kueche_unterschrank_ofen"), HERD);
     assert_eq!(n("kuehlschrank_mini"), KUEHLSCHRANK);
+    for id in [
+        "kinositz_reihe_3",
+        "luxussitz_paar",
+        "paerchensitz",
+        "nacht_sitznische_gruen",
+        "nacht_liegestuhl_petrol",
+        "nacht_biergarnitur",
+    ] {
+        assert_eq!(n(id), SITZEN, "{id}");
+    }
+    assert_eq!(n("liegesitz_paar"), SCHLAFEN);
+    assert_eq!(n("nacht_musikbox"), RADIO);
+    assert_eq!(n("wandleuchte_spiegel"), LAMPE);
     assert_eq!(n("esstisch_rund"), "");
     assert_eq!(n("tv_board_klein"), "");
     assert!(tabelle()["bett_einzel"] == SCHLAFEN);

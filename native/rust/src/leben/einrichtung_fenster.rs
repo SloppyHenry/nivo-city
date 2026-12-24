@@ -63,8 +63,8 @@ pub fn neu_verdeckt(vorher: &WohnungStand, stand: &WohnungStand) -> bool {
 /// The room a wall piece looks for a new spot in.
 pub struct Raum {
     pub spec: RaumSpec,
-    /// Inner walls ([`wohnung_raum::hindernisse`]).
-    pub rects: Vec<[f64; 4]>,
+    /// Inner walls and what else belongs to the room.
+    pub sperren: wohnung_raum::Sperren,
     /// Windows and the entrance.
     pub loecher: Vec<Loch>,
 }
@@ -75,7 +75,7 @@ impl Raum {
         loecher.extend(wohnung_raum::eingang(typ));
         Raum {
             spec: kat::raum(typ),
-            rects: wohnung_raum::hindernisse(typ),
+            sperren: wohnung_raum::sperren(typ),
             loecher,
         }
     }
@@ -118,7 +118,7 @@ impl Raum {
                 (s.wand, s.rot) = (wand.to_string(), if wand == m.wand { m.rot } else { rot });
                 (s.x, s.z) = ort::an_der_wand(def, self.spec, wand, v, v);
                 let frei = !verdeckt(&self.loecher, &s)
-                    && !e::in_wand(&self.rects, &s)
+                    && !e::in_wand(&self.sperren, &s)
                     && e::pruefen(&s, def, self.spec, alle, Some(&m.uid)).is_ok();
                 frei.then_some(s)
             })

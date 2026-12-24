@@ -451,6 +451,12 @@ impl HomeNative {
         }
     }
 
+    /// Underside of the ceiling in room model `typ` (`einrichtung_decke.rs`).
+    #[func]
+    fn ceiling_y(typ: GString) -> f64 {
+        kat::raum(&typ.to_string()).decke
+    }
+
     /// `{teil: nutzung}` of every usable catalog piece.
     #[func]
     fn usage_table() -> GString {

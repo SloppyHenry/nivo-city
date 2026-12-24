@@ -1,0 +1,113 @@
+//! The floor plan of a shop: shelves with compartments, tills, fitting rooms, baskets.
+//! A house furnished in the model brings its own (`laden_json`), every other sales room is
+//! furnished by `moeblierung.rs`.
+
+use serde::{Deserialize, Serialize};
+
+use super::moeblierung;
+use super::raum;
+use crate::leben::geschaeft::{Art, Ware};
+
+/// A compartment holds one ware.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Fach {
+    /// Middle of the standing area; `y` above the floor of the model.
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    /// Where the goods look to (the customer).
+    pub grad: f64,
+    pub breite: f64,
+    pub tiefe: f64,
+    pub hoehe: f64,
+    /// `fach`, `schuette`, `haken`, `stange`, `flach`, `puppe` or `schau` (a piece of
+    /// furniture on show that is delivered).
+    pub art: String,
+    /// Tilt of the shelf board to the front in degrees.
+    #[serde(default)]
+    pub neig: f64,
+    pub ware: String,
+    /// Behind or in the counter: the staff hands it over.
+    #[serde(default)]
+    pub bedient: bool,
+    /// Pieces that fit in.
+    #[serde(default)]
+    pub platz: usize,
+}
+
+/// A piece of shop furniture the game builds itself; `boeden` are the heights of its boards.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Moebel {
+    pub form: String,
+    pub x: f64,
+    pub z: f64,
+    pub grad: f64,
+    pub b: f64,
+    pub t: f64,
+    pub h: f64,
+    #[serde(default)]
+    pub boeden: Vec<f64>,
+}
+
+/// Standing point: x, z and where the figure looks (degrees).
+pub type Punkt = [f64; 3];
+
+/// A till.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Kasse {
+    /// `band`, `theke` or `sb` (self-service).
+    pub art: String,
+    pub x: f64,
+    pub z: f64,
+    pub grad: f64,
+    pub kunde: Punkt,
+    pub personal: Option<Punkt>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Plan {
+    /// Kind of shop.
+    pub art: String,
+    /// Sales area x0, z0, x1, z1.
+    pub raum: [f64; 4],
+    pub boden: f64,
+    pub tuer: [f64; 3],
+    pub moebel: Vec<Moebel>,
+    pub faecher: Vec<Fach>,
+    pub kassen: Vec<Kasse>,
+    pub kabinen: Vec<Punkt>,
+    pub koerbe: Vec<Punkt>,
+}
+
+impl Plan {
+    /// Whether (x, z) lies in the sales area or at most `rand` beside it.
+    pub fn drin(&self, x: f64, z: f64, rand: f64) -> bool {
+        let [x0, z0, x1, z1] = self.raum;
+        x >= x0 - rand && x <= x1 + rand && z >= z0 - rand && z <= z1 + rand
+    }
+}
+
+/// The plan of a shop of kind `art` in the house `modell`; none without a sales room or for a
+/// kind that sells at a counter only.
+pub fn plan(modell: &str, art: &Art) -> Option<Plan> {
+    if !art.begehbar() {
+        return None;
+    }
+    let raum = raum(modell)?;
+    let mut plan = match raum.plaene.iter().find(|p| p.art == art.id) {
+        Some(p) => p.clone(),
+        None => moeblierung::einrichten(raum, art),
+    };
+    // A house may name goods this shop does not sell (yet).
+    plan.faecher
+        .retain(|f| ware(art, &f.ware).is_some() && f.breite > 0.0);
+    for f in &mut plan.faecher {
+        f.platz = super::auslage::lagen(f).len();
+    }
+    plan.faecher.retain(|f| f.platz > 0);
+    Some(plan)
+}
+
+pub fn ware<'a>(art: &'a Art, id: &str) -> Option<&'a Ware> {
+    art.sortiment.iter().find(|w| w.id == id)
+}
