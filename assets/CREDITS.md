@@ -21,6 +21,7 @@ by one, so that a new file without an entry is noticed (`tests/unit/test_license
 | `audio/sfx/siren_loop.wav` | Generated sound: siren | this project | free (generated) | `tools/gen_siren_audio.py` | |
 | `models/**`, `models_fern/**` | All other 3D models, from the project's own Blender pipeline (`assets/models/manifest.json`) | this project | MIT (`LICENSE`) | `tools/dev/sync_assets.py` | |
 | `textures/books/atlas.png` | Spines, covers and magazines of invented books (lettering in IBM Plex Sans, SIL Open Font License 1.1) | this project | MIT (`LICENSE`) | generated for this project | linked with `tools/dev/labels.py` |
+| `textures/goods/atlas.png` | Packaging and signs of invented shop goods (lettering in Inter, SIL Open Font License 1.1) | this project | MIT (`LICENSE`) | generated for this project | linked with `tools/dev/labels.py` |
 | `textures/labels/atlas.png` | Labels of invented drink and food brands (lettering in Inter, SIL Open Font License 1.1) | this project | MIT (`LICENSE`) | generated for this project | linked with `tools/dev/labels.py` |
 | `textures/konzert/*.png` | Pictures of the invented bands for the LED walls of the concert arena | this project | MIT (`LICENSE`) | generated for this project | |
 | `textures/led/*.png` | Moving pictures for LED walls | this project | MIT (`LICENSE`) | generated for this project | |

@@ -59,6 +59,7 @@ PACKAGE_GROUPS = {
     "nivocity-flughafenmoebel": "innen/flughafen",
     "nivocity-gewerbemoebel": "innen/gewerbe",
     "neonpixel-laden-props": "innen/laden",
+    "neonpixel-ladenmoebel": "innen/laden",
     "neonpixel-bowlingbahn": "innen/bowling",
     "neonpixel-requisiten": "innen/requisiten",
     "neonpixel-technik": "innen/technik",
