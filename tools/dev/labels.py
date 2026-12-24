@@ -71,7 +71,7 @@ def shared(name: str) -> str | None:
     if name in SHARED:
         return SHARED[name]
     if surfaces.surface(name):
-        return surfaces.MATERIAL % surfaces.surface(name)
+        return surfaces.path(name)
     return PICTURES % name.removeprefix(PICTURE) if name.startswith(PICTURE) else None
 
 
@@ -125,6 +125,9 @@ def link(glb: Path, names: list[str], write: bool) -> str | None:
             return problem
         if surfaces.surface(name) and not surfaces.installed(surfaces.surface(name)):
             return "surface %s is not in the game, run with --blender" % surfaces.surface(name)
+        problem = surfaces.tinted_material(name, write)
+        if problem:
+            return problem
     file = glb.with_name(glb.name + ".import")
     if not file.is_file():
         return "no .import yet, run the Godot import first"

@@ -9679,10 +9679,10 @@
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/schreibtisch_holz.glb": {
-      "file": "schreibtisch_holz.glb",
+      "file": "export/wohnungsmoebel/schreibtisch_holz.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "94ff6c735fbd1be44978857976939eb94b7348c2e1277cb57026a4b23b979e5c",
-      "source_package": "neonpixel-wohnungsmoebel"
+      "sha256": "c72e4cce987587aa6ac385fe030653c8372727d378d0b795b8f25becca156047",
+      "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/schreibtisch_luxus.glb": {
       "file": "schreibtisch_luxus.glb",
@@ -9787,10 +9787,10 @@
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_3sitzer_grau.glb": {
-      "file": "sofa_3sitzer_grau.glb",
+      "file": "export/wohnungsmoebel/sofa_3sitzer_grau.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "9aba91f162929a52e1fe8e87fe8df1691b4d36a3d48af051088eaf30cf556814",
-      "source_package": "neonpixel-wohnungsmoebel"
+      "sha256": "95eb6bee0a1795b6cbc07513390189e56a694dc818f4fe8795f9a36cc0b2edf4",
+      "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/sofa_3sitzer_terrakotta.glb": {
       "file": "sofa_3sitzer_terrakotta.glb",
