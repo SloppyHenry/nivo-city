@@ -91,3 +91,13 @@ func test_option_stops_the_swelling() -> void:
 			assert_eq(mat.get_shader_parameter(&"swell"), 0.0 if on else 1.0)
 	Settings.data.display.reduce_flashing = before
 	neon.free()
+
+
+func test_a_smaller_pool_still_starts_at_the_wall() -> void:
+	var turned := Basis(Vector3.UP, 0.7) * Basis.from_scale(Vector3(4, 1, 5))
+	var pool := Transform3D(turned, Vector3(3, 0, 8))
+	var small := CityNeon._smaller(pool, 0.5)
+	assert_true((small * Vector3(0, 0, -0.5)).is_equal_approx(pool * Vector3(0, 0, -0.5)))
+	assert_almost_eq(small.basis.z.length(), 2.5, 0.001)
+	var green := CityNeon._shine(NeonPalette.NEON_GREEN)
+	assert_true(green.g < NeonPalette.NEON_GREEN.g * 0.6, "green shines weaker")

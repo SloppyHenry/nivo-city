@@ -45,7 +45,9 @@ const LEAST_WAY := 0.8
 ## Share of warm light in the color of a lamp, so cool ones do not make a room cold.
 const WARM := 0.4
 ## Houses with a furniture list have light walls and lamps of their own: less from the ceiling.
+## The others stand in dark colors and have nothing but these.
 const FURNISHED := 0.62
+const EMPTY := 1.8
 ## Height of a fill light: this share of the room, but at least so far above the floor (m).
 const FILL_SHARE := 0.7
 const FILL_HEIGHT := 2.0

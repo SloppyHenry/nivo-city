@@ -21,6 +21,8 @@ const FIGURE_GROUPS: Array[String] = [
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
 ## Entrance door leaves, not in the near mesh: [EntranceDoors] slides them open near the figure.
+## Extra of a house with a furnished shop at street level.
+const SHOP := "laden_json"
 const LEAVES: PackedStringArray = [
 	"_tuer_eingang_l",
 	"_tuer_eingang_r",
@@ -223,7 +225,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang, FacadeTiles.of(key))
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	WindowGlow.brighten(out.near, key)
-	out.near = MeshLods.auto(SurfaceMerger.merge(out.near, FacadeTiles.has(key)))
+	var shop := GlbMeta.extras(root).has(SHOP)
+	out.near = MeshLods.auto(SurfaceMerger.merge(out.near, FacadeTiles.has(key), shop))
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.near.get_aabb())
@@ -249,4 +252,4 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	if mid.get_surface_count() == 0:
 		return null
 	WindowGlow.brighten(mid, key)
-	return MeshLods.auto(SurfaceMerger.merge(mid))
+	return MeshLods.auto(SurfaceMerger.merge(mid, false, GlbMeta.extras(root).has(SHOP)))
