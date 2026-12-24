@@ -80,10 +80,11 @@ float blitz(float t, float h) {
 
 // Tongues from the front: v across the panel, d metres behind the nose. 0, 1 (outer), 2 (core).
 float flammen(float v, float d) {
-	float zelle = floor(v / 0.2);
-	float spitze = 1.0 - abs(fract(v / 0.2) * 2.0 - 1.0);
-	float weit = 0.55 + spitze * (0.5 + 1.1 * zufall(vec3(zelle, 3.0, 7.0)));
-	return step(d, weit) + step(d, weit * 0.6);
+	float zelle = floor(v / 0.25);
+	float spitze = 1.0 - abs(fract(v / 0.25) * 2.0 - 1.0);
+	float lang = zufall(vec3(zelle, 3.0, 7.0));
+	float weit = 0.35 + 0.4 * lang + spitze * (0.7 + 1.5 * lang);
+	return step(d, weit) + step(d, weit * 0.55);
 }
 
 // NIVO in blocks; u to the right, v down, both counted in letter blocks from the middle.
@@ -130,7 +131,7 @@ void fragment() {
 	}
 	vec3 ton = farbe.rgb;
 	if (an > 1.5) {
-		ton = muster == 3 ? mix(ton, vec3(1.0, 0.85, 0.35), 0.55) : ton * 0.45;
+		ton = muster == 3 ? mix(ton, vec3(1.0, 0.8, 0.15), 0.75) : ton * 0.45;
 	}
 	ALBEDO = ton * (1.0 - 0.75 * schaden);
 	ROUGHNESS = rau;

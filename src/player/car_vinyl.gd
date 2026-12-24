@@ -7,6 +7,8 @@ extends RefCounted
 const SHADER: Shader = preload("res://assets/shaders/car_vinyl.gdshader")
 ## Offset of a part in the car's frame, so a pattern runs across doors and hood.
 const OFFSET := &"versatz"
+## The flames pattern: orange unless another colour is chosen.
+const FLAMES := 3
 
 var _mat: ShaderMaterial = null
 var _size: Dictionary = {}
@@ -43,7 +45,8 @@ func apply(plan: Dictionary, paint: StandardMaterial3D) -> void:
 		_mat.set_shader_parameter(&"scheibe", -float(_size["scheibe"]))
 	var wish := str(plan.get("vinyl_farbe", ""))
 	_mat.set_shader_parameter(&"muster", pattern)
-	_mat.set_shader_parameter(&"farbe", Color(wish) if not wish.is_empty() else _contrast(paint))
+	var own := NeonPalette.NEON_ORANGE if pattern == FLAMES else _contrast(paint)
+	_mat.set_shader_parameter(&"farbe", Color(wish) if not wish.is_empty() else own)
 	_mat.set_shader_parameter(&"rau", paint.roughness)
 	_mat.set_shader_parameter(&"metall", paint.metallic)
 	paint.next_pass = _mat

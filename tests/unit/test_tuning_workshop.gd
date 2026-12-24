@@ -190,3 +190,36 @@ func test_vinyl_covers_painted_parts() -> void:
 	assert_true(paint.next_pass == null, "vinyl off")
 	assert_true(model.scene.find_child("Tuning_nc_haube_hutze", true, false) == null)
 	car.free()
+
+
+## A car tuned before the garage existed (its save has no type, whole numbers come as floats)
+## stays as it was: same parts, nothing to pay, every part still mounts.
+func test_builds_from_before_the_garage_stay_valid() -> void:
+	if not TuningRules.available():
+		return
+	var save := (
+		'{"name": "Mia", "auto": {"lack": "#22c7e8", "finish": 2.0, "vinyl": 1.0, "zoll": 3.0,'
+		+ '"hoehe": 3.0, "fahrwerk": 1.0, "spoiler": "part_spoiler_gt_cyan", "kennzeichen": "OLD 1",'
+		+ '"bumper_vorn": "part_bumper_f_widebody", "bumper_hinten": "nc_heckschuerze_diffusor",'
+		+ '"schweller": "part_sideskirt_diffuser_neon", "dachhutze": "part_roofscoop_aero",'
+		+ '"felge": "part_wheel_drift_gold", "unterboden": "#ff2fd0"}}'
+	)
+	var profile := ServerSections.profile(JSON.parse_string(save))
+	var plan: Dictionary = profile["auto"]
+	assert_false(profile.has("garage"))
+	assert_eq(TuningRules.problem(plan), "")
+	assert_eq(TuningRules.car_type(plan), VehicleModels.PLAYER_TYPE)
+	assert_eq([plan["finish"], plan["zoll"], plan["hoehe"]], [2, 3, 3], "steps kept")
+	var worth := TuningRules.cost(TuningRules.factory(), plan)
+	assert_true(worth > 10000, "nothing was dropped")
+	assert_eq(TuningRules.cost(plan, TuningRules.sanitize(plan)), 0)
+	var car := Node3D.new()
+	var model := PlayerCarModel.new()
+	model.build(car, NeonPalette.NEON_PINK, TuningRules.car_type(plan))
+	model.show_plan(plan)
+	for slot: String in ["spoiler", "bumper_vorn", "bumper_hinten", "schweller", "dachhutze"]:
+		var node := model.scene.find_child("Tuning_" + str(plan[slot]), true, false)
+		assert_true(node != null, "%s is mounted" % slot)
+	for wheel: Node3D in model.wheels:
+		assert_true(wheel.get_node_or_null("Felge") != null, "rim on %s" % wheel.name)
+	car.free()

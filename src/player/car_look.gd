@@ -17,9 +17,6 @@ const PLATE_FONT := 46
 const DEFAULT_PLATE := "NIVO"
 ## Plate nodes of the game model per end.
 const PLATE_NODES: Dictionary = {"vorn": "Plate_Front", "hinten": "Plate_Rear"}
-## Underglow light.
-const GLOW_ENERGY := 2.2
-const GLOW_RANGE := 3.0
 ## Glow energy of a recoloured headlight.
 const HEADLIGHT_ENERGY := 2.0
 ## Second paint colours this close in hue to the paint are a shade of it (sills); others such as
@@ -40,7 +37,7 @@ var _glass: Array[StandardMaterial3D] = []
 var _glass_base: Array[Color] = []
 var _wheel_y: Array[float] = []
 var _plates: Array[Label3D] = []
-var _glow: OmniLight3D
+var _glow := CarUnderglow.new()
 var _parts := CarParts.new()
 var _rims := CarRims.new()
 var _vinyl := CarVinyl.new()
@@ -63,11 +60,7 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 		_wheel_y.append(w.position.y)
 	for end: String in ["vorn", "hinten"]:
 		_plates.append(_plate(model.scene, end))
-	_glow = OmniLight3D.new()
-	_glow.name = "Unterboden"
-	_glow.position = Vector3(0.0, 0.15, 0.0)
-	_glow.omni_range = GLOW_RANGE
-	_glow.visible = false
+	_glow.setup(Vector2(model.model.breite_m, model.model.laenge_m))
 	car.add_child(_glow)
 	_vinyl.setup(model.model.typ)
 	_parts.setup(model)
@@ -105,11 +98,7 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 	for label: Label3D in _plates:
 		var text := str(plan.get("kennzeichen", ""))
 		label.text = text if not text.is_empty() else DEFAULT_PLATE
-	var glow := str(plan.get("unterboden", ""))
-	_glow.visible = not glow.is_empty()
-	if _glow.visible:
-		_glow.light_color = Color(glow)
-		_glow.light_energy = GLOW_ENERGY
+	_glow.show_color(str(plan.get("unterboden", "")))
 	_parts.apply(plan)
 	_rims.apply(plan, size)
 	for mat: StandardMaterial3D in _paint:

@@ -22,10 +22,17 @@ const SLOTS: Array[String] = [
 ## Materials of the parts that follow the plan: paint and underglow colour.
 const PAINT := "MAT_CarPaint"
 const GLOW := "MAT_Glow"
+## Neon strips of the parts glow in this strength and keep little own colour, so they stay
+## cyan or pink instead of white.
+const NEON: Array[String] = [GLOW, "vx_neon_22e7ff", "vx_neon_ff2fd0"]
+const NEON_ENERGY := 0.95
+const NEON_ALBEDO := 0.35
 
 ## Vehicle type -> fit data and -> part meshes by node name (loaded on first use).
 static var _fits: Dictionary = {}
 static var _sets: Dictionary = {}
+## Imported neon material -> its calmer copy.
+static var _neon: Dictionary = {}
 
 ## Paint of the body, shared by the painted parts (set by [CarLook]); null = own colour.
 var paint: StandardMaterial3D = null
@@ -96,8 +103,8 @@ func apply(plan: Dictionary) -> void:
 			_shown[slot] = id
 	if _glow != null:
 		var wish := str(plan.get("unterboden", ""))
-		_glow.albedo_color = Color(wish) if not wish.is_empty() else _glow_base
-		_glow.emission = _glow.albedo_color
+		_glow.emission = Color(wish) if not wish.is_empty() else _glow_base
+		_glow.albedo_color = _glow.emission.darkened(1.0 - NEON_ALBEDO)
 
 
 ## Frees the parts of [param slot] and shows what they covered again.
@@ -164,9 +171,21 @@ func _dress(mi: MeshInstance3D, s: int) -> void:
 		mi.set_surface_override_material(s, paint)
 	elif mat.resource_name.begins_with(GLOW):
 		if _glow == null:
-			_glow = mat.duplicate() as StandardMaterial3D
+			_glow = _calm(mat).duplicate() as StandardMaterial3D
 			_glow_base = mat.albedo_color
 		mi.set_surface_override_material(s, _glow)
+	elif mat.resource_name in NEON:
+		mi.set_surface_override_material(s, _calm(mat))
+
+
+static func _calm(mat: StandardMaterial3D) -> StandardMaterial3D:
+	if not _neon.has(mat):
+		var copy := mat.duplicate() as StandardMaterial3D
+		copy.emission = mat.albedo_color
+		copy.emission_energy_multiplier = NEON_ENERGY
+		copy.albedo_color = mat.albedo_color.darkened(1.0 - NEON_ALBEDO)
+		_neon[mat] = copy
+	return _neon[mat]
 
 
 static func vec(a: Variant) -> Vector3:
