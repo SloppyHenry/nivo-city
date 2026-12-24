@@ -58,8 +58,9 @@ fn the_catalog_is_complete_and_sane() {
                 // The shop never pays back more than it takes.
                 let def = inventar::gegenstand(&w.id).expect("item in gegenstaende.json");
                 assert!(w.preis > def.preis, "{} is cheaper than its resale", w.id);
-            } else if w.art != "verzehr" {
-                // Pubs and clubs pour the same drinks.
+            } else if w.art != "verzehr" && w.art != "moebel" {
+                // Pubs and clubs pour the same drinks; big devices also stand in the
+                // furniture store.
                 assert!(waren.insert(w.id.clone()), "{} twice", w.id);
             }
             if w.art == "kleidung" || w.art == "friseur" {
@@ -109,7 +110,7 @@ fn buying_items_books_stacks_and_checks_cash() {
         Err(Weigerung::WareUnbekannt)
     );
     assert_eq!(
-        kaufen(&mut leben, "kiosk", "brot", 1, 99, 22.0, &figur()),
+        kaufen(&mut leben, "raumhafen", "brot", 1, 99, 22.0, &figur()),
         Err(Weigerung::LadenUnbekannt)
     );
     let zu = kaufen(&mut leben, "ramen", "ramen", 1, 99, 12.0, &figur());
@@ -256,7 +257,7 @@ fn stadt() -> Vec<Gebaeude> {
         haus("laeden/friseur", 0.0),
         haus("kulturmeile/plattenladen", 50.0),
         haus("chinatown/dimsum", 100.0),
-        haus("laeden/kleidung_billig", 150.0),
+        haus("laeden/kleidung_solide", 150.0),
         haus("haeuser/stadthaus_laden", 200.0),
         haus("baeume/eiche", 250.0),
     ];
@@ -286,7 +287,7 @@ fn shops_take_fitting_buildings_and_every_kind_exists() {
     assert_eq!(bei("friseur"), vec!["laeden/friseur"]);
     assert_eq!(bei("schallplatten"), vec!["kulturmeile/plattenladen"]);
     assert_eq!(bei("ramen"), vec!["chinatown/dimsum"]);
-    assert_eq!(bei("kleidung"), vec!["laeden/kleidung_billig"]);
+    assert_eq!(bei("kleidung"), vec!["laeden/kleidung_solide"]);
     assert_eq!(bei("lebensmittel"), vec!["haeuser/stadthaus_laden"]);
     assert_eq!(
         bei("tierbedarf"),
@@ -305,6 +306,62 @@ fn shops_take_fitting_buildings_and_every_kind_exists() {
         (0.0, 1.5),
         "the counter spot is in front of the door"
     );
+}
+
+/// The special shops need a building of theirs or a free shop room.
+#[test]
+fn special_shops_take_their_own_house_or_a_free_shop_room() {
+    let mut g = stadt();
+    assert!(verteilen(&g).iter().all(|o| o.art != "apotheke"));
+    g.push(haus("stadtbauten/supermarkt", 1500.0));
+    g.push(haus("stadtbauten/kaufhaus", 1600.0));
+    for i in 0..30 {
+        g.push(haus(
+            "haeuser/stadthaus_laden",
+            1700.0 + f64::from(i) * 20.0,
+        ));
+    }
+    let orte = verteilen(&g);
+    let modell = |art: &str| {
+        let o = orte.iter().find(|o| o.art == art);
+        g[o.unwrap_or_else(|| panic!("{art}")).gebaeude]
+            .modell
+            .as_str()
+    };
+    assert_eq!(modell("supermarkt"), "stadtbauten/supermarkt");
+    assert_eq!(modell("elektro"), "stadtbauten/kaufhaus");
+    for art in ARTEN.iter().filter(|a| a.nur_passend) {
+        assert!(orte.iter().any(|o| o.art == art.id), "{}", art.id);
+    }
+    assert_eq!(modell("apotheke"), "haeuser/stadthaus_laden");
+}
+
+#[test]
+fn the_price_level_makes_the_same_goods_cheaper_or_dearer() {
+    let preis = |art: &str, ware: &str| {
+        let a = geschaeft::art(art).unwrap();
+        a.sortiment.iter().find(|w| w.id == ware).unwrap().preis
+    };
+    assert!(preis("discounter", "muesli") < preis("supermarkt", "muesli"));
+    assert!(preis("bioladen", "muesli") > preis("supermarkt", "muesli"));
+    assert!(preis("feinkost", "wein_rot") > preis("wein", "wein_rot"));
+    for art in ARTEN.iter() {
+        let a = &art.form;
+        let formen = [
+            "regal",
+            "theke",
+            "kleidung",
+            "elektro",
+            "ausstellung",
+            "friseur",
+            "karte",
+        ];
+        assert!(formen.contains(&a.as_str()), "{}: {a}", art.id);
+        assert!(["", "korb", "wagen"].contains(&art.koerbe.as_str()));
+        for w in &art.sortiment {
+            assert!(w.preis > 0 && !w.name.is_empty(), "{} {}", art.id, w.id);
+        }
+    }
 }
 
 /// Pubs and clubs sell drinks at their own counters; the other shops stay where they were.

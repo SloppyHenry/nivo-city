@@ -61,7 +61,7 @@ pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
 pub mod laden;
-mod lesen;
+pub mod lesen;
 pub mod markt;
 mod markt_node;
 pub mod minispiel;
@@ -179,6 +179,7 @@ pub enum Fehler {
     GegenstandFehlt,
     GegenstandUnbekannt,
     GegenstandNichtVerkaeuflich,
+    GegenstandOhneNutzen,
     AuftragLaeuft,
     KeinAuftrag,
     AuftragUnbekannt,
@@ -219,6 +220,7 @@ impl Fehler {
             Fehler::GegenstandFehlt => "Das hast du nicht dabei",
             Fehler::GegenstandUnbekannt => "Diesen Gegenstand gibt es nicht",
             Fehler::GegenstandNichtVerkaeuflich => "Diesen Gegenstand kannst du nicht verkaufen",
+            Fehler::GegenstandOhneNutzen => "Damit kannst du gerade nichts anfangen",
             Fehler::AuftragLaeuft => "Du hast schon einen Auftrag",
             Fehler::KeinAuftrag => "Du hast gerade keinen Auftrag",
             Fehler::AuftragUnbekannt => "Diesen Auftrag gibt es hier nicht",
