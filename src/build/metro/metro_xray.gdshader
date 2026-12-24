@@ -8,7 +8,7 @@ uniform float show : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 tint : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 
 const float FRONT = 0.15;
-const vec3 LIGHT = vec3(0.35, 0.86, 0.37);
+const vec3 SHINE = vec3(0.35, 0.86, 0.37);
 
 varying vec3 up;
 
@@ -22,7 +22,7 @@ void fragment() {
 	if (float(step_no) + 0.5 > show * 16.0) {
 		discard;
 	}
-	float light = mix(0.42 + 0.5 * abs(dot(normalize(up), LIGHT)), 1.6, UV.x);
+	float light = mix(0.42 + 0.5 * abs(dot(normalize(up), SHINE)), 1.6, UV.x);
 	ALBEDO = mix(COLOR.rgb * light, tint.rgb * (0.4 + 0.6 * light), tint.a);
 	DEPTH = FRONT + (1.0 - FRONT) * FRAGCOORD.z;
 }
