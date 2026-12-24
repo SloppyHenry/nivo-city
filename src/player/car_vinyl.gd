@@ -13,11 +13,11 @@ const ATLAS := "res://assets/textures/vinyls/atlas.png"
 ## Layer kinds of the shader besides the old patterns 1 to 5.
 const MOTIF := 10
 const LETTERS := 11
-## Lettering: most metres per pixel for words and numbers on the side, and the length of a word
-## between the wheels.
+## Lettering: most metres per pixel for words and numbers on the side, and how much shorter than
+## the wheelbase a word is, so no wheel arch cuts it.
 const WORD_M := 0.03
 const NUMBER_M := 0.04
-const WORD_LENGTH := 2.1
+const WHEEL_ROOM := 0.8
 ## First finish ([constant CarLook.FINISH_ROUGH]) that is drawn here: all but matt.
 const COATS := 1
 ## What shiny paint reflects at any time: night sky, city lights, street.
@@ -108,7 +108,8 @@ func _lay(mat: ShaderMaterial, layers: Array[Dictionary], own: Color) -> void:
 func _letter_size(a: Vector4, b: Vector4, number: bool) -> Vector2:
 	var wide := maxf(1.0, a.z + (b.z + 1.0 if b.z > 0.0 else 0.0))
 	var room: float = float(_size["guertel"]) - float(_size["unten"])
-	var side := NUMBER_M if number else minf(WORD_M, WORD_LENGTH / wide)
+	var between: float = float(_size["radstand_v"]) - float(_size["radstand_h"]) - WHEEL_ROOM
+	var side := NUMBER_M if number else minf(WORD_M, between / wide)
 	var hood := minf(NUMBER_M, float(_size["breite"]) * 0.75 / wide)
 	return Vector2(minf(side, room * 0.85 / maxf(1.0, a.w)), hood)
 
