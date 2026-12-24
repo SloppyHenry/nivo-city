@@ -143,3 +143,17 @@ func test_places_of_flats_are_gone_while_the_player_is_in_a_flat() -> void:
 	assert_true(seen[true] > 5 and seen[false] > 5, str(seen))
 	use.prompt.free()
 	use.free()
+
+
+## The rooms above the rooftop bar are nobody's flat to buy: their doors open by themselves, so
+## the beds in the model can be reached.
+func test_doors_above_the_rooftop_bar_are_not_locked() -> void:
+	var holder := Node3D.new()
+	var model := _model("rooftop_bar")
+	assert_eq(model.floors, 1, "a whole house, entered without choosing a flat")
+	InteriorLeaves.hang(model, 0, holder)
+	var leaves := holder.get_node(InteriorLeaves.NODE_NAME).get_children()
+	assert_eq(leaves.size(), 17)
+	for leaf: InteriorLeaf in leaves:
+		assert_eq(leaf._shape, null, leaf.name + " is shut")
+	holder.free()
