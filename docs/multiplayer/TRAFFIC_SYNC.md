@@ -100,6 +100,21 @@ everything beyond ±655 m. Version 2 had no signal and reaction bytes; a guest s
   (0.1–1.5 s). Figures without updates fade out: people after 1 s, cars after 3 s.
 - Walk animation, stepping onto curbs and the dog run locally via `Citizen.mirror()`.
 
+### Cars players take over
+A player can get into any car of the traffic. It then has to leave the server's traffic, or the
+others would see it drive on beside the player's one.
+- `auto_einsteigen` carries the car's number (`nummer`) if the server says `wagen_nummer: 1`.
+- The server (`TakenTraffic`, rules in Rust `traffic_taken.rs`) checks that the car is in its
+  traffic and within 12 m of the player's position plus half its length (guests see it a little
+  late), and removes it. Whoever asks second gets `fehler` with the code `auto_weg`; their game
+  puts them out of the car again.
+- `verkehr` ends with the numbers of all missing cars (count u16, u16 each, behind the dogs).
+  Guests remove these cars, also those who join later. An older client ignores the section.
+- The number stays with the player's record while they drive the car or have left it standing.
+  20 s after nobody has it any more it comes back under the same number: on a lane at least 80 m
+  from every player, or, if it belongs to a bay, into its bay once nobody stands there.
+- Without a number (older clients, no traffic source) everything stays as it was.
+
 ### Single player
 Unchanged: without `listen` there is no `TrafficFeed`, without `verkehr` no mirror.
 

@@ -6,6 +6,10 @@ extends RefCounted
 
 ## Feature flag in the state snapshot: this server takes `wagen`.
 const FLAG := "wagen"
+## This server takes a car out of its traffic by its number ([TakenTraffic]).
+const NUMBERS := "wagen_nummer"
+## Field of `auto_einsteigen` and key in what the server notes about the car.
+const NUMBER := "nummer"
 const _META := &"wagen"
 ## Loadable, but nothing to get into and drive.
 const TRAILER := "trailer_"

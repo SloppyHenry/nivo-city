@@ -9,6 +9,9 @@ const MARGIN := 0.05
 ## Railing: height, half thickness and distance from the opening (m).
 const RAIL_HEIGHT := 1.1
 const RAIL_HALF := 0.08
+## Ground beside the railing and in front of the stairs that nothing is planned on (m).
+const BESIDE := 0.5
+const WAY := 3.0
 
 static var _holes := PackedVector2Array()
 static var _at: Array[Transform3D] = []
@@ -33,6 +36,46 @@ static func use(map: MapData) -> void:
 		for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 			var p := s.xf * Vector3(c.x * half.x, 0.0, c.y * half.y)
 			_holes.append(Vector2(p.x, p.z))
+
+
+## Middles of the openings (xz).
+static func places() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for xf: Transform3D in _at:
+		out.append(Vector2(xf.origin.x, xf.origin.z))
+	return out
+
+
+## What the city plan keeps free, one outline per staircase: opening, railing and the way to it.
+static func outlines() -> Array[PackedVector2Array]:
+	var x := MetroLayout.OPENING.x * 0.5 + MARGIN + RAIL_HALF * 2.0 + BESIDE
+	var z := MetroLayout.OPENING.y * 0.5
+	var ends := Vector2(-z - WAY, z + RAIL_HALF * 2.0 + BESIDE)
+	var out: Array[PackedVector2Array] = []
+	for xf: Transform3D in _at:
+		var one := PackedVector2Array()
+		for c: Vector2 in [
+			Vector2(-x, ends.x), Vector2(x, ends.x), Vector2(x, ends.y), Vector2(-x, ends.y)
+		]:
+			var p := xf * Vector3(c.x, 0.0, c.y)
+			one.append(Vector2(p.x, p.z))
+		out.append(one)
+	return out
+
+
+## [param list] without what stands on [method outlines].
+static func keep_off(list: Array[GlbPlacement]) -> Array[GlbPlacement]:
+	var free := outlines()
+	if free.is_empty():
+		return list
+	return list.filter(
+		func(p: GlbPlacement) -> bool: return not GlbPlacement.overlaps(p.footprint, free)
+	)
+
+
+## The map's subway changed: the next [method use] reads it again.
+static func forget() -> void:
+	_map = null
 
 
 static func count() -> int:

@@ -52,6 +52,8 @@ static func placements(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 	var plan := basis.plan
 	var mask := mask_for(basis.graph, buildings)
 	mask.add_plan_paths(plan)
+	for stairs: PackedVector2Array in GroundOpenings.outlines():
+		mask.add_polygon(stairs)
 	for obj: Dictionary in objects_of(data, mask):
 		var key := str(obj["key"])
 		if not BuildingAssets.exists(key):
@@ -87,7 +89,7 @@ static func ground_mesh(areas: Array[Dictionary]) -> ArrayMesh:
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = by_color[c]
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(arrays))
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = c
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED

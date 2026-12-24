@@ -22,12 +22,21 @@ static func show(node: Node3D, use: String, on: bool, mood: Dictionary = {}) -> 
 			var color := HomeMood.color_of(str(mood.get("farbe", "warm")))
 			var energy := LAMP_ENERGY * float(mood.get("hell", 70)) / 70.0
 			_light(node, color, energy, LAMP_RANGE, on)
+			_own_lights(node, on)
 		"radio":
 			_light(node, NeonPalette.NEON_PINK, RADIO_ENERGY, 1.5, on)
 		"herd":
 			_light(node, NeonPalette.NEON_ORANGE, HOB_ENERGY, 1.2, on)
 		"fernseher":
-			_screen(node, on)
+			if HomeParts.part_of(node, teil_of(node), "bildschirm") == null:
+				_screen(node, on)
+
+
+## The lights a lamp brings from its model go out with it.
+static func _own_lights(node: Node3D, on: bool) -> void:
+	for n: Node in node.find_children("*", "OmniLight3D", true, false):
+		if n.name != LIGHT:
+			(n as OmniLight3D).visible = on
 
 
 static func _light(node: Node3D, color: Color, energy: float, reach: float, on: bool) -> void:
@@ -39,7 +48,7 @@ static func _light(node: Node3D, color: Color, energy: float, reach: float, on: 
 		l.name = LIGHT
 		l.omni_range = reach
 		l.shadow_enabled = false
-		l.position = Vector3(0.0, _top(node) * 0.85, 0.0)
+		l.position = Vector3(0.0, _bulb(node), 0.0)
 		node.add_child(l)
 	l.light_color = color
 	l.light_energy = energy
@@ -107,10 +116,14 @@ static func pose(body: Node3D, kind: String, piece: Node3D) -> void:
 		return
 	var avatar := body as Avatar
 	var lying := kind == "schlafen"
-	body.rotation = Vector3(-PI * 0.5 if lying else 0.0, 0.0, 0.0)
+	body.rotation = Vector3.ZERO
 	body.position = Vector3.ZERO
 	if lying:
-		body.position = _lying_offset(piece)
+		var turn := lying_turn(piece)
+		body.basis = (Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -PI * 0.5)).scaled_local(
+			body.scale
+		)
+		body.position = _lying_offset(piece, turn)
 	elif kind == "sitzen" and avatar != null and piece != null:
 		body.transform = seat_place(avatar, piece)
 	if avatar != null and avatar.motion != null:
@@ -118,13 +131,32 @@ static func pose(body: Node3D, kind: String, piece: Node3D) -> void:
 
 
 ## Body offset (figure-local) of a figure lying on [param piece], its head at the head end.
-static func _lying_offset(piece: Node3D) -> Vector3:
+static func _lying_offset(piece: Node3D, turn := 0.0) -> Vector3:
 	if piece == null:
 		return Vector3(0.0, 0.0, LYING_FEET)
 	var at := SeatPoint.of(piece, teil_of(piece), SeatPoint.BED)
 	if at == Vector3.INF:
 		return Vector3(0.0, minf(_top(piece), LYING_LIFT), LYING_FEET)
-	return Vector3(-at.x, at.y + LYING_BACK, LYING_FEET - at.z)
+	var feet := Vector3(0.0, LYING_BACK, LYING_FEET).rotated(Vector3.UP, turn)
+	return Vector3(-at.x, at.y, -at.z) + feet
+
+
+## Turn (rad) of a figure lying on [param piece] against the front of the bed.
+static func lying_turn(piece: Node3D) -> float:
+	return SeatPoint.turn(piece, teil_of(piece), SeatPoint.BED) if piece != null else 0.0
+
+
+## Place of the body on a cushion at the origin whose front faces +z: the hips of the seated end
+## pose are on it ([HouseSeats]).
+static func sitting(avatar: Avatar) -> Transform3D:
+	return _placed(avatar, Basis.IDENTITY, SitFit.offset(avatar, 0.0))
+
+
+## Place of the body lying on its back, the feet towards +z, on a mattress whose middle is the
+## origin.
+static func lying(avatar: Avatar) -> Transform3D:
+	var turn := Basis(Vector3.RIGHT, -PI * 0.5)
+	return _placed(avatar, turn, Vector3(0.0, LYING_BACK, LYING_FEET))
 
 
 ## Place of the body (figure-local) with the hips of the seated end pose on the seat of
@@ -135,11 +167,11 @@ static func seat_place(avatar: Avatar, piece: Node3D) -> Transform3D:
 	var at := SeatPoint.of(piece, teil, SeatPoint.SEAT)
 	if at == Vector3.INF:
 		return _placed(avatar, Basis.IDENTITY, _table_offset(avatar, teil))
-	var edge := SeatPoint.edge(piece, teil, at, Vector3.FORWARD)
-	var turn := Basis.IDENTITY
+	var turn := Basis(Vector3.UP, SeatPoint.turn(piece, teil, SeatPoint.SEAT))
+	var edge := SeatPoint.edge(piece, teil, at, turn * Vector3.FORWARD)
 	if is_inf(edge):
-		edge = SeatPoint.edge(piece, teil, at, Vector3.LEFT)
-		turn = Basis(Vector3.UP, PI * 0.5)
+		edge = SeatPoint.edge(piece, teil, at, turn * Vector3.LEFT)
+		turn *= Basis(Vector3.UP, PI * 0.5)
 	var slide := 0.0
 	if not is_inf(edge):
 		slide = clampf(
@@ -197,6 +229,14 @@ static func seat_yaw(node: Node3D) -> float:
 
 static func _top(node: Node3D) -> float:
 	return maxf(_box(node).end.y, 0.3)
+
+
+## Height of the light in a lamp: under the shade of standing ones, low in hung ones.
+static func _bulb(node: Node3D) -> float:
+	if not HomeCeiling.is_hung(teil_of(node)):
+		return _top(node) * 0.85
+	var box := _box(node)
+	return box.position.y + box.size.y * 0.15
 
 
 ## Local bounds of the piece's meshes.

@@ -12,6 +12,7 @@ const MISSING_TEXT := "Kino: Filme laufen auf diesem Gerät noch nicht, du siehs
 
 var places := CinemaPlaces.new()
 var film := CinemaFilm.new()
+var light := CinemaLight.new()
 var _client: GameClient
 var _modes: PlayerModeSwitch
 var _city: CityBuildings
@@ -50,6 +51,8 @@ func setup(client: GameClient, modes: PlayerModeSwitch, city: CityBuildings) -> 
 func _process(delta: float) -> void:
 	_until -= delta
 	_retry -= delta
+	var hall := _hall.id if _hall != null else ""
+	light.update(get_tree(), hall, _client.state.cinema, film.is_running(), delta)
 	if _until > 0.0:
 		return
 	_until = STEP

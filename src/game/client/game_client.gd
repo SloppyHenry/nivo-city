@@ -12,10 +12,8 @@ signal welcomed(state: ClientState)
 signal players_changed(list: Array)
 ## Round-trip time of a `ping` in ms.
 signal ping_measured(ms: float)
-## Name and figure of another player.
 signal profile_received(player_id: String, name: String, avatar: Dictionary)
-## Another player's car build ([TuningRules]); {} = factory.
-signal car_received(player_id: String, plan: Dictionary)
+signal car_received(player_id: String, plan: Dictionary)  # build of a car; {} = factory
 ## Who has the phone out; [param look] is {} when it is put away.
 signal phone_shown(player_id: String, look: Dictionary)
 ## The server rejected a movement; the figure belongs here ({x, z, yaw, modus}).
@@ -25,8 +23,7 @@ signal chat_received(id: int, from_name: String, text: String)
 ## The admin service deleted chat line [param id].
 signal chat_removed(id: int)
 signal disconnected(reason: String)  # the network connection has ended; once
-## Traffic state from the server ([TrafficCodec], Base64).
-signal traffic_received(data: String)
+signal traffic_received(data: String)  # traffic state ([TrafficCodec], Base64)
 ## Apartment state from the server ([HomeMessage]).
 signal home_received(owner_id: String, state: Dictionary)
 ## Answers for one player: taxi price/ride, car located, visit news, bought-flat states, a resident.
@@ -246,12 +243,8 @@ func _on_message(msg: Dictionary) -> void:
 		LifeMessage.HANDY_ZEIGEN:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
-		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT, HomeMessage.BESUCH_STAND:
-			if str(msg["spieler_id"]) == state.player_id:
-				taxi_answered.emit(msg)
-		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG, NightMessage.NACHT_STAND:
-			if str(msg["spieler_id"]) == state.player_id:
-				taxi_answered.emit(msg)
+		var type when type in StageMessage.ANSWERS:
+			_take_answer(msg)
 		HomeMessage.HAUS_STAND:
 			house_received.emit(str(msg["haus"]), msg["wohnungen"])
 		HomeMessage.WOHNUNG_STAND:
@@ -285,8 +278,7 @@ func _apply(msg: Dictionary) -> void:
 
 
 func _on_closed(reason: String) -> void:
-	var generic := reason == NetLink.LOST and not _last_error.is_empty()
-	_end(_last_error if generic else reason)
+	_end(_last_error if reason == NetLink.LOST and not _last_error.is_empty() else reason)
 
 
 ## The connection is lost or unusable.
@@ -296,3 +288,8 @@ func _end(reason: String) -> void:
 	leave()
 	_lost = true
 	disconnected.emit(reason)
+
+
+func _take_answer(msg: Dictionary) -> void:
+	if str(msg["spieler_id"]) == state.player_id:
+		taxi_answered.emit(msg)

@@ -56,6 +56,9 @@ static func plan(
 		out.rings.append(b.ring)
 		names.append(HouseBlocks.quarter_of(b, districts))
 	out._pave(names, houses)
+	for court: PackedVector2Array in Forecourts.of(houses):
+		out.paved.append(court)
+		out.paved_kinds.append(Kind.SLABS)
 	out._add_lines(graph, roads)
 	out._add_corners(graph)
 	out._add_strips(graph)
@@ -128,8 +131,11 @@ func _add_strips(graph: StreetGraph) -> void:
 
 
 ## The Rust side for [GrassField]: [param houses] and the areas drawn in the map's
-## greenery ([param drawn], [GreeneryData]) included; null without the library.
-func field(houses: Array[GlbPlacement], drawn: Array = []) -> RefCounted:
+## greenery ([param drawn], [GreeneryData]) included, nothing grows on [param lots]; null
+## without the library.
+func field(
+	houses: Array[GlbPlacement], drawn: Array = [], lots: Array[PackedVector2Array] = []
+) -> RefCounted:
 	if not ClassDB.class_exists(NATIVE):
 		return null
 	var out := ClassDB.instantiate(NATIVE) as RefCounted
@@ -139,6 +145,7 @@ func field(houses: Array[GlbPlacement], drawn: Array = []) -> RefCounted:
 		out.call(&"add_city", ring)
 	out.call(&"add_lines", lines)
 	var solid: Array[PackedVector2Array] = paved + corners
+	solid.append_array(lots)
 	for p: GlbPlacement in houses:
 		if p.footprint.size() >= 3:
 			solid.append(p.footprint)

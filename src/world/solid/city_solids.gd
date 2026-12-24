@@ -10,6 +10,8 @@ static func build(
 	life: CityLife, graph: StreetGraph, plan: StreetPlanData, placed: Array[GlbPlacement]
 ) -> void:
 	life.solid_source = [graph, plan, placed]
+	YardModels.use(placed)
+	YardView.refresh(life)
 	if life.solids == null:
 		life.solids = SolidWorld.create()
 	var out := life.solids
@@ -27,6 +29,7 @@ static func build(
 		out.add_fences(fences as Array[PackedVector2Array], GroundHeight.new())
 	GroundOpenings.add_solids(out)
 	PartyShip.raise(out, life.road.ground_at)
+	Arena.raise(out, life.road.ground_at)
 	if life.citizens != null and life.citizens.crowd != null:
 		var points := out.points()
 		points.append_array(GroundOpenings.points())

@@ -38,6 +38,8 @@ pub struct Now<'a> {
     pub desk: &'a Desk,
     /// "Reduce flashing" is on.
     pub gentle: bool,
+    /// Beats of the movements ([`Desk::ride`]).
+    pub ride: f64,
 }
 
 fn wave(x: f64) -> f32 {
@@ -56,7 +58,7 @@ impl Now<'_> {
 
     /// Clock of the movements (beats).
     fn ride(&self) -> f64 {
-        self.moment.beats * f64::from(self.desk.tempo.unwrap_or(1.0))
+        self.ride
     }
 
     /// Emphasis of the beat; even with "reduce flashing" or a beat faster than the limit.
@@ -107,7 +109,7 @@ pub fn state(l: &Lamp, now: &Now) -> State {
     let width = now.desk.bewegung.unwrap_or(1.0);
     s.pan = (s.pan * width).clamp(-l.kind.max_pan(), l.kind.max_pan());
     s.tilt = (s.tilt * width).clamp(-l.kind.max_tilt(), l.kind.max_tilt());
-    s.bright = (s.bright * now.desk.hell.unwrap_or(1.0)).clamp(0.0, 1.0);
+    s.bright = s.bright.clamp(0.0, 1.0);
     s
 }
 

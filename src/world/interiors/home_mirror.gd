@@ -17,10 +17,13 @@ const ACTIVE_M := 6.0
 ## The player can use it this close to the glass (m).
 const REACH := 1.5
 ## Render layer of the glass, hidden from its own camera.
-const GLASS_LAYER := 1 << 19
+## (20 belongs to [SnowShelter], which hides it from the player's camera.)
+const GLASS_LAYER := 1 << 18
 const FAR := 40.0
 
 var glass := Vector2(0.5, 0.65)
+## Something else beside the mirror is meant right now ([HomeUse]): F is not for the mirror.
+var passed := false
 var _view := SubViewport.new()
 var _cam := Camera3D.new()
 
@@ -56,10 +59,13 @@ static func wall_normal(wand: String) -> Vector3:
 	return Vector3.ZERO
 
 
-## The mirror whose glass [param p] (global) stands in front of within [constant REACH].
-static func near(tree: SceneTree, p: Vector3) -> HomeMirror:
+## The mirror whose glass [param p] (global) stands in front of within [constant REACH];
+## [param any]: also one that is [member passed].
+static func near(tree: SceneTree, p: Vector3, any := false) -> HomeMirror:
 	for node: Node in tree.get_nodes_in_group(GROUP):
 		var m := node as HomeMirror
+		if m.passed and not any:
+			continue
 		var d := p - m.global_position
 		d.y = 0.0
 		if d.length() <= REACH and d.dot(m.global_basis.z) > 0.1:
@@ -77,7 +83,7 @@ func _ready() -> void:
 	_view.msaa_3d = Viewport.MSAA_DISABLED
 	_cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	_cam.projection = Camera3D.PROJECTION_FRUSTUM
-	_cam.cull_mask = ~GLASS_LAYER & 0xFFFFF
+	_cam.cull_mask = 0xFFFFF & ~(GLASS_LAYER | 1 << (SnowShelter.PASS_LAYER - 1))
 	_cam.current = true
 	_view.add_child(_cam)
 	add_child(_view)

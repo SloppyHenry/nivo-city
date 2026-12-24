@@ -29,6 +29,7 @@ MODELS = REPO / "assets" / "models"
 
 # Package -> target group (from the READMEs of the Blender packages).
 PACKAGE_GROUPS = {
+    "nivocity-kino": "freizeit",
     "neonpixel-altstadt": "altstadt",
     "neonpixel-bahnhofsviertel": "bahnhofsviertel",
     "neonpixel-baeume": "baeume",
@@ -50,6 +51,22 @@ PACKAGE_GROUPS = {
     "neonpixel-justiz": "innen/justiz",
     "neonpixel-moebel": "innen/moebel",
     "neonpixel-wohnungsmoebel": "innen/wohnungsmoebel",
+    "neonpixel-haushalt": "innen/haushalt",
+    "neonpixel-objektmoebel": "innen/wohnungsmoebel",
+    "neonpixel-einsatz-interieur-weich": "innen/wohnungsmoebel",
+    "neonpixel-nachtleben-moebel": "innen/nachtleben",
+    "nivocity-kinomoebel": "innen/kino",
+    "neonpixel-leuchten": "innen/leuchten",
+    "neonpixel-arena-moebel": "innen/arena",
+    "nivocity-flughafenmoebel": "innen/flughafen",
+    "nivocity-gewerbemoebel": "innen/gewerbe",
+    "neonpixel-laden-props": "innen/laden",
+    "neonpixel-ladenmoebel": "innen/laden",
+    "neonpixel-bowlingbahn": "innen/bowling",
+    "neonpixel-requisiten": "innen/requisiten",
+    "neonpixel-technik": "innen/technik",
+    "neonpixel-waren": "innen/waren",
+    "neonpixel-spielgeraete": "innen/spielgeraete",
     "neonpixel-wohnen": "innen/wohnen",
     "neonpixel-gras": "gras",
     "neonpixel-haeuser": "haeuser",
@@ -93,6 +110,7 @@ PACKAGE_GROUPS = {
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
+    "nivocity-wachen": "wachen",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",

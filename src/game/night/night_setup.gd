@@ -4,9 +4,10 @@ extends RefCounted
 ## and what the player can do there ([NightUse]).
 
 
-## [param spot]: the shops of the same world with their map; null without them.
-static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
-	if spot == null or spot.map == null or spot.map.venues.list.is_empty():
+## [param spot]: the shops of the same world with their map; [param order]: the card at their
+## counters.
+static func attach(world: Node, client: GameClient, spot: ShopSpot, order: ShopOrder) -> NightUse:
+	if spot.map == null or spot.map.venues.list.is_empty():
 		return null
 	var scene := world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
 	var life := NightLife.new()
@@ -27,16 +28,11 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	use.modes = spot.modes
 	use.others = scene.get_node_or_null("RemotePlayers") as RemotePlayers
 	use.counter_far = spot.distance
+	if interiors != null:
+		use.elsewhere = func() -> bool:
+			return interiors.home.is_inside() or interiors.flats.is_inside()
 	world.add_child(use)
-	var order := NightOrder.new()
-	order.name = "NachtKarte"
-	order.spot = spot
 	order.use = use
-	world.add_child(order)
-	world.get_node("Hud").add_child(order.card)
-	world.get_node("Hud").add_child(order.prompt)
-	client.taxi_answered.connect(order.take)
-	client.rejected.connect(order.refuse)
 	var music := NightMusic.new()
 	music.name = "NachtMusik"
 	music.life = life
@@ -50,8 +46,10 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 		var radio := world.get_node_or_null("Hud/RadioPlayer") as RadioPlayer
 		return radio.heard_ms(title) if radio != null else -1
 	scene.add_child(show)
+	StageSetup.attach(world, use, show, music)
 	world.get_node("Hud").add_child(use.prompt)
 	client.taxi_answered.connect(use.take)
+	_add_instruments(world, scene, client, use)
 	var ask := func(_s: ClientState) -> void:
 		client.request(
 			func(id: int, me: String) -> Dictionary: return NightMessage.use(id, me, "", -1)
@@ -59,3 +57,17 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	client.welcomed.connect(ask)
 	ask.call(client.state)
 	return use
+
+
+## Organs and pianos: playing the own one, hearing those of the others.
+static func _add_instruments(world: Node, scene: Node3D, client: GameClient, use: NightUse) -> void:
+	var band := InstrumentBand.new()
+	band.name = "Instrumente"
+	band.use = use
+	scene.add_child(band)
+	client.taxi_answered.connect(band.take)
+	var play := InstrumentPlay.new()
+	play.use = use
+	play.band = band
+	world.add_child(play)
+	world.get_node("Hud").add_child(play.card)

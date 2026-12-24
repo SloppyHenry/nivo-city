@@ -4,6 +4,7 @@ extends RefCounted
 ## the clip, the part in the hand and the place, the same for the own figure and others.
 
 const DRINK := "trinken"
+const PLAY_KEYS := "keyboard_spielen-loop"
 ## Drinking on a bar stool; other seats go on with their own clip.
 const STOOL := "barhocker"
 const STOOL_DRINK := "barhocker_trinken"
@@ -17,6 +18,8 @@ var until := INF
 ## What was ordered last, and the server second at which it is finished.
 var ware := ""
 var sip_until := 0.0
+## Plays the organ or piano it sits at right now.
+var playing := false
 var _clip := ""
 ## Another order while the clip still runs.
 var _again := false
@@ -30,6 +33,9 @@ func update(seconds: float) -> void:
 		return
 	var clip := DRINK
 	var since := length_of(DRINK) - (until - seconds)
+	if stand >= 0 and venue is HouseSeats:
+		_rest()
+		return
 	if stand >= 0:
 		var act := venue.act(stand, seconds)
 		if act.size() < 2:
@@ -80,8 +86,27 @@ func _start(clip: String, since: float) -> void:
 	_hands.show_clip(body.skeleton, clip, ware if clip in [DRINK, STOOL_DRINK] else "")
 
 
+## On a chair or bed of an ordinary house: like on the furniture at home ([HomeUseLook]).
+func _rest() -> void:
+	_pin()
+	if playing:
+		if _clip != PLAY_KEYS or _on != body.player:
+			_start(PLAY_KEYS, 0.0)
+		var to_seat := SitFit.shift(body, NightClips.library_name(PLAY_KEYS))
+		body.global_transform *= Transform3D(Basis(), to_seat)
+		return
+	if _clip == PLAY_KEYS:
+		_clip = ""
+		body.motion.set_sitting(false)
+	if str(venue.stands[stand]["art"]) == BuildingPlaces.RECLINED:
+		if _clip != BuildingPlaces.RECLINE_CLIP or _on != body.player:
+			_start(BuildingPlaces.RECLINE_CLIP, 0.0)
+	elif str(venue.stands[stand]["art"]) == BuildingPlaces.SEAT:
+		body.motion.set_sitting(true)
+	else:
+		body.motion.rest()
+
+
 ## The body is exactly at the stand, wherever walls push the player's own position.
 func _pin() -> void:
-	var size := body.global_basis.get_scale()
-	var turn := Basis(Vector3.UP, venue.yaw(stand)).scaled(size)
-	body.global_transform = Transform3D(turn, venue.spot(stand))
+	body.global_transform = venue.place(stand, body)

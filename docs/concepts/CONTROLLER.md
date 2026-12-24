@@ -48,7 +48,7 @@ Y is the special action, Start pauses.**
 | L3 | – | run (hold) | – |
 | X | – | interact | handbrake |
 | Y | take car | get in | get out |
-| R3 | – | dive (hold, in the water; Ctrl on the keyboard) | horn |
+| R3 | – | dive (hold, in the water; Ctrl on the keyboard); at home: next control of the furniture in front (R) | horn |
 | View | on foot | bird's eye | bird's eye |
 | Start | pause menu (settings live there) | | |
 | D-pad ↑ | chat (multiplayer) | | |
@@ -56,13 +56,16 @@ Y is the special action, Start pauses.**
 | RB | shift mini-game (K) | | |
 | LB | – | next radio station (at home) | next radio station |
 
+In a shop X takes and pays, B puts back, Y tries a device, the D-pad moves to the compartment
+beside ([SHOPPING.md](SHOPPING.md)); at a counter card D-pad ←/→ chooses and X or ↑ orders.
+
 ### In an open HUD window (`PadHud`)
 
 While a window is open the pad belongs to it; the city keeps the sticks.
 
 | Window | D-pad | A | X | Y | LB / RB | B |
 |---|---|---|---|---|---|---|
-| Inventory | ↑/↓ select | – | throw away | sell | previous / next tab | close |
+| Inventory | ↑/↓ select, ← give away | use | throw away | sell | previous / next tab | close |
 | Orders | ←↑→↓ take offer 1–4 | hand in | give up | – | – | close |
 | Counter / sweeping | ←↑→↓ item 1–4 | serve / tick off | start over | – | RB next round | close |
 | Map | – | route to my car | clear goal | route to charger | RB centre on me | close |

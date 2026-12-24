@@ -17,6 +17,7 @@ impl MetroNative {
         self.edit.redo.clear();
         self.edit.draft = None;
         self.edit.drag = None;
+        self.doc = doc;
         self.edit.rest();
         true
     }

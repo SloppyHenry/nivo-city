@@ -92,7 +92,7 @@ func _broken() -> bool:
 ## What the figure stands at: {text, id} for a pet ("" id for the notice/basket); {} nothing.
 func _target() -> Dictionary:
 	var avatar := modes.avatar
-	if avatar == null or modes.mode != PlayerModeSwitch.Mode.FUSS:
+	if avatar == null or modes.mode != PlayerModeSwitch.Mode.FUSS or home.garage_aimed:
 		return {}
 	# At the apartment door F leaves; only what is nearer than the door and faced comes first.
 	var gap := home.door_gap(avatar.position)
@@ -108,7 +108,7 @@ func _target() -> Dictionary:
 	for i: int in _pets.size():
 		if is_instance_valid(_pets[i]) and _beside_door(_pets[i].global_position, PET_REACH, gap):
 			return {"text": _pet_names[i], "id": _pet_ids[i]}
-	if _props != null:
+	if _props != null and home.furnishing.aimed == null:
 		for node: Node3D in [_notice, _basket]:
 			if _near(node.global_position, minf(REACH, gap), true):
 				return {"text": "Tiere", "id": ""}
@@ -159,6 +159,17 @@ func _build_props() -> void:
 	_basket = PetProps.basket()
 	_props.add_child(_basket)
 	_basket.position = wall - out * BASKET_OFF_WALL
+	HomeUseAim.add_rival(_notice, REACH)
+	HomeUseAim.add_rival(_basket, REACH)
+
+
+## Side of the door the notice hangs on: 1 or -1 along the wall, where there is more room.
+static func notice_side(room: InteriorRoom) -> float:
+	var out := room.door_outward()
+	var along := Vector3(-out.z, 0.0, out.x)
+	var door := room.door_point()
+	var b := room.model.bounds.grow(-0.6)
+	return 1.0 if HomePlace.reach(b, door, along) >= HomePlace.reach(b, door, -along) else -1.0
 
 
 ## Point on the floor at the inner face of the door wall, beside the door on its roomier side.
@@ -166,7 +177,7 @@ func _wall_spot(out: Vector3) -> Vector3:
 	var along := Vector3(-out.z, 0.0, out.x)
 	var door := _room.door_point()
 	var b := _room.model.bounds.grow(-0.6)
-	var side := 1.0 if HomePlace.reach(b, door, along) >= HomePlace.reach(b, door, -along) else -1.0
+	var side := notice_side(_room)
 	var p := door + along * side * (DOOR_HALF + NOTICE_GAP + NOTICE_SIZE.x * 0.5)
 	p.x = clampf(p.x, b.position.x, b.end.x)
 	p.z = clampf(p.z, b.position.z, b.end.z)

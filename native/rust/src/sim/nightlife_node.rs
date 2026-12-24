@@ -2,13 +2,28 @@
 
 use godot::prelude::*;
 
-use super::night_guests::{self, Now};
+use super::house_seats;
+use super::night_guests::{self, Guest, Now};
 use super::night_stands;
 use super::nightlife;
 
 /// Place of `clip` in the list of all clips.
 fn number(clip: &str) -> f32 {
     nightlife::clips().position(|c| c == clip).unwrap_or(0) as f32
+}
+
+fn used(taken: &PackedInt32Array) -> Vec<usize> {
+    taken.as_slice().iter().map(|&i| i as usize).collect()
+}
+
+fn packed(list: &[Guest]) -> PackedFloat32Array {
+    let mut out = PackedFloat32Array::new();
+    for g in list {
+        // 24 bits fit a float exactly.
+        let person = (g.person & 0x00ff_ffff) as f32;
+        out.extend([g.stand as f32, person, number(g.clip), g.since]);
+    }
+    out
 }
 
 #[derive(GodotClass)]
@@ -89,14 +104,25 @@ impl NightlifeNative {
             hours: hours as f32,
             rain: rain as f32,
         };
-        let taken: Vec<usize> = taken.as_slice().iter().map(|&i| i as usize).collect();
         let seed = night_guests::house_seed(f64::from(at.x), f64::from(at.y));
-        let mut out = PackedFloat32Array::new();
-        for g in night_guests::guests(&model.to_string(), seed, now, &taken) {
-            // 24 bits fit a float exactly.
-            let person = (g.person & 0x00ff_ffff) as f32;
-            out.extend([g.stand as f32, person, number(g.clip), g.since]);
-        }
-        out
+        let list = night_guests::guests(&model.to_string(), seed, now, &used(&taken));
+        packed(&list)
+    }
+
+    /// The people on the chairs of an ordinary house `model` at `at` (x, z), like
+    /// [`Self::guests`]; `seats`: per place 1 to sit, 2 to recline, 0 for nobody.
+    #[func]
+    fn sitters(
+        model: GString,
+        at: Vector2,
+        seats: PackedByteArray,
+        seconds: f64,
+        hours: f64,
+        taken: PackedInt32Array,
+    ) -> PackedFloat32Array {
+        let seed = night_guests::house_seed(f64::from(at.x), f64::from(at.y));
+        let full = house_seats::open(&model.to_string(), hours as f32);
+        let list = house_seats::guests(seats.as_slice(), seed, full, seconds, &used(&taken));
+        packed(&list)
     }
 }

@@ -10,11 +10,13 @@ use serde_json::Value;
 
 use super::einrichtung_auf as auf;
 use super::einrichtung_buchung::{self as buchung, Buchung};
+use super::einrichtung_decke as decke;
 use super::einrichtung_flaechen as flaechen;
 use super::einrichtung_lager as el;
 use super::einrichtung_motiv as motiv;
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
 use super::moebel_lager::{self as lager, Lager};
+use super::wohnung_raum::Sperren;
 
 pub const MAX_MOEBEL: usize = 80;
 pub const MAX_WAENDE: usize = 40;
@@ -87,6 +89,12 @@ pub struct WohnungStand {
     pub buchungen: Vec<Buchung>,
     /// Uids of lamps, TVs and radios switched on (`einrichtung_nutzung`).
     pub an: Vec<String>,
+    /// Piece uid → controls moved away from how the model stands (`einrichtung_teile.rs`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub teile: BTreeMap<String, Vec<String>>,
+    /// Numbers of the rooms whose light is switched off (`einrichtung_teile.rs`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dunkel: Vec<usize>,
     /// Seat or bed uid → player sitting or lying there (cleared when the server starts).
     pub belegt: BTreeMap<String, String>,
     /// `player|uid` → game second from which the fridge has a snack again.
@@ -186,6 +194,8 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         abriss: Vec::new(),
         buchungen: Vec::new(),
         an: Vec::new(),
+        teile: BTreeMap::new(),
+        dunkel: Vec::new(),
         belegt: BTreeMap::new(),
         pausen: BTreeMap::new(),
         sender: String::new(),
@@ -216,6 +226,8 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         abriss: Vec::new(),
         buchungen: Vec::new(),
         an: Vec::new(),
+        teile: BTreeMap::new(),
+        dunkel: Vec::new(),
         belegt: BTreeMap::new(),
         pausen: BTreeMap::new(),
         sender: String::new(),
@@ -277,6 +289,8 @@ pub fn lesen(raw: &Value) -> Wohnungen {
         }
     }
     super::umbau::umrechnen(&mut out);
+    super::einrichtung_richtung::richten(&mut out);
+    super::einrichtung_decke::aufhaengen(&mut out);
     out
 }
 
@@ -354,6 +368,8 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         abriss,
         buchungen: buchung::lesen(obj.get("buchungen")),
         an: super::einrichtung_nutzung::lesen_an(obj.get("an")),
+        teile: super::einrichtung_teile::lesen(obj.get("teile")),
+        dunkel: super::einrichtung_teile::lesen_dunkel(obj.get("dunkel")),
         belegt: lesen_karte(obj.get("belegt"), |v| v.as_str().map(str::to_string)),
         pausen: lesen_karte(obj.get("pausen"), |v| as_i64(Some(v))),
         sender: super::einrichtung_nutzung::sender_id(obj.get("sender").and_then(Value::as_str))
@@ -604,6 +620,7 @@ fn anwenden_mit(
         aus_lager,
     );
     super::einrichtung_nutzung::aufraeumen(stand);
+    super::einrichtung_teile::aufraeumen(stand);
     super::einrichtung_licht::aufraeumen(stand);
     stand.rev += 1;
     Ok((stand.clone(), kosten, erstattung))
@@ -611,22 +628,23 @@ fn anwenden_mit(
 
 /// Pieces must stay clear of inner walls, built-in units and windows (bought apartments).
 fn hindernis(stand: &WohnungStand, vorher: &WohnungStand) -> Option<&'static str> {
-    let rects = super::wohnung_raum::hindernisse(&stand.typ);
-    let im_weg = !rects.is_empty() && stand.moebel.iter().any(|m| in_wand(&rects, m));
-    if im_weg {
+    let sperren = super::wohnung_raum::sperren(&stand.typ);
+    if stand.moebel.iter().any(|m| in_wand(&sperren, m)) {
         return Some("Dort steht eine Wand");
     }
     super::einrichtung_fenster::neu_verdeckt(vorher, stand).then_some("Dort ist ein Fenster")
 }
 
-/// Whether floor piece `m` overlaps one of the floor rectangles `rects`.
-pub(super) fn in_wand(rects: &[[f64; 4]], m: &Stueck) -> bool {
+/// Whether `m` (on the floor or at the ceiling) overlaps something of the room itself.
+pub(super) fn in_wand(sperren: &Sperren, m: &Stueck) -> bool {
     let Some(def) = kat::moebel_by_id(&m.teil) else {
         return false;
     };
-    if def.montage != "boden" || !m.auf.is_empty() {
-        return false;
-    }
+    let rects = match def.montage.as_str() {
+        "boden" if m.auf.is_empty() => &sperren.boden,
+        decke::DECKE => &sperren.decke,
+        _ => return false,
+    };
     let (hx, hz) = half_size(def, m.rot);
     rects.iter().any(|r| {
         m.x + hx > r[0] + EPS
@@ -652,6 +670,7 @@ pub(super) fn act_setzen(
     }
     let mut st = build_stueck(format!("m{}", stand.naechste_id), def, a)?;
     auf::hoehe(&mut st, &stand.moebel);
+    decke::hoehe(&mut st, def, spec);
     pruefen(&st, def, spec, &stand.moebel, None)?;
     stand.naechste_id += 1;
     stand.moebel.push(st);
@@ -676,6 +695,7 @@ fn act_bewegen(
     }
     neu.motiv.clone_from(&stand.moebel[idx].motiv);
     auf::hoehe(&mut neu, &stand.moebel);
+    decke::hoehe(&mut neu, def, spec);
     pruefen(&neu, def, spec, &stand.moebel, Some(uid))?;
     let alt = std::mem::replace(&mut stand.moebel[idx], neu.clone());
     auf::mitnehmen(&mut stand.moebel, &alt, &neu);
@@ -936,6 +956,7 @@ pub fn pruefen(
     {
         return Err("Passt nicht in den Raum");
     }
+    decke::pruefen(st, def, spec, alle, ignore_uid)?;
     if def.montage == "wand" {
         return pruefen_wand(st, def, spec, alle, ignore_uid);
     }
@@ -958,7 +979,10 @@ pub fn pruefen(
         let (ohx, ohz) = half_size(odef, o.rot);
         let overlap_x = (st.x - o.x).abs() < hx + ohx - EPS;
         let overlap_z = (st.z - o.z).abs() < hz + ohz - EPS;
-        if overlap_x && overlap_z {
+        if overlap_x
+            && overlap_z
+            && !super::einrichtung_richtung::untergeschoben((st, def), (o, odef))
+        {
             return Err("Dort steht schon etwas");
         }
     }

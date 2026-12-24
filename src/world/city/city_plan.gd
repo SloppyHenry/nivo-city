@@ -47,6 +47,7 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 	if CityBuildings.GAME_USES_EDITOR_DATA:
 		out.kit += GreeneryPlacements.placements(plan_path, b)
 	out.kit = WaterDry.drop_wet(out.kit, WaterDry.field_of(plan_path))  # plants, furniture
+	out.kit = Forecourts.keep_off(out.kit, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
 	out.ground = CityGround.plan(basis.graph, basis.plan, basis.blocks(), b)
 	PlanBasis.finish()

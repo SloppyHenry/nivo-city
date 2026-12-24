@@ -286,7 +286,7 @@ static func _config() -> CityConfig:
 static func building_rects(buildings: Array[GlbPlacement]) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for b: GlbPlacement in buildings:
-		if b.footprint.size() < 3:
+		if b.footprint.size() < 3 or YardModels.has(YardModels.key_of(b)):
 			continue
 		var r := Rect2(b.footprint[0], Vector2.ZERO)
 		for q: Vector2 in b.footprint:

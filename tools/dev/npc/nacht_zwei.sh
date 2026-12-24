@@ -5,8 +5,8 @@
 # End: "NACHT ERGEBNIS ok|FEHLER"; pictures in .tmp/nacht_zwei/.
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
-# macOS has no timeout(1).
-command -v timeout >/dev/null || timeout() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+# macOS has no timeout(1); with exec the server itself is what gets killed at the end.
+command -v timeout >/dev/null || timeout() { exec perl -e 'alarm shift; exec @ARGV' "$@"; }
 PORT="${PORT:-24671}"
 OUT=".tmp/nacht_zwei"
 USERDATA="$HOME/Library/Application Support/Godot/app_userdata/Nivo City"

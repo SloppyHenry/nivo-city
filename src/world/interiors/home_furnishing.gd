@@ -4,8 +4,6 @@ extends RefCounted
 ## wall/floor surface overrides, furniture GLBs (without `_fern` LODs), color variants,
 ## collision boxes for solid floor items, and lookup for the wall editor trigger.
 
-const DIR_NEW := "res://assets/models/innen/wohnungsmoebel/%s.glb"
-const DIR_OLD := "res://assets/models/innen/moebel/%s.glb"
 const ZONES_PATH := "res://resources/interiors/farbzonen.json"
 const WALL_CUT_SHADER := preload("res://src/world/interiors/home_wall_cut.gdshader")
 const CUSTOM_WALL_THICK := 0.16
@@ -61,6 +59,17 @@ static var _defs: Dictionary = {}
 static var _zones: Dictionary = {}
 static var _zones_loaded := false
 
+## Parts of the state the nodes are built from; the rest only switches them ([method update]).
+const BUILT: Array[String] = [
+	"typ", "wand", "boden", "decke", "flaechen", "moebel", "waende", "abriss"
+]
+
+## The editor moved nodes since the last build: the next state builds anew.
+var edited := false
+## The light switch beside the entrance, null in bought apartments.
+var door_switch: Node3D = null
+## The piece F is for right now ([HomeUse]); what hangs beside it (car picture, pet notice) waits.
+var aimed: Node3D = null
 ## Spawned nodes by piece `uid`.
 var piece_nodes: Dictionary = {}
 var _holder: Node3D = null
@@ -91,11 +100,55 @@ func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void
 	for raw_w: Variant in state.get("waende", []):
 		if raw_w is Dictionary:
 			_spawn_wall(raw_w as Dictionary, wall_id, room_h, body)
+	if parent == null:
+		door_switch = HomeLights.hang_switch(room, state, _holder)
 	(parent if parent != null else room.floor_node()).add_child(_holder)
+	_put_goods(room)
 	HomeAreas.dress(room, state, _holder.get_parent() as Node3D)
 	var shift := parent.position if parent != null else Vector3.ZERO
 	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array, shift)
 	apply_wall_cut(room, float(room.get_meta("wall_cut_ratio", 1.0)), room_h)
+
+
+## Takes [param state] without building anew if only switches, doors or seats changed.
+func update(room: InteriorRoom, state: Dictionary) -> void:
+	var standing := _holder != null and is_instance_valid(_holder) and _holder.is_inside_tree()
+	var same := standing and room != null and room.is_ancestor_of(_holder) and not edited
+	for key: String in BUILT:
+		same = same and _state.get(key) == state.get(key)
+	if same:
+		_state = state.duplicate(true)
+	else:
+		apply(room, state)
+
+
+## The things in, on and beside the pieces ([HomeGoods]).
+func _put_goods(room: InteriorRoom) -> void:
+	for uid: String in piece_nodes:
+		var node := piece_nodes[uid] as Node3D
+		var teil := str((node.get_meta("piece") as Dictionary).get("teil", ""))
+		HomeGoods.put(node, teil, _spot_free.bind(room, node))
+		HomeGoods.wind(node, teil)
+
+
+## Is the floor at [param at] (space of [param node]) clear of walls and other pieces?
+func _spot_free(at: Vector3, room: InteriorRoom, node: Node3D) -> bool:
+	var spot := node.transform * at
+	if not room.contains(_holder.to_global(spot)):
+		return false
+	for other: Node3D in piece_nodes.values():
+		var size := HomeUseAim.footprint(str((other.get_meta("piece") as Dictionary)["teil"]))
+		var local := other.transform.affine_inverse() * spot
+		var gap := Vector2(absf(local.x), absf(local.z)) - size * 0.5
+		if other != node and maxf(gap.x, gap.y) < HomeGoods.BESIDE_ROOM:
+			return false
+	for w: Dictionary in _state.get("waende", []):
+		var a := Vector2(float(w["x0"]), float(w["z0"]))
+		var b := Vector2(float(w["x1"]), float(w["z1"]))
+		var flat := Vector2(spot.x, spot.z)
+		if Geometry2D.get_closest_point_to_segment(flat, a, b).distance_to(flat) < 0.34:
+			return false
+	return true
 
 
 ## The node with all pieces and own walls of [param room], null without furnishing.
@@ -153,12 +206,18 @@ static func instantiate_piece(teil: String, farbe: String = "standard") -> Node3
 	var node := scene.instantiate() as Node3D
 	if node == null:
 		return null
-	_strip_far(node)
-	_tune_pbr(node)
+	tidy(node)
+	HomeParts.rest(node, teil)
 	if farbe != "standard" and not farbe.is_empty():
 		_apply_color(node, teil, farbe)
 	HomeSurfaceLook.weave(node, teil)
-	return node
+	return HomePieceModel.centred(node, teil)
+
+
+## Drops the far meshes of a model and tunes its lights and neon.
+static func tidy(node: Node3D) -> void:
+	_strip_far(node)
+	_tune_pbr(node)
 
 
 func _spawn_piece(d: Dictionary, body: StaticBody3D) -> void:
@@ -176,7 +235,7 @@ func _spawn_piece(d: Dictionary, body: StaticBody3D) -> void:
 	_holder.add_child(node)
 	piece_nodes[uid] = node
 	_add_collision(d, body)
-	if teil.contains("spiegel"):
+	if teil.contains("spiegel") and not teil.contains("leuchte"):
 		HomeMirror.attach(_holder, d, _defs.get(teil, {}))
 
 
@@ -549,9 +608,7 @@ static func _wall_cut_mat(preset_id: String, role: String) -> ShaderMaterial:
 
 static func _scene_of(teil: String) -> PackedScene:
 	if not _scenes.has(teil):
-		var p_new := DIR_NEW % teil
-		var p_old := DIR_OLD % teil
-		var path := p_new if ResourceLoader.exists(p_new) else p_old
+		var path := HomePieceModel.path(teil)
 		_scenes[teil] = load(path) if ResourceLoader.exists(path) else null
 	return _scenes[teil] as PackedScene
 
@@ -653,6 +710,8 @@ static func _ensure_defs() -> void:
 
 func _clear_holder() -> void:
 	piece_nodes.clear()
+	door_switch = null
+	aimed = null
 	if _holder != null and is_instance_valid(_holder):
 		if _holder.get_parent() != null:
 			_holder.get_parent().remove_child(_holder)

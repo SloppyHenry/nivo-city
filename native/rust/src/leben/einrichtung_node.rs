@@ -270,6 +270,31 @@ impl HomeNative {
         }
     }
 
+    /// Presses control `part` of piece `uid` in home `key` (`einrichtung_teile.rs`): a door, tap,
+    /// hob plate, light switch. Returns `{"wohnungen", "stand", "wirkung", "fehler"}`.
+    #[func]
+    fn use_part(raw: GString, key: GString, uid: GString, part: GString) -> GString {
+        let mut w = parse(&raw);
+        let Some(st) = w.eintraege.get_mut(&key.to_string()) else {
+            return encode(&json!({"fehler": "Diese Wohnung gibt es nicht"}));
+        };
+        match super::einrichtung_teile::bedienen(st, &uid.to_string(), &part.to_string()) {
+            Ok(wirkung) => {
+                let stand = st.clone();
+                encode(&json!({
+                    "wohnungen": w, "stand": stand, "wirkung": wirkung, "fehler": "",
+                }))
+            }
+            Err(e) => encode(&json!({"fehler": e})),
+        }
+    }
+
+    /// The controls of every piece as JSON `{teil: [control]}` (`moebel_teile.json`).
+    #[func]
+    fn parts_table() -> GString {
+        GString::from(super::einrichtung_teile::TABELLE)
+    }
+
     /// `player` leaves every seat and bed: `{"wohnungen", "geaendert": [home keys]}`.
     #[func]
     fn leave_seats(raw: GString, player: GString) -> GString {
@@ -424,6 +449,12 @@ impl HomeNative {
             })),
             Err(e) => encode(&json!({"fehler": e})),
         }
+    }
+
+    /// Underside of the ceiling in room model `typ` (`einrichtung_decke.rs`).
+    #[func]
+    fn ceiling_y(typ: GString) -> f64 {
+        kat::raum(&typ.to_string()).decke
     }
 
     /// `{teil: nutzung}` of every usable catalog piece.

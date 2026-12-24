@@ -114,7 +114,7 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `wohnung_pruefen` | `aktion`, `adresse?` as for `wohnung_aendern`; nothing changes (answered with `wohnung_pruefung` `{ergebnis: {fehler, kosten, erstattung}}`, `fehler` `""` = fine, only to this app) |
 | `moebel_katalog_holen` | – (answered with `moebel_katalog` `{katalog: {angebote, max_menge, farben, lager}}`, only to this app; see below) |
 | `wohnungen_holen` | – (answered with `wohnungen_liste` `{liste: [{adresse, name, typ, stand, einrichtbar}]}`, only to this app; bought apartments in state `selbst`/`leer` are `einrichtbar`) |
-| `moebel_nutzen` | `besitzer` (`""` = own), `uid`, `adresse?`; or `sender` (station id of the home's radios, `uid` `""`). From the phone the owner only switches lamps, TVs and radios; sitting, sleeping and the fridge need the player inside. Answered with `moebel_genutzt` `{besitzer, uid, wirkung, text}` (`wirkung`: `sitzen`, `schlafen`, `aufstehen`, `an`, `aus`, `snack`, `spiegel`, `sender`) and `wohnung_stand` |
+| `moebel_nutzen` | `besitzer` (`""` = own), `uid`, `adresse?`; `teil?` presses one control of the piece (door, tap, plate, light switch) and needs the player inside, `uid` `eingang` is the switch beside the entrance; or `sender` (station id of the home's radios, `uid` `""`). From the phone the owner only switches lamps, TVs and radios; sitting, sleeping and the fridge need the player inside. Answered with `moebel_genutzt` `{besitzer, uid, wirkung, text}` (`wirkung`: `sitzen`, `schlafen`, `aufstehen`, `an`, `aus`, `snack`, `spiegel`, `sender`, `duschen`, `baden`, `auf`, `zu`, `gedrueckt`, `licht_an`, `licht_aus`) and `wohnung_stand` |
 | `besuch` | `aktion`: `klingeln` `{besitzer}`, `einlassen` `{besucher}` (door opener and invitation, 30 min), `recht` `{wert: nur_ich / kontakte / alle}`, `bewerten` `{besitzer, wert: "1"…"5"}` (after a visit). News `besuch_stand` `{besuch: {besitzer, besitzer_name, haus, ergebnis, besucher, besucher_name, recht}}` (`ergebnis`: `wartet`, `klingelt`, `herein`, `eingelassen`, `recht`, `bewertet`) goes to visitor and owner, also to the app |
 | `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
@@ -228,7 +228,8 @@ both sides; `spieler` `{liste: [{id, name, online?, ansehen?}]}` answers `spiele
 ## Shops (`laeden`)
 
 The phone finds the shops and vending machines of the city and navigates there (`navi_ziel`
-with their `x`, `z`); it does not buy (buying happens in the game at the shop, `laden_kaufen`).
+with their `x`, `z`); it does not buy (buying happens in the game at the shop, see
+[SHOPPING.md](../concepts/SHOPPING.md)).
 `laeden_holen` is answered with
 
 ```json
@@ -241,8 +242,8 @@ with their `x`, `z`); it does not buy (buying happens in the game at the shop, `
              "name": "Ramen-Schale", "preis": 9, "max": 5, "ansehen": 0}]}]}}
 ```
 
-- `art`: `ramen`, `lebensmittel`, `kleidung`, `schallplatten`, `friseur`, `tierbedarf`,
-  `bar`, `club`, `tauchen`, `automat`. `offen` is computed from the game clock at the moment of
+- `art`: the ids of `arten` (supermarket, discounter, organic, wine, cheese, pharmacy, four
+  levels of clothes, electronics …); new ones may be added at any time. `offen` is computed from the game clock at the moment of
   the answer; `oeffnet` equal to `schliesst` means always open, hours may run past midnight.
 - Goods with `art` `verzehr` (bars and clubs) are eaten or drunk at once and never appear in
   `inventar`.

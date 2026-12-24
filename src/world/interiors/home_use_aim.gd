@@ -8,10 +8,14 @@ extends RefCounted
 
 ## Extra distance (m) for a piece straight behind the figure; beside it half of that.
 const FACING_BIAS := 0.5
+## Things at home with their own F (car picture, pet notice), each with its reach as meta.
+const RIVALS := &"home_rivals"
+const RIVAL_REACH := &"reach"
 ## Footprint for pieces missing from the catalogue (m).
 const DEFAULT_SIZE := Vector2(0.6, 0.6)
 
 static var _sizes: Dictionary = {}
+static var _heights: Dictionary = {}
 
 
 ## Width and depth of catalogue piece [param teil] in m.
@@ -21,7 +25,14 @@ static func footprint(teil: String) -> Vector2:
 			_sizes[str(d.get("id", ""))] = Vector2(
 				float(d.get("breite", DEFAULT_SIZE.x)), float(d.get("tiefe", DEFAULT_SIZE.y))
 			)
+			_heights[str(d.get("id", ""))] = float(d.get("hoehe", 1.0))
 	return _sizes.get(teil, DEFAULT_SIZE)
+
+
+## Height of catalogue piece [param teil] in m.
+static func height(teil: String) -> float:
+	footprint(teil)
+	return _heights.get(teil, 1.0)
 
 
 ## Distance (m, xz) from [param at] to the footprint [param size] of [param node].
@@ -33,9 +44,12 @@ static func edge_distance(at: Vector3, node: Node3D, size: Vector2) -> float:
 	return Vector2(dx, dz).length()
 
 
-## Lower is better: edge distance plus the facing bias for [param yaw] (NAN: no bias).
+## Lower is better: edge distance (a lamp overhead comes later) plus the facing bias for
+## [param yaw] (NAN: no bias).
 static func score(at: Vector3, yaw: float, node: Node3D, size: Vector2) -> float:
 	var d := edge_distance(at, node, size)
+	if HomeCeiling.drop(node) > 0.0:
+		d += HomeCeiling.LATER
 	if is_nan(yaw):
 		return d
 	var centre := placement(node).origin
@@ -44,6 +58,48 @@ static func score(at: Vector3, yaw: float, node: Node3D, size: Vector2) -> float
 		return d
 	var facing := Vector2(sin(yaw), cos(yaw))
 	return d + FACING_BIAS * 0.5 * (1.0 - facing.dot(to.normalized()))
+
+
+## Lets [param node] take part in the choice of what F means, within [param reach] m.
+static func add_rival(node: Node3D, reach: float) -> void:
+	node.set_meta(RIVAL_REACH, reach)
+	node.add_to_group(RIVALS)
+
+
+## Does a figure at [param at] facing [param yaw] rather look at one of [param rivals]
+## (`[[place, reach]]`) than at [param mine]?
+static func outdone(at: Vector3, yaw: float, mine: Vector3, rivals: Array) -> bool:
+	var own := _aside(at, yaw, mine)
+	for r: Array in rivals:
+		var to := (r[0] as Vector3) - at
+		if Vector2(to.x, to.z).length() <= float(r[1]) and _aside(at, yaw, r[0]) < own:
+			return true
+	return false
+
+
+## Must piece [param t] ([method HomeUse.nearest]) wait, as figure [param av] rather looks at
+## something else with its own F? At the door only the light switch beside it can be meant.
+static func waits(home: InteriorHome, av: AvatarController, t: Dictionary) -> bool:
+	var others := rivals(home.get_tree())
+	if home.door_gap(av.position) <= InteriorHome.DOOR_REACH:
+		if str(t["uid"]) != HomeLights.DOOR:
+			return true
+		others.append([home.room().to_global(home.room().door_point()), InteriorHome.DOOR_REACH])
+	return outdone(av.global_position, av.yaw, (t["node"] as Node3D).global_position, others)
+
+
+## Everything in the tree with its own F: `[[place, reach]]`.
+static func rivals(tree: SceneTree) -> Array:
+	var out: Array = []
+	for n: Node in tree.get_nodes_in_group(RIVALS):
+		if n is Node3D and not n.is_queued_for_deletion():
+			out.append([(n as Node3D).global_position, float(n.get_meta(RIVAL_REACH, 0.0))])
+	return out
+
+
+## Angle (rad, on the floor plan) between the facing [param yaw] and [param to].
+static func _aside(at: Vector3, yaw: float, to: Vector3) -> float:
+	return absf(angle_difference(yaw, atan2(to.x - at.x, to.z - at.z)))
 
 
 ## Placement in the world (outside a tree: the local one, for tests).
@@ -80,4 +136,6 @@ static func show_marker(ring: MeshInstance3D, node: Node3D, size: Vector2) -> vo
 		return
 	var spread := size + Vector2(0.25, 0.25)
 	var basis := Basis(Vector3.UP, node.global_rotation.y).scaled(Vector3(spread.x, 1.0, spread.y))
-	ring.global_transform = Transform3D(basis, node.global_position + Vector3(0.0, 0.02, 0.0))
+	ring.global_transform = Transform3D(
+		basis, node.global_position + Vector3(0.0, 0.02 - HomeCeiling.drop(node), 0.0)
+	)

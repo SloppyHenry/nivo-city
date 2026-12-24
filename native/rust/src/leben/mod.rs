@@ -19,6 +19,7 @@ mod einrichtung_auf;
 mod einrichtung_bereiche;
 pub mod einrichtung_besuch;
 mod einrichtung_buchung;
+pub mod einrichtung_decke;
 mod einrichtung_fenster;
 mod einrichtung_flaechen;
 pub mod einrichtung_haustier;
@@ -32,8 +33,10 @@ pub mod einrichtung_nutzung;
 mod einrichtung_ort;
 pub mod einrichtung_pakete;
 pub mod einrichtung_probe;
+pub mod einrichtung_richtung;
 pub mod einrichtung_sammeln;
 pub mod einrichtung_schlaf;
+pub mod einrichtung_teile;
 pub mod einrichtung_vorlage;
 pub mod einrichtung_vorlagen_akt;
 pub mod einrichtung_wert;
@@ -58,7 +61,7 @@ pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
 pub mod laden;
-mod lesen;
+pub mod lesen;
 pub mod markt;
 mod markt_node;
 pub mod minispiel;
@@ -176,6 +179,7 @@ pub enum Fehler {
     GegenstandFehlt,
     GegenstandUnbekannt,
     GegenstandNichtVerkaeuflich,
+    GegenstandOhneNutzen,
     AuftragLaeuft,
     KeinAuftrag,
     AuftragUnbekannt,
@@ -216,6 +220,7 @@ impl Fehler {
             Fehler::GegenstandFehlt => "Das hast du nicht dabei",
             Fehler::GegenstandUnbekannt => "Diesen Gegenstand gibt es nicht",
             Fehler::GegenstandNichtVerkaeuflich => "Diesen Gegenstand kannst du nicht verkaufen",
+            Fehler::GegenstandOhneNutzen => "Damit kannst du gerade nichts anfangen",
             Fehler::AuftragLaeuft => "Du hast schon einen Auftrag",
             Fehler::KeinAuftrag => "Du hast gerade keinen Auftrag",
             Fehler::AuftragUnbekannt => "Diesen Auftrag gibt es hier nicht",

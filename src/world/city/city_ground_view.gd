@@ -35,6 +35,7 @@ static func attach(life: Node, road: RoadHeight, houses: Array[GlbPlacement]) ->
 	out.name = "Stadtboden"
 	life.add_child(out)
 	out.height = road.terrain()
+	PoolView.attach(out, houses)
 	out.grass = GrassField.attach(out, road)
 	out._houses = houses
 	var map := MapSource.map_for(CityBuildings.PLAN)
@@ -51,7 +52,7 @@ func show_ground(ground: CityGround) -> void:
 	for c: Node in get_children():
 		if c is MeshInstance3D:
 			c.queue_free()
-	grass.use_field(data.field(_houses, _drawn))
+	grass.use_field(data.field(_houses, _drawn, Arena.lots()))
 	var soup: Array[PackedVector3Array] = []
 	soup.resize(CityGround.Kind.size())
 	var largest := 1.0
@@ -79,6 +80,7 @@ func _fill(
 	var tris := PackedVector2Array()
 	for i: int in Geometry2D.triangulate_polygon(poly):
 		tris.append(poly[i])
+	tris = HousePools.cut_flat(tris)
 	var wet := PackedByteArray()
 	if not flat or _touches_water(poly):
 		tris = ClassDB.class_call_static(CityGround.NATIVE, &"split", tris, FOLLOW_STEP)
@@ -189,6 +191,7 @@ func replan(graph: StreetGraph, plan: StreetPlanData, map: MapData, houses: Vari
 		return
 	if houses is Array:
 		_houses = houses
+		PoolView.attach(self, _houses)
 	if _task >= 0:
 		_again = replan.bind(graph, plan, map, houses)
 		return

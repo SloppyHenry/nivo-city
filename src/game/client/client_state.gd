@@ -44,6 +44,8 @@ var storage: Array = []
 var swim_net := false
 ## The server passes on cars taken over from the traffic (`wagen`, [TakenCar]).
 var taken_net := false
+## The server takes such a car out of its traffic ([TakenTraffic]).
+var numbers_net := false
 
 
 ## Takes over `willkommen`, `zustand`, `geld_geaendert` or `leben_geaendert`; true if something may have
@@ -106,6 +108,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	day = sections["uhr"].get("tag", {})
 	swim_net = int(snapshot.get(SwimRules.FLAG, 0)) == 1
 	taken_net = int(snapshot.get(TakenCar.FLAG, 0)) == 1
+	numbers_net = int(snapshot.get(TakenCar.NUMBERS, 0)) == 1
 	GameClock.current_day = day
 	# Not from the sanitized sections: that would drop the contact names.
 	if snapshot.get("leben") is Dictionary:

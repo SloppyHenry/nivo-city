@@ -31,6 +31,7 @@ func tick(delta: float, players: Array[PlayerRecord]) -> Array[Dictionary]:
 	if _wait > 0.0 or not is_instance_valid(life):
 		return out
 	_wait = maxf(_wait + INTERVAL, 0.0)
+	_rest_taken(players)
 	var far := _beat % FAR_EVERY == 0
 	_beat += 1
 	for p: PlayerRecord in guests:
@@ -52,7 +53,23 @@ func pack_for(at: Vector2, all: bool) -> PackedByteArray:
 	data.append_array(sim.call(&"pack_near", at, CAR_NEAR_M, all))
 	data.append_array(crowd.call(&"pack_near", at, PERSON_NEAR_M))
 	data.append_array(crowd.call(&"pack_dogs", at, PERSON_NEAR_M))
+	if sim.has_method(&"pack_taken"):
+		data.append_array(sim.call(&"pack_taken"))
 	return data
+
+
+## Cars taken over that none of [param players] has any more come back ([TakenTraffic]).
+func _rest_taken(players: Array[PlayerRecord]) -> void:
+	var held := PackedInt64Array()
+	var where := PackedVector2Array()
+	for p: PlayerRecord in players:
+		if not p.connected:
+			continue
+		where.append(p.position)
+		for car: Dictionary in [p.taken_car, p.left_car]:
+			if car.has(TakenCar.NUMBER):
+				held.append(int(car[TakenCar.NUMBER]))
+	TakenTraffic.rest(life.vehicles, INTERVAL, held, where)
 
 
 ## Cars around [param at]; [param all] = all.

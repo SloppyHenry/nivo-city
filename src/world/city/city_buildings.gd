@@ -14,8 +14,6 @@ const FERN := "_fern"
 const CELL := 120.0
 ## This many stacks per progress report.
 const BATCHES_PER_REPORT := 150
-## Areas the [ParkPlanner] fills.
-const PARK_AREAS: Array = ["STADTPARK"]
 ## Half width of the building-free strip around a track (m).
 const TRACK_CLEAR := 4.0
 
@@ -109,7 +107,7 @@ static func plan_all(
 	var basis := PlanBasis.of(plan_path, with_overrides)
 	var plan := basis.plan
 	var blocks := basis.blocks()
-	var avoid: Array[PackedVector2Array] = []
+	var avoid := GroundOpenings.outlines()
 	for pz: StreetPlanData.Plaza in plan.plazas:
 		avoid.append(StreetPlazas.outline(pz))
 	avoid.append_array(track_corridors(plan) + MapPlaces.blocked_on(plan_path))
@@ -139,7 +137,7 @@ static func plan_all(
 	for g: GlbPlacement in gates:
 		taken.append(g.footprint)
 	var houses := BlockBuildingPlanner.plan(blocks, rects, taken, SEED, basis.cover())
-	out.append_array(gates + houses)
+	out.append_array(gates + ParkAreas.clear(plan, houses))
 	out = WaterDry.drop_wet(out, WaterDry.field_of(plan_path))  # not into rivers and lakes
 	if not with_manual:
 		return out
@@ -192,22 +190,17 @@ static func plan_plaza_props(
 	for key: String in PlazaPropPlanner.models():
 		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
-	var taken: Array[PackedVector2Array] = []
+	var taken := GroundOpenings.outlines()
 	for p: GlbPlacement in buildings:
 		taken.append(p.footprint)
 	return PlazaPropPlanner.plan(plan.plazas, pieces, rects, taken)
 
 
-## Parks ([ParkPlanner]): blocks of the [constant PARK_AREAS] with their footpaths.
+## Parks ([ParkPlanner]): the [ParkAreas] with their footpaths.
 static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 	var basis := PlanBasis.of(plan_path)
 	var plan := basis.plan
-	var parks: Array[PackedVector2Array] = []
-	for b: BlockFinder.Block in basis.blocks():
-		if PARK_AREAS.has(b.area_name) and not b.outer:
-			parks.append_array(
-				Geometry2D.intersect_polygons(b.polygon, ParkPlanner.area_rect(plan, b.area_name))
-			)
+	var parks := ParkAreas.of(plan, basis.blocks())
 	var paths: Array[PackedVector2Array] = []
 	for r: StreetPlanData.Poly in plan.roads:
 		if (
@@ -222,9 +215,10 @@ static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 	for key: String in ParkPlanner.models():
 		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
-	var taken: Array[PackedVector2Array] = []
+	var taken := GroundOpenings.outlines()
 	for p: GlbPlacement in buildings:
-		taken.append(p.footprint)
+		if ParkAreas.touches(parks, p.footprint):  # every piece is compared with all of these
+			taken.append(p.footprint)
 	return ParkPlanner.plan(parks, paths, rects, taken, SEED)
 
 
@@ -247,7 +241,7 @@ static func plan_yards(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 	for key: String in FrontYardPlanner.MODELS:
 		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
-	return FrontYardPlanner.plan(buildings, rects, SEED)
+	return GroundOpenings.keep_off(FrontYardPlanner.plan(buildings, rects, SEED))
 
 
 ## Roof/facade parts for the block buildings from [method plan_all].

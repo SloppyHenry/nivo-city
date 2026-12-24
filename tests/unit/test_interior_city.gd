@@ -3,6 +3,41 @@ extends "res://tests/test_case.gd"
 ## furniture, door index.
 
 const TOWER := "wolkenkratzer/wk_glas"
+## Catalog door to entrance of the model (m).
+const MAX_GAP := 1.2
+## Houses whose catalog door is older than their model; each leaves the list with its rebuild.
+const OLD_DOORS: PackedStringArray = [
+	"altstadt/eckhaus_90",
+	"altstadt/haus_baecker",
+	"altstadt/haus_bar",
+	"altstadt/haus_buch",
+	"altstadt/haus_erker",
+	"altstadt/haus_fachwerk",
+	"altstadt/haus_hoch",
+	"altstadt/haus_mansard",
+	"bahnhofsviertel/motel",
+	"bahnhofsviertel/pfandhaus",
+	"bahnhofsviertel/spielhalle",
+	"hochhaeuser/artdeco",
+	"hochhaeuser/mt_stufe",
+	"kulturmeile/cafe",
+	"kulturmeile/galerie",
+	"kulturmeile/jazzclub",
+	"kulturmeile/plattenladen",
+	"kulturmeile/theater",
+	"oeffentlich/schule",
+	"slums/huette_anbau",
+	"slums/huette_klein",
+	"slums/huette_laden",
+	"stadtbauten/diner",
+	"stadtbauten/halle_kuehl",
+	"stadtbauten/halle_werkstatt",
+	"stadtbauten/kaufhaus",
+	"stadtbauten/lagerhalle",
+	"wahrzeichen/museum",
+	"wahrzeichen/rathaus",
+	"werkviertel/fabrik_shed",
+]
 
 
 func test_every_house_has_an_interior() -> void:
@@ -14,6 +49,27 @@ func test_every_house_has_an_interior() -> void:
 	assert_eq(missing, PackedStringArray(), "gebaeude_katalog.gd neu laufen lassen.")
 	for key: String in CityQuarters.SHOPS:
 		assert_true(cat.has(key), key)
+
+
+## The way in is cut free at the catalog door: it has to be where the model has an entrance.
+func test_doors_are_at_the_entrances() -> void:
+	var cat := InteriorCatalog.load_file()
+	var bad: PackedStringArray = []
+	for key: String in cat.keys():
+		var entry := cat.entry(key)
+		if bool(entry.get("erzeugt", false)) or not BuildingAssets.exists(key):
+			continue
+		var entrances := BuildingAssets.entrances(key)
+		if entrances.is_empty() or OLD_DOORS.has(key):
+			continue
+		var door: Vector3 = entry["tueren"][0]["pos"]
+		var gap := INF
+		for e: Dictionary in entrances:
+			var pos: Vector3 = e["pos"]
+			gap = minf(gap, Vector2(pos.x - door.x, pos.z - door.z).length())
+		if gap > MAX_GAP:
+			bad.append("%s %.1f m" % [key, gap])
+	assert_eq(bad, PackedStringArray(), "gebaeude_katalog.gd -- <key>")
 
 
 func test_generated_floor_has_lift_light_and_open_door() -> void:
@@ -30,13 +86,20 @@ func test_generated_floor_has_lift_light_and_open_door() -> void:
 	assert_true((upper["lichter"] as Array).size() > 1, "Räume am Flur.")
 
 
-func test_empty_shop_gets_furniture() -> void:
+func test_shop_has_furniture() -> void:
 	var cat := InteriorCatalog.load_file()
-	var key := "altstadt/haus_baecker"
+	var key := "kulturmeile/cafe"
 	var scene := load(BuildingAssets.path(key)) as PackedScene
 	var m := InteriorModel.from_scene(key, scene, cat.entry(key))
 	var data := m.floor_data(0, false)
-	assert_true((data["moebel"] as Array).size() >= 2, "Theke und Regale.")
+	var pieces := (data["moebel"] as Array).size() + (data["einrichtung"] as Array).size()
+	assert_true(pieces >= 2, "Theke und Regale.")
+	# A house with a sales room is furnished by its shop.
+	key = "altstadt/haus_baecker"
+	scene = load(BuildingAssets.path(key)) as PackedScene
+	m = InteriorModel.from_scene(key, scene, cat.entry(key))
+	data = m.floor_data(0, false)
+	assert_eq((data["moebel"] as Array).size(), 0, "Den Laden stellt StoreView.")
 	assert_eq(m.stair_levels(), 4, "Haus mit Treppe: ein Stück, vier Ebenen.")
 
 
@@ -108,3 +171,31 @@ func test_apartment_hides_only_the_neighbours_it_reaches_into() -> void:
 	shell.set_shown(true)
 	assert_eq((mm.get_meta(InteriorCityShell.META_OFF) as Dictionary).keys(), [0])
 	city.free()
+
+
+## The drive-through of the hospital and the ground before the police garage lie within the
+## outline, but whoever stands there is outside.
+func test_open_ground_of_a_station_is_outside() -> void:
+	var cat := InteriorCatalog.load_file()
+	var spots := {
+		"wachen/bld_klinik": [Vector3(-7.0, 0.05, -5.0), Vector3(-7.0, 0.05, 2.0)],
+		"wachen/bld_polizei": [Vector3(-7.0, 0.05, -5.5), Vector3(-7.0, 0.05, 0.0)],
+	}
+	for key: String in spots:
+		var entry := cat.entry(key)
+		var scene := load(BuildingAssets.path(key)) as PackedScene
+		var room := InteriorRoom.new()
+		room.model = InteriorModel.from_scene(key, scene, entry)
+		assert_true(bool(entry["ganz"]), "one piece: its hall is higher than a storey")
+		assert_false(room.model.pieces.is_empty(), "furniture list")
+		assert_false(room.contains(spots[key][0]), "%s: open ground" % key)
+		assert_true(room.contains(spots[key][1]), "%s: room" % key)
+		assert_true(room.contains(spots[key][1] + Vector3.UP * 4.0), "%s: upper floor" % key)
+		room.free()
+
+
+func test_a_station_has_all_its_doors() -> void:
+	var cat := InteriorCatalog.load_file()
+	assert_eq((cat.entry("wachen/bld_klinik")["tueren"] as Array).size(), 4)
+	var side: Vector3 = cat.entry("wachen/bld_rettungswache")["tueren"][0]["richtung"]
+	assert_true(side.is_equal_approx(Vector3.LEFT), "door at the side")

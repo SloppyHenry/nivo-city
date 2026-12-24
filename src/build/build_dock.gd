@@ -37,6 +37,7 @@ const TOOLS: Array = [
 	[&"places", "Orte", &"map", 2, true],
 	[&"start", "Spielerstart", &"flag", 2, false],
 	[&"stop", "Haltepunkte", &"bus_stop", 2, false],
+	[&"metro", "U-Bahn", &"subway", 2, true],
 	[&"demolish", "Abreißen", &"trash", 3, true],
 ]
 ## Tools with catalog cards in the context bar; value: with search and kind chips.

@@ -85,6 +85,38 @@ func test_ground_opens_at_the_stairs() -> void:
 	assert_eq(_area(GroundOpenings.cut(arrays)), before)
 
 
+## Triangles of [param mesh] over the point [param at] (xz).
+func _over(mesh: Mesh, at: Vector2) -> int:
+	var arrays := mesh.surface_get_arrays(0)
+	var p: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var out := 0
+	for i: int in range(0, idx.size(), 3):
+		var c := [p[idx[i]], p[idx[i + 1]], p[idx[i + 2]]].map(
+			func(v: Vector3) -> Vector2: return Vector2(v.x, v.z)
+		)
+		out += int(Geometry2D.point_is_inside_triangle(at, c[0], c[1], c[2]))
+	return out
+
+
+func test_pavement_of_the_city_opens_at_the_stairs() -> void:
+	assert_false(Maps.use().is_empty(), "; ".join(MapStore.last_errors))
+	var streets := StreetBuilder.new()
+	streets.build()
+	var walk := (streets.get_node("Gehweg") as MeshInstance3D).mesh
+	var covered := 0
+	var beside := 0
+	for s: MetroLayout.Shaft in MetroLayout.active().shafts:
+		var at := Vector2(s.xf.origin.x, s.xf.origin.z)
+		if s.used:
+			covered += _over(walk, at)
+		else:
+			beside += _over(walk, at)
+	streets.free()
+	assert_eq(covered, 0, "Gehweg liegt über der Treppe")
+	assert_true(beside > 0, "ohne Treppe bleibt der Gehweg ganz")
+
+
 func test_places_are_checked() -> void:
 	var train := MetroPlace.in_train(1, 0, 2, Vector3(0.5, 0.95, -5.0))
 	assert_eq(ServerPlace.of(JSON.parse_string(JSON.stringify(train))), train)
@@ -127,3 +159,22 @@ func test_server_follows_the_passenger() -> void:
 	assert_false(MetroPlace.is_train(p.place), "Wiederkommen am Bahnsteig")
 	var hall := l.nearest(p.position)
 	assert_almost_eq(MetroPlace.spot(p.place).y, hall.xf.origin.y + MetroLayout.PLATFORM, 0.02)
+
+
+func test_station_walls_and_floors_keep_their_pictures() -> void:
+	for wall: String in ["fliesen", "beton", "glas"]:
+		for kind: String in ["kopf", "mittel"]:
+			var mesh := MetroKit.module(kind, wall, Color.CYAN)
+			var seen := {}
+			for i: int in mesh.get_surface_count():
+				var mat := mesh.surface_get_material(i)
+				if not SurfaceRelief.is_tiled(mat):
+					continue
+				var key := mat.resource_name
+				assert_false(seen.has(key), "%s ist im Modul geteilt" % key)
+				seen[key] = true
+				var arrays := mesh.surface_get_arrays(i)
+				assert_true(arrays[Mesh.ARRAY_TANGENT] != null, key + " ohne Relief")
+				assert_true(arrays[Mesh.ARRAY_TEX_UV] != null, key + " ohne Kachelmaß")
+			assert_true(seen.has("vx_flaeche_ubahn_boden_bahnsteig"), "Bahnsteig ohne Bild")
+			assert_true(seen.size() >= 4, "%s %s: %s" % [kind, wall, seen.keys()])

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Printed labels of bottles, cans and cartons, books, and the pictures in frames.
 
-Labels and books: one atlas and one material each for all models.
+Labels, books and shop goods: one atlas and one material each for all models.
 
-The GLBs carry the UVs and an empty material ("vx_etiketten", "vx_buecher"); the picture is not in
-them. This tool points that material of every GLB at assets/materials/labels.tres or books.tres (in
+The GLBs carry the UVs and an empty material ("vx_etiketten", "vx_buecher", "vx_waren"); the picture is not in
+them. This tool points that material of every GLB at assets/materials/labels.tres, books.tres or goods.tres (in
 its .import file) and copies the atlases from the Blender side, where bottles, cans, books and both
 atlases have their only source (blender-pipeline/bpipe/behaelter.py and buch.py).
 
@@ -36,12 +36,16 @@ DATA = Path("blender-pipeline/bpipe/daten")
 SHARED = {
     "vx_etiketten": "res://assets/materials/labels.tres",
     "vx_buecher": "res://assets/materials/books.tres",
+    "vx_waren": "res://assets/materials/goods.tres",
 }
 ATLASES = {
     REPO / "assets/textures/labels/atlas.png": DATA / "etiketten/atlas.png",
     REPO / "assets/textures/books/atlas.png": DATA / "buecher/atlas.png",
+    REPO / "assets/textures/goods/atlas.png": DATA / "waren/atlas.png",
 }
 PICTURE = "vx_bild_"
+# The game itself puts the pictures of the evening on the LED walls (src/world/arena/band_wall.gd).
+OWN_PICTURES = {"arena"}
 PICTURES = "res://assets/materials/pictures/%s.tres"
 PICTURE_MATERIAL = """[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
 
@@ -79,6 +83,8 @@ def printed(glb: Path) -> list[str]:
             return []
         data = json.loads(f.read(struct.unpack("<I", head[12:16])[0]))
     names = {m.get("name", "") for m in data.get("materials", [])}
+    if glb.parent.name in OWN_PICTURES:
+        names = {n for n in names if not n.startswith(PICTURE)}
     return sorted(n for n in names if shared(n))
 
 

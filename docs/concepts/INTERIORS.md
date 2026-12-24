@@ -82,6 +82,7 @@ for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), an
   footprint (`rect`, `etagen`, 3.2 m each) with an entrance room, corridor, rooms and a lift. The
   layout and furniture placement are computed in Rust (`native/rust/src/interior/`).
 - `moebel`: shops and restaurants without furniture of their own get counters, tables and shelves.
+  Houses with a sales room are furnished by their shop instead ([SHOPPING.md](SHOPPING.md)).
 - Doors recessed behind the facade have a `tiefe` (depth) that is kept clear.
 - The generator holds manual corrections (`FIXED_DOORS`, `PORCHES`, `FURNISH`); run it again after
   changing models.
@@ -92,6 +93,12 @@ for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), an
   openings in the outer shell at 1 m height (gap ≥ 0.9 m without geometry); can be checked and
   corrected by hand.
 - `stock_start`: floor on entering (default 0). `ganz`: do not slice into floors.
+- `hof`: the outline takes in open ground (drive-through of a hospital, ground before a garage).
+  At street level only the rooms of the model's list count as inside. The generator sets it for
+  models that name their doors one by one; those get all their doors, on any side.
+- Houses that no list of the planner knows, because only a map places them, are in
+  `InteriorSites.BY_MAP`. `tools/dev/innenraum/raum_probe.gd` checks on foot that every room of an
+  authored house can be reached, empty and furnished.
 
 ## 5. Collision inside
 
@@ -127,6 +134,30 @@ build per floor.
 A special place with a fade, from `innen/wohnen/<type>` with a furniture grid from `raster_m` and
 `zellen_json`. Furniture is stored in the save as a list `{teil, zelle, drehung}`. A furniture
 editor will follow (same idea as the build mode).
+
+**Controls of the furniture.** Doors swing, drawers slide, taps run, hob plates and ovens glow,
+devices turn, toilets flush. Which controls a piece has is read from its model by
+`tools/dev/furniture_parts.py` (`native/rust/src/leben/moebel_teile.json`; run it after changing
+models, `--check` reports a stale list). The server keeps in `teile` of the home state only the
+controls that stand differently from the model, so everyone in the home sees the same. Looking at
+a control chooses it (small dot, prompt with its name); R (R3 on the pad) goes on to the next one,
+for controls lying close together. A mirror beside the piece is one of the choices. A fridge gives
+its snack only while its door is open. Showers and tubs hold one player each; stepping out turns
+the shower off, a tub stays full until it is drained. F is for what the figure stands before and
+looks at: beside the door that may be the light switch, the car picture or the pet notice
+(`HomeUseAim.waits`).
+
+**Light switches.** Beside the entrance of the own apartment hangs a switch (uid `eingang`), five
+more kinds can be put up in the furnishing editor. A switch works for its room (the areas between
+own walls): all lamps in it and the room's own light. Dark rooms are listed in `dunkel`; the
+switch then shows a small orientation light.
+
+**Things in and on furniture.** Dishes, food, tools and laundry (`assets/models/innen/haushalt`,
+names `zb_*`) belong to a piece and never appear in the furnishing editor. Their places come from
+the models too (`resources/interiors/moebel_zubehoer.json`). What lies behind a door or in a drawer
+is drawn only while it is open, things beside a piece only where the floor is free.
+
+These controls work in the own apartment, not yet in apartments bought in other buildings.
 
 ## 8a. Apartments in every building
 
@@ -241,6 +272,9 @@ so bars in front of the pane are visible from both sides and are built only once
 | `interior_body.gd` | The figure inside (sphere sliding along walls, ground by ray), camera in front of walls |
 | `interior_city_shell.gd` | Switches one MultiMesh instance of the city shell off and back on |
 | `interior_home.gd`, `home_place.gd` | Own apartment with a fade (data in `wohnungen.json`), its place in the city |
+| `home_use.gd`, `home_use_pick.gd`, `home_use_choice.gd`, `home_use_aim.gd`, `home_use_look.gd` | Using furniture: nearest piece, its controls, the one in view or chosen with R / R3, prompt, poses |
+| `home_parts.gd`, `home_lights.gd` | Moving and switched parts of a piece; light switches and dark rooms |
+| `home_goods.gd`, `home_bath.gd` | Things in and on furniture; shower, tub and steam |
 | `home_window.gd` | View out of the windows of the own apartment |
 | `interior_flats.gd`, `flat_doors.gd`, `flat_info.gd`, `interior_flat_model.gd` | Apartments of all buildings: doors, plates, offer, entering at the real place |
 | `src/game/server/flat_desk.gd` | Buying, own use, renting out, selling; who owns what in a house |

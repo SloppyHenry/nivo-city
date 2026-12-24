@@ -37,6 +37,9 @@ func build(data: Dictionary) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	InteriorLook.apply(mi)
 	_hinge.add_child(mi)
+	if data.get("zu", false):
+		_block()
+		set_process(false)
 	_field = data.get("schild", Vector3.INF)
 	if data.get("treppe", false) and _field.is_finite():  # the floor number, on both sides
 		for side: float in [1.0, -1.0]:
@@ -47,6 +50,11 @@ func build(data: Dictionary) -> void:
 func lock(label: String, inward: Vector3, color: Color) -> void:
 	_inward = inward
 	_plate = _add_plate(label, color, 1.0)
+	_block()
+
+
+## Makes the shut leaf solid.
+func _block() -> void:
 	var box := (_hinge.get_child(0) as MeshInstance3D).mesh.get_aabb()
 	var body := StaticBody3D.new()
 	_shape = CollisionShape3D.new()

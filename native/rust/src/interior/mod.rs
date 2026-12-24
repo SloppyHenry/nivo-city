@@ -4,7 +4,7 @@
 pub mod ausblick;
 pub mod fassade;
 mod fensterbau;
-mod furnish;
+pub(crate) mod furnish;
 mod grid;
 pub mod grundriss;
 mod haus;

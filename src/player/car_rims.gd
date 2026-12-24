@@ -10,7 +10,13 @@ const RIM := "MAT_Rim"
 ## Share of the rim size that also makes the wheel bigger.
 const GROW := 0.2
 
-var _model: PlayerCarModel
+## Weak, see [CarLook].
+var _model: PlayerCarModel:
+	get:
+		return _model_ref.get_ref() as PlayerCarModel
+	set(value):
+		_model_ref = weakref(value)
+var _model_ref: WeakRef = weakref(null)
 var _fit: Dictionary = {}
 var _shown := ""
 ## Wheel -> its own mesh and -> the mounted rim.
