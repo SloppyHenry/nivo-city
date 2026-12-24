@@ -5,7 +5,9 @@
 		"calm": {"edge": 0.3, "rings": 1, "corner": 0.0, "strip": 0.35, "blade": 0.15, "band": 0.35, "board": 0.0, "roof": 0.0},
 		"shops": {"edge": 0.6, "rings": 2, "corner": 0.2, "strip": 0.75, "blade": 0.65, "band": 0.8, "board": 0.3, "roof": 0.1},
 		"tower": {"edge": 0.7, "rings": 3, "corner": 0.45, "strip": 0.6, "blade": 0.5, "band": 0.6, "board": 0.5, "roof": 0.45},
-		"works": {"edge": 0.45, "rings": 2, "corner": 0.1, "strip": 0.4, "blade": 0.1, "band": 0.3, "board": 0.25, "roof": 0.35}
+		"works": {"edge": 0.45, "rings": 2, "corner": 0.1, "strip": 0.4, "blade": 0.1, "band": 0.3, "board": 0.25, "roof": 0.35},
+		"named": {"edge": 0.6, "rings": 2, "corner": 0.2, "strip": 0.75, "blade": 0.65, "band": 0.0, "board": 0.0, "roof": 0.0},
+		"gate": {"edge": 0.45, "rings": 2, "corner": 0.1, "strip": 0.4, "blade": 0.0, "band": 0.0, "board": 0.0, "roof": 0.0}
 	},
 	"houses": {
 		"": "calm",
@@ -22,6 +24,12 @@
 		"laeden": "shops",
 		"vergnuegen": "shops",
 		"nachtleben": "shops",
+		"nachtleben/brauhaus": "named",
+		"nachtleben/strandbar": "named",
+		"nachtleben/rooftop_bar": "named",
+		"nachtleben/techno_club": "named",
+		"vergnuegen/karaoke": "named",
+		"industrie/werkstor": "gate",
 		"industrie": "works",
 		"werkviertel": "works",
 		"hafen": "works",

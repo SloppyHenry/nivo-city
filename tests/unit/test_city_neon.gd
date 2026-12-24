@@ -116,3 +116,19 @@ func test_every_station_of_the_line_has_its_plate() -> void:
 		if plate != null:
 			plate.free()
 	assert_true(MetroPlate.of_station("Nirgendwo", 2.6) == null, "other maps: no plate")
+
+
+## Houses with their own name on the model get no second one from the list of signs.
+func test_houses_with_a_name_of_their_own_get_no_other() -> void:
+	var config: Dictionary = _json(CityNeon.CONFIG)
+	var named := 0
+	for key: String in config["houses"]:
+		var level: String = config["houses"][key]
+		assert_true(config["levels"].has(level), "%s: %s" % [key, level])
+		if not key.contains("/"):
+			continue
+		named += 1
+		assert_true(BuildingAssets.exists(key), "no model %s" % key)
+		for kind: String in ["band", "board", "roof"]:
+			assert_eq(config["levels"][level][kind], 0.0, "%s: %s" % [key, kind])
+	assert_true(named >= 6)
