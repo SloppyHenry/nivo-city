@@ -60,6 +60,8 @@ var _modes_next := 0
 
 
 func _ready() -> void:
+	# After every body has moved: the holes lie where the boats are drawn in this picture.
+	process_priority = 100
 	_build(_full())
 	Settings.changed.connect(_on_settings_changed)
 	_publish(false)
@@ -67,6 +69,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"wave_info", Vector4.ZERO)
+	var none := Projection(Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set(&"wave_hulls", none)
 
 
 static func _full() -> bool:
@@ -116,6 +120,7 @@ func _build(full: bool) -> void:
 
 func _process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
+	_publish_holes()
 	_tick(delta)
 	cpu_us = Time.get_ticks_usec() - t0
 
@@ -158,9 +163,6 @@ func step(focus: Vector2, drops: Array[Vector4]) -> void:
 	m.set_shader_parameter(&"drops", arr)
 	m.set_shader_parameter(&"drop_count", packed.size())
 	m.set_shader_parameter(&"hulls", grid.pack_hulls(sources.hulls))
-	m.set_shader_parameter(&"cut_margin", WaveHull.CUT_MARGIN / grid.meters)
-	m.set_shader_parameter(&"bow_taper", WaveHull.BOW_TAPER)
-	m.set_shader_parameter(&"waterline", WaveHull.WATERLINE)
 	m.set_shader_parameter(&"hull_count", mini(sources.hulls.size() / 2, WaveHull.MOST))
 	_views[_turn].render_target_update_mode = SubViewport.UPDATE_ONCE
 	RenderingServer.global_shader_parameter_set(&"wave_map", _views[_turn].get_texture())
@@ -220,6 +222,16 @@ func _focus() -> Variant:
 	if cam == null:
 		return null
 	return Vector2(cam.global_position.x, cam.global_position.z)
+
+
+## Hands the hulls to the water shaders, every frame and not only with a step.
+func _publish_holes() -> void:
+	var focus: Variant = _focus()
+	var holes := WaveHull.holes(
+		WaterQuery.bodies.entries(), focus if focus != null else Vector2.ZERO
+	)
+	RenderingServer.global_shader_parameter_set(&"wave_hulls", holes[0])
+	RenderingServer.global_shader_parameter_set(&"wave_bows", holes[1])
 
 
 func _publish(on: bool) -> void:

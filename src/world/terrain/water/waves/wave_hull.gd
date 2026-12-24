@@ -106,15 +106,44 @@ static func facing(body: Object, fallback: Vector2) -> Vector2:
 	if body is Node3D:
 		var node := body as Node3D
 		var bow: Vector3 = node.get_meta(BOW_META, Vector3.FORWARD)
-		var f := node.global_basis * bow
+		var f := (node.global_basis if node.is_inside_tree() else node.basis) * bow
 		var d := Vector2(f.x, f.z)
 		if d.length() > 0.01:
 			return d.normalized()
 	return fallback
 
 
+## Where [param e]'s body is drawn now (xz); its report may be a step older.
+static func drawn_at(e: WaterOccupants.Entry) -> Vector2:
+	var at := e.pos
+	if e.body is Node3D:
+		var node := e.body as Node3D
+		at = node.global_position if node.is_inside_tree() else node.position
+	return Vector2(at.x, at.z)
+
+
+## The holes of the hulls among [param entries] for the water shaders (wave_hulls, wave_bows in
+## water_waves.gdshaderinc), one column each: (x, z, half length, half beam) of the waterline
+## and (bow x, z, level, length of the point). Unused columns are zero.
+static func holes(entries: Array[WaterOccupants.Entry], focus: Vector2) -> Array[Projection]:
+	var hulls := Projection(Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO)
+	var bows := hulls
+	var ships := entries.filter(
+		func(e: WaterOccupants.Entry) -> bool: return of(e.body) != Vector3.ZERO
+	)
+	ships = in_order(ships, focus)
+	for i: int in mini(ships.size(), MOST):
+		var e: WaterOccupants.Entry = ships[i]
+		var hull := of(e.body)
+		var at := drawn_at(e)
+		var face := facing(e.body, heading(e.body, e.velocity))
+		hulls[i] = Vector4(at.x, at.y, hull.x * 0.5 * WATERLINE.x, hull.y * 0.5 * WATERLINE.y)
+		bows[i] = Vector4(face.x, face.y, e.level, BOW_TAPER * hull.x)
+	return [hulls, bows]
+
+
 ## True where the surface is cut away at offset [param o] (m, xz) from the hull's centre,
-## facing [param face]; same shape as cut_in() in wave_step.gdshader.
+## facing [param face]; same shape as field_held() in water_waves.gdshaderinc.
 static func cut_in(o: Vector2, face: Vector2, hull: Vector3, margin := CUT_MARGIN) -> bool:
 	var half := hull.x * 0.5 * WATERLINE.x
 	var a := o.dot(face)
