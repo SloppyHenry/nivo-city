@@ -48,7 +48,7 @@ fn a_lamp_never_hangs_too_low_or_into_high_furniture() {
     let mut st = lesen_lampe(0.0);
     hoehe(&mut st, &lang, kat::raum(LOFT));
     assert_eq!(
-        pruefen(&st, &lang, &[], None),
+        pruefen(&st, &lang, kat::raum(LOFT), &[], None),
         Err("Hängt zu tief für diesen Raum")
     );
     let mut w = leer(LOFT, "a");
@@ -64,7 +64,7 @@ fn a_lamp_never_hangs_too_low_or_into_high_furniture() {
     unten.uid = "m99".into();
     let alle = &w.eintraege["a"].moebel;
     assert_eq!(
-        pruefen(&unten, &turm, alle, None),
+        pruefen(&unten, &turm, kat::raum(LOFT), alle, None),
         Err("Dort hängt etwas von der Decke")
     );
 }
@@ -140,4 +140,16 @@ fn lamps_in_a_bought_flat_stay_out_of_its_walls() {
         .find_map(|(x, z)| e::anwenden(&mut w, &key, &typ, &a(x, z), 10_000).ok())
         .expect("a free spot");
     assert_eq!(frei.stand.moebel[0].y, spec.decke);
+}
+
+#[test]
+fn nothing_hangs_over_the_roof_terrace() {
+    let typ = "innen/wohnen/penthouse";
+    let mut w = leer(typ, "a");
+    let mut haengen = |z: f64| {
+        let a = json!({"art": "setzen", "teil": LAMPE, "x": 0.0, "z": z});
+        e::anwenden(&mut w, "a", typ, &a, 100_000).err()
+    };
+    assert_eq!(haengen(7.5), Some("Dort ist keine Decke"));
+    assert_eq!(haengen(4.5), None);
 }

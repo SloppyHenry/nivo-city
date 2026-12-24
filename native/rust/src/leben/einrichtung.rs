@@ -956,7 +956,7 @@ pub fn pruefen(
     {
         return Err("Passt nicht in den Raum");
     }
-    decke::pruefen(st, def, alle, ignore_uid)?;
+    decke::pruefen(st, def, spec, alle, ignore_uid)?;
     if def.montage == "wand" {
         return pruefen_wand(st, def, spec, alle, ignore_uid);
     }

@@ -13,22 +13,22 @@ const CASH := 900000
 const GAP := 0.45
 ## [piece, x, z, quarter turns, used by].
 const LOUNGE: Array = [
-	["nacht_sitznische_gruen", -5.5, 8.3, 0, "anna"],
-	["nacht_sitznische_leder", -3.7, 8.3, 0, ""],
-	["pendelleuchte_kegel_rot", -5.5, 8.3, 0, ""],
-	["pendelleuchte_kegel_senf", -3.7, 8.3, 0, ""],
-	["luxussitz_paar", -1.2, 8.2, 0, "ben"],
-	["kinositz_reihe_3", 1.4, 8.4, 0, "cem"],
-	["paerchensitz", 3.4, 8.4, 0, "dana"],
-	["nacht_liegestuhl_petrol", 4.9, 8.2, 0, "emil"],
-	["nacht_biergarnitur", -4.9, 5.4, 0, "fee"],
-	["pendelleuchte_wagenrad", -4.9, 5.4, 0, ""],
-	["nacht_tisch_75", -1.6, 5.4, 0, ""],
-	["pendelleuchte_lampion", -1.6, 5.4, 0, ""],
-	["palettensofa", 1.0, 5.6, 0, "gabi"],
-	["friseurstuhl", 2.9, 5.6, 0, "hugo"],
-	["nacht_musikbox", 4.4, 5.6, 0, ""],
-	["nacht_laterne_orange_35", 3.6, 5.6, 0, ""],
+	["nacht_sitznische_gruen", -5.5, 3.3, 0, "anna"],
+	["nacht_sitznische_leder", -3.7, 3.3, 0, ""],
+	["pendelleuchte_kegel_rot", -5.5, 3.3, 0, ""],
+	["pendelleuchte_kegel_senf", -3.7, 3.3, 0, ""],
+	["luxussitz_paar", -1.2, 3.2, 0, "ben"],
+	["kinositz_reihe_3", 1.4, 3.4, 0, "cem"],
+	["paerchensitz", 3.4, 3.4, 0, "dana"],
+	["nacht_liegestuhl_petrol", 4.9, 3.2, 0, "emil"],
+	["nacht_biergarnitur", -4.9, 0.4, 0, "fee"],
+	["pendelleuchte_wagenrad", -4.9, 0.4, 0, ""],
+	["nacht_tisch_75", -1.6, 0.4, 0, ""],
+	["pendelleuchte_lampion", -1.6, 0.4, 0, ""],
+	["palettensofa", 1.0, 0.6, 0, "gabi"],
+	["friseurstuhl", 2.9, 0.6, 0, "hugo"],
+	["nacht_musikbox", 4.4, 0.6, 0, ""],
+	["nacht_laterne_orange_35", 3.6, 0.6, 0, ""],
 ]
 
 var _room: InteriorRoom
@@ -73,7 +73,7 @@ func _all_pieces() -> void:
 		home += 1
 		var homes := _empty()
 		var left: Array = []
-		var spot := {"boden": Vector2(-6.2, 8.6), "decke": Vector2(-6.2, 8.6), "wand": -8.7}
+		var spot := {"boden": Vector2(-6.2, 8.6), "decke": Vector2(-6.2, 5.8), "wand": -8.7}
 		for id: String in rest:
 			var res := _try(homes, defs[id], spot)
 			if res.is_empty():
@@ -143,13 +143,13 @@ func _lounge() -> void:
 			HomeUseLook.show(_furn.piece_nodes[m["uid"]] as Node3D, "lampe", true)
 	for uid: String in stand["belegt"]:
 		_sit(_furn.piece_nodes[uid] as Node3D)
-	_cam.look_at_from_position(Vector3(-3.4, 1.9, 2.2), Vector3(-3.6, 1.3, 8.0))
+	_cam.look_at_from_position(Vector3(-3.4, 2.0, -4.4), Vector3(-3.6, 1.7, 3.0))
 	await _snap("fundus_lounge_links.png")
-	_cam.look_at_from_position(Vector3(2.0, 1.9, 2.2), Vector3(2.0, 1.1, 8.0))
+	_cam.look_at_from_position(Vector3(2.0, 1.9, -3.6), Vector3(2.0, 1.1, 3.0))
 	await _snap("fundus_lounge_rechts.png")
-	_cam.look_at_from_position(Vector3(-4.6, 1.5, 6.6), Vector3(-4.6, 0.9, 9.0))
+	_cam.look_at_from_position(Vector3(-4.6, 1.8, 1.0), Vector3(-4.6, 1.5, 4.0))
 	await _snap("fundus_nische.png")
-	_cam.look_at_from_position(Vector3(3.6, 1.4, 6.9), Vector3(4.4, 0.7, 8.6))
+	_cam.look_at_from_position(Vector3(3.5, 1.4, 1.6), Vector3(4.6, 0.7, 3.4))
 	await _snap("fundus_liegestuhl.png")
 	await _editor(stand)
 

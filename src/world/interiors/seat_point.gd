@@ -19,6 +19,9 @@ const KNEES := 0.12
 ## up to [constant REACH_UP] (m).
 const LOW := 0.3
 const REACH_UP := 0.8
+## The cloth of deck chairs sags behind its front bar; the thighs lie on the bar (m).
+const SAGGING := "liegestuhl"
+const BAR := 0.42
 
 static var _edges: Dictionary = {}
 
@@ -30,6 +33,8 @@ static func of(piece: Node3D, teil: String, kind: String) -> Vector3:
 	if node == null:
 		return Vector3.INF
 	var at := _local(node, piece)
+	if teil.contains(SAGGING):
+		at.y = maxf(at.y, BAR)
 	return at if at.y > LOW else _on_top(piece, at)
 
 

@@ -34,6 +34,7 @@ fn spanne(st: &Stueck, def: &MoebelDef) -> (f64, f64) {
 pub fn pruefen(
     st: &Stueck,
     def: &MoebelDef,
+    spec: RaumSpec,
     alle: &[Stueck],
     ignore_uid: Option<&str>,
 ) -> Result<(), &'static str> {
@@ -43,6 +44,9 @@ pub fn pruefen(
         return Err("Hängt zu tief für diesen Raum");
     }
     let (hx, hz) = half_size(def, st.rot);
+    if haengt && st.z + hz > spec.decke_bis + EPS {
+        return Err("Dort ist keine Decke");
+    }
     for o in alle.iter().filter(|o| ignore_uid != Some(o.uid.as_str())) {
         let Some(odef) = kat::moebel_by_id(&o.teil) else {
             continue;

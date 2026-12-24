@@ -59,6 +59,8 @@ pub struct RaumSpec {
     /// Visible underside of the ceiling above the origin of the room (m): what hangs from the
     /// ceiling is fixed there.
     pub decke: f64,
+    /// Behind this z the sky is open (roof terrace), nothing can hang there.
+    pub decke_bis: f64,
     pub tuer_x: f64,
     pub tuer_z: f64,
 }
@@ -73,6 +75,7 @@ pub const RAEUME: &[RaumSpec] = &[
         tiefe: 9.0,
         hoehe: 3.6,
         decke: BODEN_Y + 3.6,
+        decke_bis: f64::INFINITY,
         tuer_x: -2.5,
         tuer_z: -4.5,
     },
@@ -82,6 +85,7 @@ pub const RAEUME: &[RaumSpec] = &[
         tiefe: 5.5,
         hoehe: 3.6,
         decke: BODEN_Y + 3.6,
+        decke_bis: f64::INFINITY,
         tuer_x: 1.75,
         tuer_z: -2.75,
     },
@@ -91,6 +95,7 @@ pub const RAEUME: &[RaumSpec] = &[
         tiefe: 13.0,
         hoehe: 4.0,
         decke: BODEN_Y + 4.0,
+        decke_bis: f64::INFINITY,
         tuer_x: 4.5,
         tuer_z: -6.5,
     },
@@ -100,6 +105,7 @@ pub const RAEUME: &[RaumSpec] = &[
         tiefe: 18.0,
         hoehe: 3.8,
         decke: BODEN_Y + 3.8,
+        decke_bis: 6.0,
         tuer_x: 5.5,
         tuer_z: -9.0,
     },

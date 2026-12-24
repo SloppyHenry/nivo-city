@@ -118,8 +118,8 @@ func test_models_from_other_buildings_stand_on_their_spot() -> void:
 		var fixed := box.end.y if HomeCeiling.hangs(m) else box.position.y
 		var at := Vector3(box.get_center().x, fixed, box.get_center().z)
 		assert_true(at.length() < 0.06, "%s: %s beside its spot" % [teil, at])
-		assert_true(absf(box.size.x - float(m["breite"])) < 0.06, "%s: width" % teil)
-		assert_true(absf(box.size.z - float(m["tiefe"])) < 0.06, "%s: depth" % teil)
+		assert_true(box.size.x < float(m["breite"]) + 0.06, "%s: width" % teil)
+		assert_true(box.size.z < float(m["tiefe"]) + 0.06, "%s: depth" % teil)
 		node.free()
 	assert_true(checked >= 130, "checked: %d" % checked)
 

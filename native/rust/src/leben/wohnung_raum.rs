@@ -84,6 +84,7 @@ pub fn raum(typ: &str) -> Option<RaumSpec> {
         tiefe,
         hoehe: g.hoehe,
         decke: unterseite(&g) - (layout::SLAB - BODEN_Y),
+        decke_bis: f64::INFINITY,
         tuer_x: g.tuer_x - g.breite * 0.5,
         tuer_z: -tiefe * 0.5,
     })
