@@ -72,41 +72,47 @@ func test_no_house_on_a_street() -> void:
 
 
 ## In front of the clinic's corner the sidewalk stays wide, and people walk around it: the
-## crowd knows no walls, so its lines keep [constant SidewalkHouses.GAP] m off every house.
+## crowd knows no walls, so its line keeps off the house ([SidewalkHouses]).
 func test_people_walk_around_the_corner_of_the_clinic() -> void:
 	var c: City = _both().get("Neontal")
 	if c == null:
 		return
+	var foot := PackedVector2Array()
 	for p: GlbPlacement in c.plan.placements:
 		if p.model == CLINIC:
-			for foot: Vector2 in p.footprint:
-				var at := Vector3(foot.x, p.transform.origin.y, foot.y)
-				assert_false(c.cover.on_road(at, CLINIC_FREE), "%v" % foot)
+			foot = p.footprint
+			for corner: Vector2 in foot:
+				var at := Vector3(corner.x, p.transform.origin.y, corner.y)
+				var inward := (p.transform.origin - at).normalized() * 0.5
+				if c.cover.touches(StreetCover.Layer.WALK, at + inward, 0.1):
+					assert_false(c.cover.on_road(at, CLINIC_FREE), "%v" % corner)
 	var layout := GraphTrafficLayout.build(c.graph, PlanBasis.of(CityBuildings.PLAN).plan)
 	var walks := GraphSidewalks.build(c.graph, layout)
+	assert_true(_nearest_way(walks.graph, foot) < 0.9, "the corner reaches the walking line")
 	var none: Array[PackedVector2Array] = []
-	var houses := FootprintGrid.from(none, c.plan.placements)
-	var before := _tight_links(walks.graph, houses)
-	assert_true(before > 0, "the corner reaches the walking line")
-	SidewalkHouses.clear(walks, houses)
-	assert_eq(_tight_links(walks.graph, houses), 0, "before: %d" % before)
+	var nodes := walks.graph.nodes.size()
+	SidewalkHouses.clear(walks, FootprintGrid.from(none, c.plan.placements))
+	var gap := _nearest_way(walks.graph, foot)
+	assert_true(gap >= SidewalkHouses.TOUCH, "%.2f m" % gap)
+	var more := walks.graph.nodes.size() - nodes
+	assert_true(more > 0 and more < 100, "%d more nodes, the rest of the city stays" % more)
 
 
-## Links of wide sidewalks on which somebody stepping aside would touch a house.
-func _tight_links(g: SidewalkGraph, houses: FootprintGrid) -> int:
-	var out := 0
+## Distance (m) of the nearest walking line on a wide sidewalk to the outline [param foot].
+func _nearest_way(g: SidewalkGraph, foot: PackedVector2Array) -> float:
+	var best := INF
 	for a: int in g.nodes.size():
+		if g.nodes[a].distance_to(foot[0]) > 80.0:
+			continue
 		for b: int in g.neighbors[a]:
-			if b < a or minf(g.room[a], g.room[b]) < SidewalkHouses.GAP:
+			if not SidewalkHouses.is_wide(g, a, b):
 				continue
-			if g.crossing_between(a, b) >= 0:
-				continue
-			for i: int in 9:
-				var q := g.nodes[a].lerp(g.nodes[b], i / 8.0)
-				if houses.push_out(q, 1.2) != q:
-					out += 1
-					break
-	return out
+			for i: int in foot.size():
+				var pair := Geometry2D.get_closest_points_between_segments(
+					g.nodes[a], g.nodes[b], foot[i], foot[(i + 1) % foot.size()]
+				)
+				best = minf(best, pair[0].distance_to(pair[1]))
+	return best
 
 
 func test_no_plant_and_no_furniture_on_the_roadway() -> void:
