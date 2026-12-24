@@ -200,6 +200,10 @@ func test_hall_light_goes_down_for_the_bands() -> void:
 	light._process(ArenaLight.FADE_S)
 	assert_almost_eq(light.hall[0].light_energy, up * ArenaLight.SHOW_LEVEL, 0.001)
 	assert_almost_eq(light.foyer[0].light_energy, ArenaLight.FOYER_ENERGY, 0.001)
+	light.guided = true
+	light.level = 0.7
+	light.follow(0.1)
+	assert_almost_eq(light.level, 0.7, 0.001, "the light show leads")
 	light.free()
 
 

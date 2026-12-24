@@ -27,8 +27,10 @@ const FADE_S := 5.0
 ## Energy of the audience ([code]ArenaNative.moment[/code]) from which on a band plays.
 const PLAYING := 0.3
 
-## Wanted level of the hall, 0 to 1.
+## Wanted level of the hall, 0 to 1 (full light while people come and go); always faded.
 var level := 1.0
+## Set by a light show that leads [member level] itself: [method follow] then leaves it alone.
+var guided := false
 var hall: Array[OmniLight3D] = []
 var foyer: Array[OmniLight3D] = []
 var _now := 1.0
@@ -49,6 +51,8 @@ func _process(delta: float) -> void:
 
 ## Level for an audience that moves this much; [param at_once] without fading.
 func follow(energy: float, at_once := false) -> void:
+	if guided:
+		return
 	level = SHOW_LEVEL if energy >= PLAYING else 1.0
 	if at_once:
 		_set_hall(level)
