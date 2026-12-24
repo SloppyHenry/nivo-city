@@ -6,7 +6,8 @@ extends Node3D
 const TICK_S := 0.4
 ## People at most and full figures at most, by light quality ([enum SettingsOptions.Quality]).
 const MOST: Array[int] = [500, 1000, 1500, 1800]
-const FIGURES: Array[int] = [6, 12, 18, 24]
+## A full figure costs as much as all simple ones together (about 0.15 ms of the processor).
+const FIGURES: Array[int] = [3, 5, 8, 10]
 ## Seconds of the clock after which the shader starts over; its waves fit in about whole.
 const LOOP_S := 600.0
 

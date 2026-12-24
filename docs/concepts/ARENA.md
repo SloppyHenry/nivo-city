@@ -47,7 +47,7 @@ wall, moved slowly by `band_wall.gdshader`; nothing flashes.
 ## Audience
 
 `audience.rs` places people on the floor (kept free: catwalk, stages, desks, ways in) and on the
-seats. At most 500, 1,000, 1,500 or 1,800 people by light quality. The nearest 6 to 24 of them are
+seats. At most 500, 1,000, 1,500 or 1,800 people by light quality. The nearest 3 to 10 of them are
 full figures (`NightFigure`), all others one MultiMesh of 72 triangles per person whose shader does
 the moves. The audience only runs while the camera is inside.
 

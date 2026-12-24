@@ -32,7 +32,7 @@ const INSIDE_BRIGHT := 1.15
 const LAMP_FADE_M := 90.0
 ## Energy of a lamp that reaches [constant LAMP_REACH] m; it grows with the square of the reach,
 ## so high halls get as bright as low rooms.
-const LAMP_ENERGY := 1.4
+const LAMP_ENERGY := 2.2
 const LAMP_REACH := 7.0
 ## The list of seats gives the height one sits at, the figures stand on the floor (m).
 const SEAT_Y := 0.45
