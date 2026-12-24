@@ -42,6 +42,8 @@ ATLASES = {
     REPO / "assets/textures/books/atlas.png": DATA / "buecher/atlas.png",
 }
 PICTURE = "vx_bild_"
+# The game itself puts the pictures of the evening on the LED walls (src/world/arena/band_wall.gd).
+OWN_PICTURES = {"arena"}
 PICTURES = "res://assets/materials/pictures/%s.tres"
 PICTURE_MATERIAL = """[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
 
@@ -79,6 +81,8 @@ def printed(glb: Path) -> list[str]:
             return []
         data = json.loads(f.read(struct.unpack("<I", head[12:16])[0]))
     names = {m.get("name", "") for m in data.get("materials", [])}
+    if glb.parent.name in OWN_PICTURES:
+        names = {n for n in names if not n.startswith(PICTURE)}
     return sorted(n for n in names if shared(n))
 
 

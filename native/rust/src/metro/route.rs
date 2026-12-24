@@ -70,6 +70,23 @@ fn link(doc: &Doc, a: u32, b: u32) -> Option<Link> {
     })
 }
 
+/// Section at `s` between two neighbouring samples of a smooth line.
+pub fn blend(a: &Section, b: &Section, s: f64) -> Section {
+    let len = b.s - a.s;
+    let t = (s - a.s) / len;
+    let turn = wrap(b.h - a.h);
+    let h = a.h + turn * t;
+    // The chord bulges towards the arc between two samples.
+    let bulge = 0.5 * turn * t * (1.0 - t) * len;
+    Section {
+        x: a.x + (b.x - a.x) * t + h.sin() * bulge,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t - h.cos() * bulge,
+        h,
+        s,
+    }
+}
+
 fn turned(s: &Section, length: f64) -> Section {
     Section {
         h: wrap(s.h + std::f64::consts::PI),
@@ -200,19 +217,13 @@ impl Route {
     pub fn spot(&self, s: f64, forward: bool) -> Spot {
         let i = self.sections.partition_point(|q| q.s <= s);
         let i = i.clamp(1, self.sections.len() - 1);
-        let (a, b) = (&self.sections[i - 1], &self.sections[i]);
-        let len = b.s - a.s;
-        let t = (s - a.s) / len;
-        let turn = wrap(b.h - a.h);
-        let h = a.h + turn * t;
-        // The chord bulges towards the arc between two samples.
-        let bulge = 0.5 * turn * t * (1.0 - t) * len;
-        let lane = self.lane(s, forward) - bulge;
+        let q = blend(&self.sections[i - 1], &self.sections[i], s);
+        let lane = self.lane(s, forward);
         Spot {
-            x: a.x + (b.x - a.x) * t - h.sin() * lane,
-            y: a.y + (b.y - a.y) * t,
-            z: a.z + (b.z - a.z) * t + h.cos() * lane,
-            h,
+            x: q.x - q.h.sin() * lane,
+            y: q.y,
+            z: q.z + q.h.cos() * lane,
+            h: q.h,
         }
     }
 

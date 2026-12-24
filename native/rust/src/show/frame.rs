@@ -8,6 +8,7 @@ use super::desk::Desk;
 use super::lamp::{self, FIELDS, Now, PALETTE, State, WHITE};
 use super::rig::{Basis, Kind, Lamp, Rig, Vec3};
 use super::scene::{self, Scene};
+use super::slew::Slew;
 use super::space::{add, cross, dot, hit, mul, push, scale, tilted, turned, unit};
 
 /// Beams of one laser.
@@ -56,11 +57,13 @@ pub fn pack(fields: &[f32; FIELDS]) -> [f32; 4] {
 struct Painter<'a> {
     rig: &'a Rig,
     now: Now<'a>,
+    slew: &'a Slew,
     palette: &'a [Vec3; PALETTE],
     out: Frame,
 }
 
 /// The rig at `pos_ms` of the track `title`; an empty title is a dark room.
+#[cfg(test)]
 pub fn paint(
     rig: &Rig,
     palette: &[Vec3; PALETTE],
@@ -69,25 +72,56 @@ pub fn paint(
     pos_ms: i64,
     gentle: bool,
 ) -> (Scene, Frame) {
+    paint_slewed(
+        rig,
+        palette,
+        desk,
+        title,
+        pos_ms,
+        gentle,
+        &mut Slew::new(desk),
+    )
+}
+
+/// Like [`paint`], with lamps that need time for what a desk asks of them.
+pub fn paint_slewed(
+    rig: &Rig,
+    palette: &[Vec3; PALETTE],
+    desk: &Desk,
+    title: &str,
+    pos_ms: i64,
+    gentle: bool,
+    slew: &mut Slew,
+) -> (Scene, Frame) {
     let moment = beat::at(title, pos_ms);
     let cue = scene::cue(title, rig.seed, &moment, desk);
+    let mut states: Vec<State> = Vec::with_capacity(rig.lamps.len());
+    let now = Now {
+        moment,
+        cue,
+        desk,
+        gentle,
+        ride: desk.ride(title, moment.beats),
+    };
+    for l in &rig.lamps {
+        let mut s = lamp::state(l, &now);
+        s.bright = if title.is_empty() {
+            0.0
+        } else {
+            s.bright * slew.bright
+        };
+        states.push(s);
+    }
+    slew.turn(&mut states);
     let mut p = Painter {
         rig,
-        now: Now {
-            moment,
-            cue,
-            desk,
-            gentle,
-        },
+        slew,
+        now,
         palette,
         out: Frame::default(),
     };
-    for l in &rig.lamps {
-        let mut s = lamp::state(l, &p.now);
-        if title.is_empty() {
-            s.bright = 0.0;
-        }
-        p.lamp(l, &s);
+    for (l, s) in rig.lamps.iter().zip(&states) {
+        p.lamp(l, s);
     }
     (cue.scene, p.out)
 }
@@ -107,7 +141,7 @@ impl Painter<'_> {
             _ => l.inward * s.tilt,
         };
         let yoke = turned(&l.basis, s.pan);
-        let mut at = add(l.pos, l.basis[1], joints.buegel);
+        let mut at = add(l.at(self.slew.rig), l.basis[1], joints.buegel);
         if l.kind.is_head() {
             push(self.out.yokes.entry(l.kind).or_default(), &yoke, at);
         }
@@ -169,7 +203,7 @@ impl Painter<'_> {
             &body,
             at,
             color,
-            s.bright * gain,
+            s.bright * gain * self.slew.haze(),
             custom,
         );
         if l.kind == Kind::Co2 {
@@ -225,7 +259,7 @@ impl Painter<'_> {
                 &body,
                 at,
                 color,
-                s.bright,
+                s.bright * self.slew.haze().min(1.2),
                 [0.0, far, 0.0, 0.0],
             );
             self.spot(add(at, dir, far), dir, n, 0.09, color, s.bright);

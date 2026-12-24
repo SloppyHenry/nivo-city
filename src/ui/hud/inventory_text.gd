@@ -30,7 +30,8 @@ static func vehicles(list: Array) -> Array:
 	var out := []
 	for item: Variant in list:
 		var entry := item as Dictionary
-		var line := "%s · %s" % [label(entry.get("typ", "?")), entry.get("modell", "?")]
+		var car := WorkshopCars.name_of(StringName(str(entry.get("modell", "?"))))
+		var line := "%s · %s" % [label(entry.get("typ", "?")), car]
 		if int(entry.get("akku_max", 0)) > 0:
 			line += " · Akku %d %%" % int(entry.get("akku", 0))
 		out.append(line)

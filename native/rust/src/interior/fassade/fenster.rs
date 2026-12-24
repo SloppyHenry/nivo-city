@@ -79,13 +79,6 @@ impl Fenster {
         plus(plus(mal(self.n, self.ab), quer(self.n), x), OBEN, y)
     }
 
-    pub fn mitte(&self) -> V3 {
-        self.punkt(
-            (self.lo[0] + self.hi[0]) * 0.5,
-            (self.lo[1] + self.hi[1]) * 0.5,
-        )
-    }
-
     fn urteil(&mut self) {
         let anteil = self.offen as f64 / self.zahl as f64;
         self.grund = (0..3u8)

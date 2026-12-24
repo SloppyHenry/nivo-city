@@ -212,7 +212,7 @@ func _fill_list(grid: GridContainer, list: Array, empty: String, estate: bool) -
 		var sub := (
 			"X %d · Z %d" % [int(e.get("x", 0)), int(e.get("z", 0))]
 			if estate
-			else str(e.get("modell", "?"))
+			else WorkshopCars.name_of(StringName(str(e.get("modell", "?"))))
 		)
 		if not estate and int(e.get("akku_max", 0)) > 0:
 			sub += " · Akku %d %%" % int(e.get("akku", 0))

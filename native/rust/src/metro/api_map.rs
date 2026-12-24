@@ -1,18 +1,20 @@
 //! The stored subway for GDScript: checking, tidying and the clockwork of a line.
 
-use super::check::check;
+use super::aboard::Pose;
+use super::api_site::site_of;
+use super::check::{Finding, check};
 use super::doc::Doc;
 use super::route::Route;
 use super::timetable::Timetable;
-use crate::underground::{Rooms, UndergroundNative};
+use super::words::words;
+use crate::underground::UndergroundNative;
 use godot::prelude::*;
-use std::cell::{Cell, RefCell};
 
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
 pub struct MetroMapNative {
-    doc: Doc,
-    times: Option<Timetable>,
+    pub(super) doc: Doc,
+    pub(super) times: Option<Timetable>,
 }
 
 #[godot_api]
@@ -39,36 +41,32 @@ impl MetroMapNative {
         GString::from(&self.doc.write().to_string())
     }
 
-    /// Places (x, z) whose ground height [`check`] needs, in this order.
-    #[func]
-    fn ground_points(&self) -> PackedVector2Array {
-        let all = RefCell::new(Vec::new());
-        let note = |x: f64, z: f64| {
-            all.borrow_mut().push(Vector2::new(x as f32, z as f32));
-            0.0
-        };
-        check(&self.doc, note, &Rooms::default());
-        PackedVector2Array::from(all.into_inner())
-    }
-
-    /// Findings of the map check: kind, x, z, id, value each. `heights` belong to
-    /// [`ground_points`] (missing ones count as 0), `others` holds what else lies below.
+    /// Findings of the map check: {kind, id, error, text, advice, where, owner} each. `map` is
+    /// what surrounds the subway ([`super::api_site::site_of`]), `others` holds what else lies
+    /// below the ground.
     #[func]
     fn check(
         &self,
-        heights: PackedFloat32Array,
+        map: VarDictionary,
         others: Option<Gd<UndergroundNative>>,
-    ) -> PackedFloat64Array {
-        let next = Cell::new(0);
-        let ground = |_: f64, _: f64| {
-            let i = next.replace(next.get() + 1);
-            f64::from(heights.as_slice().get(i).copied().unwrap_or(0.0))
+    ) -> Array<VarDictionary> {
+        let mut site = site_of(&map);
+        if let Some(o) = others {
+            site.others.all.extend(o.bind().rooms.all.iter().cloned());
+        }
+        let one = |f: &Finding| {
+            let w = words(&self.doc, f);
+            vdict! {
+                "kind" => f.kind as i32,
+                "id" => w.id,
+                "error" => w.error,
+                "text" => w.text.as_str(),
+                "advice" => w.advice,
+                "where" => Vector2::new(f.x as f32, f.z as f32),
+                "owner" => f.id,
+            }
         };
-        let rooms = others.map_or_else(Rooms::default, |o| o.bind().rooms.clone());
-        check(&self.doc, ground, &rooms)
-            .iter()
-            .flat_map(|f| [f.kind as i32 as f64, f.x, f.z, f64::from(f.id), f.value])
-            .collect()
+        check(&self.doc, &site).iter().map(one).collect()
     }
 
     /// Prepares the timetable of line `id`; false if its trains cannot run.
@@ -120,15 +118,9 @@ impl MetroMapNative {
         let q = t.train(i.max(0) as usize, time);
         (0..t.cars())
             .flat_map(|n| {
-                let [a, b] = t.car(&q, n);
-                let (dx, dz) = (b.x - a.x, b.z - a.z);
-                [
-                    0.5 * (a.x + b.x),
-                    0.5 * (a.y + b.y),
-                    0.5 * (a.z + b.z),
-                    -dz.atan2(dx) - std::f64::consts::FRAC_PI_2,
-                    (b.y - a.y).atan2(dx.hypot(dz)),
-                ]
+                let p = Pose::new(t.car(&q, n));
+                let ([x, y, z], [turn, tilt]) = (p.at, p.angles());
+                [x, y, z, turn, tilt]
             })
             .collect()
     }

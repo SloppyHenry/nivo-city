@@ -1,7 +1,8 @@
 class_name TuningRules
 extends RefCounted
-## Thin bridge to the tuning rules in Rust (`TuningNative`, native/rust/src/leben/tuning.rs):
-## build plan, prices and driving values. Without the library every car stays factory-built.
+## Thin bridge to the tuning rules in Rust (`TuningNative`, native/rust/src/leben/tuning.rs and
+## tuning_garage.rs): build plan, prices, driving values and the player's garage. Without the
+## library every car stays factory-built.
 
 const NATIVE := &"TuningNative"
 const UNAVAILABLE_TEXT := "Tuning ist auf diesem Server nicht verfügbar"
@@ -36,7 +37,47 @@ static func factory() -> Dictionary:
 static func sanitize(raw: Variant) -> Dictionary:
 	if not raw is Dictionary or not available():
 		return factory()
-	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize", JSON.stringify(raw)))
+	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize", JSON.stringify(_whole(raw))))
+
+
+## Vehicle type of [param plan]; plans without one are the first car of every player.
+static func car_type(plan: Dictionary) -> StringName:
+	var typ := str(plan.get("modell", ""))
+	return VehicleModels.PLAYER_TYPE if typ.is_empty() else StringName(typ)
+
+
+## Cars the workshop sells as [[type, price], …]; the first one belongs to everybody.
+static func cars() -> Array:
+	var none := [[String(VehicleModels.PLAYER_TYPE), 0]]
+	if not available():
+		return none
+	var data: Variant = JSON.parse_string(str(ClassDB.class_call_static(NATIVE, &"cars")))
+	return _whole(data) if data is Array else none
+
+
+## Turns the active plan [param old] into [param wish], maybe another car: `{kosten, garage}`
+## with the garage afterwards.
+static func swap(old: Dictionary, garage: Dictionary, wish: Dictionary) -> Dictionary:
+	if not available():
+		return {"kosten": 0, "garage": garage}
+	return _parse(
+		ClassDB.class_call_static(
+			NATIVE,
+			&"swap",
+			JSON.stringify(_whole(old)),
+			JSON.stringify(_whole(garage)),
+			JSON.stringify(_whole(wish))
+		)
+	)
+
+
+## The garage [param raw] beside the active plan [param active] without unknown cars.
+static func sanitize_garage(active: Variant, raw: Variant) -> Dictionary:
+	if not raw is Dictionary or not available():
+		return {}
+	var plan: Dictionary = active if active is Dictionary else {}
+	var texts := [JSON.stringify(_whole(plan)), JSON.stringify(_whole(raw))]
+	return _parse(ClassDB.class_call_static(NATIVE, &"sanitize_garage", texts[0], texts[1]))
 
 
 ## "" if [param plan] may be built, otherwise the reason for the player.
@@ -67,11 +108,17 @@ static func values(plan: Dictionary) -> Dictionary:
 ## refuses `0.0` for a step index on the next call).
 static func _parse(text: Variant) -> Dictionary:
 	var data: Variant = JSON.parse_string(str(text))
-	if not data is Dictionary:
-		return {}
-	var out: Dictionary = data
-	for key: Variant in out:
-		var v: Variant = out[key]
-		if v is float and is_equal_approx(v, roundf(v)) and absf(v) < 1e9:
-			out[key] = int(v)
-	return out
+	return _whole(data) if data is Dictionary else {}
+
+
+static func _whole(v: Variant) -> Variant:
+	if v is Dictionary:
+		var out := {}
+		for key: Variant in v:
+			out[key] = _whole(v[key])
+		return out
+	if v is Array:
+		return (v as Array).map(_whole)
+	if v is float and is_equal_approx(v, roundf(v)) and absf(v) < 1e9:
+		return int(v)
+	return v

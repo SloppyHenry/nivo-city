@@ -45,7 +45,11 @@ func _stand(key: String, player_id: String, spot: Dictionary, look: Dictionary) 
 func set_plan(player_id: String, plan: Dictionary) -> void:
 	_plans[player_id] = plan
 	var car: Node3D = _cars.get(player_id)
-	if car != null:
+	if car != null and _type_of(car) != TuningRules.car_type(plan):
+		var at := {"x": car.position.x, "z": car.position.z, "yaw": car.get_meta(&"yaw", 0.0)}
+		_drop(player_id)
+		_stand(player_id, player_id, at, {})
+	elif car != null:
 		(car.get_meta(&"model") as PlayerCarModel).show_plan(plan)
 
 
@@ -100,7 +104,8 @@ func _build(key: String, player_id: String, look: Dictionary) -> Node3D:
 	car.name = "Geparkt_%s" % key.validate_node_name()
 	var parts := PlayerCarModel.new()
 	if look.is_empty():
-		parts.build(car, VehicleParts.random_color(rng))
+		var typ := TuningRules.car_type(_plans.get(player_id, {}))
+		parts.build(car, VehicleParts.random_color(rng), typ)
 	else:
 		parts.build(car, Color.html(look["farbe"]), StringName(look["typ"]))
 	for light: Light3D in car.find_children("*", "Light3D", true, false):
@@ -112,6 +117,10 @@ func _build(key: String, player_id: String, look: Dictionary) -> Node3D:
 	add_child(car)
 	_cars[key] = car
 	return car
+
+
+static func _type_of(car: Node3D) -> StringName:
+	return (car.get_meta(&"model") as PlayerCarModel).model.typ
 
 
 func _drop(key: String) -> void:

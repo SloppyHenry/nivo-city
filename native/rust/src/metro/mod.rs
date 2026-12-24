@@ -1,9 +1,14 @@
 //! Subway building: stations, tracks as one smooth line, snapping, depth and undo. The
 //! rules and shapes are plain Rust; only this file, `api_map` and `store` know Godot.
 
+mod aboard;
 mod alter;
 mod api_map;
+mod api_site;
+mod api_world;
 mod bend;
+#[allow(dead_code)] // the map server uses the rest
+mod build;
 mod check;
 mod curve;
 pub(crate) mod doc;
@@ -13,15 +18,21 @@ mod grow;
 mod hall;
 mod lead;
 mod line;
+mod merge;
 mod mesh;
 mod motion;
+mod mouths;
 mod net;
 mod profile;
 mod read;
 pub(crate) mod rooms;
 mod route;
+mod shafts;
 mod shift;
+mod site;
 mod snap;
+#[allow(dead_code)] // the map server uses the rest
+mod spots;
 mod store;
 #[cfg(test)]
 mod tests;
@@ -30,18 +41,23 @@ mod tests_feel;
 #[cfg(test)]
 mod tests_map;
 #[cfg(test)]
+mod tests_site;
+#[cfg(test)]
 mod tests_smooth;
 #[cfg(test)]
 mod tests_trains;
+#[cfg(test)]
+mod tests_world;
 mod timetable;
+mod tube;
 mod view;
+mod words;
 mod write;
 
 use godot::prelude::*;
 
-use edit::{Edit, Street};
+use edit::Edit;
 use hall::Wish;
-use line::Obstacle;
 use mesh::Mesh;
 use shift::What;
 use snap::{Shape, Way};
@@ -87,32 +103,10 @@ fn to_mesh(m: &Mesh, colors: &PackedColorArray) -> VarArray {
 
 #[godot_api]
 impl MetroNative {
-    /// `streets`: ax, az, bx, bz, half width each. `water`: ax, az, bx, bz, half width and
-    /// highest rail top below it each.
+    /// What surrounds the subway, see [`api_site::site_of`]; the net stays.
     #[func]
-    fn set_map(&mut self, streets: PackedFloat64Array, water: PackedFloat64Array) {
-        let (s, w) = (streets.as_slice(), water.as_slice());
-        self.edit.streets = s
-            .as_chunks::<5>()
-            .0
-            .iter()
-            .map(|c| Street {
-                a: [c[0], c[1]],
-                b: [c[2], c[3]],
-                half: c[4],
-            })
-            .collect();
-        self.edit.obstacles = w
-            .as_chunks::<6>()
-            .0
-            .iter()
-            .map(|c| Obstacle {
-                a: [c[0], c[1]],
-                b: [c[2], c[3]],
-                half: c[4],
-                top: c[5],
-            })
-            .collect();
+    fn set_map(&mut self, map: VarDictionary) {
+        self.edit.site = api_site::site_of(&map);
     }
 
     /// Snapping: `true` pulls softly, `false` clicks into place with hysteresis.
