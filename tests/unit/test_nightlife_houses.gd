@@ -89,3 +89,35 @@ func test_night_clips_fit_every_body() -> void:
 		var bone := anim.track_get_path(0)
 		assert_true(ap.get_node(ap.root_node).has_node(NodePath(bone.get_concatenated_names())))
 	body.free()
+
+
+## Clubs get neon at walls, counter, stage and dance floor, large pubs more lamps, all from the
+## data in the model; small pubs keep their own light.
+func test_clubs_and_large_pubs_get_more_light() -> void:
+	for name: String in ["grossraumdisco", "techno_club", "livemusik"]:
+		var data := _floor(name)
+		assert_true((data["neon"] as Array).size() >= 4, name + ": neon on every wall")
+		var colors := {}
+		for l: Dictionary in data["lichter"]:
+			colors[l["farbe"]] = true
+		for c: Color in [NeonPalette.NEON_CYAN, NeonPalette.NEON_PINK, NeonPalette.NEON_VIOLET]:
+			assert_true(colors.has(c), "%s: light in %s" % [name, c.to_html(false)])
+		assert_true((data["lichter"] as Array).size() <= 32, name + ": not too many lights")
+	for name: String in ["brauhaus", "billardkneipe"]:
+		assert_eq((_floor(name)["neon"] as Array).size(), 0, name + ": no neon")
+		assert_true(_lamps(name) >= 4, name + ": more lamps")
+	assert_eq(_lamps("irish_pub"), 0, "a small pub keeps its light")
+
+
+func _floor(name: String) -> Dictionary:
+	return _model(name).floor_data(0, false)
+
+
+func _lamps(name: String) -> int:
+	return _model(name)._venue.size()
+
+
+func _model(name: String) -> InteriorModel:
+	var key := "nachtleben/" + name
+	var entry := InteriorCatalog.load_file().entry(key)
+	return InteriorModel.from_scene(key, load(BuildingAssets.path(key)), entry)

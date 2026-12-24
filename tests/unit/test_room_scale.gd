@@ -33,7 +33,7 @@ func test_home_models_match_the_list_in_rust() -> void:
 		var door: Vector3 = (m.entry["tueren"] as Array)[0]["pos"]
 		assert_almost_eq(door.x, float(room["tuer_x"]), 0.01, kind + " door")
 		assert_almost_eq(door.z, float(room["tuer_z"]), 0.11, kind + " door")
-		assert_true(m._lights.size() <= InteriorModel.MAX_LIGHTS, kind + " shows all its lamps")
+		assert_true(m._lights.size() <= InteriorLights.MAX_LIGHTS, kind + " shows all its lamps")
 
 
 func test_stair_doors_on_every_floor() -> void:

@@ -158,7 +158,7 @@ func _build_bar() -> Control:
 
 
 func _button(parent: Control, text: String, cb: Callable) -> NeonButton:
-	var b := AvatarUiStyle.button(text.to_upper())
+	var b := AvatarUiStyle.button(text)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.custom_minimum_size = Vector2(64, 18)
 	b.pressed.connect(cb)
