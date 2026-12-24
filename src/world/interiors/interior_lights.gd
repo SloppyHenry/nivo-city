@@ -1,44 +1,145 @@
 class_name InteriorLights
 extends RefCounted
-## Light list of an interior floor: {pos, farbe, energie, weite} per light. Thread-safe, pure
-## data; [InteriorRoom] makes the lights.
+## Light list of an interior floor: {pos, farbe, energie, weite} per light, with `raum` (box of
+## the room it lights) for those of which only the nearest are lit ([InteriorLightPicker]).
+## Thread-safe, pure data; [InteriorRoom] makes the lights.
 
+## At most this many lights of the model and fill lights are lit at once ([method most]).
 const MAX_LIGHTS := 8
-## GLB lights carry Blender watts (energy ~3000, range 4096 m): color stays, strength is normalized.
+const MAX_FILL := 20
+const ROOM := "raum"
+const FILL := "fuell"
+## GLB lights carry Blender watts (energy ~3000, range 4096 m): color stays, strength is
+## normalized. These hold where the size of the room is unknown or [VenueLights] do the work.
 const LIGHT_ENERGY := 0.8
 const LIGHT_RANGE := 6.0
-## Fill light per room, so unlit corners aren't black.
 const FILL_ENERGY := 0.4
 const FILL_RANGE := 7.0
-## Fill lights of a whole house with stairs.
-const MAX_FILL := 20
+## A light reaches the corners of its share of the room: half the diagonal of that part of the
+## floor plus this share of the height. At least and at most (m).
+const HEIGHT_SHARE := 0.8
+const REACH_MIN := 4.0
+const REACH_MAX := 20.0
+## Energy per meter of reach: a light that has to reach further is stronger, so small and large
+## rooms are equally bright. Where the lights of a room overlap, each gives less.
+const ENERGY_PER_M := 0.18
+const OVERLAP := 0.6
+## Height of a fill light: this share of the room, but at least so far above the floor (m).
+const FILL_SHARE := 0.7
+const FILL_HEIGHT := 2.0
+## Lamps in a wall or just above the ceiling still belong to the room (m).
+const EDGE := 0.3
+const CEILING := 0.25
+## Every room of a model has it; the one room that stands for a whole apartment does not.
+const KIND := "typ"
+## One meter up or down counts like so many meters to the side: the own storey comes first.
+const STOREY := 100.0
+## Middle of the figure above its feet, and the lead of a light that is lit already (m).
+const FIGURE := 1.0
+const STAY := 1.0
 
 
-## The model's own [param lights] between heights [param y0] and [param y1].
-static func own(lights: Array[Dictionary], y0: float, y1: float) -> Array[Dictionary]:
+## All lights of the floor: the model's own [param lights], and a fill light in every room of
+## [param rooms] that has none. [param level] -1 = rooms of all levels, [param high] = storey
+## height. With [param venue] the lights of the largest room at street level are only a base.
+static func plan(
+	lights: Array[Dictionary], rooms: Array, level: int, high: float, venue := false
+) -> Array[Dictionary]:
+	var here := rooms.filter(_is_on.bind(level))
+	var boxes: Array[AABB] = []
+	for r: Dictionary in here:
+		boxes.append(room_box(r, high - CEILING))
+	var hall := _hall(here, boxes) if venue else -1
+	var at := lights.map(
+		func(l: Dictionary) -> int: return room_at(boxes, l["pos"] as Vector3, EDGE)
+	)
 	var out: Array[Dictionary] = []
-	for l: Dictionary in lights:
-		var y := (l["pos"] as Vector3).y
-		if y >= y0 and y <= y1 and out.size() < MAX_LIGHTS:
-			var energy := float(l.get("energie", LIGHT_ENERGY))
-			out.append(one(l["pos"], l["farbe"], energy, float(l.get("weite", LIGHT_RANGE))))
+	for i: int in lights.size():
+		var l := lights[i]
+		var room: int = at[i]
+		var plain: bool = room < 0 or room == hall or not here[room].has(KIND)
+		var one := one(l["pos"], l["farbe"], LIGHT_ENERGY, LIGHT_RANGE)
+		if l.has("energie"):
+			one["energie"] = float(l["energie"])
+			one["weite"] = float(l["weite"])
+		elif not plain:
+			_fit(one, boxes[room], at.count(room))
+		one[ROOM] = AABB(l["pos"], Vector3.ZERO) if room < 0 else boxes[room]
+		out.append(one)
+	for i: int in here.size():
+		var plain: bool = i == hall or not here[i].has(KIND)
+		if at.has(i) and not plain:
+			continue
+		var up := FILL_HEIGHT if plain else maxf(boxes[i].size.y * FILL_SHARE, FILL_HEIGHT)
+		var pos := boxes[i].get_center()
+		pos.y = boxes[i].position.y + up
+		var fill := one(pos, NeonPalette.LAMP_WARM, FILL_ENERGY, FILL_RANGE)
+		if not plain:
+			_fit(fill, boxes[i], 1)
+		fill[ROOM] = boxes[i]
+		fill[FILL] = true
+		out.append(fill)
 	return out
 
 
-## A fill light per room of [param rooms]; [param level] -1 = rooms of all levels.
-static func fill(rooms: Array, level: int) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for r: Variant in _halls_first(rooms):
-		var room := r as Dictionary
-		if (level >= 0 and int(room.get("etage", 0)) != level) or out.size() >= MAX_FILL:
+## How many of the [param lights] of a [method plan] are lit at once.
+static func most(lights: Array) -> int:
+	var own := 0
+	var rooms := {}
+	for l: Dictionary in lights:
+		if not l.has(ROOM):
 			continue
-		var up := Vector3(0, float(room.get("boden_z", 0.25)) + 2.0, 0)
-		out.append(one(room_center(room) + up, NeonPalette.LAMP_WARM, FILL_ENERGY, FILL_RANGE))
+		own += 0 if l.has(FILL) else 1
+		if (l[ROOM] as AABB).has_volume():
+			rooms[l[ROOM]] = true
+	return mini(own, MAX_LIGHTS) + mini(rooms.size(), MAX_FILL)
+
+
+## Those of [param lights] between the heights [param y0] and [param y1].
+static func between(lights: Array[Dictionary], y0: float, y1: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for l: Dictionary in lights:
+		var y := (l["pos"] as Vector3).y
+		if y >= y0 and y <= y1:
+			out.append(l)
 	return out
 
 
 static func one(pos: Vector3, color: Color, energy: float, reach: float) -> Dictionary:
 	return {"pos": pos, "farbe": color, "energie": energy, "weite": reach}
+
+
+## Reach of one of [param count] lights that share the room [param size] (m).
+static func reach(size: Vector3, count: int) -> float:
+	var part := size.x * size.z / maxi(count, 1)
+	var wide := maxf(minf(size.x, size.z), 0.1)
+	var long := maxf(sqrt(part), part / wide)
+	var corner := Vector2(long, part / maxf(long, 0.1)).length() * 0.5
+	return clampf(corner + size.y * HEIGHT_SHARE, REACH_MIN, REACH_MAX)
+
+
+## Energy of one of [param count] lights with [param far] m of reach in the room [param size].
+static func energy(size: Vector3, count: int, far: float) -> float:
+	var overlap := minf(PI * far * far * count / maxf(size.x * size.z, 0.1), count)
+	return ENERGY_PER_M * far / maxf(1.0, overlap * OVERLAP)
+
+
+## Indices of the [param count] lights to be lit for a figure with its feet at [param feet],
+## nearest first, measured to the [param boxes] of their rooms. Those in [param lit] stay
+## until another one is clearly nearer.
+static func nearest(
+	boxes: Array[AABB], feet: Vector3, count: int, lit: PackedInt32Array = []
+) -> PackedInt32Array:
+	var order: Array[Vector2] = []
+	for i: int in boxes.size():
+		var way := _way_to(boxes[i], feet + Vector3.UP * FIGURE)
+		var cost := Vector2(way.x, way.z).length() + way.y * STOREY
+		order.append(Vector2(cost - (STAY if lit.has(i) else 0.0), i))
+	order.sort()
+	var out := PackedInt32Array()
+	for k: int in mini(count, order.size()):
+		out.append(int(order[k].y))
+	return out
 
 
 ## Middle of a room of the model data (Blender x/y) in Godot, at height 0.
@@ -48,7 +149,52 @@ static func room_center(room: Dictionary) -> Vector3:
 	return Vector3((float(xs[0]) + float(xs[1])) * 0.5, 0.0, -(float(ys[0]) + float(ys[1])) * 0.5)
 
 
-## Halls first, so every level of a stair house gets a light.
-static func _halls_first(rooms: Array) -> Array:
-	var halls := rooms.filter(func(r: Dictionary) -> bool: return r.get("typ") == "flur")
-	return halls + rooms.filter(func(r: Dictionary) -> bool: return r.get("typ") != "flur")
+## Box of a room of the model data in Godot; [param high] if it does not say its height.
+static func room_box(room: Dictionary, high: float) -> AABB:
+	var xs: Array = room.get("x", [0.0, 0.0])
+	var ys: Array = room.get("y", [0.0, 0.0])
+	var up := float(room.get("hoehe_m", high))
+	var size := Vector3(float(xs[1]) - float(xs[0]), up, float(ys[1]) - float(ys[0])).abs()
+	var floor_y := float(room.get("boden_z", CEILING))
+	return AABB(room_center(room) + Vector3(-size.x * 0.5, floor_y, -size.z * 0.5), size)
+
+
+## Smallest of [param boxes] around [param pos], as the box of a hall also holds the rooms below
+## its rows; -1 = none.
+static func room_at(boxes: Array[AABB], pos: Vector3, edge := 0.0) -> int:
+	var best := -1
+	for i: int in boxes.size():
+		if not boxes[i].grow(edge).has_point(pos):
+			continue
+		if best < 0 or boxes[i].get_volume() < boxes[best].get_volume():
+			best = i
+	return best
+
+
+static func _fit(light: Dictionary, room: AABB, count: int) -> void:
+	light["weite"] = reach(room.size, count)
+	light["energie"] = energy(room.size, count, light["weite"])
+
+
+static func _is_on(room: Variant, level: int) -> bool:
+	return room is Dictionary and (level < 0 or int(room.get("etage", 0)) == level)
+
+
+## The largest room at street level, as in [method VenueLights.hall_box].
+static func _hall(rooms: Array, boxes: Array[AABB]) -> int:
+	var best := -1
+	for i: int in boxes.size():
+		if int(rooms[i].get("etage", 0)) != 0:
+			continue
+		if best < 0 or _area(boxes[i]) > _area(boxes[best]):
+			best = i
+	return best
+
+
+static func _area(box: AABB) -> float:
+	return box.size.x * box.size.z
+
+
+## How far [param p] is outside of [param box] on each axis.
+static func _way_to(box: AABB, p: Vector3) -> Vector3:
+	return (box.position - p).max(p - box.end).max(Vector3.ZERO)

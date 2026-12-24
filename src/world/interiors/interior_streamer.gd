@@ -98,7 +98,7 @@ func _keep_or_release(i: int, pos: Vector3, now_s: float) -> void:
 	var s := _sites[i]
 	if bool(s.get("instanz", false)):
 		return
-	var inside := (s["room"] as InteriorRoom).contains(pos)
+	var inside := (s["room"] as InteriorRoom).follow(pos)
 	_set_inside(s, inside)
 	if inside or _index.held(i) or _index.distance(i, pos) <= RELEASE_DIST:
 		s["fern_seit"] = 0.0
