@@ -13,7 +13,8 @@ static var _material: ShaderMaterial
 ## Returns [mesh] as a single surface; unchanged if a material doesn't fit
 ## (texture, foreign type) or only one surface exists. Clear glass
 ## ([method PropModels.is_clear_glass]) and tiled pictures ([SurfaceRelief]) stay surfaces of their own.
-static func merge(mesh: ArrayMesh) -> ArrayMesh:
+## With [param tiled] the plain surface brings the tiles of its walls in the UVs ([FacadeTiles]).
+static func merge(mesh: ArrayMesh, tiled := false) -> ArrayMesh:
 	if mesh.get_surface_count() < 2:
 		return mesh
 	var out := {
@@ -22,6 +23,8 @@ static func merge(mesh: ArrayMesh) -> ArrayMesh:
 		ArrayMesh.ARRAY_COLOR: PackedColorArray(),
 		ArrayMesh.ARRAY_INDEX: PackedInt32Array(),
 	}
+	if tiled:
+		out[ArrayMesh.ARRAY_TEX_UV] = PackedVector2Array()
 	var own: Array[int] = []
 	for i: int in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i)
@@ -50,6 +53,7 @@ static func material() -> ShaderMaterial:
 		_material = ShaderMaterial.new()
 		_material.shader = load(SHADER_PATH) as Shader
 		_material.set_shader_parameter("energy_scale", ENERGY_SCALE)
+		FacadeTiles.dress(_material)
 	return _material
 
 
@@ -61,6 +65,12 @@ static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D) -> void:
 	all_v.append_array(verts)
 	var all_n: PackedVector3Array = out[ArrayMesh.ARRAY_NORMAL]
 	all_n.append_array(a[Mesh.ARRAY_NORMAL])
+	if out.has(ArrayMesh.ARRAY_TEX_UV):
+		var uvs: PackedVector2Array = out[ArrayMesh.ARRAY_TEX_UV]
+		if mat == null and a[Mesh.ARRAY_TEX_UV] != null:
+			uvs.append_array(a[Mesh.ARRAY_TEX_UV])
+		uvs.resize(all_v.size())
+		out[ArrayMesh.ARRAY_TEX_UV] = uvs
 	var cols: PackedColorArray = out[ArrayMesh.ARRAY_COLOR]
 	var lit: bool = mat != null and mat.emission_enabled
 	var painted: bool = mat == null or mat.vertex_color_use_as_albedo

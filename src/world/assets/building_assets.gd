@@ -218,10 +218,11 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.entrances = BuildingEntrances.read(root)
 	var doors := BuildingEntrances.door_suffixes(out.entrances) + InteriorLeaves.names(root)
 	doors += StationCars.gate_names(key)  # they move, see [StationGates]
-	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
+	var tiles := FacadeTiles.of(key)
+	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang, tiles)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near, key)
-	out.near = MeshLods.auto(SurfaceMerger.merge(out.near))
+	out.near = MeshLods.auto(SurfaceMerger.merge(out.near, not tiles.is_empty()))
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.near.get_aabb())
