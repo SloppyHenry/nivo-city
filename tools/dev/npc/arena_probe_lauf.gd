@@ -9,8 +9,8 @@ const NOON := 900.0
 ## 19:36, the hall fills.
 const DOORS := 1356.0
 ## What is left out in turns when measuring, how often, frames to settle and frames measured.
-const PARTS: Array[String] = ["alles", "ohne Menge", "ohne Figuren", "ohne Publikum", "ohne Halle"]
-const ROUNDS := 8
+const PARTS: Array[String] = ["ohne Menge", "ohne Figuren", "ohne Publikum", "ohne Halle"]
+const ROUNDS := 25
 const SETTLE := 6
 const PER_ROUND := 20
 ## Where the arena is tried out while the map has none.
@@ -120,36 +120,61 @@ func _time(seconds: float) -> void:
 	_host.server_core().clock.seconds = seconds
 
 
-## Frame time of the hall in turns with everything, without parts of the audience, without all
-## of it and without the hall; medians, so other work on the computer weighs little.
+## Frame time of the hall in turns with everything and without a part. What a part costs is the
+## median of the differences within the rounds: other work on the computer hits both sides alike.
 func _times(label: String) -> void:
 	var show := _hall.get_node("Programm") as ArenaShow
 	var people := show.audience.counts()
-	var rows := {}
+	var all_ms: Array[float] = []
+	var cost := {}
 	for round_no: int in ROUNDS:
+		var whole := await _round(show, "alles")
+		all_ms.append(whole.x)
 		for part: String in PARTS:
-			_leave_out(show, part)
-			for k: int in SETTLE:
-				await get_tree().process_frame
-			for k: int in PER_ROUND:
-				var t := Time.get_ticks_usec()
-				await get_tree().process_frame
-				_note(rows, part, float(Time.get_ticks_usec() - t) / 1000.0)
-	_leave_out(show, "alles")
-	var text := "  BILDZEIT %-12s Leute %d + %d" % [label, people.x, people.y]
+			var less := await _round(show, part)
+			# Once more with everything: the mean of before and after takes out a drift.
+			var after := await _round(show, "alles")
+			var diff := (whole + after) / 2.0 - less
+			cost[part] = cost.get(part, []) + [diff]
+			whole = after
+	print(
+		(
+			"  BILDZEIT %-12s Leute %d + %d, Bild %.1f ms, Last %s"
+			% [label, people.x, people.y, _middle(all_ms, 0.5), _load()]
+		)
+	)
 	for part: String in PARTS:
-		text += " | %s %.1f (Grafik %.1f)" % [part, _median(rows[part]), _median(rows[part + "_g"])]
-	print(text)
+		var ms: Array = cost[part].map(func(v: Vector2) -> float: return v.x)
+		var gpu: Array = cost[part].map(func(v: Vector2) -> float: return v.y)
+		print(
+			(
+				"    %-14s kostet %.2f ms (Hälfte der Runden %.2f bis %.2f), Grafik %.2f ms"
+				% [part, _middle(ms, 0.5), _middle(ms, 0.25), _middle(ms, 0.75), _middle(gpu, 0.5)]
+			)
+		)
 
 
-func _note(rows: Dictionary, part: String, ms: float) -> void:
+## Medians of one round with [param part]: frame and graphics time (ms).
+func _round(show: ArenaShow, part: String) -> Vector2:
 	var view := (_hall.get_viewport() as SubViewport).get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view, true)
-	for key: String in [part, part + "_g"]:
-		if not rows.has(key):
-			rows[key] = []
-	rows[part].append(ms)
-	rows[part + "_g"].append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+	_leave_out(show, part)
+	for k: int in SETTLE:
+		await get_tree().process_frame
+	var ms := []
+	var gpu := []
+	for k: int in PER_ROUND:
+		var t := Time.get_ticks_usec()
+		await get_tree().process_frame
+		ms.append(float(Time.get_ticks_usec() - t) / 1000.0)
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+	return Vector2(_middle(ms, 0.5), _middle(gpu, 0.5))
+
+
+## Load of the computer over the last minute (Linux).
+static func _load() -> String:
+	var f := FileAccess.open("/proc/loadavg", FileAccess.READ)
+	return "unbekannt" if f == null else f.get_line().get_slice(" ", 0)
 
 
 func _leave_out(show: ArenaShow, part: String) -> void:
@@ -165,9 +190,10 @@ func _leave_out(show: ArenaShow, part: String) -> void:
 	show.set_process(all)
 
 
-static func _median(list: Array) -> float:
-	list.sort()
-	return float(list[list.size() / 2])
+static func _middle(list: Array, share: float) -> float:
+	var sorted := list.duplicate()
+	sorted.sort()
+	return float(sorted[int((sorted.size() - 1) * share)])
 
 
 func _walk_in() -> void:
