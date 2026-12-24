@@ -48,7 +48,7 @@ static func _light(node: Node3D, color: Color, energy: float, reach: float, on: 
 		l.name = LIGHT
 		l.omni_range = reach
 		l.shadow_enabled = false
-		l.position = Vector3(0.0, _top(node) * 0.85, 0.0)
+		l.position = Vector3(0.0, _bulb(node), 0.0)
 		node.add_child(l)
 	l.light_color = color
 	l.light_energy = energy
@@ -229,6 +229,14 @@ static func seat_yaw(node: Node3D) -> float:
 
 static func _top(node: Node3D) -> float:
 	return maxf(_box(node).end.y, 0.3)
+
+
+## Height of the light in a lamp: under the shade of standing ones, low in hung ones.
+static func _bulb(node: Node3D) -> float:
+	if not HomeCeiling.is_hung(teil_of(node)):
+		return _top(node) * 0.85
+	var box := _box(node)
+	return box.position.y + box.size.y * 0.15
 
 
 ## Local bounds of the piece's meshes.

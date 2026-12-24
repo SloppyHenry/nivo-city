@@ -230,7 +230,7 @@ func _spawn_piece(d: Dictionary, body: StaticBody3D) -> void:
 		return
 	HomePictures.hang(node, str(d.get("motiv", "")))
 	node.name = "Moebel_%s" % uid
-	node.position = Vector3(float(d["x"]), float(d["y"]), float(d["z"]))
+	node.position = HomeEditorCtx.node_pos(d)
 	node.rotation.y = int(d.get("rot", 0)) * PI * 0.5
 	node.set_meta("uid", uid)
 	node.set_meta("piece", d.duplicate(true))

@@ -74,7 +74,7 @@ func show_ghost(teil: String, pos: Vector3, rot: int, ok: bool) -> void:
 		var node := HomeFurnishing.instantiate_piece(teil)
 		if node != null:
 			_ghost_holder.add_child(node)
-	_ghost_holder.position = pos
+	_ghost_holder.position = HomeCeiling.node_pos(teil, pos)
 	_ghost_holder.rotation.y = rot * PI * 0.5
 	_ghost_holder.visible = true
 	var mat := _valid_mat if ok else _invalid_mat

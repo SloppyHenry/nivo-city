@@ -80,7 +80,7 @@ static func resync(ctx: HomeEditorCtx) -> void:
 		var n := ctx.piece_node(str(p.get("uid", "")))
 		if n != null:
 			n.visible = true
-			n.position = HomeEditorCtx.pos_of(p)
+			n.position = HomeEditorCtx.node_pos(p)
 			n.rotation.y = int(p.get("rot", 0)) * PI * 0.5
 	ctx.cam.refresh_cut()
 
@@ -116,7 +116,8 @@ static func focus(ctx: HomeEditorCtx) -> void:
 		return
 	var sum := Vector3.ZERO
 	for uid: String in ctx.selection:
-		sum += HomeEditorCtx.pos_of(ctx.piece(uid))
+		var p := ctx.piece(uid)
+		sum += HomeCeiling.foot(ctx.def_of(str(p.get("teil", ""))), HomeEditorCtx.pos_of(p))
 	ctx.cam.focus_on(sum / float(ctx.selection.size()) + Vector3(0.0, 0.4, 0.0))
 
 

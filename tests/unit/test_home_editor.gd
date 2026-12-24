@@ -135,3 +135,32 @@ func test_undo_through_the_server_keeps_the_money_and_reaches_visitors() -> void
 	assert_eq(core.record("anna").wallet.cash, cash, "the purchase came back in full")
 	var to_ben := back.filter(func(m: Dictionary) -> bool: return str(m["spieler_id"]) == "ben")
 	assert_false(to_ben.is_empty(), "the visitor sees the undo as well")
+
+
+func test_lamps_hang_from_the_ceiling_above_the_pointer() -> void:
+	if not HomeRules.available():
+		return
+	assert_true(is_equal_approx(HomeRules.ceiling_y("innen/wohnen/loft"), 4.05), "underside")
+	var lamp := {}
+	for d: Dictionary in HomeRules.catalog()["moebel"]:
+		if str(d["id"]) == "pendelleuchte_kugel":
+			lamp = d
+	assert_true(HomeCeiling.hangs(lamp), "the catalog hangs it up")
+	var at := {"pos": Vector3(1.0, 0.05, 2.0), "guides": []}
+	at = HomeCeiling.lift(at, 3.65)
+	assert_true((at["pos"] as Vector3).is_equal_approx(Vector3(1.0, 3.65, 2.0)), "straight up")
+	assert_eq((at["guides"] as Array).size(), 1, "with a plumb line to the floor")
+	var node_at := HomeCeiling.node_pos("pendelleuchte_kugel", at["pos"] as Vector3)
+	assert_true(is_equal_approx(node_at.y + float(lamp["oberkante"]), 3.65), "top at the ceiling")
+	var chair := HomeCeiling.node_pos("stuhl_billig", Vector3(1.0, 0.05, 2.0))
+	assert_true(is_equal_approx(chair.y, 0.05), "others stay where they are")
+	var box := HomeEditorMarks.box_of(lamp, at["pos"] as Vector3, 0, "", HomeEditorMarks.OK)
+	assert_true((box[0] as Vector3).y < 0.1, "its footprint shows on the floor")
+
+
+func test_a_hanging_lamp_is_picked_where_it_hangs() -> void:
+	var defs := {"l": {"montage": "decke", "hoehe": 0.9, "breite": 0.4, "tiefe": 0.4}}
+	var p := {"uid": "m1", "teil": "l", "x": 0.0, "y": 3.65, "z": 0.0}
+	var ahead := Vector3(0.0, 0.0, -1.0)
+	assert_eq(HomeEditorSnap.pick_piece(Vector3(0.0, 3.2, 5.0), ahead, [p], defs), "m1")
+	assert_eq(HomeEditorSnap.pick_piece(Vector3(0.0, 3.8, 5.0), ahead, [p], defs), "")

@@ -556,8 +556,9 @@
     "breite": 0.75,
     "tiefe": 0.75,
     "hoehe": 0.2,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.08
   },
   {
     "id": "deckenleuchte_ring_luxus",
@@ -569,8 +570,9 @@
     "breite": 0.8,
     "tiefe": 0.8,
     "hoehe": 0.65,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.65
   },
   {
     "id": "deckenleuchte_schrott",
@@ -582,8 +584,9 @@
     "breite": 0.2,
     "tiefe": 0.2,
     "hoehe": 0.7,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.7
   },
   {
     "id": "deckenleuchte_spotleiste",
@@ -595,8 +598,9 @@
     "breite": 1.1,
     "tiefe": 0.2,
     "hoehe": 0.22,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.22
   },
   {
     "id": "dusche_kabine",
@@ -1597,8 +1601,9 @@
     "breite": 0.55,
     "tiefe": 0.6,
     "hoehe": 0.55,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.55
   },
   {
     "id": "kueche_luxus_insel",
@@ -2561,8 +2566,9 @@
     "breite": 1.15,
     "tiefe": 0.35,
     "hoehe": 0.75,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.75
   },
   {
     "id": "pendelleuchte_kaefig_raute",
@@ -2574,8 +2580,9 @@
     "breite": 0.4,
     "tiefe": 0.4,
     "hoehe": 0.77,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.78
   },
   {
     "id": "pendelleuchte_kaefig_rund",
@@ -2587,8 +2594,9 @@
     "breite": 0.35,
     "tiefe": 0.35,
     "hoehe": 0.77,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.78
   },
   {
     "id": "pendelleuchte_kugel",
@@ -2600,8 +2608,9 @@
     "breite": 0.28,
     "tiefe": 0.28,
     "hoehe": 0.93,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.93
   },
   {
     "id": "pendelleuchte_kuppel",
@@ -2613,8 +2622,9 @@
     "breite": 0.32,
     "tiefe": 0.32,
     "hoehe": 0.93,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.93
   },
   {
     "id": "pendelleuchte_wuerfel",
@@ -2626,8 +2636,9 @@
     "breite": 0.32,
     "tiefe": 0.32,
     "hoehe": 0.8,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "oberkante": 0.8
   },
   {
     "id": "pflanze_bogenhanf",
