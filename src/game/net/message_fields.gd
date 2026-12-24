@@ -1,0 +1,25 @@
+class_name MessageFields
+extends RefCounted
+## Required fields of the message classes besides [GameMessage] and [AccountMessage].
+
+
+## Fields of [param type]; {} if no class knows it.
+static func of(type: String) -> Dictionary:
+	for fields: Dictionary in [
+		ChatMessage.FIELDS,
+		TuningMessage.FIELDS,
+		PetMessage.FIELDS,
+		ResidentMessage.FIELDS,
+		LifeMessage.FIELDS,
+		MobilMessage.FIELDS,
+		HomeMessage.FIELDS,
+		MusicMessage.FIELDS,
+		WeatherMessage.FIELDS,
+		ShopMessage.FIELDS,
+		NightMessage.FIELDS,
+		ParkingMessage.FIELDS,
+		CinemaMessage.FIELDS,
+	]:
+		if fields.has(type):
+			return fields[type]
+	return {}

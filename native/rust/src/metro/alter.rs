@@ -21,7 +21,7 @@ impl Edit {
         let fits = |y: f64| {
             let mut n = net.clone();
             set_depth(&mut n, what, y);
-            let ok = |t: &Track| !concerns(t, what) || bad_track(&n, t, &self.obstacles) <= 0.0;
+            let ok = |t: &Track| !concerns(t, what) || bad_track(&n, t, &self.site) <= 0.0;
             n.tracks.iter().all(ok).then_some(n)
         };
         let (mut y, mut best) = (want, fits(want));
@@ -55,10 +55,7 @@ impl Edit {
     pub fn delete(&mut self, what: What) {
         let mut net = self.net.clone();
         match what {
-            What::Station(id) => {
-                net.tracks.retain(|t| !touches(t, id));
-                net.stations.retain(|s| s.id != id);
-            }
+            What::Station(id) => net.remove_station(id, &self.site),
             What::Track(id, ..) => net.tracks.retain(|t| t.id != id),
             What::Point(id, i) => {
                 let Some(at) = net.tracks.iter().position(|t| t.id == id) else {
@@ -91,7 +88,7 @@ impl Edit {
             p.fix = false;
         }
         net.smooth(&mut t);
-        if bad_track(&net, &t, &self.obstacles) > 0.0 {
+        if bad_track(&net, &t, &self.site) > 0.0 {
             return false;
         }
         net.tracks.insert(at, t);
@@ -105,7 +102,7 @@ fn depth(net: &Net, what: What) -> Option<f64> {
         What::Station(id) => net.station(id).map(|s| s.y),
         What::Point(id, i) => {
             let t = net.tracks.iter().find(|t| t.id == id)?;
-            let line = Line::new(net, t, &[]);
+            let line = Line::new(net, t, None);
             let s = line.at.get(i + usize::from(t.a.is_some()))?;
             Some(line.profile.at(*s))
         }

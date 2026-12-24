@@ -56,6 +56,19 @@ pub fn lakes(t: &Terrain) -> Vec<(Vec<i32>, f32)> {
     out
 }
 
+/// Cells of the harbour basins and the height of their floor.
+pub fn floors(t: &Terrain) -> Vec<(Vec<i32>, f32)> {
+    let deep = works(t).iter().filter(|w| is(w, "becken"));
+    let floor = deep.map(|w| num(w, "pegel") - num(w, "tiefe"));
+    // `lakes` lists the basins in the same order, dams among them.
+    let kinds = works(t)
+        .iter()
+        .filter(|w| is(w, "becken") || is(w, "staumauer"));
+    let cells = lakes(t).into_iter().zip(kinds);
+    let basins = cells.filter(|(_, w)| is(w, "becken")).map(|(l, _)| l.0);
+    basins.zip(floor).collect()
+}
+
 fn dam_lake(t: &Terrain, pts: &[P], crest: f32, level: f32) -> (Vec<i32>, f32) {
     let (a, b) = ((pts[0][0], pts[0][1]), (pts[1][0], pts[1][1]));
     dam::fill(&t.grid(), a, b, crest, level, LAKE_CELLS)

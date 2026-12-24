@@ -29,10 +29,14 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return ShopDesk.answer(core, msg, player)
 	if MusicDesk.handles(type):
 		return MusicDesk.answer(core, msg, player)
+	if CinemaDesk.handles(type):
+		return CinemaDesk.answer(core, msg, player)
 	if PetDesk.handles(type):
 		return PetDesk.answer(core, msg, player)
 	if ResidentDesk.handles(type):
 		return ResidentDesk.answer(core, msg, player)
+	if ParkingDesk.handles(type):
+		return ParkingDesk.answer(core, msg, player)
 	if NightDesk.handles(type):
 		return NightDesk.answer(core, msg, player)
 	if type == LifeMessage.HANDY_AENDERN:

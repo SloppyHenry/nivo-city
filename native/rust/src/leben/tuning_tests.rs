@@ -126,3 +126,28 @@ fn fehlende_felder_sind_werk() {
     assert_eq!(plan.zoll, 1);
     assert_eq!(plan.hoehe, 4);
 }
+
+#[test]
+fn neue_teile_passen_nur_in_ihr_feld() {
+    let w = Bauplan::werk();
+    let n = Bauplan {
+        haube: "nc_haube_carbon".into(),
+        kotfluegel: "nc_kotfluegel_widebody".into(),
+        ruecklicht: "nc_rueck_band".into(),
+        kofferraum: "part_nos_bottles".into(),
+        dachhutze: "nc_dachhutze_box".into(),
+        ..w.clone()
+    };
+    assert_eq!(pruefen(&n), Ok(()));
+    assert_eq!(kosten(&w, &n), 2_300 + 1_900 + 800 + 2_600 + 1_100);
+    let falsch = Bauplan {
+        haube: "nc_rueck_band".into(),
+        ..w.clone()
+    };
+    assert_eq!(pruefen(&falsch), Err(Ungueltig::Teil));
+    let fremd = Bauplan {
+        modell: "emg_police_patrol".into(),
+        ..w
+    };
+    assert_eq!(pruefen(&fremd), Err(Ungueltig::Modell));
+}

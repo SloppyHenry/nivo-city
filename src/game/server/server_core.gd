@@ -136,10 +136,10 @@ func leave(player_id: String) -> void:
 	var player := record(player_id)
 	if player == null or not player.connected:
 		return
-	player.connected = false
-	player.has_position = false
+	player.sign_off()
 	_broadcast.forget(player_id)
 	profiles.forget(player_id)
+	profiles.changed(player, online())  # their standing cars go
 	dirty = true
 
 
@@ -182,7 +182,7 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
-	out[SwimRules.FLAG] = 1
+	out.merge({SwimRules.FLAG: 1, TakenCar.FLAG: 1})
 	return MusicDesk.with_view(out, self, player) if with_life else out
 
 
@@ -277,13 +277,13 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var mode := int(msg["modus"])
 	if not MovementRules.is_mode(mode):
 		return [GameMessage.error(ERR_MESSAGE, "Unbekannter Modus", msg)]
-	var no := MovementRules.refusal(player, pos, mode)
+	var no := MetroRules.refusal(player, msg, pos, mode, clock.seconds)
 	if not no.is_empty():
 		return _reject(msg, player, no)
 	var known := MovementRules.checked(player, msg, free_jumps(player.id))
-	if known and not MovementCheck.allow(player, pos, mode, _time, SwimRules.posture_of(msg)):
-		var way := player.position.distance_to(pos)
-		return _reject(msg, player, "Sprung um %.1f m" % way)
+	var swim := SwimRules.posture_of(msg)
+	if known and not MovementCheck.allow(player, pos, mode, _time, swim, msg.get("ort")):
+		return _reject(msg, player, "Sprung um %.1f m" % player.position.distance_to(pos))
 	if not player.has_position:  # the larger join budget only holds for the first report
 		player.budget = minf(player.budget, MovementRules.SLACK)
 	SwimRules.move(player, msg, pos, mode, _time)

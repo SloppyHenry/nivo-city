@@ -20,6 +20,7 @@ mod place;
 mod preview;
 mod preview_ground;
 mod preview_streets;
+mod preview_subway;
 mod rpc;
 mod sculpt;
 mod session;
@@ -33,6 +34,10 @@ mod street_round;
 mod street_snap;
 mod street_split;
 mod streets;
+mod subway;
+mod subway_build;
+mod subway_lines;
+mod subway_words;
 mod terrain;
 mod terrain_codec;
 mod tools;
@@ -116,6 +121,53 @@ mod map_check {
     pub mod rules;
     pub mod shape;
     pub mod water;
+}
+
+#[allow(dead_code, clippy::all)]
+#[path = "../../rust/src/alignment"]
+mod alignment {
+    pub mod element;
+    pub mod fit;
+}
+
+#[allow(dead_code, unused_imports, clippy::all)]
+#[path = "../../rust/src/underground"]
+mod underground {
+    mod room;
+    mod shape;
+    pub use room::{EARTH, Kind, Room, Rooms};
+    pub use shape::Outline;
+}
+
+#[allow(dead_code, unused_imports, clippy::all)]
+#[path = "../../rust/src/metro"]
+mod metro {
+    pub mod alter;
+    pub mod bend;
+    pub mod build;
+    pub mod check;
+    pub mod curve;
+    pub mod doc;
+    pub mod edit;
+    pub mod hall;
+    pub mod lead;
+    pub mod line;
+    pub mod merge;
+    pub mod motion;
+    pub mod mouths;
+    pub mod net;
+    pub mod profile;
+    pub mod read;
+    pub mod rooms;
+    pub mod route;
+    pub mod shafts;
+    pub mod shift;
+    pub mod site;
+    pub mod snap;
+    pub mod spots;
+    pub mod timetable;
+    pub mod words;
+    pub mod write;
 }
 
 #[allow(dead_code, unused_imports, clippy::all)]

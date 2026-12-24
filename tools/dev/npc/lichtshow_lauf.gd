@@ -35,6 +35,7 @@ func start() -> void:
 		await _hear(show, v)
 		await _compare(show, v.model.get_file())
 		await _film(show, v.model.get_file())
+		await _close(show, v)
 	print("LICHTSHOW ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
@@ -111,4 +112,19 @@ func _film(show: LightShow, label: String) -> void:
 		var image := get_tree().root.get_texture().get_image()
 		image.save_jpg(FILM + "%s_%04d.jpg" % [label, k], 0.9)
 	print("  FILM %s: %s ab %d ms" % [label, title, from])
+	show.set_process(true)
+
+
+## Stills of the LED walls from the dance floor, one per picture.
+func _close(show: LightShow, v: NightVenues.Venue) -> void:
+	var wall := show._rig._walls[0].global_position
+	var room := v.xf * Vector3(0.0, 2.2, 0.0)
+	_look(room, Vector3(wall.x, wall.y - 0.8, wall.z))
+	show.set_process(false)
+	for k: int in 4:
+		for step: int in 30:
+			show._rig.show_moment(show._title, 20_000 + k * 36_000 + step * 50, false, 3)
+			await get_tree().process_frame
+		var image := get_tree().root.get_texture().get_image()
+		image.save_jpg(FILM + "nah_%s_%d.jpg" % [v.model.get_file(), k], 0.9)
 	show.set_process(true)

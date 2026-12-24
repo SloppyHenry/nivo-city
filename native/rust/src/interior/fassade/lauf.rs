@@ -1,6 +1,6 @@
 //! One run of the window check over many model files, on all cores.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -9,6 +9,7 @@ use std::time::Instant;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
+use super::einheiten::Art;
 use super::haus::Haus;
 use super::liste::{self, Zahlen};
 use super::tabelle;
@@ -16,6 +17,8 @@ use super::tabelle;
 /// Goes into the checksums. Raise it when the measuring changes, then all houses are measured
 /// again.
 const MESSUNG: u8 = 1;
+/// The same for the table and the houses in it.
+const TABELLE: u8 = 3;
 /// Field with the checksum in the list.
 const STAND: &str = "stand";
 /// Most threads; every one holds a whole model.
@@ -49,20 +52,19 @@ struct Modell {
     dauer: Option<f64>,
 }
 
-/// Checks the houses `modelle` (`group/model`) in `ordner`; those in `wohnhaeuser` also get a
-/// line in the table. Models whose file is the one in the list are not measured again.
+/// Checks the houses `modelle` (`group/model`) in `ordner`; those in `wohnhaeuser` (with
+/// their entry in `gebaeude.json`) also get a line in the table. Models whose file is the one in the list are not measured again.
 pub fn pruefen(
     ordner: &Path,
     modelle: &[String],
-    wohnhaeuser: &BTreeSet<String>,
+    wohnhaeuser: &Map<String, Value>,
     stand: &Stand,
 ) -> Ergebnis {
     let alt = |text: &str| serde_json::from_str::<Value>(text).unwrap_or(Value::Null);
     let (liste_alt, tabelle_alt) = (alt(stand.bekannt), alt(stand.tabelle));
     let fertig = verteilen(modelle, |m| {
         let pfad = ordner.join(format!("{m}.glb"));
-        let zeile = wohnhaeuser.contains(m).then(|| tabelle_alt.get(m));
-        modell(&pfad, &liste_alt[m], zeile)
+        modell(&pfad, &liste_alt[m], wohnhaeuser.get(m), tabelle_alt.get(m))
     });
     let mut fehler = Vec::new();
     let mut neu = BTreeMap::new();
@@ -118,37 +120,43 @@ fn verteilen<T: Send>(
     fertig.into_inner().expect("no panic while measuring")
 }
 
-/// `alt`: the model in the list; `zeile`: none = needs no line in the table, else the line
-/// that is there.
-fn modell(pfad: &Path, alt: &Value, zeile: Option<Option<&Value>>) -> Result<Modell, String> {
+/// `alt`: the model in the list; `haus`: its entry in `gebaeude.json` if it needs a line in
+/// the table; `zeile`: the line that is there.
+fn modell(
+    pfad: &Path,
+    alt: &Value,
+    haus: Option<&Value>,
+    zeile: Option<&Value>,
+) -> Result<Modell, String> {
     let bytes = std::fs::read(pfad).map_err(|e| e.to_string())?;
-    let stand = pruefsumme(&bytes);
-    let zeile_da = zeile.is_none_or(|z| z.is_some());
-    if zeile_da && alt[STAND].as_str() == Some(&stand) {
+    let stand = pruefsumme(&bytes, haus);
+    if haus.is_some() == zeile.is_some() && alt[STAND].as_str() == Some(&stand) {
         return Ok(Modell {
             stand,
             zahlen: liste::zahlen(alt),
-            zeile: zeile.flatten().cloned(),
+            zeile: zeile.cloned(),
             dauer: None,
         });
     }
     let start = Instant::now();
+    let art = haus.map(Art::lesen);
     let haus = Haus::aus_datei(&bytes)?;
     let (fenster, zahlen) = liste::messen(&haus);
     Ok(Modell {
         stand,
         zahlen,
-        zeile: zeile.map(|_| tabelle::zeile(&haus, &fenster)),
+        zeile: art.map(|a| tabelle::zeile(&haus, &a, &fenster)),
         dauer: Some(start.elapsed().as_secs_f64()),
     })
 }
 
-/// Checksum of a model file together with [`MESSUNG`].
-fn pruefsumme(bytes: &[u8]) -> String {
-    let summe = Sha256::new()
-        .chain_update([MESSUNG])
-        .chain_update(bytes)
-        .finalize();
+/// Checksum of a model file and its entry together with [`MESSUNG`] and [`TABELLE`].
+fn pruefsumme(bytes: &[u8], haus: Option<&Value>) -> String {
+    let mut summe = Sha256::new().chain_update([MESSUNG]).chain_update(bytes);
+    if let Some(h) = haus {
+        summe = summe.chain_update([TABELLE]).chain_update(h.to_string());
+    }
+    let summe = summe.finalize();
     summe.iter().take(8).map(|b| format!("{b:02x}")).collect()
 }
 
@@ -189,14 +197,14 @@ mod tests {
         let modelle = ["a/b".to_string()];
         let bekannt = format!(
             r#"{{"a/b": {{"stand": "{}", "zu": 2}}}}"#,
-            pruefsumme(b"kein Modell")
+            pruefsumme(b"kein Modell", None)
         );
         let lauf = |bekannt: &str| {
             let stand = Stand {
                 bekannt,
                 tabelle: "{}",
             };
-            pruefen(&ordner, &modelle, &BTreeSet::new(), &stand)
+            pruefen(&ordner, &modelle, &Map::new(), &stand)
         };
         let gleich = lauf(&bekannt);
         assert_eq!((gleich.fehler.len(), gleich.gemessen), (0, 0));

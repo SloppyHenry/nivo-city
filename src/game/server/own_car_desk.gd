@@ -33,6 +33,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		MobilMessage.AUTO_EINSTEIGEN:
 			# A borrowed car (or a refused own one) leaves the own car where it stands.
 			player.borrowed_car = true
+			_take_over(core, msg, player)
 			if int(msg["eigen"]) == 0:
 				return []
 			result = OwnCarRules.board(player.leben, player.position, now)
@@ -48,12 +49,14 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [GameMessage.error(ERR_CAR, LifeDesk.UNAVAILABLE_TEXT, msg)]
 	if str(result.get("fehler", "")).is_empty() and str(msg["typ"]) == MobilMessage.AUTO_EINSTEIGEN:
 		player.borrowed_car = false
+		player.taken_car = {}
 	return _taken(core, msg, player, result)
 
 
 ## After an accepted position: a car that is neither driven nor parked (join, lost connection)
 ## is parked where it was last seen, a brand-new one at a free kerb spot.
 static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
+	_leave_standing(core, player)
 	if player.borrowed_car and not _in_car(player) and player.last_mode != _AUTO:
 		player.borrowed_car = false
 	var own := OwnCarRules.car(player.leben)
@@ -67,6 +70,25 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 	core.profiles.add(LifeDesk.take(core, player, result))
 	core.profiles.changed(player, core.online())
 	return []
+
+
+## Notes the car taken over from the traffic that [param msg] names ([TakenCar]).
+static func _take_over(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> void:
+	player.taken_car = TakenCar.clean(msg.get("wagen")) if int(msg["eigen"]) == 0 else {}
+	if int(msg.get("wieder", 0)) == 1 and not player.left_car.is_empty():
+		player.left_car = {}
+		core.profiles.changed(player, core.online())
+
+
+## Out of a car taken over: it stands where it was last driven; one left before is gone.
+static func _leave_standing(core: ServerCore, player: PlayerRecord) -> void:
+	if player.taken_car.is_empty() or _in_car(player) or player.last_mode != _AUTO:
+		return
+	player.left_car = player.taken_car
+	player.taken_car = {}
+	var at := {"x": player.last_position.x, "z": player.last_position.y, "yaw": player.last_yaw}
+	player.left_car.merge(at)
+	core.profiles.changed(player, core.online())
 
 
 ## Without a kerb spot (a map without streets): beside the player, not on top of them and

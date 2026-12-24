@@ -40,6 +40,8 @@ var _current: float = DIST_START
 var walls: FootprintGrid = null
 ## First person: eyes of the figure instead of the camera behind it.
 var first_person: bool = false
+## Below the ground: only the rooms' own walls count ([method follow], `clip`).
+var enclosed := false
 ## The camera stays [constant MIN_HEIGHT] above this (the water surface while swimming) and
 ## never rises above [member ceiling_y] (below the surface while diving).
 var floor_y := 0.0
@@ -90,7 +92,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 		return
 	var back := -view_direction()
 	# Apartments lie below the map: the houses above them are no walls there.
-	var below := pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
+	var below := enclosed or pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
 	var indoors := below or (walls != null and walls.blocks(pivot))
 	var wanted := minf(distance, INDOOR_DIST_MAX) if indoors else distance
 	var free := wanted if indoors else free_distance(pivot, back, wanted, lots, floor_y)

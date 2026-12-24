@@ -5,6 +5,8 @@ Run it after every change of native/rust/Cargo.lock (a Rust test compares both):
 
     python3 tools/gen_rust_licenses.py
 
+With a crate folder and an output file it lists another program (the cinema browser).
+
 Listed is what gets linked on at least one shipped platform. Packages that only build or
 test (build scripts, macros, dev dependencies) or belong to other platforms are named under
 `nicht_enthalten`, so that the test can tell "not shipped" from "forgotten". License texts
@@ -18,9 +20,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CRATE = ROOT / "native" / "rust"
-OUT = ROOT / "resources" / "lizenzen" / "rust_pakete.json"
-OWN = "nivo_city_native"
+CRATE = Path(sys.argv[1]).resolve() if len(sys.argv) == 3 else ROOT / "native" / "rust"
+OUT = (Path(sys.argv[2]).resolve() if len(sys.argv) == 3
+       else ROOT / "resources" / "lizenzen" / "rust_pakete.json")
+OWN = {"nivo_city_native", "nivo_cinema_browser"}
 # The targets of .github/workflows/spiel.yml.
 TARGETS = [
     "x86_64-unknown-linux-gnu",
@@ -51,7 +54,7 @@ def shipped() -> set:
                    "--prefix", "none", "-f", "{p}")
         for line in tree.splitlines():
             m = re.match(r"^(\S+) v(\S+)", line)
-            if m and m.group(1) != OWN:
+            if m and m.group(1) not in OWN:
                 out.add((m.group(1), m.group(2)))
     return out
 
@@ -137,7 +140,7 @@ def main() -> None:
     }]
     left_out = []
     for meta in sorted(packages, key=lambda p: (p["name"], p["version"])):
-        if meta["name"] == OWN:
+        if meta["name"] in OWN:
             continue
         if (meta["name"], meta["version"]) in linked:
             listed.append(entry(meta, texts))
