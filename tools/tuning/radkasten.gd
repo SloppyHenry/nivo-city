@@ -1,5 +1,5 @@
 extends SceneTree
-## Which rim sizes fit under the wheel arches: how deep each car's body reaches into the tyre at
+## Which rim sizes fit under the wheel arches: how far the tyre stands out through the fender at
 ## 21 to 24 inches, straight and at full lock, in every ride height that is allowed.
 ##   godot --headless --path . --script tools/dev/start.gd -- res://tools/tuning/radkasten.gd
 ## Prints per car the biggest depth in mm per size and the largest size that is no worse than
@@ -11,6 +11,8 @@ const HEIGHTS: Array[float] = [-0.04, 0.0, 0.03]
 const SIZES: Array[int] = [21, 22, 23, 24]
 const SLACK := 0.004
 const STEP := 0.02
+## Only the outer skin counts: this far (m) inwards from the outermost point at the wheel.
+const SKIN := 0.05
 
 
 func _initialize() -> void:
@@ -83,7 +85,14 @@ func _points(scene: Node3D, wheel: Node3D, near: float) -> PackedVector3Array:
 					var p := a + (b - a) * (float(i) / n) + (c - a) * (float(k) / n)
 					if p.length() < near:
 						out.append(p)
-	return out
+	var edge := 0.0
+	for p: Vector3 in out:
+		edge = maxf(edge, absf(p.x + hub.x))
+	var skin := PackedVector3Array()
+	for p: Vector3 in out:
+		if absf(p.x + hub.x) > edge - SKIN:
+			skin.append(p)
+	return skin
 
 
 func _depth(

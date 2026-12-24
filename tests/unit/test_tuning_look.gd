@@ -92,7 +92,7 @@ func test_every_vinyl_can_be_drawn() -> void:
 	if not TuningRules.available():
 		return
 	var seen := 0
-	var size := CarVinyl.ATLAS.get_size()
+	var size := CarVinyl.atlas().get_size()
 	for group: Array in VinylList.groups():
 		var ids := VinylList.of_group(group[0])
 		assert_true(ids.size() >= 4, "group %s" % group[0])
@@ -118,7 +118,7 @@ func test_vinyl_list_in_the_workshop() -> void:
 	ui.enter()
 	ui.step_carousel(1)
 	ui.enter()
-	assert_true(ui.vinyls.visible)
+	assert_true(ui.vinyls.list.size() > 10, "the animals")
 	assert_eq(ui.view_state()["wert"], "koi")
 	assert_true(int(ui.view_state()["gewaehlt"]) > 0, "opened in its group")
 	ui.vinyls.turn(1)
