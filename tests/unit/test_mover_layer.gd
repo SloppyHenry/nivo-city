@@ -9,6 +9,7 @@ const KNOWN := {
 	"src/world/environment/snow_shelter.gd": "0xFFFFF, nur Ebene 20 beim Hauptbild aus",
 	"src/world/interiors/home_mirror.gd": "alles außer Glas-Ebene 20",
 	"src/world/interiors/home_window.gd": "nur Ebene 20 aus",
+	"src/world/terrain/water/underwater_haze.gd": "nur Wasser-Ebene 17 aus unter dem Pegel",
 }
 
 
