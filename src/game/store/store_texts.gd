@@ -39,7 +39,7 @@ static func action(shop: StoreView, target: Dictionary, me: String, life: Dictio
 		StoreAim.TILL:
 			if carried.is_empty():
 				return ""
-			if mine["kasse"] == null or int(mine["kasse"]) != int(target["i"]):
+			if int(mine["kasse"]) != int(target["i"]):
 				return "auflegen"
 			var open := carried.filter(func(p: Array) -> bool: return not bool(p[1]))
 			return "bezahlen" if open.is_empty() else "scannen"
@@ -89,7 +89,7 @@ static func back_verb(shop: StoreView, target: Dictionary, me: String) -> String
 	var id := back_ware(shop, target, me)
 	if id.is_empty():
 		return ""
-	if (shop.customers[me] as Dictionary)["kasse"] != null:
+	if (shop.customers[me] as Dictionary)["kasse"] >= 0:
 		return "Wieder einpacken"
 	return "%s zurücklegen" % (shop.wares[id] as Dictionary)["name"]
 
@@ -146,4 +146,5 @@ static func basket(shop: StoreView, me: String) -> String:
 	)
 	if count == 0:
 		return "" if str(mine["korb"]).is_empty() else "%s: noch leer" % where
-	return "%s: %d Teile · %s" % [where, count, UiFormat.money(shop.total_of(me))]
+	var pieces := "1 Teil" if count == 1 else "%d Teile" % count
+	return "%s: %s · %s" % [where, pieces, UiFormat.money(shop.total_of(me))]

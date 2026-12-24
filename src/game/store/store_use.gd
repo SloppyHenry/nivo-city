@@ -166,7 +166,7 @@ func _use() -> bool:
 func _back() -> bool:
 	if cabin.active() or StoreTexts.back_verb(shop, target, me()).is_empty():
 		return false
-	if (shop.customers[me()] as Dictionary)["kasse"] != null:
+	if (shop.customers[me()] as Dictionary)["kasse"] >= 0:
 		_ask("einpacken", -1)
 	else:
 		_ask("zurueck", -1, StoreTexts.back_ware(shop, target, me()))
@@ -218,7 +218,7 @@ func _can_try() -> bool:
 func _leave_cabin() -> void:
 	cabin.leave()
 	var mine: Dictionary = shop.customers.get(me(), {}) if shop != null else {}
-	if mine.get("kabine") != null:
+	if int(mine.get("kabine", -1)) >= 0:
 		_ask("kabine", int(mine["kabine"]))
 
 

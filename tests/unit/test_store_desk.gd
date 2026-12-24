@@ -189,15 +189,16 @@ func test_the_view_says_what_can_be_done() -> void:
 	var words := StoreTexts.tag(v, none, "anna", {})
 	assert_false(words[0].is_empty() or words[1].is_empty(), "Name und Preis stehen am Fach")
 	assert_eq(StoreTexts.basket(v, "anna"), "")
-	var c := {"korb": "", "stuecke": [[0.0, false]], "kasse": null, "kabine": null}
+	var c := {"korb": "", "stuecke": [[0.0, false]], "kasse": -1.0, "kabine": -1.0}
 	v.customers = {"anna": c}
 	var till := {"art": StoreAim.TILL, "i": 0}
 	assert_eq(StoreTexts.action(v, till, "anna", {}), "auflegen")
+	assert_true(StoreTexts.back_verb(v, none, "anna").ends_with("zurücklegen"))
 	c["kasse"] = 0.0
 	assert_eq(StoreTexts.action(v, till, "anna", {}), "scannen")
 	c["stuecke"] = [[0.0, true]]
 	assert_eq(StoreTexts.action(v, till, "anna", {}), "bezahlen")
-	assert_true(StoreTexts.basket(v, "anna").contains("1 Teile"))
+	assert_true(StoreTexts.basket(v, "anna").contains("1 Teil "))
 	v.free()
 
 

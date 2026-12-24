@@ -105,8 +105,12 @@ func _clear_shop() -> bool:
 	if not box.has_volume():
 		return false
 	for list: Array in [_inner_s] + _extra_s:
-		for surf: Array in list:
-			surf[0] = InteriorSliceRust.clear(surf[0], box)
+		for i: int in range(list.size() - 1, -1, -1):
+			var left := InteriorSliceRust.clear(list[i][0], box)
+			if (left[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+				list.remove_at(i)
+			else:
+				list[i][0] = left
 	return true
 
 

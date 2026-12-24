@@ -65,6 +65,7 @@ func _build(pieces: PackedFloat32Array) -> void:
 	for till: Dictionary in plan["kassen"]:
 		_add_till(till)
 	StoreCabin.hang_mirrors(plan, self)
+	StoreLight.hang(plan, self)
 
 
 func _add_till(till: Dictionary) -> void:
@@ -137,7 +138,7 @@ func show_state(stand: Dictionary, figure: Callable) -> void:
 	var by_till := {}
 	for id: String in customers:
 		var c: Dictionary = customers[id]
-		if c["kasse"] != null:
+		if int(c["kasse"]) >= 0:
 			by_till[int(c["kasse"])] = c
 		_carry_of(id, figure).show_load(str(c["korb"]), _loose(c))
 	for i: int in _displays.size():
@@ -185,7 +186,7 @@ func _carry_of(id: String, figure: Callable) -> StoreCarry:
 ## Meshes of what [param c] has in basket or hands: not what lies on the till, on the counter
 ## or on the delivery list.
 func _loose(c: Dictionary) -> Array:
-	if c["kasse"] != null:
+	if int(c["kasse"]) >= 0:
 		return []
 	return _meshes(c, false)
 

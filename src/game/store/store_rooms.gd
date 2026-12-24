@@ -46,6 +46,7 @@ func refresh() -> Array[StoreView]:
 		if v == null:
 			_by_house.erase(house)
 			continue
+		StoreLight.calm(room, v.plan)
 		room.add_child(v)
 		_views[i] = v
 		fresh.append(v)
