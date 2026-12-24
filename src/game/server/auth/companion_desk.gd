@@ -33,6 +33,8 @@ const ALLOWED := [
 	HomeMessage.WOHNUNG_AENDERN,
 	MusicMessage.MUSIK_AENDERN,
 	MusicMessage.MUSIK_KATALOG_HOLEN,
+	CinemaMessage.KINO_AENDERN,
+	CinemaMessage.KINO_HOLEN,
 	HomeMessage.WOHNUNG_HANDELN,
 	HomeMessage.IMMOBILIEN_HOLEN,
 	PetMessage.HAUSTIER_HOLEN,
@@ -66,6 +68,7 @@ const EVENTS := [
 	MarketMessage.MARKT_STAND,
 	MobilMessage.NAVI_ROUTE,
 	MusicMessage.MUSIK_STAND,
+	CinemaMessage.KINO_STAND,
 	PetMessage.HAUSTIER_STAND,
 ]
 ## Shifts of watched accounts that are not playing are settled this often (s).
@@ -170,6 +173,8 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 		replies = [GameMessage.error(ChatRelay.ERR_CHAT, MUTED_TEXT, msg)]
 	elif type in TAXI and (player == null or not player.connected):
 		replies = [GameMessage.error(LifeDesk.ERR_LIFE, OFFLINE_TAXI_TEXT, msg)]
+	elif type == CinemaMessage.KINO_AENDERN and _needs_figure(msg["aenderung"]):
+		replies = [GameMessage.error(CinemaDesk.ERR_CINEMA, CinemaDesk.PLACE_TEXT, msg)]
 	elif type in MarketMessage.REQUESTS:
 		replies = MarketDesk.answer(core, msg, player)
 	elif type in PhoneMessage.REQUESTS:
@@ -191,6 +196,10 @@ func _request(account: String, connection: int, raw: Dictionary) -> void:
 		else:
 			# Reaches the PC and, through [method _mirror], every app of the account.
 			_hub.deliver([reply])
+
+
+static func _needs_figure(wish: Dictionary) -> bool:
+	return str(wish.get("aktion", "")) in CinemaMessage.GAME_ONLY
 
 
 ## Own apartment: the PC sees it only while inside (then [method _mirror] tells every app),

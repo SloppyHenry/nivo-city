@@ -83,6 +83,7 @@ func players() -> Array[String]:
 func tick(delta: float) -> void:
 	deliver(core.tick(delta))
 	deliver(music_clock.tick(core, delta))
+	deliver(CinemaDesk.tick(core, delta))
 	var step := clampf(delta, 0.0, MAX_STEP)
 	for peer: ServerPeer in _peers.duplicate():
 		peer.age += step
