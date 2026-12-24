@@ -31,6 +31,10 @@ var _places := {}
 var _stats := {"seen": 0.0, "long": 0, "told": 0, "jumps": 0, "pops": 0, "near": 0, "way": 0.0}
 var _most := 0
 var _shown := 0
+## Second player, driving; the first one stands at the junction.
+var _guest := Vector3.INF
+## Time (µs) the traffic took to compute.
+var _cost := 0
 # The tour: piece, place on it, the pieces to come and the time behind a car.
 var _piece := -1
 var _s := 0.0
@@ -57,13 +61,22 @@ func run(root: Node, args: Dictionary) -> void:
 		life.controller.tick(DT)
 		if args["spieler"] == "fahrt":
 			_drive()
+		elif args["spieler"] == "zwei":
+			_drive_guest()
 		_aim()
 		if server:
 			_traffic.extra_origins = [_eye] as Array[Vector3]
+		if _guest.is_finite():
+			var others: Array[Vector3] = [_guest]
+			if server:
+				others.append(_eye)
+			_traffic.extra_origins = others
 		_traffic._apply_activity(Vector3.INF if server else _eye)
 		if not server:
 			_traffic.sim.call(&"watch", _planes)
+		var before := Time.get_ticks_usec()
 		_traffic.step(DT)
+		_cost += Time.get_ticks_usec() - before
 		life.citizens.step(DT)
 		_count(k * DT)
 		if (k + 1) % 6000 == 0:
@@ -74,10 +87,11 @@ func run(root: Node, args: Dictionary) -> void:
 
 
 func _place(player: String) -> void:
-	var at := ARENA if player != "kreuzung" else CROSSING + Vector3(14, 0, 14)
+	var stands := player in ["kreuzung", "zwei"]
+	var at := CROSSING + Vector3(14, 0, 14) if stands else ARENA
 	_piece = _nearest(at)
 	_s = _net.pieces[_piece].length * 0.5
-	if player == "kreuzung":
+	if stands:
 		_eye = at + Vector3.UP * EYE
 		_look = (CROSSING - at).normalized()
 	else:
@@ -147,6 +161,19 @@ func _drive() -> void:
 	_traffic.extra_obstacles = [Vector2(here.x, here.z)] as Array[Vector2]
 
 
+func _drive_guest() -> void:
+	var first := [_eye, _look]
+	_drive()
+	_guest = _eye
+	_eye = first[0]
+	_look = first[1]
+
+
+## Beside the second player, whose camera nobody knows.
+func _by_guest(p: Vector3) -> bool:
+	return _guest.is_finite() and p.distance_to(_guest) < 60.0
+
+
 ## Fewest pieces from [param from] to [param to], without the first.
 func _way(from: int, to: int) -> PackedInt32Array:
 	var came := {from: -1}
@@ -175,7 +202,7 @@ func _count(t: float) -> void:
 			continue
 		var p := v.position
 		var near := Vector2(p.x - _eye.x, p.z - _eye.z).length()
-		var sight := near < SIGHT and _in_view(p + Vector3.UP)
+		var sight := (near < SIGHT and _in_view(p + Vector3.UP)) or _by_guest(p)
 		var before: Vector3 = _last.get(v, p)
 		_last[v] = p
 		if before.distance_to(p) > 25.0:
@@ -224,7 +251,7 @@ func _around(car: Vehicle, all: PackedFloat64Array, t: float) -> void:
 func _jump(from: Vector3, to: Vector3, sight: bool) -> void:
 	_stats["jumps"] += 1
 	var was := from.distance_to(_eye) < SIGHT and _in_view(from + Vector3.UP)
-	_stats["pops"] += int(was or sight)
+	_stats["pops"] += int(was or sight or _by_guest(from))
 	_stats["near"] += int(minf(from.distance_to(_eye), to.distance_to(_eye)) < 60.0)
 
 
@@ -237,8 +264,8 @@ func _report(t: float) -> void:
 			close += int(v.position.distance_to(_eye) < SIGHT and _in_view(v.position + Vector3.UP))
 	_most = maxi(_most, close)
 	var mean: float = _stats["way"] / (t * maxi(1, _stands.size()))
-	var text := "SPIELERLAUF t=%.0f autos=%d fest=%d in_sicht=%d tempo=%.2f"
-	print(text % [t, _stands.size(), stuck, close, mean])
+	var text := "SPIELERLAUF t=%.0f autos=%d fest=%d in_sicht=%d tempo=%.2f ms=%.3f"
+	print(text % [t, _stands.size(), stuck, close, mean, _cost * DT / 1000.0 / t])
 
 
 func _sum_up() -> void:
