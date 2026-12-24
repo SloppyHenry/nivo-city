@@ -3,7 +3,8 @@
 
 Usage: python3 tools/dev/parking_sites.py [folder] [group]
 Reads the root extras (`parkfelder_json`, `parkanlage_json`) of every GLB in the folder (default
-assets/models/parken) and writes native/rust/src/parking/parking_sites.json. A model that is
+assets/models/parken) and puts them into native/rust/src/parking/parking_sites.json, in place
+of what the file has of that group. A drive-in cinema is free and gets no barriers. A model that is
 part of another one (`teil_von`) and has no barriers of its own is left out: its bays are in both.
 """
 import json
@@ -27,8 +28,9 @@ def loads(value):
 
 def layout(e: dict) -> dict:
     site = loads(e.get("parkanlage_json", "{}"))
-    barriers = [{k: b[k] for k in ("art", "at", "breite_m")} for b in site.get("schranken", [])]
-    lanes = {k: {"richtung": v["richtung"]} for k, v in site.get("fahrspuren", {}).items()}
+    free = site.get("art") == "autokino"
+    barriers = [] if free else [{k: b[k] for k in ("art", "at", "breite_m")} for b in site.get("schranken", [])]
+    lanes = {} if free else {k: {"richtung": v["richtung"]} for k, v in site.get("fahrspuren", {}).items()}
     return {
         "felder": loads(e["parkfelder_json"]),
         "anlage": {
@@ -42,7 +44,8 @@ def layout(e: dict) -> dict:
 def main() -> None:
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "assets/models/parken"
     group = sys.argv[2] if len(sys.argv) > 2 else "parken"
-    out = {}
+    known = json.loads(OUT.read_text()) if OUT.exists() else {}
+    out = {k: v for k, v in known.items() if not k.startswith(f"{group}/")}
     for path in sorted(folder.glob("*.glb")):
         e = extras(path)
         if not e or (e.get("teil_von") and "eingaenge_json" not in e):
