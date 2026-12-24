@@ -84,7 +84,7 @@ func test_card_shows_the_controls_of_its_desk() -> void:
 	assert_eq(card._sliders["licht/nebel"].value, 0.5, "automatic")
 	var sent: Array = []
 	card.changed.connect(func(p: String, k: String, v: Variant) -> void: sent.append([p, k, v]))
-	card._sliders["ton/echo"].value = 0.5
+	card._sliders["ton/echo"].value_changed.emit(0.5)
 	card._colors[3].pressed.emit()
 	assert_eq(sent, [["ton", "echo", 0.5], ["licht", "farbe", 2]])
 	card.free()

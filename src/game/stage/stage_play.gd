@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 func _look() -> void:
 	var venue := use.venues.venue(_desk["haus"])
 	var i: int = _desk["platz"]
-	var turn := Basis(Vector3.UP, venue.yaw(i))
+	var turn := Basis(Vector3.UP, venue.yaw(i) + PI)
 	_view.global_transform = Transform3D(
 		turn * Basis(Vector3.RIGHT, -deg_to_rad(DOWN)),
 		venue.spot(i) + Vector3.UP * EYE.x + turn * Vector3.FORWARD * EYE.y
