@@ -39,3 +39,37 @@ func test_sweep_removes_only_stale() -> void:
 	assert_true(FileAccess.file_exists(ROOT.path_join("city_neontal_d41d8cd9.cache")))
 	assert_false(FileAccess.file_exists(ROOT.path_join("streets_bonn_0c199e9a.cache")))
 	assert_false(DirAccess.dir_exists_absolute(ROOT.path_join("meshes")))
+
+
+func test_mesh_versions_per_model() -> void:
+	var now := 1_000_000
+	var times := {
+		"a+haus~1.res": now - 40,
+		"a+haus~2.res": now - 10,
+		"a+haus~3.res": now - 30,
+		"a+haus~4.res": now - 20,
+		"b~1.res": now - 10 * BuildingMeshCache.KEEP_SECONDS,
+		"c~1.res": now - 2 * BuildingMeshCache.KEEP_SECONDS,
+		"c~2.res": now - 5,
+		"d~1.tmp.res": now - 5,
+		"e~1.tmp.res": now - 2 * BuildingMeshCache.TMP_SECONDS,
+		"alt.res": now,
+	}
+	var gone := Array(BuildingMeshCache.outdated(times, now))
+	gone.sort()
+	assert_eq(gone, ["a+haus~1.res", "alt.res", "c~1.res", "e~1.tmp.res"])
+
+
+func test_first_write_starts_sweep() -> void:
+	var old := BuildingMeshCache.DIR.path_join("ohne_trenner_test.res")
+	_touch(old)
+	BuildingMeshCache._swept = false
+	var glb := "res://test_cache_sweep.glb"
+	BuildingMeshCache.write(glb, BuildingMeshCache.new())
+	for i: int in 200:
+		if not FileAccess.file_exists(old):
+			break
+		OS.delay_msec(10)
+	assert_false(FileAccess.file_exists(old), "Schreiben räumt auf")
+	assert_true(FileAccess.file_exists(BuildingMeshCache._path(glb)), "neuer Eintrag bleibt")
+	DirAccess.remove_absolute(BuildingMeshCache._path(glb))

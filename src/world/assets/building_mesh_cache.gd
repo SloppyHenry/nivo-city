@@ -10,6 +10,15 @@ const DIR := "user://cache/modelle"
 const MESH_VERSION := 5
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
+## Versions per model that may stay, so checkouts and languages in parallel use
+## don't delete each other's entries.
+const KEEP := 3
+## Age after which only the newest version of a model stays.
+const KEEP_SECONDS := 86400
+## Age after which a `.tmp.res` counts as an aborted write.
+const TMP_SECONDS := 3600
+
+static var _swept := false
 
 @export var near: ArrayMesh = null
 @export var far: Mesh = null
@@ -40,6 +49,7 @@ static func read(glb: String, language: String = "") -> BuildingMeshCache:
 ## Stores [entry] atomically (.tmp.res first, then rename); false on error.
 static func write(glb: String, entry: BuildingMeshCache, language: String = "") -> bool:
 	DirAccess.make_dir_recursive_absolute(DIR)
+	_sweep_once()
 	var p := _path(glb, language)
 	var tmp := p.get_basename() + ".tmp.res"
 	if ResourceSaver.save(entry, tmp) != OK:
@@ -65,22 +75,43 @@ static func _path(glb: String, language: String = "") -> String:
 	return DIR.path_join("%s%s%s.res" % [key.replace("/", "+"), SEP, id.md5_text()])
 
 
-## Deletes write leftovers and, per model, all versions except the newest; number of deleted files.
+## Cleans up [constant DIR] by the rules of [method outdated]; number of deleted files.
 static func sweep() -> int:
-	var newest := {}
-	var removed := 0
+	var times := {}
 	for f: String in DirAccess.get_files_at(DIR):
-		var path := DIR.path_join(f)
-		if f.ends_with(".tmp.res") or not f.contains(SEP):
-			removed += int(DirAccess.remove_absolute(path) == OK)
-			continue
-		var model := f.get_slice(SEP, 0)
-		var old: String = newest.get(model, "")
-		if old.is_empty():
-			newest[model] = path
-			continue
-		var keep_new := FileAccess.get_modified_time(path) >= FileAccess.get_modified_time(old)
-		removed += int(DirAccess.remove_absolute(old if keep_new else path) == OK)
-		if keep_new:
-			newest[model] = path
+		times[f] = FileAccess.get_modified_time(DIR.path_join(f))
+	var removed := 0
+	for f: String in outdated(times, int(Time.get_unix_time_from_system())):
+		removed += int(DirAccess.remove_absolute(DIR.path_join(f)) == OK)
 	return removed
+
+
+## Files to delete out of [param times] (name to change time) at [param now]: aborted
+## writes and, per model, versions beyond [constant KEEP] or older than [constant KEEP_SECONDS].
+## The newest version of a model always stays.
+static func outdated(times: Dictionary, now: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	var versions := {}
+	for f: String in times:
+		if f.ends_with(".tmp.res"):
+			if now - int(times[f]) > TMP_SECONDS:
+				out.append(f)
+		elif not f.contains(SEP):
+			out.append(f)
+		else:
+			(versions.get_or_add(f.get_slice(SEP, 0), []) as Array).append(f)
+	for list: Array in versions.values():
+		list.sort_custom(func(a: String, b: String) -> bool: return times[a] > times[b])
+		for i: int in range(1, list.size()):
+			if i >= KEEP or now - int(times[list[i]]) > KEEP_SECONDS:
+				out.append(list[i])
+	return out
+
+
+## Once per process, with the first write: runs that skip the main menu
+## (tools, tests) never reach [CacheSweep], but fill the same folder.
+static func _sweep_once() -> void:
+	if _swept:
+		return
+	_swept = true
+	WorkerThreadPool.add_task(sweep, false, "BuildingMeshCache")
