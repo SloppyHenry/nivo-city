@@ -17,6 +17,8 @@ const SECOND := {
 	"modell": "car_micro_city",
 	"lack": "#ffe14a",
 	"finish": 5,
+	"felge": "nc_felge_spinner",
+	"felge_art": 3,
 	"lagen":
 	[
 		{"motiv": "rauten", "farben": ["#2a1450", "#ff2fd0"]},
@@ -197,6 +199,10 @@ func _say(step: String, car: Node3D, plan: Dictionary) -> void:
 			missing.append(slot)
 	if plan.has("felge") and car.find_child("Felge", true, false) == null:
 		missing.append("felge")
+	if int(plan.get("felge_art", 0)) == 3:
+		var rim := car.find_child("Felge", true, false).get_child(0) as MeshInstance3D
+		if rim.get_surface_override_material(0) is not ShaderMaterial:
+			missing.append("Chromfelge")
 	var film: ShaderMaterial = model.get("look").get("_paint")[0].next_pass
 	var layers: int = (plan.get("lagen", [1]) as Array).size()
 	var kinds: PackedInt32Array = (
