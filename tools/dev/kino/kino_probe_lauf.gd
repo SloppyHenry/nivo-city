@@ -9,44 +9,7 @@ const EVENING := 1410.0
 const FILM := "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
 ## The next one in the list (Sintel, CC-BY).
 const SECOND := "https://www.youtube.com/watch?v=eRsGyueVLvQ"
-## Pictures: name, eye and goal in the model's space.
-const LUMO_VIEWS := {
-	"vorplatz": [Vector3(11, 3, -15), Vector3(0, 8, 0)],
-	"eingang": [Vector3(3, 1.7, -6), Vector3(1.5, 1.8, 6)],
-	"seite": [Vector3(-60, 16, -34), Vector3(0, 6, 25)],
-	"foyer": [Vector3(-10, 2.2, 2.2), Vector3(12, 2.5, 12)],
-	"galerie": [Vector3(-24, 8, 13), Vector3(6, 3, 5)],
-	"gang": [Vector3(0.2, 1.8, 16.5), Vector3(0.4, 1.6, 48)],
-	"saal_1": [Vector3(-13.6, 9.5, 18.2), Vector3(-14.75, 6, 48)],
-	"saal_1_vorn": [Vector3(-25, 3, 46), Vector3(-12, 4, 20)],
-	"saal_2": [Vector3(6, 5.1, 23.6), Vector3(27, 2.4, 24.4)],
-	"saal_3": [Vector3(6, 5.2, 40.8), Vector3(27, 2.4, 41.6)],
-	"saal_4": [Vector3(6, 10.8, 23.6), Vector3(27, 8.2, 24.4)],
-	"saal_5": [Vector3(6, 10.6, 40.8), Vector3(27, 8.2, 41.6)],
-	"wc": [Vector3(-14, 1.8, 16.2), Vector3(-20, 1, 24)],
-	"treppenhaus": [Vector3(2.4, 1.8, 50.8), Vector3(-1.5, 2.6, 55)],
-}
-const YARD_VIEWS := {
-	"einfahrt": [Vector3(-34, 5, -50), Vector3(-8, 4, 0)],
-	"hof_oben": [Vector3(34, 26, -44), Vector3(0, 0, 4)],
-	"leinwand": [Vector3(0, 3, -12), Vector3(0, 9, 31)],
-	"terrasse": [Vector3(16, 2.4, -19), Vector3(-4, 1.8, -26)],
-	"snackbar": [Vector3(-3, 2, -20.5), Vector3(1, 1.6, -27)],
-}
-## Way of a guest from the forecourt into the first hall (x, z).
-const WAY: Array[Vector2] = [
-	Vector2(2.25, -9), Vector2(2.25, 5), Vector2(0.2, 12), Vector2(0.2, 16.5)
-]
-## Way of a car (x, z): the street, the gate, down the lane, into a bay of the front row.
-const DRIVE: Array[Vector2] = [
-	Vector2(-25.8, -44),
-	Vector2(-25.8, -30),
-	Vector2(-25.8, -12),
-	Vector2(-25.6, 6),
-	Vector2(-23.6, 12.6),
-	Vector2(-20.6, 16.9),
-	Vector2(-17.2, 21.0),
-]
+const Views := preload("res://tools/dev/kino/kino_blicke.gd")
 
 var _site: Transform3D
 
@@ -66,11 +29,11 @@ func start() -> void:
 	var only := Array(OS.get_cmdline_user_args())
 	var all := not PARTS.any(func(p: String) -> bool: return p in only)
 	if (all or "lumo" in only) and _find("xxl_kino"):
-		await _look_around(LUMO_VIEWS, "lumo_")
+		await _look_around(Views.LUMO_VIEWS, "lumo_")
 	if (all or "film" in only) and _find("xxl_kino"):
 		await _film()
 	if (all or "hof" in only) and _find("autokino"):
-		await _look_around(YARD_VIEWS, "hof_")
+		await _look_around(Views.YARD_VIEWS, "hof_")
 		await _drive_in()
 	print("KINO ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
@@ -115,9 +78,13 @@ func _picture(label: String, view: Array) -> void:
 	await _save(label)
 
 
-## Waits for the rooms of the building, as they load while one walks up to the door.
+## Loads the rooms of the building as for a player who comes back into it.
 func _room_there() -> void:
 	var from := Time.get_ticks_msec()
+	var streamer := _use.life.streamer
+	for i: int in streamer.site_count():
+		if streamer.site_transform(i).origin.distance_to(_site.origin) < 1.0:
+			streamer.request_floor(i, 0)
 	while _use.life.streamer.loaded().is_empty() and Time.get_ticks_msec() - from < 60000:
 		await get_tree().process_frame
 	var ms := Time.get_ticks_msec() - from
@@ -138,12 +105,12 @@ func _film() -> void:
 	_clock(EVENING)
 	_modes.avatar.visible = true
 	_modes.avatar.camera.make_current()
-	_set_down(Vector3(WAY[0].x, 0.0, WAY[0].y))
+	_set_down(Vector3(Views.WAY[0].x, 0.0, Views.WAY[0].y))
 	await _wait(6.0)
-	for p: Vector2 in WAY.slice(1):
+	for p: Vector2 in Views.WAY.slice(1):
 		await _walk_to(_site * Vector3(p.x, 0.0, p.y))
 	var at := _site.affine_inverse() * _modes.avatar.position
-	_check(Vector2(at.x, at.z).distance_to(WAY[-1]) < 0.6, "zu Fuß bis zum Gang, bei %s" % at)
+	_check(Vector2(at.x, at.z).distance_to(Views.WAY[-1]) < 0.6, "zu Fuß bis zum Gang, bei %s" % at)
 	_reach()
 	var seat := _seat_in(1)
 	_check(seat.size() == 2, "freier Platz in Saal 1")
@@ -159,12 +126,12 @@ func _film() -> void:
 	_check(str(client.state.cinema.get("saal", "")) == "saal_1_max", "Server sieht den Saal")
 	await _save("film_vorher")
 	_wish({"aktion": "teilen", "link": FILM})
-	await _wait(20.0)
+	await _film_there()
 	var visit := get_tree().current_scene.get_node("Kinobesuch") as CinemaVisit
 	_check(visit.film.is_running(), "Film läuft: %s" % client.state.cinema.get("film", {}))
 	_check(HallLights.level(1) < 0.01, "Saallicht aus (%.2f)" % HallLights.level(1))
 	await _save("film_sitz")
-	var hall: Array = LUMO_VIEWS["saal_1"]
+	var hall: Array = Views.LUMO_VIEWS["saal_1"]
 	_look(_site * (hall[0] as Vector3), _site * (hall[1] as Vector3))
 	await _wait(1.0)
 	await _save("film_saal")
@@ -176,6 +143,18 @@ func _film() -> void:
 	await _playlist()
 	_use._leave()
 	await _wait(1.0)
+
+
+## Waits until the film has told its length, then a while for the picture.
+func _film_there() -> void:
+	var from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < 90000:
+		var film: Dictionary = _use.client.state.cinema.get("film", {})
+		if int(film.get("dauer_ms", 0)) > 0:
+			break
+		await get_tree().process_frame
+	print("  Film da nach %d ms" % (Time.get_ticks_msec() - from))
+	await _wait(10.0)
 
 
 ## A second film waits in the list; skipping brings it to the screen.
@@ -199,7 +178,7 @@ func _open_air() -> void:
 	var client := _use.client
 	_check(str(client.state.cinema.get("saal", "")) == "autokino", "Server sieht das Autokino")
 	_wish({"aktion": "teilen", "link": FILM})
-	await _wait(15.0)
+	await _film_there()
 	var visit := get_tree().current_scene.get_node("Kinobesuch") as CinemaVisit
 	_check(visit.film.is_running(), "Film läuft im Autokino")
 	await _save("hof_film_blick")
@@ -256,7 +235,7 @@ func _seat_in(hall: int) -> Array:
 ## A car drives from the street through the gate into a bay, on its own wheels.
 func _drive_in() -> void:
 	var drive := get_tree().current_scene.get_node("DriveController") as DriveController
-	var from := _site * Vector3(DRIVE[0].x, 0.0, DRIVE[0].y)
+	var from := _site * Vector3(Views.DRIVE[0].x, 0.0, Views.DRIVE[0].y)
 	var car := drive.build_car(
 		NeonPalette.NEON_CYAN,
 		&"car_convertible",
@@ -264,7 +243,7 @@ func _drive_in() -> void:
 		_site.basis.get_euler().y
 	)
 	car.set_physics_process(false)
-	for p: Vector2 in DRIVE.slice(1):
+	for p: Vector2 in Views.DRIVE.slice(1):
 		var goal := _site * Vector3(p.x, 0.0, p.y)
 		var there := await _steer_to(car, Vector2(goal.x, goal.z))
 		_check(there, "Auto bei %s, Höhe %.2f" % [p, car.position.y])

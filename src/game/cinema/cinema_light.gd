@@ -12,6 +12,7 @@ var _share: float = 1.0
 ## Moves towards the light for [param state] of [param hall]; [param on]: its film is on screen.
 func update(tree: SceneTree, hall: String, state: Dictionary, on: bool, delta: float) -> void:
 	var number := number_of(hall)
+	HallLights.follow(tree, number, delta)
 	if number != _hall:
 		if _hall > 0:
 			HallLights.dim(tree, _hall, 1.0)

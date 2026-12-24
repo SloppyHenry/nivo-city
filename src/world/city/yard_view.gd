@@ -35,6 +35,7 @@ func _fill(key: String) -> void:
 	if rooms != null:
 		var mi := MeshInstance3D.new()
 		mi.mesh = rooms
+		InteriorLook.apply(mi)
 		mi.visibility_range_end = ROOMS_FAR
 		add_child(mi)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):

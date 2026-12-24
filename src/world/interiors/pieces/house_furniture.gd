@@ -252,7 +252,8 @@ func _light(piece: InteriorPiece, xf: Transform3D, g: Dictionary) -> void:
 		light.distance_fade_enabled = true
 		light.distance_fade_begin = LIGHT_FADE
 		light.distance_fade_length = LIGHT_FADE * 0.5
-		HallLights.join(light, g)
+		if int(g.get(HallLights.FIELD, 0)) > 0:
+			HallLights.join(light, g)
 		add_child(light)
 
 

@@ -23,8 +23,13 @@ const HALL_SHARE := 2.4
 const GLOW := &"glow_max"
 ## Seconds from bright to dark.
 const FADE := 2.5
+## Seconds until the lights of a hall one enters are up.
+const ENTER := 0.6
 
 static var _looks: Dictionary[int, ShaderMaterial] = {}
+## How far the lights of each hall are up as the player is there. They cast no shadows and would
+## shine through the walls into the rooms next door; 0 = all rooms that are no hall.
+static var _near: Dictionary[int, float] = {0: 1.0}
 
 
 ## Lights of a cinema: {pos, farbe, energie, weite, saal}; [] for any other house.
@@ -36,15 +41,11 @@ static func plan(ex: Dictionary, lights: Array[Dictionary], rooms: Array) -> Arr
 		return out
 	for l: Dictionary in lights:
 		var pos: Vector3 = l["pos"]
-		var reach := REACH_MIN
-		for r: Dictionary in rooms:
-			var box := _box(r)
-			if box.has_point(pos):
-				reach = maxf(box.size.x, box.size.z) * REACH_SHARE
-		reach = clampf(reach, REACH_MIN, REACH_MAX)
+		var reach := _reach(pos, rooms)
 		var one := InteriorLights.one(
 			pos, l["farbe"], ENERGY * pow(reach / REACH_MIN, GROWTH), reach
 		)
+		one[FIELD] = 0
 		for hall: String in halls:
 			for part: String in halls[hall].get("lichter", []):
 				if str(l["name"]).ends_with(NAME + part):
@@ -52,6 +53,17 @@ static func plan(ex: Dictionary, lights: Array[Dictionary], rooms: Array) -> Arr
 					one["energie"] *= HALL_SHARE
 		out.append(one)
 	return out
+
+
+## Reach of a light at [param pos]: by the smallest room around it, as the box of a hall also
+## holds the rooms below its rows.
+static func _reach(pos: Vector3, rooms: Array) -> float:
+	var side := INF
+	for r: Dictionary in rooms:
+		var box := _box(r)
+		if box.has_point(pos):
+			side = minf(side, maxf(box.size.x, box.size.z))
+	return REACH_MIN if is_inf(side) else clampf(side * REACH_SHARE, REACH_MIN, REACH_MAX)
 
 
 ## Hall number of each lamp in the furniture list: {index: hall}.
@@ -73,24 +85,46 @@ static func look(hall: int) -> ShaderMaterial:
 	return _looks[hall]
 
 
-## Puts [param light] under the switch of the hall in [param data] ([constant FIELD]).
+## Puts [param light] under the switch of the hall in [param data], if it has a [constant FIELD].
 static func join(light: Light3D, data: Dictionary) -> void:
-	var hall := int(data.get(FIELD, 0))
-	if hall == 0:
+	if not data.has(FIELD):
 		return
+	var hall := int(data[FIELD])
 	light.set_meta(GROUP, [hall, light.light_energy])
 	light.add_to_group(GROUP)
-	light.light_energy *= level(hall)
+	light.light_energy *= level(hall) * near(hall)
+
+
+## How far the lights of hall [param hall] are up as the player is there, 0 to 1.
+static func near(hall: int) -> float:
+	return _near.get(hall, 0.0)
+
+
+## The player is in hall [param hall] now (0 = in none); call every frame.
+static func follow(tree: SceneTree, hall: int, delta: float) -> void:
+	_near[hall] = near(hall)
+	for other: int in _near:
+		var wanted := 1.0 if other == hall else 0.0
+		if _near[other] != wanted:
+			_near[other] = move_toward(_near[other], wanted, delta / ENTER)
+			_shine(tree, other)
 
 
 ## How bright hall [param hall] is, 0 to 1.
 static func level(hall: int) -> float:
+	if hall == 0:
+		return 1.0
 	return float(look(hall).get_shader_parameter(GLOW)) / InteriorLook.NEON_INSIDE
 
 
 ## Sets the light of hall [param hall] to [param share].
 static func dim(tree: SceneTree, hall: int, share: float) -> void:
 	look(hall).set_shader_parameter(GLOW, InteriorLook.NEON_INSIDE * share)
+	_shine(tree, hall)
+
+
+static func _shine(tree: SceneTree, hall: int) -> void:
+	var share := level(hall) * near(hall)
 	for node: Node in tree.get_nodes_in_group(GROUP):
 		var own: Array = node.get_meta(GROUP)
 		if int(own[0]) == hall:

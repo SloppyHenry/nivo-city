@@ -53,12 +53,44 @@ func test_every_hall_has_a_light_of_its_own() -> void:
 		assert_true(lights.has(hall), "Licht für Saal %d" % hall)
 
 
+func test_lights_below_a_hall_stay_small() -> void:
+	for l: Dictionary in _model().floor_data(0, false)["lichter"]:
+		var pos: Vector3 = l["pos"]
+		if pos.z > 15.0 and pos.z < 24.0 and pos.y < 3.0 and pos.x < -2.0:
+			assert_eq(l["weite"], HallLights.REACH_MIN, str(pos))
+
+
 func test_the_house_light_follows_the_film() -> void:
 	assert_eq(CinemaLight.number_of("saal_3_paerchen"), 3)
 	assert_eq(CinemaLight.number_of("autokino"), 0)
 	assert_eq(CinemaLight.wanted_for({}), 1.0)
 	assert_eq(CinemaLight.wanted_for({"film": {"video": "a"}, "laeuft": true}), 0.0)
 	assert_eq(CinemaLight.wanted_for({"film": {"video": "a"}}), CinemaLight.PAUSED)
+
+
+func test_only_the_hall_one_is_in_is_lit() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	assert_eq(_hall_light(3), 0.0)
+	assert_eq(_hall_light(0), 2.0)
+	HallLights.follow(tree, 3, HallLights.ENTER)
+	assert_almost_eq(_hall_light(3), 2.0, 0.001)
+	assert_eq(_hall_light(0), 0.0)
+	HallLights.dim(tree, 3, 0.5)
+	assert_almost_eq(_hall_light(3), 1.0, 0.001)
+	HallLights.dim(tree, 3, 1.0)
+	HallLights.follow(tree, 0, HallLights.ENTER)
+	assert_eq(_hall_light(3), 0.0)
+	assert_eq(_hall_light(0), 2.0)
+
+
+## Energy of a light of strength 2 in hall [param hall] as it is lit now.
+func _hall_light(hall: int) -> float:
+	var light := OmniLight3D.new()
+	light.light_energy = 2.0
+	HallLights.join(light, {HallLights.FIELD: hall})
+	var energy := light.light_energy
+	light.free()
+	return energy
 
 
 func test_people_recline_where_the_model_says_so() -> void:
