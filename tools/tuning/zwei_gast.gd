@@ -19,6 +19,7 @@ const SECOND := {
 	"finish": 5,
 	"felge": "nc_felge_spinner",
 	"felge_art": 3,
+	"kofferraum": "nc_koffer_anlage_3",
 	"lagen":
 	[
 		{"motiv": "rauten", "farben": ["#2a1450", "#ff2fd0"]},
@@ -95,6 +96,12 @@ func _anna() -> void:
 	_modes().call("_enter", 2)
 	await create_timer(1.0).timeout
 	print("NACHT Anna sitzt im eigenen Auto: ", drive.get("driving_own"))
+	_client.call(
+		"request",
+		func(id: int, me: String) -> Dictionary:
+			var message: GDScript = load("res://src/game/net/music_message.gd")
+			return message.call("change", id, me, {"aktion": "laut", "an": true})
+	)
 	Input.action_press(&"car_forward")
 	await create_timer(1.5).timeout
 	Input.action_release(&"car_forward")
@@ -163,12 +170,37 @@ func _ben() -> void:
 	await _for("faehrt")
 	await create_timer(3.0).timeout
 	await _say("3", _driven(), SECOND)
+	await _hear(true)
 	if _parked() != null:
 		print("NACHT FEHLER Ben 3: das gefahrene Auto steht auch noch geparkt da")
 	await _for("steht")
 	await create_timer(3.0).timeout
 	await _say("4", _parked(), SECOND)
+	await _hear(false)
 	await create_timer(6.0).timeout
+
+
+## Whether Ben hears Anna's stereo as [param loud] says: one voice at her car, or none.
+func _hear(loud: bool) -> void:
+	await create_timer(3.0).timeout
+	var stereo := root.find_child("CarStereo", true, false)
+	var voices: Array = stereo.get("_slots").filter(
+		func(v: Node) -> bool: return not str(v.get("player_id")).is_empty()
+	)
+	var ok := voices.size() == int(loud)
+	print(
+		(
+			"NACHT %s hört %d Anlagen, spielt %s"
+			% [
+				"Ben" if ok else "FEHLER Ben",
+				voices.size(),
+				voices.map(
+					func(v: Node) -> Array:
+						return [v.get("playing"), v.get("volume_db"), v.get("_url")]
+				)
+			]
+		)
+	)
 
 
 ## Buys [param plan] like the workshop does and waits until the server agreed.
