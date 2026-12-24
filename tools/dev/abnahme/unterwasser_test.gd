@@ -288,8 +288,9 @@ func _sv() -> SubViewport:
 
 
 func _frames(n: int) -> void:
-	LIGHTS_OFF.apply(root, _args)
 	for i: int in n:
+		if i % 15 == 0:  # again and again: plants and fish only appear on the first dive
+			LIGHTS_OFF.apply(root, _args)
 		await process_frame
 
 
