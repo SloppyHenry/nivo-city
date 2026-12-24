@@ -125,3 +125,24 @@ func test_editor_sets_a_berth_only_on_water() -> void:
 	t.press(Vector2(0, 19))
 	assert_eq(t.map.places.size(), 1)
 	assert_eq(BoatBerths.of(t.map, null).size(), 1, "gesetzter Liegeplatz ist nutzbar")
+
+
+## Every berth of the shipped map lies on open water: the city river runs on below the hills of
+## the map, there is no boat to be seen.
+func test_berths_of_neontal_lie_on_open_water() -> void:
+	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var f := TerrainCodec.decode(m.terrain)
+	WaterQuery.use_city(WorldGround.load_map(WorldGround.MAP), WorldGround.MIN_RIVER)
+	WaterQuery.use_field(f)
+	var b := _boat(Vector2.ZERO, 0.0)
+	var count := 0
+	for p: Dictionary in m.places:
+		if str(p["art"]) != "liegeplatz":
+			continue
+		count += 1
+		var at := Vector2(p["x"], p["z"])
+		assert_true(b.fits(at, deg_to_rad(p["richtung"])), "%s: freies Wasser" % p["name"])
+		assert_true(f.height_at(at.x, at.y) < 0.05, "%s: nicht unter dem Gelände" % p["name"])
+		b.place(at, deg_to_rad(p["richtung"]))
+		assert_eq(b.exit_spot(Vector2(0.35, 0.3)).z, 1.0, "%s: Ufer in Reichweite" % p["name"])
+	assert_true(count >= 3, "%d Liegeplätze" % count)

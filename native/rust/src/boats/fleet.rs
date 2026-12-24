@@ -1,7 +1,7 @@
 //! The boats of a map on the server: where they lie, who drives which one, and that an
 //! abandoned one finds its way back to its berth.
 
-use super::{HALF, REACH, V2, bow, distance};
+use super::{HALF, REACH, V2, bow, distance, water_at};
 use crate::sim::traffic_wreck::overlap_sized;
 use crate::water::query::Scene;
 
@@ -161,7 +161,7 @@ impl Fleet {
 fn floats(water: &Scene, from: V2, at: V2, yaw: f32) -> bool {
     let f = bow(yaw);
     let deep = |p: V2| {
-        let s = water.sample(p[0], p[1]);
+        let s = water_at(water, p);
         s.wet() && s.depth() >= SHALLOW
     };
     let ends = [-0.8, 0.0, 0.8].map(|k| [at[0] + f[0] * HALF[1] * k, at[1] + f[1] * HALF[1] * k]);
@@ -179,7 +179,7 @@ fn floats(water: &Scene, from: V2, at: V2, yaw: f32) -> bool {
     };
     (1..=n).all(|i| {
         let (a, b) = (on(i - 1), on(i));
-        let (a, b) = (water.sample(a[0], a[1]), water.sample(b[0], b[1]));
+        let (a, b) = (water_at(water, a), water_at(water, b));
         b.wet() && b.depth() >= SHALLOW && (!a.wet() || (a.level - b.level).abs() < FALL)
     })
 }

@@ -24,18 +24,29 @@ static func measure(test: Object, boat: Node3D, name: String) -> void:
 		print("BOOTE TIEFGANG %s %s" % [name, info])
 
 
+## The boat must lie under the open sky: no ground drawn over it.
+static func open_sky(test: Object, boat: Node3D) -> void:
+	var tiles: Node = (test.call("_scene") as Node).get_node_or_null(^"TerrainView")
+	var over := NAN if tiles == null else _surface(tiles, boat.global_position, 0)
+	var free: bool = is_nan(over) or over < float(boat.get("surface")) + 0.05
+	test.call("check", "Liegeplatz %d unter freiem Himmel" % boat.get("nr"), free, "%.2f" % over)
+
+
 ## Depth of the keel [param z] m ahead of the middle below the drawn surface; NAN without one.
 static func _below(test: Object, boat: Node3D, z: float) -> float:
 	var p: Vector3 = boat.global_transform * Vector3(0.0, 0.0, z)
 	return _surface(test.call("_scene"), p) - p.y
 
 
-## Height of the highest visible water triangle over or under [param p].
-static func _surface(scene: Node, p: Vector3) -> float:
+## Height of the highest visible triangle of layer [param layer] (0 = any) over or under
+## [param p].
+static func _surface(scene: Node, p: Vector3, layer := LAYER) -> float:
 	var top := NAN
 	for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
 		var inst := node as MeshInstance3D
-		if inst.layers != LAYER or not inst.is_visible_in_tree() or inst.mesh == null:
+		if layer != 0 and inst.layers != layer:
+			continue
+		if not inst.is_visible_in_tree() or inst.mesh == null:
 			continue
 		if str(inst.get_path()).contains(MIST):
 			continue

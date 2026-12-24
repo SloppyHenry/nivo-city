@@ -375,3 +375,36 @@ fn a_berth_snaps_to_the_bank() {
         "no water there"
     );
 }
+
+/// The city river runs on below a hill of the map: no water for boats there, open beside it.
+#[test]
+fn a_river_below_the_ground_is_land() {
+    let mut water = river();
+    let (cols, rows, cell) = (100, 20, 8.0);
+    let (ox, oz) = (-400.0, -80.0);
+    // Flat in the west, 8 m high from x = 80 on.
+    water.field.heights = (0..cols * rows)
+        .map(|i| {
+            if ox + (i % cols) as f32 * cell > 80.0 {
+                8.0
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    water.field.water = vec![0; (cols * rows) as usize];
+    (water.field.cols, water.field.rows) = (cols, rows);
+    (water.field.ox, water.field.oz, water.field.cell) = (ox, oz, cell);
+    let w = World::of(water);
+    assert!(w.around().fits([-100.0, 0.0], FRAC_PI_2), "open water");
+    assert!(!w.around().fits([200.0, 0.0], FRAC_PI_2), "below the hill");
+    assert!(super::berth::near(&w.around(), [200.0, 0.0]).is_none());
+    assert!(super::berth::near(&w.around(), [-100.0, 0.0]).is_some());
+    let mut b = at(0.0, 0.0, FRAC_PI_2);
+    w.run(&mut b, 20.0, 1.0, 0.0);
+    assert!(
+        b.at[0] > 50.0 && b.at[0] < 85.0,
+        "stops at the hill: {}",
+        b.at[0]
+    );
+}

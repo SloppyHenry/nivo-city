@@ -16,6 +16,7 @@ static func run(test: Object, boats: Array) -> void:
 
 static func _in_and_out(test: Object, boat: Node3D) -> void:
 	var what := "Liegeplatz %d" % boat.get("nr")
+	load("res://tools/dev/abnahme/boote_wasser.gd").call("open_sky", test, boat)
 	var physics: Object = boat.get("physics")
 	var bank: Vector3 = physics.call("exit_spot", Vector2(0.35, 0.3))
 	test.call("_stand", Vector2(bank.x, bank.y))
