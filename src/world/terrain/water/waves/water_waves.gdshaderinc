@@ -71,6 +71,10 @@ vec2 rain_layer(vec2 p, float rain, float seed) {
 
 // Fine rings of falling rain, two layers, only near the camera (`dist` in m).
 vec2 rain_rings(vec2 p, float dist) {
+	// Water under a roof (an including shader defines WATER_ROOFED) gets no rain rings.
+#ifdef WATER_ROOFED
+	return vec2(0.0);
+#else
 	float rain = wave_info.y;
 	if (rain <= 0.01 || dist > RAIN_FAR) {
 		return vec2(0.0);
@@ -78,6 +82,7 @@ vec2 rain_rings(vec2 p, float dist) {
 	float near = 1.0 - smoothstep(RAIN_FAR * 0.4, RAIN_FAR, dist);
 	vec2 s = rain_layer(p, rain * 0.8, 0.0) + rain_layer(p + 0.27, rain * 0.6, 17.0);
 	return s * near;
+#endif
 }
 
 // Foam of splashes broken into flakes: a threshold on fine noise, never more than a quarter

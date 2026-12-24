@@ -4,6 +4,7 @@ use super::frame::{self, Frame, pack};
 use super::lamp::PALETTE;
 use super::rig::{Hall, Kind, Rig};
 use super::scene::{self, Scene};
+use super::screen::{self, Screen};
 use super::space::hit;
 use crate::leben::musik::KATALOG;
 
@@ -204,4 +205,40 @@ fn rays_end_at_the_walls_and_fields_pack() {
     let mut fields = [0.0; 12];
     fields[4] = 1.0;
     assert_eq!(pack(&fields), [0.0, 56.0, 0.0, 0.0]);
+}
+
+fn wall(title: &str, ms: i64, desk: &Desk) -> Screen {
+    screen::at(title, 7, &beat::at(title, ms), ms, desk, false, 4)
+}
+
+#[test]
+fn led_walls_change_pictures_but_never_blink() {
+    let title = "kevin_macleod_in_ether_vox";
+    let desk = Desk::default();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut last = wall(title, 0, &desk);
+    for ms in (STEP_MS..180_000).step_by(STEP_MS as usize) {
+        let now = wall(title, ms, &desk);
+        assert!((now.bright - last.bright).abs() < 0.003, "{ms}");
+        assert!((0.79..=1.001).contains(&now.bright));
+        if now.picture != last.picture {
+            assert_eq!(now.before, last.picture);
+            assert!(now.fade < 0.05, "{ms}: cut");
+        }
+        seen.insert(now.picture);
+        last = now;
+    }
+    assert!(seen.len() >= 3, "{seen:?}");
+}
+
+#[test]
+fn led_walls_obey_desk_and_silence() {
+    let title = "kevin_macleod_in_ether_vox";
+    let half = wall(title, 9000, &Desk::read(r#"{"hell": 0.5}"#));
+    assert!(half.bright < 0.51);
+    assert_eq!(
+        wall(title, 9000, &Desk::read(r#"{"blackout": true}"#)).bright,
+        0.0
+    );
+    assert_eq!(wall("", 9000, &Desk::default()).bright, 0.0);
 }
