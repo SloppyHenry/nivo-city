@@ -51,6 +51,8 @@ vec3 stadt(vec3 r) {
 // Kind of finish: 2 metallic, 3 pearl, 4 high gloss, 5 chrome. p: metres in the car's frame, r: mirrored
 // view (world), auge: 1 = looked at straight, 0 = along the surface.
 Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
+	// The panels are flat and would mirror a single tone: bent a little, the skyline runs along them.
+	r = normalize(r + vec3(0.0, (p.y - 0.62) * 1.5 - 0.1 * p.z, 0.0));
 	Coat c = Coat(lack, vec3(0.0));
 	float rand = 1.0 - auge;
 	if (art == 2) {
@@ -68,7 +70,7 @@ Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 		vec3 schimmer = 0.5 + 0.5 * cos(TAU * (rand * 1.3 + r.y * 0.35 + vec3(0.0, 0.33, 0.67)));
 		vec3 gedreht = hue_turned(lack, 0.2 * weg);
 		c.farbe = mix(gedreht, mix(lack, schimmer, 0.45), 1.0 - smoothstep(0.05, 0.3, bunt));
-		c.schein = mix(gedreht, schimmer, 0.35) * (0.05 + 0.3 * weg);
+		c.schein = mix(gedreht, schimmer, 0.35) * (0.04 + 0.2 * weg);
 	} else if (art == 4) {
 		// Squared: the haze stays off the colour, only bright things show on it.
 		vec3 bild = stadt(r);
