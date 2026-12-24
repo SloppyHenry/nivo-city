@@ -277,13 +277,13 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var mode := int(msg["modus"])
 	if not MovementRules.is_mode(mode):
 		return [GameMessage.error(ERR_MESSAGE, "Unbekannter Modus", msg)]
-	var no := boats.refusal(player, msg, pos, mode)
+	var no := boats.refusal(player, msg, pos, mode, clock.seconds)
 	if not no.is_empty():
 		return _reject(msg, player, no)
 	var known := MovementRules.checked(player, msg, free_jumps(player.id))
-	if known and not MovementCheck.allow(player, pos, mode, _time, SwimRules.posture_of(msg)):
-		var way := player.position.distance_to(pos)
-		return _reject(msg, player, "Sprung um %.1f m" % way)
+	var swim := SwimRules.posture_of(msg)
+	if known and not MovementCheck.allow(player, pos, mode, _time, swim, msg.get("ort")):
+		return _reject(msg, player, "Sprung um %.1f m" % player.position.distance_to(pos))
 	if not player.has_position:  # the larger join budget only holds for the first report
 		player.budget = minf(player.budget, MovementRules.SLACK)
 	SwimRules.move(player, msg, pos, mode, _time)

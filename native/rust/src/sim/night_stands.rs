@@ -73,9 +73,8 @@ pub fn mix(a: u64, b: u64, c: u64) -> u64 {
 
 fn role(art: &str) -> Option<Role> {
     Some(match art {
-        "theke" | "kasse" | "koch" | "dj" | "tuersteher" | "garderobe" | "steuerstand" => {
-            Role::Staff
-        }
+        "theke" | "kasse" | "koch" | "dj" | "tuersteher" | "garderobe" | "steuerstand"
+        | "lichtpult" | "tonpult" => Role::Staff,
         "gitarre" | "schlagzeug" | "mikro" | "klavier" => Role::Band,
         "barhocker" | "sitz" | "sofa" | "liege" | "steh" | "raucher" | "waerme" | "feuer" => {
             Role::Guest

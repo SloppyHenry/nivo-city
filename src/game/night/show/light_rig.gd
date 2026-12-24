@@ -37,6 +37,9 @@ var _lights: Array[OmniLight3D] = []
 var _spots: MultiMeshInstance3D
 var _walls: Array[LedWall] = []
 var _last_ms := 0
+## Parts that don't turn: [kind, MultiMesh]; how far their trusses are lowered.
+var _fixed: Array[Array] = []
+var _lowered := 0.0
 
 
 ## The lamp list of the house [param model]; "" if it has none.
@@ -138,6 +141,7 @@ func _add_kind(kind: String, root: Node3D) -> void:
 			mat.set_shader_parameter(&"fields", FIELDS.get(kind, 1))
 			instance.material_override = mat
 		if part == "fuss":
+			_fixed.append([kind, instance.multimesh])
 			_fill(instance.multimesh, _show.call(&"bases", kind))
 		else:
 			_moving.append([parts[part], kind, instance.multimesh])
@@ -197,6 +201,10 @@ static func _fill(mm: MultiMesh, buffer: PackedFloat32Array) -> void:
 func show_moment(title: String, pos_ms: int, gentle: bool, quality: int) -> String:
 	var scene := str(_show.call(&"tick", title, pos_ms, gentle))
 	_spots.visible = quality > 0
+	if _show.call(&"lowered") != _lowered:
+		_lowered = _show.call(&"lowered")
+		for f: Array in _fixed:
+			_fill(f[1], _show.call(&"bases", f[0]))
 	for m: Array in _moving:
 		if m[0] == &"spots" and quality == 0:
 			continue
@@ -210,6 +218,15 @@ func show_moment(title: String, pos_ms: int, gentle: bool, quality: int) -> Stri
 ## Overrides the automatic show (JSON, native/rust/src/show/desk.rs); "" ends that.
 func set_desk(wish: String) -> void:
 	_show.call(&"set_desk", wish)
+
+
+## How far the trusses are lowered (0..1); [method can_lower]: whether they can be.
+func lowered() -> float:
+	return _lowered
+
+
+func can_lower() -> bool:
+	return _show.call(&"can_lower")
 
 
 func _show_walls(title: String, pos_ms: int, gentle: bool) -> void:

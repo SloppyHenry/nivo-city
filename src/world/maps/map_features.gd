@@ -25,7 +25,7 @@ const STARTS := "starts"
 const ENVIRONMENT := "umgebung"
 ## How the world ends at the map border (`rand`, [MapEdge]).
 const EDGE := "rand"
-## Subway (`ubahn`, [MapMetro]). Not in [constant KNOWN] until the game shows it.
+## Subway (`ubahn`, [MapMetro]).
 const METRO := "ubahn"
 ## A seed (`startwert`, `gebaeude.startwert`) beyond [constant MapData.LIMIT]: older games took
 ## it for a coordinate and refused the map without a helpful reason.
@@ -49,6 +49,7 @@ const KNOWN: Array[String] = [
 	WATER_WORKS,
 	SEED,
 	GAME_STATE,
+	METRO,
 ]
 ## First format version with the list `braucht`.
 const FEATURE_VERSION := 3

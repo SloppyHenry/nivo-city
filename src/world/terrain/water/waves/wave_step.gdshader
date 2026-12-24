@@ -21,13 +21,60 @@ uniform float ripple_smooth = 0.003;
 uniform vec3 break_at = vec3(0.8, 1.5, 0.3);
 // About 1 s of foam at 30 steps per second.
 uniform float foam_fade = 0.9;
-uniform vec4 drops[16];
+uniform vec4 drops[24];
+// Hulls of boats: pairs of (centre uv, half length, half width in uv) and (heading x, z, facing
+// x, z). Their water is held still and reflects like a wall; alpha = 0 marks the hole in the
+// surface, the hull's pointed waterline `cut_margin` smaller (WaveHull.cut_in).
+uniform vec4 hulls[8];
+uniform int hull_count = 0;
+uniform float cut_margin = 0.0025;
+uniform float bow_taper = 0.35;
+uniform vec2 waterline = vec2(0.8, 0.88);
 uniform int drop_count = 0;
 
 const float EDGE_FADE = 0.06;
 
+// 1 inside a hull, soft over about one texel at its side.
+float hull_in(vec2 uv, float px) {
+	float inside = 0.0;
+	for (int i = 0; i < 4; i++) {
+		if (i >= hull_count) {
+			break;
+		}
+		vec4 c = hulls[i * 2];
+		vec2 d = hulls[i * 2 + 1].xy;
+		vec2 o = uv - c.xy;
+		// Rounded ends: a capsule along the heading.
+		float a = clamp(dot(o, d), -c.z + c.w, c.z - c.w);
+		float r = length(o - d * a);
+		inside = max(inside, 1.0 - smoothstep(c.w - px, c.w + px, r));
+	}
+	return inside;
+}
+
+// 1 inside the hole the surface leaves for a hull (no water inside the boat).
+float cut_in(vec2 uv) {
+	for (int i = 0; i < 4; i++) {
+		if (i >= hull_count) {
+			break;
+		}
+		vec4 c = hulls[i * 2];
+		vec2 f = hulls[i * 2 + 1].zw;
+		vec2 o = uv - c.xy;
+		float a = dot(o, f);
+		float half_len = c.z * waterline.x;
+		float t = clamp((half_len - a) / (bow_taper * 2.0 * c.z), 0.0, 1.0);
+		if (a > -half_len + cut_margin && a < half_len - cut_margin
+				&& abs(dot(o, vec2(-f.y, f.x))) < c.w * waterline.y * t - cut_margin) {
+			return 1.0;
+		}
+	}
+	return 0.0;
+}
+
 bool wet(vec2 uv) {
-	return texture(mask, uv * mask_rect.zw + mask_rect.xy).r > 0.5;
+	return texture(mask, uv * mask_rect.zw + mask_rect.xy).r > 0.5
+		&& hull_in(uv, 0.0) < 0.5;
 }
 
 vec4 at(vec2 uv) {
@@ -37,50 +84,55 @@ vec4 at(vec2 uv) {
 	return texture(state, uv);
 }
 
-float side(vec2 uv, float own) {
-	return wet(uv) ? at(uv).r : own;
+// The neighbours below take `uv` in the NEW field (where mask and hulls are given) and read
+// the last state `back` further on, in the old field (shift and drift). Testing water at the
+// state's place instead made every wall shake while the field moved.
+float side(vec2 uv, vec2 back, float own) {
+	return wet(uv) ? at(uv + back).r : own;
 }
 
 // Change since the last step at uv; a dry neighbour mirrors `own`.
-float q_at(vec2 uv, float own) {
+float q_at(vec2 uv, vec2 back, float own) {
 	if (!wet(uv)) {
 		return own;
 	}
-	vec4 s = at(uv);
+	vec4 s = at(uv + back);
 	return s.r - s.g;
 }
 
-float lap_q(vec2 uv, vec2 px) {
-	float c = q_at(uv, 0.0);
-	return q_at(uv + vec2(px.x, 0.0), c) + q_at(uv - vec2(px.x, 0.0), c)
-		+ q_at(uv + vec2(0.0, px.y), c) + q_at(uv - vec2(0.0, px.y), c) - 4.0 * c;
+float lap_q(vec2 uv, vec2 back, vec2 px) {
+	float c = q_at(uv, back, 0.0);
+	return q_at(uv + vec2(px.x, 0.0), back, c) + q_at(uv - vec2(px.x, 0.0), back, c)
+		+ q_at(uv + vec2(0.0, px.y), back, c) + q_at(uv - vec2(0.0, px.y), back, c) - 4.0 * c;
 }
 
 // Laplace of the Laplace of the change; a dry neighbour mirrors the own Laplace.
-float bilap_q(vec2 uv, vec2 px) {
-	float c = lap_q(uv, px);
+float bilap_q(vec2 uv, vec2 back, vec2 px) {
+	float c = lap_q(uv, back, px);
 	float sum = 0.0;
 	vec2 o[4] = vec2[](vec2(px.x, 0.0), vec2(-px.x, 0.0), vec2(0.0, px.y), vec2(0.0, -px.y));
 	for (int i = 0; i < 4; i++) {
-		sum += wet(uv + o[i]) ? lap_q(uv + o[i], px) : c;
+		sum += wet(uv + o[i]) ? lap_q(uv + o[i], back, px) : c;
 	}
 	return sum - 4.0 * c;
 }
 
 void fragment() {
 	vec2 px = vec2(1.0 / texels);
-	vec2 src = UV + (shift - drift) * px;
+	vec2 back = (shift - drift) * px;
+	vec2 src = UV + back;
 	if (!wet(UV)) {
-		COLOR = vec4(0.0, 0.0, 0.0, 1.0);
+		COLOR = vec4(0.0, 0.0, 0.0, 1.0 - cut_in(UV));
 	} else {
 		vec4 s = at(src);
 		float h = s.r;
-		float sum = side(src + vec2(px.x, 0.0), h) + side(src - vec2(px.x, 0.0), h)
-			+ side(src + vec2(0.0, px.y), h) + side(src - vec2(0.0, px.y), h);
-		float next = 2.0 * h - s.g + speed * (sum - 4.0 * h) - ripple_smooth * bilap_q(src, px);
+		float sum = side(UV + vec2(px.x, 0.0), back, h) + side(UV - vec2(px.x, 0.0), back, h)
+			+ side(UV + vec2(0.0, px.y), back, h) + side(UV - vec2(0.0, px.y), back, h);
+		float next = 2.0 * h - s.g + speed * (sum - 4.0 * h)
+			- ripple_smooth * bilap_q(UV, back, px);
 		next *= damping * (1.0 - break_at.z * smoothstep(break_at.x, break_at.y, abs(h)));
 		float foam = s.b * foam_fade;
-		for (int i = 0; i < 16; i++) {
+		for (int i = 0; i < 24; i++) {
 			if (i >= drop_count) {
 				break;
 			}
@@ -97,6 +149,7 @@ void fragment() {
 		// Waves fade out towards the edge of the field instead of bouncing off it.
 		vec2 e = min(UV, 1.0 - UV);
 		float edge = smoothstep(0.0, EDGE_FADE, min(e.x, e.y));
-		COLOR = vec4(clamp(next * edge, -4.0, 4.0), h * edge, foam, 1.0);
+		float held = 1.0 - hull_in(UV, px.x);
+		COLOR = vec4(clamp(next * edge * held, -4.0, 4.0), h * edge * held, foam, 1.0 - cut_in(UV));
 	}
 }

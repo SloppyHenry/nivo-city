@@ -11,6 +11,7 @@ use godot::prelude::*;
 
 mod alignment;
 mod ambience;
+mod arena;
 mod boats;
 mod car_gaps;
 mod cinema;
@@ -32,6 +33,7 @@ mod leben;
 mod lizenzen;
 mod map_check;
 mod map_edge;
+mod mesh_cut;
 mod metro;
 mod mobil;
 mod namen;

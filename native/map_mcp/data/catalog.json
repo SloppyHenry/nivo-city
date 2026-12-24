@@ -4555,7 +4555,8 @@
 			"trasse",
 			"wasserbau",
 			"startwert",
-			"spielstand_2"
+			"spielstand_2",
+			"ubahn"
 		],
 		"format_version": 3,
 		"key_pattern": "^[a-z0-9_]+(/[a-z0-9_]+)+$",

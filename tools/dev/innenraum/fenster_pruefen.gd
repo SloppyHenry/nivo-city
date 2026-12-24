@@ -16,6 +16,7 @@ const UNITS := "res://resources/interiors/einheiten.json"
 const HOUSES := "res://resources/interiors/gebaeude.json"
 ## Folders without houses.
 const NO_HOUSES: Array[String] = [
+	"arena",
 	"baeume",
 	"blumen",
 	"buesche",
@@ -32,6 +33,7 @@ const NO_HOUSES: Array[String] = [
 	"partyschiff",
 	"kleinkram",
 	"garten",
+	"ubahn",
 ]
 
 

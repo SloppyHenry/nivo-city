@@ -10,6 +10,8 @@ var name: String = ""
 var avatar: Dictionary = {}
 ## Build plan of the own car ([TuningRules]); {} = factory.
 var car_plan: Dictionary = {}
+## The player's other cars: type -> plan ([TuningRules]).
+var garage: Dictionary = {}
 ## Its driving factors ([method TuningRules.values]), refreshed with every snapshot.
 var car_values: Dictionary = TuningRules.FACTORY_VALUES
 var cash: int = 0
@@ -97,6 +99,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	name = str(sections["profil"]["name"])
 	avatar = sections["profil"]["avatar"]
 	car_plan = sections["profil"].get("auto", {})
+	garage = sections["profil"].get("garage", {})
 	car_values = TuningRules.values(car_plan)
 	cash = int(sections["geld"]["bar"])
 	bank = int(sections["geld"]["konto"])

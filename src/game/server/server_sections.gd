@@ -63,6 +63,9 @@ static func profile(raw: Variant) -> Dictionary:
 		out["avatar"] = avatar
 	if d.get("auto") is Dictionary and not (d["auto"] as Dictionary).is_empty():
 		out["auto"] = TuningRules.sanitize(d["auto"])
+	var garage := TuningRules.sanitize_garage(d.get("auto"), d.get("garage"))
+	if not garage.is_empty():
+		out["garage"] = garage
 	return out
 
 

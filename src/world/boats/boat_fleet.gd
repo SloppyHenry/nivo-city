@@ -16,7 +16,11 @@ const BOX := 1.9
 var others: RemotePlayers
 var own_id := ""
 ## Number of the boat this player drives; -1 = none.
-var own := -1
+var own := -1:
+	set(value):
+		own = value
+		for boat: BoatNode in boats:
+			boat.set_meta(WaveHull.OWN_META, boat.nr == own)
 var boats: Array[BoatNode] = []
 var _solids: RefCounted
 

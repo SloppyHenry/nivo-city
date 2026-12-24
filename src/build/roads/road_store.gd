@@ -221,7 +221,9 @@ static func mesh_of(surf: StreetMesher.Surface) -> ArrayMesh:
 	arrays[Mesh.ARRAY_INDEX] = surf.indices
 	arrays[Mesh.ARRAY_NORMAL] = TerrainMesh.normals(surf.verts, surf.indices)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	arrays = GroundOpenings.cut(arrays)
+	if not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 

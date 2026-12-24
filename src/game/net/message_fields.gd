@@ -17,6 +17,7 @@ static func of(type: String) -> Dictionary:
 		WeatherMessage.FIELDS,
 		ShopMessage.FIELDS,
 		NightMessage.FIELDS,
+		StageMessage.FIELDS,
 		ParkingMessage.FIELDS,
 		CinemaMessage.FIELDS,
 	]:

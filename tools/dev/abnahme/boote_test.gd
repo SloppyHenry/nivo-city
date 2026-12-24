@@ -4,7 +4,7 @@ extends SceneTree
 ## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
 ## `ohne`: only 20 s of play, nobody touches a boat. `kurz`: only the pictures in [KURZ], no banks.
-## `gast`: only the second player.
+## `gast`: only the second player. `welle`: only the waves (boote_welle.gd).
 ## The second player comes from boote_gast.gd. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
 
@@ -65,13 +65,16 @@ func _run() -> void:
 		await _second_player(boats[1])
 	elif boats.size() >= 2:
 		await _berth(boats[0])
-		if int(_modes().get("mode")) == BOOT:
+		if OS.get_cmdline_user_args().has("welle"):
+			await load("res://tools/dev/abnahme/boote_welle.gd").new().run(self, boats[0])
+		elif int(_modes().get("mode")) == BOOT:
 			await _drive(boats[0])
-		if not _short:
+		if not (_short or OS.get_cmdline_user_args().has("welle")):
 			var headless := DisplayServer.get_name() == "headless"
 			var banks := boats.slice(1) if headless else boats.slice(4, 5)
 			await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, banks)
-		await _second_player(boats[1])
+		if not OS.get_cmdline_user_args().has("welle"):
+			await _second_player(boats[1])
 	print("BOOTE FERTIG fehler=%d" % _fails)
 	quit()
 

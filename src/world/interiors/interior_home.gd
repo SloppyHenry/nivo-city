@@ -22,9 +22,9 @@ const PLACE := {"gebaeude": "wohnung:", "stock": 0}
 
 ## Index of the open apartment in the streamer, -1 if none.
 var site := -1
-## Set by [HomeUse] while it aims at a piece nearer than the editor trigger: F uses it.
-var use_aimed := false
+var use_aimed := false  ## Set by [HomeUse]: F uses a piece nearer than the editor trigger.
 var pets_aimed := false  ## Set by [PetHome] while F opens the pet screen, not the door.
+var garage_aimed := false  ## Set by [WorkshopSpot]: F opens the workshop, nothing else.
 var start_key := ""
 ## Building group -> apartment model (e.g. "wolkenkratzer" -> penthouse).
 var kinds: Dictionary = {}
@@ -87,7 +87,7 @@ func room() -> InteriorRoom:
 
 ## Is [p] at the apartment door (inside)?
 func at_door(p: Vector3) -> bool:
-	return not pets_aimed and door_gap(p) <= DOOR_REACH
+	return not pets_aimed and not garage_aimed and door_gap(p) <= DOOR_REACH
 
 
 ## Distance (m) from [param p] to the apartment door inside, INF without an apartment.

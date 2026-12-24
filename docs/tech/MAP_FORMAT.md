@@ -340,7 +340,7 @@ What lies below the ground (stations, tunnels, garages, water beds) is a compute
 | `umgebung` | `umgebung` | the usual start at 21:00 with changing winter weather |
 | `startwert` | `startwert` or `gebaeude.startwert` beyond ±20000 | nothing: it refused the map with "startwert: keine Zahl im erlaubten Bereich" |
 | `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
-| `ubahn` | `ubahn` | no subway; until the game shows it, `ubahn` is not in `MapFeatures.KNOWN` and such maps are refused |
+| `ubahn` | `ubahn` | no subway |
 | `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the

@@ -80,8 +80,8 @@ func _board(player: PlayerRecord, nr: int) -> String:
 
 
 ## Why [param player] may not be at [param pos] in [param mode]; "" if nothing is against it.
-func refusal(player: PlayerRecord, msg: Dictionary, pos: Vector2, mode: int) -> String:
-	var no := MovementRules.refusal(player, pos, mode)
+func refusal(player: PlayerRecord, msg: Dictionary, pos: Vector2, mode: int, now: float) -> String:
+	var no := MetroRules.refusal(player, msg, pos, mode, now)
 	if not no.is_empty() or mode != _BOAT:
 		return no
 	if driven_by(player.id) < 0:

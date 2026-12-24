@@ -7,7 +7,6 @@ extends Node3D
 const TYPE := &"boat_smuggler"
 const COLOR := NeonPalette.NEON_CYAN
 ## Length, width and draught (m) for whoever draws the waves around the hull.
-const WAVE_META := &"wave_hull"
 ## Anchor of the driver's seat in the model, and the seat of a model without one (surface of
 ## the cushion in the boat frame, +z bow).
 const SEAT_ANCHOR := "seat_captain"
@@ -37,7 +36,8 @@ func setup(p_nr: int, solids: RefCounted) -> void:
 	nr = p_nr
 	name = "Boot%d" % nr
 	physics.use_world(solids)
-	set_meta(WAVE_META, BoatPhysics.HULL)
+	set_meta(WaveHull.META, BoatPhysics.HULL)
+	set_meta(WaveHull.BOW_META, Vector3.BACK)  # yaw 0 = +z, the model is turned round
 	_model = PlayerCarModel.new()
 	_model.build(self, COLOR, TYPE)
 	for light: Node3D in _model.brake_lights:

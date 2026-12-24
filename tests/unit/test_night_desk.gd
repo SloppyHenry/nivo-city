@@ -69,7 +69,7 @@ func test_one_stand_per_player_and_everybody_learns() -> void:
 
 func test_no_stand_of_guests_or_staff_and_no_dancing_when_closed() -> void:
 	var core := _core()
-	for art: String in ["tanzflaeche", "dj"]:
+	for art: String in ["tanzflaeche", "theke"]:
 		var i := _stand(core, art, true)
 		assert_true(i >= 0, art)
 		_go(core, "anna", i)

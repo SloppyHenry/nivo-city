@@ -42,13 +42,17 @@ func _join(test: Object, boat: Node3D, bank: Vector2) -> void:
 	await test.call("_frames", 20)
 
 
-## 28 m by the real clock, as the game smooths other players; Godot's frame time is smoothed.
+## 28 m by the real clock. The boat's way is held against the time it is shown for, not against
+## the frame: after a hitch it rightly goes on by the whole time that passed.
 func _drive(test: Object, boat: Node3D) -> Vector2:
 	var at: Vector2 = boat.physics.position
 	var yaw: float = boat.physics.yaw
 	var way := Vector2(sin(yaw), cos(yaw))
 	var to: Vector2 = test.call("_middle", boat)
-	var worst := Vector3.ZERO  # beyond the way possible in that frame, the way, the frame
+	var worst := Vector3.ZERO  # beyond the way possible in that time, the way, the time
+	var looked := 0
+	var buffer: Object = boat.get_parent().others.figure(_guest_id).buffer
+	var shown: float = buffer.shown_at
 	var before := boat.position
 	var gone := 0.0
 	var sent := 1.0
@@ -59,8 +63,12 @@ func _drive(test: Object, boat: Node3D) -> Vector2:
 		clock = Time.get_ticks_usec()
 		var moved := boat.position.distance_to(before)
 		before = boat.position
-		if gone > 4.0 and moved - TOP * dt > worst.x:
-			worst = Vector3(moved - TOP * dt, moved, dt)
+		var span: float = buffer.shown_at - shown
+		shown = buffer.shown_at
+		if gone > 4.0:
+			looked += 1
+			if moved - TOP * span > worst.x:
+				worst = Vector3(moved - TOP * span, moved, span)
 		dt = minf(dt, 1.0 / 30.0)  # a slow picture must not make him race
 		var step := minf(1.0 + gone, SPEED) * dt
 		at += way * step + (to - at).project(way.orthogonal()) * step * 0.07
@@ -72,8 +80,7 @@ func _drive(test: Object, boat: Node3D) -> Vector2:
 		if gone >= 18.0 and gone - step < 18.0:
 			await test.call("_side", boat, "zweiter_spieler", Vector3(7, 3.0, 6), false)
 			clock = Time.get_ticks_usec()
-			before = boat.position
-	var info := "Weg zu viel, Weg (m), Bild (s): %s" % worst
+	var info := "%d Bilder; Weg zu viel, Weg (m), Zeit (s): %s" % [looked, worst]
 	test.call("check", "ohne Sprünge", worst.x < 0.3, info)
 	return at
 
