@@ -85,10 +85,12 @@ func _from_below(test: Object, boat: Node3D) -> void:
 	await test.call("_wait", 3.0)
 	var deep := _depth(test, goal)
 	test.call("check", "tief genug für den Blick von unten", deep > 2.2, "%.1f m" % deep)
-	var haze: Node = load("res://src/world/terrain/water/underwater_haze.gd").new()
-	(test.get("_cam") as Camera3D).add_child(haze)
+	var look: GDScript = load("res://src/world/terrain/water/underwater_haze.gd")
+	var haze: Node = look.call("attach", test.get("_cam"))
+	var went: Array[bool] = [false]
+	haze.connect("submerged_changed", func(on: bool) -> void: went[0] = went[0] or on)
 	await test.call("_side", boat, "von_unten", Vector3(3.5, -1.1, -4.5))
-	test.call("check", "Kamera unter Wasser", haze.get("submerged"), "")
+	test.call("check", "Kamera unter Wasser", went[0], "")
 	haze.queue_free()
 
 
