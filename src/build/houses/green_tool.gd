@@ -82,7 +82,7 @@ func drop_line() -> bool:
 
 ## Key R: single objects face the same way, 45° (fine: 15°) further each time.
 func rotate_step(fine: bool = false) -> void:
-	if _on_wall():
+	if _on_wall() and not _free_place:
 		lift = WallMount.next_height(species[0], lift, fine)
 		return _show()
 	turn = 0.0 if is_nan(turn) else fposmod(turn + (15.0 if fine else 45.0), 360.0)
@@ -173,7 +173,7 @@ func _place_one() -> void:
 ## Where a single object would go: {"pos", "rot", "ok"}.
 func _single_spot() -> Dictionary:
 	if _on_wall():
-		return WallMount.place(species[0], _pos, _blocked(_pos, 30.0), lift, _free_place)
+		return WallMount.place(species[0], _pos, _blocked(_pos, 30.0), lift, _free_place, turn)
 	var bands := actions.bands_near(_pos, 40.0)
 	var blocked := _blocked(_pos, 6.0)
 	if not species.is_empty() and StreetFurnitureSnap.applies(species[0]):

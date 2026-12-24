@@ -29,22 +29,26 @@ static func next_height(key: String, now: float, fine: bool) -> float:
 ## Label next to the pointer: name and height.
 static func text(key: String, height: float) -> String:
 	var y := PropModels.wall_height(key) if is_nan(height) else height
-	return "%s · %s m hoch" % [GreeneryCatalog.label_of(key), ("%.2f" % y).replace(".", ",")]
+	return "%s · %s m hoch (R)" % [GreeneryCatalog.label_of(key), ("%.2f" % y).replace(".", ",")]
 
 
 ## The sign as a ghost at the placement [param s] of [method place].
 static func show(preview: HousePreview, key: String, s: Dictionary) -> void:
-	var facing := 0.0 if is_nan(float(s["rot"])) else float(s["rot"])
-	preview.show_ghost(key, s["pos"], facing, s["ok"], s["y"])
+	preview.show_ghost(key, s["pos"], s["rot"], s["ok"], s["y"])
 
 
 ## Placement for pointer [param p] at the houses [param walls]: {"pos", "rot" (degrees), "y", "ok"}.
-## [param free] hangs it where the pointer is ("rot" NAN = any).
+## [param free] hangs it where the pointer is, turned by [param turn] (key R).
 static func place(
-	key: String, p: Vector2, walls: Array[PackedVector2Array], height: float, free: bool
+	key: String,
+	p: Vector2,
+	walls: Array[PackedVector2Array],
+	height: float,
+	free: bool,
+	turn: float = 0.0
 ) -> Dictionary:
 	var y := PropModels.wall_height(key) if is_nan(height) else height
-	var out := {"pos": p, "rot": NAN, "y": y, "ok": free}
+	var out := {"pos": p, "rot": 0.0 if is_nan(turn) else turn, "y": y, "ok": free}
 	if free:
 		return out
 	var best := REACH

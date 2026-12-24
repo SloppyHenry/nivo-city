@@ -54,6 +54,8 @@ func test_without_a_wall_only_freely() -> void:
 	assert_true(s["ok"])
 	assert_eq(s["pos"], Vector2(5, 5))
 	assert_eq(s["y"], PropModels.wall_height(SIGN))
+	assert_eq(s["rot"], 0.0)
+	assert_eq(WallMount.place(SIGN, Vector2(5, 5), none, NAN, true, 45.0)["rot"], 45.0)
 
 
 func test_r_changes_the_height() -> void:
