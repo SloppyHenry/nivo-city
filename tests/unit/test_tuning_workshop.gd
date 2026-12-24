@@ -29,8 +29,8 @@ func test_catalogue_offers_fitting_parts() -> void:
 	var spoilers := WorkshopCatalog.choices("spoiler", CAR)
 	assert_eq(spoilers[0]["wert"], "", "Erste Wahl ist Serie")
 	assert_true(spoilers.size() > 4)
-	assert_eq(WorkshopCatalog.part_name("nc_heck_schwanenhals"), "SCHWANENHALS")
-	assert_eq(WorkshopCatalog.part_name("part_spoiler_gt_cyan"), "GT CYAN")
+	assert_eq(WorkshopCatalog.part_name("nc_heck_schwanenhals"), "Schwanenhals")
+	assert_eq(WorkshopCatalog.part_name("part_spoiler_gt_cyan"), "GT Cyan")
 
 
 func test_every_sub_has_a_view() -> void:
@@ -62,7 +62,7 @@ func test_screen_walks_three_levels() -> void:
 	ui.enter()
 	var state := ui.view_state()
 	assert_eq(state["phase"], WorkshopUi.Phase.UNTER)
-	assert_eq(state["titel"], "KAROSSERIE")
+	assert_eq(state["titel"], "Karosserie")
 	ui.pick(1)
 	assert_eq(ui.changes().size(), 1, "Eine offene Änderung")
 	ui.back()

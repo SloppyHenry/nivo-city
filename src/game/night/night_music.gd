@@ -105,10 +105,7 @@ func _choose() -> void:
 
 ## What the house plays at this moment ([method MusicRules.view]).
 func _programme() -> Dictionary:
-	var music := client.state.music
-	var now := int(Time.get_unix_time_from_system() * 1000.0)
-	if music.has("jetzt_ms") and music.has("empfangen_ms"):
-		now = int(music["jetzt_ms"]) + Time.get_ticks_msec() - int(music["empfangen_ms"])
+	var now := MusicRules.server_ms(client.state.music)
 	return MusicRules.view(_idle, now, _venue.id).get("hintergrund", {})
 
 

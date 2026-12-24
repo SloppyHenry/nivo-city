@@ -146,6 +146,17 @@ func _source() -> Dictionary:
 	return _music.get("hintergrund", {})
 
 
+## Position (ms) at which the track [param title] is heard right now; -1 if it isn't playing.
+func heard_ms(title: String) -> int:
+	if (
+		not _player.playing
+		or str((_playing.get("laeuft", {}) as Dictionary).get("id", "")) != title
+	):
+		return -1
+	var at := _player.get_playback_position() + AudioServer.get_time_since_last_mix()
+	return maxi(int((at - AudioServer.get_output_latency()) * 1000.0), 0)
+
+
 ## Position of the playing track now, counted from when the report arrived.
 func _position_ms() -> int:
 	var waited := Time.get_ticks_msec() - int(_music.get("empfangen_ms", Time.get_ticks_msec()))
