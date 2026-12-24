@@ -98,7 +98,10 @@ func _rest() -> void:
 	if _clip == PLAY_KEYS:
 		_clip = ""
 		body.motion.set_sitting(false)
-	if str(venue.stands[stand]["art"]) == BuildingPlaces.SEAT:
+	if str(venue.stands[stand]["art"]) == BuildingPlaces.RECLINED:
+		if _clip != BuildingPlaces.RECLINE_CLIP or _on != body.player:
+			_start(BuildingPlaces.RECLINE_CLIP, 0.0)
+	elif str(venue.stands[stand]["art"]) == BuildingPlaces.SEAT:
 		body.motion.set_sitting(true)
 	else:
 		body.motion.rest()

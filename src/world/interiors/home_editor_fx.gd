@@ -116,7 +116,8 @@ static func focus(ctx: HomeEditorCtx) -> void:
 		return
 	var sum := Vector3.ZERO
 	for uid: String in ctx.selection:
-		sum += HomeEditorCtx.pos_of(ctx.piece(uid))
+		var p := ctx.piece(uid)
+		sum += HomeCeiling.foot(ctx.def_of(str(p.get("teil", ""))), HomeEditorCtx.pos_of(p))
 	ctx.cam.focus_on(sum / float(ctx.selection.size()) + Vector3(0.0, 0.4, 0.0))
 
 

@@ -82,6 +82,7 @@ for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), an
   footprint (`rect`, `etagen`, 3.2 m each) with an entrance room, corridor, rooms and a lift. The
   layout and furniture placement are computed in Rust (`native/rust/src/interior/`).
 - `moebel`: shops and restaurants without furniture of their own get counters, tables and shelves.
+  Houses with a sales room are furnished by their shop instead ([SHOPPING.md](SHOPPING.md)).
 - Doors recessed behind the facade have a `tiefe` (depth) that is kept clear.
 - The generator holds manual corrections (`FIXED_DOORS`, `PORCHES`, `FURNISH`); run it again after
   changing models.

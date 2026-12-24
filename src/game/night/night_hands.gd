@@ -8,10 +8,11 @@ const FILE := DIR + "befestigung.json"
 ## Beyond this distance (m) nobody sees what is in the hand.
 const SEEN_M := 30.0
 
-## What a ware of the counters looks like in the hand; the glass without an entry.
+## What a ware of the counters looks like in the hand; others as on the shelf ([StoreShapes]).
 const WARES: Dictionary = {
 	"cocktail": DIR + "hand_cocktail.glb",
 	"limo": DIR + "hand_dose.glb",
+	"bier": DIR + "hand_bierglas.glb",
 	"wasser": DIR + "hand_flasche.glb",
 	"pommes": "res://assets/models/waren/pommes.glb",
 	"currywurst": DIR + "hand_gabel.glb",
@@ -64,19 +65,21 @@ static func entry(clip: String) -> Dictionary:
 
 func _attach(sk: Skeleton3D, part: Dictionary) -> void:
 	var file := DIR + str(part["teil"]) + ".glb"
-	var packed := load(WARES.get(_ware, file)) as PackedScene
-	if packed == null or sk.find_bone(str(part["knochen"])) < 0:
+	var size := StoreRules.size(_ware) if not _ware in WARES else {}
+	var node := _bought(size) if not size.is_empty() else _model(WARES.get(_ware, file))
+	if node == null or sk.find_bone(str(part["knochen"])) < 0:
 		return
 	var hand := BoneAttachment3D.new()
 	hand.bone_name = str(part["knochen"])
 	sk.add_child(hand)
-	var node := packed.instantiate() as Node3D
 	var arm := V2CitizenBody._arm_scale(sk)
 	var o: Array = part["ort_m"]
 	var q: Array = part["drehung_xyzw"]
 	node.position = Vector3(o[0], o[1], o[2]) / arm
 	node.quaternion = Quaternion(q[0], q[1], q[2], q[3]).normalized()
 	node.scale = Vector3.ONE * float(part["massstab"]) / arm
+	if not size.is_empty():
+		node.scale = Vector3.ONE / arm
 	hand.add_child(node)
 	for m: Node in node.find_children("*", "MeshInstance3D", true, false):
 		var mesh := m as MeshInstance3D
@@ -94,3 +97,15 @@ func _attach(sk: Skeleton3D, part: Dictionary) -> void:
 			}
 		)
 	)
+
+
+static func _model(path: String) -> Node3D:
+	var packed := load(path) as PackedScene
+	return packed.instantiate() as Node3D if packed != null else null
+
+
+## A bought thing the way it stood on the shelf.
+func _bought(size: Dictionary) -> Node3D:
+	var node := MeshInstance3D.new()
+	node.mesh = StoreShapes.mesh_of({"id": _ware}, size)
+	return node

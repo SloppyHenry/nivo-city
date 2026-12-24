@@ -17,6 +17,9 @@ const LAMPS: Array[Array] = [
 	[Vector3(0.0, 7.6, 0.0), 10.0, NeonPalette.NEON_CYAN],
 ]
 
+## The hulls in the water: waves run against them ([WaveHull]).
+var _hulls: Array[Node3D] = []
+
 
 ## Adds the picture to the city [param life]; the server needs none.
 static func attach(life: CityLife) -> void:
@@ -31,6 +34,7 @@ static func create(ground: Callable) -> PartyShipView:
 	for pier: Transform3D in PartyShip.piers():
 		var ship := PartyShip.ship_at(pier)
 		out._add(PartyShip.MODEL, ship, SHIP_FAR)
+		out._float(ship)
 		out._add(PartyShip.PIER, pier, PIER_FAR)
 		# Sheared from "down to the pier" to "up to the pier": the bank lies lower here.
 		var slope := (PartyShip.bank(pier, ground) - PartyShip.PIER_Y) / PartyShip.GANGWAY_M
@@ -39,6 +43,23 @@ static func create(ground: Callable) -> PartyShipView:
 		for lamp: Array in LAMPS:
 			out._lamp(ship * (lamp[0] as Vector3), lamp[1], lamp[2])
 	return out
+
+
+func _physics_process(_delta: float) -> void:
+	for hull: Node3D in _hulls:
+		var at := hull.position
+		WaterQuery.bodies.report(hull, at, Vector3.ZERO, PartyShip.WAVES.z, at.y)
+
+
+## The hull of the ship at [param ship], its middle at water height.
+func _float(ship: Transform3D) -> void:
+	var hull := Node3D.new()
+	hull.name = "Rumpf%d" % _hulls.size()
+	var middle := (PartyShip.HULL.y + PartyShip.HULL.z) * 0.5
+	hull.transform = ship * Transform3D(Basis.IDENTITY, Vector3(0.0, PartyShip.WAVES.z, middle))
+	hull.set_meta(WaveHull.META, PartyShip.WAVES)
+	add_child(hull)
+	_hulls.append(hull)
 
 
 func _add(key: String, xf: Transform3D, far_from: float) -> void:

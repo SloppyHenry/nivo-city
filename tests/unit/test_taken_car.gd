@@ -149,3 +149,138 @@ func test_standing_cars_of_others_own_and_taken_over() -> void:
 	cars.set_spot(ANNA, {})
 	assert_eq(cars.points().size(), 0)
 	cars.free()
+
+
+## City life with the test city's lanes and [param count] cars.
+func _city(count: int) -> CityLife:
+	var life := CityLife.new()
+	life.vehicles = VehicleTraffic.new()
+	life.add_child(life.vehicles)
+	var controller := TestRealCity.controller()
+	life.add_child(controller)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var router := LaneRouter.create(TestRealCity.lanes(), rng)
+	life.vehicles.spawn_lanes(count, router, controller, rng)
+	return life
+
+
+static func _numbers(life: CityLife) -> Array:
+	return life.vehicles.vehicles.map(func(v: Vehicle) -> int: return TrafficFeed.car_id(v))
+
+
+## Anna and Ben stand beside car [param number] of [param life], whose traffic Core shares.
+func _core_beside(life: CityLife, number: int) -> ServerCore:
+	var core := _core()
+	core.city = life
+	var car := life.vehicles.get_node("Vehicle%d" % number) as Vehicle
+	for who: String in [ANNA, BEN]:
+		core.record(who).position = car.driver.position() + Vector2(1.5, 0.0)
+	return core
+
+
+static func _error(out: Array[Dictionary]) -> String:
+	for msg: Dictionary in out:
+		if msg["typ"] == GameMessage.FEHLER:
+			return str(msg["code"])
+	return ""
+
+
+func test_the_first_one_gets_the_car_and_it_leaves_the_traffic() -> void:
+	var life := _city(6)
+	var core := _core_beside(life, 2)
+	assert_eq(core.state_of(ANNA)[TakenCar.NUMBERS], 1)
+	var mine := core.handle(_wire(MobilMessage.board(3, ANNA, false, FIRE, true, 2)))
+	assert_eq(_error(mine), "")
+	assert_eq(core.record(ANNA).taken_car[TakenCar.NUMBER], 2)
+	assert_eq(_numbers(life), [0, 1, 3, 4, 5])
+	var late := core.handle(_wire(MobilMessage.board(4, BEN, false, FIRE, true, 2)))
+	assert_eq(_error(late), TakenTraffic.ERR_GONE)
+	assert_eq(core.record(BEN).taken_car, {})
+	life.free()
+
+
+func test_a_distant_car_is_refused() -> void:
+	var life := _city(6)
+	var core := _core_beside(life, 2)
+	core.record(ANNA).position += Vector2(300.0, 300.0)
+	var out := core.handle(_wire(MobilMessage.board(3, ANNA, false, FIRE, true, 2)))
+	assert_eq(_error(out), TakenTraffic.ERR_GONE)
+	assert_eq(life.vehicles.vehicles.size(), 6)
+	life.free()
+
+
+func test_without_a_traffic_nothing_changes() -> void:
+	var core := _core()
+	assert_eq(core.state_of(ANNA)[TakenCar.NUMBERS], 0)
+	assert_eq(_error(core.handle(_wire(MobilMessage.board(3, ANNA, false, FIRE, true, 2)))), "")
+	assert_eq(core.record(ANNA).taken_car, FIRE)
+
+
+func test_it_comes_back_once_its_driver_is_gone() -> void:
+	var life := _city(6)
+	var look := [life.vehicles.vehicles[2].typ, life.vehicles.vehicles[2].color]
+	var core := _core_beside(life, 2)
+	core.handle(_wire(MobilMessage.board(3, ANNA, false, FIRE, true, 2)))
+	_go(core, core.record(ANNA).position, M.AUTO)
+	_go(core, core.record(ANNA).position, M.FUSS)
+	assert_eq(core.record(ANNA).left_car.get(TakenCar.NUMBER), 2, "still hers where it stands")
+	var feed := TrafficFeed.new(life)
+	for _k: int in 150:
+		feed.tick(TrafficFeed.INTERVAL, core.records())
+	assert_false(_numbers(life).has(2), "left standing is not back in the traffic")
+	core.handle(_wire(MobilMessage.board(4, ANNA, false, FIRE, true)))
+	assert_eq(core.record(ANNA).taken_car.get(TakenCar.NUMBER), 2, "driven again")
+	core.leave(ANNA)
+	core.record(BEN).position = Vector2(5000, 5000)
+	for _k: int in 120:
+		feed.tick(TrafficFeed.INTERVAL, core.records())
+	assert_eq(_numbers(life), [0, 1, 3, 4, 5, 2])
+	var back := life.vehicles.vehicles[5]
+	assert_eq([back.typ, back.color], look, "looks as before")
+	life.vehicles.step(0.1)
+	life.free()
+
+
+func test_a_guest_loses_the_car_and_gets_it_back() -> void:
+	var life := _city(4)
+	var mirror := TrafficMirror.new()
+	mirror.setup(life)
+	var here := [[1, Vector3(3, 0, 4), 0.0]]
+	var gone := TrafficCodec.pack(here, [])
+	gone.append_array([0, 1, 0, 2, 0])  # no dogs, one missing car: number 2
+	assert_eq(TrafficCodec.unpack(gone)["weg"], PackedInt32Array([2]))
+	mirror.receive(TrafficCodec.to_text(gone))
+	mirror._process(0.1)
+	assert_eq(_numbers(life), [0, 1, 3])
+	mirror.receive(TrafficCodec.to_text(TrafficCodec.pack(here, [])))
+	assert_eq(_numbers(life), [0, 1, 3], "only once the server shows it")
+	here.append([2, Vector3(30, 0, 40), 0.0])
+	mirror.receive(TrafficCodec.to_text(TrafficCodec.pack(here, [])))
+	mirror._process(0.1)
+	assert_eq(_numbers(life), [0, 1, 3, 2])
+	var back := life.vehicles.vehicles[3]
+	assert_true(back.visible)
+	assert_almost_eq(back.position.x, 30.0, 0.1)
+	mirror.free()
+	life.free()
+
+
+func test_a_guest_gets_in_where_the_car_is_shown() -> void:
+	var world := Node3D.new()
+	var life := _city(3)
+	world.add_child(life)
+	var drive := DriveController.new()
+	var camera := DebugCamera.new()
+	var view := SubViewport.new()
+	drive.setup(camera, life, view)
+	life.vehicles.mirrored = true
+	var car := life.vehicles.vehicles[1]
+	car.place(Vector2(33, 44), 0.6, 0.0)
+	assert_true(car.driver.position().distance_to(Vector2(33, 44)) > 5.0, "its own one elsewhere")
+	drive.start(car)
+	assert_almost_eq(drive.car.position.x, 33.0, 0.01)
+	assert_almost_eq(drive.car.physics.yaw, 0.6, 0.01)
+	assert_eq(drive.number, 1)
+	for n: Node in [drive, camera, view, world]:
+		n.free()

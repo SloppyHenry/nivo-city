@@ -34,7 +34,13 @@ const LEAVES: PackedStringArray = [
 	"_tuer_lokal",
 	"_tuer_lokal_l",
 	"_tuer_lokal_r",
+	"_eingang_links_l",
+	"_eingang_links_r",
+	"_eingang_rechts_l",
+	"_eingang_rechts_r",
 ]
+## Depth of the canopy that sticks out of the front, within the footprint: one walks below it.
+const CANOPY_M: Dictionary[String, float] = {"freizeit/xxl_kino": 3.62}
 ## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
 const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
@@ -79,7 +85,9 @@ static func rect(key: String) -> Rect2:
 	if PlanRects.has(key):
 		return PlanRects.of(key)
 	var e := _entry(key)
-	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
+	var body := BuildingEntrances.body_rect(e["aabb"], e["entrances"])
+	var canopy := float(CANOPY_M.get(key, 0.0))
+	return Rect2(body.position + Vector2(0.0, canopy), body.size - Vector2(0.0, canopy))
 
 
 ## Entrances of [key] (see [BuildingEntrances.read]).
@@ -216,7 +224,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.near = MeshLods.auto(SurfaceMerger.merge(out.near))
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
-		out.far = box_mesh(out.near.get_aabb())
+		out.far = FarMatch.box_mesh(out.near.get_aabb())
 	else:
 		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
 		warm_windows(far, key)
@@ -245,13 +253,23 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 ## Window light bright and opaque: otherwise near is much darker than the far texture
 ## and the windows seemed to go out when getting closer. Opaque saves the prepass.
 static func brighten_windows(mesh: ArrayMesh, model: String = "") -> void:
-	_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
+	if YardModels.has(model):  # its rooms show ([YardView])
+		for i: int in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i) as StandardMaterial3D
+			if mat != null:
+				mesh.surface_set_material(i, InteriorLook.inside_material(mat))
+		return
+	if not FacadeLook.has(model):
+		_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
 	warm_windows(mesh, model)
 
 
 ## Window panes in the mood of [model] ([method NeonPalette.home_window]) instead of
 ## the GLB cyan/pink/green; neon signs and screens keep their color.
 static func warm_windows(mesh: ArrayMesh, model: String = "") -> void:
+	if FacadeLook.has(model):
+		FacadeLook.apply(mesh, model)
+		return
 	for i: int in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i) as StandardMaterial3D
 		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):
@@ -280,21 +298,3 @@ static func _set_energy(mesh: ArrayMesh, part: String, energy: float, opaque: bo
 			lit.emission_energy_multiplier = energy
 			_bright[mat] = lit
 		mesh.surface_set_material(i, _bright[mat])
-
-
-## Dark box as the far stage for GLBs without a `_fern` mesh.
-static func box_mesh(box: AABB) -> Mesh:
-	var mesh := BoxMesh.new()
-	mesh.size = box.size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.BUILDING_BASE[0]
-	mesh.material = mat
-	var arr := ArrayMesh.new()
-	var arrays := mesh.get_mesh_arrays()
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i: int in verts.size():
-		verts[i] += box.get_center()
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	arr.surface_set_material(0, mat)
-	return arr
