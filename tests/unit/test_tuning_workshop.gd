@@ -223,3 +223,30 @@ func test_builds_from_before_the_garage_stay_valid() -> void:
 	for wheel: Node3D in model.wheels:
 		assert_true(wheel.get_node_or_null("Felge") != null, "rim on %s" % wheel.name)
 	car.free()
+
+
+## Other players see the car change: the parked one and the one that is driven.
+func test_other_players_see_the_new_car() -> void:
+	if not TuningRules.available():
+		return
+	var parked := RemoteParkedCars.new()
+	parked.set_spot("p2", {"x": 4.0, "z": 7.0, "yaw": 1.0})
+	var plan := {"modell": "car_roadster", "spoiler": "nc_heck_ducktail"}
+	parked.set_plan("p2", TuningRules.sanitize(plan))
+	var car: Node3D = parked.get_child(parked.get_child_count() - 1)
+	var model: PlayerCarModel = car.get_meta(&"model")
+	assert_eq(model.model.typ, &"car_roadster")
+	assert_eq(Vector2(car.position.x, car.position.z), Vector2(4.0, 7.0), "at the same place")
+	assert_true(model.scene.find_child("Tuning_nc_heck_ducktail", true, false) != null)
+	assert_eq(parked.points().size(), 1, "and only once")
+	parked.free()
+	var driver := RemotePlayer.new()
+	driver.mode = PlayerModeSwitch.Mode.AUTO
+	driver.car_plan = TuningRules.sanitize({})
+	driver._show_car(true)
+	assert_eq(driver.car_model.model.typ, VehicleModels.PLAYER_TYPE)
+	driver.car_plan = TuningRules.sanitize(plan)
+	driver._show_car(true)
+	assert_eq(driver.car_model.model.typ, &"car_roadster")
+	assert_true(driver.car_model.scene.find_child("Tuning_nc_heck_ducktail", true, false) != null)
+	driver.free()
