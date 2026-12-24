@@ -12,6 +12,7 @@ const NEAR := 0.7
 const SAME_FLOOR := 0.45
 const WAYS: Array[Vector3] = [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]
 ## Places in the hall's space, as in the walking test of the model.
+## Not among them: the lift, whose doors stay shut until it runs.
 const GOALS := {
 	"Foyer": Vector3(0.00, 0.00, -60.00),
 	"Foyer Seite links": Vector3(36.00, 0.00, -48.00),
@@ -27,7 +28,6 @@ const GOALS := {
 	"Rang oben": Vector3(0.00, 10.70, -34.40),
 	"Rang unten": Vector3(0.00, 1.20, -18.40),
 	"Logenempfang": Vector3(0.00, 11.70, -36.60),
-	"Aufzug unten": Vector3(0.00, 0.00, -39.80),
 	"Logenflur": Vector3(0.00, 11.70, -43.50),
 	"Backstage": Vector3(0.00, 0.00, 46.00),
 	"Lieferhof": Vector3(0.00, 0.00, 59.00),
