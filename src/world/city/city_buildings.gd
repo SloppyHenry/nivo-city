@@ -107,7 +107,7 @@ static func plan_all(
 	var basis := PlanBasis.of(plan_path, with_overrides)
 	var plan := basis.plan
 	var blocks := basis.blocks()
-	var avoid: Array[PackedVector2Array] = []
+	var avoid := GroundOpenings.outlines()
 	for pz: StreetPlanData.Plaza in plan.plazas:
 		avoid.append(StreetPlazas.outline(pz))
 	avoid.append_array(track_corridors(plan))
@@ -190,7 +190,7 @@ static func plan_plaza_props(
 	for key: String in PlazaPropPlanner.models():
 		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
-	var taken: Array[PackedVector2Array] = []
+	var taken := GroundOpenings.outlines()
 	for p: GlbPlacement in buildings:
 		taken.append(p.footprint)
 	return PlazaPropPlanner.plan(plan.plazas, pieces, rects, taken)
@@ -215,7 +215,7 @@ static func plan_parks(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 	for key: String in ParkPlanner.models():
 		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
-	var taken: Array[PackedVector2Array] = []
+	var taken := GroundOpenings.outlines()
 	for p: GlbPlacement in buildings:
 		if ParkAreas.touches(parks, p.footprint):  # every piece is compared with all of these
 			taken.append(p.footprint)
@@ -241,7 +241,7 @@ static func plan_yards(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 	for key: String in FrontYardPlanner.MODELS:
 		if BuildingAssets.exists(key):
 			rects[key] = BuildingAssets.rect(key)
-	return FrontYardPlanner.plan(buildings, rects, SEED)
+	return GroundOpenings.keep_off(FrontYardPlanner.plan(buildings, rects, SEED))
 
 
 ## Roof/facade parts for the block buildings from [method plan_all].
