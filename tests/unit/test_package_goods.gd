@@ -5,6 +5,8 @@ extends "res://tests/test_case.gd"
 const FURNITURE := "res://assets/models/innen/wohnungsmoebel/"
 const SHOPS := "res://native/rust/src/leben/geschaefte.json"
 const VEHICLES := "res://assets/models/fahrzeuge/"
+## Models that come without a point: height table of [HomeUseLook].
+const NO_POINT: PackedStringArray = ["palettensofa", "palettensessel", "schuhhocker"]
 
 
 func _piece(teil: String) -> Node3D:
@@ -20,6 +22,8 @@ func test_every_usable_seat_and_bed_has_its_point() -> void:
 	var seats := 0
 	for teil: String in usage:
 		var use := str(usage[teil])
+		if teil in NO_POINT:
+			continue
 		if use != "sitzen" and use != "schlafen":
 			continue
 		if not ResourceLoader.exists(FURNITURE + teil + ".glb"):

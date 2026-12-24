@@ -44,9 +44,12 @@ static func edge_distance(at: Vector3, node: Node3D, size: Vector2) -> float:
 	return Vector2(dx, dz).length()
 
 
-## Lower is better: edge distance plus the facing bias for [param yaw] (NAN: no bias).
+## Lower is better: edge distance (a lamp overhead comes later) plus the facing bias for
+## [param yaw] (NAN: no bias).
 static func score(at: Vector3, yaw: float, node: Node3D, size: Vector2) -> float:
 	var d := edge_distance(at, node, size)
+	if HomeCeiling.drop(node) > 0.0:
+		d += HomeCeiling.LATER
 	if is_nan(yaw):
 		return d
 	var centre := placement(node).origin
@@ -133,4 +136,6 @@ static func show_marker(ring: MeshInstance3D, node: Node3D, size: Vector2) -> vo
 		return
 	var spread := size + Vector2(0.25, 0.25)
 	var basis := Basis(Vector3.UP, node.global_rotation.y).scaled(Vector3(spread.x, 1.0, spread.y))
-	ring.global_transform = Transform3D(basis, node.global_position + Vector3(0.0, 0.02, 0.0))
+	ring.global_transform = Transform3D(
+		basis, node.global_position + Vector3(0.0, 0.02 - HomeCeiling.drop(node), 0.0)
+	)
