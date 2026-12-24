@@ -3726,11 +3726,53 @@
       "sha256": "8d00d3129975629ddb65413a979d9f1eb3b6c74f0af985f4507c9f8cb73fb08c",
       "source_package": "nivocity-kinomoebel"
     },
+    "innen/laden/aktionspalette.glb": {
+      "file": "aktionspalette.glb",
+      "group": "innen/laden",
+      "sha256": "b10e514065239c9865b1a3c82b47a24177fe7ddfeca1335984d1a37b72750cbf",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/apothekenschrank.glb": {
+      "file": "apothekenschrank.glb",
+      "group": "innen/laden",
+      "sha256": "ab120bf6cb3276c7b3148a37d78e842807b9bd530413c368cd53fb82b18543ba",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/backstation.glb": {
+      "file": "backstation.glb",
+      "group": "innen/laden",
+      "sha256": "a1ff847a480c113bf24a83f82a0d77476a760bc87e6212998feea44f65f72318",
+      "source_package": "neonpixel-ladenmoebel"
+    },
     "innen/laden/blumenstrauss.glb": {
       "file": "blumenstrauss.glb",
       "group": "innen/laden",
       "sha256": "d34ff1af92ccb880f889ae46c9f9a2b16bee7ec4f79113262b4875dc84c54887",
       "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/blumenstufen.glb": {
+      "file": "blumenstufen.glb",
+      "group": "innen/laden",
+      "sha256": "2d2b36d1e4e9a956acc438939e4093641b2dd6ecf23b4cd986c43dce9404c18f",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/brillenwand.glb": {
+      "file": "brillenwand.glb",
+      "group": "innen/laden",
+      "sha256": "8892cc2a9138b474bd01bd8f841288233ab6f825476dcabe78d53d4aee9cd216",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/brotkoerbe.glb": {
+      "file": "brotkoerbe.glb",
+      "group": "innen/laden",
+      "sha256": "3ec0fff24c10f83d0a1af78f6f020a65b26d46c35bd91d30531e7e31e7df735c",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/brotregal.glb": {
+      "file": "brotregal.glb",
+      "group": "innen/laden",
+      "sha256": "f125512c1f574574e6cf79d2d6d8a8b5bc08c6a475a643363f19995b1749e71f",
+      "source_package": "neonpixel-ladenmoebel"
     },
     "innen/laden/buch_stapel.glb": {
       "file": "buch_stapel.glb",
@@ -3738,17 +3780,41 @@
       "sha256": "c878fa60f4259612f63d21caeae729998e89d76162b37fb9584c3b8c4f7e5684",
       "source_package": "neonpixel-laden-props"
     },
+    "innen/laden/buchregal_laden.glb": {
+      "file": "buchregal_laden.glb",
+      "group": "innen/laden",
+      "sha256": "1ee319cca3fdaeefd76356f1ef72b9f3e3d1aeffc53544f3af8a3a18783680aa",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/buechertisch.glb": {
+      "file": "buechertisch.glb",
+      "group": "innen/laden",
+      "sha256": "7b190f57d791163dde23e22af82866a208473f26a1c3907dbfc87204333e4879",
+      "source_package": "neonpixel-ladenmoebel"
+    },
     "innen/laden/burger.glb": {
       "file": "burger.glb",
       "group": "innen/laden",
       "sha256": "641f10a0d6bad217b0f539ea23db760bb869a82883b376416016452e718685c9",
       "source_package": "neonpixel-laden-props"
     },
-    "innen/laden/croissant.glb": {
-      "file": "croissant.glb",
+    "innen/laden/einkaufskorb.glb": {
+      "file": "einkaufskorb.glb",
       "group": "innen/laden",
-      "sha256": "cbac53ecb9844b2e70f71b6de23d252b6263e26e068c69b95b3fb889d0067d09",
-      "source_package": "neonpixel-laden-props"
+      "sha256": "057b5d5cc94aa5c4adba36c1ecd6bd8564866a0f1a527a311ad44b0c13e599a8",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/einkaufswagen.glb": {
+      "file": "einkaufswagen.glb",
+      "group": "innen/laden",
+      "sha256": "72ef42d6652016d0467b51cdb842af142ba04d5b02abf18a72bcccb1e0d06c63",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/einkaufswagen_reihe.glb": {
+      "file": "einkaufswagen_reihe.glb",
+      "group": "innen/laden",
+      "sha256": "4277de511449c8f913e31ab3fc226a58e9bf3a5ca3f162bfd5b55572483e7a27",
+      "source_package": "neonpixel-ladenmoebel"
     },
     "innen/laden/eis_waffel.glb": {
       "file": "eis_waffel.glb",
@@ -3756,11 +3822,269 @@
       "sha256": "6366215a446491288639710cb690c7aa4ade3f6914efafd5baad4318d435c57a",
       "source_package": "neonpixel-laden-props"
     },
+    "innen/laden/elektroniktisch.glb": {
+      "file": "elektroniktisch.glb",
+      "group": "innen/laden",
+      "sha256": "e66e786454db350d8879b885ce45e1699dd8511e06e43ddf06b45714210c3d09",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/fernseherwand.glb": {
+      "file": "fernseherwand.glb",
+      "group": "innen/laden",
+      "sha256": "93f9f31a8899987a9a6479eff6d7878d7ed6d1a1fe72b2750679ee5a933098a7",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_angebot.glb": {
+      "file": "gangschild_angebot.glb",
+      "group": "innen/laden",
+      "sha256": "6848efdd0db47548df0b2aebc99076dd99210597e04a2445c6d9f81716ccd09f",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_apotheke.glb": {
+      "file": "gangschild_apotheke.glb",
+      "group": "innen/laden",
+      "sha256": "18ed97bda10a662735f5781bf505da70e18194bf2e747b6d1b6bb095c835e6b8",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_backwaren.glb": {
+      "file": "gangschild_backwaren.glb",
+      "group": "innen/laden",
+      "sha256": "88eb52058dadd5155dd05d8ec31171332ba22fe2b8e908dd1f5ecc85f0999034",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_baumarkt.glb": {
+      "file": "gangschild_baumarkt.glb",
+      "group": "innen/laden",
+      "sha256": "ccc0ebd971940cf154d8413b47ba5f8d3fb40aa83f0238e4840e2158be3e16ea",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_bio.glb": {
+      "file": "gangschild_bio.glb",
+      "group": "innen/laden",
+      "sha256": "9cb976a46b0a08da908000b20f68b8c98bc10ec33fb40c55df6fc9822c58ccd2",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_blumen.glb": {
+      "file": "gangschild_blumen.glb",
+      "group": "innen/laden",
+      "sha256": "1bb74443478798f5484428a60b353f844e02277348d9aa1bbea42ce0aa08bdf0",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_drogerie.glb": {
+      "file": "gangschild_drogerie.glb",
+      "group": "innen/laden",
+      "sha256": "50eab11bf79d8e1948f2fe8a40859cbe13ac978d243c02d644d06a9ddf60cc24",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_fisch.glb": {
+      "file": "gangschild_fisch.glb",
+      "group": "innen/laden",
+      "sha256": "c75fe703630741e59497de80574c7c3af4c32e0cfffdbd9dbce24552f4b89d62",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_fleisch.glb": {
+      "file": "gangschild_fleisch.glb",
+      "group": "innen/laden",
+      "sha256": "adb4adede03892685a5e9890a28cdb15a16ca4316659ba7ff55bf0fd6e7f15b7",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_garten.glb": {
+      "file": "gangschild_garten.glb",
+      "group": "innen/laden",
+      "sha256": "b58677ce24449c6aa112d9f536927f33fb13bcf722dc531027a23c4031d12466",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_gemuese.glb": {
+      "file": "gangschild_gemuese.glb",
+      "group": "innen/laden",
+      "sha256": "a54af3818df34876b759ffb0a98e7c87d7b3598140b035d8b8ab521e02f93ff6",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_getraenke.glb": {
+      "file": "gangschild_getraenke.glb",
+      "group": "innen/laden",
+      "sha256": "244106a5ef94b6b3c5ffc5ed362197faeac3b568408cb95e05a50242d57397d4",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_kaese.glb": {
+      "file": "gangschild_kaese.glb",
+      "group": "innen/laden",
+      "sha256": "32e12f0253ce24e27e7e03fa2960fe7bd66c164879e82aae1c5d487118332504",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_kasse.glb": {
+      "file": "gangschild_kasse.glb",
+      "group": "innen/laden",
+      "sha256": "8aac6f85bc710147b5461cd94af1876d429d9807a99b848b39f2e6d6d5b81ccd",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_kleidung.glb": {
+      "file": "gangschild_kleidung.glb",
+      "group": "innen/laden",
+      "sha256": "fbf5bbc51ff05bd773f4c7126ce3674439c62a17bfb8786fff96f486ffb4ca37",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_kuehl.glb": {
+      "file": "gangschild_kuehl.glb",
+      "group": "innen/laden",
+      "sha256": "b450e9b0e3eec48ce8cfbd0001af1c6325f459b328127ea62014ea8003c67cc5",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_lesen.glb": {
+      "file": "gangschild_lesen.glb",
+      "group": "innen/laden",
+      "sha256": "12b94b08227dac66a6aa663d3829df2ff29f9670c97ab29ec03c4a406623db42",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_musik.glb": {
+      "file": "gangschild_musik.glb",
+      "group": "innen/laden",
+      "sha256": "4a48f0d184d58a3cc89d5e0a46298cded94cf921c6ca416db5958d4a29b810d0",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_obst.glb": {
+      "file": "gangschild_obst.glb",
+      "group": "innen/laden",
+      "sha256": "50b043e79c8e60883ed3c2083a99ac03089ab558f812135b784ef392294bc0be",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_optik.glb": {
+      "file": "gangschild_optik.glb",
+      "group": "innen/laden",
+      "sha256": "a18606d089cddfc87e2f551f7f3d1cb116fe2aa23b43b5a39e9e4a95e49088d1",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_pfand.glb": {
+      "file": "gangschild_pfand.glb",
+      "group": "innen/laden",
+      "sha256": "c071d9811ae2a6e2dcdfa085a0d5b64057beab0a66183771a77efc3df799f662",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_schuhe.glb": {
+      "file": "gangschild_schuhe.glb",
+      "group": "innen/laden",
+      "sha256": "318f6f447f527faca4628c6918e1045ade9666914ff7ecd0397544a9a665bb87",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_spielzeug.glb": {
+      "file": "gangschild_spielzeug.glb",
+      "group": "innen/laden",
+      "sha256": "e406269ac82f469fe5c11d32e8a1ffbca3d3a87df6c109261d6e2698beacae9b",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_sport.glb": {
+      "file": "gangschild_sport.glb",
+      "group": "innen/laden",
+      "sha256": "b7d5b6c18ff74e8b8dab1949526c3d3a2c5f4ac1b93a0e01a4e6039a4c5664b3",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_suess.glb": {
+      "file": "gangschild_suess.glb",
+      "group": "innen/laden",
+      "sha256": "ab9d584b04395f0a432f92bb913628566e3f6e44209a4d806489e140b5ac186e",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_technik.glb": {
+      "file": "gangschild_technik.glb",
+      "group": "innen/laden",
+      "sha256": "52b4318a6013e9a450936443c8cbdd349d9af24c3116e18fe4afdf551219b4ef",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_tier.glb": {
+      "file": "gangschild_tier.glb",
+      "group": "innen/laden",
+      "sha256": "61c36848dea23e0d2663352d748c297b1bca3030f33512045e6db5f5d8bd8b0c",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_tk.glb": {
+      "file": "gangschild_tk.glb",
+      "group": "innen/laden",
+      "sha256": "582e77f736d48234bb4969a25889f4504824b4def788ebe9a64718402c0849f5",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_trocken.glb": {
+      "file": "gangschild_trocken.glb",
+      "group": "innen/laden",
+      "sha256": "6f2778ed64996b8570486d4556076962c8d876756d2501bb529522143ca32b33",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_umkleide.glb": {
+      "file": "gangschild_umkleide.glb",
+      "group": "innen/laden",
+      "sha256": "be6a6b6f75070d07238611acf4967e4cb8185115a5e76b9121d1f85877bb1faa",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/gangschild_wein.glb": {
+      "file": "gangschild_wein.glb",
+      "group": "innen/laden",
+      "sha256": "513927af052ae7623c9553a6789a6ade2c35dea8de599b742fdfd4b4e4472125",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/getraenkepalette.glb": {
+      "file": "getraenkepalette.glb",
+      "group": "innen/laden",
+      "sha256": "01b054245774946e7229f47fddf54446b9f54109731cece953bae417a599cef1",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/hutstaender.glb": {
+      "file": "hutstaender.glb",
+      "group": "innen/laden",
+      "sha256": "441ce1a72dd2d56c044529e56e09fa8dadfe333780e416355a59a49481eed797",
+      "source_package": "neonpixel-ladenmoebel"
+    },
     "innen/laden/kaffee_becher.glb": {
       "file": "kaffee_becher.glb",
       "group": "innen/laden",
       "sha256": "392445b043ebfa1aaa78a1800e344f45255c0c9de8e0855039fbed0dc154f136",
       "source_package": "neonpixel-laden-props"
+    },
+    "innen/laden/kassenband.glb": {
+      "file": "kassenband.glb",
+      "group": "innen/laden",
+      "sha256": "42a2369b4432674f3745d564b24e1735e00af80b9478efa286fdc532d8a5ed0d",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/kleiderregal.glb": {
+      "file": "kleiderregal.glb",
+      "group": "innen/laden",
+      "sha256": "bdcb458ebb4a019c62d4b6869e7443f528c9764f0647b232fcb1bdf95fd113b4",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/kleiderrondell.glb": {
+      "file": "kleiderrondell.glb",
+      "group": "innen/laden",
+      "sha256": "3fa8f9e650c9f58a09cb51e40db1599343175db557779e16e20e0e78d785a569",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/kleiderstaender.glb": {
+      "file": "kleiderstaender.glb",
+      "group": "innen/laden",
+      "sha256": "995a7dcc3e5312ee45084789792ff0b8a158381378444a5c9f37bc0830bcb64a",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/kleiderstaender_fein.glb": {
+      "file": "kleiderstaender_fein.glb",
+      "group": "innen/laden",
+      "sha256": "022852690470a020bd74e4880ae18dead94c34a12bfd20d07b9f9ff62bdc4c6a",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/kleidertisch.glb": {
+      "file": "kleidertisch.glb",
+      "group": "innen/laden",
+      "sha256": "9aaff1661ce7f8c7c1e0dd36e63777bb237188f8609dfd6217365b5a186f77a2",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/kleiderwand.glb": {
+      "file": "kleiderwand.glb",
+      "group": "innen/laden",
+      "sha256": "905e4a6df2f1bfa594ab5bf3f6e2b429d24e88bed4e2bd4c48ef407411e7fa96",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/korbstapel.glb": {
+      "file": "korbstapel.glb",
+      "group": "innen/laden",
+      "sha256": "81182d1793486a944aded7fe12f17b8e399a473127d9a300c94f345c0ccdc769",
+      "source_package": "neonpixel-ladenmoebel"
     },
     "innen/laden/kuchen_stueck.glb": {
       "file": "kuchen_stueck.glb",
@@ -3768,17 +4092,353 @@
       "sha256": "bd27f1a781f11c876250872b43c55b578e7b086ebe32bd4ff15b3c19caaf6cf3",
       "source_package": "neonpixel-laden-props"
     },
+    "innen/laden/kuehlregal.glb": {
+      "file": "kuehlregal.glb",
+      "group": "innen/laden",
+      "sha256": "c4879d8dae696a2deee46e2028df8ca9fd11df939d713b317e13994ec46fad35",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/kuehlschrank_getraenke.glb": {
+      "file": "kuehlschrank_getraenke.glb",
+      "group": "innen/laden",
+      "sha256": "8af84ac78c0e69ab15a84806c46dd01c26c2aa53708b0769f5a8b0003fc928a5",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/ladentheke_apotheke.glb": {
+      "file": "ladentheke_apotheke.glb",
+      "group": "innen/laden",
+      "sha256": "5d241e9163b59534e49954bd08645a172e960c05f51f21c7c854a1317b38eedd",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/ladentheke_fein.glb": {
+      "file": "ladentheke_fein.glb",
+      "group": "innen/laden",
+      "sha256": "bcb3fd153756b96316d54600ca1a6f0774e490af433120bfbce613fd4055b26f",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/ladentheke_hell.glb": {
+      "file": "ladentheke_hell.glb",
+      "group": "innen/laden",
+      "sha256": "ec88eded996424c04ac0818de14c65c901c46889ebf48dab9539f2cdd523845c",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/ladentheke_holz.glb": {
+      "file": "ladentheke_holz.glb",
+      "group": "innen/laden",
+      "sha256": "4a6ff7ae2df2a90a16547161b61c3585d7108ce058571de4bfa9aae8027035f2",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/ladentheke_kiosk.glb": {
+      "file": "ladentheke_kiosk.glb",
+      "group": "innen/laden",
+      "sha256": "f0bc8ff16191502508cad99fb4aebe3927075b389437d1b8514d85e0549e17d1",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/ladentheke_schmal.glb": {
+      "file": "ladentheke_schmal.glb",
+      "group": "innen/laden",
+      "sha256": "d444b9bd0374d5bed56bca7389747cb081517226cfd60c41a905781674359955",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/lochwand.glb": {
+      "file": "lochwand.glb",
+      "group": "innen/laden",
+      "sha256": "97cda38562dfc541e49bfa61a27e016249dc4962f7b2b8c41d529cfc744b1395",
+      "source_package": "neonpixel-ladenmoebel"
+    },
     "innen/laden/milkshake.glb": {
       "file": "milkshake.glb",
       "group": "innen/laden",
       "sha256": "174a9ca2d74daa6af7e4d3c24225aacc5cc07d4f25fd7011319cebfb4c9b3759",
       "source_package": "neonpixel-laden-props"
     },
-    "innen/laden/zeitschrift.glb": {
-      "file": "zeitschrift.glb",
+    "innen/laden/obstauslage.glb": {
+      "file": "obstauslage.glb",
       "group": "innen/laden",
-      "sha256": "cdde16d9913c2e98b6c8c6a08fa39a8d67fa35d732f4c801afd5f11b82d33c3e",
-      "source_package": "neonpixel-laden-props"
+      "sha256": "1b2d337b1bb4e303081d7d5107dee2ac829145b820f90fcc599b2fa217bd5f63",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/obsttisch.glb": {
+      "file": "obsttisch.glb",
+      "group": "innen/laden",
+      "sha256": "043db2d8bf75ddd652768985b4b2e8dcf095543bcf6b6ea607d0fb6077bd069e",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/pappaufsteller.glb": {
+      "file": "pappaufsteller.glb",
+      "group": "innen/laden",
+      "sha256": "7daa161fec8507fd6746a19f533a2817f88717c0083b73fcaf2bd7e80a2c4086",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/pfandautomat.glb": {
+      "file": "pfandautomat.glb",
+      "group": "innen/laden",
+      "sha256": "b12176c948fa8c61f56021e61897656c15d7a73b324836c1c519659096888b76",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/plattenkiste.glb": {
+      "file": "plattenkiste.glb",
+      "group": "innen/laden",
+      "sha256": "58f4a5e242961c61d21830d2509271c80fde02827c352deec5e687679db07f74",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/presseregal.glb": {
+      "file": "presseregal.glb",
+      "group": "innen/laden",
+      "sha256": "5ae17646b9c767209671c33c240b476fdcd3378b6e7e87c39dfcf561c503ec72",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_apotheke.glb": {
+      "file": "regal_apotheke.glb",
+      "group": "innen/laden",
+      "sha256": "f03230c9d4508d164c79324a1f4b9ce81e43d3f040fd76c5f2a1b2bb42a1dce5",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_bio.glb": {
+      "file": "regal_bio.glb",
+      "group": "innen/laden",
+      "sha256": "49bbc880367f69944f3a721196d3f56d3de1ec61014a4309a7269e1631ffb965",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_discount.glb": {
+      "file": "regal_discount.glb",
+      "group": "innen/laden",
+      "sha256": "c9bddb71c1b0c0596cee56474fc5f7e7902b22ac5519ec6e79a8750de876190d",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_drogerie.glb": {
+      "file": "regal_drogerie.glb",
+      "group": "innen/laden",
+      "sha256": "a861a49b3c92ffff0cdf7beb26a63a9c68291ca3f299f1c743de4298b8df9b8a",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_fein.glb": {
+      "file": "regal_fein.glb",
+      "group": "innen/laden",
+      "sha256": "01f63d7438cef0e63dec9ebb81cec0dcc9f9c24b6b9843e005ba217d67f453ff",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_getraenke.glb": {
+      "file": "regal_getraenke.glb",
+      "group": "innen/laden",
+      "sha256": "68bdc0316a23bfbe66901eabfb42b43675490dc3714ad17032f1b86d142f1303",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_markt.glb": {
+      "file": "regal_markt.glb",
+      "group": "innen/laden",
+      "sha256": "21f55f77bcfd51c473b5288f5cdfedc0574148b13fa04ad82ebda9d8e6f056cd",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_markt_blau.glb": {
+      "file": "regal_markt_blau.glb",
+      "group": "innen/laden",
+      "sha256": "2ab457b182bf0f14cdd4660f4faf1db4284cffdd0201a69d72188777bef8a1c0",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_markt_doppelt.glb": {
+      "file": "regal_markt_doppelt.glb",
+      "group": "innen/laden",
+      "sha256": "8a5c346f7efdec6c0c53990de9d717588917289a12a81fff75793832716df20a",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_markt_kopf.glb": {
+      "file": "regal_markt_kopf.glb",
+      "group": "innen/laden",
+      "sha256": "0e63f75f9565a22e8d52e957c34a532f198c7fa1f1b02f5d3efcab91371c24a9",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_schoenheit.glb": {
+      "file": "regal_schoenheit.glb",
+      "group": "innen/laden",
+      "sha256": "c371043c0892bcc41b89e6ba60f532e9f0f2e95967ed973044b961d0965bfad2",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_technik.glb": {
+      "file": "regal_technik.glb",
+      "group": "innen/laden",
+      "sha256": "4c0649e49cf9d10c2eae4b30074a272ada3d4fbb918d51a5d6c8aa46c5e1e60c",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/regal_tier.glb": {
+      "file": "regal_tier.glb",
+      "group": "innen/laden",
+      "sha256": "7e721b45e06f600c7b9305f906e91062370b50b0a75904ad0f6dfed9189e5cd7",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/sb_kasse.glb": {
+      "file": "sb_kasse.glb",
+      "group": "innen/laden",
+      "sha256": "0ca621d1e55b7fdb2f863a2f0026ed9ccd5ba8869d534ad212b76fdd64d41152",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schaufensterpuppe_alltag.glb": {
+      "file": "schaufensterpuppe_alltag.glb",
+      "group": "innen/laden",
+      "sha256": "5016d6e56ad475f02912b2a991e83dd18fc95208570c27616d56572e72dd0def",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schaufensterpuppe_edel.glb": {
+      "file": "schaufensterpuppe_edel.glb",
+      "group": "innen/laden",
+      "sha256": "17d5b870673c471ed5747fa7e9de3d65bca0cd7462b63f5d291127d2759ecee6",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schaufensterpuppe_fein.glb": {
+      "file": "schaufensterpuppe_fein.glb",
+      "group": "innen/laden",
+      "sha256": "aa9b60cc968be96a9edec5c51474d058b9b161111a4bc32d96e18ea7c07e655f",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schaufensterpuppe_sommer.glb": {
+      "file": "schaufensterpuppe_sommer.glb",
+      "group": "innen/laden",
+      "sha256": "8f2ee5bec5d5f616353ef429b6c444ce6a85554ebc1c98312e55c720ad7c7a06",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schmuckvitrine_laden.glb": {
+      "file": "schmuckvitrine_laden.glb",
+      "group": "innen/laden",
+      "sha256": "3d53b5499b0588483a5cd46fda8a95b9d62f08bc31fb78064d821245b0c2d886",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schuhhocker.glb": {
+      "file": "schuhhocker.glb",
+      "group": "innen/laden",
+      "sha256": "7253953cf7fc574d7ad627560c7f323d4e1487d012c9d1d69852389823850d16",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schuhregal.glb": {
+      "file": "schuhregal.glb",
+      "group": "innen/laden",
+      "sha256": "d84ce9becc08d7172b10ac87a5e12e25b00712970988105cc8a5d20f011dc950",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/schwerlastregal.glb": {
+      "file": "schwerlastregal.glb",
+      "group": "innen/laden",
+      "sha256": "2b30d2661b7c7ab023fa4d818c4efd921ea564ea429f3ba529502f9950897d2f",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/spiegel_laden.glb": {
+      "file": "spiegel_laden.glb",
+      "group": "innen/laden",
+      "sha256": "a4078b161ae196c9c5f8337e9aaceb6eba27795f09ef05d649f79b6d371cc429",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/spielzeugregal.glb": {
+      "file": "spielzeugregal.glb",
+      "group": "innen/laden",
+      "sha256": "ecbe287edada89128e104c8d4a887197b4e08cb4d83366d0c8885c29a2daf7a3",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/sportwand.glb": {
+      "file": "sportwand.glb",
+      "group": "innen/laden",
+      "sha256": "86deb4642497f373b1fb6931deb5d5455e70e38d766f35615d2f3d5066941c09",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/theke_feinkost.glb": {
+      "file": "theke_feinkost.glb",
+      "group": "innen/laden",
+      "sha256": "1e459b90c803be97d22421a4ab03c3cd26964bb734502d974609397e5d30c287",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/theke_fisch.glb": {
+      "file": "theke_fisch.glb",
+      "group": "innen/laden",
+      "sha256": "86c6533dae58b4a569497d7b21833fc9ac73db6aa041f9770a06ec96221d1f75",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/theke_fleisch.glb": {
+      "file": "theke_fleisch.glb",
+      "group": "innen/laden",
+      "sha256": "347b5cd8b287e4a4240b4caee97006b296b0fe5b6222e224a44f17879aab1ea6",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/theke_kaese.glb": {
+      "file": "theke_kaese.glb",
+      "group": "innen/laden",
+      "sha256": "538ac45d9acaeb02c7ea5499129a7384a9b8d987d8e90fe1864124ce45cd5c9d",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/theke_kuchen.glb": {
+      "file": "theke_kuchen.glb",
+      "group": "innen/laden",
+      "sha256": "02f6c4e4d9abf71522854915aec330a2e22d3c96779c6f68d0dc282beb89f711",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/tiefkuehlschrank.glb": {
+      "file": "tiefkuehlschrank.glb",
+      "group": "innen/laden",
+      "sha256": "57703a81ede18b48c2c5336671f358ace5719554a2467c0dd186f1dde9ecfb31",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/tiefkuehltruhe.glb": {
+      "file": "tiefkuehltruhe.glb",
+      "group": "innen/laden",
+      "sha256": "769783b951304907c66cdfacfd07e07829900404aeeb03f1f9ae34f48d994684",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/tisch_fein.glb": {
+      "file": "tisch_fein.glb",
+      "group": "innen/laden",
+      "sha256": "b84eaed5d88eb1108e298f976294b29261e71cf061c6d9cda885c0b9515194cb",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/tuete_fein.glb": {
+      "file": "tuete_fein.glb",
+      "group": "innen/laden",
+      "sha256": "50c9e627304819b77f0049d56a3caea5fb92245963bc44c6792346c851378ec2",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/tuete_papier.glb": {
+      "file": "tuete_papier.glb",
+      "group": "innen/laden",
+      "sha256": "a4188e0c437153f187ca9e49f0b102e729240cf533a3ee1d04fbd60bb4ea041e",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/umkleide.glb": {
+      "file": "umkleide.glb",
+      "group": "innen/laden",
+      "sha256": "9c9081a4e38bac93fa9c2d71323da17a6bf7316b433f3c4f5e0400cb17957e1c",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/wagen_unterstand.glb": {
+      "file": "wagen_unterstand.glb",
+      "group": "innen/laden",
+      "sha256": "26724742738181f73d74b50250b1dcac04882682b98cb96d5af3ba5d582badee",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/weinkisten.glb": {
+      "file": "weinkisten.glb",
+      "group": "innen/laden",
+      "sha256": "6a715b4eb2c6bf2b232574f1a821a7f8e10955a678da2d6847cd5027b77e4324",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/weinregal.glb": {
+      "file": "weinregal.glb",
+      "group": "innen/laden",
+      "sha256": "7e8a15908d7b78413048925f02867136bf826255d55053481dc3e83fdc7cef99",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/weinregal_fein.glb": {
+      "file": "weinregal_fein.glb",
+      "group": "innen/laden",
+      "sha256": "abac73466266d5c2dc65e79923016ddbe5be8a53347dfbee1ae6ae1df3dcdac4",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/werbeaufsteller.glb": {
+      "file": "werbeaufsteller.glb",
+      "group": "innen/laden",
+      "sha256": "aa471bcc110f27961e0f7ea27ebb65ad81826b88639feddd38bc1d50748fa5d8",
+      "source_package": "neonpixel-ladenmoebel"
+    },
+    "innen/laden/wuehltisch.glb": {
+      "file": "wuehltisch.glb",
+      "group": "innen/laden",
+      "sha256": "bf59a1ac4864c93fe90bec18db88bedb6bf8ca62b3d7980e10d2889c7f1ec1c4",
+      "source_package": "neonpixel-ladenmoebel"
     },
     "innen/laden/zeitung_stapel.glb": {
       "file": "zeitung_stapel.glb",
@@ -5496,22 +6156,562 @@
       "sha256": "0e8016663483dfc7d5ef1e02e6c129eeb9c71e0720886266ef22fadb93779772",
       "source_package": "neonpixel-tueren"
     },
+    "innen/waren/abflussfrei.glb": {
+      "file": "abflussfrei.glb",
+      "group": "innen/waren",
+      "sha256": "b1b24b4e26a7cc05940a044f7f92189c8712e6d5005cef60d65d934cd51f544d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/akkuschrauber.glb": {
+      "file": "akkuschrauber.glb",
+      "group": "innen/waren",
+      "sha256": "c2c4f49958194f25b3d205868616a6d23edebbbd95d1776d110cbd957f348399",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/ananas.glb": {
+      "file": "ananas.glb",
+      "group": "innen/waren",
+      "sha256": "8c9d7e9967bacd7b8769d2d33e0a2a3df29ed3ae4b6ff75ce77a71bcfe7623d8",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/antipasti.glb": {
+      "file": "antipasti.glb",
+      "group": "innen/waren",
+      "sha256": "6272128bc0c0cc3f8ceaa46ddfcb315ec9803951ba3c34faa17dde12582860c6",
+      "source_package": "neonpixel-waren"
+    },
     "innen/waren/apfel.glb": {
       "file": "apfel.glb",
       "group": "innen/waren",
-      "sha256": "34c0bfe69229cf0cef48057153e539acb976e108f2ef78135e6cea1eef95d2da",
+      "sha256": "10bf1c33e48670acf9c6ad7340d299ff8f53399ed3679f79363a50b570a94843",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/apfel_gruen.glb": {
+      "file": "apfel_gruen.glb",
+      "group": "innen/waren",
+      "sha256": "11a04d4a30f6ae8fb05f255b12870f12396ae5b1eb8265434857a1c8b61430c0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/apfelsaft.glb": {
+      "file": "apfelsaft.glb",
+      "group": "innen/waren",
+      "sha256": "5b3caf1affddd5068a9776652eca4b7ff4a0365e558ca72dce4c72ebe8b259c7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/armbanduhr.glb": {
+      "file": "armbanduhr.glb",
+      "group": "innen/waren",
+      "sha256": "8dc383cb770ee170b6bd12331ec8f0986c181e24d883375be3b84dd324bfeded",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/armbanduhr_stahl.glb": {
+      "file": "armbanduhr_stahl.glb",
+      "group": "innen/waren",
+      "sha256": "738a61550df0e1f511d9c732c14bee6424c42a631659df3b9554ee20c5463499",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/aubergine.glb": {
+      "file": "aubergine.glb",
+      "group": "innen/waren",
+      "sha256": "7ee669bf5605d93033ff2c0003557a78d071938fa1b3cd51e03135b9106ebfed",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/aufschnitt.glb": {
+      "file": "aufschnitt.glb",
+      "group": "innen/waren",
+      "sha256": "701cac9b5d4593feca8f47f556771db8a8043faa3ad2091defe84d8d77e541a8",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/austern.glb": {
+      "file": "austern.glb",
+      "group": "innen/waren",
+      "sha256": "3d1e7ff346534a7b219ae6f7142304cef8589da41b54c1a152c40163f5b0d2f9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/baguette.glb": {
+      "file": "baguette.glb",
+      "group": "innen/waren",
+      "sha256": "8b03394d23c3c985945242a0b0d3622e32cac4b505496d1eca5cc43d5e15772b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/ball.glb": {
+      "file": "ball.glb",
+      "group": "innen/waren",
+      "sha256": "0f2d39c6c89ffc5850282c107fcfc7a755cc4a3d2085f3ec2035536a78274f45",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/banane.glb": {
+      "file": "banane.glb",
+      "group": "innen/waren",
+      "sha256": "7fa941ef94eb72a6c875fd9f2ea6c7c803b7a8a99114dfb8170fd63e81d24754",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/barsch.glb": {
+      "file": "barsch.glb",
+      "group": "innen/waren",
+      "sha256": "1105e5ca203e3ed61996dac6e71e0661c475ac5e3b5f08ef648e5690f5319336",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/basilikum.glb": {
+      "file": "basilikum.glb",
+      "group": "innen/waren",
+      "sha256": "11aae1fd464d8c18bddf9a7e9339624febb0c55d89b8f540601c4753467b175c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/basketball.glb": {
+      "file": "basketball.glb",
+      "group": "innen/waren",
+      "sha256": "95c71b1f5264470a020cc522cb59f2bf422a952e9115b7b642e594921d50625d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/bauernbrot.glb": {
+      "file": "bauernbrot.glb",
+      "group": "innen/waren",
+      "sha256": "c5ccea97b99c8d1075483640fb859bd0a32f41823773f1e44ea285c310c84925",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/bauset.glb": {
+      "file": "bauset.glb",
+      "group": "innen/waren",
+      "sha256": "193294e16571a6d1a7159c2492eb3919c09178175b760adde93d48900b5a3062",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/bergkaese.glb": {
+      "file": "bergkaese.glb",
+      "group": "innen/waren",
+      "sha256": "75285b6b0997db95b9b0ab0b937c4731be885e09932b57c2a6524527533f5011",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/bier.glb": {
+      "file": "bier.glb",
+      "group": "innen/waren",
+      "sha256": "3df9d1aacc854216fff7d08691fd47e812e46aea905ecba4f9aa608d4052a3dc",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/bierkasten.glb": {
+      "file": "bierkasten.glb",
+      "group": "innen/waren",
+      "sha256": "72cadaa3c72327159ad8297acb3e59cbcfe0eb726a83eb8f6964f998da05e2ca",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/birne.glb": {
+      "file": "birne.glb",
+      "group": "innen/waren",
+      "sha256": "f916fcfa0c6ef0c994cac1ac3a22e4618d3a5f0e0c7f5defa74b67755ec583cb",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/blaubeeren.glb": {
+      "file": "blaubeeren.glb",
+      "group": "innen/waren",
+      "sha256": "c7ae75e2560e7dcd6597740a65c1918212a8d97b7a774c8c679284be70d520a7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/blumenerde.glb": {
+      "file": "blumenerde.glb",
+      "group": "innen/waren",
+      "sha256": "de9cd3918e919a2374da6f3e0c26a625fe2478f733165eaee647e49984fcff34",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/blumenzwiebeln.glb": {
+      "file": "blumenzwiebeln.glb",
+      "group": "innen/waren",
+      "sha256": "82a957ba423e7dc53230e5452aecdb54f76b7deb3f0e08b5b98eadb8df7f60f0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/bonbons.glb": {
+      "file": "bonbons.glb",
+      "group": "innen/waren",
+      "sha256": "e382b194ff64edf2f2a4d7edadbbdf35e7db9d3bf64495d582549d7fe94b7b39",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/brettspiel.glb": {
+      "file": "brettspiel.glb",
+      "group": "innen/waren",
+      "sha256": "30654fbe585c54d4ccc867c7c34ea69d70f088436015de1eec8c67c0bdb44061",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/brezel.glb": {
+      "file": "brezel.glb",
+      "group": "innen/waren",
+      "sha256": "86319b850e011d1fe7c80c7a90e26c745c68c56948d1d313ce561371343e6189",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/brille_eckig.glb": {
+      "file": "brille_eckig.glb",
+      "group": "innen/waren",
+      "sha256": "aaa16f44b6273f5b4a28f88818a90093e2bab226d4139f666887d84024f0dd6a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/brille_rund.glb": {
+      "file": "brille_rund.glb",
+      "group": "innen/waren",
+      "sha256": "c06f4298780fe13bce1881b0f811414314d06e801c7d1f9cc48c0d740afa9351",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/brillenetui.glb": {
+      "file": "brillenetui.glb",
+      "group": "innen/waren",
+      "sha256": "0d4e6d16f74a8df0fb4eff9154271a77ec8db64bf5fdf1d403091213eabdbcec",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/broetchen.glb": {
+      "file": "broetchen.glb",
+      "group": "innen/waren",
+      "sha256": "c9ffb0d994ed1d18dfa4c204d3207ad02b85077b3dff8e113d14796ee0d06b0a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/brokkoli.glb": {
+      "file": "brokkoli.glb",
+      "group": "innen/waren",
+      "sha256": "8968c593cd07d9989c5202b95b64842c7a36a770bb7623edf97121e8dc1b45d5",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/brot.glb": {
       "file": "brot.glb",
       "group": "innen/waren",
-      "sha256": "fde1745a07c670e42b8fdf09e0a03011e004f036ac61184f31de8d2304d71fc1",
+      "sha256": "f8d673fd8567011f591a8cf4a09396173a632a6cad96455a3fc4815a097dd8e9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/buch_kinder.glb": {
+      "file": "buch_kinder.glb",
+      "group": "innen/waren",
+      "sha256": "ab3ac3412605a01b50656921aac963f48e641b252fe742cfd4c8704909bd81da",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/buch_kochen.glb": {
+      "file": "buch_kochen.glb",
+      "group": "innen/waren",
+      "sha256": "3aeeb1d0a7ef2a3b4d07b83a299e02de7b9a28f5a4e33c7fd6229a4da756fd83",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/buch_krimi.glb": {
+      "file": "buch_krimi.glb",
+      "group": "innen/waren",
+      "sha256": "f37f8f2a947a14848283748a505322d26f67125e2be24c01ac327dce54df2232",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/buch_liebe.glb": {
+      "file": "buch_liebe.glb",
+      "group": "innen/waren",
+      "sha256": "a1815d291dcd58e0c8afb44c8237329190eea91a6521e9a11f7bc07b3294cbef",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/buch_reise.glb": {
+      "file": "buch_reise.glb",
+      "group": "innen/waren",
+      "sha256": "60039085d19964835182aaf4bb867355756844274b00a9ff7f5e727233641165",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/buch_zukunft.glb": {
+      "file": "buch_zukunft.glb",
+      "group": "innen/waren",
+      "sha256": "b07323bef25ce0655c8a5008028cc80bd89c46d3cf9bcc8237c2d59bc8a5bf3d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/butter.glb": {
+      "file": "butter.glb",
+      "group": "innen/waren",
+      "sha256": "ad4cdbab8338fca6bca8126a1f0d544a32360b76b5592306670580ea90c203e3",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/camembert.glb": {
+      "file": "camembert.glb",
+      "group": "innen/waren",
+      "sha256": "e765ee914da7d4113c24201ad85a8b547840cf62d6e78368b7de32ee5be4e2b8",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/chips.glb": {
+      "file": "chips.glb",
+      "group": "innen/waren",
+      "sha256": "d9b95f9fd22c886f0f0ee17727b0ef13bf299904bd9ee55b4b43776fdabe24ee",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/chips_paprika.glb": {
+      "file": "chips_paprika.glb",
+      "group": "innen/waren",
+      "sha256": "9abdb4a1c432e8550db2863e254fd17044316b92556c8a09bca4106c44fe19fa",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/cola.glb": {
+      "file": "cola.glb",
+      "group": "innen/waren",
+      "sha256": "664be73f97e06421309dea1480201075847d75f932b4eb08a348d7f9eb947f57",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/coladose.glb": {
+      "file": "coladose.glb",
+      "group": "innen/waren",
+      "sha256": "ace79e5cdeb2f41124b5282b3fdf8393ac93b8c258b35fa4d6361c8d3403597a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/computermaus.glb": {
+      "file": "computermaus.glb",
+      "group": "innen/waren",
+      "sha256": "3d88767bec4d19b2c5c5a4d865f5a81d939065d4fc0a793e970c7f86600d4b21",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/controller.glb": {
+      "file": "controller.glb",
+      "group": "innen/waren",
+      "sha256": "92ed6ea7476776d81fa078e78589217d14da4a8d49d2346e7f7fd0b673537daa",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/cornflakes.glb": {
+      "file": "cornflakes.glb",
+      "group": "innen/waren",
+      "sha256": "544e3415c52d69ab6f5816ff70695a4cd4acf4e53de5e4cafc5a321225deb7c7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/creme.glb": {
+      "file": "creme.glb",
+      "group": "innen/waren",
+      "sha256": "01ca5f0c113f2448d8a5b7e6598068af52a9a6796418f62c286db83b767c8c07",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/croissant.glb": {
+      "file": "croissant.glb",
+      "group": "innen/waren",
+      "sha256": "b9afea8f4d05b831cbce72d5075b4580fd02b3f91947efed9651dec84ef0bb91",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/currypulver.glb": {
+      "file": "currypulver.glb",
+      "group": "innen/waren",
+      "sha256": "692fd0506625567d0047d084911946335c588d2b2f736d17a3c0ed7cb922416e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/deo.glb": {
+      "file": "deo.glb",
+      "group": "innen/waren",
+      "sha256": "1769a4c7f543b83dbf1153ea6b4e09154296843c53350d59fa8bb5aca04f6ebb",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/donut.glb": {
+      "file": "donut.glb",
+      "group": "innen/waren",
+      "sha256": "9228fa165e0043ef2beb368babf0d8fb6fde0fe7c836bbceead38eb9768c9ab9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/dose_bohnen.glb": {
+      "file": "dose_bohnen.glb",
+      "group": "innen/waren",
+      "sha256": "3772e29ebb245f9ae0682ca433977cb59cab1ad845be8c9c52f6cd3e60d8a3fa",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/dose_mais.glb": {
+      "file": "dose_mais.glb",
+      "group": "innen/waren",
+      "sha256": "0b116079761319c2e56abe01c4340b6d2be070ad8b7964718315436a3f7eea4b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/dose_suppe.glb": {
+      "file": "dose_suppe.glb",
+      "group": "innen/waren",
+      "sha256": "39a2cf626c7f61ddbf0d8640ad7dc5dc81b07492cb165a352ccd6d1006ea8b53",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/dosentomaten.glb": {
+      "file": "dosentomaten.glb",
+      "group": "innen/waren",
+      "sha256": "855d0a8457042b2bef54ae4e1d049c789853251ea8572fc564540ed10a494cf5",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/duebel.glb": {
+      "file": "duebel.glb",
+      "group": "innen/waren",
+      "sha256": "b8d245ae1d60be8e162cfdadde1180ae602a3c52252983bf32e4a75b480eb322",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/duschgel.glb": {
+      "file": "duschgel.glb",
+      "group": "innen/waren",
+      "sha256": "ffaf1f2bd786e45d6533cf1f3534d27d53f5692ec1398c18ea4b3c947987f29f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/eier.glb": {
+      "file": "eier.glb",
+      "group": "innen/waren",
+      "sha256": "1d04ec4d9be29ede3575a7e6aff1a3e9485e193566b72846aa05187514e28689",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/eis_schoko.glb": {
+      "file": "eis_schoko.glb",
+      "group": "innen/waren",
+      "sha256": "4e0566043348589c6b92a61f164c3031b4435370fbf049156c801f098ea5800f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/eiscreme.glb": {
+      "file": "eiscreme.glb",
+      "group": "innen/waren",
+      "sha256": "f654d0fd30ac51027cec7cd99a00049a732c10ac8fe9ce978772e07f0f158f37",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/eistee.glb": {
       "file": "eistee.glb",
       "group": "innen/waren",
-      "sha256": "50c49ba2d7dd3af84dd380a2fc5bb76d0567318bcd215f4810dbb599b7820352",
+      "sha256": "4e6618c6108b284913abce1a591dedae0d788df3105f6704a389608f831f17f6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/emmentaler.glb": {
+      "file": "emmentaler.glb",
+      "group": "innen/waren",
+      "sha256": "a273101dfdeaa8fe9fb913d00c7e02fbfc58070d9c6d0c594c335098a0fe467c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/energydrink.glb": {
+      "file": "energydrink.glb",
+      "group": "innen/waren",
+      "sha256": "d29e731bf2176273a0ba7dda521d8bf63c340a5a555e2be0ae39d874f06ae5df",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/erdbeeren.glb": {
+      "file": "erdbeeren.glb",
+      "group": "innen/waren",
+      "sha256": "ae863cad6c7ba71c84c0e2950b1819d0325023c955013d6bf9bac1b098626529",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/essig.glb": {
+      "file": "essig.glb",
+      "group": "innen/waren",
+      "sha256": "8d333157404e1b5e444e367bed3d43940ec0a2c63b49aea3c206ed0551805217",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/fahrradhelm.glb": {
+      "file": "fahrradhelm.glb",
+      "group": "innen/waren",
+      "sha256": "4b2af07f5fa90474cfbe468499ae5fe6a4110108b086f158eb068ff8e1a959c1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/farbeimer.glb": {
+      "file": "farbeimer.glb",
+      "group": "innen/waren",
+      "sha256": "2128918587eed4d70101e55e695d233a52e3094d40f63c939b5d3df2ac88e7bd",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/farbeimer_gelb.glb": {
+      "file": "farbeimer_gelb.glb",
+      "group": "innen/waren",
+      "sha256": "e70739b4cdb85e9021b9833eae0a941a7028dbb4bd483048f3f423861f511d3a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/farbrolle.glb": {
+      "file": "farbrolle.glb",
+      "group": "innen/waren",
+      "sha256": "3d5902258739e9310a94c427a623182bd7c4dc56d17a1412fd91835fad88692d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/fernseher_karton.glb": {
+      "file": "fernseher_karton.glb",
+      "group": "innen/waren",
+      "sha256": "34c7f7343b1db0ff4e93ec88de94883714d409dd79121d8e5d690af9c95e6ba5",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/feuerzeug.glb": {
+      "file": "feuerzeug.glb",
+      "group": "innen/waren",
+      "sha256": "192cf49dc29520e76322faf7f2236d9032dd8de4d0da75f416d3d94d262f1095",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/fischfutter.glb": {
+      "file": "fischfutter.glb",
+      "group": "innen/waren",
+      "sha256": "7d22d21ba3f8d2acc0ff069596f7cc43bdc1858aab3cf2bddbfa9332de22856c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/fischstaebchen.glb": {
+      "file": "fischstaebchen.glb",
+      "group": "innen/waren",
+      "sha256": "907cc6a902a0ca07dd330ee3c9944f696e5650879a0133543699c037851df091",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/fliesen.glb": {
+      "file": "fliesen.glb",
+      "group": "innen/waren",
+      "sha256": "f84e3becc9435e36f5670b65010eb71a03ed2861115f952909fb9cfb49c7378a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/flugdrachen.glb": {
+      "file": "flugdrachen.glb",
+      "group": "innen/waren",
+      "sha256": "253b29b6325ab927e3dea1e773f21a3aa45d723c52a42ff4108a75079e0b9e42",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/forelle.glb": {
+      "file": "forelle.glb",
+      "group": "innen/waren",
+      "sha256": "2c914245569396f2b488db4a48a8aff6a3cd9e2f9ce56aee17996d90237f6c83",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/frischkaese.glb": {
+      "file": "frischkaese.glb",
+      "group": "innen/waren",
+      "sha256": "70e826d09b177a8537da913bfaf15c23d83063fa2ed8c567f5f85410e4063058",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/fussball.glb": {
+      "file": "fussball.glb",
+      "group": "innen/waren",
+      "sha256": "b72e09f3f9a6afb634daacb56a6f111149585b460822af6a97f48ff68db3f3d0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/garnelen.glb": {
+      "file": "garnelen.glb",
+      "group": "innen/waren",
+      "sha256": "37933ecf6ac57700a96aa021b1d97b5103baf35984f67a22c36a2f9985e5b6c3",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/geschenkkorb.glb": {
+      "file": "geschenkkorb.glb",
+      "group": "innen/waren",
+      "sha256": "d553a5504a95ba64c00b9e4065c38b6939502e96178ecf5c0a4023153fd07f86",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gewuerz.glb": {
+      "file": "gewuerz.glb",
+      "group": "innen/waren",
+      "sha256": "8b321eee2c59ba44e4a738c85ef1475ca3119f1a44ae0b6c953efbb4096d3a74",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/giesskanne.glb": {
+      "file": "giesskanne.glb",
+      "group": "innen/waren",
+      "sha256": "b14867ff8863df2d82b38b74b86c2f76aa5cfccda5cb84b6762edc355bce9aca",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gin.glb": {
+      "file": "gin.glb",
+      "group": "innen/waren",
+      "sha256": "a2132d382f0667c0c8b32712b103f68fab1d9e4c514856d94c2c474c38173f59",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gluehbirne.glb": {
+      "file": "gluehbirne.glb",
+      "group": "innen/waren",
+      "sha256": "18e4b9d707ae29fcf1265f96a97ea9a4456ee2977268622fe2d13993c7f2f0fa",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gouda.glb": {
+      "file": "gouda.glb",
+      "group": "innen/waren",
+      "sha256": "1a0666fd6dfd925e635293e01cdda07530a1ca48320e4bf427e96edc26dc42a5",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gummibaeren.glb": {
+      "file": "gummibaeren.glb",
+      "group": "innen/waren",
+      "sha256": "a52b6c2130ae46beaf4c79d43aafd9447bd23134e732978217672eacb4cfc8a3",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gurke.glb": {
+      "file": "gurke.glb",
+      "group": "innen/waren",
+      "sha256": "d6eaf75352088b1f68bdd22b6167e9f53a684432928e3e750dded55699c5e803",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/gurkenglas.glb": {
+      "file": "gurkenglas.glb",
+      "group": "innen/waren",
+      "sha256": "89ae6a8e96f1e3b549a46847b812f3cd1217b04952b865499e3e3c9e2db74b83",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/gutschein.glb": {
@@ -5526,10 +6726,418 @@
       "sha256": "f87af8d705a738ff9b01b218522dd02d5dffb7c6275aec177d1c26fd63bfe519",
       "source_package": "neonpixel-waren"
     },
+    "innen/waren/hackfleisch.glb": {
+      "file": "hackfleisch.glb",
+      "group": "innen/waren",
+      "sha256": "6857045887f446f468221ae4b9b303eb85104ddc854820d666bbadab0974c3cc",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/hafermilch.glb": {
+      "file": "hafermilch.glb",
+      "group": "innen/waren",
+      "sha256": "73b791c61e464bbecd1ad36f27d8eb07d9a32c92526a4f020cb2946f7f3fb1e6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/halbschuhe.glb": {
+      "file": "halbschuhe.glb",
+      "group": "innen/waren",
+      "sha256": "7f147cd13a4efd5e0bb0855002b9281568468db698c1e7daa049f1e37843a332",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/halskette.glb": {
+      "file": "halskette.glb",
+      "group": "innen/waren",
+      "sha256": "60ebaadd2db5f04b8ab6014e743361512f8292e5e34f3492363c182abc31c5f9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/hammer.glb": {
+      "file": "hammer.glb",
+      "group": "innen/waren",
+      "sha256": "e39eefb1a6005ba32f75e8b852bd1a759ee67aa716bc7ccb7c2700234b47c3c3",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/handy.glb": {
+      "file": "handy.glb",
+      "group": "innen/waren",
+      "sha256": "6840bd721f53b0163dfc1bf2c93fd31747ade24f02f4dfe36d6041a0eefe1d81",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/hantel.glb": {
+      "file": "hantel.glb",
+      "group": "innen/waren",
+      "sha256": "9ded678987d6bc79d0c7bda7d724a2a86dfe6df1f82f22480be34353e2e513b7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/hase.glb": {
+      "file": "hase.glb",
+      "group": "innen/waren",
+      "sha256": "d2dd7ea9485e15d87a404294d0a3831bb40851433208801f8629ca019230e366",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/holzeisenbahn.glb": {
+      "file": "holzeisenbahn.glb",
+      "group": "innen/waren",
+      "sha256": "fd26ae6955bdedaa0eeb65f9ad68049e8343071b019fd38ced734f0d2f55fdcb",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/honig.glb": {
+      "file": "honig.glb",
+      "group": "innen/waren",
+      "sha256": "f427e40d2429063e190a546bd0be6310d923175b19579a27ffa86435ed7829d2",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/huhn.glb": {
+      "file": "huhn.glb",
+      "group": "innen/waren",
+      "sha256": "10519ae9e0d9a24e17f6c76676e4184a69c7acf4dfdf6d671efe588ae544a7a6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/hundeleine.glb": {
+      "file": "hundeleine.glb",
+      "group": "innen/waren",
+      "sha256": "c76d05fe8c4515a3308e033bb4bbd40cb54b2e2d9cc63e454e0902d85ea13d8a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/hustensaft.glb": {
+      "file": "hustensaft.glb",
+      "group": "innen/waren",
+      "sha256": "f623cd2a2db39e50e36bec55a7e27a1a5741decaee23f2d79ffbe6ada9b72d5c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/joghurt.glb": {
+      "file": "joghurt.glb",
+      "group": "innen/waren",
+      "sha256": "73c59834a61931f8cd4dc298c321db38cd8e1284da0f94751d05e18fb07a006e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/joghurt_natur.glb": {
+      "file": "joghurt_natur.glb",
+      "group": "innen/waren",
+      "sha256": "490a2c6c857f583e7c067a28bb65ea0bf98b9d8c6016eaa6d9e93bf3f6a90be7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaese_blau.glb": {
+      "file": "kaese_blau.glb",
+      "group": "innen/waren",
+      "sha256": "df6cc19da2203f22b2056d46f3ff6592be76c0f49ebbd7d32b4b8108bae6f2ec",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaese_brie.glb": {
+      "file": "kaese_brie.glb",
+      "group": "innen/waren",
+      "sha256": "7e97fc18b120ce951bce89a903011683457fbdc2040727e270cca7eaa63c826b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaese_gouda.glb": {
+      "file": "kaese_gouda.glb",
+      "group": "innen/waren",
+      "sha256": "0083a3ec4cac51f39094561fb86d0e07c044d4af8b606014193ec59492579245",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaese_scheiben.glb": {
+      "file": "kaese_scheiben.glb",
+      "group": "innen/waren",
+      "sha256": "48ac4881a6c54c93878da565b5fe4fd102f0eab2705618ed535c4ad24ec7ba10",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaese_ziege.glb": {
+      "file": "kaese_ziege.glb",
+      "group": "innen/waren",
+      "sha256": "776d6d5e002ccf676fb9950f3814d5d76cf8843088d2a54b3875b1efc3a39b4d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaffee.glb": {
+      "file": "kaffee.glb",
+      "group": "innen/waren",
+      "sha256": "2912da1612af3b2abaef5cc3d4b63e56c6ed2ba85b19307ded80d974b1f020be",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaffee_dose.glb": {
+      "file": "kaffee_dose.glb",
+      "group": "innen/waren",
+      "sha256": "ffa92a1e093f164d7da8fa659892ab4e1e9a67a6380afd48e005ccc369ee5b93",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaktus.glb": {
+      "file": "kaktus.glb",
+      "group": "innen/waren",
+      "sha256": "abf472eda9a56570787587e6339b3e8d76283668dc1f527368642e54568dd14a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kamera.glb": {
+      "file": "kamera.glb",
+      "group": "innen/waren",
+      "sha256": "3b2134c0c04e3c006df8e2f02458d1ec1c6b73318737f8e007ef3a022495b1e9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/karotte.glb": {
+      "file": "karotte.glb",
+      "group": "innen/waren",
+      "sha256": "94b0124bc71c187053e8cfe3c5b7ccd91750a6617825fd07b058d18ffac0a06b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kartoffeln.glb": {
+      "file": "kartoffeln.glb",
+      "group": "innen/waren",
+      "sha256": "c9dbb3e2ad1e0d10d4e57dd2a7f884c545957c8a6692ed4ca983d9d4e21b0a99",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kastenbrot.glb": {
+      "file": "kastenbrot.glb",
+      "group": "innen/waren",
+      "sha256": "644adf9b6224a1fda4ce4c1273c2a1b559d506c01edbb3727936b8ff3a3f6b4e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/katzenfutter.glb": {
+      "file": "katzenfutter.glb",
+      "group": "innen/waren",
+      "sha256": "b4bd7aa1b49f816c284f7f09b9788acc70e58fe58ed6051ef0c74d8947e22d77",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/katzenstreu.glb": {
+      "file": "katzenstreu.glb",
+      "group": "innen/waren",
+      "sha256": "971668372721a774428a79c00b1010c307b7bde2d870c95de782c6bce8cb48e5",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaugummi.glb": {
+      "file": "kaugummi.glb",
+      "group": "innen/waren",
+      "sha256": "0cc030ecf15d24a8531dbd590f2323eedd48fbc3e22399fc552e2202c4f763de",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kauknochen.glb": {
+      "file": "kauknochen.glb",
+      "group": "innen/waren",
+      "sha256": "b609b43b98d0925824dee35a8e1bda0b73c7e3f32f62b331dc24dd77ff9172d6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kaviar.glb": {
+      "file": "kaviar.glb",
+      "group": "innen/waren",
+      "sha256": "b6610c38af37df22575dcf342dcec5b9609acf49ee6d7be99dda84b6b523566b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kekse.glb": {
+      "file": "kekse.glb",
+      "group": "innen/waren",
+      "sha256": "246a323d56deb20eb34dae25c1a885b35fd1841dc6c81c1fcce5f2c878224bc1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/ketchup.glb": {
+      "file": "ketchup.glb",
+      "group": "innen/waren",
+      "sha256": "938b596ad7921d915150daa0f17726971a5a3fbabc7ebc70759db8d9a89ef49a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/klebeband.glb": {
+      "file": "klebeband.glb",
+      "group": "innen/waren",
+      "sha256": "b74c60d00d634a01440370ff64b004224998137ee9f65428ec078738e5d6281a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_gefaltet.glb": {
+      "file": "kleid_gefaltet.glb",
+      "group": "innen/waren",
+      "sha256": "3e6d7da34d55796d5831067ef1452cc9467904a47554017215a394fa629d5617",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_hemd.glb": {
+      "file": "kleid_hemd.glb",
+      "group": "innen/waren",
+      "sha256": "6e720a5d977facccd5d9576e04ab2342b5fb1c198472a21b0bf18085a1f2fda0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_hose.glb": {
+      "file": "kleid_hose.glb",
+      "group": "innen/waren",
+      "sha256": "ae7f8f10388e6785bcf37822483135252b0469055311ea7705d59cc1f93275b0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_hose_gefaltet.glb": {
+      "file": "kleid_hose_gefaltet.glb",
+      "group": "innen/waren",
+      "sha256": "2db9671875063732988e2f3b88a8b00a411fd259b0517ad10cf6dbb368def913",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_hut.glb": {
+      "file": "kleid_hut.glb",
+      "group": "innen/waren",
+      "sha256": "307bb2a37e87ae382dfddb1198e5309194f8580bfb275953b0faba8a1073c732",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_jacke.glb": {
+      "file": "kleid_jacke.glb",
+      "group": "innen/waren",
+      "sha256": "b53ab61ca823a220b6ce8e84f417cf93a38189af6d64ad58c88a1dc610519859",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_mantel.glb": {
+      "file": "kleid_mantel.glb",
+      "group": "innen/waren",
+      "sha256": "2a5648dc2c263f34ea952a062dcdb6e022e22b23fd57d6a8982efd97dce6bdd6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_muetze.glb": {
+      "file": "kleid_muetze.glb",
+      "group": "innen/waren",
+      "sha256": "e7534c8a2cb121a8b1011eccb8525bc61510db7bfbf96e66f91eae133db488d8",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_oberteil.glb": {
+      "file": "kleid_oberteil.glb",
+      "group": "innen/waren",
+      "sha256": "bd762137a9a737840ec805a7a29f3c36a5aeb41fdc222ed38a747481cf24dadb",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_sakko.glb": {
+      "file": "kleid_sakko.glb",
+      "group": "innen/waren",
+      "sha256": "c30eb25eeaa424803513fa554901158b26c078d44c40d70bef792efbf5fd1341",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_schuhe.glb": {
+      "file": "kleid_schuhe.glb",
+      "group": "innen/waren",
+      "sha256": "fde92ea603a0b6647753d425d1d7283d98c0c15b8750af73df4f8debeef15ddd",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_shorts.glb": {
+      "file": "kleid_shorts.glb",
+      "group": "innen/waren",
+      "sha256": "2f8488da82f742d14b71eb1e018d9915a9c284d81ee218c68b71c24a345958c2",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_stiefel.glb": {
+      "file": "kleid_stiefel.glb",
+      "group": "innen/waren",
+      "sha256": "283e5074269635d9b05e67ffd02ef411c88ffe0963c82ee5f96e559d8d059e94",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_strickmuetze.glb": {
+      "file": "kleid_strickmuetze.glb",
+      "group": "innen/waren",
+      "sha256": "1c7976b11889d51585e20bca01476a979ba2500106009b62b45f61beabd18dd1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kleid_top.glb": {
+      "file": "kleid_top.glb",
+      "group": "innen/waren",
+      "sha256": "cb352205ba761908c461beb0c5ad341471d614bd4d5df79fe44a8ae440b319da",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/klopapier.glb": {
+      "file": "klopapier.glb",
+      "group": "innen/waren",
+      "sha256": "deeea70ed279da420195a35433f39c5449805c9955ffbe028243279121897ce8",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kohl_rot.glb": {
+      "file": "kohl_rot.glb",
+      "group": "innen/waren",
+      "sha256": "abbbf5341d0a380257390781058db3a598612740853ecfbf75136d3d82337fbc",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kopfhoerer.glb": {
+      "file": "kopfhoerer.glb",
+      "group": "innen/waren",
+      "sha256": "54a1eb68c0f6578ec408a8338953bd6c39617e22946355683601219b003b5e96",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kopfhoerer_pink.glb": {
+      "file": "kopfhoerer_pink.glb",
+      "group": "innen/waren",
+      "sha256": "e4dd7902ccddcc3e494fd7786a87fc181c275277937820a8344a8a1cfab4b29f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/krabbe.glb": {
+      "file": "krabbe.glb",
+      "group": "innen/waren",
+      "sha256": "b74c2cc5650e9fd1abf19170bc4873e1cda8e511d85c9880e6fe70f156b3d79e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kraeutertee.glb": {
+      "file": "kraeutertee.glb",
+      "group": "innen/waren",
+      "sha256": "da9133c1b936311cd2fb3807909b2ff032d53403a5b9d5006087b5d78a14610d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kratzbaum.glb": {
+      "file": "kratzbaum.glb",
+      "group": "innen/waren",
+      "sha256": "e73022645224b35927aa99fd29356f332ebb2af69f68da5f427543ffdf3101f1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kuchen.glb": {
+      "file": "kuchen.glb",
+      "group": "innen/waren",
+      "sha256": "74615ce3cadf494f1d8096841000d6b1bd82d1dfec419bd25c1e09772ac67b5c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/kuerbis.glb": {
+      "file": "kuerbis.glb",
+      "group": "innen/waren",
+      "sha256": "a125fca2d6472dd280a87b1e85e4ec8272ce1be314a9ffadf400e0f47843912b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lachs.glb": {
+      "file": "lachs.glb",
+      "group": "innen/waren",
+      "sha256": "17339e8fc5fca2bac5a5d05c55626dc2963f69fe8b4a687382ca107c3ae6b1f2",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lack_blau.glb": {
+      "file": "lack_blau.glb",
+      "group": "innen/waren",
+      "sha256": "4624d606aea39d31483efa1f2ae620ec6642e5bec6edaa784970e93c83647199",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lack_rot.glb": {
+      "file": "lack_rot.glb",
+      "group": "innen/waren",
+      "sha256": "dd0c8e394fd2daafff4fe96a29ac8145e3455118ed0ecd8f8ad234c9aced3871",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/ladekabel.glb": {
+      "file": "ladekabel.glb",
+      "group": "innen/waren",
+      "sha256": "8280e1f64987d8ef516be6a310dd02c2a77be1fabc8c3e99b723289b986c4a93",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/laptop.glb": {
+      "file": "laptop.glb",
+      "group": "innen/waren",
+      "sha256": "78a411bcbb92fa0187d7a98b86e349a15ddfe33741762fb07c8b8513bd975316",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lauch.glb": {
+      "file": "lauch.glb",
+      "group": "innen/waren",
+      "sha256": "5f6d84d49bda5ec465dfe8b57443960e89182588897d4b6ce7557e60eeeba34c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lautsprecher.glb": {
+      "file": "lautsprecher.glb",
+      "group": "innen/waren",
+      "sha256": "d4ce1245aaa92d313d9d1cb380a7b9341ab13988c7638bb7fbbcf7f5fd8392f0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lautsprecher_klein.glb": {
+      "file": "lautsprecher_klein.glb",
+      "group": "innen/waren",
+      "sha256": "4b953ef086f72e1364fa9114981b1fbfd1697795670c33a8bd295acdca614108",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lavendel.glb": {
+      "file": "lavendel.glb",
+      "group": "innen/waren",
+      "sha256": "2f96ef69e72f45b751cded1fac94e0b8b7e75ff60bcb0a36fc385aef3481490f",
+      "source_package": "neonpixel-waren"
+    },
     "innen/waren/leckerli.glb": {
       "file": "leckerli.glb",
       "group": "innen/waren",
-      "sha256": "26f73e882a38fe2ccf4a28e08ab738b912cddaff4edf96e198bbae57a2d284e1",
+      "sha256": "c7af73b3af684b4914a2397ec6b9e6f9afe765baf8879e61aa6142d6744230e9",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/leine.glb": {
@@ -5538,10 +7146,154 @@
       "sha256": "64f391db2c5ae2846c9ab6e68e92e3d37397714e009cf0d9803b903da628e39c",
       "source_package": "neonpixel-waren"
     },
+    "innen/waren/leiter.glb": {
+      "file": "leiter.glb",
+      "group": "innen/waren",
+      "sha256": "93e6a89b5a7e3e0f248a59d29c6d86867c753e312a5dcdcc9d90e196f482f15e",
+      "source_package": "neonpixel-waren"
+    },
     "innen/waren/limo.glb": {
       "file": "limo.glb",
       "group": "innen/waren",
-      "sha256": "8c56c226f79e14f3b0002e7d05460ae4213e83deaf9c8cd3a83207ffbfbf2d41",
+      "sha256": "3fd1e5bf9f3ff77a9f0f7173d3bf97703f54fb54559c2f8ef9e71d06319b910b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/limokasten.glb": {
+      "file": "limokasten.glb",
+      "group": "innen/waren",
+      "sha256": "82d94f45c9d88866916829b93787d74258c7efa0286cf4c7f7e70d34445a85d0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lippenstift.glb": {
+      "file": "lippenstift.glb",
+      "group": "innen/waren",
+      "sha256": "f407065a366ceb4c3dee132976b8fc7a333d132351228d9e85345650bd3fc001",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/lolli.glb": {
+      "file": "lolli.glb",
+      "group": "innen/waren",
+      "sha256": "29f3c4c961aefc0f115e5eaec2dca30209c41a6a1abe92553dd3c42aa9155fa7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/macarons.glb": {
+      "file": "macarons.glb",
+      "group": "innen/waren",
+      "sha256": "b7d08a0933fcfd3e68506a76c37fade905cbed4e1d3a9cc80847b7b694a98dac",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/marmelade.glb": {
+      "file": "marmelade.glb",
+      "group": "innen/waren",
+      "sha256": "81e89f3d12d811a5ea14427e1426c2619e038fd38b60aecb840d99aab9bb8a73",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/mehl.glb": {
+      "file": "mehl.glb",
+      "group": "innen/waren",
+      "sha256": "568092aebfcf8c7b7e42cab766b7f41da8c54f2d9dff76c69395b86d70b9effb",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/melone.glb": {
+      "file": "melone.glb",
+      "group": "innen/waren",
+      "sha256": "a841052be0c56392924fee294b0958066673d681a9fd6aea553f3c5a28ccbad0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/milch.glb": {
+      "file": "milch.glb",
+      "group": "innen/waren",
+      "sha256": "6db92f0d15a93f63d35acc8ab0e11d9492ffc06a84b38a3755ae646f33492f9b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/mixer.glb": {
+      "file": "mixer.glb",
+      "group": "innen/waren",
+      "sha256": "4a5c7d110d0931fcd040aeba4e4735c2dc756b37ac874860fb4de45107c64b62",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/mohnbroetchen.glb": {
+      "file": "mohnbroetchen.glb",
+      "group": "innen/waren",
+      "sha256": "3492e9bce33b2fcbe198c94f053d44570ebe62d7b5aa69332c5bd1ea1417dc84",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/muesli.glb": {
+      "file": "muesli.glb",
+      "group": "innen/waren",
+      "sha256": "0f09e091575db6507d332885fe013c5170552c02279b55e02358c400af0829e0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/muffin.glb": {
+      "file": "muffin.glb",
+      "group": "innen/waren",
+      "sha256": "7d2d316f6fe88cefe0138ca4cb13402227228115740f3ed1b2f303d476c7e65f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/nagellack.glb": {
+      "file": "nagellack.glb",
+      "group": "innen/waren",
+      "sha256": "96b585686cf11c2999c3f845122ce874cd51f8e925fba93ef649d152c5ab67ea",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/napf.glb": {
+      "file": "napf.glb",
+      "group": "innen/waren",
+      "sha256": "9ba1c177933e37604482ddb45db2061b042289045934f41e3132de8f66ecdb5b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/nasenspray.glb": {
+      "file": "nasenspray.glb",
+      "group": "innen/waren",
+      "sha256": "75038dd2df0dacd97935d3c45ffb61eaf462473e3f1a3add3f1f0f5d70b76153",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/nudelbecher.glb": {
+      "file": "nudelbecher.glb",
+      "group": "innen/waren",
+      "sha256": "1b8d13576d53578554794931f60cfe3094ec21781498e96a2b02d9e448737075",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/nudeln.glb": {
+      "file": "nudeln.glb",
+      "group": "innen/waren",
+      "sha256": "448241a490bfe40d954595c66cfe69c8d412671a527959dcc39e6609bf6534ee",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/nuesse.glb": {
+      "file": "nuesse.glb",
+      "group": "innen/waren",
+      "sha256": "b4c4a05a932d5aef12352f8910ff2b2c46d8b3ff00fca351d9baddbfe4412278",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/oliven.glb": {
+      "file": "oliven.glb",
+      "group": "innen/waren",
+      "sha256": "014dd02917a44b93704f175bdfad53c616738022c8b796685e1e1dac64330bf6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/olivenoel.glb": {
+      "file": "olivenoel.glb",
+      "group": "innen/waren",
+      "sha256": "60c853bea0a10835175dbc4d123818857f4db59c78e6b8edb0bb36bfddac21dc",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/orange.glb": {
+      "file": "orange.glb",
+      "group": "innen/waren",
+      "sha256": "fa13dff93a89b7b3dbfe331b69af2a65854dcdb3800e9227e190b6ea021380f5",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/orangenlimo.glb": {
+      "file": "orangenlimo.glb",
+      "group": "innen/waren",
+      "sha256": "198689e516431096cb64f6aeabdfb076324fa3a15c5b1298a002cf4c9ae1566b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/orchidee.glb": {
+      "file": "orchidee.glb",
+      "group": "innen/waren",
+      "sha256": "d85abcbba4390152c56b2eb10bb5856c1ab7e55450ef4e6611bf282e76c16159",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/paket.glb": {
@@ -5550,10 +7302,94 @@
       "sha256": "fcc74701f5a2066d1444955dcf7d262094ebd18009c81e10d68e077753ac074e",
       "source_package": "neonpixel-waren"
     },
+    "innen/waren/paprika_gelb.glb": {
+      "file": "paprika_gelb.glb",
+      "group": "innen/waren",
+      "sha256": "4ea5a81935b7c3fe1985a88e3bb363fc212f327d89edd64e414926a79ad97902",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/paprika_rot.glb": {
+      "file": "paprika_rot.glb",
+      "group": "innen/waren",
+      "sha256": "b73b433026e1c3479b2e7e5fb92f7695d281ed5d139e50bb4cecec6d646d72e9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/parfum.glb": {
+      "file": "parfum.glb",
+      "group": "innen/waren",
+      "sha256": "40a5a3757a52345b36f7b3a4091a58f0c74f912c3f74760442a5d8621fe13bd9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/parfum_gold.glb": {
+      "file": "parfum_gold.glb",
+      "group": "innen/waren",
+      "sha256": "f632a695f102a85090164cb4ffce7dc89b97f0909251150c6b49b48b0151fb6b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pastete.glb": {
+      "file": "pastete.glb",
+      "group": "innen/waren",
+      "sha256": "2b4c3d97e555fd9108129a25ef5a7fc3af05aa564812bccae641b7fb90c2804f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pesto.glb": {
+      "file": "pesto.glb",
+      "group": "innen/waren",
+      "sha256": "015325c11fc61523f9c9d6bdb4421ac7d2d5fe394e5dec80cb02818207fe31ef",
+      "source_package": "neonpixel-waren"
+    },
     "innen/waren/pfandflasche.glb": {
       "file": "pfandflasche.glb",
       "group": "innen/waren",
-      "sha256": "b22930493069ba7f816e1a3ca747b4f19e2e15f336f861fec6b28736a96336ee",
+      "sha256": "d04bd5cd72daf086bc6861228a32adf7048cd6947bbba3528ccd13d670ab83ec",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pflaster.glb": {
+      "file": "pflaster.glb",
+      "group": "innen/waren",
+      "sha256": "1e797aae020bd1a9b21331443f41a24fb7fd22e212437077b2c0777638dd223d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pilze.glb": {
+      "file": "pilze.glb",
+      "group": "innen/waren",
+      "sha256": "59e8a53feb4a8b7966178eac55b09e68e032d0694bfc62f85baf2ffa1ca9bd62",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pinsel.glb": {
+      "file": "pinsel.glb",
+      "group": "innen/waren",
+      "sha256": "997df4eb64c28fba385b73a6561c1a0aaa54b04811998253f138838d1464a5a8",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pizza_tk.glb": {
+      "file": "pizza_tk.glb",
+      "group": "innen/waren",
+      "sha256": "d8973cd7d261938475aef5fce1bb7b13794d513d7a605990935423d9b9b294e8",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/platte_electro.glb": {
+      "file": "platte_electro.glb",
+      "group": "innen/waren",
+      "sha256": "1365a096d6463faab2709323a7fe353a2ac81f248c418c547152a681470a38be",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/platte_jazz.glb": {
+      "file": "platte_jazz.glb",
+      "group": "innen/waren",
+      "sha256": "b16b05b37b915455a5da2791e7aab8a83bc01618b90acec2ea393b526712e2e1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/platte_rock.glb": {
+      "file": "platte_rock.glb",
+      "group": "innen/waren",
+      "sha256": "42d24ac8b8ae43de93e78c0dfe41639b8480c3d497430da07ae2e0f36686bc6f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/platte_soul.glb": {
+      "file": "platte_soul.glb",
+      "group": "innen/waren",
+      "sha256": "67ee389a00d7cac4a25a7ab1ef4efda5d13f58a059bfded7f0682cbdcbb814c0",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/pommes.glb": {
@@ -5562,34 +7398,652 @@
       "sha256": "a913dd3ebfe59fe1c391a253321ab163a03270449e243262e419d08679963882",
       "source_package": "neonpixel-waren"
     },
+    "innen/waren/postkarte.glb": {
+      "file": "postkarte.glb",
+      "group": "innen/waren",
+      "sha256": "91ab79f1215e7c93ea54ab4f618ee86ed3739c3d2941bd414a355317efbe27e3",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/powerbank.glb": {
+      "file": "powerbank.glb",
+      "group": "innen/waren",
+      "sha256": "bd4db217adeaa90c927470c1a7ca2962efbbd3f279ecb586db36fdab35d0db01",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pralinen.glb": {
+      "file": "pralinen.glb",
+      "group": "innen/waren",
+      "sha256": "7d9c5f05803034ab4d27a8a9a2995ca33d20658f7855390ac9c1ce3dfa96a26b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pudding.glb": {
+      "file": "pudding.glb",
+      "group": "innen/waren",
+      "sha256": "b68badec9ba2d3a2a7bd655e2e81e5acc9af5069b87b06a99e19e8a111bb0a9e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/pumps.glb": {
+      "file": "pumps.glb",
+      "group": "innen/waren",
+      "sha256": "cc441aee28f78672b9850849c1a9e0a396f04a48baedc9ac9648d345c2eba15b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/putzmittel.glb": {
+      "file": "putzmittel.glb",
+      "group": "innen/waren",
+      "sha256": "cfcb7657dd2dd2f4cee81627ecd9f5ce829e2f79a1d0e1973700b688987db874",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/puzzle.glb": {
+      "file": "puzzle.glb",
+      "group": "innen/waren",
+      "sha256": "696d4b020979fdc9c50f5c52088b5e760cece219d89bcc5d4fcaaf4883b3bf7e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/quietscheente.glb": {
+      "file": "quietscheente.glb",
+      "group": "innen/waren",
+      "sha256": "69f5c7a70a76aaf567169285fd874bf46cb7f339d3061a44bea37c94c98ac1d2",
+      "source_package": "neonpixel-waren"
+    },
     "innen/waren/ramen.glb": {
       "file": "ramen.glb",
       "group": "innen/waren",
-      "sha256": "06b0e68b7584e3269f4744394bdcb24a5101764eaf209c7cb167dca91bbd7676",
+      "sha256": "ab2c67de88d7cb27f5ed93071709298de848085cf69f2ac26a14d2c62b3a011b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/regenschirm.glb": {
+      "file": "regenschirm.glb",
+      "group": "innen/waren",
+      "sha256": "6c8641633dd6ead589178c4fcdf4b76ad32821fb024752708b3f545df249b1b7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/reis.glb": {
+      "file": "reis.glb",
+      "group": "innen/waren",
+      "sha256": "427c6cd3baf8934113742bc6781fc12cbce033cfed9d2ddc79424c200257ba9b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/ring_gold.glb": {
+      "file": "ring_gold.glb",
+      "group": "innen/waren",
+      "sha256": "c20959d1ffbc22faece75606cf02f3ee67c1a6bc2bfe29e5debbe46af35b9b37",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/roboter.glb": {
+      "file": "roboter.glb",
+      "group": "innen/waren",
+      "sha256": "de1c6d54e444f6795c6cf87748d4a63b8c10cfac9de6d3db16982ea648fa4350",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/rucksack.glb": {
+      "file": "rucksack.glb",
+      "group": "innen/waren",
+      "sha256": "9adbcffc8e42db961f1f0fb5e85b15e58925b76c843dc3c41797dc621050cb92",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/saege.glb": {
+      "file": "saege.glb",
+      "group": "innen/waren",
+      "sha256": "818fefe489fe2385025e8e35253bebb2f54f5fe2037b865b0d9b3cf822d9d36f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/saft.glb": {
+      "file": "saft.glb",
+      "group": "innen/waren",
+      "sha256": "e0053544e6ca5f287f5d3b8d9e78f66f9bcc22fc5809122fcaeae74a78c87fd0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/salat.glb": {
+      "file": "salat.glb",
+      "group": "innen/waren",
+      "sha256": "4d288bebc4a77d434da39de294c005fecb798893216de62d82b2885fb0b310d4",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/salbe.glb": {
+      "file": "salbe.glb",
+      "group": "innen/waren",
+      "sha256": "0fcb4de49da59c47935d40f3ecb8d41531e14fb687ae8b8ee243b704375bf266",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/salz.glb": {
+      "file": "salz.glb",
+      "group": "innen/waren",
+      "sha256": "212ff65012258059ece3fe5b597c669d5d115e0c1ccbc7ae8b3f678840ff2e56",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/samen.glb": {
+      "file": "samen.glb",
+      "group": "innen/waren",
+      "sha256": "aedf64c53ec28b33b3c8e6ca9efe446acd5375ac8705674f1ef37bd956fe4812",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sammelkarten.glb": {
+      "file": "sammelkarten.glb",
+      "group": "innen/waren",
+      "sha256": "1a6f2ceef9c98a39cac2db69f3c31e3f090bd0cbc3e256c0ede241fe512b1b98",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sandalen.glb": {
+      "file": "sandalen.glb",
+      "group": "innen/waren",
+      "sha256": "bf33f34b3ceda61466fa75a26f64c18829518030b87745379668c01096f99027",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sardinen.glb": {
+      "file": "sardinen.glb",
+      "group": "innen/waren",
+      "sha256": "a977c5d9950f2f7396961ca93d2b5cab65f738b2e479e7c2c852b744acdf97df",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/schallplatte.glb": {
       "file": "schallplatte.glb",
       "group": "innen/waren",
-      "sha256": "776f40e1db1a6138b1ca43a73013e835c6a82f6b4a6c79f2c8d096ef6ac7f214",
+      "sha256": "32ca9b96bbd832d4bb2c298cc082a420e963fc204e9bebac23928b3601027e93",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schinken.glb": {
+      "file": "schinken.glb",
+      "group": "innen/waren",
+      "sha256": "88fdc3fea24436e96a2a4e1c4c1ef828475dad89996afc537184ecc4ae0fd4f0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schokolade.glb": {
+      "file": "schokolade.glb",
+      "group": "innen/waren",
+      "sha256": "2edfe63f95fa5a99fdc94c5906a1f5c290860e8ee346d69db3cf7dc9bb9a5431",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schokolade_nuss.glb": {
+      "file": "schokolade_nuss.glb",
+      "group": "innen/waren",
+      "sha256": "afd31e55218133697421c49cf8dc3cd4b1df4084be735d9c2f8150ca8e717c10",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/schokoriegel.glb": {
       "file": "schokoriegel.glb",
       "group": "innen/waren",
-      "sha256": "8e006fdc266fe14cc993971f2bcd0a98523d65b4a817949e63fa11420e9e9c41",
+      "sha256": "d90c7434bd49f9664f7a1b40119d39c7cfa8de8b4d5c820eb757d6650cff4aaf",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schrauben.glb": {
+      "file": "schrauben.glb",
+      "group": "innen/waren",
+      "sha256": "d23f59d802d2042684211128e413f874e384239bf781a59b953d055f8378db98",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schraubendreher.glb": {
+      "file": "schraubendreher.glb",
+      "group": "innen/waren",
+      "sha256": "d0658489d70b3edfc6807f72deb940e2d17f3fbe53fd854e45b9a75a0707fb90",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/schuhkarton.glb": {
+      "file": "schuhkarton.glb",
+      "group": "innen/waren",
+      "sha256": "f86d67ec6b3e068b8567f5533cd8ecfeeac3f8fb4e8af1d7bbfff9f89ee34340",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sechserpack.glb": {
+      "file": "sechserpack.glb",
+      "group": "innen/waren",
+      "sha256": "2a1abf56c2c03f1e20aa8668591ab0aee524841feb21aa7fe7901578eb991856",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/seife.glb": {
+      "file": "seife.glb",
+      "group": "innen/waren",
+      "sha256": "6eb9dddb0c5f637ea93f3f71567c70499e592d0b40a2d511f17341ea1071eecf",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sekt.glb": {
+      "file": "sekt.glb",
+      "group": "innen/waren",
+      "sha256": "9cc7d92b5581ba2b141094f5f8b26997746f1b92f365e58f86dc18b755bf2427",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/senf.glb": {
+      "file": "senf.glb",
+      "group": "innen/waren",
+      "sha256": "a42eaa387ae528c1c04d8f8cea52e67aec5c64bdc2b66f5af0c8ed3dc8046121",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/shampoo.glb": {
+      "file": "shampoo.glb",
+      "group": "innen/waren",
+      "sha256": "3591eac6853dc364ea83b73d01d36a1144791c582f4414bec96f5a3add33803d",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/skateboard.glb": {
+      "file": "skateboard.glb",
+      "group": "innen/waren",
+      "sha256": "f2019e551c948792a0029428030058cdd94fcf648cc3dcd5534744bee8d9ea06",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/smoothie.glb": {
+      "file": "smoothie.glb",
+      "group": "innen/waren",
+      "sha256": "c310dc1c582623b5321adcbd82198e34f595c65caaa9a084eceb8ef2be568ed6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sneaker.glb": {
+      "file": "sneaker.glb",
+      "group": "innen/waren",
+      "sha256": "1d5d35a459c97c6a9aee2398ca641931bcaa9d3577931d376dd01d4249c41a86",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sneaker_blau.glb": {
+      "file": "sneaker_blau.glb",
+      "group": "innen/waren",
+      "sha256": "c64b8c11bd009f2341ddd7b74f0e7d748777b6ba1922c824175ea81f8f9e83ad",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sonnenblume.glb": {
+      "file": "sonnenblume.glb",
+      "group": "innen/waren",
+      "sha256": "55a6dcf6d1dc915879f4041e52de30548a912eab3a87ee4a3292f34e75aa8b9e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sonnenbrille.glb": {
+      "file": "sonnenbrille.glb",
+      "group": "innen/waren",
+      "sha256": "fc3ea6624edcfb368994ca943c2be82c55e7f4252fd7c13c9adba70e2aaf7a76",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sonnenmilch.glb": {
+      "file": "sonnenmilch.glb",
+      "group": "innen/waren",
+      "sha256": "98b51fd4ebfee2b48bed96c55783f2ea01e9fb2e9615ed6a402d966923e8e704",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/spaghetti.glb": {
+      "file": "spaghetti.glb",
+      "group": "innen/waren",
+      "sha256": "543ce92b1f35ea0240111fe7fae32a759838704cc5baedccb1c90de3e557eae1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/spielkonsole.glb": {
+      "file": "spielkonsole.glb",
+      "group": "innen/waren",
+      "sha256": "d3d75131a22674c84dd1d3e2b7c460a3ee9b1225a881ef7d88c32ac9adbb033f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/spielmaus.glb": {
+      "file": "spielmaus.glb",
+      "group": "innen/waren",
+      "sha256": "fe174590ce93118343a82e1bf801b5ee0326e3e3c0132d120d8a738b1bab3cb2",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/spielzeugauto.glb": {
+      "file": "spielzeugauto.glb",
+      "group": "innen/waren",
+      "sha256": "cca38ee4efe19944b93dd1b4723e896cea6d489fd1f56b0b8cea1feff1b36ee6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/sporthandtuch.glb": {
+      "file": "sporthandtuch.glb",
+      "group": "innen/waren",
+      "sha256": "49a469db46b6bfaa96a946b725cacf45ede946c44fb7efab736e8ce68e2d57d6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/spuelmittel.glb": {
+      "file": "spuelmittel.glb",
+      "group": "innen/waren",
+      "sha256": "142bc398881f4ef9b5293d837aa6181aca927f750c1516319b7488fe5ea3eb95",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/steak.glb": {
+      "file": "steak.glb",
+      "group": "innen/waren",
+      "sha256": "df834be33366d76a297174f8aa7a7d51a7b06c333e3284d461ecfee1fce45fb0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/steckdose.glb": {
+      "file": "steckdose.glb",
+      "group": "innen/waren",
+      "sha256": "a7f9dab23cfa5b232362fd23a8c7db6ab790347791591e3e92af5df05726b824",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/stiefel.glb": {
+      "file": "stiefel.glb",
+      "group": "innen/waren",
+      "sha256": "f94aac5af3fb6f5a11bad90609ab3e8fc0473335f592a07d3a43bf9d6d73a270",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/strauss_bunt.glb": {
+      "file": "strauss_bunt.glb",
+      "group": "innen/waren",
+      "sha256": "2e958db78413ec280872a8b9da7d52db74cff949305c1aaa2f93b878912e4792",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/strauss_rosen.glb": {
+      "file": "strauss_rosen.glb",
+      "group": "innen/waren",
+      "sha256": "e28c9cfb085104d0a1c0ac23f54c481f074a683d607b2df74cbd6327fd3e11ab",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tablet.glb": {
+      "file": "tablet.glb",
+      "group": "innen/waren",
+      "sha256": "1982a96fd6e482cef018ee0975518c4d607464411e649e38271cb9fc8282bc9f",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tabletten.glb": {
+      "file": "tabletten.glb",
+      "group": "innen/waren",
+      "sha256": "2ef04823e891fd8442b87ba49078a7c5509bb68d9f73efde266ec2a6408e9335",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/taschenlampe.glb": {
+      "file": "taschenlampe.glb",
+      "group": "innen/waren",
+      "sha256": "426cdfd233e94ee9024425589d00db6bde39c25039da216a2373bd8d408667a6",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/taschentuecher.glb": {
+      "file": "taschentuecher.glb",
+      "group": "innen/waren",
+      "sha256": "bc9e3e989e1c48cdf7adf522e20e318de38339cfa5d2ffacdb6ad5e3c900c325",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tastatur.glb": {
+      "file": "tastatur.glb",
+      "group": "innen/waren",
+      "sha256": "dc9f1d6111c19e3f0b853dc15dd7c77718966147a95e7d17e5633ec21cef5b7a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/teddy.glb": {
+      "file": "teddy.glb",
+      "group": "innen/waren",
+      "sha256": "5c0c2d2c634756815f13612a2ce1e47b02f6ee1a5aec66ca1e8d8553f4096a64",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tee.glb": {
+      "file": "tee.glb",
+      "group": "innen/waren",
+      "sha256": "4654e9c670546451e0ebeedc48e3228355de9ef7c48421c2f1d69b7defcd7c4b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tennisbaelle.glb": {
+      "file": "tennisbaelle.glb",
+      "group": "innen/waren",
+      "sha256": "55873df1cfe9f6e8767c7ead078ee27308b5b7ba51633b90a3ccdf214e144fba",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tennisschlaeger.glb": {
+      "file": "tennisschlaeger.glb",
+      "group": "innen/waren",
+      "sha256": "ea9114c6751178feaf65531f09387afd1fb13dfd1d8679114cf6c22c8692f157",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/thermometer.glb": {
+      "file": "thermometer.glb",
+      "group": "innen/waren",
+      "sha256": "e3faac5a6dbabe4c9f67d26e3b9ac74dded9a4d32fdf04119c85cafe6dffa89e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/thunfisch.glb": {
+      "file": "thunfisch.glb",
+      "group": "innen/waren",
+      "sha256": "038805525609030d47abcae99c68a388c0d35b4b43c67f4fe749afaf828b9d69",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/tierfutter.glb": {
       "file": "tierfutter.glb",
       "group": "innen/waren",
-      "sha256": "c785475fb7715f9e746c391b17ccb67cb148a1c81de9f9fee27070b33f9cc961",
+      "sha256": "a8d45e8908baf7fc96d7c52bacee6352db24eb39061852b227ffb8bf0bd55856",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tierkorb.glb": {
+      "file": "tierkorb.glb",
+      "group": "innen/waren",
+      "sha256": "0374332274b1852a04cefd1fb9a74463220a86eb1107fdcb79c19fb50d29a9a2",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tk_beeren.glb": {
+      "file": "tk_beeren.glb",
+      "group": "innen/waren",
+      "sha256": "2286e056fcebb734a07ed2bcbe668d39bdfd01e6701678a29d3ff774d51541e7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tk_erbsen.glb": {
+      "file": "tk_erbsen.glb",
+      "group": "innen/waren",
+      "sha256": "9ad9df8c48a9c075cc32109740f0dff145e4cbcadb7ed03a568e14236719bf7b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tk_pommes.glb": {
+      "file": "tk_pommes.glb",
+      "group": "innen/waren",
+      "sha256": "1a66bdd88bb948cb4b1ec54ad340b98cef2e35fbf14ed22d36cc0cb751b6dd1b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/toastbrot.glb": {
+      "file": "toastbrot.glb",
+      "group": "innen/waren",
+      "sha256": "b564228f799daf43a298981c368ce8cb4e99e6e40e6fb38892d7f8437d32104e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/toaster.glb": {
+      "file": "toaster.glb",
+      "group": "innen/waren",
+      "sha256": "1e03928c466f9fac82fae121ed0aed5396881d07e4b6a416466b1d7cd663d937",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tomate.glb": {
+      "file": "tomate.glb",
+      "group": "innen/waren",
+      "sha256": "c2b793636d86ec3423ac545ef03449706a0e58ea27e4affb4037675f0e949358",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/torte.glb": {
+      "file": "torte.glb",
+      "group": "innen/waren",
+      "sha256": "9e295b88fc9a6e4760f2a972a296a544bb6b73052b1c8f558d41abdbc1ca7bb4",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/trauben.glb": {
+      "file": "trauben.glb",
+      "group": "innen/waren",
+      "sha256": "041659a0fe6a2257edf8c6fa502d08886e5b64d4bf1b236e5ec28cfffa4d0a88",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/trinkflasche.glb": {
+      "file": "trinkflasche.glb",
+      "group": "innen/waren",
+      "sha256": "26d1312e970c64f4edcf99fd75451b8595ea576f7eaef2dcaec6253b57dc5194",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/trueffel.glb": {
+      "file": "trueffel.glb",
+      "group": "innen/waren",
+      "sha256": "f0a5ff978b950e98de713ab15f71736c0eea05ae5b9245b6dca1090da02b41df",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/tulpen.glb": {
+      "file": "tulpen.glb",
+      "group": "innen/waren",
+      "sha256": "fd92c458d9a49e810d28ee93eee9a60872fc08d53e18828ec81b0efced537233",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/verband.glb": {
+      "file": "verband.glb",
+      "group": "innen/waren",
+      "sha256": "f5a45c4baa03a188bc020a7edce9d102b7dc8ffaf8d569752aac7794849ce7eb",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/vitamine.glb": {
+      "file": "vitamine.glb",
+      "group": "innen/waren",
+      "sha256": "82e38ade1bd397a4b85e6bb673f369f7fd7ce34658cced8d11e873180203cc37",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/vogelfutter.glb": {
+      "file": "vogelfutter.glb",
+      "group": "innen/waren",
+      "sha256": "c3e9f559e825ff0d58eb80defc0b1897fa8ecea61a35b4eebfe4dfc2d19f563c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/waschmittel.glb": {
+      "file": "waschmittel.glb",
+      "group": "innen/waren",
+      "sha256": "70fb9cb43a17308cdfb0475116a67f97799651d3bfef89eca184a76f67778521",
       "source_package": "neonpixel-waren"
     },
     "innen/waren/wasser.glb": {
       "file": "wasser.glb",
       "group": "innen/waren",
-      "sha256": "e2ffc13a3eac30a276c0eba9ef9949a25388b8cce82f793be8cc15cbc0c654e3",
+      "sha256": "c1aeec8a2d80ece463eccd2950d228733af98fae7e1b299d01e254705e888d66",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wasser_gross.glb": {
+      "file": "wasser_gross.glb",
+      "group": "innen/waren",
+      "sha256": "839653ceca22aa06666fe58b416972682c95701f7b2345a513229a6403115d4c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wasserkasten.glb": {
+      "file": "wasserkasten.glb",
+      "group": "innen/waren",
+      "sha256": "38d0dc62c7c1ab26d0efabd9e16413e3a3e986532dd8d7136334bbed6dec37e9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wasserkocher.glb": {
+      "file": "wasserkocher.glb",
+      "group": "innen/waren",
+      "sha256": "6d949a20382ea5367440fcb2e7d44f1d73b1853764d60ed409592b93e23f4671",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/weichspueler.glb": {
+      "file": "weichspueler.glb",
+      "group": "innen/waren",
+      "sha256": "9c7143120abce2069f509b9d4e84a93de29a87ff2f44d0ba1d7c954c53f7dfb1",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wein_edel.glb": {
+      "file": "wein_edel.glb",
+      "group": "innen/waren",
+      "sha256": "f948727e3424eb1b6a7fe0e52c3364c796f3443cb0582561a226f47e0d40551e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wein_geschenk.glb": {
+      "file": "wein_geschenk.glb",
+      "group": "innen/waren",
+      "sha256": "bf6dcbc3baff230052b85c0b4835c28bd0044a9a0234303084c2e2514edbce25",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wein_rose.glb": {
+      "file": "wein_rose.glb",
+      "group": "innen/waren",
+      "sha256": "f75823c0b7e35218718a6dffaa27d252a68f9e304d0fd8764db10ec41458d625",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wein_rot.glb": {
+      "file": "wein_rot.glb",
+      "group": "innen/waren",
+      "sha256": "58c6f81f7f20656340d41252ceaf12eee0ca2a7c13007682a0f535d208f9af01",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wein_weiss.glb": {
+      "file": "wein_weiss.glb",
+      "group": "innen/waren",
+      "sha256": "66ac8ddc7a9e6a4d2f09d18931453e8b60e73300993cd4ae5d88511aebfe1e62",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/werkzeug.glb": {
+      "file": "werkzeug.glb",
+      "group": "innen/waren",
+      "sha256": "46bebfe6e59609e8334d3473c6a6e665dbd3d23bf869c7d29169834538ccee29",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/whisky.glb": {
+      "file": "whisky.glb",
+      "group": "innen/waren",
+      "sha256": "84ad954c59258217759f9e50af208c6f4b806310b1e77614f9b5b3bcfa2d7016",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/windeln.glb": {
+      "file": "windeln.glb",
+      "group": "innen/waren",
+      "sha256": "8c9579bbaf4f34474e93e3e9669f7d850cb36dab45dc2523fb901b51d5c7f560",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wuerstchen.glb": {
+      "file": "wuerstchen.glb",
+      "group": "innen/waren",
+      "sha256": "a10e1e83e7555d0c3d4e23176001bce2e0c238f1be5cd6725cf824b45171e786",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wurst.glb": {
+      "file": "wurst.glb",
+      "group": "innen/waren",
+      "sha256": "b131c024a02741518b8f4d23b689448ed5512fdba1e8db6dfe03bbe11134fef4",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/wurst_ring.glb": {
+      "file": "wurst_ring.glb",
+      "group": "innen/waren",
+      "sha256": "191ef3b1eb1af93785d1732211e615d59e191162dc253bf7cc0710bde5f6f0e7",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/yogamatte.glb": {
+      "file": "yogamatte.glb",
+      "group": "innen/waren",
+      "sha256": "62a46840d11dc66bcf2f25ee187eaf803eff876b1f6f0841a59222ada9341667",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zahnbuerste.glb": {
+      "file": "zahnbuerste.glb",
+      "group": "innen/waren",
+      "sha256": "3fe9254e0073f16ad98e31a761b2e2daaef7e0f0d622e13c19c858607cdeba1a",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zahnpasta.glb": {
+      "file": "zahnpasta.glb",
+      "group": "innen/waren",
+      "sha256": "08ff5a77af837e9af08ed2f8bf083e9ba313a2bb2f83ff057ea6d28ccb2796e0",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zange.glb": {
+      "file": "zange.glb",
+      "group": "innen/waren",
+      "sha256": "5faecf21af6d8f332daaae1183823a058c8d8188b8d9f64b3937d948f08da05c",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zeitschrift.glb": {
+      "file": "zeitschrift.glb",
+      "group": "innen/waren",
+      "sha256": "9d610b26525a1c4734e480f8b1ad4a246654cdd122a273d09857ed8286081b02",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zeitung.glb": {
+      "file": "zeitung.glb",
+      "group": "innen/waren",
+      "sha256": "bbd395931ae0bcc7d6053604ae7ddadb6130292df18c5dcb05161ce5a938932b",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zement.glb": {
+      "file": "zement.glb",
+      "group": "innen/waren",
+      "sha256": "4f08b613b60664dd34e3d4a85f66322f4da9996b626eb21cc5de3a4bf469daca",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zitrone.glb": {
+      "file": "zitrone.glb",
+      "group": "innen/waren",
+      "sha256": "87b12b18e8e46fd463926f9056df7ea446346e48b4328033044bde49d6901af9",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zucker.glb": {
+      "file": "zucker.glb",
+      "group": "innen/waren",
+      "sha256": "1157323197f66c95f2b9a4a2b867890fc46abac859cddc419eca6e285317143e",
+      "source_package": "neonpixel-waren"
+    },
+    "innen/waren/zwiebeln.glb": {
+      "file": "zwiebeln.glb",
+      "group": "innen/waren",
+      "sha256": "5c7b9bb63a297734d9c182f62ff4b8c28132bd1753f42ecaf0fbf934e08e6c6f",
       "source_package": "neonpixel-waren"
     },
     "innen/wohnen/einzimmer.glb": {
