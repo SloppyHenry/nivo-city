@@ -16,6 +16,7 @@ func start() -> void:
 		print("SPEICHER FEHLER: Welt nicht bereit")
 		return
 	line("bereit")
+	print("SPEICHER eigenes Auto in der Stadt: ", _world.get_node("DriveController").own != null)
 	for i: int in 3:
 		await _wait(REST_S)
 		line("ruhe %d" % (i + 1))
@@ -59,12 +60,22 @@ func _boot() -> bool:
 		_client = _world.get_node("GameClient")
 		_spot = _world.get_node("Werkstatt")
 		if _client.state.welcomed:
+			_stand_outside()
 			await _wait(5.0)
 			var host: Node = _world.find_children("*", "GameHost", true, false)[0]
 			var core: ServerCore = host.server_core()
 			core.record(GameMessage.LOCAL_PLAYER).wallet.cash = 90000
 			return true
 	return false
+
+
+## On foot beside a car of the traffic, so the own car stands in the city.
+func _stand_outside() -> void:
+	var modes: PlayerModeSwitch = _world.get_node("PlayerModeSwitch")
+	var life := _world.find_child("CityLife", true, false) as CityLife
+	var car: Node3D = life.vehicles.vehicles[0]
+	var at := car.position + car.basis.x.normalized() * 5.0
+	modes.put(Vector2(at.x, at.z), 0.0, 1)
 
 
 func _tune(plan: Dictionary) -> void:
@@ -89,10 +100,9 @@ func _wait(sec: float) -> void:
 
 ## Resident memory of the process in MB (Linux), engine memory, video memory and counts.
 static func line(step: String) -> void:
-	var rss := 0
-	for row: String in FileAccess.get_file_as_string("/proc/self/status").split("\n"):
-		if row.begins_with("VmRSS:"):
-			rss = int(row.trim_prefix("VmRSS:").strip_edges().get_slice(" ", 0)) / 1024
+	var said: Array = []
+	OS.execute("ps", ["-o", "rss=", "-p", str(OS.get_process_id())], said)
+	var rss := int(str(said[0]).strip_edges()) / 1024 if not said.is_empty() else 0
 	var p := Performance
 	print(
 		(
