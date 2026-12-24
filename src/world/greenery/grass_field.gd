@@ -188,15 +188,18 @@ static func outside(rows: PackedFloat32Array, into: Transform3D, box: AABB) -> P
 	return out
 
 
-## [param rows] lifted onto the terrain, without the tufts in water or reaching into it. On an
+## [param rows] lifted onto the terrain, without the tufts in water or on a quay. On an
 ## editor map the ground is the drawn one, with river beds and walls ([WaterQuery] knows it).
 func _settled(rows: PackedFloat32Array, water: bool) -> PackedFloat32Array:
 	var wet := _water_at(rows) if water else PackedFloat32Array()
 	var drawn := water and road.terrain() is HeightField
+	var port := (road.terrain() as HeightField).waters.harbours if drawn else HarbourBasins.new()
 	var out := PackedFloat32Array()
 	for i: int in rows.size() / ROW:
 		var at := i * SPOTS.size() * WaterQuery.STRIDE
 		if water and _is_wet(wet, at):
+			continue
+		if port.paved(Vector2(rows[i * ROW + 3], rows[i * ROW + 11])):
 			continue
 		var y := wet[at + 1] if drawn else road.ground_at(rows[i * ROW + 3], rows[i * ROW + 11])
 		if is_nan(y) or y < MIN_GROUND_Y:

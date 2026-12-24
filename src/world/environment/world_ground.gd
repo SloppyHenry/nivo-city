@@ -30,6 +30,9 @@ const LAND_COLORS := {
 	"salt": NeonPalette.SAND,
 }
 
+## Harbour basins of the shown map ([HarbourView]); the river beds are cut out there.
+static var harbours: HarbourBasins = null
+
 ## After [method build]: layer name -> triangle count.
 var tri_counts := {}
 
@@ -43,6 +46,8 @@ var _tiles := {}
 var _cut_mats: Array[ShaderMaterial] = []
 var _ground_parts: Array[Node] = []
 var _has_pools := false
+var _data := {}
+var _bed: MeshInstance3D
 
 
 func _ready() -> void:
@@ -54,12 +59,13 @@ func build() -> void:
 	var data := load_map(MAP)
 	if data.is_empty():
 		return
+	_data = data
 	if not Engine.is_editor_hint():
 		WaterQuery.use_city(data, MIN_RIVER)
 		WaterQuery.with_covered(
 			func() -> void:
 				_holes = CityBed.mask()
-				_add_bed(data)
+				_add_bed()
 		)
 	for lu: Dictionary in data.get("land_use", []):
 		var kind: String = lu.get("kind", "")
@@ -83,13 +89,25 @@ func build() -> void:
 		_add_fresh_water(data)
 
 
-## The same water with the new surface; one of the two is visible ([member WaterMaterial.fresh]).
-func _add_fresh_water(data: Dictionary) -> void:
-	var arrays := CityWater.build(data, Y_WATER, MIN_RIVER)
+## Surface of the rivers and lakes without the harbour basins; null without water.
+func _surface() -> ArrayMesh:
+	var arrays := CityWater.build(_data, Y_WATER, MIN_RIVER, _basins())
 	if arrays.is_empty():
-		return
+		return null
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+static func _basins() -> Array[PackedVector2Array]:
+	return [] as Array[PackedVector2Array] if harbours == null else harbours.outlines()
+
+
+## The same water with the new surface; one of the two is visible ([member WaterMaterial.fresh]).
+func _add_fresh_water(data: Dictionary) -> void:
+	var mesh := _surface()
+	if mesh == null:
+		return
 	_fresh_water = MeshInstance3D.new()
 	_fresh_water.name = "WasserNeu"
 	_fresh_water.mesh = mesh
@@ -226,14 +244,25 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshIns
 	return inst
 
 
+## The harbour basins changed: rivers and their beds end at them. Called through the group.
+func dredge() -> void:
+	if not _data.is_empty():
+		WaterQuery.with_covered(_add_bed)
+	if _fresh_water != null:
+		_fresh_water.mesh = _surface()
+
+
 ## Bed of rivers and lakes below the water ([CityBed]).
-func _add_bed(data: Dictionary) -> void:
-	var arrays := CityBed.build(data, MIN_RIVER)
+func _add_bed() -> void:
+	if _bed != null:
+		_bed.free()
+	var arrays := CityBed.build(_data, MIN_RIVER, _basins())
 	if arrays.is_empty():
 		return
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()
+	_bed = inst
 	inst.name = "Gewaesserbett"
 	inst.mesh = mesh
 	inst.material_override = _flat(NeonPalette.WATER.darkened(0.55))
