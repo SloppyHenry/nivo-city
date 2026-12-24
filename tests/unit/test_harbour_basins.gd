@@ -164,6 +164,18 @@ func test_a_boat_comes_in_and_out() -> void:
 		assert_almost_eq(WaterQuery.at(boat.position).level, WorldGround.Y_WATER, 0.001)
 
 
+func test_out_of_the_boat_onto_the_quay() -> void:
+	_neontal()
+	var boat := BoatPhysics.new()
+	boat.use_world(null)
+	for at: Vector3 in [Vector3(-900, 112.5, PI * 0.5), Vector3(-1010, 300, 0.0)]:
+		boat.place(Vector2(at.x, at.y), at.z)
+		assert_true(boat.fits(boat.position, at.z), "fits beside the quay at %s" % at)
+		var out := boat.exit_spot(Vector2(0.35, 0.3))
+		assert_eq(out.z, 1.0, "onto the quay at %s: %s" % [at, out])
+		assert_false(WaterQuery.at(Vector2(out.x, out.y)).wet())
+
+
 func test_neontal_river_is_open_to_the_end() -> void:
 	_neontal()
 	var rivers: Array = WorldGround.load_map(WorldGround.MAP)["rivers"]
