@@ -117,7 +117,9 @@ func test_park_and_unpark() -> void:
 	assert_false(car.engine.playing, "Motor aus")
 	car.unpark()
 	assert_false(car.is_parked(), "wieder unterwegs")
-	assert_true((car.get_node("Scheinwerfer") as SpotLight3D).visible, "Licht an")
+	var light := car.get_node("Scheinwerfer") as SpotLight3D
+	assert_true(light.visible, "Licht an")
+	assert_true(-light.transform.basis.z.z > 0.9, "Licht nach vorn (+z)")
 	car.free()
 
 

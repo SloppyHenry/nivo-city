@@ -10,7 +10,9 @@ const SHADER: Shader = preload("res://src/world/interiors/pieces/piece.gdshader"
 const PICTURE := "vx_bild_"
 const PICTURE_LOOKS := "res://assets/materials/pictures/%s.tres"
 const PICTURES: Array[String] = [
-	"res://assets/textures/bilder/%s.png", "res://assets/textures/bilder/%s.webp"
+	"res://assets/textures/bilder/%s.png",
+	"res://assets/textures/bilder/%s.webp",
+	"res://assets/textures/konzert/%s.png",
 ]
 ## Pieces lower or thinner than this are walked over or past (carpets, pictures) (m).
 const SOLID_HEIGHT := 0.1
