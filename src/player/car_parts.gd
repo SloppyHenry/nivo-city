@@ -39,7 +39,13 @@ var paint: StandardMaterial3D = null
 ## Called with every newly mounted mesh.
 var mounted: Callable = Callable()
 
-var _model: PlayerCarModel
+## Weak, see [CarLook].
+var _model: PlayerCarModel:
+	get:
+		return _model_ref.get_ref() as PlayerCarModel
+	set(value):
+		_model_ref = weakref(value)
+var _model_ref: WeakRef = weakref(null)
 var _fit: Dictionary = {}
 var _glow: StandardMaterial3D = null
 var _glow_base := Color.WHITE

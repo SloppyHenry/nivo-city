@@ -19,6 +19,7 @@ const ANSWERS: Array[String] = [
 	NightMessage.NACHT_STAND,
 	StoreMessage.LADEN_STAND,
 	StoreMessage.LADEN_EREIGNIS,
+	InstrumentMessage.NACHT_KLANG,
 	PULT_STAND,
 ]
 

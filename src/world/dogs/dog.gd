@@ -38,7 +38,7 @@ const BARK_SPEED: float = 30.0
 ## How quickly a pose blends in and out, per second.
 const POSE_SPEED: float = 5.0
 ## Bark volume in dB and audible range in meters.
-const BARK_DB: float = -4.0
+const BARK_DB: float = -11.0
 const BARK_RANGE: float = 30.0
 ## Dog sizes below these limits bark with the small / medium recording.
 const BARK_SIZE_LIMITS := Vector2(0.77, 0.94)

@@ -1,6 +1,7 @@
 extends Node
 ## Sequence for [code]spieler_lauf.gd[/code]: real figure, real keys.
 
+const InnenStart := preload("res://tools/dev/innenraum/innen_start.gd")
 const SHOTS := "res://.tmp/shots/spieler/"
 
 var _fails := 0
@@ -244,6 +245,7 @@ func _boot() -> bool:
 	var i := 0
 	while Time.get_ticks_msec() < t_end:
 		i += 1
+		InnenStart.free_run()
 		await get_tree().process_frame
 		var w := get_tree().current_scene
 		if w == null or WorldLoadScreen.is_active() or i < 200:

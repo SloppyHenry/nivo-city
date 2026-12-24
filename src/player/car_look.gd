@@ -24,7 +24,13 @@ const HEADLIGHT_ENERGY := 2.0
 const SHADE_HUE := 0.06
 const SHADE_SATURATION := 0.15
 
-var _model: PlayerCarModel
+## The model holds its [CarLook]: a strong reference back would keep both alive for ever.
+var _model: PlayerCarModel:
+	get:
+		return _model_ref.get_ref() as PlayerCarModel
+	set(value):
+		_model_ref = weakref(value)
+var _model_ref: WeakRef = weakref(null)
 var _paint: Array[StandardMaterial3D] = []
 ## Shades of the paint: material -> brightness relative to it.
 var _shades: Dictionary = {}

@@ -48,7 +48,7 @@ Y is the special action, Start pauses.**
 | L3 | – | run (hold) | – |
 | X | – | interact | handbrake |
 | Y | take car | get in | get out |
-| R3 | – | dive (hold, in the water; Ctrl on the keyboard) | horn |
+| R3 | – | dive (hold, in the water; Ctrl on the keyboard); at home: next control of the furniture in front (R) | horn |
 | View | on foot | bird's eye | bird's eye |
 | Start | pause menu (settings live there) | | |
 | D-pad ↑ | chat (multiplayer) | | |

@@ -101,6 +101,7 @@ func _setup_driving() -> void:
 	drive.name = "DriveController"
 	add_child(drive)
 	camera.walls = city.walls
+	UnderwaterHaze.attach(camera)
 	drive.setup(camera, city, view)
 	var modes := PlayerModeSwitch.new()
 	modes.name = "PlayerModeSwitch"

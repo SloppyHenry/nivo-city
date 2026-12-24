@@ -37,6 +37,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return PetDesk.answer(core, msg, player)
 	if ResidentDesk.handles(type):
 		return ResidentDesk.answer(core, msg, player)
+	if InstrumentDesk.handles(type):
+		return InstrumentDesk.answer(core, msg, player)
 	if ParkingDesk.handles(type):
 		return ParkingDesk.answer(core, msg, player)
 	if NightDesk.handles(type):
