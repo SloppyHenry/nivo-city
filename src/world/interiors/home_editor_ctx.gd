@@ -117,11 +117,6 @@ static func pos_of(p: Dictionary) -> Vector3:
 	return Vector3(float(p.get("x", 0.0)), float(p.get("y", 0.0)), float(p.get("z", 0.0)))
 
 
-## Where the node of piece [param p] stands (hung lamps may have their origin lower).
-static func node_pos(p: Dictionary) -> Vector3:
-	return HomeCeiling.node_pos(str(p.get("teil", "")), pos_of(p))
-
-
 ## Action that puts piece [param p] (state entry) back as it is.
 static func move_action(p: Dictionary) -> Dictionary:
 	return {

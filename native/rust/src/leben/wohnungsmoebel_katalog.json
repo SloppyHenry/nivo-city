@@ -52,6 +52,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "apothekenschrank",
+    "name": "Apothekerschrank",
+    "kategorie": "moebel",
+    "untergruppe": "kommode",
+    "stil": "luxus",
+    "preis": 640,
+    "breite": 1.2,
+    "tiefe": 0.44,
+    "hoehe": 2.46,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "aquarium_neon",
     "name": "Aquarium Neon",
     "kategorie": "neon_space",
@@ -76,6 +89,78 @@
     "hoehe": 1.7,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "aufsteller_falke",
+    "name": "Pappaufsteller Neonfalken",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.95,
+    "tiefe": 0.43,
+    "hoehe": 1.9,
+    "montage": "boden",
+    "ordner": "kino",
+    "versatz": [
+      0.0,
+      0.0,
+      0.204
+    ]
+  },
+  {
+    "id": "aufsteller_koralle",
+    "name": "Pappaufsteller Kapitän Koralle",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.95,
+    "tiefe": 0.43,
+    "hoehe": 1.87,
+    "montage": "boden",
+    "ordner": "kino",
+    "versatz": [
+      0.0,
+      0.0,
+      0.204
+    ]
+  },
+  {
+    "id": "aufsteller_robo",
+    "name": "Pappaufsteller Robo und Rosine",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.95,
+    "tiefe": 0.43,
+    "hoehe": 1.9,
+    "montage": "boden",
+    "ordner": "kino",
+    "versatz": [
+      0.0,
+      0.0,
+      0.204
+    ]
+  },
+  {
+    "id": "aufsteller_tante",
+    "name": "Pappaufsteller Turbo-Tante",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.95,
+    "tiefe": 0.43,
+    "hoehe": 1.9,
+    "montage": "boden",
+    "ordner": "kino",
+    "versatz": [
+      0.0,
+      0.0,
+      0.204
+    ]
   },
   {
     "id": "aushangkasten",
@@ -152,6 +237,32 @@
     "breite": 0.88,
     "tiefe": 1.73,
     "hoehe": 0.82,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "balkonbeet_blumen",
+    "name": "Balkonbeet mit Blumen",
+    "kategorie": "deko",
+    "untergruppe": "pflanze",
+    "stil": "standard",
+    "preis": 160,
+    "breite": 1.2,
+    "tiefe": 0.6,
+    "hoehe": 0.95,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "balkonbeet_gemuese",
+    "name": "Balkonbeet mit Gemüse",
+    "kategorie": "deko",
+    "untergruppe": "pflanze",
+    "stil": "standard",
+    "preis": 180,
+    "breite": 1.2,
+    "tiefe": 0.6,
+    "hoehe": 1.25,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -352,6 +463,33 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "billardtisch",
+    "name": "Billardtisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 2400,
+    "breite": 2.4,
+    "tiefe": 1.3,
+    "hoehe": 0.85,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1
+  },
+  {
+    "id": "blumenstufen",
+    "name": "Blumentreppe",
+    "kategorie": "deko",
+    "untergruppe": "pflanze",
+    "stil": "standard",
+    "preis": 220,
+    "breite": 1.4,
+    "tiefe": 0.96,
+    "hoehe": 0.89,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "boxring",
     "name": "Boxring",
     "kategorie": "sonstiges",
@@ -374,6 +512,19 @@
     "breite": 0.68,
     "tiefe": 0.73,
     "hoehe": 1.65,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "buchregal_laden",
+    "name": "Bücherregal hoch",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 320,
+    "breite": 1.2,
+    "tiefe": 0.34,
+    "hoehe": 2.1,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -547,6 +698,110 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "deckenleuchte_altbau",
+    "name": "Deckenleuchte Altbau",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 140,
+    "breite": 0.33,
+    "tiefe": 0.33,
+    "hoehe": 0.24,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_blume",
+    "name": "Deckenleuchte Blüte",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 150,
+    "breite": 0.49,
+    "tiefe": 0.45,
+    "hoehe": 0.15,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_einbau",
+    "name": "Einbaustrahler",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 35,
+    "breite": 0.12,
+    "tiefe": 0.12,
+    "hoehe": 0.02,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_feuchtraum",
+    "name": "Kellerleuchte mit Gitter",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "abgeranzt",
+    "preis": 45,
+    "breite": 1.24,
+    "tiefe": 0.13,
+    "hoehe": 0.14,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_gitter",
+    "name": "Gitterleuchte",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "abgeranzt",
+    "preis": 35,
+    "breite": 0.26,
+    "tiefe": 0.26,
+    "hoehe": 0.17,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_kassette",
+    "name": "Deckenleuchte Holzkassette",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 170,
+    "breite": 0.6,
+    "tiefe": 0.6,
+    "hoehe": 0.09,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_kranz",
+    "name": "Deckenleuchte Kugelkranz",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 280,
+    "breite": 0.71,
+    "tiefe": 0.64,
+    "hoehe": 0.24,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_langfeld",
+    "name": "Bürodeckenleuchte",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 130,
+    "breite": 1.52,
+    "tiefe": 0.34,
+    "hoehe": 0.08,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
     "id": "deckenleuchte_panel",
     "name": "Deckenleuchte Panel",
     "kategorie": "moebel",
@@ -558,7 +813,11 @@
     "hoehe": 0.2,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.08
+    "versatz": [
+      0.0,
+      0.08,
+      0.0
+    ]
   },
   {
     "id": "deckenleuchte_ring_luxus",
@@ -572,7 +831,37 @@
     "hoehe": 0.65,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.65
+    "versatz": [
+      0.0,
+      0.65,
+      0.0
+    ]
+  },
+  {
+    "id": "deckenleuchte_roehre",
+    "name": "Leuchtstoffröhre",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "abgeranzt",
+    "preis": 20,
+    "breite": 1.28,
+    "tiefe": 0.18,
+    "hoehe": 0.09,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_schiene",
+    "name": "Strahlerschiene",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 160,
+    "breite": 1.3,
+    "tiefe": 0.17,
+    "hoehe": 0.23,
+    "montage": "decke",
+    "ordner": "leuchten"
   },
   {
     "id": "deckenleuchte_schrott",
@@ -586,7 +875,11 @@
     "hoehe": 0.7,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.7
+    "versatz": [
+      0.0,
+      0.7,
+      0.0
+    ]
   },
   {
     "id": "deckenleuchte_spotleiste",
@@ -600,7 +893,94 @@
     "hoehe": 0.22,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.22
+    "versatz": [
+      0.0,
+      0.22,
+      0.0
+    ]
+  },
+  {
+    "id": "deckenleuchte_spots",
+    "name": "Deckenstrahler Holzbalken",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 120,
+    "breite": 0.9,
+    "tiefe": 0.14,
+    "hoehe": 0.22,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_teller",
+    "name": "Deckenleuchte Teller",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 70,
+    "breite": 0.48,
+    "tiefe": 0.48,
+    "hoehe": 0.1,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_tiffany",
+    "name": "Deckenleuchte Buntglas",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 480,
+    "breite": 0.46,
+    "tiefe": 0.46,
+    "hoehe": 0.32,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_trommel",
+    "name": "Deckenleuchte Stofftrommel",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 110,
+    "breite": 0.47,
+    "tiefe": 0.47,
+    "hoehe": 0.19,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "deckenleuchte_wabe",
+    "name": "Deckenleuchte Lichtwaben",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "futuristisch",
+    "preis": 420,
+    "breite": 1.02,
+    "tiefe": 1.03,
+    "hoehe": 0.05,
+    "montage": "decke",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      0.0,
+      0.067
+    ]
+  },
+  {
+    "id": "deckenleuchte_wolke",
+    "name": "Deckenleuchte Wolke",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 130,
+    "breite": 0.66,
+    "tiefe": 0.23,
+    "hoehe": 0.33,
+    "montage": "decke",
+    "ordner": "leuchten"
   },
   {
     "id": "dusche_kabine",
@@ -861,6 +1241,45 @@
     "hoehe": 0.55,
     "montage": "wand",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "filmprojektor",
+    "name": "Filmprojektor",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 2400,
+    "breite": 0.88,
+    "tiefe": 1.3,
+    "hoehe": 1.68,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "friseur_waschplatz",
+    "name": "Friseur-Waschplatz",
+    "kategorie": "sonstiges",
+    "untergruppe": "bad",
+    "stil": "luxus",
+    "preis": 780,
+    "breite": 0.7,
+    "tiefe": 1.2,
+    "hoehe": 1.18,
+    "montage": "boden",
+    "ordner": "gewerbe"
+  },
+  {
+    "id": "friseurstuhl",
+    "name": "Friseurstuhl",
+    "kategorie": "moebel",
+    "untergruppe": "buero",
+    "stil": "standard",
+    "preis": 390,
+    "breite": 0.65,
+    "tiefe": 0.77,
+    "hoehe": 1.17,
+    "montage": "boden",
+    "ordner": "gewerbe"
   },
   {
     "id": "fw_alarmmonitor",
@@ -1175,6 +1594,46 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "greifautomat",
+    "name": "Greifautomat",
+    "kategorie": "sonstiges",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 800,
+    "breite": 0.9,
+    "tiefe": 0.97,
+    "hoehe": 1.9,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "grillabzug",
+    "name": "Abzugsrohr",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "standard",
+    "preis": 190,
+    "breite": 0.45,
+    "tiefe": 0.45,
+    "hoehe": 1.05,
+    "montage": "decke",
+    "ordner": "gewerbe"
+  },
+  {
+    "id": "grilltisch",
+    "name": "Grilltisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 420,
+    "breite": 1.2,
+    "tiefe": 0.8,
+    "hoehe": 0.8,
+    "montage": "boden",
+    "ordner": "gewerbe",
+    "ablage": 0.76
+  },
+  {
     "id": "gymnastikmatte",
     "name": "Gymnastikmatte mit Ball",
     "kategorie": "deko",
@@ -1186,6 +1645,24 @@
     "hoehe": 0.55,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "haltegriff_wand",
+    "name": "Haltegriff",
+    "kategorie": "wand",
+    "untergruppe": "bad",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.15,
+    "tiefe": 0.78,
+    "hoehe": 0.35,
+    "montage": "wand",
+    "ordner": "kino",
+    "versatz": [
+      0.0,
+      -0.075,
+      -0.003
+    ]
   },
   {
     "id": "handtuchhalter",
@@ -1331,6 +1808,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "hutstaender",
+    "name": "Hutständer",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 130,
+    "breite": 0.76,
+    "tiefe": 0.76,
+    "hoehe": 1.62,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "kaffeemaschine_neon",
     "name": "Kaffeemaschine Neon",
     "kategorie": "neon_space",
@@ -1384,6 +1874,19 @@
     "ablage": 0.73
   },
   {
+    "id": "karton_stapel",
+    "name": "Kartonstapel",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 20,
+    "breite": 1.05,
+    "tiefe": 0.5,
+    "hoehe": 0.75,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
     "id": "keyboard",
     "name": "Keyboard mit Ständer",
     "kategorie": "deko",
@@ -1408,6 +1911,71 @@
     "hoehe": 1.67,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "kino_becher",
+    "name": "Kinobecher",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 5,
+    "breite": 0.1,
+    "tiefe": 0.1,
+    "hoehe": 0.24,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "kinolautsprecher",
+    "name": "Kinolautsprecher für die Wand",
+    "kategorie": "wand",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 240,
+    "breite": 0.5,
+    "tiefe": 0.38,
+    "hoehe": 0.75,
+    "montage": "wand",
+    "ordner": "kino"
+  },
+  {
+    "id": "kinositz_einzel",
+    "name": "Kinosessel",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 180,
+    "breite": 0.7,
+    "tiefe": 0.62,
+    "hoehe": 1.1,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "kinositz_reihe_3",
+    "name": "Kinosessel, Dreierreihe",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 480,
+    "breite": 1.9,
+    "tiefe": 0.62,
+    "hoehe": 1.1,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "kinositz_reihe_5",
+    "name": "Kinosessel, Fünferreihe",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 780,
+    "breite": 3.1,
+    "tiefe": 0.62,
+    "hoehe": 1.1,
+    "montage": "boden",
+    "ordner": "kino"
   },
   {
     "id": "kirchenbank",
@@ -1462,6 +2030,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "kleiderregal",
+    "name": "Offener Kleiderschrank",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 340,
+    "breite": 1.2,
+    "tiefe": 0.42,
+    "hoehe": 1.95,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "kleiderschrank_luxus",
     "name": "Kleiderschrank Luxus",
     "kategorie": "moebel",
@@ -1501,6 +2082,52 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "kleiderstaender",
+    "name": "Kleiderstange",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 120,
+    "breite": 1.56,
+    "tiefe": 0.55,
+    "hoehe": 1.46,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1
+  },
+  {
+    "id": "kleiderstaender_fein",
+    "name": "Kleiderstange Messing",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "luxus",
+    "preis": 260,
+    "breite": 1.24,
+    "tiefe": 0.48,
+    "hoehe": 1.56,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1
+  },
+  {
+    "id": "kleiderwand",
+    "name": "Ankleidewand",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "luxus",
+    "preis": 420,
+    "breite": 1.6,
+    "tiefe": 0.62,
+    "hoehe": 2.2,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "versatz": [
+      0.0,
+      0.0,
+      0.03
+    ]
+  },
+  {
     "id": "klopapier_halter",
     "name": "Klopapier Halter",
     "kategorie": "wand",
@@ -1538,6 +2165,19 @@
     "hoehe": 0.9,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "koffer_gruppe",
+    "name": "Koffergruppe",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 120,
+    "breite": 1.12,
+    "tiefe": 0.3,
+    "hoehe": 0.78,
+    "montage": "boden",
+    "ordner": "flughafen"
   },
   {
     "id": "kommode_4_schubladen",
@@ -1603,7 +2243,11 @@
     "hoehe": 0.55,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.55
+    "versatz": [
+      0.0,
+      0.55,
+      0.0
+    ]
   },
   {
     "id": "kueche_luxus_insel",
@@ -1719,6 +2363,19 @@
     "breite": 0.7,
     "tiefe": 0.75,
     "hoehe": 1.85,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "kuehlschrank_getraenke",
+    "name": "Getränkekühlschrank",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "standard",
+    "preis": 620,
+    "breite": 0.72,
+    "tiefe": 0.71,
+    "hoehe": 2.0,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -2009,6 +2666,46 @@
     "hoehe": 0.77,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "liegesitz_paar",
+    "name": "Kinoliege für zwei",
+    "kategorie": "moebel",
+    "untergruppe": "bett",
+    "stil": "luxus",
+    "preis": 1600,
+    "breite": 2.0,
+    "tiefe": 2.2,
+    "hoehe": 0.9,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "lochwand",
+    "name": "Werkzeugwand",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 180,
+    "breite": 1.2,
+    "tiefe": 0.41,
+    "hoehe": 2.0,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1
+  },
+  {
+    "id": "luxussitz_paar",
+    "name": "Luxus-Kinosessel, Paar",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "luxus",
+    "preis": 1400,
+    "breite": 2.15,
+    "tiefe": 1.27,
+    "hoehe": 1.1,
+    "montage": "boden",
+    "ordner": "kino"
   },
   {
     "id": "med_blutbank_kuehlschrank",
@@ -2362,6 +3059,526 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "nacht_betonbank",
+    "name": "Betonbank",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "abgeranzt",
+    "preis": 80,
+    "breite": 1.7,
+    "tiefe": 0.65,
+    "hoehe": 0.46,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_bierfass",
+    "name": "Bierfass",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.57,
+    "tiefe": 0.6,
+    "hoehe": 0.85,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_biergarnitur",
+    "name": "Biergarnitur",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 130,
+    "breite": 2.2,
+    "tiefe": 1.47,
+    "hoehe": 0.77,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": -1
+  },
+  {
+    "id": "nacht_billardtisch",
+    "name": "Kneipen-Billardtisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 1900,
+    "breite": 2.44,
+    "tiefe": 1.34,
+    "hoehe": 0.83,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": -1
+  },
+  {
+    "id": "nacht_blechschild",
+    "name": "Blechschild",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "abgeranzt",
+    "preis": 35,
+    "breite": 0.6,
+    "tiefe": 0.01,
+    "hoehe": 0.6,
+    "montage": "wand",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_dartscheibe",
+    "name": "Dartscheibe",
+    "kategorie": "wand",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 70,
+    "breite": 0.9,
+    "tiefe": 2.4,
+    "hoehe": 2.3,
+    "montage": "teppich",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.0,
+      -1.2
+    ]
+  },
+  {
+    "id": "nacht_fasstisch",
+    "name": "Fasstisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 160,
+    "breite": 0.61,
+    "tiefe": 0.64,
+    "hoehe": 1.16,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": 1.0
+  },
+  {
+    "id": "nacht_garderobe",
+    "name": "Garderobentresen",
+    "kategorie": "moebel",
+    "untergruppe": "kommode",
+    "stil": "standard",
+    "preis": 340,
+    "breite": 2.9,
+    "tiefe": 1.71,
+    "hoehe": 1.75,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": -1,
+    "versatz": [
+      0.0,
+      0.0,
+      -0.845
+    ]
+  },
+  {
+    "id": "nacht_heizstrahler",
+    "name": "Heizstrahler",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 190,
+    "breite": 0.95,
+    "tiefe": 1.0,
+    "hoehe": 2.18,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_klapptafel",
+    "name": "Klapptafel",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 45,
+    "breite": 0.65,
+    "tiefe": 0.49,
+    "hoehe": 1.06,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_kneipentisch_80",
+    "name": "Kneipentisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 120,
+    "breite": 0.8,
+    "tiefe": 0.8,
+    "hoehe": 0.91,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": 0.76
+  },
+  {
+    "id": "nacht_kreidetafel",
+    "name": "Kreidetafel",
+    "kategorie": "wand",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 55,
+    "breite": 1.0,
+    "tiefe": 0.05,
+    "hoehe": 1.3,
+    "montage": "wand",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      -0.05,
+      -0.023
+    ]
+  },
+  {
+    "id": "nacht_laterne_bernstein_30",
+    "name": "Glaslaterne Bernstein",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 140,
+    "breite": 0.24,
+    "tiefe": 0.24,
+    "hoehe": 0.74,
+    "montage": "decke",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.74,
+      0.0
+    ]
+  },
+  {
+    "id": "nacht_laterne_orange_35",
+    "name": "Glaslaterne Orange",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 140,
+    "breite": 0.24,
+    "tiefe": 0.24,
+    "hoehe": 0.79,
+    "montage": "decke",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.79,
+      0.0
+    ]
+  },
+  {
+    "id": "nacht_laterne_warm_20",
+    "name": "Glaslaterne Warm",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 130,
+    "breite": 0.24,
+    "tiefe": 0.24,
+    "hoehe": 0.64,
+    "montage": "decke",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.64,
+      0.0
+    ]
+  },
+  {
+    "id": "nacht_lautsprecher_170",
+    "name": "Lautsprecherturm",
+    "kategorie": "moebel",
+    "untergruppe": "pc",
+    "stil": "futuristisch",
+    "preis": 700,
+    "breite": 0.6,
+    "tiefe": 0.62,
+    "hoehe": 1.7,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_liegestuhl_koralle",
+    "name": "Liegestuhl Koralle",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 75,
+    "breite": 0.63,
+    "tiefe": 1.23,
+    "hoehe": 0.97,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_liegestuhl_petrol",
+    "name": "Liegestuhl Petrol",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 75,
+    "breite": 0.63,
+    "tiefe": 1.23,
+    "hoehe": 0.97,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_loungetisch",
+    "name": "Loungetisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 110,
+    "breite": 0.55,
+    "tiefe": 0.55,
+    "hoehe": 0.55,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": 0.44
+  },
+  {
+    "id": "nacht_musikbox",
+    "name": "Musikbox",
+    "kategorie": "neon_space",
+    "untergruppe": "neon_space",
+    "stil": "luxus",
+    "preis": 1400,
+    "breite": 0.9,
+    "tiefe": 0.53,
+    "hoehe": 1.4,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.0,
+      -0.265
+    ]
+  },
+  {
+    "id": "nacht_neonzeichen",
+    "name": "Neonzeichen",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "futuristisch",
+    "preis": 260,
+    "breite": 0.6,
+    "tiefe": 0.01,
+    "hoehe": 0.6,
+    "montage": "wand",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_plakat",
+    "name": "Konzertplakat",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "standard",
+    "preis": 25,
+    "breite": 0.6,
+    "tiefe": 0.01,
+    "hoehe": 0.9,
+    "montage": "wand",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_queuehalter",
+    "name": "Queuehalter",
+    "kategorie": "wand",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 90,
+    "breite": 1.0,
+    "tiefe": 0.12,
+    "hoehe": 1.4,
+    "montage": "wand",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.5,
+      -0.06
+    ]
+  },
+  {
+    "id": "nacht_shishatisch_blau",
+    "name": "Shishatisch Blau",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 320,
+    "breite": 0.87,
+    "tiefe": 0.92,
+    "hoehe": 1.12,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": 0.4
+  },
+  {
+    "id": "nacht_shishatisch_lila",
+    "name": "Shishatisch Lila",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 320,
+    "breite": 0.87,
+    "tiefe": 0.92,
+    "hoehe": 1.12,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "ablage": 0.4
+  },
+  {
+    "id": "nacht_sitznische_gruen",
+    "name": "Sitznische Grün",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 480,
+    "breite": 1.5,
+    "tiefe": 1.1,
+    "hoehe": 1.05,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.0,
+      -0.55
+    ]
+  },
+  {
+    "id": "nacht_sitznische_leder",
+    "name": "Sitznische Leder",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "luxus",
+    "preis": 650,
+    "breite": 1.5,
+    "tiefe": 1.1,
+    "hoehe": 1.05,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.0,
+      -0.55
+    ]
+  },
+  {
+    "id": "nacht_sonnenschirm",
+    "name": "Sonnenschirm",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 110,
+    "breite": 2.31,
+    "tiefe": 2.31,
+    "hoehe": 2.5,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_teppich",
+    "name": "Orientteppich",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 380,
+    "breite": 2.3,
+    "tiefe": 2.1,
+    "hoehe": 0.01,
+    "montage": "teppich",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_theke_holz_34",
+    "name": "Hausbar Holz",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 1500,
+    "breite": 3.5,
+    "tiefe": 1.97,
+    "hoehe": 2.22,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.0,
+      -0.985
+    ]
+  },
+  {
+    "id": "nacht_theke_petrol_36",
+    "name": "Hausbar Petrol",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 1600,
+    "breite": 3.7,
+    "tiefe": 1.82,
+    "hoehe": 2.22,
+    "montage": "boden",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      0.0,
+      -0.91
+    ]
+  },
+  {
+    "id": "nacht_tisch_75",
+    "name": "Quadratischer Tisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 90,
+    "breite": 0.75,
+    "tiefe": 0.7,
+    "hoehe": 0.75,
+    "montage": "boden",
+    "ordner": "nachtleben"
+  },
+  {
+    "id": "nacht_wandbild_breit",
+    "name": "Breites Wandbild",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "luxus",
+    "preis": 420,
+    "breite": 3.1,
+    "tiefe": 0.05,
+    "hoehe": 1.3,
+    "montage": "wand",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      -0.05,
+      -0.023
+    ]
+  },
+  {
+    "id": "nacht_wandspiegel",
+    "name": "Barspiegel",
+    "kategorie": "wand",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 180,
+    "breite": 1.3,
+    "tiefe": 0.05,
+    "hoehe": 1.0,
+    "montage": "wand",
+    "ordner": "nachtleben",
+    "versatz": [
+      0.0,
+      -0.05,
+      -0.023
+    ]
+  },
+  {
     "id": "nachttisch_offen",
     "name": "Nachttisch Offen",
     "kategorie": "moebel",
@@ -2397,6 +3614,32 @@
     "breite": 0.5,
     "tiefe": 0.3,
     "hoehe": 1.3,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "oelfass",
+    "name": "Ölfass",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "abgeranzt",
+    "preis": 80,
+    "breite": 0.6,
+    "tiefe": 0.6,
+    "hoehe": 0.89,
+    "montage": "boden",
+    "ordner": "gewerbe"
+  },
+  {
+    "id": "opferkerzen",
+    "name": "Kerzenständer mit Lichtern",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 420,
+    "breite": 1.1,
+    "tiefe": 0.5,
+    "hoehe": 1.17,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -2451,6 +3694,59 @@
     "hoehe": 2.55,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "paerchensitz",
+    "name": "Pärchensitz",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 420,
+    "breite": 1.45,
+    "tiefe": 0.65,
+    "hoehe": 1.1,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "palettensessel",
+    "name": "Palettensessel",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 190,
+    "breite": 0.85,
+    "tiefe": 0.85,
+    "hoehe": 0.82,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "palettensofa",
+    "name": "Palettensofa",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "standard",
+    "preis": 320,
+    "breite": 1.5,
+    "tiefe": 0.85,
+    "hoehe": 0.82,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "palettentisch",
+    "name": "Palettentisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 140,
+    "breite": 1.2,
+    "tiefe": 0.75,
+    "hoehe": 0.53,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": 0.42
   },
   {
     "id": "papierkorb_rund",
@@ -2557,6 +3853,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "pendelleuchte_billard",
+    "name": "Billardleuchte",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 320,
+    "breite": 1.29,
+    "tiefe": 0.36,
+    "hoehe": 0.85,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
     "id": "pendelleuchte_dreifach",
     "name": "Pendelleuchte Dreifach",
     "kategorie": "moebel",
@@ -2568,7 +3877,50 @@
     "hoehe": 0.75,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.75
+    "versatz": [
+      0.0,
+      0.75,
+      0.0
+    ]
+  },
+  {
+    "id": "pendelleuchte_glocke",
+    "name": "Pendelleuchte Glocke",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 140,
+    "breite": 0.41,
+    "tiefe": 0.41,
+    "hoehe": 0.95,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_halle",
+    "name": "Fabrikleuchte Gelb",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 190,
+    "breite": 0.52,
+    "tiefe": 0.52,
+    "hoehe": 0.95,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_kaefig",
+    "name": "Pendelleuchte Kupferkäfig",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 110,
+    "breite": 0.25,
+    "tiefe": 0.25,
+    "hoehe": 0.87,
+    "montage": "decke",
+    "ordner": "leuchten"
   },
   {
     "id": "pendelleuchte_kaefig_raute",
@@ -2582,7 +3934,11 @@
     "hoehe": 0.77,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.78
+    "versatz": [
+      0.0,
+      0.78,
+      0.0
+    ]
   },
   {
     "id": "pendelleuchte_kaefig_rund",
@@ -2596,7 +3952,76 @@
     "hoehe": 0.77,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.78
+    "versatz": [
+      0.0,
+      0.78,
+      0.0
+    ]
+  },
+  {
+    "id": "pendelleuchte_kegel_petrol",
+    "name": "Pendelleuchte Kegel Petrol",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 95,
+    "breite": 0.29,
+    "tiefe": 0.29,
+    "hoehe": 0.88,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_kegel_rot",
+    "name": "Pendelleuchte Kegel Rot",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 95,
+    "breite": 0.29,
+    "tiefe": 0.29,
+    "hoehe": 0.88,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_kegel_senf",
+    "name": "Pendelleuchte Kegel Senfgelb",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 95,
+    "breite": 0.29,
+    "tiefe": 0.29,
+    "hoehe": 0.88,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_kegel_terra",
+    "name": "Pendelleuchte Kegel Terrakotta",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 95,
+    "breite": 0.29,
+    "tiefe": 0.29,
+    "hoehe": 0.88,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_korb",
+    "name": "Pendelleuchte Rattankorb",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 130,
+    "breite": 0.51,
+    "tiefe": 0.51,
+    "hoehe": 0.77,
+    "montage": "decke",
+    "ordner": "leuchten"
   },
   {
     "id": "pendelleuchte_kugel",
@@ -2610,7 +4035,24 @@
     "hoehe": 0.93,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.93
+    "versatz": [
+      0.0,
+      0.93,
+      0.0
+    ]
+  },
+  {
+    "id": "pendelleuchte_kugelgruppe",
+    "name": "Pendelleuchte Kugelgruppe",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 520,
+    "breite": 0.5,
+    "tiefe": 0.44,
+    "hoehe": 1.07,
+    "montage": "decke",
+    "ordner": "leuchten"
   },
   {
     "id": "pendelleuchte_kuppel",
@@ -2624,7 +4066,115 @@
     "hoehe": 0.93,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.93
+    "versatz": [
+      0.0,
+      0.93,
+      0.0
+    ]
+  },
+  {
+    "id": "pendelleuchte_lampion",
+    "name": "Lampion",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 45,
+    "breite": 0.54,
+    "tiefe": 0.54,
+    "hoehe": 0.8,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_linie",
+    "name": "Esstischleuchte Holzbalken",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 260,
+    "breite": 1.61,
+    "tiefe": 0.09,
+    "hoehe": 0.87,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_planet",
+    "name": "Pendelleuchte Ringplanet",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 180,
+    "breite": 0.51,
+    "tiefe": 0.5,
+    "hoehe": 0.73,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_ring",
+    "name": "Pendelleuchte Lichtring",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "futuristisch",
+    "preis": 380,
+    "breite": 1.2,
+    "tiefe": 1.2,
+    "hoehe": 0.81,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_schichten",
+    "name": "Pendelleuchte Kupferschirme",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 460,
+    "breite": 0.54,
+    "tiefe": 0.54,
+    "hoehe": 0.94,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_sputnik",
+    "name": "Pendelleuchte Sputnik",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 640,
+    "breite": 0.8,
+    "tiefe": 0.7,
+    "hoehe": 0.98,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_stoff",
+    "name": "Pendelleuchte Stoffschirm",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 150,
+    "breite": 0.6,
+    "tiefe": 0.6,
+    "hoehe": 0.8,
+    "montage": "decke",
+    "ordner": "leuchten"
+  },
+  {
+    "id": "pendelleuchte_wagenrad",
+    "name": "Wagenradleuchter",
+    "kategorie": "moebel",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 340,
+    "breite": 1.03,
+    "tiefe": 1.04,
+    "hoehe": 1.02,
+    "montage": "decke",
+    "ordner": "leuchten"
   },
   {
     "id": "pendelleuchte_wuerfel",
@@ -2638,7 +4188,11 @@
     "hoehe": 0.8,
     "montage": "decke",
     "ordner": "wohnungsmoebel",
-    "oberkante": 0.8
+    "versatz": [
+      0.0,
+      0.8,
+      0.0
+    ]
   },
   {
     "id": "pflanze_bogenhanf",
@@ -2797,6 +4351,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "pizzaofen",
+    "name": "Pizzaofen",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "luxus",
+    "preis": 2900,
+    "breite": 1.1,
+    "tiefe": 1.0,
+    "hoehe": 2.15,
+    "montage": "boden",
+    "ordner": "gewerbe"
+  },
+  {
     "id": "plakat_rahmen",
     "name": "Plakat im Rahmen",
     "kategorie": "wand",
@@ -2808,6 +4375,85 @@
     "hoehe": 1.02,
     "montage": "wand",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "plakatkasten_leucht",
+    "name": "Leuchtkasten mit Filmplakat",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "standard",
+    "preis": 160,
+    "breite": 1.15,
+    "tiefe": 0.1,
+    "hoehe": 1.65,
+    "montage": "wand",
+    "ordner": "kino"
+  },
+  {
+    "id": "planrahmen",
+    "name": "Planrahmen",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "standard",
+    "preis": 140,
+    "breite": 1.45,
+    "tiefe": 0.08,
+    "hoehe": 1.1,
+    "montage": "wand",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "planrahmen_breit",
+    "name": "Breiter Planrahmen",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "standard",
+    "preis": 150,
+    "breite": 1.65,
+    "tiefe": 0.08,
+    "hoehe": 0.85,
+    "montage": "wand",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "planrahmen_klein",
+    "name": "Kleiner Planrahmen",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "standard",
+    "preis": 80,
+    "breite": 0.85,
+    "tiefe": 0.08,
+    "hoehe": 0.65,
+    "montage": "wand",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "planrahmen_schmal",
+    "name": "Schmaler Planrahmen",
+    "kategorie": "wand",
+    "untergruppe": "kunst",
+    "stil": "standard",
+    "preis": 85,
+    "breite": 0.95,
+    "tiefe": 0.08,
+    "hoehe": 0.5,
+    "montage": "wand",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "plattenkiste",
+    "name": "Plattenmöbel",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 220,
+    "breite": 1.44,
+    "tiefe": 0.72,
+    "hoehe": 0.82,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1
   },
   {
     "id": "plattenspieler_neon",
@@ -2992,6 +4638,32 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "popcorneimer",
+    "name": "Popcorneimer",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 8,
+    "breite": 0.2,
+    "tiefe": 0.2,
+    "hoehe": 0.28,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "popcornmaschine",
+    "name": "Popcornmaschine",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "standard",
+    "preis": 650,
+    "breite": 0.99,
+    "tiefe": 0.83,
+    "hoehe": 1.86,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
     "id": "prospektstaender",
     "name": "Prospektständer",
     "kategorie": "moebel",
@@ -3005,6 +4677,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "radarschirm",
+    "name": "Radarschirm",
+    "kategorie": "wand",
+    "untergruppe": "deko",
+    "stil": "futuristisch",
+    "preis": 700,
+    "breite": 0.85,
+    "tiefe": 0.12,
+    "hoehe": 0.85,
+    "montage": "wand",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "rednerpult",
     "name": "Rednerpult",
     "kategorie": "moebel",
@@ -3014,6 +4699,38 @@
     "breite": 0.65,
     "tiefe": 0.5,
     "hoehe": 1.3,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "regal_bio",
+    "name": "Holzregal",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 360,
+    "breite": 1.2,
+    "tiefe": 0.56,
+    "hoehe": 1.99,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1,
+    "versatz": [
+      0.0,
+      0.0,
+      -0.05
+    ]
+  },
+  {
+    "id": "regal_fein",
+    "name": "Schauregal Nussbaum",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "luxus",
+    "preis": 720,
+    "breite": 1.2,
+    "tiefe": 0.41,
+    "hoehe": 2.1,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -3066,6 +4783,32 @@
     "breite": 1.12,
     "tiefe": 0.35,
     "hoehe": 2.0,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "reifenstapel",
+    "name": "Reifenstapel",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "abgeranzt",
+    "preis": 60,
+    "breite": 0.68,
+    "tiefe": 0.67,
+    "hoehe": 0.82,
+    "montage": "boden",
+    "ordner": "gewerbe"
+  },
+  {
+    "id": "ritterruestung",
+    "name": "Ritterrüstung",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 1900,
+    "breite": 0.85,
+    "tiefe": 0.65,
+    "hoehe": 2.2,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -3174,6 +4917,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "schaufensterpuppe_fein",
+    "name": "Schneiderpuppe",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 280,
+    "breite": 1.22,
+    "tiefe": 0.68,
+    "hoehe": 1.38,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "schirmstaender",
     "name": "Schirmständer",
     "kategorie": "deko",
@@ -3183,6 +4939,19 @@
     "breite": 0.3,
     "tiefe": 0.26,
     "hoehe": 0.85,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "schmuckvitrine_laden",
+    "name": "Schmuckvitrine",
+    "kategorie": "moebel",
+    "untergruppe": "kommode",
+    "stil": "luxus",
+    "preis": 900,
+    "breite": 1.2,
+    "tiefe": 0.6,
+    "hoehe": 1.13,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -3330,6 +5099,32 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "schuhhocker",
+    "name": "Polsterbank",
+    "kategorie": "moebel",
+    "untergruppe": "sofa",
+    "stil": "luxus",
+    "preis": 120,
+    "breite": 1.0,
+    "tiefe": 0.44,
+    "hoehe": 0.46,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "schuhregal",
+    "name": "Schuhregal groß",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 240,
+    "breite": 1.2,
+    "tiefe": 0.38,
+    "hoehe": 1.95,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "schuhregal_flur",
     "name": "Schuhregal Flur",
     "kategorie": "moebel",
@@ -3409,6 +5204,20 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "siebtraegermaschine",
+    "name": "Siebträgermaschine",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "luxus",
+    "preis": 1450,
+    "breite": 0.7,
+    "tiefe": 0.56,
+    "hoehe": 0.52,
+    "montage": "boden",
+    "ordner": "gewerbe",
+    "aufstellbar": true
+  },
+  {
     "id": "skulptur_figur",
     "name": "Skulptur Figur",
     "kategorie": "deko",
@@ -3446,6 +5255,20 @@
     "hoehe": 1.45,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "snackregal_kino",
+    "name": "Snackregal",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 380,
+    "breite": 1.5,
+    "tiefe": 0.45,
+    "hoehe": 1.8,
+    "montage": "boden",
+    "ordner": "kino",
+    "ablage": -1
   },
   {
     "id": "sofa_2sitzer_blau",
@@ -3578,6 +5401,37 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "speisetafel_leucht",
+    "name": "Leuchttafel Speisekarte",
+    "kategorie": "wand",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 240,
+    "breite": 1.6,
+    "tiefe": 0.08,
+    "hoehe": 0.9,
+    "montage": "wand",
+    "ordner": "kino"
+  },
+  {
+    "id": "spiegel_laden",
+    "name": "Standspiegel groß",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "standard",
+    "preis": 140,
+    "breite": 0.66,
+    "tiefe": 0.45,
+    "hoehe": 1.85,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "versatz": [
+      0.0,
+      0.017,
+      0.146
+    ]
+  },
+  {
     "id": "spiegel_schrott",
     "name": "Spiegel Schrott",
     "kategorie": "wand",
@@ -3639,6 +5493,19 @@
     "breite": 0.35,
     "tiefe": 0.32,
     "hoehe": 0.2,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "spielzeugregal",
+    "name": "Buntes Würfelregal",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 260,
+    "breite": 1.28,
+    "tiefe": 0.42,
+    "hoehe": 1.78,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
   },
@@ -3708,6 +5575,24 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "stehlampe_dreibein",
+    "name": "Stehlampe Dreibein",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 170,
+    "breite": 0.56,
+    "tiefe": 0.56,
+    "hoehe": 1.49,
+    "montage": "boden",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      0.001,
+      -0.043
+    ]
+  },
+  {
     "id": "stehlampe_konisch",
     "name": "Stehlampe Konisch",
     "kategorie": "deko",
@@ -3719,6 +5604,24 @@
     "hoehe": 1.7,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "stehlampe_lese",
+    "name": "Leselampe",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 140,
+    "breite": 0.29,
+    "tiefe": 0.69,
+    "hoehe": 1.41,
+    "montage": "boden",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      0.0,
+      -0.149
+    ]
   },
   {
     "id": "stehlampe_neon_saeule",
@@ -3851,6 +5754,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "teleskop",
+    "name": "Teleskop",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 1450,
+    "breite": 0.89,
+    "tiefe": 1.8,
+    "hoehe": 2.13,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "teppich_rauten",
     "name": "Rautenteppich",
     "kategorie": "boden",
@@ -3916,6 +5832,73 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "theke_getraenke",
+    "name": "Getränketheke",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "standard",
+    "preis": 900,
+    "breite": 2.0,
+    "tiefe": 0.82,
+    "hoehe": 1.73,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "theke_popcorn",
+    "name": "Popcorntheke",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "standard",
+    "preis": 900,
+    "breite": 2.0,
+    "tiefe": 0.82,
+    "hoehe": 1.58,
+    "montage": "boden",
+    "ordner": "kino"
+  },
+  {
+    "id": "tiefkuehltruhe",
+    "name": "Gefriertruhe",
+    "kategorie": "sonstiges",
+    "untergruppe": "kueche",
+    "stil": "standard",
+    "preis": 950,
+    "breite": 1.81,
+    "tiefe": 0.91,
+    "hoehe": 0.92,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "tisch_drehteller",
+    "name": "Tisch mit Drehteller",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "standard",
+    "preis": 590,
+    "breite": 1.2,
+    "tiefe": 1.2,
+    "hoehe": 0.96,
+    "montage": "boden",
+    "ordner": "gewerbe",
+    "ablage": -1
+  },
+  {
+    "id": "tisch_fein",
+    "name": "Runder Etagentisch",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 420,
+    "breite": 1.03,
+    "tiefe": 1.03,
+    "hoehe": 1.05,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1
+  },
+  {
     "id": "tisch_schrott",
     "name": "Tisch Schrott",
     "kategorie": "moebel",
@@ -3942,6 +5925,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "tischlampe_amt",
+    "name": "Bankierslampe",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 120,
+    "breite": 0.29,
+    "tiefe": 0.16,
+    "hoehe": 0.38,
+    "montage": "boden",
+    "ordner": "leuchten"
+  },
+  {
     "id": "tischlampe_kerze",
     "name": "Tischlampe Kerze",
     "kategorie": "deko",
@@ -3966,6 +5962,19 @@
     "hoehe": 0.4,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "tischlampe_pilz",
+    "name": "Tischlampe Pilz",
+    "kategorie": "deko",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 80,
+    "breite": 0.31,
+    "tiefe": 0.31,
+    "hoehe": 0.35,
+    "montage": "boden",
+    "ordner": "leuchten"
   },
   {
     "id": "tischlampe_rund",
@@ -4332,6 +6341,19 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "waeschetrockner",
+    "name": "Wäschetrockner Doppelturm",
+    "kategorie": "sonstiges",
+    "untergruppe": "bad",
+    "stil": "standard",
+    "preis": 900,
+    "breite": 0.8,
+    "tiefe": 0.84,
+    "hoehe": 1.9,
+    "montage": "boden",
+    "ordner": "gewerbe"
+  },
+  {
     "id": "wand_neonschild_herz",
     "name": "Wand Neonschild Herz",
     "kategorie": "wand",
@@ -4356,6 +6378,402 @@
     "hoehe": 0.6,
     "montage": "wand",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "wandleuchte_bild",
+    "name": "Bilderleuchte Messing",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 95,
+    "breite": 0.47,
+    "tiefe": 0.2,
+    "hoehe": 0.07,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.022,
+      -0.1
+    ]
+  },
+  {
+    "id": "wandleuchte_faecher",
+    "name": "Wandleuchte Fächer",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 440,
+    "breite": 0.55,
+    "tiefe": 0.12,
+    "hoehe": 0.56,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.104,
+      -0.061
+    ]
+  },
+  {
+    "id": "wandleuchte_kerzen",
+    "name": "Wandleuchter Kerzen",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 150,
+    "breite": 0.32,
+    "tiefe": 0.14,
+    "hoehe": 0.29,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.092,
+      -0.072
+    ]
+  },
+  {
+    "id": "wandleuchte_kugelarm",
+    "name": "Wandleuchte Kugel",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 90,
+    "breite": 0.18,
+    "tiefe": 0.24,
+    "hoehe": 0.37,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.054,
+      -0.121
+    ]
+  },
+  {
+    "id": "wandleuchte_laterne",
+    "name": "Wandlaterne",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 110,
+    "breite": 0.18,
+    "tiefe": 0.28,
+    "hoehe": 0.33,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.236,
+      -0.14
+    ]
+  },
+  {
+    "id": "wandleuchte_leiste",
+    "name": "Neonleiste",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "futuristisch",
+    "preis": 120,
+    "breite": 0.11,
+    "tiefe": 0.06,
+    "hoehe": 1.25,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.625,
+      -0.032
+    ]
+  },
+  {
+    "id": "wandleuchte_lese",
+    "name": "Bettleuchte Salbeigrün",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 70,
+    "breite": 0.11,
+    "tiefe": 0.33,
+    "hoehe": 0.23,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.065,
+      -0.165
+    ]
+  },
+  {
+    "id": "wandleuchte_mond",
+    "name": "Nachtlicht Mond",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.32,
+    "tiefe": 0.09,
+    "hoehe": 0.32,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.159,
+      -0.045
+    ]
+  },
+  {
+    "id": "wandleuchte_neonwelle",
+    "name": "Neonwelle",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "futuristisch",
+    "preis": 190,
+    "breite": 1.22,
+    "tiefe": 0.06,
+    "hoehe": 0.22,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.113,
+      -0.03
+    ]
+  },
+  {
+    "id": "wandleuchte_notausgang",
+    "name": "Notausgangsschild",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 45,
+    "breite": 0.36,
+    "tiefe": 0.05,
+    "hoehe": 0.18,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.09,
+      -0.025
+    ]
+  },
+  {
+    "id": "wandleuchte_papier",
+    "name": "Wandleuchte Papierlaterne",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 85,
+    "breite": 0.19,
+    "tiefe": 0.11,
+    "hoehe": 0.4,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.2,
+      -0.056
+    ]
+  },
+  {
+    "id": "wandleuchte_ring",
+    "name": "Wandleuchte Lichtring",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "futuristisch",
+    "preis": 180,
+    "breite": 0.4,
+    "tiefe": 0.05,
+    "hoehe": 0.4,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.199,
+      -0.025
+    ]
+  },
+  {
+    "id": "wandleuchte_schale",
+    "name": "Wandschale",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 60,
+    "breite": 0.28,
+    "tiefe": 0.14,
+    "hoehe": 0.15,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.128,
+      -0.069
+    ]
+  },
+  {
+    "id": "wandleuchte_schiff",
+    "name": "Schiffsleuchte",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 75,
+    "breite": 0.21,
+    "tiefe": 0.13,
+    "hoehe": 0.3,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.149,
+      -0.063
+    ]
+  },
+  {
+    "id": "wandleuchte_schirm",
+    "name": "Wandleuchte Stoffschirm",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 80,
+    "breite": 0.21,
+    "tiefe": 0.24,
+    "hoehe": 0.27,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.066,
+      -0.118
+    ]
+  },
+  {
+    "id": "wandleuchte_schwenk",
+    "name": "Schwenkarmleuchte",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 130,
+    "breite": 0.25,
+    "tiefe": 0.3,
+    "hoehe": 0.27,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      -0.004,
+      -0.1,
+      -0.152
+    ]
+  },
+  {
+    "id": "wandleuchte_spiegel",
+    "name": "Spiegelleuchte",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 85,
+    "breite": 0.61,
+    "tiefe": 0.11,
+    "hoehe": 0.07,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.035,
+      -0.054
+    ]
+  },
+  {
+    "id": "wandleuchte_stall",
+    "name": "Stallleuchte Petrol",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 90,
+    "breite": 0.3,
+    "tiefe": 0.4,
+    "hoehe": 0.3,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.152,
+      -0.202
+    ]
+  },
+  {
+    "id": "wandleuchte_stall_rot",
+    "name": "Stallleuchte Rot",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 90,
+    "breite": 0.3,
+    "tiefe": 0.4,
+    "hoehe": 0.3,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.152,
+      -0.202
+    ]
+  },
+  {
+    "id": "wandleuchte_strahler",
+    "name": "Wandstrahler Schwarz",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "standard",
+    "preis": 75,
+    "breite": 0.1,
+    "tiefe": 0.14,
+    "hoehe": 0.25,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.125,
+      -0.07
+    ]
+  },
+  {
+    "id": "wandleuchte_strahler_messing",
+    "name": "Wandstrahler Messing",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 240,
+    "breite": 0.1,
+    "tiefe": 0.14,
+    "hoehe": 0.25,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.0,
+      -0.125,
+      -0.07
+    ]
+  },
+  {
+    "id": "wandleuchte_zweig",
+    "name": "Wandleuchte Blütenzweig",
+    "kategorie": "wand",
+    "untergruppe": "lampe",
+    "stil": "luxus",
+    "preis": 360,
+    "breite": 0.3,
+    "tiefe": 0.12,
+    "hoehe": 0.47,
+    "montage": "wand",
+    "ordner": "leuchten",
+    "versatz": [
+      0.008,
+      -0.144,
+      -0.061
+    ]
   },
   {
     "id": "wandregal_deko",
@@ -4538,6 +6956,60 @@
     "hoehe": 2.08,
     "montage": "boden",
     "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "weinkisten",
+    "name": "Gestapelte Weinkisten",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "abgeranzt",
+    "preis": 180,
+    "breite": 1.16,
+    "tiefe": 0.42,
+    "hoehe": 0.6,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel",
+    "ablage": -1
+  },
+  {
+    "id": "weinregal",
+    "name": "Weinregal",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "standard",
+    "preis": 480,
+    "breite": 1.2,
+    "tiefe": 0.38,
+    "hoehe": 2.1,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "weinregal_fein",
+    "name": "Weinregal Nussbaum",
+    "kategorie": "moebel",
+    "untergruppe": "regal",
+    "stil": "luxus",
+    "preis": 820,
+    "breite": 1.2,
+    "tiefe": 0.38,
+    "hoehe": 2.1,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "werkzeugwagen",
+    "name": "Werkzeugwagen",
+    "kategorie": "moebel",
+    "untergruppe": "kommode",
+    "stil": "abgeranzt",
+    "preis": 260,
+    "breite": 0.94,
+    "tiefe": 0.57,
+    "hoehe": 1.1,
+    "montage": "boden",
+    "ordner": "flughafen",
+    "ablage": -1
   },
   {
     "id": "whirlpool_luxus",

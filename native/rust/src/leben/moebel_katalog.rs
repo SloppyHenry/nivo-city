@@ -27,22 +27,18 @@ pub struct MoebelDef {
     /// folder the piece shares with other buildings).
     pub ordner: String,
     /// Second way of standing: small decor, lamps and plants may also stand on top of a
-    /// carrier (see `ablage`). Derived in [`katalog`].
+    /// carrier (see `ablage`). Derived in [`katalog`] unless the entry says so.
     #[serde(default)]
     pub aufstellbar: bool,
     /// Height of the top surface of tables, chests and shelves that carry small pieces
     /// (`0.0` = carries nothing). Derived in [`katalog`] unless the entry names it, as the
-    /// model is higher than its top (a lamp or books on it).
+    /// model is higher than its top (a lamp or books on it); below zero there: never any.
     #[serde(default)]
     pub ablage: f64,
-    /// Ceiling pieces: how far the model reaches above its origin (`0.0` = the origin is the
-    /// fixing point, as it should be; older lamps have it at their lower end).
-    #[serde(default, skip_serializing_if = "ist_null")]
-    pub oberkante: f64,
-}
-
-fn ist_null(v: &f64) -> bool {
-    *v == 0.0
+    /// Where the spot of the piece (middle of its footprint at the lower end, hung pieces: at
+    /// the ceiling) lies in its model, if not at the origin.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub versatz: Option<[f64; 3]>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -745,7 +741,7 @@ fn legacy_moebel() -> Vec<MoebelDef> {
                 ordner: "moebel".into(),
                 aufstellbar: false,
                 ablage: 0.0,
-                oberkante: 0.0,
+                versatz: None,
             },
         )
         .collect()
@@ -761,10 +757,11 @@ pub fn katalog() -> &'static [MoebelDef] {
             }
         }
         for m in &mut out {
-            m.aufstellbar = ist_aufstellbar(m);
+            m.aufstellbar = m.aufstellbar || ist_aufstellbar(m);
             if m.ablage == 0.0 && !m.aufstellbar {
                 m.ablage = ablage_von(m);
             }
+            m.ablage = m.ablage.max(0.0);
         }
         out
     })

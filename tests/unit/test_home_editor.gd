@@ -150,10 +150,9 @@ func test_lamps_hang_from_the_ceiling_above_the_pointer() -> void:
 	at = HomeCeiling.lift(at, 3.65)
 	assert_true((at["pos"] as Vector3).is_equal_approx(Vector3(1.0, 3.65, 2.0)), "straight up")
 	assert_eq((at["guides"] as Array).size(), 1, "with a plumb line to the floor")
-	var node_at := HomeCeiling.node_pos("pendelleuchte_kugel", at["pos"] as Vector3)
-	assert_true(is_equal_approx(node_at.y + float(lamp["oberkante"]), 3.65), "top at the ceiling")
-	var chair := HomeCeiling.node_pos("stuhl_billig", Vector3(1.0, 0.05, 2.0))
-	assert_true(is_equal_approx(chair.y, 0.05), "others stay where they are")
+	var top := HomePieceModel.offset("pendelleuchte_kugel").y
+	assert_true(is_equal_approx(top, float(lamp["hoehe"])), "its model stands on its origin")
+	assert_eq(HomePieceModel.offset("stuhl_billig"), Vector3.ZERO, "others need no shift")
 	var box := HomeEditorMarks.box_of(lamp, at["pos"] as Vector3, 0, "", HomeEditorMarks.OK)
 	assert_true((box[0] as Vector3).y < 0.1, "its footprint shows on the floor")
 

@@ -167,11 +167,11 @@ static func seat_place(avatar: Avatar, piece: Node3D) -> Transform3D:
 	var at := SeatPoint.of(piece, teil, SeatPoint.SEAT)
 	if at == Vector3.INF:
 		return _placed(avatar, Basis.IDENTITY, _table_offset(avatar, teil))
-	var edge := SeatPoint.edge(piece, teil, at, Vector3.FORWARD)
-	var turn := Basis.IDENTITY
+	var turn := Basis(Vector3.UP, SeatPoint.turn(piece, teil, SeatPoint.SEAT))
+	var edge := SeatPoint.edge(piece, teil, at, turn * Vector3.FORWARD)
 	if is_inf(edge):
-		edge = SeatPoint.edge(piece, teil, at, Vector3.LEFT)
-		turn = Basis(Vector3.UP, PI * 0.5)
+		edge = SeatPoint.edge(piece, teil, at, turn * Vector3.LEFT)
+		turn *= Basis(Vector3.UP, PI * 0.5)
 	var slide := 0.0
 	if not is_inf(edge):
 		slide = clampf(

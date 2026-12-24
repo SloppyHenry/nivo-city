@@ -85,7 +85,7 @@ func _show() -> void:
 		var lead := uid == str(_lead["uid"])
 		var pos := (_at["pos"] as Vector3) if lead else HomeEditorCtx.pos_of(p) + _delta
 		var r := int(_at["rot"]) if lead else int(p.get("rot", 0))
-		n.position = HomeCeiling.node_pos(str(p["teil"]), pos)
+		n.position = pos
 		n.rotation.y = r * PI * 0.5
 		var wand := str(_at["wand"]) if lead else str(p.get("wand", ""))
 		boxes.append(HomeEditorMarks.box_of(ctx.def_of(str(p["teil"])), pos, r, wand, col))
@@ -166,7 +166,7 @@ func restore() -> void:
 			var p := ctx.piece(uid)
 			var n := _nodes[uid] as Node3D
 			if is_instance_valid(n) and not p.is_empty():
-				n.position = HomeEditorCtx.node_pos(p)
+				n.position = HomeEditorCtx.pos_of(p)
 				n.rotation.y = int(p.get("rot", 0)) * PI * 0.5
 	_nodes.clear()
 	ctx.visuals.marks.clear_boxes(&"ghost")

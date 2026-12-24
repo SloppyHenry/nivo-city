@@ -80,7 +80,7 @@ static func resync(ctx: HomeEditorCtx) -> void:
 		var n := ctx.piece_node(str(p.get("uid", "")))
 		if n != null:
 			n.visible = true
-			n.position = HomeEditorCtx.node_pos(p)
+			n.position = HomeEditorCtx.pos_of(p)
 			n.rotation.y = int(p.get("rot", 0)) * PI * 0.5
 	ctx.cam.refresh_cut()
 

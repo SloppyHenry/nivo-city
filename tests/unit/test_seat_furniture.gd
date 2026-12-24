@@ -13,7 +13,20 @@ const BUNKS: PackedStringArray = ["hochbett", "etagenbett"]
 const HIGH_CLINIC := 0.95
 ## Seats without a back, the same from all sides, or with a desk higher than their back.
 const ROUND: PackedStringArray = [
-	"hocker", "kapsel", "pod", "hochbett", "etagenbett", "hoersaalbank", "orgelbank"
+	"hocker",
+	"kapsel",
+	"pod",
+	"hochbett",
+	"etagenbett",
+	"hoersaalbank",
+	"orgelbank",
+	"sitznische",
+	"biergarnitur",
+	"betonbank",
+]
+## Models without a seat point; they take the height of their kind.
+const NO_POINT: PackedStringArray = [
+	"palettensofa", "palettensessel", "schuhhocker", "friseurstuhl"
 ]
 
 
@@ -26,12 +39,13 @@ func test_backs_are_behind_and_points_on_the_cushion() -> void:
 			continue
 		checked += 1
 		var teil := str(m["id"])
-		var node := (load(DIR % [m["ordner"], teil]) as PackedScene).instantiate() as Node3D
+		var model := (load(DIR % [m["ordner"], teil]) as PackedScene).instantiate() as Node3D
+		var node := HomePieceModel.centred(model, teil)
 		if not _any(teil, ROUND):
 			var turn := SeatPoint.turn(node, teil, str(USES[use]))
 			var back := _top(node).dot(Vector3.BACK.rotated(Vector3.UP, turn))
 			assert_true(back > 0.02, "%s: back at %.2f" % [teil, back])
-		if str(m["ordner"]) == "wohnungsmoebel":
+		if str(m["ordner"]) != "moebel" and not teil in NO_POINT:
 			_points(node, m, str(USES[use]))
 		node.free()
 	assert_true(checked >= 45, "seats and beds: %d" % checked)
@@ -90,3 +104,29 @@ static func _any(teil: String, parts: PackedStringArray) -> bool:
 		if teil.contains(p):
 			return true
 	return false
+
+
+func test_models_from_other_buildings_stand_on_their_spot() -> void:
+	var checked := 0
+	for m: Dictionary in HomeRules.catalog()["moebel"]:
+		if not m.has("versatz") and str(m["ordner"]) in ["wohnungsmoebel", "moebel"]:
+			continue
+		checked += 1
+		var teil := str(m["id"])
+		var node := HomeFurnishing.instantiate_piece(teil)
+		var box := _bounds(node)
+		var fixed := box.end.y if HomeCeiling.hangs(m) else box.position.y
+		var at := Vector3(box.get_center().x, fixed, box.get_center().z)
+		assert_true(at.length() < 0.06, "%s: %s beside its spot" % [teil, at])
+		assert_true(absf(box.size.x - float(m["breite"])) < 0.06, "%s: width" % teil)
+		assert_true(absf(box.size.z - float(m["tiefe"])) < 0.06, "%s: depth" % teil)
+		node.free()
+	assert_true(checked >= 130, "checked: %d" % checked)
+
+
+static func _bounds(node: Node3D) -> AABB:
+	var out := AABB()
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		var b := SeatPoint._frame(mi, node) * mi.get_aabb()
+		out = b if out.size == Vector3.ZERO else out.merge(b)
+	return out

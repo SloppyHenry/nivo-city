@@ -2,15 +2,14 @@ class_name HomeCeiling
 extends RefCounted
 ## Pieces hung from the ceiling at home (mounting "decke"). The state's `y` is the fixing
 ## point on the underside of the ceiling; the rules set it (`einrichtung_decke.rs`,
-## [method HomeRules.ceiling_y]). New models hang down from their origin, older lamps have it
-## at their lower end ("oberkante" in the catalog says how far they reach above it).
+## [method HomeRules.ceiling_y]), and the piece hangs down from there.
 
 const MOUNTING := "decke"
 ## Anything usable on the floor comes before a lamp overhead that is this much nearer (m).
 const LATER := 0.5
 
-## Catalog piece -> how far the model reaches above its origin.
-static var _tops: Dictionary = {}
+## Catalog pieces that hang.
+static var _hung: Dictionary = {}
 
 
 static func hangs(def: Dictionary) -> bool:
@@ -19,12 +18,11 @@ static func hangs(def: Dictionary) -> bool:
 
 ## Does catalog piece [param teil] hang from the ceiling?
 static func is_hung(teil: String) -> bool:
-	return _table().has(teil)
-
-
-## Where the node of piece [param teil] goes when its state says [param at].
-static func node_pos(teil: String, at: Vector3) -> Vector3:
-	return at - Vector3(0.0, float(_table().get(teil, 0.0)), 0.0)
+	if _hung.is_empty():
+		for d: Dictionary in HomeRules.catalog().get("moebel", []):
+			if hangs(d):
+				_hung[str(d["id"])] = true
+	return _hung.has(teil)
 
 
 ## Spot on the floor below [param at] for a hung piece, else [param at] itself.
@@ -54,11 +52,3 @@ static func lift(at: Dictionary, ceiling_y: float) -> Dictionary:
 	at["pos"] = high
 	(at["guides"] as Array).append([low, high])
 	return at
-
-
-static func _table() -> Dictionary:
-	if _tops.is_empty():
-		for d: Dictionary in HomeRules.catalog().get("moebel", []):
-			if hangs(d):
-				_tops[str(d["id"])] = float(d.get("oberkante", 0.0))
-	return _tops
