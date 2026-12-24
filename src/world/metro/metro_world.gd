@@ -53,7 +53,7 @@ func _build(ground: Callable) -> void:
 	walk = MetroWalk.new(layout)
 	for h: MetroLayout.Hall in layout.halls:
 		var station := MetroStation.create(h, layout, _color_of(h), ground)
-		station.inside.add_child(MetroPosters.create(stations.size()))
+		station.inside.add_child(MetroPosters.create(stations.size(), h.wall))
 		station.inside.visible = false
 		stations.append(station)
 		add_child(station)

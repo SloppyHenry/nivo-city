@@ -4,11 +4,14 @@ extends "res://tests/test_case.gd"
 
 func test_every_motif_hangs_somewhere_and_none_twice_in_a_station() -> void:
 	var seen := {}
-	for station: int in 5:
-		var here := MetroPosters.motifs(station)
+	var walls: Array[String] = ["beton", "fliesen", "glas", "fliesen", "glas"]
+	for station: int in walls.size():
+		var wall := walls[station]
+		var here := MetroPosters.motifs(station, wall)
 		assert_eq(here.size(), MetroPosters.PLACES.size())
 		for i: int in here.size():
-			assert_eq(here[i][0], MetroPosters.PLACES[i][2], "right shape for the place")
+			var wide: bool = MetroPosters.PLACES[i][2] and wall != MetroPosters.POSTS
+			assert_eq(here[i][0], wide, "right shape for the place")
 			assert_eq(here.count(here[i]), 1, "%s twice in station %d" % [here[i], station])
 			seen[str(here[i])] = true
 			assert_true(ResourceLoader.exists(MetroPosters.path_of(here[i][0], here[i][1])))
@@ -31,6 +34,6 @@ func test_nothing_is_covered() -> void:
 		for t: Vector2 in taken:
 			var free: bool = place[1] + half <= t.x or place[1] - half >= t.y
 			assert_true(free, "poster at %.1f, taken %s" % [place[1], t])
-	var posters := MetroPosters.create(0)
+	var posters := MetroPosters.create(0, "beton")
 	assert_eq(posters.get_child_count(), MetroPosters.PLACES.size())
 	posters.free()
