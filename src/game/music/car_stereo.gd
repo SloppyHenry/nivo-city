@@ -30,7 +30,7 @@ const PULSE_REACH := 30.0
 var client: GameClient
 var others: RemotePlayers
 var modes: PlayerModeSwitch
-## The own parked or driven car; null without one.
+## The own car while it is driven, else null.
 var own_car: Callable = func() -> PlayerCar: return null
 ## Player id -> what their car plays; and where loud cars are while indoors.
 var _playing: Dictionary[String, Dictionary] = {}
@@ -49,7 +49,7 @@ static func wire(world: Node, p_client: GameClient, p_others: RemotePlayers) -> 
 	out.others = p_others
 	out.modes = world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 	var drive := world.get_node("DriveController") as DriveController
-	out.own_car = func() -> PlayerCar: return drive.own
+	out.own_car = func() -> PlayerCar: return drive.car if drive.driving_own else null
 	p_others.get_parent().add_child(out)
 	p_client.stereo_received.connect(out.set_music)
 	p_client.stereos_near.connect(out.set_street)
@@ -195,7 +195,7 @@ func _pulse() -> void:
 			var music := _playing[id]
 			figure.car_model.look.pulse(kick(str(music["titel"]), now - int(music["beginn_ms"])))
 	var own: PlayerCar = own_car.call()
-	if own == null or own.parts == null or not modes.mode == PlayerModeSwitch.Mode.AUTO:
+	if own == null or own.parts == null:
 		return
 	var music := client.state.music
 	if bool(music.get("hoerbar", false)) and str(music.get("ort", "")) == "fahrzeug":
