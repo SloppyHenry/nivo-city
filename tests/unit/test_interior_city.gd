@@ -15,7 +15,6 @@ const OLD_DOORS: PackedStringArray = [
 	"altstadt/haus_fachwerk",
 	"altstadt/haus_hoch",
 	"altstadt/haus_mansard",
-	"bahnhofsviertel/motel",
 	"bahnhofsviertel/pfandhaus",
 	"bahnhofsviertel/spielhalle",
 	"hochhaeuser/artdeco",
