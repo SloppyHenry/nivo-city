@@ -68,7 +68,7 @@ func _station(hall: Object) -> void:
 		if s.station != hall.id or not s.used:
 			continue
 		var top: Vector3 = s.xf * Vector3(0, 0, -7.5)
-		_modes.put(Vector2(top.x, top.z), 0.0, PlayerModeSwitch.Mode.FUSS)
+		_stand_at(top)
 		await _seconds(SETTLE)
 		var tag := "%s_%d" % [name, n]
 		await _shot(tag + "_oben", s.xf * Vector3(0, 0, 0))
@@ -79,6 +79,13 @@ func _station(hall: Object) -> void:
 		if n == 0 and _metro.walk.below():
 			await _platform(hall, s, name)
 		n += 1
+
+
+## Up on the street at [param top], also straight from a station.
+func _stand_at(top: Vector3) -> void:
+	_metro.walk.reset()
+	_modes.avatar.position.y = top.y
+	_modes.put(Vector2(top.x, top.z), 0.0, PlayerModeSwitch.Mode.FUSS)
 
 
 func _down(s: Object, tag: String) -> void:
@@ -102,7 +109,7 @@ func _whole_line() -> void:
 	var hall: Object = _metro.layout.hall(line.stops[0])
 	var stairs: Object = _stairs(hall)
 	var top: Vector3 = stairs.xf * Vector3(0, 0, -7.5)
-	_modes.put(Vector2(top.x, top.z), 0.0, PlayerModeSwitch.Mode.FUSS)
+	_stand_at(top)
 	await _seconds(SETTLE)
 	await _down(stairs, "zur Fahrt")
 	var foot: Vector3 = stairs.xf * Vector3(0, -5, 8.0)
