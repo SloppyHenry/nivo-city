@@ -139,7 +139,9 @@ fn another_car_answers_the_call_of_one_taken_on_its_way() {
     host(&mut sim, &call, 12.0);
     let phase = |sim: &TrafficSim, id: i64| sim.stations.dock(id).unwrap().phase;
     let engines = [FIRST_ID, FIRST_ID + 1];
-    let first = engines.into_iter().find(|&id| phase(&sim, id) == Phase::Away);
+    let first = engines
+        .into_iter()
+        .find(|&id| phase(&sim, id) == Phase::Away);
     let first = first.expect("nobody on the way");
     let other = engines[0] + engines[1] - first;
     assert_eq!(phase(&sim, other), Phase::Parked);
