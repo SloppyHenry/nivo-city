@@ -7,7 +7,7 @@ extends Resource
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 5
+const MESH_VERSION := 9
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
@@ -23,6 +23,8 @@ const SEP := "~"
 @export var entrances: Array[Dictionary] = []
 ## Boxes inside the shell ([method HouseOccluder.bake]).
 @export var cores: PackedVector3Array = PackedVector3Array()
+## Places for neon ([method CityNeon.bake]).
+@export var neon: PackedFloat32Array = PackedFloat32Array()
 
 
 ## Stored entry for [glb] and [language] or null (missing, outdated, broken).
@@ -37,8 +39,11 @@ static func read(glb: String, language: String = "") -> BuildingMeshCache:
 	return res
 
 
-## Stores [entry] atomically (.tmp.res first, then rename); false on error.
+## Stores [entry] atomically (.tmp.res first, then rename); false on error. Without
+## the native library nothing is stored: its parts of the entry (neon, inner boxes) are missing.
 static func write(glb: String, entry: BuildingMeshCache, language: String = "") -> bool:
+	if not ClassDB.class_exists(CityNeon.NATIVE):
+		return false
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var p := _path(glb, language)
 	var tmp := p.get_basename() + ".tmp.res"

@@ -8,6 +8,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
 OUT=.tmp/nacht_zwei
+mkdir -p .tmp
 export PORT="${PORT:-24697}"
 SERVER=../fahrzeuge/nehmen_server GAST=../fahrzeuge/nehmen_gast LONGEST="${LONGEST:-420}" \
 	tools/dev/npc/nacht_zwei.sh >.tmp/nehmen.log 2>&1
