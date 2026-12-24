@@ -12,7 +12,8 @@ const FIELDS := 6
 
 
 ## The list of the root [param extras] as groups that are drawn together: [{teil, motiv,
-## e (floor), mid (Vector3), xfs (Array[Transform3D])}, …] in model space.
+## e (floor), saal (hall whose light it is, [HallLights]), mid (Vector3),
+## xfs (Array[Transform3D])}, …] in model space.
 static func read(extras: Dictionary) -> Array[Dictionary]:
 	var raw: Variant = extras.get(EXTRA, "")
 	var data: Variant = JSON.parse_string(raw) if raw is String and not raw.is_empty() else raw
@@ -21,11 +22,14 @@ static func read(extras: Dictionary) -> Array[Dictionary]:
 		return out
 	var names: Array = (data as Dictionary).get("teile", [])
 	var groups := {}
+	var halls := HallLights.lamps(extras)
+	var index := -1
 	for v: Variant in (data as Dictionary).get("orte", []):
 		var o := v as Array
+		index += 1
 		if o == null or o.size() < FIELDS or int(o[0]) < 0 or int(o[0]) >= names.size():
 			continue
-		_sort_in(groups, str(names[int(o[0])]), o)
+		_sort_in(groups, str(names[int(o[0])]), o, halls.get(index, 0))
 	for g: Dictionary in groups.values():
 		var sum := Vector3.ZERO
 		for xf: Transform3D in g["xfs"]:
@@ -56,13 +60,13 @@ static func nearest(groups: Array[Dictionary], prefix: String, at: Vector3) -> V
 	return best
 
 
-static func _sort_in(groups: Dictionary, piece: String, o: Array) -> void:
+static func _sort_in(groups: Dictionary, piece: String, o: Array, hall: int) -> void:
 	var at := Vector3(float(o[2]), float(o[4]), -float(o[3]))
 	var motif := str(o[6]) if o.size() > FIELDS and o[6] != null else ""
 	var cell := Vector3i(floori(at.x / CELL), int(o[1]), floori(at.z / CELL))
-	var key := [piece, motif, cell]
+	var key := [piece, motif, cell, hall]
 	if not groups.has(key):
 		var xfs: Array[Transform3D] = []
-		groups[key] = {"teil": piece, "motiv": motif, "e": int(o[1]), "xfs": xfs}
+		groups[key] = {"teil": piece, "motiv": motif, "e": int(o[1]), "saal": hall, "xfs": xfs}
 	var turn := Basis(Vector3.UP, deg_to_rad(float(o[5])))
 	(groups[key]["xfs"] as Array[Transform3D]).append(Transform3D(turn, at))

@@ -36,7 +36,7 @@ static var _all: Dictionary = {}
 static func wanted(key: String) -> bool:
 	if key == STEAM or PropModels.wall_height(key) > 0.0:  # signs on walls hang above everyone
 		return false
-	if GROUPS.has(key.get_slice("/", 0)) or key == PIER:
+	if YardModels.has(key) or GROUPS.has(key.get_slice("/", 0)) or key == PIER:
 		return true
 	return EXTRA.any(func(part: String) -> bool: return key.contains(part))
 
@@ -61,6 +61,7 @@ static func middle(key: String) -> Vector3:
 ## All wanted models under assets/models, plus [constant PIER].
 static func keys() -> Array[String]:
 	var out: Array[String] = [PIER]
+	out.append_array(YardModels.YARDS.keys())
 	for group: String in GROUPS + SOFT:
 		for f: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + group):
 			var key := group + "/" + f.get_basename()
@@ -83,7 +84,13 @@ static func cut(key: String) -> PackedFloat32Array:
 	var mesh := GlbFlattener.flatten(root, skip, true)
 	root.free()
 	var band := TRUNK if tree else BAND
-	return ClassDB.class_call_static(NATIVE, &"outline", mesh.get_faces(), band.x, band.y)
+	var faces := mesh.get_faces()
+	var out: PackedFloat32Array = ClassDB.class_call_static(
+		NATIVE, &"outline", faces, band.x, band.y
+	)
+	if YardModels.has(key):
+		out.append_array(YardModels.furniture_outline(key))
+	return out
 
 
 ## Writes [constant FILE] from all models; returns how many block.

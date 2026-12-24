@@ -12,11 +12,16 @@ const PATTERN := (
 )
 ## Elevator parts ([InteriorLift] shows them); the near stage leaves them out as well.
 const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+_[lr]|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
+## Doors of the cinema: between its rooms and of the toilets; its exits and the lift stay shut.
+const CINEMA_PATTERN := "_kino_(?:tuer_\\w+|kabine_\\d+_\\d+)$"
+const SHUT_PATTERN := "_kino_(?:notausgang_\\w+|aufzugtuer_\\w+|aufzug)$"
 const NODE_NAME := "Tueren"
 const DEFAULT_ANGLE := 90.0
 
 static var _pattern := RegEx.create_from_string(PATTERN)
 static var _lift_pattern := RegEx.create_from_string(LIFT_PATTERN)
+static var _cinema := RegEx.create_from_string(CINEMA_PATTERN)
+static var _shut := RegEx.create_from_string(SHUT_PATTERN)
 
 
 ## All inner leaves below [param root]:
@@ -26,6 +31,8 @@ static func read(root: Node3D) -> Array[Dictionary]:
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var hit := _pattern.search(node.name)
 		var mi := node as MeshInstance3D
+		if mi.mesh != null and hit == null:
+			_read_cinema(root, mi, out)
 		if hit == null or mi.mesh == null:
 			continue
 		var stairs := not hit.get_string(1).is_empty()
@@ -49,11 +56,26 @@ static func read(root: Node3D) -> Array[Dictionary]:
 	return out
 
 
+## Adds [param mi] if it is a leaf of the cinema; `zu`: never opens.
+static func _read_cinema(root: Node3D, mi: MeshInstance3D, out: Array[Dictionary]) -> void:
+	var shut := _shut.search(mi.name) != null
+	if not shut and _cinema.search(mi.name) == null:
+		return
+	var center := mi.mesh.get_aabb().get_center()
+	var leaf := {"name": String(mi.name), "etage": 0, "treppe": false, "mesh": mi.mesh}
+	leaf["pos"] = InteriorModel._local_pos(root, mi)
+	leaf["mitte"] = Vector3(center.x, 0.0, center.z)
+	leaf["winkel"] = deg_to_rad(float(GlbMeta.extras(mi).get("oeffnen_grad", DEFAULT_ANGLE)))
+	leaf["zu"] = shut
+	out.append(leaf)
+
+
 ## Names of the inner leaves and elevator parts below [param root] (kept out of the near stage).
 static func names(root: Node3D) -> PackedStringArray:
 	var out := PackedStringArray()
 	for d: Dictionary in read(root):
-		out.append(d["name"])
+		if not d.get("zu", false):  # exits belong to the facade as well
+			out.append(d["name"])
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		if _lift_pattern.search(node.name) != null:
 			out.append(String(node.name))

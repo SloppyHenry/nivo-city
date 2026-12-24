@@ -2100,6 +2100,12 @@
       "sha256": "a786ea38415e58bc067256198621c1c38b3439e12ff675b20afe4b0c3654958f",
       "source_package": "neonpixel-fahrzeughandel-cozy"
     },
+    "freizeit/autokino.glb": {
+      "file": "autokino.glb",
+      "group": "freizeit",
+      "sha256": "e398e23a6a1355b5c5648283ebb0e3f3346342c137df40248d79330d77c93a8a",
+      "source_package": "nivocity-kino"
+    },
     "freizeit/bowlingcenter.glb": {
       "file": "bowlingcenter.glb",
       "group": "freizeit",
@@ -2129,6 +2135,12 @@
       "group": "freizeit",
       "sha256": "d3d99007442229e8833d99fc84db4012518a4185d6413cb2244c7fe4ef7205f4",
       "source_package": "neonpixel-freizeit-cozy"
+    },
+    "freizeit/xxl_kino.glb": {
+      "file": "xxl_kino.glb",
+      "group": "freizeit",
+      "sha256": "f1395da3d3e71dfd7e45edcb62f4bf884291820d587f087b9c4a6ba056eac3c0",
+      "source_package": "nivocity-kino"
     },
     "garten/gartenhaus.glb": {
       "file": "gartenhaus.glb",

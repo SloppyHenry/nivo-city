@@ -22,6 +22,19 @@ with the first viewer and ends with the last one; nothing is saved.
 - Only the host controls the film until `rechte` allows everyone.
 - A private hall lets in only those whom the host invited (`einlassen`).
 
+## Buildings
+
+- `freizeit/xxl_kino` is a house one walks into (`resources/interiors/innenraeume.json`), all
+  floors in one piece. Furniture and seats come from the lists of the model, never baked in.
+- House light: the model's `saallicht_json` says which lamps and lights belong to a hall
+  (`HallLights`). It goes down while the film runs, to a third in a pause (`CinemaLight`). The
+  lights cast no shadows, so only those of the hall the player is in shine.
+- `freizeit/autokino` is a yard (`YardModels`): only what stands there is solid, lanes and
+  terrace have floors of their own, the bays are in `parking_sites.json`. Admission is free, so
+  the barriers of the model are left out.
+- `tools/dev/kino/kino_probe.gd` puts both on a copy of the map, takes pictures, walks into the
+  halls, shares films and drives a car into a bay.
+
 ## Changes (`kino_aendern`)
 
 `aenderung` is `{aktion, …}`; refused changes are answered with `fehler` (code `kino`).
