@@ -137,7 +137,8 @@ func _to_the_car() -> void:
 	_check("draußen steht der Micro", own != null and own.model.typ == WANTED)
 	if own == null:
 		return
-	var beside := own.position + own.basis.x.normalized() * 1.9
+	# On the kerb side: on the lane the traffic would stop between figure and car.
+	var beside := own.position - own.basis.x.normalized() * 1.9
 	_modes.put(Vector2(beside.x, beside.z), 0.0, 1)
 	await _until(func() -> bool: return not _modes.indoors)
 	await _wait(1.5)

@@ -83,6 +83,39 @@ func test_only_close_by_the_owner_gets_in() -> void:
 	assert_false(core.record(ID).borrowed_car)
 
 
+## The client reports its last step on foot after the message that it got in: the car must not
+## be parked again (the others would see it twice).
+func test_a_late_step_on_foot_does_not_park_the_driven_car() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var car := _at(_spot(core))
+	_go(core, car, M.FUSS)
+	core.handle(MobilMessage.board(3, ID, true))
+	_go(core, car, M.FUSS)
+	_go(core, car, M.AUTO)
+	assert_true(_spot(core).is_empty(), "driven, not parked")
+	core.handle(MobilMessage.leave_car(4, ID, car, 0.0))
+	_go(core, car, M.FUSS)
+	assert_false(_spot(core).is_empty(), "parked again")
+	core.handle(MobilMessage.board(5, ID, false))
+	_go(core, car, M.FUSS)
+	_go(core, car, M.AUTO)
+	assert_true(core.record(ID).borrowed_car, "still the borrowed one")
+
+
+## Got in by word only: after a few steps on foot the car stands again.
+func test_a_player_who_walks_on_did_not_get_in() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var car := _at(_spot(core))
+	_go(core, car, M.FUSS)
+	core.handle(MobilMessage.board(3, ID, true))
+	_go(core, car + Vector2(40, 0), M.FUSS)
+	assert_false(_spot(core).is_empty())
+
+
 func test_a_borrowed_car_leaves_the_own_car_alone() -> void:
 	if not OwnCarRules.available() or not MobilNet.available():
 		return

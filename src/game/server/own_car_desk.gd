@@ -33,8 +33,10 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		MobilMessage.AUTO_EINSTEIGEN:
 			# A borrowed car (or a refused own one) leaves the own car where it stands.
 			player.borrowed_car = true
+			player.boarding = 0
 			_take_over(core, msg, player)
 			if int(msg["eigen"]) == 0:
+				player.boarding = MovementThrottle.MAX_WAITING
 				return []
 			result = OwnCarRules.board(player.leben, player.position, now)
 		MobilMessage.AUTO_ABSTELLEN:
@@ -49,13 +51,21 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [GameMessage.error(ERR_CAR, LifeDesk.UNAVAILABLE_TEXT, msg)]
 	if str(result.get("fehler", "")).is_empty() and str(msg["typ"]) == MobilMessage.AUTO_EINSTEIGEN:
 		player.borrowed_car = false
+		player.boarding = MovementThrottle.MAX_WAITING
 		player.taken_car = {}
 	return _taken(core, msg, player, result)
 
 
 ## After an accepted position: a car that is neither driven nor parked (join, lost connection)
 ## is parked where it was last seen, a brand-new one at a free kerb spot.
+## Reports on foot that were still waiting when the player got in ([MovementThrottle]) do not
+## count as having got out again.
 static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
+	if _in_car(player):
+		player.boarding = 0
+	elif player.boarding > 0:
+		player.boarding -= 1
+		return []
 	_leave_standing(core, player)
 	if player.borrowed_car and not _in_car(player) and player.last_mode != _AUTO:
 		player.borrowed_car = false

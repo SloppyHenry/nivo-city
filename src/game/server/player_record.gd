@@ -68,6 +68,8 @@ var navi_routed: float = -INF
 var drive_y := NAN
 ## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
 var borrowed_car: bool = false
+## So many reports on foot may still follow after getting in ([OwnCarDesk]); not saved.
+var boarding: int = 0
 ## The car taken over from the traffic {typ, farbe} while driving it, and the last one left
 ## standing {typ, farbe, x, z, yaw} ([TakenCar]); not saved.
 var taken_car: Dictionary = {}
@@ -83,6 +85,7 @@ func _init(player_id: String = "") -> void:
 func sign_off() -> void:
 	connected = false
 	has_position = false
+	boarding = 0
 	taken_car = {}
 	left_car = {}
 

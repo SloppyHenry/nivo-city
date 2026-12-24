@@ -110,6 +110,8 @@ func _ben() -> void:
 	await _for("faehrt")
 	await create_timer(3.0).timeout
 	await _say("3", _driven(), SECOND)
+	if _parked() != null:
+		print("NACHT FEHLER Ben 3: das gefahrene Auto steht auch noch geparkt da")
 	await _for("steht")
 	await create_timer(3.0).timeout
 	await _say("4", _parked(), SECOND)
