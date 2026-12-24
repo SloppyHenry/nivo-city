@@ -30,6 +30,7 @@ const NO_HOUSES: Array[String] = [
 	"partyschiff",
 	"kleinkram",
 	"garten",
+	"ubahn",
 ]
 
 
