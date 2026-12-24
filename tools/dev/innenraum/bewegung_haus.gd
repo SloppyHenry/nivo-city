@@ -38,6 +38,9 @@ func build(tree: SceneTree, p_key: String, index := 0) -> bool:
 		cs.shape = s
 		body.add_child(cs)
 	InteriorFurniture.add_shapes(data["moebel"], body)
+	var pieces := HouseFurniture.hang(data["einrichtung"], node)
+	while pieces != null and pieces.waiting() > 0:
+		await tree.process_frame
 	for l: Vector3 in model.lifts:
 		var plate := CollisionShape3D.new()
 		var box := BoxShape3D.new()

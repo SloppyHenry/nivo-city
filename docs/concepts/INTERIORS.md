@@ -100,6 +100,10 @@ of the current floor, inside **and** outer shell, so outer walls and windows hol
 treated as open. Elevator shafts get a floor plate on the current floor. Budget: at most 20 ms to
 build per floor.
 
+Furniture from the list of a house (`HouseFurniture`) blocks with its own boxes. Whether every
+room can still be walked to, and every place taken, is checked by
+`tools/dev/innenraum/moebel_wege.gd` (headless, all pubs and clubs or the given houses).
+
 ## 6. Light inside (always night)
 
 - The `OmniLight3D` from the GLB, but only those of the current floor (by height); shadows off, at
