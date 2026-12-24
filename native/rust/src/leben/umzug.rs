@@ -345,9 +345,14 @@ fn gekaufte(
         super::eigentum::umschreiben(leben, &von, &neu);
         // The furnishing keeps the old plan until its owner walks in (`einpassen.rs`): only
         // the game knows how big the new apartment is built.
+        let nach = wohnung_raum::schluessel(&id, &neu);
+        for (n, (ebene, _)) in super::hausraeume::ebenen(&von).iter().enumerate().skip(1) {
+            if let Some(s) = w.eintraege.remove(&wohnung_raum::schluessel(&id, ebene)) {
+                w.eintraege.insert(format!("{nach}+{n}"), s);
+            }
+        }
         if let Some(stand) = w.eintraege.remove(&wohnung_raum::schluessel(&id, &von)) {
-            w.eintraege
-                .insert(wohnung_raum::schluessel(&id, &neu), stand);
+            w.eintraege.insert(nach, stand);
         }
         b.folgen.entry(id).or_default().gekauft += 1;
     }

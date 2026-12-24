@@ -15,6 +15,15 @@ use super::umbau_raeume::{self as raeume, Raum};
 
 /// Sizes a furnishing was stored for: 1 = before, 2 = now.
 pub const STAND_MASSE: u64 = 2;
+/// The sizes a new furnishing of room model `typ` belongs to.
+pub fn masse_fuer(typ: &str) -> u64 {
+    if super::hausraeume::ist(typ) {
+        super::hausraeume::STAND_MASSE
+    } else {
+        STAND_MASSE
+    }
+}
+
 /// Pieces closer than this belong together (kitchen row), like a split piece (m).
 const NACHBARN: f64 = 0.15;
 /// Search for a free spot: step and reach (m).

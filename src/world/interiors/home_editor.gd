@@ -159,7 +159,7 @@ func update_state(state: Dictionary, cash: int) -> void:
 
 
 func set_tool(id: StringName) -> void:
-	if not tools.has(id):
+	if not tools.has(id) or HomeEditorFx.keeps_off(ctx, id, tool_id):
 		return
 	if tool != null:
 		tool.exit()

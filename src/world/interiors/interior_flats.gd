@@ -118,20 +118,19 @@ func info_of(flat_address: String) -> Dictionary:
 	return FlatInfo.of(flat_address, houses.get(house, {}), my_id)
 
 
-## Hint at door [d] (outside) or at the apartment door from inside ([d] = {}).
+## Hint at door [d], or at the apartment door from inside ([d] = {}).
 func hint(d: Dictionary) -> Array[String]:
 	var addr := address if d.is_empty() else str(d["adresse"])
 	var unit := addr.get_slice("#", 1)
-	return FlatInfo.hint(info_of(addr), unit, d.is_empty(), int(Time.get_unix_time_from_system()))
+	var now := int(Time.get_unix_time_from_system())
+	return FlatInfo.hint(info_of(addr), unit, d.is_empty(), now, d.get("offen", false))
 
 
 ## Hint texts at world point [p]: at a door of [b_site] or at the exit inside.
 func hint_here(b_site: int, house_id: String, p: Vector3) -> Array[String]:
 	var out: Array[String] = []
 	if is_inside():
-		if at_exit(p):
-			out = hint({})
-		return out
+		return hint({}) if at_exit(p) else out
 	var d := door_at(b_site, house_id, p)
 	if not d.is_empty():
 		out = hint(d)
@@ -140,8 +139,8 @@ func hint_here(b_site: int, house_id: String, p: Vector3) -> Array[String]:
 
 ## Keys F (interact), E and R at a door of [b_site] or at the exit; true if handled.
 func input(event: InputEvent, b_site: int, house_id: String, body: Node3D) -> bool:
-	var k := event as InputEventKey
 	var code := "F" if event.is_action_pressed("interact") else ""
+	var k := event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.physical_keycode in [KEY_E, KEY_R]:
 		code = "E" if k.physical_keycode == KEY_E else "R"
 	if code.is_empty():
@@ -172,7 +171,7 @@ func key(code: String, d: Dictionary, body: Node3D) -> bool:
 			if d.is_empty():
 				leave(body)
 				return true
-			if FlatInfo.can_enter(info):
+			if FlatInfo.can_enter(info) and not d.get("offen", false):
 				enter(d, body)
 				return true
 		"E":

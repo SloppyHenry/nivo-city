@@ -129,6 +129,19 @@ static func settle_rebuild(
 	return out
 
 
+## The owner of a house with new rooms (`hausraeume.rs`) walks in for the first time: money for
+## own walls and wallpapers, and a note on the phone. The game shows [method HouseHome.news].
+static func settle_new_rooms(
+	core: ServerCore, player: PlayerRecord, news: Dictionary
+) -> Array[Dictionary]:
+	var out := _pay(core, player, int(news.get("geld", 0)))
+	var text := "Dein Haus hat neue, eingerichtete Räume."
+	if int(news.get("moebel", 0)) > 0:
+		text += " Deine Möbel (%d) liegen im Möbellager." % int(news["moebel"])
+	out.append_array(PhoneDesk.note(core, player, SENDER, text))
+	return out
+
+
 static func _ask(
 	core: ServerCore, homes: Array[Dictionary], placements: Array[GlbPlacement]
 ) -> Dictionary:

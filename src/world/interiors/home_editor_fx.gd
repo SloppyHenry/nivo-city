@@ -4,6 +4,18 @@ extends RefCounted
 ## and footprints, the spring of pieces that just landed, the dissolve of sold ones, nodes
 ## put back after a refusal, and the camera buttons.
 
+## Tools a house with rooms of its own has no use for.
+const WALL_TOOLS: Array[StringName] = [&"wand", &"oeffnung", &"flaeche"]
+
+
+## Whether tool [param id] is not for this home: says so and stays with [param old].
+static func keeps_off(ctx: HomeEditorCtx, id: StringName, old: StringName) -> bool:
+	if not ctx.house or not id in WALL_TOOLS:
+		return false
+	ctx.dock.toast("Wände, Türen und Tapeten gehören hier zum Haus")
+	ctx.dock.set_tool(old)
+	return true
+
 
 ## Outline and footprints of the selection (wall selection: footprint of the wall).
 static func mark_selection(ctx: HomeEditorCtx) -> void:

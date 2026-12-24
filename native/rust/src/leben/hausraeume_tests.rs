@@ -1,0 +1,179 @@
+use super::super::einrichtung::{anwenden, lesen};
+use super::*;
+use serde_json::{Value, json};
+
+const HAUS: &str = "altstadt/haus_fachwerk@10,20#0.3";
+
+fn schluessel(adresse: &str) -> String {
+    wohnung_raum::schluessel("anna", adresse)
+}
+
+fn stueckzahl(w: &Wohnungen, wer: &str) -> i64 {
+    w.lager
+        .get(wer)
+        .map_or(0, |l| l.iter().map(|p| p.anzahl).sum())
+}
+
+/// A house furnished in the generated plan, as a save from before holds it.
+fn alter_stand() -> Value {
+    let typ = format!("wohnung:{HAUS}~8.0x12.0");
+    let moebel: Vec<Value> = ["stuhl_holz", "stuhl_holz", "sofa_solide", "stuhl_billig"]
+        .iter()
+        .filter(|t| kat::moebel_by_id(t).is_some())
+        .enumerate()
+        .map(|(i, t)| json!({"uid": format!("m{i}"), "teil": t, "x": i, "y": 0.05, "z": 1.0}))
+        .collect();
+    assert!(moebel.len() >= 3);
+    json!({
+        "eintraege": {
+            schluessel(HAUS): {
+                "typ": typ, "masse": 2, "rev": 7, "naechste_id": 20, "moebel": moebel,
+                "wand": "wand_edel", "boden": "boden_spilunke", "besuch": "alle",
+                "waende": [{"uid": "w9", "x0": 0.0, "z0": 1.0, "x1": 2.0, "z1": 1.0, "art": "voll"}],
+            },
+            "anna": {"typ": "innen/wohnen/loft", "masse": 2, "rev": 1, "moebel": []},
+        },
+        "lager": {"anna": [{"teil": "stuhl_holz", "farbe": "standard", "anzahl": 1}]},
+    })
+}
+
+fn menge(v: &Value) -> usize {
+    v["eintraege"][schluessel(HAUS)]["moebel"]
+        .as_array()
+        .unwrap()
+        .len()
+}
+
+#[test]
+fn every_storey_is_a_room_with_floor_to_stand_on() {
+    assert!(!haeuser().is_empty());
+    for (modell, etagen) in haeuser() {
+        let adresse = format!("{modell}@1,2#0.{}", etagen.len());
+        assert_eq!(anzahl(&adresse), etagen.len(), "{modell}");
+        assert_eq!(ebenen(&adresse).len(), etagen.len());
+        for n in 0..etagen.len() {
+            let typ = typ_von(&format!("{adresse}+{n}")).unwrap();
+            let r = raum(&typ).unwrap();
+            assert!(r.breite > 3.0 && r.tiefe > 4.0, "{typ}: {r:?}");
+            assert_eq!(kat::raum(&typ).breite, r.breite);
+            assert_eq!(r.tuer_z > KEINE_TUER, n == 0, "{typ}");
+            let zu = sperren(&typ).unwrap().boden;
+            let halb = [r.breite * 0.5, r.tiefe * 0.5];
+            let frei = (0..400).filter(|i| {
+                let x = -halb[0] + r.breite * (f64::from(i % 20) + 0.5) / 20.0;
+                let z = -halb[1] + r.tiefe * (f64::from(i / 20) + 0.5) / 20.0;
+                !zu.iter()
+                    .any(|q| x > q[0] && x < q[2] && z > q[1] && z < q[3])
+            });
+            assert!(frei.count() > 20, "{typ} has no free floor");
+        }
+        assert!(typ_von(&format!("{adresse}+{}", etagen.len())).is_none());
+    }
+}
+
+/// Everything goes into the storage, own walls and wallpapers are paid; a second load and a
+/// save in between change nothing.
+#[test]
+fn an_old_furnishing_goes_into_the_storage_once() {
+    let alt = alter_stand();
+    let w = lesen(&alt);
+    assert_eq!(stueckzahl(&w, "anna"), menge(&alt) as i64 + 1);
+    let stand = &w.eintraege[&schluessel(HAUS)];
+    assert_eq!(stand.typ, format!("wohnung:{HAUS}+0"));
+    assert!(stand.moebel.is_empty() && stand.waende.is_empty());
+    assert_eq!((stand.masse, stand.rev), (STAND_MASSE, 8));
+    assert_eq!(stand.besuch, "alle");
+    let u = &w.umstellung[&schluessel(HAUS)];
+    assert_eq!(u.moebel, menge(&alt));
+    let wand = kat::oberflaeche_by_id("wand_edel").unwrap().preis;
+    assert_eq!(u.geld, wand + 2 * e::WAND_PREIS_PRO_M);
+    assert_eq!(w.eintraege["anna"].typ, "innen/wohnen/loft");
+    let noch = lesen(&json!(w));
+    assert_eq!(noch, w, "nothing left to do");
+}
+
+#[test]
+fn other_homes_and_generated_houses_stay_as_they_are() {
+    let adressen = [
+        "haeuser/stadthaus_wohnen@1,2#0.4",
+        "hochhaeuser/mt_wohn@1,2#4.2",
+    ];
+    for adresse in adressen {
+        assert_eq!(anzahl(adresse), 0);
+        let mut w = Wohnungen::default();
+        let typ = wohnung_raum::typ_mit_masse(adresse, 9.0, 12.0);
+        e::sicherstellen(&mut w, &schluessel(adresse), &typ);
+        assert_eq!(lesen(&json!(w)), w, "{adresse}");
+    }
+}
+
+#[test]
+fn a_moved_house_keeps_its_furniture_and_a_lost_storey_gives_it_back() {
+    let mut w = Wohnungen::default();
+    let oben = format!("{HAUS}+1");
+    let typ = typ_von(&oben).unwrap();
+    let r = raum(&typ).unwrap();
+    let mut gestellt = 0;
+    for i in 0..400 {
+        let x = -r.breite * 0.5 + r.breite * f64::from(i % 20) / 20.0;
+        let z = -r.tiefe * 0.5 + r.tiefe * f64::from(i / 20) / 20.0;
+        let a = json!({"art": "setzen", "teil": "stuhl_holz", "x": x, "z": z});
+        gestellt += i64::from(anwenden(&mut w, &schluessel(&oben), &typ, &a, 9999).is_ok());
+    }
+    assert!(gestellt > 0, "a chair fits on the first floor");
+    let stand = w.eintraege[&schluessel(&oben)].clone();
+    let neu = "altstadt/haus_fachwerk@50,60#0.3+1";
+    w.eintraege.insert(schluessel(neu), stand.clone());
+    umstellen(&mut w);
+    let umgezogen = &w.eintraege[&schluessel(neu)];
+    assert_eq!(umgezogen.typ, format!("wohnung:{neu}"));
+    assert_eq!(umgezogen.moebel, stand.moebel);
+    let weg = "haeuser/stadthaus_wohnen@1,2#0.4+1";
+    w.eintraege.insert(schluessel(weg), stand);
+    umstellen(&mut w);
+    assert!(!w.eintraege.contains_key(&schluessel(weg)));
+    assert_eq!(stueckzahl(&w, "anna"), gestellt);
+}
+
+/// Walls, stairs and the furniture of the house are in the way; its wallpapers stay.
+#[test]
+fn the_house_itself_stays_as_it_is() {
+    let typ = typ_von(HAUS).unwrap();
+    let mut w = Wohnungen::default();
+    let zu = sperren(&typ).unwrap().boden;
+    for q in &zu {
+        let (x, z) = ((q[0] + q[2]) * 0.5, (q[1] + q[3]) * 0.5);
+        let a = json!({"art": "setzen", "teil": "stuhl_holz", "x": x, "z": z});
+        assert!(anwenden(&mut w, &schluessel(HAUS), &typ, &a, 9999).is_err());
+    }
+    for a in [
+        json!({"art": "oberflaeche", "oberflaeche": "wand_edel"}),
+        json!({"art": "wand_abreissen", "x0": 0.0, "z0": 0.0}),
+        json!({"art": "wand_bauen", "x0": 0.0, "z0": 1.0, "x1": 1.0, "z1": 1.0}),
+    ] {
+        assert!(anwenden(&mut w, &schluessel(HAUS), &typ, &a, 9999).is_err());
+    }
+}
+
+/// Nothing hangs in front of the windows, and every storey has a wall that takes a picture.
+#[test]
+fn pictures_hang_beside_the_windows() {
+    use super::super::einrichtung_fenster::{Raum, verdeckt};
+    let def = kat::moebel_by_id("wandbild_billig").unwrap();
+    for (modell, etagen) in haeuser() {
+        for n in 0..etagen.len() {
+            let typ = typ_von(&format!("{modell}@1,2#0.{}+{n}", etagen.len())).unwrap();
+            let r = Raum::von(&typ);
+            assert!(r.loecher.iter().any(|l| l.hoehe[0] > 0.2), "{typ}: windows");
+            let bild: super::super::einrichtung::Stueck =
+                super::super::einrichtung::lesen_stueck(&json!({
+                    "uid": "m1", "teil": "wandbild_billig", "x": 0.0, "y": 1.5, "z": 0.0,
+                    "wand": "-x",
+                }))
+                .unwrap();
+            let p = r.haengen(&bild, def, &[]);
+            let p = p.unwrap_or_else(|| panic!("{typ}: no wall for a picture"));
+            assert!(!verdeckt(&r.loecher, &p));
+        }
+    }
+}

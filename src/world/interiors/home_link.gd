@@ -31,7 +31,9 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 	)
 	client.state_changed.connect(
 		func(s: ClientState) -> void:
-			if interiors.editor.active and not interiors.flats.is_inside():
+			if house.editing():
+				interiors.editor.update_state(house.states[house.edited], s.cash)
+			elif interiors.editor.active and not interiors.flats.is_inside():
 				interiors.editor.update_state(interiors.home.furnishing.state(), s.cash)
 	)
 	client.rejected.connect(
@@ -40,10 +42,14 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 				interiors.editor.show_error(text)
 	)
 	var flat := _flat(interiors, client, hud)
+	var house := HouseHome.wire(interiors, client, hud)
 	interiors.editor.action_requested.connect(
 		func(action: Dictionary) -> void:
 			var key := flat.typ if flat.editing else interiors.home.model_key
 			var where := flat.address if flat.editing else ""
+			if house.editing():
+				key = house.edited_type()
+				where = house.edited
 			client.request(
 				func(id: int, me: String) -> Dictionary:
 					var msg := HomeMessage.change(id, me, action, key)

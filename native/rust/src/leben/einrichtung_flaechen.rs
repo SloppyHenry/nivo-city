@@ -74,6 +74,9 @@ fn getroffen(b: &Bereiche, ziel: &str, key: &str) -> bool {
 pub fn anwenden(stand: &mut WohnungStand, a: &Value, bar: i64) -> Result<(i64, i64), &'static str> {
     let text = |k: &str| a.get(k).and_then(Value::as_str).unwrap_or("");
     let def = kat::oberflaeche_by_id(text("oberflaeche")).ok_or("Unbekannte Oberfläche")?;
+    if super::hausraeume::ist(&stand.typ) {
+        return Err("Wände, Böden und Decken gehören hier zum Haus");
+    }
     let ziel = text("ziel");
     if !ziel.is_empty() && art_von(ziel) != def.art {
         return Err("Das passt hier nicht hin");
@@ -108,6 +111,22 @@ pub fn anwenden(stand: &mut WohnungStand, a: &Value, bar: i64) -> Result<(i64, i
         }
     }
     Ok((preis, 0))
+}
+
+/// What the wallpapers, floors and ceilings of `stand` cost.
+pub fn bezahlt(stand: &WohnungStand) -> i64 {
+    let b = bereiche(stand);
+    let mut geld = 0;
+    for art in ["wand", "boden", "decke"] {
+        let alle = groessen(&b, art);
+        let ganz: f64 = alle.iter().filter(|f| f.2).map(|f| f.1).sum();
+        let preis = |f: &(String, f64, bool)| {
+            let def = kat::oberflaeche_by_id(gilt(stand, &f.0));
+            def.map_or(0.0, |o| o.preis as f64) * f.1 / ganz.max(0.01)
+        };
+        geld += (alle.iter().map(preis).sum::<f64>() - 1e-6).ceil().max(0.0) as i64;
+    }
+    geld
 }
 
 /// Whether the surfaces of the two states differ.

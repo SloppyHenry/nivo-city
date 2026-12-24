@@ -54,6 +54,7 @@ pub mod geschaeft_ort;
 #[cfg(test)]
 mod geschaeft_tests;
 pub mod handy;
+pub mod hausraeume;
 pub mod haustier;
 pub mod haustier_aktion;
 pub mod haustier_handy;

@@ -111,14 +111,17 @@ static func summary(info: Dictionary, unit: String, now: int) -> String:
 	return line
 
 
-## Hint for the keyboard and the pad at a door ([param inside]: from the apartment).
-static func hint(info: Dictionary, unit: String, inside: bool, now: int) -> Array[String]:
+## Hint for the keyboard and the pad at a door ([param inside]: from the apartment;
+## [param open]: one walks in without a key).
+static func hint(
+	info: Dictionary, unit: String, inside: bool, now: int, open := false
+) -> Array[String]:
 	var keys: PackedStringArray = []
 	var pad: PackedStringArray = []
 	if inside:
 		keys.append("F: %s verlassen" % ("Haus" if unit.begins_with("0.") else "Wohnung"))
 		pad.append("X: %s verlassen" % ("Haus" if unit.begins_with("0.") else "Wohnung"))
-	elif can_enter(info):
+	elif can_enter(info) and not open:
 		var for_sale: bool = info.get("wer") == NPC and bool(info.get("zu_verkaufen", true))
 		var verb := "Besichtigen" if for_sale else "Betreten"
 		keys.append("F: " + verb)
