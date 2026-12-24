@@ -22,7 +22,7 @@ func _initialize() -> void:
 	_args = OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.tmp/shots/wellen"))
 	Engine.set_meta(&"weather_forced", "klar")
-	if _args.has("editor"):
+	if _args.has("editor") or _args.has("boote") or _args.has("bahn"):
 		load("res://src/build/maps/map_library.gd").set("root", "user://karten_wellen_test")
 		var src: Variant = load("res://src/world/maps/map_source.gd")
 		src.set("active_dir", load("res://tools/dev/abnahme/wasserbau_map.gd").call("create"))
@@ -53,8 +53,16 @@ func _run() -> void:
 		await _part.call("neontal", self)
 	if _args.has("editor"):
 		await _part.call("editor", self)
+	if _args.has("bahn"):
+		await _boats().call("scout", self)
+	if _args.has("boote"):
+		await _boats().call("boats", self)
 	print("WELLEN FERTIG fehler=%d" % _fails)
 	quit()
+
+
+func _boats() -> GDScript:
+	return load("res://tools/dev/abnahme/boote_part.gd")
 
 
 func field() -> Node:
@@ -222,10 +230,18 @@ func shot(name: String, bare := false) -> void:
 		for b: int in mi.get_data():
 			wet += 1 if b > 127 else 0
 	var g: Object = f.get("grid")
+	var st: Image = f.call("current_texture").get_image()
+	var lo := 0.0
+	var hi := 0.0
+	for y: int in range(0, st.get_height(), 2):
+		for x: int in range(0, st.get_width(), 2):
+			var r := st.get_pixel(x, y).r
+			lo = minf(lo, r)
+			hi = maxf(hi, r)
 	print(
 		(
-			"WELLEN BILD %s pegel=%.2f maske_nass=%d feld_laeuft=%s"
-			% [name, g.get("level"), wet, f.get("running")]
+			"WELLEN BILD %s pegel=%.2f maske_nass=%d feld_laeuft=%s hoehe_max=%.3f (%.3f..%.3f fmt=%d)"
+			% [name, g.get("level"), wet, f.get("running"), maxf(-lo, hi), lo, hi, st.get_format()]
 		)
 	)
 	if not bare:

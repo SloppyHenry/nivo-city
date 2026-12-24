@@ -37,6 +37,11 @@ static func lettering(key: String) -> bool:
 	return bool((_all().get(key, {}) as Dictionary).get("schrift", false))
 
 
+## The stored record of [param key] as it is; {} if unknown ([BuildingPlaces] reads its part).
+static func record_of(key: String) -> Dictionary:
+	return _all().get(key, {})
+
+
 ## JSON-safe record of one model.
 static func encode(
 	box: AABB, foot: PackedVector2Array, anchor: Variant, doors: Array, sign: bool

@@ -7,6 +7,13 @@ use super::lanes::LaneNet;
 use super::traffic::TrafficSim;
 
 impl TrafficSim {
+    /// Oncoming turns at lights exclude each other as well ([`super::turns`]).
+    pub fn gate_oncoming(&mut self) {
+        for (link, hits) in super::turns::oncoming(&self.net) {
+            self.gate.conflicts.entry(link).or_insert(hits);
+        }
+    }
+
     /// Adds a finished car.
     pub(super) fn push_car(&mut self, d: Driver, f: Follow) {
         self.follow.push(f);

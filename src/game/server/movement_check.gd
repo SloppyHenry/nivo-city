@@ -14,6 +14,7 @@ const JOIN_BUDGET := MovementRules.SLACK + MovementRules.SWITCH_SLACK
 
 ## On join: from now on the path counts from the player's spot.
 static func join(player: PlayerRecord, time: float) -> void:
+	MetroRules.land(player)
 	player.budget = JOIN_BUDGET
 	player.seen_at = time
 	player.switched_at = -SWITCH_PAUSE
@@ -22,7 +23,10 @@ static func join(player: PlayerRecord, time: float) -> void:
 
 ## true if the path to [param pos] in mode [param mode] is plausible; books it then.
 ## [param posture] is the reported one ([SwimRules]): swimmers are slower than runners.
-static func allow(player: PlayerRecord, pos: Vector2, mode: int, time: float, posture := 0) -> bool:
+## [param place] is the reported one: in a train the way inside it counts ([MetroRules]).
+static func allow(
+	player: PlayerRecord, pos: Vector2, mode: int, time: float, posture := 0, place: Variant = null
+) -> bool:
 	var tow := DiveGear.tows(player.avatar)
 	var speed := maxf(
 		SwimRules.max_speed(player.mode, player.posture, tow),
@@ -37,7 +41,7 @@ static func allow(player: PlayerRecord, pos: Vector2, mode: int, time: float, po
 	var switching := mode != player.mode and time - player.switched_at >= SWITCH_PAUSE
 	if switching:
 		budget += MovementRules.SWITCH_SLACK
-	var way := player.position.distance_to(pos)
+	var way := MetroRules.way(player, pos, place)
 	if way > budget:
 		return false
 	player.budget = budget - way

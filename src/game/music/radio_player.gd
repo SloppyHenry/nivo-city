@@ -19,6 +19,9 @@ const DRIFT_MS := 1500
 const NOTE_SECONDS := 6.0
 ## The music of a public building plays this much quieter (dB).
 const BACKGROUND_DB := -8.0
+## Next to an organ or piano somebody plays, the background steps back this far (dB), so fast (dB/s).
+const DUCK_DB := -45.0
+const DUCK_SPEED := 45.0
 ## Silent for this long although something should sound: [signal state_wanted].
 const SILENCE_SECONDS := 3.0
 ## Pause between two attempts while the music server cannot be reached.
@@ -35,6 +38,8 @@ var _note := HudToast.new("MusikHinweis")
 ## The view being played; {} = none.
 var _music: Dictionary = {}
 var _url: String = ""
+## Loudness without [constant DUCK_DB].
+var _level_db := 0.0
 ## Seconds of silence although something should sound; negative = wait longer.
 var _silent: float = 0.0
 var _skips: int = 0
@@ -94,6 +99,8 @@ func _process(delta: float) -> void:
 	if not _music.is_empty():
 		_wear(_headphones(), false)
 	_watch_silence(delta)
+	var aim := _level_db + (DUCK_DB if InstrumentVoice.plays_near() else 0.0)
+	_player.volume_db = move_toward(_player.volume_db, aim, DUCK_SPEED * delta)
 
 
 func _exit_tree() -> void:
@@ -117,7 +124,9 @@ func show_state(state: ClientState) -> void:
 		return
 	var level := maxf(int(music["lautstaerke"]) / 100.0, 0.001)
 	var quiet := BACKGROUND_DB if source.has("sender") else 0.0
-	_player.volume_db = SoundPaths.MUSIC_DB + linear_to_db(level) + quiet
+	_level_db = SoundPaths.MUSIC_DB + linear_to_db(level) + quiet
+	if not InstrumentVoice.plays_near():
+		_player.volume_db = _level_db
 	var url := str(source["url"])
 	if url != _url or not _player.playing:
 		_url = url
@@ -135,6 +144,30 @@ func _source() -> Dictionary:
 	if bool(_music.get("hoerbar", false)) and _music.has("url"):
 		return _music
 	return _music.get("hintergrund", {})
+
+
+## The house whose music is heard, "" if it is none.
+func house() -> String:
+	if not _player.playing or not _playing.has("sender") or bool(_music.get("hoerbar", false)):
+		return ""
+	return str(_music.get("ort", ""))
+
+
+## Plays through the bus [param bus] ([HallSound]).
+func use_bus(bus: StringName) -> void:
+	if _player.bus != bus:
+		_player.bus = bus
+
+
+## Position (ms) at which the track [param title] is heard right now; -1 if it isn't playing.
+func heard_ms(title: String) -> int:
+	if (
+		not _player.playing
+		or str((_playing.get("laeuft", {}) as Dictionary).get("id", "")) != title
+	):
+		return -1
+	var at := _player.get_playback_position() + AudioServer.get_time_since_last_mix()
+	return maxi(int((at - AudioServer.get_output_latency()) * 1000.0), 0)
 
 
 ## Position of the playing track now, counted from when the report arrived.

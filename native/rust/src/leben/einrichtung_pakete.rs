@@ -27,9 +27,9 @@ pub const PAKETE: &[Paket] = &[
         "wand_cyber",
         "boden_neon",
         &[
-            ("sofa_l_grau", 0.0, 1.0, 2, "", 0.0),
+            ("sofa_l_grau", 0.0, 1.0, 0, "", 0.0),
             ("lavalampe_neon", 1.4, 1.5, 0, "", 0.0),
-            ("bett_rund_neon", -0.6, -0.9, 0, "", 0.0),
+            ("bett_rund_neon", -0.6, -0.9, 2, "", 0.0),
             ("pflanze_monstera", 1.5, -1.5, 0, "", 0.0),
         ],
     ),
@@ -39,11 +39,11 @@ pub const PAKETE: &[Paket] = &[
         "wand_holz",
         "boden_dielen",
         &[
-            ("sofa_2sitzer_senf", 0.0, 1.3, 2, "", 0.0),
-            ("sessel_grau", 1.3, 0.6, 3, "", 0.0),
+            ("sofa_2sitzer_senf", 0.0, 1.3, 0, "", 0.0),
+            ("sessel_grau", 1.3, 0.6, 1, "", 0.0),
             ("stehlampe_bogen", -1.3, 1.4, 0, "", 0.0),
             ("pflanze_ficus", -1.5, -1.5, 0, "", 0.0),
-            ("bett_doppel", 0.6, -1.0, 0, "", 0.0),
+            ("bett_doppel", 0.6, -1.0, 2, "", 0.0),
         ],
     ),
     (
@@ -52,7 +52,7 @@ pub const PAKETE: &[Paket] = &[
         "wand_beton",
         "boden_beton",
         &[
-            ("bett_einzel", -1.0, -1.0, 0, "", 0.0),
+            ("bett_einzel", -1.0, -1.0, 2, "", 0.0),
             ("stuhl_holz", 1.0, 1.0, 0, "", 0.0),
             ("pflanze_kaktus_gross", 1.5, -1.5, 0, "", 0.0),
         ],
@@ -79,6 +79,7 @@ pub fn vorlage(id: &str) -> Option<Vorlage> {
                 farbe: "standard".to_string(),
                 wand: (*wand).to_string(),
                 auf: String::new(),
+                motiv: String::new(),
             })
             .collect();
     Some(Vorlage {

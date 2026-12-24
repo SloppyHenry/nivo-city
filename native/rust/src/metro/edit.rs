@@ -2,8 +2,8 @@
 //! the steps back. Every frame starts again from the saved net, so nothing adds up.
 
 use super::lead::Guide;
-use super::line::Obstacle;
 use super::net::{Net, Side, Track};
+use super::site::Site;
 use super::snap::{Hit, Kind, Shape, Target, Way};
 
 /// Most steps back.
@@ -32,8 +32,7 @@ pub struct Edit {
     pub redo: Vec<Net>,
     pub draft: Option<Draft>,
     pub drag: Option<super::shift::Drag>,
-    pub streets: Vec<Street>,
-    pub obstacles: Vec<Obstacle>,
+    pub site: Site,
     pub way: Way,
     pub hit: Hit,
     pub guide: Guide,
@@ -52,8 +51,7 @@ impl Default for Edit {
             redo: Vec::new(),
             draft: None,
             drag: None,
-            streets: Vec::new(),
-            obstacles: Vec::new(),
+            site: Site::default(),
             way: Way::Magnet,
             hit: Hit {
                 pos: [0.0; 2],
@@ -138,7 +136,7 @@ impl Edit {
             id: i as u32,
             shape: Shape::Line(s.a, s.b),
         };
-        self.streets.iter().enumerate().map(one).collect()
+        self.site.axes.iter().enumerate().map(one).collect()
     }
 }
 

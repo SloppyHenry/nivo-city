@@ -52,6 +52,18 @@ vec3 field_wave(vec3 w) {
 	return vec3(s, foam) * fade;
 }
 
+// 0 where a boat's hull holds the water out (no water inside the boat), else 1.
+float field_held(vec3 w) {
+	if (wave_info.x < 0.5) {
+		return 1.0;
+	}
+	vec2 uv = (w.xz - wave_area.xy) / wave_area.z;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || abs(w.y - wave_area.w) > 0.6) {
+		return 1.0;
+	}
+	return textureLod(wave_map, uv, 0.0).a;
+}
+
 // One layer of rain rings: world slope at p.
 vec2 rain_layer(vec2 p, float rain, float seed) {
 	vec2 cell = floor(p / RAIN_CELL);
@@ -71,6 +83,10 @@ vec2 rain_layer(vec2 p, float rain, float seed) {
 
 // Fine rings of falling rain, two layers, only near the camera (`dist` in m).
 vec2 rain_rings(vec2 p, float dist) {
+	// Water under a roof (an including shader defines WATER_ROOFED) gets no rain rings.
+#ifdef WATER_ROOFED
+	return vec2(0.0);
+#else
 	float rain = wave_info.y;
 	if (rain <= 0.01 || dist > RAIN_FAR) {
 		return vec2(0.0);
@@ -78,6 +94,7 @@ vec2 rain_rings(vec2 p, float dist) {
 	float near = 1.0 - smoothstep(RAIN_FAR * 0.4, RAIN_FAR, dist);
 	vec2 s = rain_layer(p, rain * 0.8, 0.0) + rain_layer(p + 0.27, rain * 0.6, 17.0);
 	return s * near;
+#endif
 }
 
 // Foam of splashes broken into flakes: a threshold on fine noise, never more than a quarter

@@ -119,7 +119,7 @@ struct Lizenz {
     url: &'static str,
 }
 
-const LIZENZEN: [Lizenz; 6] = [
+const LIZENZEN: [Lizenz; 7] = [
     Lizenz {
         kurz: "CC0",
         name: "CC0 1.0",
@@ -144,6 +144,11 @@ const LIZENZEN: [Lizenz; 6] = [
         kurz: "OFL-1.1",
         name: "SIL Open Font License 1.1",
         url: "https://openfontlicense.org/",
+    },
+    Lizenz {
+        kurz: "BSD-3-Clause",
+        name: "BSD-3-Clause",
+        url: "https://opensource.org/license/bsd-3-clause",
     },
     Lizenz {
         kurz: "royalty-free",

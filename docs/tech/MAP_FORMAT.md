@@ -46,7 +46,7 @@ without zones stay byte for byte the same.
 | `tore` | List `{name, x, z}` of connections to the outside. |
 | `wendehammer` | List `{x, z, radius}` of turning circles. |
 | `gebaeude` | `{gesetzt, entfernt, startwert}`: placed houses `{key, x, z, rot}`, removed generated houses `{x, z}`, seed of the building planner. |
-| `gruen` | `{flaechen, objekte}`: green areas `{points: [[x, z], …]}` (at least 2 points) and single plants `{key, x, z}` (same structure as `GreeneryData`). A key suffix `_s0`…`_s3` is the snow stage of a plant, so size variants are named by word instead (growth brush: `gras/fels_klein_s0` … `gras/fels_riese_s0`, `gras/schilf_klein_s0` … `gras/schilf_hoch_s0`). |
+| `gruen` | `{flaechen, objekte}`: green areas `{points: [[x, z], …]}` (at least 2 points) and single plants `{key, x, z}` (same structure as `GreeneryData`), optionally with `rot` (degrees), `scale` and `y` (height above the ground in m, for signs on house walls). A key suffix `_s0`…`_s3` is the snow stage of a plant, so size variants are named by word instead (growth brush: `gras/fels_klein_s0` … `gras/fels_riese_s0`, `gras/schilf_klein_s0` … `gras/schilf_hoch_s0`). |
 | `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. `typ` `partyschiff` moors the party ship: (x, z) is the edge of the bank, the pier runs out along −Z of `rot` and needs about 25 m of water. |
 | `haltepunkte` | Optional list `{art, x, z, rot}` of stops set with the "Halte" tool: `art` is `taxi` or `bus`, (x, z) lies on the roadway line, `rot` (degrees, yaw) is the driving direction whose right-hand kerb gets the stop. Marked taxi stands replace the automatic ones; marked bus stops replace the randomly placed shelters. |
 | `viertel` | List of painted districts `{name, x, z}`: a block whose polygon holds the point gets that catalog district. Optional since zones. |
@@ -339,7 +339,7 @@ What lies below the ground (stations, tunnels, garages, water beds) is a compute
 | `umgebung` | `umgebung` | the usual start at 21:00 with changing winter weather |
 | `startwert` | `startwert` or `gebaeude.startwert` beyond ±20000 | nothing: it refused the map with "startwert: keine Zahl im erlaubten Bereich" |
 | `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
-| `ubahn` | `ubahn` | no subway; until the game shows it, `ubahn` is not in `MapFeatures.KNOWN` and such maps are refused |
+| `ubahn` | `ubahn` | no subway |
 | `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the

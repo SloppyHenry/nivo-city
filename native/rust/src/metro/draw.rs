@@ -68,7 +68,7 @@ impl Edit {
         // The grip stays while the pointer is led, so the direction does not jump either.
         let at = |q: [f64; 2]| extend(&d, q, straight, hit.grip);
         let from = d.track.nodes_count().saturating_sub(3);
-        let bad = |q: [f64; 2]| bad_part(&d.net, &at(q), &self.obstacles, from..usize::MAX);
+        let bad = |q: [f64; 2]| bad_part(&d.net, &at(q), &self.site, from..usize::MAX);
         let to = self.guide.to(hit.pos, &bad).unwrap_or(hit.pos);
         let mut track = at(to);
         self.hit.pos = to;

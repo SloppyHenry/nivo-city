@@ -31,6 +31,11 @@ impl Outline {
         a[0] < b[2] + more && b[0] < a[2] + more && a[1] < b[3] + more && b[1] < a[3] + more
     }
 
+    /// Whether the two touch, cross or one lies in the other.
+    pub fn meets(&self, o: &Self) -> bool {
+        self.boxes_meet(o, 0.0) && gap(self, o) <= 0.0
+    }
+
     fn edges(&self) -> impl Iterator<Item = ([f64; 2], [f64; 2])> + '_ {
         let n = self.points.len();
         (0..n).map(move |i| (self.points[i], self.points[(i + 1) % n]))

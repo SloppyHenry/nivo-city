@@ -10,6 +10,7 @@ const COMMON := {
 	"t": "R: drehen",
 	"d": "Entf: löschen",
 	"n": "N: neu würfeln",
+	"s": "N: glätten",
 	"a": "F: ganze Karte",
 	"g": "Alt: frei setzen",
 }
@@ -54,6 +55,13 @@ const STEPS := {
 	&"places": [["Klick: Marke setzen", "td", ""], ["Klick: Ecke", "ftd", ""]],
 	&"start": [["Klick: Start setzen oder wählen", "td", ""]],
 	&"stop": [["Klick: Haltepunkt an die Straße", "", ""]],
+	&"metro":
+	[
+		["Klick: Bahnhof · Ziehen: verschieben", "td", "Länge"],
+		["Klick oder ziehen: Strecke", "fsd", "Tiefe"],
+		["Klick: Aufgang öffnen oder schließen", "", ""],
+		["Klick: Bahnhof in die Linie oder heraus", "", ""],
+	],
 	&"demolish":
 	[
 		["Klick: abreißen · Ziehen: mehr davon", "", ""],
@@ -62,6 +70,7 @@ const STEPS := {
 		["Ziehen: Grün entfernen", "", "Radius"],
 		["Klick: Gewässer oder Bauwerk", "", ""],
 		["Klick: Haltepunkt, Start, Ort oder Zone", "", ""],
+		["Klick: Bahnhof oder Strecke der U-Bahn", "", ""],
 	],
 }
 ## Number of modes on Shift+digit where it is not the number of entries in [constant STEPS].
@@ -80,6 +89,7 @@ const PAD_ACTION := {
 	&"places": "Marke setzen",
 	&"start": "Start setzen",
 	&"stop": "Haltepunkt",
+	&"metro": "setzen",
 	&"demolish": "abreißen",
 }
 ## Pad line in Xbox names ([PadGlyphs] shows the pad in use).

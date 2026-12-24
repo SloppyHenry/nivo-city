@@ -279,6 +279,7 @@ static func _object(o: Dictionary) -> Array[String]:
 		err.append("key: ungültiger Modellname")
 	for k: String in ["x", "z"]:
 		_num(err, o.get(k), k)
+	_num(err, o.get("y", 0.0), "y")
 	return err
 
 

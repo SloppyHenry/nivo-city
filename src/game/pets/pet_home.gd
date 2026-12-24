@@ -92,7 +92,7 @@ func _broken() -> bool:
 ## What the figure stands at: {text, id} for a pet ("" id for the notice/basket); {} nothing.
 func _target() -> Dictionary:
 	var avatar := modes.avatar
-	if avatar == null or modes.mode != PlayerModeSwitch.Mode.FUSS:
+	if avatar == null or modes.mode != PlayerModeSwitch.Mode.FUSS or home.garage_aimed:
 		return {}
 	# At the apartment door F leaves; only what is nearer than the door and faced comes first.
 	var gap := home.door_gap(avatar.position)

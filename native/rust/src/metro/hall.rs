@@ -3,7 +3,7 @@
 
 use super::edit::Edit;
 use super::line::{FLAT, Line, bad_track};
-use super::net::{MIN_PIECE, Net, STATION_HALF, Side, Station, Track};
+use super::net::{MIN_PIECE, Net, STATION_HALF, Station, Track};
 use super::shift::touches;
 use super::snap::{Kind, Shape, Target, snap};
 use crate::alignment::fit::wrap;
@@ -52,13 +52,7 @@ impl Edit {
         let mut lines = self.street_lines();
         lines.retain(|_| !wish.free);
         self.hit = snap(self.way, p, &lines, radius, self.hit.target);
-        if let Some(t) = lines
-            .iter()
-            .min_by(|a, b| far(a, p).total_cmp(&far(b, p)))
-            .filter(|t| far(t, p) < radius)
-        {
-            s.h = along(t, wish.h);
-        }
+        s.h = street(&lines, p, radius, s.h).unwrap_or(s.h);
         let bad = |q: [f64; 2]| {
             let s = Station {
                 x: q[0],
@@ -70,6 +64,7 @@ impl Edit {
         let to = self.guide.to(self.hit.pos, &bad).unwrap_or(self.hit.pos);
         self.hit.pos = to;
         (s.x, s.z) = (to[0], to[1]);
+        s.y = self.site.rail(&s);
         net.stations.push(s);
         if wish.link {
             self.link(&mut net, id);
@@ -86,7 +81,7 @@ impl Edit {
     fn on_track(&mut self, net: &mut Net, s: &mut Station, p: [f64; 2], radius: f64) -> bool {
         let mut best: Option<(f64, usize, Line, f64)> = None;
         for (i, t) in net.tracks.iter().enumerate() {
-            let line = Line::new(net, t, &self.obstacles);
+            let line = Line::new(net, t, Some(&self.site));
             if let Some((_, at, d)) = line.nearest(p)
                 && d < radius
                 && best.as_ref().is_none_or(|b| d < b.0)
@@ -132,13 +127,13 @@ impl Edit {
         let (a, b) = (line.point(at - half)?, line.point(at + half)?);
         let inwards = |c: f64, a: f64, b: f64| c + INWARDS * (0.5 * (a + b) - c);
         let old_id = net.tracks[i].id;
-        let hall = Station {
+        let mut hall = Station {
             x: inwards(node.x, a.x, b.x),
             z: inwards(node.z, a.z, b.z),
             h: wrap(node.h + try_.turn),
-            y: line.profile.at(at),
             ..s.clone()
         };
+        hall.y = self.site.rail(&hall);
         if apart(net, &hall, Some(old_id)) > 0.0 {
             return None;
         }
@@ -177,7 +172,7 @@ impl Edit {
             }
         }
         for t in [first, second] {
-            if t.nodes_count() < 2 || bad_track(&out, &t, &self.obstacles) > 0.0 {
+            if t.nodes_count() < 2 || bad_track(&out, &t, &self.site) > 0.0 {
                 return None;
             }
             out.tracks.push(t);
@@ -187,32 +182,12 @@ impl Edit {
 
     /// Connects station `id` with the calmest possible track to an open side of another one.
     fn link(&self, net: &mut Net, id: u32) {
-        let mut best: Option<(f64, Track)> = None;
-        for o in net.stations.iter().filter(|s| s.id != id) {
-            for (from, to) in [(false, false), (false, true), (true, false), (true, true)] {
-                let (a, b): (Side, Side) = ((o.id, from), (id, to));
-                if net.taken(a) {
-                    continue;
-                }
-                let t = Track {
-                    id: 0,
-                    a: Some(a),
-                    b: Some(b),
-                    points: Vec::new(),
-                };
-                let n = net.nodes(&t);
-                let gap = n[0].dist(n[1].pos());
-                if !(NEAR..FAR).contains(&gap) || bad_track(net, &t, &self.obstacles) > 0.0 {
-                    continue;
-                }
-                let line = Line::new(net, &t, &[]);
-                let cost = line.length() + 3000.0 / line.radius();
-                if best.as_ref().is_none_or(|b| cost < b.0) {
-                    best = Some((cost, t));
-                }
-            }
-        }
-        if let Some((_, mut t)) = best {
+        let others = net.stations.iter().filter(|s| s.id != id);
+        let best = others
+            .filter_map(|o| net.calmest(o.id, id, &[], &self.site))
+            .filter(|c| c.bad <= 0.0 && (NEAR..FAR).contains(&c.gap))
+            .min_by(|a, b| a.cost.total_cmp(&b.cost));
+        if let Some(mut t) = best.map(|c| c.track) {
             t.id = net.new_id();
             net.tracks.push(t);
         }
@@ -252,7 +227,7 @@ pub fn apart(net: &Net, s: &Station, skip: Option<u32>) -> f64 {
         if skip == Some(t.id) || touches(t, s.id) {
             continue;
         }
-        let line = Line::new(net, t, &[]);
+        let line = Line::new(net, t, None);
         for q in (0..line.pieces.len()).flat_map(|i| line.sections(i, 4.0)) {
             let l = s.local([q.x, q.z]);
             let inside = (s.len * 0.5 + 6.0 - l[0].abs()).min(STATION_HALF + 6.0 - l[1].abs());
@@ -265,6 +240,14 @@ pub fn apart(net: &Net, s: &Station, skip: Option<u32>) -> f64 {
 fn far(t: &Target, p: [f64; 2]) -> f64 {
     let q = t.nearest(p);
     (q[0] - p[0]).hypot(q[1] - p[1])
+}
+
+/// Direction of the nearest street within `radius` m of `p`, the one closer to `h`.
+pub fn street(lines: &[Target], p: [f64; 2], radius: f64, h: f64) -> Option<f64> {
+    let near = lines
+        .iter()
+        .min_by(|a, b| far(a, p).total_cmp(&far(b, p)))?;
+    (far(near, p) < radius).then(|| along(near, h))
 }
 
 /// Direction of a street line, the one closer to `h`.

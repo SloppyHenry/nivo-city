@@ -92,3 +92,46 @@ In a vehicle the mouse wheel steps through the stations (order of the catalog, f
 running track, on every change and when getting in. Station logos are picked up from
 `assets/ui/radio/sender_<id>.png` (square, transparent background); without one the dial
 shows the initials.
+
+## Light show
+
+Clubs with stage lamps run a light show to their programme (`native/rust/src/show`, shown by
+`LightShow` and `LightRig`). It follows from track, position and place alone, so all players see
+the same scenes.
+
+- `resources/musik/takt.json` holds the bars and the strength of every track. After adding tracks
+  to the catalog run `tools/musik_takt.py` with the folder of the music pack; a test fails for
+  tracks that are not measured.
+- Scenes change with phrases of eight bars: calm, washes of color, build-up, one dark beat, a
+  short strobe, drop.
+- Lamps are a list, not part of the house: `technik_json` at the root of the house model, or
+  `resources/lichtshow/<house>.json`. The models are in `assets/models/innen/technik`.
+- Never more than three flashes a second, whatever runs; "Blitzlicht reduzieren" turns them into
+  a slow swell. Rust tests check both for every track of the clubs.
+- A lighting desk can override scene, color, speed, width and brightness (`desk.rs`,
+  `LightRig.set_desk`); all values are limited there. See below.
+- LED walls (`flaechen` next to the lamps: place, `rot`, `breite`, `hoehe`) show pictures from
+  `assets/textures/led` in three layers. `screen.rs` moves them: they glide, turn and grow a
+  little on the beat, but brightness changes by at most a tenth and never quickly.
+
+## Desks for light and sound
+
+Stands of the kinds `dj` (both), `lichtpult` (light) and `tonpult` (sound) in `nachtleben_json`
+are desks. Whoever takes the stand gets the controls (`StagePlay`, `StageCard`) and looks into
+the hall; without anybody there the show runs by itself.
+
+- The server decides (`StageDesk`, rules in `native/rust/src/show/console.rs`): only the player
+  at the stand may change it, the house must be open, every value is limited, at most 16 changes
+  a second. Leaving the place, the game or the house resets the desk.
+- Light: scene, color, brightness, movement, speed, haze, trusses (only with `hub_m` at the
+  lamps), strobe, blackout. Strobe lasts four seconds and needs a pause of four. The limits of
+  the light show for flashes stay in force, also with "Blitzlicht reduzieren".
+- Sound: loudness, bass, mids, highs, reverb, echo, filter. `HallSound` puts the music of the
+  house on the bus `Saal`; a limiter keeps it from getting louder than the music setting.
+  Players hear it only while they hear the music of the house.
+- Keys: 1-5 scene, space strobe, B blackout, R automatic, Esc or F leave. Pad: LB/RB scene,
+  X strobe, Y blackout, View automatic, B leave.
+- For games at a desk the server keeps the last 32 presses with their distance to the beat and
+  a rating (`StageDesk.presses`).
+- Checks: `tests/unit/test_stage_desk.gd`, `tools/dev/npc/pult.gd` (window) and
+  `tools/dev/npc/pult_zwei.sh` (two players).

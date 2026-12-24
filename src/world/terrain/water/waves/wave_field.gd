@@ -21,6 +21,15 @@ const MASK_EVERY := 0.4
 const LOOK_EVERY := 1.0
 ## Loss per step (step shader `damping`).
 const DAMPING := 0.985
+## Smoothing of the velocity (biharmonic, removes the finest ripples; stable while
+## 8 * c² + 128 * SMOOTH - 3 <= 1 / DAMPING) and breaking: from BREAK_FROM m height the loss
+## grows softly, at BREAK_FULL m a step keeps only 1 - BREAK_LOSS.
+## SMOOTH lies only about 0.7 % inside that limit (the step turns unstable from a Laplace
+## eigenvalue of about 8.06, the grid has 8): change it only with the edge and circle tests.
+const SMOOTH := 0.003
+const BREAK_FROM := 0.8
+const BREAK_FULL := 1.5
+const BREAK_LOSS := 0.3
 
 var grid := WaveGrid.new(FULL.x, FULL.y, FULL.z)
 var sources := WaveSources.new()
@@ -82,7 +91,7 @@ func _build(full: bool) -> void:
 		v.size = Vector2i(lv.x, lv.x)
 		v.use_hdr_2d = true
 		v.disable_3d = true
-		v.transparent_bg = false
+		v.transparent_bg = true
 		v.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		v.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
 		var rect := ColorRect.new()
@@ -90,6 +99,8 @@ func _build(full: bool) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = STEP_SHADER
 		m.set_shader_parameter(&"texels", float(lv.x))
+		m.set_shader_parameter(&"ripple_smooth", SMOOTH)
+		m.set_shader_parameter(&"break_at", Vector3(BREAK_FROM, BREAK_FULL, BREAK_LOSS))
 		m.set_shader_parameter(&"mask", _mask)
 		rect.material = m
 		v.add_child(rect)
@@ -146,6 +157,11 @@ func step(focus: Vector2, drops: Array[Vector4]) -> void:
 	arr.resize(WaveGrid.MAX_DROPS)
 	m.set_shader_parameter(&"drops", arr)
 	m.set_shader_parameter(&"drop_count", packed.size())
+	m.set_shader_parameter(&"hulls", grid.pack_hulls(sources.hulls))
+	m.set_shader_parameter(&"cut_margin", WaveHull.CUT_MARGIN / grid.meters)
+	m.set_shader_parameter(&"bow_taper", WaveHull.BOW_TAPER)
+	m.set_shader_parameter(&"waterline", WaveHull.WATERLINE)
+	m.set_shader_parameter(&"hull_count", mini(sources.hulls.size() / 2, WaveHull.MOST))
 	_views[_turn].render_target_update_mode = SubViewport.UPDATE_ONCE
 	RenderingServer.global_shader_parameter_set(&"wave_map", _views[_turn].get_texture())
 	_turn = 1 - _turn

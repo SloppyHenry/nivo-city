@@ -13,10 +13,8 @@ const AMBIENT := Color("2a2150")
 ## Sky share of the ambient light as in the look reference (hemisphere light from above).
 const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
-## The 3D city's night light: the colors above, only a hair warmer. The earlier
-## shift toward rose (42224f / 663c8c / 2c0e32) turned the whole city an
-## intense magenta-salmon. Now a neutral grey-violet sky share and a grey-brown
-## fill, so facades read beige/cream instead of pink; the sky itself stays violet.
+## The 3D city's night light: a neutral grey-violet sky share and a grey-brown fill, so
+## facades read beige/cream instead of pink; the sky itself stays violet.
 const CITY_AMBIENT := Color("3c3026")
 const CITY_AMBIENT_SKY := Color("5c4636")
 const CITY_FOG := Color("2a1a12")
@@ -83,6 +81,8 @@ const WINDOW_MOODS: Array[Color] = [
 ]
 ## Second window tone of the build far stage instead of the cool one.
 const WINDOW_CREAM := Color("ffe1b4")
+## Window frames seen from inside: painted, dark metal, wood.
+const WINDOW_FRAMES: Array[Color] = [Color("968c80"), Color("2a2730"), Color("6b4528")]
 const ROOF := Color("0b0910")
 const ROOF_PROP := Color("24202e")
 

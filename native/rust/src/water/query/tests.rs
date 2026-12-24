@@ -267,3 +267,49 @@ fn tiles_mark_where_any_cell_is_set() {
     let t = super::tiles(&m, 6, 4, 3);
     assert_eq!(t, vec![0, 1, 0, 0]);
 }
+
+/// City water below the hills of a map is land; at ground height 0 it is water as ever.
+#[test]
+fn city_water_below_the_ground_is_land() {
+    let mut sc = city();
+    let open = sc.sample(50.0, 0.0);
+    sc.field = flat_field(0.0);
+    assert_eq!(
+        sc.sample(50.0, 0.0),
+        open,
+        "ground 0 is drawn below the level"
+    );
+    sc.field = flat_field(0.04);
+    assert!(sc.sample(50.0, 0.0).wet(), "just below the surface");
+    sc.field = flat_field(0.06);
+    assert!(!sc.sample(50.0, 0.0).wet(), "just above it");
+    sc.field = flat_field(8.0);
+    let hill = sc.sample(50.0, 0.0);
+    assert!(
+        !hill.wet() && hill.bed == 8.0 && hill.flow == (0.0, 0.0),
+        "{hill:?}"
+    );
+    sc.covered = true;
+    assert_eq!(
+        sc.sample(50.0, 0.0),
+        open,
+        "for the bed of the city water itself"
+    );
+}
+
+/// Water of the map on such a hill is not swallowed by the city river below.
+#[test]
+fn map_water_above_the_covered_city_river() {
+    let mut sc = city();
+    sc.field = flat_field(8.0);
+    let r = |x: f32| RiverPoint {
+        x,
+        z: 0.0,
+        width: 12.0,
+        depth: 2.0,
+        level: 7.5,
+    };
+    sc.set_rivers(vec![vec![r(-100.0), r(200.0)]]);
+    let s = sc.sample(50.0, 0.0);
+    assert!((s.level - 7.5).abs() < 1e-3 && s.depth() > 1.5, "{s:?}");
+}

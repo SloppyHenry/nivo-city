@@ -1,6 +1,19 @@
 extends "res://tests/test_case.gd"
 ## Furniture and plants of the groups `props` and `pflanzen` ([PropModels]).
 
+## Road pieces and signals that the map draws itself from streets and crossings.
+const MAP_DRAWN: Array[String] = [
+	"strasse/ampel",
+	"strasse/bahnuebergang",
+	"strasse/einmuendung",
+	"strasse/gehweg_platte",
+	"strasse/kreuzung",
+	"strasse/kurve",
+	"strasse/strasse_gerade",
+	"strasse/strasse_haltelinie",
+	"strasse/strasse_zebra",
+]
+
 
 func test_every_model_exists_in_both_looks() -> void:
 	for group: String in [PropModels.PROPS, PropModels.PLANTS]:
@@ -63,3 +76,23 @@ func test_glass_stays_clear_and_snow_part_is_left_out() -> void:
 		assert_eq(clear, 1, "%s: eine Glasfläche" % key)
 	var bench := StreetFurniture._mesh("props/parkbank_klassisch_neon")
 	assert_true(bench.get_aabb().end.y < 0.93, "kein Schneepolster auf der Bank")
+
+
+func test_everything_for_outdoors_can_be_placed() -> void:
+	var offered := GreeneryCatalog.all_keys()
+	for group: String in ["props", "pflanzen", "strasse", "park", "plaetze", "kleinkram", "garten"]:
+		for file: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + group):
+			var name := file.trim_suffix(".import")
+			var key := group + "/" + name.get_basename()
+			if not name.ends_with(".glb") or MAP_DRAWN.has(key) or not TreeModels.offered(key):
+				continue
+			assert_true(offered.has(key), "%s im Editor" % key)
+
+
+func test_parking_gear_has_its_own_tab() -> void:
+	var tab: Array = GreeneryCatalog.tabs()["Parken"]
+	for name: String in [
+		"parkschranke", "parkschranke_lang", "parkscheinautomat", "parkschild_frei"
+	]:
+		for look: String in ["", "_neon"]:
+			assert_true(tab.has("props/" + name + look), name + look)

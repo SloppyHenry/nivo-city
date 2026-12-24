@@ -33,6 +33,9 @@ static func available() -> bool:
 
 ## Water at [param pos] (xz of a Vector3, or a Vector2).
 static func at(pos: Variant) -> WaterSample:
+	var pool := HousePools.at(pos)
+	if pool != null:
+		return pool.sample()
 	var p := _xz(pos)
 	var n := _lookup()
 	if n == null:
@@ -44,8 +47,8 @@ static func at(pos: Variant) -> WaterSample:
 static func at_many(points: PackedVector2Array) -> PackedFloat32Array:
 	var n := _lookup()
 	if n == null:
-		return PackedFloat32Array()
-	return n.call(&"sample_many", points)
+		return HousePools.overlay(points, PackedFloat32Array())
+	return HousePools.overlay(points, n.call(&"sample_many", points))
 
 
 ## Mask of the water deeper than [param below] on a grid ([CityBed]); empty without the library.
@@ -101,6 +104,18 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 	_push_city()
 
 
+## Runs [param work] with all of the city water, also where the ground of the map lies over it
+## (that is land for everybody else). For what draws the city water itself: it must not depend
+## on which map is in use at that moment.
+static func with_covered(work: Callable) -> void:
+	var n := _lookup()
+	if n != null:
+		n.call(&"set_covered", true)
+	work.call()
+	if n != null:
+		n.call(&"set_covered", false)
+
+
 ## Forgets map and city water (world closed).
 static func reset() -> void:
 	_field = null
@@ -108,6 +123,7 @@ static func reset() -> void:
 	_city_widths.clear()
 	_city_lakes.clear()
 	_native = null
+	HousePools.clear()
 	bodies.clear()
 	stairs.clear()
 

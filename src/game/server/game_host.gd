@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 		ServerProfil.end("f.senden")
 	if _street != null:
 		_hub.deliver(_street.tick(delta, _core))
+	_hub.deliver(ParkingDesk.tick(_core, delta))
 	ServerProfil.end("feed")
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
@@ -111,11 +112,13 @@ func share_traffic(life: CityLife) -> void:
 func share_homes() -> void:
 	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
 	var placements := CityBuildings.plan_all(MapSource.LEGACY_PLAN)
+	HousePools.use(placements)
 	if _same_map and HomeMove.run(_core, placements, map)["geaendert"]:
 		WorldStore.keep_before_move(_world)
 	_core.homes = ServerHomes.of(placements, map)
 	_core.flat_market = FlatMarket.of(placements)
 	ShopDesk.share(_core, ShopMap.of(PartyShip.with_ships(placements)))
+	ParkingDesk.share(_core, placements)
 
 
 ## Charging stations and routes on [param graph] (dedicated servers).
@@ -235,6 +238,9 @@ func snapshot() -> Dictionary:
 	out.erase("navi")  # the route is not saved
 	if not _core.homes_state.is_empty():
 		out["wohnungen"] = _core.homes_state.duplicate(true)
+	var parking := ParkingDesk.save(_core)
+	if not parking.is_empty():
+		out["parkanlagen"] = parking
 	return out
 
 
@@ -243,6 +249,7 @@ func restore(data: Dictionary) -> void:
 	var homes: Variant = data.get("wohnungen")
 	if homes is Dictionary:
 		_core.homes_state = HomeRules.sanitize(homes)
+	ParkingDesk.restore(_core, data.get("parkanlagen"))
 	_hub.deliver(_core.restore(GameMessage.LOCAL_PLAYER, data))
 
 

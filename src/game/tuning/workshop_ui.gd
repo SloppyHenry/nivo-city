@@ -1,6 +1,7 @@
 class_name WorkshopUi
 extends Control
-## The car workshop screen: first the car, then a main group in the top carousel, then its
+## The car workshop screen: first the car (own ones and those for sale, [WorkshopCars]), then a
+## main group in the top carousel, then its
 ## sub-categories in the same carousel; the choices of a sub-category are listed on the left.
 ## Every choice shows at once on the car ([WorkshopStage]), the camera moves to the part.
 ## Buying sends the whole plan to the server ([signal buy_requested]).
@@ -16,7 +17,9 @@ const PLATE_MAX := 8
 var stage := WorkshopStage.new()
 var cash: int = 0
 var _typ: StringName = VehicleModels.PLAYER_TYPE
-var _cars: Array[String] = ["NIVO JDM-COUPÉ"]
+var _cars := WorkshopCars.new()
+## Car for sale that Enter was pressed on once; the second Enter buys it.
+var _asked: StringName = &""
 var _color := Color.WHITE
 var _owned: Dictionary = {}
 var _plan: Dictionary = {}
@@ -27,24 +30,41 @@ var _sub := 0
 var _view: Dictionary = {}
 
 
-## Opens with the stored build [param owned] of the car painted [param color].
-func open(owned: Dictionary, color: Color, money: int) -> void:
-	_owned = TuningRules.sanitize(owned)
-	_plan = _owned.duplicate(true)
+## Opens with the stored build [param owned] of the driven car (factory paint [param color])
+## and the other cars in [param garage].
+func open(owned: Dictionary, garage: Dictionary, color: Color, money: int) -> void:
 	_color = color
 	cash = money
 	_phase = Phase.AUTO
-	stage.show_car(color, _plan)
+	_group = 0
+	_cars.setup(TuningRules.sanitize(owned), garage)
+	_show_car(0)
 	stage.focus(WorkshopCatalog.View.SCHRAEG)
 	_render()
 
 
-## The server accepted a build: it is now the owned one.
-func bought(owned: Dictionary, money: int) -> void:
-	_owned = TuningRules.sanitize(owned)
-	_plan = _owned.duplicate(true)
+## The server accepted a build or another car: it is now the driven one.
+func bought(owned: Dictionary, garage: Dictionary, money: int) -> void:
 	cash = money
+	_cars.setup(TuningRules.sanitize(owned), garage)
+	if _typ != _cars.types[0]:
+		_phase = Phase.AUTO
+	_car = 0
+	_typ = _cars.types[0]
+	_owned = _cars.plan(_typ)
+	_plan = _owned.duplicate(true)
+	stage.show_plan(_plan)
 	_render()
+
+
+## Puts car [param i] of the list on the turntable, as the player owns it or factory-built.
+func _show_car(i: int) -> void:
+	_car = i
+	_asked = &""
+	_typ = _cars.types[i]
+	_owned = _cars.plan(_typ)
+	_plan = _owned.duplicate(true)
+	stage.show_car(_color, _plan)
 
 
 func _ready() -> void:
@@ -74,7 +94,7 @@ func _field() -> String:
 func step_carousel(d: int) -> void:
 	match _phase:
 		Phase.AUTO:
-			_car = wrapi(_car + d, 0, _cars.size())
+			_show_car(wrapi(_car + d, 0, _cars.types.size()))
 		Phase.GRUPPE:
 			_group = wrapi(_group + d, 0, WorkshopCatalog.GROUPS.size())
 		Phase.UNTER:
@@ -109,6 +129,9 @@ func set_plate(text: String) -> void:
 
 
 func enter() -> void:
+	if _phase == Phase.AUTO and not _cars.is_active(_typ):
+		_take_car()
+		return
 	if _phase == Phase.AUTO:
 		_phase = Phase.GRUPPE
 	elif _phase == Phase.GRUPPE:
@@ -116,6 +139,18 @@ func enter() -> void:
 		_sub = 0
 		stage.focus(WorkshopCatalog.SUBS[_field()][2])
 	_render()
+
+
+## An owned car comes out of the garage at once; one for sale needs a second Enter.
+func _take_car() -> void:
+	var price := _cars.price(_typ)
+	if price > cash:
+		toast("Dafür reicht dein Bargeld nicht (%s)" % UiFormat.money(price))
+	elif price > 0 and _asked != _typ:
+		_asked = _typ
+		toast("Nochmal Enter: kaufen für %s" % UiFormat.money(price))
+	else:
+		buy()
 
 
 func back() -> void:
@@ -134,6 +169,8 @@ func back() -> void:
 
 ## Shows [param text] in the hint line for a moment.
 func toast(text: String) -> void:
+	if _view.is_empty():
+		return
 	var hint := _view["hinweis"] as Label
 	hint.text = text
 	hint.add_theme_color_override("font_color", NeonMenuStyle.heading_color)
@@ -141,7 +178,7 @@ func toast(text: String) -> void:
 
 
 func buy() -> void:
-	if _plan != _owned:
+	if _plan != _owned or not _cars.is_active(_typ):
 		buy_requested.emit(_plan.duplicate(true))
 
 
@@ -155,6 +192,8 @@ func _chosen(list: Array[Dictionary]) -> int:
 ## Open changes: [[title, price]].
 func changes() -> Array:
 	var out: Array = []
+	if not _cars.is_owned(_typ):
+		out.append([WorkshopCars.name_of(_typ), _cars.price(_typ)])
 	for field: String in WorkshopCatalog.SUBS:
 		if _plan.get(field) != _owned.get(field):
 			var only := WorkshopCatalog.with(_owned, field, _plan.get(field))
@@ -169,8 +208,8 @@ func _render() -> void:
 	var at := 0
 	match _phase:
 		Phase.AUTO:
-			for n: String in _cars:
-				slots.append({"text": n})
+			for typ: StringName in _cars.types:
+				slots.append({"text": WorkshopCars.name_of(typ), "changed": _cars.is_owned(typ)})
 			at = _car
 		Phase.GRUPPE:
 			for g: Array in WorkshopCatalog.GROUPS:
@@ -182,6 +221,8 @@ func _render() -> void:
 				slots.append({"icon": s[1], "text": s[0], "changed": _plan.get(f) != _owned.get(f)})
 			at = _sub
 	WorkshopView.show(self, _view, slots, at)
+	if _phase == Phase.AUTO and not _cars.types.is_empty():
+		(_view["hinweis"] as Label).text = _cars.note(_typ)
 
 
 func _group_changed(fields: Array) -> bool:
@@ -191,7 +232,7 @@ func _group_changed(fields: Array) -> bool:
 ## Data the view needs for the left list, the stats and the titles.
 func view_state() -> Dictionary:
 	var out := {"phase": _phase, "plan": _plan, "owned": _owned, "cash": cash, "typ": _typ}
-	out["titel"] = ["FAHRZEUG WÄHLEN", "WERKSTATT", ""][_phase]
+	out["titel"] = ["Fahrzeug wählen", "Werkstatt", ""][_phase]
 	if _phase == Phase.UNTER:
 		out["feld"] = _field()
 		out["titel"] = WorkshopCatalog.GROUPS[_group][0]
@@ -200,7 +241,7 @@ func view_state() -> Dictionary:
 		out["gewaehlt"] = _chosen(list)
 	match _phase:
 		Phase.AUTO:
-			out["name"] = _cars[_car]
+			out["name"] = WorkshopCars.name_of(_typ)
 		Phase.GRUPPE:
 			out["name"] = WorkshopCatalog.GROUPS[_group][0]
 		Phase.UNTER:

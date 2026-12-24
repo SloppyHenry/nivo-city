@@ -208,7 +208,10 @@ fn setzen(
             }
         }
     };
-    if e::in_wand(&super::wohnung_raum::hindernisse(&stand.typ), m) {
+    let raum = &stand.typ;
+    if e::in_wand(&super::wohnung_raum::hindernisse(raum), m)
+        || super::einrichtung_fenster::verdeckt(&super::wohnung_raum::fenster(raum), m)
+    {
         r.passt_nicht.push(m.teil.clone());
         return 0;
     }
@@ -220,7 +223,7 @@ fn setzen(
     }
     let a = json!({
         "teil": m.teil, "x": m.x, "y": m.y, "z": m.z, "rot": m.rot, "farbe": m.farbe,
-        "wand": m.wand, "auf": auf,
+        "wand": m.wand, "auf": auf, "motiv": m.motiv,
     });
     let mut aus_lager = false;
     let a = super::einrichtung_ort::an_seine_wand(spec, a);

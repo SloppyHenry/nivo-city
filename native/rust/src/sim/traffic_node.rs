@@ -71,7 +71,8 @@ impl TrafficSimNative {
         };
     }
 
-    /// Conflicts of the junctions without a light (`JunctionGate.conflicts`).
+    /// Conflicts of the junctions without a light (`JunctionGate.conflicts`); those of
+    /// oncoming turns at lights are added here ([`super::turns`]).
     #[func]
     fn set_gate(&mut self, links: PackedInt32Array, hits: Array<PackedInt32Array>) {
         let sim = self.sim.as_mut().unwrap();
@@ -79,6 +80,7 @@ impl TrafficSimNative {
         for (k, h) in hits.iter_shared().enumerate() {
             sim.gate.conflicts.insert(links[k], h.to_vec());
         }
+        sim.gate_oncoming();
     }
 
     /// Up to `count` cars; returns the colour index per new car.

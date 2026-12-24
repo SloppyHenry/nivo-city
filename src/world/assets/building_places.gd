@@ -1,0 +1,111 @@
+class_name BuildingPlaces
+extends RefCounted
+## Seats, beds and basins of a house: the root extras `plaetze_json` and `wasser_json` of its
+## GLB (Blender metres, like `eingaenge_json`). [BuildingMeta] stores them, so the server and
+## every client number the same places without opening the model. Read them with
+## [method seats] and [method basins].
+
+const SEATS := "plaetze_json"
+const WATER := "wasser_json"
+const SEAT := "sitz"
+const BED := "liege"
+## What a seat can be played at (`instrument`), stored by number; 0 = a seat like any other.
+const INSTRUMENTS: PackedStringArray = ["", "orgel", "klavier"]
+
+static var _seats: Dictionary[String, Array] = {}
+static var _basins: Dictionary[String, Array] = {}
+
+
+## Places to sit or lie in house [param key] ("group/model"), in Godot model space: {art, pos
+## (on the cushion), rot (degrees about y, 0 looks to -z; on beds from head to feet), etage,
+## instrument ([constant INSTRUMENTS], only if it has one)}.
+static func seats(key: String) -> Array:
+	if not _seats.has(key):
+		_seats[key] = decode_seats(str(BuildingMeta.record_of(key).get("plaetze", "")))
+	return _seats[key]
+
+
+## Basins of house [param key] in Godot model space: {art, etage, umriss (PackedVector2Array,
+## x and z), spiegel, grund (heights)}.
+static func basins(key: String) -> Array:
+	if not _basins.has(key):
+		_basins[key] = decode_basins(str(BuildingMeta.record_of(key).get("wasser", "")))
+	return _basins[key]
+
+
+## Puts places in for [param key] by hand (tests and picture scenes), from the raw extras.
+static func use(key: String, seats_json: String, water_json: String) -> void:
+	var rec := encode({SEATS: seats_json, WATER: water_json})
+	_seats[key] = decode_seats(str(rec.get("plaetze", "")))
+	_basins[key] = decode_basins(str(rec.get("wasser", "")))
+
+
+static func clear() -> void:
+	_seats.clear()
+	_basins.clear()
+
+
+## What [BuildingMeta] stores for the root [param extras]: "plaetze" and "wasser" as compact
+## JSON text in Godot coordinates, each only if the house has any.
+static func encode(extras: Dictionary) -> Dictionary:
+	var out := {}
+	var places: Array = []
+	for v: Variant in _list(extras.get(SEATS)):
+		var d: Dictionary = v
+		var lies := int(str(d.get("art", SEAT)) == BED)
+		var at := [_cm(d["x"]), _cm(d["z"]), _cm(-float(d["y"]))]
+		var rec := [lies] + at + [_cm(d.get("grad", 0.0)), int(d.get("e", 0))]
+		var plays := INSTRUMENTS.find(str(d.get("instrument", "")))
+		if plays > 0:
+			rec.append(plays)
+		places.append(rec)
+	if not places.is_empty():
+		out["plaetze"] = JSON.stringify(places)
+	var pools: Array = []
+	for v: Variant in _list(extras.get(WATER)):
+		var d: Dictionary = v
+		var rim: Array = []
+		for p: Array in d["umriss"]:
+			rim.append([_cm(p[0]), _cm(-float(p[1]))])
+		var heights := [_cm(d["spiegel_z"]), _cm(d["grund_z"])]
+		pools.append([str(d.get("art", "becken")), int(d.get("e", 0)), rim] + heights)
+	if not pools.is_empty():
+		out["wasser"] = JSON.stringify(pools)
+	return out
+
+
+static func decode_seats(text: String) -> Array:
+	var out: Array = []
+	for p: Array in _list(text):
+		var rec := {"art": BED if int(p[0]) == 1 else SEAT, "etage": int(p[5])}
+		rec["pos"] = Vector3(float(p[1]), float(p[2]), float(p[3]))
+		rec["rot"] = float(p[4])
+		if p.size() > 6:
+			rec["instrument"] = INSTRUMENTS[clampi(int(p[6]), 0, INSTRUMENTS.size() - 1)]
+		out.append(rec)
+	return out
+
+
+static func decode_basins(text: String) -> Array:
+	var out: Array = []
+	for p: Array in _list(text):
+		var rim := PackedVector2Array()
+		for q: Array in p[2]:
+			rim.append(Vector2(float(q[0]), float(q[1])))
+		if rim.size() < 3:
+			continue
+		var rec := {"art": str(p[0]), "etage": int(p[1]), "umriss": rim}
+		rec["spiegel"] = float(p[3])
+		rec["grund"] = float(p[4])
+		out.append(rec)
+	return out
+
+
+static func _list(raw: Variant) -> Array:
+	if raw is String and not (raw as String).is_empty():
+		raw = JSON.parse_string(raw)
+	return raw as Array if raw is Array else []
+
+
+static func _cm(v: Variant) -> float:
+	return snappedf(float(v), 0.01)

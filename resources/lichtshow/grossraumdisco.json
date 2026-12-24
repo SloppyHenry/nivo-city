@@ -1,0 +1,741 @@
+{
+ "version": 1,
+ "einheit": "m, Blender-Achsen relativ zur Hauswurzel; Godot = (x, z, -y)",
+ "rot": "Grad, Euler XYZ (Blender); Ruhelage strahlt +Z",
+ "modell": "technik_<art>.glb",
+ "kanaele": {
+  "blinder": [
+   "feld_0",
+   "feld_1",
+   "feld_2",
+   "feld_3"
+  ],
+  "laser": [
+   "dimmer",
+   "muster",
+   "farbe",
+   "dreh",
+   "kipp",
+   "tempo"
+  ],
+  "led_bar": [
+   "dimmer",
+   "feld_0",
+   "feld_1",
+   "feld_2",
+   "feld_3",
+   "feld_4",
+   "feld_5",
+   "feld_6",
+   "feld_7",
+   "feld_8",
+   "feld_9",
+   "feld_10",
+   "feld_11"
+  ],
+  "moving_head_beam": [
+   "dimmer",
+   "blitz",
+   "dreh",
+   "kipp",
+   "farbe",
+   "prisma"
+  ],
+  "moving_head_spot": [
+   "dimmer",
+   "blitz",
+   "dreh",
+   "kipp",
+   "farbe",
+   "gobo",
+   "oeffnung"
+  ],
+  "moving_head_wash": [
+   "dimmer",
+   "blitz",
+   "dreh",
+   "kipp",
+   "farbe",
+   "oeffnung"
+  ],
+  "nebelmaschine": [
+   "ausstoss"
+  ],
+  "par": [
+   "dimmer",
+   "farbe"
+  ],
+  "strobo": [
+   "dimmer",
+   "tempo"
+  ]
+ },
+ "lampen": [
+  {
+   "id": "moving_head_beam_01",
+   "art": "moving_head_beam",
+   "pos": [
+    -4.821,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_hinten",
+   "folge": 0,
+   "kanal": 1
+  },
+  {
+   "id": "moving_head_beam_02",
+   "art": "moving_head_beam",
+   "pos": [
+    -2.893,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_hinten",
+   "folge": 1,
+   "kanal": 7
+  },
+  {
+   "id": "moving_head_beam_03",
+   "art": "moving_head_beam",
+   "pos": [
+    -0.964,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_hinten",
+   "folge": 2,
+   "kanal": 13
+  },
+  {
+   "id": "moving_head_beam_04",
+   "art": "moving_head_beam",
+   "pos": [
+    0.964,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_hinten",
+   "folge": 3,
+   "kanal": 19
+  },
+  {
+   "id": "moving_head_beam_05",
+   "art": "moving_head_beam",
+   "pos": [
+    2.893,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_hinten",
+   "folge": 4,
+   "kanal": 25
+  },
+  {
+   "id": "moving_head_beam_06",
+   "art": "moving_head_beam",
+   "pos": [
+    4.821,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_hinten",
+   "folge": 5,
+   "kanal": 31
+  },
+  {
+   "id": "strobo_01",
+   "art": "strobo",
+   "pos": [
+    -6.4,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_hinten_aussen",
+   "folge": 0,
+   "kanal": 37
+  },
+  {
+   "id": "strobo_02",
+   "art": "strobo",
+   "pos": [
+    6.4,
+    -4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_hinten_aussen",
+   "folge": 1,
+   "kanal": 39
+  },
+  {
+   "id": "moving_head_spot_01",
+   "art": "moving_head_spot",
+   "pos": [
+    -4.821,
+    4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_vorn",
+   "folge": 0,
+   "kanal": 41
+  },
+  {
+   "id": "moving_head_spot_02",
+   "art": "moving_head_spot",
+   "pos": [
+    -2.893,
+    4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_vorn",
+   "folge": 1,
+   "kanal": 48
+  },
+  {
+   "id": "moving_head_spot_03",
+   "art": "moving_head_spot",
+   "pos": [
+    -0.964,
+    4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_vorn",
+   "folge": 2,
+   "kanal": 55
+  },
+  {
+   "id": "moving_head_spot_04",
+   "art": "moving_head_spot",
+   "pos": [
+    0.964,
+    4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_vorn",
+   "folge": 3,
+   "kanal": 62
+  },
+  {
+   "id": "moving_head_spot_05",
+   "art": "moving_head_spot",
+   "pos": [
+    2.893,
+    4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_vorn",
+   "folge": 4,
+   "kanal": 69
+  },
+  {
+   "id": "moving_head_spot_06",
+   "art": "moving_head_spot",
+   "pos": [
+    4.821,
+    4.2,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_vorn",
+   "folge": 5,
+   "kanal": 76
+  },
+  {
+   "id": "moving_head_wash_01",
+   "art": "moving_head_wash",
+   "pos": [
+    -5.03,
+    0.0,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_seiten",
+   "folge": 0,
+   "kanal": 83
+  },
+  {
+   "id": "moving_head_wash_02",
+   "art": "moving_head_wash",
+   "pos": [
+    -3.37,
+    0.0,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_seiten",
+   "folge": 1,
+   "kanal": 89
+  },
+  {
+   "id": "moving_head_wash_03",
+   "art": "moving_head_wash",
+   "pos": [
+    3.37,
+    0.0,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_seiten",
+   "folge": 2,
+   "kanal": 95
+  },
+  {
+   "id": "moving_head_wash_04",
+   "art": "moving_head_wash",
+   "pos": [
+    5.03,
+    0.0,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_seiten",
+   "folge": 3,
+   "kanal": 101
+  },
+  {
+   "id": "blinder_01",
+   "art": "blinder",
+   "pos": [
+    -6.36,
+    0.0,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "traverse_seiten_aussen",
+   "folge": 0,
+   "kanal": 107
+  },
+  {
+   "id": "blinder_02",
+   "art": "blinder",
+   "pos": [
+    6.36,
+    0.0,
+    5.8
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "traverse_seiten_aussen",
+   "folge": 1,
+   "kanal": 111
+  },
+  {
+   "id": "laser_01",
+   "art": "laser",
+   "pos": [
+    -3.8,
+    -7.93,
+    3.42
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "buehne",
+   "folge": 0,
+   "kanal": 115
+  },
+  {
+   "id": "laser_02",
+   "art": "laser",
+   "pos": [
+    3.8,
+    -7.93,
+    3.42
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "buehne",
+   "folge": 1,
+   "kanal": 121
+  },
+  {
+   "id": "laser_03",
+   "art": "laser",
+   "pos": [
+    -6.6,
+    4.8,
+    2.35
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "links",
+   "reihe": "boxen_vorn",
+   "folge": 0,
+   "kanal": 127
+  },
+  {
+   "id": "laser_04",
+   "art": "laser",
+   "pos": [
+    6.6,
+    4.8,
+    2.35
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "rechts",
+   "reihe": "boxen_vorn",
+   "folge": 1,
+   "kanal": 133
+  },
+  {
+   "id": "led_bar_01",
+   "art": "led_bar",
+   "pos": [
+    -3.25,
+    -7.02,
+    0.58
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_kante",
+   "folge": 0,
+   "kanal": 139
+  },
+  {
+   "id": "led_bar_02",
+   "art": "led_bar",
+   "pos": [
+    -1.95,
+    -7.02,
+    0.58
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_kante",
+   "folge": 1,
+   "kanal": 152
+  },
+  {
+   "id": "led_bar_03",
+   "art": "led_bar",
+   "pos": [
+    -0.65,
+    -7.02,
+    0.58
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_kante",
+   "folge": 2,
+   "kanal": 165
+  },
+  {
+   "id": "led_bar_04",
+   "art": "led_bar",
+   "pos": [
+    0.65,
+    -7.02,
+    0.58
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_kante",
+   "folge": 3,
+   "kanal": 178
+  },
+  {
+   "id": "led_bar_05",
+   "art": "led_bar",
+   "pos": [
+    1.95,
+    -7.02,
+    0.58
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_kante",
+   "folge": 4,
+   "kanal": 191
+  },
+  {
+   "id": "led_bar_06",
+   "art": "led_bar",
+   "pos": [
+    3.25,
+    -7.02,
+    0.58
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_kante",
+   "folge": 5,
+   "kanal": 204
+  },
+  {
+   "id": "par_01",
+   "art": "par",
+   "pos": [
+    -3.0,
+    -10.1,
+    1.02
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_boden",
+   "folge": 0,
+   "kanal": 217
+  },
+  {
+   "id": "par_02",
+   "art": "par",
+   "pos": [
+    -1.8,
+    -10.1,
+    1.02
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_boden",
+   "folge": 1,
+   "kanal": 219
+  },
+  {
+   "id": "par_03",
+   "art": "par",
+   "pos": [
+    1.8,
+    -10.1,
+    1.02
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_boden",
+   "folge": 2,
+   "kanal": 221
+  },
+  {
+   "id": "par_04",
+   "art": "par",
+   "pos": [
+    3.0,
+    -10.1,
+    1.02
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "buehne_boden",
+   "folge": 3,
+   "kanal": 223
+  },
+  {
+   "id": "nebelmaschine_01",
+   "art": "nebelmaschine",
+   "pos": [
+    -5.8,
+    -7.6,
+    0.25
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "neben_buehne",
+   "folge": 0,
+   "kanal": 225
+  },
+  {
+   "id": "nebelmaschine_02",
+   "art": "nebelmaschine",
+   "pos": [
+    5.8,
+    -7.6,
+    0.25
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "gruppe": "boden",
+   "reihe": "neben_buehne",
+   "folge": 1,
+   "kanal": 226
+  }
+ ],
+ "vorhanden": [
+  {
+   "id": "discokugel_haus",
+   "art": "discokugel",
+   "pos": [
+    0.0,
+    0.0,
+    5.4
+   ],
+   "radius": 0.65,
+   "hinweis": "feste Kugel im Hausmesh, pos = Mitte; dreht erst nach dem nächsten Hausbau"
+  }
+ ],
+ "flaechen": [
+  {"id": "led_wand_01", "pos": [0, -10.5, 5.9], "rot": 0, "breite": 4.5, "hoehe": 1.5},
+  {"id": "led_wand_02", "pos": [-6.2, -10.5, 4.6], "rot": 0, "breite": 3.6, "hoehe": 1.2},
+  {"id": "led_wand_03", "pos": [6.2, -10.5, 4.6], "rot": 0, "breite": 3.6, "hoehe": 1.2}
+ ]
+}

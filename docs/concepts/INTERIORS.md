@@ -159,9 +159,9 @@ Its address is `<house>#<floor>.<nr>` (house = `group/model@x,z`); everything el
 the address in Rust (`native/rust/src/interior/wohnung.rs`, `grundriss.rs`), so server and
 client always agree:
 
-- **Style by building group:** slums give small rooms with small windows (Kammer), old town and
-  courtyards high ceilings and tall narrow windows (Altbau), towers compact cuts with window bands,
-  houses generous rooms, skyscrapers open plans with glass from floor to ceiling.
+- **Style by building group:** slums give small rooms (Kammer), old town and courtyards high
+  ceilings (Altbau), towers compact cuts, houses generous rooms, skyscrapers open plans. The
+  windows are those of the facade (section 8c).
 - **Cut:** 1 to 4 rooms; a front band with bath, kitchen (sometimes open) and entrance, a cross
   hall, rooms along the windows. Door side, bath side and room widths vary per address. A test
   checks that every room of many cuts can be walked to.
@@ -224,10 +224,21 @@ so bars in front of the pane are visible from both sides and are built only once
 - **After changing a house model** run the tool, repair what it reports, then take over the new
   state with `-- schreiben`. This also writes the table below. Never raise the known counts just
   to pass the check.
-- **Table** `resources/interiors/fenster.json`: the facade windows of all houses with apartments,
-  per storey and unit of the model: direction, place, sill, size, bars, door, arch.
-  `FacadeNative.unit_windows` returns those of one unit from left to right as seen from inside,
-  the source for the plans of the apartments (not used by them yet).
+- **Table** `resources/interiors/fenster.json`: the facade windows of all houses with homes, per
+  storey and number of the home, already in the axes of its plan: wall (0 entrance, 1 x = width,
+  2 back, 3 x = 0), from where to where as shares of the wall, sill, width and height in clear
+  storey heights, bars, door, arch, frame (0 light, 1 dark, 2 wood). A window band that runs past
+  several homes is divided among them. The table is built into the Rust library
+  (`interior/ausblick.rs`), so **rebuild the library after writing it**.
+- **Plans of the apartments** (`interior/wandfenster.rs`): a home keeps its size and rooms and
+  gets the windows of its part of the facade: same wall, number, order, shape, bars and frame,
+  all enlarged by the ratio of the clear heights. A window that would sit on an inner wall moves
+  beside it, windows that would touch move apart, a band runs on behind inner walls. In front of
+  a balcony there is a door; it stays shut. Buildings without any pane on the facade (container
+  houses) keep the windows by style.
+- **Furniture in front of windows** (`leben/einrichtung_fenster.rs`): only curtains may hang in
+  front of a window. Pieces that covered a new window when the owner walks in move aside on their
+  wall, else to another wall, else into the storage. What stands on the floor stays.
 
 ## 9. Code
 

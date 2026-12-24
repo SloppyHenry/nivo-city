@@ -12,8 +12,10 @@ const WORN_WALL := "wand_spilunke"
 ## Lower edge above the floor (m).
 const HEIGHT := 1.05
 ## Possible distances from the middle of the door (m). Positive is the side of the pet notice,
-## which hangs from 0.85 to 1.55 m; the car picture follows at 2 m.
+## which hangs from 0.85 to 1.55 m; the car picture ([WorkshopSpot]) hangs on either side.
 const BESIDE: Array[float] = [-0.95, -0.72, 0.72, -1.2, -1.5, 2.7]
+## Least distance (m) along the wall from the middle of the switch to that of the car picture.
+const PICTURE_GAP := WorkshopSpot.SIZE.x * 0.5 + 0.12
 ## Half the depth of the switch plus the gap to the wall (m).
 const OFF_WALL := 0.02
 ## Pieces higher than this (m) in front of the switch would hide it.
@@ -35,11 +37,15 @@ static func hang_switch(room: InteriorRoom, state: Dictionary, holder: Node3D) -
 	if node == null:
 		return null
 	var out := room.door_outward()
-	var side := Vector3(-out.z, 0.0, out.x) * PetHome.notice_side(room)
+	var turn := PetHome.notice_side(room)
+	var side := Vector3(-out.z, 0.0, out.x) * turn
+	var picture := WorkshopSpot.side_in(room) * turn
 	var door := on_wall(room, out)
 	var spot := Vector3.INF
 	for way: float in BESIDE:
 		var at := door + side * way
+		if absf(way - picture) < PICTURE_GAP:
+			continue
 		if spot == Vector3.INF and _fits(room, state, at, out):
 			spot = at
 	if spot == Vector3.INF:

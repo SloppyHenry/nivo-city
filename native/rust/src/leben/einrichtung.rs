@@ -12,6 +12,7 @@ use super::einrichtung_auf as auf;
 use super::einrichtung_buchung::{self as buchung, Buchung};
 use super::einrichtung_flaechen as flaechen;
 use super::einrichtung_lager as el;
+use super::einrichtung_motiv as motiv;
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
 use super::moebel_lager::{self as lager, Lager};
 
@@ -61,6 +62,9 @@ pub struct Stueck {
     pub wand: String,
     /// Uid of the carrier this piece stands on (`""` = floor or wall).
     pub auf: String,
+    /// Picture of a frame piece (`einrichtung_motiv.rs`), else `""`.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub motiv: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -156,8 +160,10 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
             farbe: "standard".to_string(),
             wand: wand.to_string(),
             auf: String::new(),
+            motiv: String::new(),
         });
     }
+    motiv::fuellen(&mut moebel);
     let mut next = moebel.len() as u64 + 1;
     let mut waende = Vec::new();
     for (x0, z0, x1, z1, art, tuer) in kat::start_waende(spec.typ) {
@@ -281,6 +287,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
         }
     }
     super::umbau::umrechnen(&mut out);
+    super::einrichtung_richtung::richten(&mut out);
     out
 }
 
@@ -316,6 +323,7 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
             }
         }
     }
+    motiv::fuellen(&mut moebel);
     let mut waende = Vec::new();
     if let Some(arr) = obj.get("waende").and_then(Value::as_array) {
         for item in arr.iter().take(MAX_WAENDE) {
@@ -463,6 +471,7 @@ pub(super) fn lesen_stueck(v: &Value) -> Option<Stueck> {
         farbe,
         wand,
         auf: clean_uid(v.get("auf").and_then(Value::as_str)),
+        motiv: motiv::lesen(teil, v.get("motiv")),
     })
 }
 
@@ -573,6 +582,7 @@ fn anwenden_mit(
         "wand_abreissen" => act_wand_abreissen(stand, spec, aktion, bar)?,
         "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar, l)?,
         "licht" => super::einrichtung_licht::licht_setzen(stand, aktion).map(|()| (0, 0))?,
+        "motiv" => motiv::setzen(stand, aktion).map(|()| (0, 0))?,
         "schild" => super::einrichtung_licht::schild_setzen(stand, aktion).map(|()| (0, 0))?,
         "szene" => {
             let name = aktion.get("name").and_then(Value::as_str).unwrap_or("");
@@ -593,11 +603,12 @@ fn anwenden_mit(
         }
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
-    if let Some(e) = hindernis(stand) {
+    if let Some(e) = hindernis(stand, &vorher) {
         *stand = vorher;
         return Err(e);
     }
     flaechen::aufraeumen(stand);
+    motiv::fuellen(&mut stand.moebel);
     buchung::merken(
         (art, aktion),
         &vorher,
@@ -612,11 +623,14 @@ fn anwenden_mit(
     Ok((stand.clone(), kosten, erstattung))
 }
 
-/// Floor pieces must stay clear of inner walls and built-in units (bought apartments).
-fn hindernis(stand: &WohnungStand) -> Option<&'static str> {
+/// Pieces must stay clear of inner walls, built-in units and windows (bought apartments).
+fn hindernis(stand: &WohnungStand, vorher: &WohnungStand) -> Option<&'static str> {
     let rects = super::wohnung_raum::hindernisse(&stand.typ);
     let im_weg = !rects.is_empty() && stand.moebel.iter().any(|m| in_wand(&rects, m));
-    im_weg.then_some("Dort steht eine Wand")
+    if im_weg {
+        return Some("Dort steht eine Wand");
+    }
+    super::einrichtung_fenster::neu_verdeckt(vorher, stand).then_some("Dort ist ein Fenster")
 }
 
 /// Whether floor piece `m` overlaps one of the floor rectangles `rects`.
@@ -674,6 +688,7 @@ fn act_bewegen(
     if neu.auf == uid {
         return Err("Das kann nicht auf sich selbst stehen");
     }
+    neu.motiv.clone_from(&stand.moebel[idx].motiv);
     auf::hoehe(&mut neu, &stand.moebel);
     pruefen(&neu, def, spec, &stand.moebel, Some(uid))?;
     let alt = std::mem::replace(&mut stand.moebel[idx], neu.clone());
@@ -914,6 +929,7 @@ pub(super) fn build_stueck(
         farbe,
         wand,
         auf,
+        motiv: motiv::lesen(&def.id, a.get("motiv")),
     })
 }
 
@@ -956,7 +972,10 @@ pub fn pruefen(
         let (ohx, ohz) = half_size(odef, o.rot);
         let overlap_x = (st.x - o.x).abs() < hx + ohx - EPS;
         let overlap_z = (st.z - o.z).abs() < hz + ohz - EPS;
-        if overlap_x && overlap_z {
+        if overlap_x
+            && overlap_z
+            && !super::einrichtung_richtung::untergeschoben((st, def), (o, odef))
+        {
             return Err("Dort steht schon etwas");
         }
     }

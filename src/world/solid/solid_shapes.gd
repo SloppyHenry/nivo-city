@@ -9,7 +9,9 @@ extends RefCounted
 const FILE := "res://resources/world/solid_shapes.json"
 const NATIVE := &"SolidShapeNative"
 ## Model groups that block; from the plant groups only keys containing one of [constant EXTRA].
-const GROUPS: Array[String] = ["baeume", "strasse", "park", "plaetze", "props"]
+const GROUPS: Array[String] = [
+	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten"
+]
 const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"
 ## Groups whose models never block, whatever their footprint.
@@ -32,7 +34,7 @@ static var _all: Dictionary = {}
 
 ## Whether [param key] ("group/model") is one of the models that get an outline.
 static func wanted(key: String) -> bool:
-	if key == STEAM:
+	if key == STEAM or PropModels.wall_height(key) > 0.0:  # signs on walls hang above everyone
 		return false
 	if GROUPS.has(key.get_slice("/", 0)) or key == PIER:
 		return true

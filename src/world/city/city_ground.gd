@@ -26,6 +26,9 @@ var paved: Array[PackedVector2Array] = []
 var paved_kinds := PackedByteArray()
 ## Streets, paths and tracks: five floats each (a, b, half width).
 var lines := PackedFloat32Array()
+## Junctions up to the outer edge of their sidewalks: the rounded corners reach beyond the
+## bands in [member lines].
+var corners: Array[PackedVector2Array] = []
 ## Planted medians: six floats each (a, b, half width, height above the ground).
 var strips := PackedFloat32Array()
 
@@ -54,6 +57,7 @@ static func plan(
 		names.append(HouseBlocks.quarter_of(b, districts))
 	out._pave(names, houses)
 	out._add_lines(graph, roads)
+	out._add_corners(graph)
 	out._add_strips(graph)
 	return out
 
@@ -93,6 +97,13 @@ func _add_lines(graph: StreetGraph, roads: StreetPlanData) -> void:
 		_add_line(t.points, TRACK_HALF)
 
 
+func _add_corners(graph: StreetGraph) -> void:
+	for c: StreetJunction.Cluster in StreetJunction.clusters(graph):
+		for poly: PackedVector2Array in c.hull:
+			if poly.size() >= 3:
+				corners.append(poly)
+
+
 func _add_line(points: Array[Vector3], half: float) -> void:
 	for i: int in points.size() - 1:
 		var a := points[i]
@@ -117,8 +128,11 @@ func _add_strips(graph: StreetGraph) -> void:
 
 
 ## The Rust side for [GrassField]: [param houses] and the areas drawn in the map's
-## greenery ([param drawn], [GreeneryData]) included; null without the library.
-func field(houses: Array[GlbPlacement], drawn: Array = []) -> RefCounted:
+## greenery ([param drawn], [GreeneryData]) included, nothing grows on [param lots]; null
+## without the library.
+func field(
+	houses: Array[GlbPlacement], drawn: Array = [], lots: Array[PackedVector2Array] = []
+) -> RefCounted:
 	if not ClassDB.class_exists(NATIVE):
 		return null
 	var out := ClassDB.instantiate(NATIVE) as RefCounted
@@ -127,7 +141,8 @@ func field(houses: Array[GlbPlacement], drawn: Array = []) -> RefCounted:
 	for ring: PackedVector2Array in city:
 		out.call(&"add_city", ring)
 	out.call(&"add_lines", lines)
-	var solid: Array[PackedVector2Array] = paved.duplicate()
+	var solid: Array[PackedVector2Array] = paved + corners
+	solid.append_array(lots)
 	for p: GlbPlacement in houses:
 		if p.footprint.size() >= 3:
 			solid.append(p.footprint)
@@ -152,6 +167,7 @@ func encode() -> Dictionary:
 		"paved": paved,
 		"kinds": paved_kinds,
 		"lines": lines,
+		"corners": corners,
 		"strips": strips
 	}
 
@@ -161,7 +177,7 @@ static func decode(data: Variant) -> CityGround:
 	if not data is Dictionary:
 		return null
 	var d := data as Dictionary
-	for key: String in ["rings", "bases", "city", "paved", "kinds", "lines", "strips"]:
+	for key: String in ["rings", "bases", "city", "paved", "kinds", "lines", "corners", "strips"]:
 		if not d.has(key):
 			return null
 	var out := CityGround.new()
@@ -171,5 +187,6 @@ static func decode(data: Variant) -> CityGround:
 	out.paved.assign(d["paved"])
 	out.paved_kinds = d["kinds"]
 	out.lines = d["lines"]
+	out.corners.assign(d["corners"])
 	out.strips = d["strips"]
 	return out

@@ -21,22 +21,27 @@ impl Gate {
         self.conflicts.contains_key(&link)
     }
 
-    pub fn try_enter(&mut self, link: i32, id: i64, now_ms: i64) -> bool {
+    /// Reserves `link` for car `id`; otherwise the car (id) it has to wait for. The cars in
+    /// `past` do not count ([`super::knots`]).
+    pub fn try_enter(&mut self, link: i32, id: i64, now_ms: i64, past: &[i64]) -> Result<(), i64> {
         if let Some(list) = self.conflicts.get(&link) {
-            let other = |&(l, o): &(i32, i64)| o != id && list.contains(&l);
-            if self.urgent.iter().any(other) && !self.urgent.iter().any(|u| u.1 == id) {
-                return false;
+            let other = |u: &&(i32, i64)| u.1 != id && list.contains(&u.0);
+            if let Some(u) = self.urgent.iter().find(other)
+                && !self.urgent.iter().any(|u| u.1 == id)
+            {
+                return Err(u.1);
             }
-            for c in list {
-                if let Some(h) = self.holders.get(c)
-                    && h.iter().any(|(&o, &t)| o != id && now_ms - t < HOLD_MAX_MS)
-                {
-                    return false;
-                }
+            let held = list.iter().filter_map(|c| self.holders.get(c)).flatten();
+            let first = held
+                .filter(|&(o, t)| *o != id && now_ms - t < HOLD_MAX_MS && !past.contains(o))
+                .map(|(o, _)| *o)
+                .min();
+            if let Some(o) = first {
+                return Err(o);
             }
         }
         self.holders.entry(link).or_default().insert(id, now_ms);
-        true
+        Ok(())
     }
 
     pub fn leave(&mut self, link: i32, id: i64) {
@@ -55,11 +60,11 @@ mod tests {
         let mut g = Gate::default();
         g.conflicts.insert(1, vec![2]);
         g.conflicts.insert(2, vec![1]);
-        assert!(g.try_enter(1, 10, 0));
-        assert!(!g.try_enter(2, 99, 10), "still taken");
+        assert_eq!(g.try_enter(1, 10, 0, &[]), Ok(()));
+        assert_eq!(g.try_enter(2, 99, 10, &[]), Err(10), "still taken");
         g.urgent.push((2, 99));
-        assert!(!g.try_enter(1, 11, 20), "no more cars across");
+        assert_eq!(g.try_enter(1, 11, 20, &[]), Err(99), "no more cars across");
         g.leave(1, 10);
-        assert!(g.try_enter(2, 99, 30));
+        assert_eq!(g.try_enter(2, 99, 30, &[]), Ok(()));
     }
 }

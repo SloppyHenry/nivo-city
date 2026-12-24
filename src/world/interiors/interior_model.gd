@@ -12,6 +12,8 @@ const SLOT_ENERGY := 0.35
 const SLOT_RANGE := 4.0
 const CEILING_ENERGY := 1.5
 const CEILING_RANGE := 8.0
+## The ground floor of a house with a basin reaches this far down (m).
+const DUG := 6.0
 
 var key := ""
 var entry: Dictionary = {}
@@ -36,6 +38,7 @@ var _shell: ArrayMesh = null
 var _extra: Array[ArrayMesh] = []
 var _ceiling: ArrayMesh = null
 var _unsplit := false
+var _dug := false
 var _inner_s: Array = []
 var _shell_s: Array = []
 var _extra_s: Array = []
@@ -43,6 +46,8 @@ var _ceiling_s: Array = []
 var _rooms: Array = []
 var _furniture: Array = []
 var _lights: Array[Dictionary] = []
+## Furniture from the list of the house ([HouseList]).
+var pieces: Array[Dictionary] = []
 ## Lights and neon tubes of a pub or club ([VenueLights]).
 var _venue: Array[Dictionary] = []
 var _tubes: Array[Dictionary] = []
@@ -93,7 +98,8 @@ static func from_scene(
 		var light := node as OmniLight3D
 		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
 	root.free()
-	m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
+	if m.pieces.is_empty():
+		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
 
 
@@ -107,7 +113,7 @@ func is_instance() -> bool:
 func floor_data(index: int, with_shell: bool) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	index = clampi(index, 0, floors - 1)
-	var y0 := index * floor_height
+	var y0 := index * floor_height - (DUG if _dug and index == 0 else 0.0)
 	var y1 := y0 + floor_height if floors > 1 else 1000.0
 	var visual: Array[ArrayMesh] = []
 	var solid := []
@@ -143,6 +149,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"lichter": _floor_lights(index, y0, y1),
 		"neon": _tubes,
 		"moebel": furniture,
+		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
@@ -213,6 +220,8 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
+	_dug = ex.has(BuildingPlaces.WATER)
+	pieces = HouseList.read(ex)
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	room_meta = {
