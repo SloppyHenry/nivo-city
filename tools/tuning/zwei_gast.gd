@@ -60,15 +60,7 @@ func _anna() -> void:
 	await _tune(SECOND)
 	_mark("getauscht", SECOND)
 	await _for("Ben_2")
-	var own: Node3D = drive.get("own")
-	var beside := own.position + own.basis.x.normalized() * 1.9
-	_modes().call("put", Vector2(beside.x, beside.z), 0.0, 1)
-	await create_timer(1.0).timeout
-	var d: Vector3 = own.position - _modes().get("avatar").position
-	load("res://src/world/interiors/interior_home.gd").call(
-		"_face", _modes().get("avatar"), atan2(d.x, d.z)
-	)
-	await create_timer(0.5).timeout
+	await _walk_to(drive.get("own"))
 	_modes().call("_enter", 2)
 	await create_timer(1.0).timeout
 	print("NACHT Anna sitzt im eigenen Auto: ", drive.get("driving_own"))
@@ -81,6 +73,33 @@ func _anna() -> void:
 	await create_timer(1.0).timeout
 	_mark("steht", 1)
 	await _for("Ben_4")
+
+
+## On foot to the door of [param own]: the server refuses jumps. Small steps where the way is
+## blocked.
+func _walk_to(own: Node3D) -> void:
+	var goal := own.position + own.basis.x.normalized() * 1.9
+	var stuck := 0
+	for _k: int in 400:
+		var me: Node3D = _modes().get("avatar")
+		var way := Vector2(goal.x - me.position.x, goal.z - me.position.z)
+		if way.length() < 0.4:
+			break
+		var before := me.position
+		me.get("camera").set("yaw", atan2(way.x, way.y))
+		Input.action_press(&"move_forward")
+		await create_timer(0.25).timeout
+		stuck = stuck + 1 if before.distance_to(me.position) < 0.2 else 0
+		if stuck > 3:
+			var step := way.limit_length(0.8)
+			_modes().call("put", Vector2(me.position.x + step.x, me.position.z + step.y), 0.0, 1)
+	Input.action_release(&"move_forward")
+	var to: Vector3 = own.position - _modes().get("avatar").position
+	print("NACHT Anna steht %.1f m neben ihrem Auto" % to.length())
+	load("res://src/world/interiors/interior_home.gd").call(
+		"_face", _modes().get("avatar"), atan2(to.x, to.z)
+	)
+	await create_timer(0.5).timeout
 
 
 func _ben() -> void:
