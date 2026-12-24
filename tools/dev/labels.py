@@ -12,7 +12,7 @@ python3 tools/dev/labels.py [--blender <folder>]          write (run Godot's imp
 python3 tools/dev/labels.py --check [--blender <folder>]  exit 1 if a model or the atlas is off
 
 Frames carry an empty material "vx_bild_<motif>" (blender-pipeline/bpipe/bild.py); it is pointed at
-assets/materials/pictures/<motif>.tres, which shows assets/textures/bilder/<motif>.png. Neon signs,
+assets/materials/pictures/<motif>.tres, which shows assets/textures/bilder/<motif>.webp or .png. Neon signs,
 displays and stained glass shine on their own (GLOW).
 
 Walls, floors and ceilings carry an empty material "vx_flaeche_<name>"; surfaces.py links it and copies
@@ -45,7 +45,7 @@ PICTURE = "vx_bild_"
 PICTURES = "res://assets/materials/pictures/%s.tres"
 PICTURE_MATERIAL = """[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/bilder/%s.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bilder/%s" id="1"]
 
 [resource]
 resource_name = "vx_bild_%s"
@@ -58,6 +58,7 @@ texture_filter = 5
 """
 CUT_OUT = "transparency = 1\ncull_mode = 2\n"
 GLOW = {"neon_": 2.2, "wartenummer": 0.9, "quoten_": 0.9, "glas_": 0.7}
+GLOW |= {"leinwand_": 1.1, "kino_": 0.9, "flug_": 0.9, "radarbild": 0.9, "film_": 0.35}
 BLOCK = re.compile(r"^_subresources=(\{.*?\})$(?=\n\w+/|\n*\Z)", re.M | re.S)
 
 
@@ -92,8 +93,10 @@ def block(names: list[str]) -> str:
 def picture_material(name: str, write: bool) -> str | None:
     """Creates the shared material of a frame's picture; returns the problem."""
     motif = name.removeprefix(PICTURE)
-    if not (REPO / "assets/textures/bilder" / (motif + ".png")).is_file():
-        return "no picture assets/textures/bilder/%s.png" % motif
+    files = [motif + end for end in (".webp", ".png")]
+    picture = next((f for f in files if (REPO / "assets/textures/bilder" / f).is_file()), None)
+    if not picture:
+        return "no picture assets/textures/bilder/%s" % files[0]
     file = REPO / "assets/materials/pictures" / (motif + ".tres")
     if file.is_file():
         return None
@@ -101,7 +104,7 @@ def picture_material(name: str, write: bool) -> str | None:
         return "material pictures/%s.tres missing" % motif
     file.parent.mkdir(parents=True, exist_ok=True)
     glow = next((v for k, v in GLOW.items() if motif.startswith(k)), 0.12)
-    text = PICTURE_MATERIAL % (motif, motif, glow)
+    text = PICTURE_MATERIAL % (picture, motif, glow)
     if motif.startswith("neon_"):
         text += CUT_OUT
     file.write_text(text, encoding="utf-8")
