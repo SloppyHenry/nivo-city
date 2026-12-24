@@ -124,3 +124,28 @@ func test_road_to_the_industrial_east_meets_the_edge_road() -> void:
 		if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(Vector2(451, 0)) < 5.0:
 			degrees.append(graph.degree_of(n))
 	assert_eq(degrees, [4] as Array[int])
+
+
+## The plot of the concert arena is level at 0 m and nothing is planned on it.
+func test_the_arena_plot_is_level_and_kept_free() -> void:
+	var plot := Rect2(459.5, -330.0, 170.0, 132.0)
+	var ground := TerrainCodec.decode(_map().terrain)
+	for x: int in 35:
+		for z: int in 28:
+			var p := plot.position + Vector2(x, z) * 4.8
+			assert_almost_eq(ground.height_at(p.x, p.y), 0.0, 0.0001)
+	assert_eq(MapPlaces.blocked_on(PLAN).size(), 1)
+	var plan := CityPlan.plan_fresh(PLAN)
+	for p: GlbPlacement in plan.placements + plan.kit:
+		var at := Vector2(p.transform.origin.x, p.transform.origin.z)
+		assert_false(plot.has_point(at), "%s/%s" % [p.group, p.model])
+
+
+## The delivery road behind the arena leaves Schlotweg at a junction with three arms.
+func test_the_delivery_road_of_the_arena_meets_schlotweg() -> void:
+	var graph := StreetGraph.build(_plan())
+	var degrees: Array[int] = []
+	for n: int in graph.nodes.size():
+		if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(Vector2(694.4, -264)) < 5.0:
+			degrees.append(graph.degree_of(n))
+	assert_eq(degrees, [3] as Array[int])

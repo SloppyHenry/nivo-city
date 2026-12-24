@@ -112,7 +112,7 @@ static func plan_all(
 	var avoid: Array[PackedVector2Array] = []
 	for pz: StreetPlanData.Plaza in plan.plazas:
 		avoid.append(StreetPlazas.outline(pz))
-	avoid.append_array(track_corridors(plan))
+	avoid.append_array(track_corridors(plan) + MapPlaces.blocked_on(plan_path))
 	var feet := {}
 	var anchors := {}
 	for m: String in IslandPlanner.all_models():

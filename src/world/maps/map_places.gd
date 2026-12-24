@@ -68,6 +68,22 @@ static func blocked_areas(map: MapData) -> Array[PackedVector2Array]:
 	return out
 
 
+## Like [method blocked_areas] for the map behind [param plan_path].
+static func blocked_on(plan_path: String) -> Array[PackedVector2Array]:
+	return blocked_areas(MapSource.map_for(plan_path))
+
+
+## [param list] without what the plan of [param plan_path] put into no-go areas.
+static func keep_off(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPlacement]:
+	var areas := blocked_on(plan_path)
+	if areas.is_empty():
+		return list
+	return list.filter(
+		func(p: GlbPlacement) -> bool:
+			return not in_any(areas, Vector2(p.transform.origin.x, p.transform.origin.z))
+	)
+
+
 ## True if [param p] lies in a no-go area of [param map].
 static func blocked_at(map: MapData, p: Vector2) -> bool:
 	return in_any(blocked_areas(map), p)
