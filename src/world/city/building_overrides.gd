@@ -133,7 +133,7 @@ static func to_placement(entry: Dictionary, rect: Rect2) -> GlbPlacement:
 	var key := str(entry.get("key", ""))
 	p.group = key.get_slice("/", 0)
 	p.model = key.get_slice("/", 1)
-	p.transform = transform_of(entry)
+	p.transform = transform_of(entry, YardModels.lift(key))
 	p.footprint = footprint_of(p.transform, rect)
 	p.area_name = "HANDARBEIT"
 	return p

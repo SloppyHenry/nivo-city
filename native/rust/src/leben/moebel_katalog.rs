@@ -21,19 +21,24 @@ pub struct MoebelDef {
     pub breite: f64,
     pub tiefe: f64,
     pub hoehe: f64,
-    /// `"boden"`, `"teppich"` or `"wand"`.
+    /// `"boden"`, `"teppich"`, `"wand"` or `"decke"` (`einrichtung_decke.rs`).
     pub montage: String,
-    /// Asset subfolder under `assets/models/innen/` (`"wohnungsmoebel"` or `"moebel"`).
+    /// Asset subfolder under `assets/models/innen/` (`"wohnungsmoebel"`, `"moebel"` or a
+    /// folder the piece shares with other buildings).
     pub ordner: String,
     /// Second way of standing: small decor, lamps and plants may also stand on top of a
-    /// carrier (see `ablage`). Derived in [`katalog`].
+    /// carrier (see `ablage`). Derived in [`katalog`] unless the entry says so.
     #[serde(default)]
     pub aufstellbar: bool,
     /// Height of the top surface of tables, chests and shelves that carry small pieces
     /// (`0.0` = carries nothing). Derived in [`katalog`] unless the entry names it, as the
-    /// model is higher than its top (a lamp or books on it).
+    /// model is higher than its top (a lamp or books on it); below zero there: never any.
     #[serde(default)]
     pub ablage: f64,
+    /// Where the spot of the piece (middle of its footprint at the lower end, hung pieces: at
+    /// the ceiling) lies in its model, if not at the origin.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub versatz: Option<[f64; 3]>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -51,6 +56,11 @@ pub struct RaumSpec {
     pub breite: f64,
     pub tiefe: f64,
     pub hoehe: f64,
+    /// Visible underside of the ceiling above the origin of the room (m): what hangs from the
+    /// ceiling is fixed there.
+    pub decke: f64,
+    /// Behind this z the sky is open (roof terrace), nothing can hang there.
+    pub decke_bis: f64,
     pub tuer_x: f64,
     pub tuer_z: f64,
 }
@@ -64,6 +74,8 @@ pub const RAEUME: &[RaumSpec] = &[
         breite: 7.0,
         tiefe: 9.0,
         hoehe: 3.6,
+        decke: BODEN_Y + 3.6,
+        decke_bis: f64::INFINITY,
         tuer_x: -2.5,
         tuer_z: -4.5,
     },
@@ -72,6 +84,8 @@ pub const RAEUME: &[RaumSpec] = &[
         breite: 5.5,
         tiefe: 5.5,
         hoehe: 3.6,
+        decke: BODEN_Y + 3.6,
+        decke_bis: f64::INFINITY,
         tuer_x: 1.75,
         tuer_z: -2.75,
     },
@@ -80,6 +94,8 @@ pub const RAEUME: &[RaumSpec] = &[
         breite: 11.0,
         tiefe: 13.0,
         hoehe: 4.0,
+        decke: BODEN_Y + 4.0,
+        decke_bis: f64::INFINITY,
         tuer_x: 4.5,
         tuer_z: -6.5,
     },
@@ -88,6 +104,8 @@ pub const RAEUME: &[RaumSpec] = &[
         breite: 13.0,
         tiefe: 18.0,
         hoehe: 3.8,
+        decke: BODEN_Y + 3.8,
+        decke_bis: 6.0,
         tuer_x: 5.5,
         tuer_z: -9.0,
     },
@@ -729,6 +747,7 @@ fn legacy_moebel() -> Vec<MoebelDef> {
                 ordner: "moebel".into(),
                 aufstellbar: false,
                 ablage: 0.0,
+                versatz: None,
             },
         )
         .collect()
@@ -744,10 +763,11 @@ pub fn katalog() -> &'static [MoebelDef] {
             }
         }
         for m in &mut out {
-            m.aufstellbar = ist_aufstellbar(m);
+            m.aufstellbar = m.aufstellbar || ist_aufstellbar(m);
             if m.ablage == 0.0 && !m.aufstellbar {
                 m.ablage = ablage_von(m);
             }
+            m.ablage = m.ablage.max(0.0);
         }
         out
     })
@@ -763,9 +783,6 @@ fn ist_aufstellbar(m: &MoebelDef) -> bool {
         && m.breite <= 0.7
         && m.tiefe <= 0.7
         && m.hoehe <= 0.9
-        && !["decken", "pendel", "kronleuchter"]
-            .iter()
-            .any(|w| m.id.contains(w))
 }
 
 /// Top height of tables, chests and shelves (`0.0` for everything else).

@@ -16,6 +16,12 @@ pub struct WaterQueryNative {
     scene: Scene,
 }
 
+impl WaterQueryNative {
+    pub(crate) fn scene(&self) -> &Scene {
+        &self.scene
+    }
+}
+
 #[godot_api]
 impl WaterQueryNative {
     /// Height grid `heights` (`size`, `origin`, `cell`) with its painted water cells `water`.

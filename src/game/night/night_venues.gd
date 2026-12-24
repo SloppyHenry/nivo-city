@@ -43,6 +43,10 @@ class Venue:
 	func lies(i: int) -> bool:
 		return on_cushion(i) and str(stands[i]["art"]) == BuildingPlaces.BED
 
+	## Whether stand [param i] is a cinema seat, whose clip rests on the cushion by itself.
+	func reclines(i: int) -> bool:
+		return on_cushion(i) and str(stands[i]["art"]) == BuildingPlaces.RECLINED
+
 	## Whether stand [param i] belongs to a flat.
 	func in_flat(i: int) -> bool:
 		return bool(stands[i].get("privat", false))
@@ -60,9 +64,12 @@ class Venue:
 	## Where the figure [param body] of a player at stand [param i] is, in the world.
 	func place(i: int, body: Avatar) -> Transform3D:
 		if on_cushion(i):
-			var at_rest := Basis(Vector3.UP, yaw(i))
-			var rest := HomeUseLook.lying(body) if lies(i) else HomeUseLook.sitting(body)
-			return Transform3D(at_rest, xf * (stands[i]["polster"] as Vector3)) * rest
+			var at_rest := Transform3D(
+				Basis(Vector3.UP, yaw(i)), xf * (stands[i]["polster"] as Vector3)
+			)
+			if reclines(i):
+				return at_rest.scaled_local(body.global_basis.get_scale())
+			return at_rest * (HomeUseLook.lying(body) if lies(i) else HomeUseLook.sitting(body))
 		var turn := Basis(Vector3.UP, yaw(i)).scaled(body.global_basis.get_scale())
 		return Transform3D(turn, spot(i))
 

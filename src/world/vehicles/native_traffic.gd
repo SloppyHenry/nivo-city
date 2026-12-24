@@ -55,11 +55,17 @@ static func settle(
 	var types := {}
 	for b: Dictionary in t.sim.call(&"stations"):
 		types[int(b["car"])] = StringName(b["vehicle"])
-	t.native_state = t.sim.call(&"state")
 	for id: int in ids:
-		var driver := NativeDriver.new(t, t.vehicles.size())
-		_attach(t, t.add_driver(driver, Color.WHITE, id, types[id]))
+		append(t, Color.WHITE, id, types[id])
 	return ids
+
+
+## The node of car [param id], which Rust has just added as its last one.
+static func append(t: VehicleTraffic, paint: Color, id: int, typ: StringName) -> Vehicle:
+	t.native_state = t.sim.call(&"state")
+	var car := t.add_driver(NativeDriver.new(t, t.vehicles.size()), paint, id, typ)
+	_attach(t, car)
+	return car
 
 
 ## One step with the levels [param levels]. Rust moves the car nodes; details of the few cars

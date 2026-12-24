@@ -22,6 +22,8 @@ var _car_nodes: Dictionary[int, Vehicle] = {}
 var _car_count: int = -1
 ## Signal byte per car id from the last state (horn, hazard lights, blue light).
 var _car_flags: Dictionary = {}
+## Cars players have taken over ([TakenTraffic]): not here either until the server shows them.
+var _taken: Dictionary[int, bool] = {}
 ## Runaway dogs by person from the last state: {id: Vector2}.
 var _dogs: Dictionary = {}
 
@@ -37,9 +39,25 @@ func receive(text: String) -> void:
 		return
 	active = true
 	_merge(_cars, state["autos"])
+	_follow_taken(state["weg"], state["autos"])
 	_car_flags = state["autoflags"]
 	_merge(_people, state["leute"])
 	_dogs = state["hunde"]
+
+
+## Cars [param gone] leave this traffic, the ones back in [param cars] return to it.
+func _follow_taken(gone: PackedInt32Array, cars: Dictionary) -> void:
+	if not is_instance_valid(life) or life.vehicles == null:
+		return
+	for id: int in gone:
+		_taken[id] = true
+		_cars.erase(id)
+		TakenTraffic.drop(life.vehicles, id)
+		_car_count = -1
+	for id: int in _taken.keys():
+		if cars.has(id) and TakenTraffic.restore(life.vehicles, id):
+			_taken.erase(id)
+			_car_count = -1
 
 
 func _merge(into: Dictionary[int, Dictionary], fresh: Dictionary) -> void:

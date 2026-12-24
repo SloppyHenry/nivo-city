@@ -27,6 +27,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return TuningDesk.answer(core, msg, player)
 	if ShopDesk.handles(type):
 		return ShopDesk.answer(core, msg, player)
+	if StoreDesk.handles(type):
+		return StoreDesk.answer(core, msg, player)
 	if MusicDesk.handles(type):
 		return MusicDesk.answer(core, msg, player)
 	if CinemaDesk.handles(type):

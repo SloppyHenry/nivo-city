@@ -120,7 +120,7 @@ func test_an_order_at_the_counter_is_drunk_at_once_and_everybody_sees_it() -> vo
 
 func test_the_bar_card_offers_only_what_is_consumed_there() -> void:
 	for kind: Dictionary in ShopRules.catalog():
-		if str(kind["id"]) in ShopSpot.COUNTERS:
+		if str(kind["id"]) in NightDesk.COUNTERS:
 			assert_true((kind["sortiment"] as Array).size() >= 4)
 			for w: Dictionary in kind["sortiment"]:
 				assert_eq(str(w["art"]), "verzehr")

@@ -111,7 +111,7 @@ impl NightlifeNative {
     }
 
     /// The people on the chairs of an ordinary house `model` at `at` (x, z), like
-    /// [`Self::guests`]; `seats`: 1 for every place to sit, 0 for one to lie on.
+    /// [`Self::guests`]; `seats`: per place 1 to sit, 2 to recline, 0 for nobody.
     #[func]
     fn sitters(
         model: GString,

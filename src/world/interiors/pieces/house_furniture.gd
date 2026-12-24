@@ -164,18 +164,20 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 	var ends := NEAR + cell
 	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, FAR_MAX)
 	var near_end := ends if piece.far != null else far_end
+	var hall := int(g.get(HallLights.FIELD, 0))
+	var plain := HallLights.look(hall)
 	if piece.near != null:
-		_mesh(piece.near, InteriorPiece.material(), xfs, 0.0, near_end)
+		_mesh(piece.near, plain, xfs, 0.0, near_end)
 	for i: int in piece.extras.size():
 		var look := piece.extra_material(i, str(g["motiv"]))
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
-		_mesh(piece.far, InteriorPiece.material(), xfs, near_end, far_end)
+		_mesh(piece.far, plain, xfs, near_end, far_end)
 	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
 	if piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)
 	for xf: Transform3D in xfs:
-		_light(piece, xf)
+		_light(piece, xf, g)
 
 
 func _mesh(
@@ -238,7 +240,7 @@ static func outline(part: String) -> Array[AABB]:
 	return out
 
 
-func _light(piece: InteriorPiece, xf: Transform3D) -> void:
+func _light(piece: InteriorPiece, xf: Transform3D, g: Dictionary) -> void:
 	for i: int in piece.light_at.size():
 		var at := xf * piece.light_at[i]
 		# A lamp standing in the room lights beside the ceiling light, one on the ceiling does not.
@@ -254,6 +256,8 @@ func _light(piece: InteriorPiece, xf: Transform3D) -> void:
 		light.distance_fade_enabled = true
 		light.distance_fade_begin = LIGHT_FADE
 		light.distance_fade_length = LIGHT_FADE * 0.5
+		if int(g.get(HallLights.FIELD, 0)) > 0:
+			HallLights.join(light, g)
 		add_child(light)
 
 

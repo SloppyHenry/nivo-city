@@ -12,21 +12,17 @@ signal welcomed(state: ClientState)
 signal players_changed(list: Array)
 ## Round-trip time of a `ping` in ms.
 signal ping_measured(ms: float)
-## Name and figure of another player.
 signal profile_received(player_id: String, name: String, avatar: Dictionary)
-## Another player's car build ([TuningRules]); {} = factory.
-signal car_received(player_id: String, plan: Dictionary)
+signal car_received(player_id: String, plan: Dictionary)  # build of a car; {} = factory
 ## Who has the phone out; [param look] is {} when it is put away.
 signal phone_shown(player_id: String, look: Dictionary)
 ## The server rejected a movement; the figure belongs here ({x, z, yaw, modus}).
 signal corrected(spot: Dictionary)
 ## Chat line from the server; empty [param from_name] = message from the server.
 signal chat_received(id: int, from_name: String, text: String)
-## The admin service deleted chat line [param id].
-signal chat_removed(id: int)
+signal chat_removed(id: int)  # the admin service deleted this chat line
 signal disconnected(reason: String)  # the network connection has ended; once
-## Traffic state from the server ([TrafficCodec], Base64).
-signal traffic_received(data: String)
+signal traffic_received(data: String)  # traffic state ([TrafficCodec], Base64)
 ## Apartment state from the server ([HomeMessage]).
 signal home_received(owner_id: String, state: Dictionary)
 ## Answers for one player: taxi price/ride, car located, visit news, bought-flat states, a resident.
