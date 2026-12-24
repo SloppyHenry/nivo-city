@@ -7,6 +7,7 @@ var _nodes: Array[Node] = []
 
 
 func before_each() -> void:
+	HouseOccluder._open.clear()  # rooms of other tests were freed outside the tree
 	BuildingAssets._cache[KEY] = {
 		"cores": PackedVector3Array([Vector3(-4, 0, -3), Vector3(4, 9, 3)])
 	}

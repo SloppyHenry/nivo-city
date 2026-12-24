@@ -16,13 +16,15 @@ func write() -> int:
 
 ## Record of [param key] read from its GLB.
 static func record(key: String) -> Dictionary:
-	return BuildingMeta.encode(
+	var out := BuildingMeta.encode(
 		BuildingAssets.aabb(key),
 		BuildingAssets.footprint(key),
 		BuildingAssets.anchor(key),
 		BuildingAssets.entrances(key),
 		has_lettering(key)
 	)
+	out.merge(places(key))
+	return out
 
 
 ## "group/model" of every GLB under assets/models, without the figure folders.
@@ -39,21 +41,13 @@ static func keys() -> Array[String]:
 
 
 ## True if the GLB brings its own signs: a lettering node ("_schrift", "_schrift_de",
-## extras teil "schrift"), a "schild" node or a light role "neon_schrift". Reads only the
-## glTF JSON chunk. Stored as "schrift" in [BuildingMeta].
+## extras teil "schrift"), a "schild" node or a light role "neon_schrift". Stored as
+## "schrift" in [BuildingMeta].
 static func has_lettering(key: String) -> bool:
-	var f := FileAccess.open(BuildingAssets.path(key), FileAccess.READ)
-	if f == null or f.get_length() <= 20:
+	if not FileAccess.file_exists(BuildingAssets.path(key)):
 		return BuildingMeta.lettering(key)
-	f.seek(12)
-	var n := f.get_32()
-	f.seek(20)
-	var parsed: Variant = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
-	if not parsed is Dictionary:
-		return false
 	var re := RegEx.create_from_string("_schrift(_|$)|schild")
-	for node: Variant in (parsed as Dictionary).get("nodes", []):
-		var d := node as Dictionary
+	for d: Dictionary in gltf_nodes(key):
 		var extras: Dictionary = d.get("extras", {}) if d.get("extras") is Dictionary else {}
 		if re.search(str(d.get("name", ""))) != null or str(extras.get("teil", "")) == "schrift":
 			return true
@@ -61,3 +55,26 @@ static func has_lettering(key: String) -> bool:
 		if roles is Dictionary and (roles as Dictionary).values().has("neon_schrift"):
 			return true
 	return false
+
+
+## Seats and basins of [param key] as [BuildingMeta] stores them ([BuildingPlaces]).
+static func places(key: String) -> Dictionary:
+	for d: Dictionary in gltf_nodes(key):
+		var extras: Variant = d.get("extras")
+		if extras is Dictionary:
+			var e: Dictionary = extras
+			if e.has(BuildingPlaces.SEATS) or e.has(BuildingPlaces.WATER):
+				return BuildingPlaces.encode(e)
+	return {}
+
+
+## The nodes of the GLB of [param key]; reads only its glTF JSON chunk. Empty without a file.
+static func gltf_nodes(key: String) -> Array:
+	var f := FileAccess.open(BuildingAssets.path(key), FileAccess.READ)
+	if f == null or f.get_length() <= 20:
+		return []
+	f.seek(12)
+	var n := f.get_32()
+	f.seek(20)
+	var parsed: Variant = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
+	return (parsed as Dictionary).get("nodes", []) if parsed is Dictionary else []

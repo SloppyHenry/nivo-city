@@ -46,6 +46,11 @@ func open_rooms() -> Dictionary:
 	return out
 
 
+## The interior model of [param v] if it is loaded, else null.
+func model_of(v: NightVenues.Venue) -> InteriorModel:
+	return streamer.loader.model(v.model) if streamer != null else null
+
+
 ## Stands of [param v] taken by players.
 func taken_in(v: NightVenues.Venue) -> PackedInt32Array:
 	var out := PackedInt32Array()
@@ -91,9 +96,7 @@ func _nearest(eye: Vector3) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var rooms := open_rooms()
 	var flat := Vector2(eye.x, eye.z)
-	for v: NightVenues.Venue in venues.list:
-		if v.at.distance_to(flat) > OUTSIDE_M + v.reach:
-			continue
+	for v: NightVenues.Venue in venues.near(flat, OUTSIDE_M):
 		var list := people(v)
 		for k: int in range(0, list.size(), 4):
 			var w := _one(v, list, k, eye, rooms)

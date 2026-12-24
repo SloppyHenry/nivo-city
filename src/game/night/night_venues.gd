@@ -1,7 +1,8 @@
 class_name NightVenues
 extends RefCounted
 ## The pubs, bars and clubs of a city with their stands, built from the placements the same
-## way on the server and on every client. The rules are in Rust (`NightlifeNative`).
+## way on the server and on every client. The rules are in Rust (`NightlifeNative`). Ordinary
+## houses with chairs and beds ([HouseSeats]) belong to it too.
 
 const NATIVE := &"NightlifeNative"
 
@@ -26,6 +27,10 @@ class Venue:
 	func yaw(i: int) -> float:
 		return wrapf(xf.basis.get_euler().y + deg_to_rad(float(stands[i]["rot"])) + PI, -PI, PI)
 
+	## How much further off (m) than others stand [param i] can be taken (wide beds).
+	func slack(_i: int) -> float:
+		return 0.0
+
 	## How full it is at [param hours], 0 = closed.
 	func open(hours: float) -> float:
 		return ClassDB.class_call_static(NATIVE, &"open", model, hours)
@@ -36,6 +41,11 @@ class Venue:
 	) -> PackedFloat32Array:
 		return ClassDB.class_call_static(NATIVE, &"guests", model, at, seconds, hours, rain, taken)
 
+	## Where the figure [param body] of a player at stand [param i] is, in the world.
+	func place(i: int, body: Avatar) -> Transform3D:
+		var turn := Basis(Vector3.UP, yaw(i)).scaled(body.global_basis.get_scale())
+		return Transform3D(turn, spot(i))
+
 	## What a player at stand [param i] does: clip and seconds it has run.
 	func act(i: int, seconds: float) -> PackedFloat32Array:
 		return ClassDB.class_call_static(NATIVE, &"act", model, at, i, seconds)
@@ -44,7 +54,11 @@ class Venue:
 static var _stands: Dictionary[String, Array] = {}
 static var _clips := PackedStringArray()
 
+## Edge (m) of the squares in which [method near] looks up the houses.
+const SQUARE := 64.0
+
 var list: Array[Venue] = []
+var _squares: Dictionary[Vector2i, Array] = {}
 var _by_id: Dictionary[String, Venue] = {}
 
 
@@ -59,19 +73,38 @@ static func of(buildings: Array[GlbPlacement]) -> NightVenues:
 
 ## Takes in the house [param model] at [param xf] if it has stands.
 func add(model: String, xf: Transform3D) -> void:
-	if not (model.begins_with(NightlifeModels.GROUP + "/") or model == PartyShip.MODEL):
+	var night := model.begins_with(NightlifeModels.GROUP + "/") or model == PartyShip.MODEL
+	if not night and BuildingPlaces.seats(model).is_empty():
 		return
-	var v := Venue.new()
+	var v := Venue.new() if night else HouseSeats.new()
 	v.model = model
 	v.xf = xf
 	v.id = InteriorGame.site_id(model, xf)
 	v.at = Vector2(xf.origin.x, xf.origin.z)
-	v.stands = stands_of(model)
+	v.stands = stands_of(model) if night else HouseSeats.stands_of(model)
 	for s: Dictionary in v.stands:
 		var p: Vector3 = s["pos"]
 		v.reach = maxf(v.reach, Vector2(p.x, p.z).length())
 	list.append(v)
 	_by_id[v.id] = v
+	var lo := Vector2i(((v.at - Vector2(v.reach, v.reach)) / SQUARE).floor())
+	var hi := Vector2i(((v.at + Vector2(v.reach, v.reach)) / SQUARE).floor())
+	for x: int in range(lo.x, hi.x + 1):
+		for y: int in range(lo.y, hi.y + 1):
+			_squares.get_or_add(Vector2i(x, y), []).append(v)
+
+
+## The houses with a stand within [param radius] m of [param p] at most.
+func near(p: Vector2, radius: float) -> Array[Venue]:
+	var out: Array[Venue] = []
+	var lo := Vector2i(((p - Vector2(radius, radius)) / SQUARE).floor())
+	var hi := Vector2i(((p + Vector2(radius, radius)) / SQUARE).floor())
+	for x: int in range(lo.x, hi.x + 1):
+		for y: int in range(lo.y, hi.y + 1):
+			for v: Venue in _squares.get(Vector2i(x, y), []):
+				if v.at.distance_to(p) <= v.reach + radius and not out.has(v):
+					out.append(v)
+	return out
 
 
 func venue(id: String) -> Venue:
