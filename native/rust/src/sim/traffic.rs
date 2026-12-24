@@ -70,6 +70,8 @@ pub struct TrafficSim {
     pub services: super::traffic_services::Services,
     /// Vehicles of buildings with bays ([`super::station_runs`]).
     pub stations: super::station_runs::Stations,
+    /// Cars players have taken over ([`super::traffic_taken`]).
+    pub taken: Vec<super::traffic_taken::Taken>,
     next_id: i64,
     pub(super) frame: u64,
     pub shifts: i64,
@@ -102,6 +104,7 @@ impl TrafficSim {
             stalls: Vec::new(),
             services: Default::default(),
             stations: Default::default(),
+            taken: Vec::new(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -149,7 +152,7 @@ impl TrafficSim {
         out
     }
 
-    fn fits(&self, d: &Driver) -> bool {
+    pub(super) fn fits(&self, d: &Driver) -> bool {
         let p = d.position(&self.net);
         self.drivers.iter().all(|o| {
             let q = o.position(&self.net);
