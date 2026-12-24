@@ -3,9 +3,13 @@
 
 Their only source is the folder blender-pipeline/bpipe/daten/flaechen: colour, relief and a list with
 size and roughness. The game gets just the surfaces that a model uses. One UV unit is one tile.
+
+Furniture uses grey tiles in its own colours: "vx_<colour>__<tile>" becomes a material per colour, whose
+colour makes up for the grey of the tile (see src/world/assets/tinted_tile.gd).
 """
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -14,6 +18,12 @@ PREFIXES = ("vx_flaeche_", "vx_kachel_")
 TEXTURES = REPO / "assets/textures/surfaces"
 MATERIALS = REPO / "assets/materials/surfaces"
 MATERIAL = "res://assets/materials/surfaces/%s.tres"
+TINTED = re.compile(r"vx_([0-9a-f]{6})__(\w+)")
+TINTED_MATERIALS = REPO / "assets/materials/furniture"
+TINTED_MATERIAL = "res://assets/materials/furniture/%s.tres"
+# Brightness of the tiles, as in tinted_tile.gd.
+MEAN = (0.8, 0.8, 0.8)
+GROUNDS = {"moebel_rost": (0.7216, 0.6902, 0.6039), "moebel_lochblech": (1.0, 1.0, 1.0)}
 FILES = ("%s_albedo.webp", "%s_normal.png")
 MATERIAL_TEXT = """[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
 
@@ -49,7 +59,50 @@ detect_3d/compress_to=0
 
 def surface(material: str) -> str | None:
     """The surface a GLB material asks for, None if it is no surface."""
+    tinted = TINTED.fullmatch(material)
+    if tinted:
+        return tinted[2]
     return next((material.removeprefix(p) for p in PREFIXES if material.startswith(p)), None)
+
+
+def path(material: str) -> str:
+    """The shared material of the game for the surface [material]."""
+    if TINTED.fullmatch(material):
+        return TINTED_MATERIAL % material
+    return MATERIAL % surface(material)
+
+
+def tinted_material(material: str, write: bool) -> str | None:
+    """Creates the material of a tile in a furniture colour; returns the problem."""
+    found = TINTED.fullmatch(material)
+    if not found:
+        return None
+    plain = (MATERIALS / (found[2] + ".tres")).read_text(encoding="utf-8")
+    color = [int(found[1][i : i + 2], 16) / 255 for i in (0, 2, 4)]
+    ground = GROUNDS.get(found[2], MEAN)
+    color = [_to_srgb(_to_linear(c) / _to_linear(g)) for c, g in zip(color, ground)]
+    text = plain.replace('resource_name = "vx_flaeche_%s"' % found[2], 'resource_name = "%s"' % material)
+    # The models carry the shading of their corners in the vertex colours.
+    text = text.replace(
+        "albedo_texture =",
+        "vertex_color_use_as_albedo = true\nalbedo_color = Color(%.5g, %.5g, %.5g, 1)\nalbedo_texture =" % tuple(color),
+    )
+    file = TINTED_MATERIALS / (material + ".tres")
+    if file.is_file() and file.read_text(encoding="utf-8") == text:
+        return None
+    if not write:
+        return "material furniture/%s.tres missing or outdated" % material
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text, encoding="utf-8")
+    return None
+
+
+def _to_linear(c: float) -> float:
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _to_srgb(c: float) -> float:
+    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
 
 
 def installed(name: str) -> bool:

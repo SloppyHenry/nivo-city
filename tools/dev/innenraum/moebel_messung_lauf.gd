@@ -65,7 +65,7 @@ func _hall() -> void:
 		for i: int in side * side:
 			var at := [(i % side - side * 0.5) * step, floorf(float(i) / side - side * 0.5) * step]
 			var place := [0, 0, at[0], at[1], 0.0, (i * 37) % 360]
-			HouseList._sort_in(groups, parts[(i * 7) % mini(parts.size(), 120)], place)
+			HouseList._sort_in(groups, parts[(i * 7) % mini(parts.size(), 120)], place, 0)
 		var list: Array = groups.values()
 		for g: Dictionary in list:
 			g["mid"] = (g["xfs"][0] as Transform3D).origin

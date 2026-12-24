@@ -9697,10 +9697,10 @@
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/schreibtisch_holz.glb": {
-      "file": "schreibtisch_holz.glb",
+      "file": "export/wohnungsmoebel/schreibtisch_holz.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "94ff6c735fbd1be44978857976939eb94b7348c2e1277cb57026a4b23b979e5c",
-      "source_package": "neonpixel-wohnungsmoebel"
+      "sha256": "c72e4cce987587aa6ac385fe030653c8372727d378d0b795b8f25becca156047",
+      "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/schreibtisch_luxus.glb": {
       "file": "schreibtisch_luxus.glb",
@@ -9805,10 +9805,10 @@
       "source_package": "neonpixel-wohnungsmoebel"
     },
     "innen/wohnungsmoebel/sofa_3sitzer_grau.glb": {
-      "file": "sofa_3sitzer_grau.glb",
+      "file": "export/wohnungsmoebel/sofa_3sitzer_grau.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "9aba91f162929a52e1fe8e87fe8df1691b4d36a3d48af051088eaf30cf556814",
-      "source_package": "neonpixel-wohnungsmoebel"
+      "sha256": "95eb6bee0a1795b6cbc07513390189e56a694dc818f4fe8795f9a36cc0b2edf4",
+      "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/sofa_3sitzer_terrakotta.glb": {
       "file": "sofa_3sitzer_terrakotta.glb",
@@ -15910,25 +15910,25 @@
     "wachen/bld_feuerwehr.glb": {
       "file": "bld_feuerwehr.glb",
       "group": "wachen",
-      "sha256": "691799788f32ba9bc427ae39b72975f3d7ba21d7851ad76e54cb9993165f593c",
+      "sha256": "047e6890684e9475c51b6775e9fe38f99845d22a9dc0853719dbc4c1ffe61f18",
       "source_package": "nivocity-wachen"
     },
     "wachen/bld_klinik.glb": {
       "file": "bld_klinik.glb",
       "group": "wachen",
-      "sha256": "53afc4f6ddd5e1a0c774a754cddf80b3836c8d1823e39883da75ea43c6d1c161",
+      "sha256": "0a3b31100a58af9c582948d5f973d83cee6f13a84cfea479c7f748afd2d71ebd",
       "source_package": "nivocity-wachen"
     },
     "wachen/bld_polizei.glb": {
       "file": "bld_polizei.glb",
       "group": "wachen",
-      "sha256": "dfd34c1e5c4aa2036cf71398c193414879bf786154a3ca0e34418d1556bf7261",
+      "sha256": "b1ead752c3305a5be17c4163b24e91328738b1630c80392638468ed8127ef4cd",
       "source_package": "nivocity-wachen"
     },
     "wachen/bld_rettungswache.glb": {
       "file": "bld_rettungswache.glb",
       "group": "wachen",
-      "sha256": "4d0d28484889bdb2c5796adb15d2c374a0ba5237a885fe24c4d2f6c56f74f5a1",
+      "sha256": "efe50663a767e20aac09c0522e0f58c2e70d29a8a4f279d1d244a36424ee2d1e",
       "source_package": "nivocity-wachen"
     },
     "wahrzeichen/bahnsteige.glb": {
