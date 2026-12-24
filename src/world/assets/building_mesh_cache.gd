@@ -39,8 +39,11 @@ static func read(glb: String, language: String = "") -> BuildingMeshCache:
 	return res
 
 
-## Stores [entry] atomically (.tmp.res first, then rename); false on error.
+## Stores [entry] atomically (.tmp.res first, then rename); false on error. Without
+## the native library nothing is stored: its parts of the entry (neon, inner boxes) are missing.
 static func write(glb: String, entry: BuildingMeshCache, language: String = "") -> bool:
+	if not ClassDB.class_exists(CityNeon.NATIVE):
+		return false
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var p := _path(glb, language)
 	var tmp := p.get_basename() + ".tmp.res"
