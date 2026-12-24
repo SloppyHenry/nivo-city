@@ -189,6 +189,24 @@ func test_colors_of_the_figures_fill_the_shader() -> void:
 		assert_eq(colors.size(), AudienceFigure.LOOKS)
 
 
+func test_hall_light_goes_down_for_the_bands() -> void:
+	var light := ArenaLight.new()
+	light.follow(0.1, true)
+	var up := light.hall[0].light_energy
+	light.follow(1.0)
+	assert_almost_eq(light.hall[0].light_energy, up, 0.001, "nothing jumps")
+	light._process(ArenaLight.FADE_S * 0.1)
+	assert_true(light.hall[0].light_energy < up)
+	light._process(ArenaLight.FADE_S)
+	assert_almost_eq(light.hall[0].light_energy, up * ArenaLight.SHOW_LEVEL, 0.001)
+	assert_almost_eq(light.foyer[0].light_energy, ArenaLight.FOYER_ENERGY, 0.001)
+	light.guided = true
+	light.level = 0.7
+	light.follow(0.1)
+	assert_almost_eq(light.level, 0.7, 0.001, "the light show leads")
+	light.free()
+
+
 func test_no_grass_grows_on_the_lot() -> void:
 	var ground := CityGround.new()
 	ground.rings = [

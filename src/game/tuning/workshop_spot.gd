@@ -63,6 +63,8 @@ func _near() -> bool:
 	var avatar := modes.avatar
 	if _picture == null or avatar == null or not home.is_inside():
 		return false
+	if home.furnishing.aimed != null:
+		return false
 	var at := _picture.global_position
 	var delta := Vector2(at.x - avatar.position.x, at.z - avatar.position.z)
 	if delta.length() > REACH:
@@ -78,12 +80,12 @@ func _place_picture() -> void:
 		return
 	var out := _room.door_outward()
 	var along := Vector3(-out.z, 0.0, out.x)
-	var b := _room.model.bounds.grow(-SIZE.x * 0.5 - 0.1)
 	var door := _room.door_point()
-	var side := beside(HomePlace.reach(b, door, along), HomePlace.reach(b, door, -along))
+	var side := side_in(_room)
 	_picture = Node3D.new()
 	_picture.name = "AutoBild"
 	_room.add_child(_picture)
+	HomeUseAim.add_rival(_picture, REACH)
 	_picture.position = door - out * 0.04 + along * side + Vector3.UP * HEIGHT_M
 	_picture.look_at(_picture.global_position - _room.global_basis * out, Vector3.UP)
 	var frame := MeshInstance3D.new()
@@ -101,6 +103,15 @@ func _place_picture() -> void:
 	art.position.z = -0.02
 	art.rotation.y = PI
 	_picture.add_child(art)
+
+
+## Where the picture hangs in [param room]: metres along the door wall from the door.
+static func side_in(room: InteriorRoom) -> float:
+	var out := room.door_outward()
+	var along := Vector3(-out.z, 0.0, out.x)
+	var b := room.model.bounds.grow(-SIZE.x * 0.5 - 0.1)
+	var door := room.door_point()
+	return beside(HomePlace.reach(b, door, along), HomePlace.reach(b, door, -along))
 
 
 ## Metres along the door wall from the door to the picture, with [param right] and

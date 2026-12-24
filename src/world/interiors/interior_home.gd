@@ -13,8 +13,7 @@ signal left
 const DATA := "res://resources/interiors/wohnungen.json"
 const FADE := 0.2
 const LOAD_TIMEOUT_MS := 15000
-## The interaction works this close to the apartment door.
-const DOOR_REACH := 1.6
+const DOOR_REACH := 1.6  ## The interaction works this close to the apartment door.
 ## Reach for the wall picture / editor trigger (m).
 const TRIGGER_REACH := 2.4
 ## Location the client reports; the server fills in its own id.
@@ -87,7 +86,8 @@ func room() -> InteriorRoom:
 
 ## Is [p] at the apartment door (inside)?
 func at_door(p: Vector3) -> bool:
-	return not pets_aimed and not garage_aimed and door_gap(p) <= DOOR_REACH
+	var other := pets_aimed or garage_aimed or furnishing.aimed != null
+	return not other and door_gap(p) <= DOOR_REACH
 
 
 ## Distance (m) from [param p] to the apartment door inside, INF without an apartment.
@@ -117,7 +117,7 @@ func apply_state(owner: String, stand: Dictionary) -> void:
 	_pending_state = stand.duplicate(true)
 	var r := room()
 	if r != null and r.floor_node() != null:
-		furnishing.apply(r, _pending_state)
+		furnishing.update(r, _pending_state)
 
 
 ## Apartment model for the house [param house_id] ("group/model@x,z"); start
