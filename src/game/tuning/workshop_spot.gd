@@ -6,10 +6,14 @@ extends Node
 
 ## Picture beside the door: sideways from the door centre, height, size.
 const SIDE_M := 2.0
+## Least distance (m) from the door centre in a narrow room.
+const SIDE_MIN := 1.3
 const HEIGHT_M := 1.5
 const SIZE := Vector2(0.9, 0.6)
 const REACH := 1.5
-const FACING := 0.3
+## The figure has to look right at the picture: the notice of the animal shelter ([PetHome])
+## hangs close by and has the same key.
+const FACING := 0.85
 
 var home: InteriorHome
 var modes: PlayerModeSwitch
@@ -43,6 +47,7 @@ func _physics_process(_delta: float) -> void:
 	if room != _room:
 		_room = room
 		_place_picture()
+	home.garage_aimed = _near()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -73,10 +78,13 @@ func _place_picture() -> void:
 		return
 	var out := _room.door_outward()
 	var along := Vector3(-out.z, 0.0, out.x)
+	var b := _room.model.bounds.grow(-SIZE.x * 0.5 - 0.1)
+	var door := _room.door_point()
+	var side := beside(HomePlace.reach(b, door, along), HomePlace.reach(b, door, -along))
 	_picture = Node3D.new()
 	_picture.name = "AutoBild"
 	_room.add_child(_picture)
-	_picture.position = _room.door_point() - out * 0.04 + along * SIDE_M + Vector3.UP * HEIGHT_M
+	_picture.position = door - out * 0.04 + along * side + Vector3.UP * HEIGHT_M
 	_picture.look_at(_picture.global_position - _room.global_basis * out, Vector3.UP)
 	var frame := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -93,6 +101,15 @@ func _place_picture() -> void:
 	art.position.z = -0.02
 	art.rotation.y = PI
 	_picture.add_child(art)
+
+
+## Metres along the door wall from the door to the picture, with [param right] and
+## [param left] m of wall there: [constant SIDE_M] to the right, else to the left, else as far
+## as the longer side allows.
+static func beside(right: float, left: float) -> float:
+	if right >= SIDE_M or left >= SIDE_M:
+		return SIDE_M if right >= SIDE_M else -SIDE_M
+	return maxf(right, SIDE_MIN) if right >= left else -maxf(left, SIDE_MIN)
 
 
 func _open() -> void:

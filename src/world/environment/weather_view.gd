@@ -82,7 +82,9 @@ func _ready() -> void:
 	add_child(_trails)
 	add_child(_shelter)
 	add_child(waves)
-	add_child(WaterSplash.new())
+	var splash := WaterSplash.new()
+	add_child(splash)
+	add_child(BoatTrail.new(splash))
 	add_child(WaterSounds.new())
 	if Engine.has_meta(&"weather_forced"):
 		forced = str(Engine.get_meta(&"weather_forced"))

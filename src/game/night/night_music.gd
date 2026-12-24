@@ -103,6 +103,11 @@ func _choose() -> void:
 			_player.seek(int(now["position_ms"]) / 1000.0)
 
 
+## The house heard from outside, "" for none.
+func house() -> String:
+	return _venue.id if _venue != null and _player.playing else ""
+
+
 ## What the house plays at this moment ([method MusicRules.view]).
 func _programme() -> Dictionary:
 	var now := MusicRules.server_ms(client.state.music)

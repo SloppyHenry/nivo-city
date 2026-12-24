@@ -52,6 +52,18 @@ vec3 field_wave(vec3 w) {
 	return vec3(s, foam) * fade;
 }
 
+// 0 where a boat's hull holds the water out (no water inside the boat), else 1.
+float field_held(vec3 w) {
+	if (wave_info.x < 0.5) {
+		return 1.0;
+	}
+	vec2 uv = (w.xz - wave_area.xy) / wave_area.z;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || abs(w.y - wave_area.w) > 0.6) {
+		return 1.0;
+	}
+	return textureLod(wave_map, uv, 0.0).a;
+}
+
 // One layer of rain rings: world slope at p.
 vec2 rain_layer(vec2 p, float rain, float seed) {
 	vec2 cell = floor(p / RAIN_CELL);
