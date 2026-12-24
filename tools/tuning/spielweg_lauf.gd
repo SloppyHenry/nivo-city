@@ -26,7 +26,8 @@ func start() -> void:
 
 
 func _boot() -> bool:
-	for i: int in 4000:
+	var t_end := Time.get_ticks_msec() + 240000
+	while Time.get_ticks_msec() < t_end:
 		await get_tree().process_frame
 		_world = get_tree().current_scene
 		if _world == null or not _world.has_node("Werkstatt") or WorldLoadScreen.is_active():
@@ -36,10 +37,11 @@ func _boot() -> bool:
 		_drive = _world.get_node("DriveController")
 		_client = _world.get_node("GameClient")
 		_spot = _world.get_node("Werkstatt")
-		if i > 300 and _client.state.welcomed and _modes.avatar != null:
+		if _client.state.welcomed and _modes.avatar != null:
 			break
 	if _spot == null or _modes.avatar == null:
 		return false
+	await _wait(5.0)
 	var core: ServerCore = _world.find_children("*", "GameHost", true, false)[0].server_core()
 	core.record(GameMessage.LOCAL_PLAYER).wallet.cash = CASH
 	# Asking for the build one already has costs nothing and brings a fresh state.

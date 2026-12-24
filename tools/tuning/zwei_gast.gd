@@ -41,7 +41,10 @@ func _go() -> void:
 	print("NACHT %s: verbunden" % _name)
 	_modes().get_parent().get_node("PixelViewport/SubViewport/Scene3D").add_child(_cam)
 	await create_timer(8.0).timeout
-	await (_anna() if _name == "Anna" else _ben())
+	if _name == "Anna":
+		await _anna()
+	else:
+		await _ben()
 	quit()
 
 
@@ -66,7 +69,7 @@ func _anna() -> void:
 		"_face", _modes().get("avatar"), atan2(d.x, d.z)
 	)
 	await create_timer(0.5).timeout
-	_modes().call("_enter", 1)
+	_modes().call("_enter", 2)
 	await create_timer(1.0).timeout
 	print("NACHT Anna sitzt im eigenen Auto: ", drive.get("driving_own"))
 	Input.action_press(&"car_forward")
@@ -122,7 +125,7 @@ func _say(step: String, car: Node3D, plan: Dictionary) -> void:
 			missing.append(slot)
 	if plan.has("felge") and car.find_child("Felge", true, false) == null:
 		missing.append("felge")
-	var ok := typ == plan["modell"] and missing.is_empty()
+	var ok: bool = typ == plan["modell"] and missing.is_empty()
 	print("NACHT %s Ben %s: %s, fehlt %s" % ["ok" if ok else "FEHLER", step, typ, missing])
 	var at := car.global_position
 	_cam.look_at_from_position(at + Vector3(3.6, 2.6, 5.2), at + Vector3.UP * 0.6)
