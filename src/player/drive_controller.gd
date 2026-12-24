@@ -156,6 +156,7 @@ func build_car(color: Color, typ: StringName, pos: Vector2, yaw: float) -> Playe
 	var made := PlayerCar.new()
 	_city.get_parent().add_child(made)
 	made.setup(color, _city.lots, MAP_HALF, typ)
+	TakenCar.mark(made, typ, color)
 	made.walls = _city.walls
 	made.solids = _city.solids
 	made.place(pos, yaw)

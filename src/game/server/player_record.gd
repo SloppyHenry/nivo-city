@@ -56,9 +56,10 @@ var switched_at: float = 0.0
 var taxi_m: float = 0.0
 ## Metres driven since the last booking ([MobilDesk]).
 var drive_m: float = 0.0
-## Mode (-1 without a position) and position before the last accepted report.
+## Mode (-1 without a position), position and facing before the last accepted report.
 var last_mode: int = -1
 var last_position := Vector2.ZERO
+var last_yaw := 0.0
 ## The route {ziel, punkte, meter}, {} without a goal; not saved.
 var navi: Dictionary = {}
 var navi_checked: float = -INF
@@ -67,11 +68,23 @@ var navi_routed: float = -INF
 var drive_y := NAN
 ## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
 var borrowed_car: bool = false
+## The car taken over from the traffic {typ, farbe} while driving it, and the last one left
+## standing {typ, farbe, x, z, yaw} ([TakenCar]); not saved.
+var taken_car: Dictionary = {}
+var left_car: Dictionary = {}
 
 
 func _init(player_id: String = "") -> void:
 	id = player_id
 	musik = MusicRules.sanitize({})
+
+
+## Leaves the session: position unknown, cars taken over from the traffic are gone.
+func sign_off() -> void:
+	connected = false
+	has_position = false
+	taken_car = {}
+	left_car = {}
 
 
 ## Takes over an accepted position.
@@ -82,6 +95,7 @@ func move_to(pos: Vector2, heading: float, new_mode: int, time: float) -> void:
 	elif mode == PlayerModeSwitch.Mode.TAXI:
 		taxi_m = 0.0  # got out: the rest of the ride is gone
 	last_position = position
+	last_yaw = yaw
 	position = pos
 	yaw = heading
 	mode = new_mode

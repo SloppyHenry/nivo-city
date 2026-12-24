@@ -230,7 +230,9 @@ func test_other_players_see_the_new_car() -> void:
 	if not TuningRules.available():
 		return
 	var parked := RemoteParkedCars.new()
-	parked.set_spot("p2", {"x": 4.0, "z": 7.0, "yaw": 1.0})
+	var other := {"typ": "car_minivan", "farbe": "22c7e8", "x": 9.0, "z": 7.0, "yaw": 0.0}
+	parked.set_spot("p2", {"x": 4.0, "z": 7.0, "yaw": 1.0, "fremd": other})
+	assert_eq(parked.get_child_count(), 2, "own car and one taken over")
 	var plan := {"modell": "car_roadster", "spoiler": "nc_heck_ducktail"}
 	parked.set_plan("p2", TuningRules.sanitize(plan))
 	var car: Node3D = parked.get_child(parked.get_child_count() - 1)
@@ -238,7 +240,7 @@ func test_other_players_see_the_new_car() -> void:
 	assert_eq(model.model.typ, &"car_roadster")
 	assert_eq(Vector2(car.position.x, car.position.z), Vector2(4.0, 7.0), "at the same place")
 	assert_true(model.scene.find_child("Tuning_nc_heck_ducktail", true, false) != null)
-	assert_eq(parked.points().size(), 1, "and only once")
+	assert_eq(parked._cars.size(), 2, "and only once, the other car stays")
 	parked.free()
 	var driver := RemotePlayer.new()
 	driver.setup("p2", "Ben")
