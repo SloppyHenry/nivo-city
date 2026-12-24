@@ -2481,8 +2481,13 @@
     "breite": 0.88,
     "tiefe": 0.94,
     "hoehe": 0.7,
-    "montage": "boden",
-    "ordner": "wohnungsmoebel"
+    "montage": "decke",
+    "ordner": "wohnungsmoebel",
+    "versatz": [
+      0.0,
+      0.7,
+      0.0
+    ]
   },
   {
     "id": "lampe_schrott",
