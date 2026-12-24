@@ -34,6 +34,8 @@ pub struct Place {
     pub line: Vec<usize>,
     /// Taken spots: seats of a bench, standing spots around a counter (bit per spot).
     pub hang: u16,
+    /// Marked queue spots in front of the house, door first (empty: along the facade).
+    pub queue: Vec<[f32; 2]>,
 }
 
 impl Place {

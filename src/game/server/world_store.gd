@@ -15,6 +15,8 @@ const BROKEN := "welt.sqlite.defekt"
 const VERSION := 1
 ## Copy of the state from before stored homes were converted to other room sizes (`masse`).
 const BEFORE_REBUILD := "welt.sqlite.vor_masse_%d"
+## Copy of the state from before homes moved to other houses ([HomeMove]), one per day.
+const BEFORE_MOVE := "welt.sqlite.vor_umzug_%s"
 const MAX_BYTES := 8 * 1024 * 1024
 
 ## Root folder; tests set their own.
@@ -45,6 +47,7 @@ static func capture(core: ServerCore) -> Dictionary:
 		"spieler": players,
 		"markt": core.market,
 		"wohnungen": core.homes_state,
+		"parkanlagen": ParkingDesk.save(core),
 	}
 
 
@@ -55,6 +58,7 @@ static func apply(core: ServerCore, data: Dictionary) -> void:
 	core.market = MarketRules.sanitize(market if market is Dictionary else {})
 	var homes: Variant = data.get("wohnungen")
 	core.homes_state = HomeRules.sanitize(homes if homes is Dictionary else {})
+	ParkingDesk.restore(core, data.get("parkanlagen"))
 	var players: Variant = data.get("spieler")
 	if not players is Dictionary:
 		return
@@ -105,7 +109,7 @@ static func read(world: String) -> Dictionary:
 ## Loading converts homes stored for other room sizes for good, and an older game can't read
 ## them back: the file as it was stays next to the world, once per conversion.
 static func _keep_before_rebuild(target: String, data: Dictionary) -> void:
-	var size := _rebuild_to(data.get("wohnungen"))
+	var size := HomeRules.rebuild_to(data.get("wohnungen"))
 	if size == 0:
 		return
 	var copy := target.get_base_dir().path_join(BEFORE_REBUILD % size)
@@ -117,19 +121,19 @@ static func _keep_before_rebuild(target: String, data: Dictionary) -> void:
 		push_warning("Sicherung vor dem Umbau der Wohnungen fehlgeschlagen: %s" % copy)
 
 
-## Room sizes (`masse`) the stored [param homes] get on loading; 0 if nothing changes.
-static func _rebuild_to(homes: Variant) -> int:
-	if not homes is Dictionary:
-		return 0
-	var old: Variant = (homes as Dictionary).get("eintraege")
-	if not old is Dictionary:
-		return 0
-	var fresh: Dictionary = HomeRules.sanitize(homes).get("eintraege", {})
-	for key: String in fresh:
-		var size := int((fresh[key] as Dictionary).get("masse", 1))
-		if size > int(((old as Dictionary)[key] as Dictionary).get("masse", 1)):
-			return size
-	return 0
+## Keeps the file of [param world] as it was before homes moved ([HomeMove]).
+static func keep_before_move(world: String) -> void:
+	var target := path(world)
+	if target.is_empty() or not FileAccess.file_exists(target):
+		return
+	var day := Time.get_date_string_from_system()
+	var copy := target.get_base_dir().path_join(BEFORE_MOVE % day)
+	if FileAccess.file_exists(copy):
+		return
+	if DirAccess.copy_absolute(target, copy) == OK:
+		print("SERVER Sicherung vor dem Umzug von Wohnungen: %s" % copy)
+	else:
+		push_warning("Sicherung vor dem Umzug von Wohnungen fehlgeschlagen: %s" % copy)
 
 
 ## Reads a legacy `welt.json`, stores it as SQLite and renames the file; {} if none.

@@ -31,7 +31,7 @@ static func top_bar(root: Control, cb: Dictionary) -> Dictionary:
 	row.add_theme_constant_override("separation", 4)
 	p.add_child(row)
 	BuildDockLayout.icon(row, &"home", 11.0, NeonMenuStyle.heading_color)
-	BuildDockLayout.label(row, "EINRICHTEN", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
+	BuildDockLayout.label(row, "Einrichten", NeonMenuStyle.SIZE_ROW, NeonPalette.MOON, true)
 	var title := BuildDockLayout.label(row, "", NeonMenuStyle.SIZE_SMALL, NeonPalette.UI_TEXT_DIM)
 	title.name = "Wohnung"
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -118,7 +118,7 @@ static func card(it: Dictionary, active: bool, cb: Callable) -> Button:
 	var price_l := BuildDockLayout.label(col, price, 5, price_col)
 	price_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if bool(it.get("fav", false)):
-		var heart := NeonVectorIcon.new(&"heart_fill", NeonPalette.NEON_PINK, 6.0, 1.0)
+		var heart := UiIcon.new(&"heart_fill", NeonPalette.NEON_PINK, 6.0)
 		heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		heart.position = Vector2(2.0, 2.0)
 		heart.size = Vector2(7.0, 7.0)
@@ -128,6 +128,8 @@ static func card(it: Dictionary, active: bool, cb: Callable) -> Button:
 
 
 static func _picture(it: Dictionary) -> Control:
+	if HomeSurfaceLook.has(str(it.get("key", ""))):
+		return _surface_picture(str(it["key"]))
 	if it.has("swatch"):
 		var sw := ColorRect.new()
 		sw.color = it["swatch"] as Color
@@ -138,6 +140,18 @@ static func _picture(it: Dictionary) -> Control:
 	pic.texture = BuildDockItems.tex(it)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pic
+
+
+## A piece of the wallpaper or floor as it looks in the room.
+static func _surface_picture(key: String) -> TextureRect:
+	var pic := TextureRect.new()
+	pic.texture = HomeSurfaceLook.texture(key)
+	pic.self_modulate = HomeSurfaceLook.tint(key)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return pic

@@ -14,7 +14,13 @@ void fragment() {
 	vec3 along = vec3(-side.z, 0.0, side.x);
 	vec3 up = normalize(vec3(0.0, 1.0, 0.0)
 		+ (side * slope.x + along * slope.y) * wave_strength * mix(1.0, 0.12, calm));
+	// Waves from movement and rain rings (water_waves.gdshaderinc), slopes in world space.
+	vec3 moved = field_wave(world);
+	vec2 stir = moved.xy + rain_rings(world.xz, dist);
+	vec3 still = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
+	up = normalize(up - vec3(stir.x, 0.0, stir.y));
 	vec3 n = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
+	vec3 nr = n;
 
 	// Depth straight down below this pixel, in m.
 	float deep = COLOR.r * 4.0;
@@ -30,25 +36,34 @@ void fragment() {
 	}
 	float murk = 1.0 - exp(-deep / CLEAR * 1.8);
 	vec3 body = mix(shallow_color, deep_color * 0.6, smoothstep(0.0, 0.9, murk)) * body_glow;
-	body *= 1.0 + 0.5 * (slope.x + slope.y) * (1.0 - calm);
+	// Flank of the moved water: > 0 where it faces the camera, so one side of a ring is lighter,
+	// the other darker, and the calm water shows between them.
+	vec3 eye = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+	float flank = dot(stir, normalize(eye.xz + vec2(0.0001))) * 1.1;
+	body *= 1.0 + (0.5 * (slope.x + slope.y) + flank) * (1.0 - calm);
 
 	// A narrow quiet seam at the edge, white water on rapids.
 	float froth = 0.5 + 0.5 * slope.x + 0.3 * slope.y;
 	float seam = has_bed ? smoothstep(0.0, 0.06, deep) * (1.0 - smoothstep(0.08, 0.3, deep)) : 0.0;
 	float white = grade * smoothstep(0.45, 0.85, froth);
 	float foam = clamp(seam * smoothstep(0.3, 0.8, froth) * 0.35 * (1.0 - calm) + white, 0.0, 0.8);
+	foam = max(foam, foam_flakes(world.xz, moved.z));
 
 	NORMAL = n;
 	ALBEDO = mix(deep_color * 0.5, foam_color, foam);
 	ROUGHNESS = mix(0.13, 0.32, calm) + foam * 0.5;
 	ALPHA = max(murk, foam) * edge;
 	vec3 glow = mix(body, foam_color * 0.22, foam);
-	float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
-	vec3 dir = reflect(-VIEW, n);
+	// Moved water may brighten the reflection only softly above the calm surface.
+	float calm_f = 0.02 + 0.98 * pow(1.0 - clamp(dot(still, VIEW), 0.0, 1.0), 5.0);
+	float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(nr, VIEW), 0.0, 1.0), 5.0);
+	float lift = max(fresnel - calm_f, 0.0);
+	fresnel = min(fresnel, calm_f) + lift * 0.12 / (0.12 + lift);
+	vec3 dir = reflect(-VIEW, nr);
 	vec3 dir_world = (INV_VIEW_MATRIX * vec4(dir, 0.0)).xyz;
 	dir_world.y = abs(dir_world.y);
-	float flat_view = 1.0 - clamp(dot(n, VIEW), 0.0, 1.0);
-	vec3 sheen = sky_color * sky_glow * flat_view * flat_view * (0.7 + 0.9 * (slope.x + slope.y));
+	float flat_view = 1.0 - clamp(dot(nr, VIEW), 0.0, 1.0);
+	vec3 sheen = sky_color * sky_glow * flat_view * flat_view * (0.7 + 0.9 * (slope.x + slope.y) + flank);
 	sheen = max(sheen, vec3(0.0));
 	vec4 city = vec4(0.0);
 	float beyond = 1.0;
@@ -83,5 +98,7 @@ void fragment() {
 	SPECULAR *= (1.0 - seen.a) * edge;
 	ALPHA = 1.0;
 #endif
-	EMISSION = glow + sheen + lights;
+	// A faint bright ridge on steep crests of the moved water.
+	float crest = smoothstep(0.3, 0.4, length(stir)) * edge * (1.0 - calm);
+	EMISSION = glow + sheen + lights + foam_color * crest * 0.04;
 }

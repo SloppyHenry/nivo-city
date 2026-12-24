@@ -858,99 +858,75 @@
 				"rot": -0.0
 			},
 			{
-				"key": "stadtbauten/gruenderzeit",
-				"x": -172.0,
-				"z": 170.97,
-				"rot": -0.0
+				"key": "altstadt/haus_durchfahrt",
+				"x": -179.5,
+				"z": 128.65,
+				"rot": 180.0
 			},
 			{
 				"key": "haeuser/stadthaus_wohnen",
-				"x": -181.0,
-				"z": 129.4,
-				"rot": 180.0
-			},
-			{
-				"key": "hinterhoefe/garage_box",
-				"x": -174.5,
-				"z": 130.65,
-				"rot": 180.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": -224.35,
-				"z": -123.0,
+				"x": -220.6,
+				"z": -135.0,
 				"rot": 270.0
 			},
 			{
-				"key": "altstadt/haus_buch",
-				"x": -221.47,
-				"z": -102.5,
+				"key": "altstadt/haus_hoch",
+				"x": -177.53,
+				"z": -117.5,
+				"rot": 90.0
+			},
+			{
+				"key": "haeuser/stadthaus_laden",
+				"x": -220.6,
+				"z": -34.5,
 				"rot": 270.0
 			},
 			{
 				"key": "stadtbauten/lagerhalle",
 				"x": -175.4,
-				"z": -110.0,
+				"z": -12.0,
 				"rot": 90.0
 			},
 			{
-				"key": "altstadt/haus_buch",
-				"x": -178.53,
-				"z": -92.5,
-				"rot": 90.0
+				"key": "industrie/containerstapel",
+				"x": -220.6,
+				"z": 68.87,
+				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_bar",
-				"x": -220.47,
-				"z": -35.5,
-				"rot": 270.0
+				"x": -179.53,
+				"z": 72.5,
+				"rot": 90.0
 			},
 			{
 				"key": "altstadt/haus_buch",
-				"x": -178.53,
-				"z": -20.5,
-				"rot": 90.0
+				"x": -84.5,
+				"z": -128.53,
+				"rot": -0.0
+			},
+			{
+				"key": "altstadt/haus_buch",
+				"x": -84.5,
+				"z": -171.47,
+				"rot": 180.0
 			},
 			{
 				"key": "oeffentlich/schule",
-				"x": -224.35,
-				"z": 77.0,
-				"rot": 270.0
+				"x": -73.0,
+				"z": -34.65,
+				"rot": -0.0
 			},
 			{
 				"key": "altstadt/haus_erker",
-				"x": -178.03,
-				"z": 74.0,
-				"rot": 90.0
+				"x": -84.0,
+				"z": -62.97,
+				"rot": 180.0
 			},
 			{
 				"key": "altstadt/haus_bar",
 				"x": -85.5,
-				"z": -129.53,
-				"rot": -0.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": -73.0,
-				"z": -174.35,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": -83.5,
-				"z": -37.65,
-				"rot": -0.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": -73.0,
-				"z": -65.35,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": -83.5,
-				"z": 62.35,
+				"z": 61.47,
 				"rot": -0.0
 			},
 			{
@@ -960,39 +936,39 @@
 				"rot": 180.0
 			},
 			{
-				"key": "altstadt/haus_mansard",
-				"x": -72.0,
-				"z": 171.47,
+				"key": "haeuser/stadthaus_wohnen",
+				"x": -77.0,
+				"z": 170.6,
 				"rot": -0.0
 			},
 			{
-				"key": "hinterhoefe/hinterhaus",
-				"x": -82.75,
-				"z": 130.65,
+				"key": "haeuser/stadthaus_wohnen",
+				"x": -85.0,
+				"z": 129.4,
 				"rot": 180.0
 			},
 			{
-				"key": "altstadt/haus_bar",
-				"x": -111.47,
-				"z": -131.5,
+				"key": "stadtbauten/lagerhalle",
+				"x": -115.6,
+				"z": -122.0,
 				"rot": 270.0
 			},
 			{
-				"key": "altstadt/haus_hoch",
-				"x": -86.53,
-				"z": -119.5,
+				"key": "haeuser/stadthaus_laden",
+				"x": -88.4,
+				"z": -116.5,
 				"rot": 90.0
 			},
 			{
-				"key": "hinterhoefe/garage_box",
-				"x": -110.35,
-				"z": -36.5,
+				"key": "altstadt/haus_baecker",
+				"x": -111.97,
+				"z": -35.0,
 				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_durchfahrt",
 				"x": -87.65,
-				"z": -25.5,
+				"z": -17.5,
 				"rot": 90.0
 			},
 			{
@@ -1002,261 +978,285 @@
 				"rot": 270.0
 			},
 			{
-				"key": "haeuser/stadthaus_wohnen",
-				"x": -88.4,
-				"z": 73.0,
+				"key": "altstadt/haus_erker",
+				"x": -87.03,
+				"z": 72.0,
 				"rot": 90.0
+			},
+			{
+				"key": "haeuser/stadthaus_wohnen",
+				"x": 15.0,
+				"z": -129.4,
+				"rot": -0.0
 			},
 			{
 				"key": "altstadt/haus_hoch",
 				"x": 16.5,
-				"z": -127.53,
-				"rot": -0.0
+				"z": -172.47,
+				"rot": 180.0
 			},
 			{
 				"key": "altstadt/haus_fachwerk",
 				"x": 15.0,
-				"z": -170.47,
-				"rot": 180.0
+				"z": -38.53,
+				"rot": -0.0
 			},
 			{
 				"key": "stadtbauten/lagerhalle",
 				"x": 24.0,
-				"z": -34.4,
-				"rot": -0.0
+				"z": -65.6,
+				"rot": 180.0
 			},
 			{
 				"key": "industrie/containerstapel",
-				"x": 18.88,
-				"z": -61.6,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": 16.5,
-				"z": 62.35,
-				"rot": -0.0
-			},
-			{
-				"key": "industrie/portalkran",
-				"x": 24.25,
-				"z": 36.4,
-				"rot": 180.0
-			},
-			{
-				"key": "hinterhoefe/garage_box",
-				"x": 13.5,
-				"z": 169.35,
-				"rot": -0.0
-			},
-			{
-				"key": "altstadt/haus_schmal",
-				"x": 14.5,
-				"z": 128.65,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_hoch",
-				"x": -13.47,
-				"z": -129.5,
-				"rot": 270.0
-			},
-			{
-				"key": "industrie/containerstapel",
-				"x": 11.6,
-				"z": -113.12,
-				"rot": 90.0
-			},
-			{
-				"key": "stadtbauten/gruenderzeit",
-				"x": -11.97,
-				"z": -29.0,
-				"rot": 270.0
-			},
-			{
-				"key": "hinterhoefe/hof",
-				"x": 15.1,
-				"z": -16.0,
-				"rot": 90.0
-			},
-			{
-				"key": "industrie/containerstapel",
-				"x": -11.6,
-				"z": 68.87,
-				"rot": 270.0
-			},
-			{
-				"key": "haeuser/stadthaus_wohnen",
-				"x": 11.6,
-				"z": 73.0,
-				"rot": 90.0
-			},
-			{
-				"key": "altstadt/haus_baecker",
-				"x": 115.0,
-				"z": -129.03,
-				"rot": -0.0
-			},
-			{
-				"key": "industrie/portalkran",
-				"x": 124.25,
-				"z": -172.6,
-				"rot": 180.0
-			},
-			{
-				"key": "altstadt/haus_hoch",
-				"x": 116.5,
-				"z": -36.53,
-				"rot": -0.0
-			},
-			{
-				"key": "altstadt/haus_schmal",
-				"x": 114.5,
-				"z": -62.35,
-				"rot": 180.0
-			},
-			{
-				"key": "haeuser/stadthaus_laden",
-				"x": 115.5,
+				"x": 18.87,
 				"z": 61.6,
 				"rot": -0.0
 			},
 			{
-				"key": "altstadt/haus_erker",
-				"x": 116.0,
-				"z": 37.03,
+				"key": "altstadt/haus_durchfahrt",
+				"x": 16.5,
+				"z": 37.65,
 				"rot": 180.0
 			},
 			{
-				"key": "altstadt/haus_hoch",
-				"x": 116.5,
-				"z": 172.47,
+				"key": "industrie/portalkran",
+				"x": 24.25,
+				"z": 172.6,
 				"rot": -0.0
 			},
 			{
-				"key": "industrie/portalkran",
-				"x": 124.25,
-				"z": 127.4,
+				"key": "hinterhoefe/garage_box",
+				"x": 13.5,
+				"z": 130.65,
+				"rot": 180.0
+			},
+			{
+				"key": "hinterhoefe/hinterhaus",
+				"x": -10.35,
+				"z": -128.75,
+				"rot": 270.0
+			},
+			{
+				"key": "oeffentlich/schule",
+				"x": 15.35,
+				"z": -107.0,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_bar",
+				"x": -11.47,
+				"z": -35.5,
+				"rot": 270.0
+			},
+			{
+				"key": "altstadt/haus_fachwerk",
+				"x": 11.47,
+				"z": -29.0,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_hoch",
+				"x": -13.47,
+				"z": 66.5,
+				"rot": 270.0
+			},
+			{
+				"key": "stadtbauten/gruenderzeit",
+				"x": 11.97,
+				"z": 77.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hinterhoefe/hof",
+				"x": 120.0,
+				"z": -125.9,
+				"rot": -0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": 118.88,
+				"z": -170.6,
+				"rot": 180.0
+			},
+			{
+				"key": "stadtbauten/gruenderzeit",
+				"x": 121.0,
+				"z": -38.03,
+				"rot": -0.0
+			},
+			{
+				"key": "altstadt/haus_baecker",
+				"x": 115.0,
+				"z": -61.97,
+				"rot": 180.0
+			},
+			{
+				"key": "altstadt/haus_durchfahrt",
+				"x": 116.5,
+				"z": 62.35,
+				"rot": -0.0
+			},
+			{
+				"key": "oeffentlich/kirche",
+				"x": 122.0,
+				"z": 28.28,
 				"rot": 180.0
 			},
 			{
 				"key": "haeuser/stadthaus_wohnen",
-				"x": 88.4,
-				"z": -131.0,
+				"x": 115.0,
+				"z": 170.6,
+				"rot": -0.0
+			},
+			{
+				"key": "altstadt/haus_baecker",
+				"x": 115.0,
+				"z": 129.03,
+				"rot": 180.0
+			},
+			{
+				"key": "altstadt/haus_schmal",
+				"x": 87.65,
+				"z": -131.5,
 				"rot": 270.0
 			},
 			{
-				"key": "industrie/portalkran",
-				"x": 113.6,
-				"z": -109.75,
+				"key": "altstadt/haus_hoch",
+				"x": 113.47,
+				"z": -111.5,
 				"rot": 90.0
 			},
 			{
-				"key": "altstadt/haus_erker",
-				"x": 87.03,
-				"z": -34.0,
+				"key": "altstadt/haus_buch",
+				"x": 87.53,
+				"z": -34.5,
 				"rot": 270.0
 			},
 			{
-				"key": "hinterhoefe/hinterhaus",
-				"x": 110.35,
-				"z": -22.75,
+				"key": "oeffentlich/schule",
+				"x": 115.35,
+				"z": -15.0,
 				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_baecker",
+				"x": 88.03,
+				"z": 65.0,
+				"rot": 270.0
 			},
 			{
 				"key": "haeuser/stadthaus_laden",
-				"x": 88.4,
-				"z": 65.5,
+				"x": 111.6,
+				"z": 73.5,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_mansard",
+				"x": 178.53,
+				"z": -130.0,
 				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_bar",
-				"x": 111.47,
-				"z": 70.5,
+				"x": 220.47,
+				"z": -135.5,
+				"rot": 90.0
+			},
+			{
+				"key": "altstadt/haus_erker",
+				"x": 178.03,
+				"z": -34.0,
+				"rot": 270.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": 220.6,
+				"z": -31.12,
 				"rot": 90.0
 			},
 			{
 				"key": "haeuser/stadthaus_laden",
 				"x": 179.4,
-				"z": -130.5,
+				"z": 65.5,
 				"rot": 270.0
 			},
 			{
 				"key": "altstadt/haus_erker",
 				"x": 221.97,
-				"z": -134.0,
-				"rot": 90.0
-			},
-			{
-				"key": "oeffentlich/schule",
-				"x": 175.65,
-				"z": -23.0,
-				"rot": 270.0
-			},
-			{
-				"key": "hinterhoefe/garage_box",
-				"x": 219.35,
-				"z": -36.5,
+				"z": 66.0,
 				"rot": 90.0
 			},
 			{
 				"key": "industrie/containerstapel",
-				"x": 179.4,
-				"z": 68.87,
+				"x": 88.4,
+				"z": 172.87,
 				"rot": 270.0
+			},
+			{
+				"key": "oeffentlich/schule",
+				"x": 115.35,
+				"z": 193.0,
+				"rot": 90.0
 			},
 			{
 				"key": "hinterhoefe/hinterhaus",
-				"x": 219.35,
-				"z": 67.25,
-				"rot": 90.0
-			},
-			{
-				"key": "altstadt/haus_bar",
-				"x": 88.53,
-				"z": 168.5,
-				"rot": 270.0
-			},
-			{
-				"key": "industrie/portalkran",
-				"x": 113.6,
-				"z": 192.25,
-				"rot": 90.0
-			},
-			{
-				"key": "oeffentlich/kirche",
-				"x": -49.09,
-				"z": 211.07,
+				"x": -57.55,
+				"z": 220.03,
 				"rot": 113.96
 			},
 			{
-				"key": "stadtbauten/lagerhalle",
-				"x": -84.0,
-				"z": 224.4,
+				"key": "altstadt/haus_bar",
+				"x": -60.48,
+				"z": 210.67,
+				"rot": 113.96
+			},
+			{
+				"key": "altstadt/haus_hoch",
+				"x": -79.01,
+				"z": 230.39,
 				"rot": 293.96
 			},
 			{
-				"key": "haeuser/stadthaus_wohnen",
-				"x": 261.33,
-				"z": 221.08,
+				"key": "altstadt/haus_fachwerk",
+				"x": -81.04,
+				"z": 220.9,
+				"rot": 293.96
+			},
+			{
+				"key": "industrie/portalkran",
+				"x": 257.86,
+				"z": 212.28,
 				"rot": 123.69
 			},
 			{
-				"key": "altstadt/haus_erker",
-				"x": 234.79,
-				"z": 225.56,
+				"key": "oeffentlich/kirche",
+				"x": 251.17,
+				"z": 187.6,
+				"rot": 123.69
+			},
+			{
+				"key": "altstadt/haus_buch",
+				"x": 235.48,
+				"z": 225.7,
 				"rot": 303.69
 			},
 			{
-				"key": "altstadt/haus_durchfahrt",
-				"x": 120.44,
-				"z": 332.67,
+				"key": "oeffentlich/schule",
+				"x": 221.71,
+				"z": 210.24,
+				"rot": 303.69
+			},
+			{
+				"key": "altstadt/haus_erker",
+				"x": 120.3,
+				"z": 333.46,
 				"rot": 29.36
 			},
 			{
 				"key": "haeuser/stadthaus_wohnen",
-				"x": 112.62,
-				"z": 309.59,
+				"x": 114.36,
+				"z": 308.61,
 				"rot": 209.36
 			}
 		],
@@ -1267,1610 +1267,1610 @@
 		"flaechen": [],
 		"objekte": [
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 156.09,
 				"z": -286.71,
 				"rot": 134.0,
 				"scale": 1.059
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -51.75,
 				"z": -256.68,
 				"rot": 267.6,
 				"scale": 1.065
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 36.14,
 				"z": -204.5,
 				"rot": 188.5,
 				"scale": 0.88
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -308.65,
 				"z": -219.73,
 				"rot": 317.4,
 				"scale": 0.94
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 95.19,
 				"z": -239.83,
 				"rot": 22.6,
 				"scale": 1.111
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -137.8,
 				"z": -183.96,
 				"rot": 169.7,
 				"scale": 1.092
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 203.65,
 				"z": -279.75,
 				"rot": 47.4,
 				"scale": 1.031
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 297.05,
 				"z": -294.49,
 				"rot": 24.3,
 				"scale": 1.145
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -8.04,
 				"z": -196.72,
 				"rot": 193.7,
 				"scale": 1.009
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 79.19,
 				"z": -279.68,
 				"rot": 150.9,
 				"scale": 0.901
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -29.84,
 				"z": -237.56,
 				"rot": 37.3,
 				"scale": 1.135
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -110.21,
 				"z": -197.29,
 				"rot": 309.1,
 				"scale": 0.946
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 138.88,
 				"z": -267.7,
 				"rot": 18.9,
 				"scale": 1.075
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 146.34,
 				"z": -254.91,
 				"rot": 26.7,
 				"scale": 1.127
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -235.01,
 				"z": -214.84,
 				"rot": 95.1,
 				"scale": 0.888
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 134.77,
 				"z": -218.7,
 				"rot": 125.9,
 				"scale": 0.89
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 155.22,
 				"z": -196.54,
 				"rot": 63.4,
 				"scale": 0.935
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 183.74,
 				"z": -257.19,
 				"rot": 107.3,
 				"scale": 1.024
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -120.0,
 				"z": -257.92,
 				"rot": 265.3,
 				"scale": 1.149
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 90.28,
 				"z": -194.74,
 				"rot": 243.7,
 				"scale": 0.975
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 252.78,
 				"z": -208.75,
 				"rot": 97.6,
 				"scale": 1.064
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -5.4,
 				"z": -271.52,
 				"rot": 308.0,
 				"scale": 1.107
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -212.02,
 				"z": -210.93,
 				"rot": 312.2,
 				"scale": 1.1
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -77.6,
 				"z": -291.21,
 				"rot": 16.8,
 				"scale": 0.951
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 213.17,
 				"z": -230.44,
 				"rot": 29.8,
 				"scale": 1.06
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -59.53,
 				"z": -231.22,
 				"rot": 307.6,
 				"scale": 0.976
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 218.82,
 				"z": -217.96,
 				"rot": 70.0,
 				"scale": 1.016
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -208.48,
 				"z": -201.57,
 				"rot": 114.9,
 				"scale": 0.884
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -111.36,
 				"z": -290.96,
 				"rot": 168.8,
 				"scale": 1.107
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 196.01,
 				"z": -239.17,
 				"rot": 301.6,
 				"scale": 0.853
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -115.18,
 				"z": -285.19,
 				"rot": 63.5,
 				"scale": 0.948
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -235.61,
 				"z": -186.52,
 				"rot": 9.9,
 				"scale": 1.042
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 56.79,
 				"z": -258.19,
 				"rot": 222.3,
 				"scale": 0.958
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 302.36,
 				"z": -285.13,
 				"rot": 7.4,
 				"scale": 1.047
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -69.87,
 				"z": -244.08,
 				"rot": 155.7,
 				"scale": 1.137
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 261.01,
 				"z": -265.17,
 				"rot": 4.3,
 				"scale": 1.025
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 58.5,
 				"z": -190.9,
 				"rot": 21.3,
 				"scale": 0.859
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -296.03,
 				"z": -182.65,
 				"rot": 217.3,
 				"scale": 1.133
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -262.8,
 				"z": -204.66,
 				"rot": 283.7,
 				"scale": 0.856
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -317.39,
 				"z": -265.53,
 				"rot": 8.0,
 				"scale": 0.88
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -71.49,
 				"z": -283.82,
 				"rot": 6.3,
 				"scale": 0.879
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -210.85,
 				"z": -250.33,
 				"rot": 39.5,
 				"scale": 0.958
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -193.48,
 				"z": -248.86,
 				"rot": 7.9,
 				"scale": 0.861
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -83.85,
 				"z": -222.45,
 				"rot": 231.3,
 				"scale": 0.885
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -42.95,
 				"z": -218.56,
 				"rot": 24.3,
 				"scale": 0.941
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 146.35,
 				"z": -199.12,
 				"rot": 92.9,
 				"scale": 1.062
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -317.94,
 				"z": -290.06,
 				"rot": 219.2,
 				"scale": 1.006
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 297.54,
 				"z": -193.37,
 				"rot": 170.0,
 				"scale": 1.067
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 248.62,
 				"z": -274.01,
 				"rot": 115.0,
 				"scale": 0.993
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -184.19,
 				"z": -234.32,
 				"rot": 272.6,
 				"scale": 0.98
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 0.21,
 				"z": -213.3,
 				"rot": 344.9,
 				"scale": 1.023
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -103.48,
 				"z": -213.57,
 				"rot": 146.9,
 				"scale": 1.01
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -283.62,
 				"z": -298.43,
 				"rot": 251.6,
 				"scale": 1.1
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -200.87,
 				"z": -219.94,
 				"rot": 218.2,
 				"scale": 1.101
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 44.92,
 				"z": -224.84,
 				"rot": 229.6,
 				"scale": 0.899
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 264.58,
 				"z": -213.6,
 				"rot": 183.4,
 				"scale": 1.054
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -164.85,
 				"z": -270.09,
 				"rot": 84.6,
 				"scale": 1.038
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -118.43,
 				"z": -197.09,
 				"rot": 351.0,
 				"scale": 1.059
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -94.59,
 				"z": -274.73,
 				"rot": 56.2,
 				"scale": 0.88
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -315.15,
 				"z": -222.67,
 				"rot": 56.2,
 				"scale": 0.933
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -204.14,
 				"z": -255.02,
 				"rot": 357.9,
 				"scale": 0.984
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 151.82,
 				"z": -288.07,
 				"rot": 274.0,
 				"scale": 0.917
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -161.22,
 				"z": -234.49,
 				"rot": 303.8,
 				"scale": 1.125
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 283.52,
 				"z": -220.56,
 				"rot": 311.2,
 				"scale": 1.137
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 261.43,
 				"z": -250.76,
 				"rot": 215.5,
 				"scale": 1.125
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 139.71,
 				"z": -285.78,
 				"rot": 110.9,
 				"scale": 1.069
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 53.68,
 				"z": -218.12,
 				"rot": 295.2,
 				"scale": 0.855
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -53.55,
 				"z": -244.57,
 				"rot": 160.0,
 				"scale": 0.892
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 148.99,
 				"z": -243.63,
 				"rot": 205.5,
 				"scale": 1.018
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -71.53,
 				"z": -222.46,
 				"rot": 326.0,
 				"scale": 0.873
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -64.88,
 				"z": -227.46,
 				"rot": 149.5,
 				"scale": 1.127
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 118.6,
 				"z": -204.08,
 				"rot": 113.4,
 				"scale": 0.88
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 236.61,
 				"z": -270.89,
 				"rot": 2.6,
 				"scale": 1.084
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 148.84,
 				"z": -273.62,
 				"rot": 208.5,
 				"scale": 1.137
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 232.0,
 				"z": -236.01,
 				"rot": 146.5,
 				"scale": 0.889
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 55.3,
 				"z": -253.51,
 				"rot": 343.9,
 				"scale": 0.932
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -149.19,
 				"z": -184.37,
 				"rot": 302.2,
 				"scale": 0.928
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 60.83,
 				"z": -263.56,
 				"rot": 36.4,
 				"scale": 0.933
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -230.29,
 				"z": -189.17,
 				"rot": 100.6,
 				"scale": 0.983
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 7.44,
 				"z": -205.6,
 				"rot": 14.3,
 				"scale": 0.899
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 32.14,
 				"z": -268.29,
 				"rot": 59.6,
 				"scale": 0.868
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -254.96,
 				"z": -230.79,
 				"rot": 143.4,
 				"scale": 0.949
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -163.41,
 				"z": -274.51,
 				"rot": 154.3,
 				"scale": 0.962
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 127.37,
 				"z": -275.62,
 				"rot": 182.9,
 				"scale": 0.916
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 59.05,
 				"z": -277.69,
 				"rot": 291.7,
 				"scale": 0.94
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 301.98,
 				"z": -266.02,
 				"rot": 164.3,
 				"scale": 0.93
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 183.33,
 				"z": -230.4,
 				"rot": 39.1,
 				"scale": 1.13
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 118.91,
 				"z": -250.33,
 				"rot": 212.8,
 				"scale": 0.915
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 180.29,
 				"z": -207.54,
 				"rot": 139.9,
 				"scale": 0.899
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 87.89,
 				"z": -290.12,
 				"rot": 281.9,
 				"scale": 0.998
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -282.34,
 				"z": -290.16,
 				"rot": 274.9,
 				"scale": 1.094
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 48.44,
 				"z": -242.57,
 				"rot": 149.2,
 				"scale": 1.131
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 135.14,
 				"z": -295.33,
 				"rot": 356.4,
 				"scale": 1.084
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -309.88,
 				"z": -206.5,
 				"rot": 262.5,
 				"scale": 1.022
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -318.17,
 				"z": -239.0,
 				"rot": 136.9,
 				"scale": 1.071
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -181.97,
 				"z": -193.49,
 				"rot": 30.3,
 				"scale": 0.885
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -274.04,
 				"z": -195.5,
 				"rot": 46.8,
 				"scale": 1.044
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -229.32,
 				"z": -235.45,
 				"rot": 142.5,
 				"scale": 0.941
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 21.48,
 				"z": -223.1,
 				"rot": 308.4,
 				"scale": 0.924
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 236.89,
 				"z": -212.81,
 				"rot": 7.4,
 				"scale": 1.0
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 112.41,
 				"z": -180.84,
 				"rot": 183.7,
 				"scale": 1.027
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 194.62,
 				"z": -273.89,
 				"rot": 29.7,
 				"scale": 1.001
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -3.66,
 				"z": -277.49,
 				"rot": 355.3,
 				"scale": 0.869
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 90.35,
 				"z": -211.2,
 				"rot": 317.2,
 				"scale": 0.91
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -265.1,
 				"z": -263.12,
 				"rot": 90.1,
 				"scale": 1.06
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 4.03,
 				"z": -260.76,
 				"rot": 54.1,
 				"scale": 0.854
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -245.52,
 				"z": -286.1,
 				"rot": 124.6,
 				"scale": 1.11
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -49.91,
 				"z": -241.05,
 				"rot": 231.0,
 				"scale": 0.901
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -53.92,
 				"z": -290.25,
 				"rot": 15.9,
 				"scale": 1.005
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -75.19,
 				"z": -244.23,
 				"rot": 321.8,
 				"scale": 0.937
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 125.44,
 				"z": -294.66,
 				"rot": 151.7,
 				"scale": 0.87
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -237.33,
 				"z": -192.63,
 				"rot": 359.0,
 				"scale": 1.035
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -253.43,
 				"z": -194.48,
 				"rot": 327.5,
 				"scale": 0.919
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -5.38,
 				"z": -212.3,
 				"rot": 29.2,
 				"scale": 1.066
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 7.07,
 				"z": -221.26,
 				"rot": 257.1,
 				"scale": 1.023
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 127.76,
 				"z": -236.89,
 				"rot": 337.9,
 				"scale": 0.858
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 280.39,
 				"z": -291.87,
 				"rot": 68.4,
 				"scale": 0.957
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 171.43,
 				"z": -298.95,
 				"rot": 219.9,
 				"scale": 1.137
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -118.75,
 				"z": -280.96,
 				"rot": 48.9,
 				"scale": 0.926
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -232.13,
 				"z": -280.01,
 				"rot": 198.8,
 				"scale": 0.931
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 58.92,
 				"z": -219.74,
 				"rot": 338.3,
 				"scale": 0.968
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 107.16,
 				"z": -213.31,
 				"rot": 122.7,
 				"scale": 0.981
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 119.0,
 				"z": -235.48,
 				"rot": 219.8,
 				"scale": 0.925
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -47.95,
 				"z": -224.57,
 				"rot": 272.2,
 				"scale": 1.07
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 111.93,
 				"z": -238.15,
 				"rot": 120.5,
 				"scale": 0.988
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 144.11,
 				"z": -225.34,
 				"rot": 258.8,
 				"scale": 0.954
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -214.43,
 				"z": -193.59,
 				"rot": 145.0,
 				"scale": 0.901
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -63.12,
 				"z": -210.56,
 				"rot": 48.4,
 				"scale": 1.127
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -187.74,
 				"z": -191.84,
 				"rot": 75.6,
 				"scale": 1.079
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 214.9,
 				"z": -275.05,
 				"rot": 159.4,
 				"scale": 0.887
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 137.92,
 				"z": -228.38,
 				"rot": 258.5,
 				"scale": 1.055
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 208.56,
 				"z": -273.29,
 				"rot": 265.5,
 				"scale": 0.933
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -18.07,
 				"z": -285.41,
 				"rot": 97.6,
 				"scale": 0.986
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 212.47,
 				"z": -286.82,
 				"rot": 342.2,
 				"scale": 0.94
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 249.47,
 				"z": -285.35,
 				"rot": 333.3,
 				"scale": 1.072
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 15.82,
 				"z": -242.74,
 				"rot": 37.8,
 				"scale": 0.932
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -69.82,
 				"z": -262.94,
 				"rot": 41.4,
 				"scale": 1.085
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -114.5,
 				"z": -194.69,
 				"rot": 271.0,
 				"scale": 0.992
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 40.12,
 				"z": -263.72,
 				"rot": 59.5,
 				"scale": 0.879
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -308.44,
 				"z": -180.32,
 				"rot": 175.7,
 				"scale": 0.971
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 31.26,
 				"z": -282.8,
 				"rot": 299.6,
 				"scale": 1.129
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -11.25,
 				"z": -271.38,
 				"rot": 261.1,
 				"scale": 1.074
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 220.22,
 				"z": -293.06,
 				"rot": 73.4,
 				"scale": 0.86
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 153.49,
 				"z": -188.96,
 				"rot": 10.5,
 				"scale": 0.897
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -76.95,
 				"z": -201.09,
 				"rot": 243.4,
 				"scale": 1.028
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 155.57,
 				"z": -216.44,
 				"rot": 120.3,
 				"scale": 0.915
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 115.14,
 				"z": -195.06,
 				"rot": 295.2,
 				"scale": 0.929
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 140.85,
 				"z": -204.16,
 				"rot": 117.6,
 				"scale": 0.887
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -181.36,
 				"z": -198.7,
 				"rot": 63.1,
 				"scale": 1.131
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -291.73,
 				"z": -260.66,
 				"rot": 161.3,
 				"scale": 0.92
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 127.98,
 				"z": -214.57,
 				"rot": 242.2,
 				"scale": 1.048
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 193.19,
 				"z": -264.64,
 				"rot": 245.6,
 				"scale": 0.868
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 72.0,
 				"z": -219.12,
 				"rot": 184.5,
 				"scale": 0.903
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 144.22,
 				"z": -266.7,
 				"rot": 238.8,
 				"scale": 0.989
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -1.74,
 				"z": -259.81,
 				"rot": 167.5,
 				"scale": 0.861
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -288.02,
 				"z": -238.95,
 				"rot": 305.5,
 				"scale": 1.04
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -312.26,
 				"z": -257.37,
 				"rot": 297.4,
 				"scale": 0.85
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 181.83,
 				"z": -222.41,
 				"rot": 352.6,
 				"scale": 0.947
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 251.8,
 				"z": -290.6,
 				"rot": 354.2,
 				"scale": 0.991
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 310.87,
 				"z": -214.8,
 				"rot": 315.9,
 				"scale": 1.0
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -128.81,
 				"z": -213.32,
 				"rot": 335.6,
 				"scale": 0.887
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 202.46,
 				"z": -239.46,
 				"rot": 256.5,
 				"scale": 1.131
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -32.77,
 				"z": -212.47,
 				"rot": 120.2,
 				"scale": 0.922
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 56.2,
 				"z": -294.13,
 				"rot": 104.9,
 				"scale": 1.025
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -128.07,
 				"z": -209.33,
 				"rot": 254.0,
 				"scale": 1.039
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -264.71,
 				"z": -222.89,
 				"rot": 286.0,
 				"scale": 0.907
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 50.58,
 				"z": -267.93,
 				"rot": 131.8,
 				"scale": 1.097
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -71.1,
 				"z": -206.39,
 				"rot": 275.1,
 				"scale": 1.066
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 17.54,
 				"z": -214.04,
 				"rot": 343.2,
 				"scale": 1.07
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 28.92,
 				"z": -202.49,
 				"rot": 239.9,
 				"scale": 0.922
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -126.93,
 				"z": -233.11,
 				"rot": 19.7,
 				"scale": 1.034
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 266.1,
 				"z": -233.2,
 				"rot": 136.3,
 				"scale": 0.968
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -232.08,
 				"z": -197.87,
 				"rot": 311.1,
 				"scale": 1.118
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -44.53,
 				"z": -181.84,
 				"rot": 79.4,
 				"scale": 0.998
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 221.52,
 				"z": -264.84,
 				"rot": 148.8,
 				"scale": 1.094
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 97.34,
 				"z": -259.67,
 				"rot": 336.4,
 				"scale": 0.974
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -116.82,
 				"z": -212.32,
 				"rot": 0.1,
 				"scale": 0.873
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -112.99,
 				"z": -268.42,
 				"rot": 112.5,
 				"scale": 0.919
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 288.31,
 				"z": -274.39,
 				"rot": 133.4,
 				"scale": 0.93
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 268.72,
 				"z": -257.57,
 				"rot": 221.7,
 				"scale": 1.021
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 179.05,
 				"z": -214.32,
 				"rot": 98.9,
 				"scale": 1.057
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 162.35,
 				"z": -248.35,
 				"rot": 35.1,
 				"scale": 0.859
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -271.26,
 				"z": -252.9,
 				"rot": 340.7,
 				"scale": 0.935
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -114.59,
 				"z": -224.68,
 				"rot": 120.9,
 				"scale": 0.957
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": 275.72,
 				"z": -231.87,
 				"rot": 199.6,
 				"scale": 1.047
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -241.04,
 				"z": -232.74,
 				"rot": 236.3,
 				"scale": 1.001
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -143.32,
 				"z": -299.07,
 				"rot": 10.5,
 				"scale": 0.983
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 202.39,
 				"z": -227.21,
 				"rot": 228.5,
 				"scale": 1.063
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 98.33,
 				"z": -254.68,
 				"rot": 151.7,
 				"scale": 1.061
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -309.58,
 				"z": -288.11,
 				"rot": 114.0,
 				"scale": 1.133
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -182.39,
 				"z": -244.4,
 				"rot": 150.1,
 				"scale": 0.897
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -210.22,
 				"z": -220.62,
 				"rot": 15.9,
 				"scale": 0.955
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -2.26,
 				"z": -231.74,
 				"rot": 239.0,
 				"scale": 1.132
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -142.24,
 				"z": -241.16,
 				"rot": 54.7,
 				"scale": 1.103
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -306.45,
 				"z": -260.37,
 				"rot": 215.2,
 				"scale": 0.955
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 145.02,
 				"z": -207.26,
 				"rot": 26.0,
 				"scale": 1.146
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -55.47,
 				"z": -230.61,
 				"rot": 183.8,
 				"scale": 0.91
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -91.45,
 				"z": -186.63,
 				"rot": 84.7,
 				"scale": 0.962
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 3.7,
 				"z": -252.74,
 				"rot": 233.4,
 				"scale": 1.031
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 280.17,
 				"z": -256.4,
 				"rot": 196.0,
 				"scale": 0.978
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": -154.23,
 				"z": -244.46,
 				"rot": 285.9,
 				"scale": 0.943
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -277.59,
 				"z": -236.8,
 				"rot": 313.0,
 				"scale": 0.925
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 249.22,
 				"z": -258.78,
 				"rot": 18.6,
 				"scale": 0.886
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -262.27,
 				"z": -272.14,
 				"rot": 350.2,
 				"scale": 1.008
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -241.47,
 				"z": -289.92,
 				"rot": 113.5,
 				"scale": 1.11
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 293.22,
 				"z": -192.06,
 				"rot": 222.3,
 				"scale": 1.049
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -255.51,
 				"z": -295.72,
 				"rot": 55.0,
 				"scale": 1.02
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 209.74,
 				"z": -187.05,
 				"rot": 64.6,
 				"scale": 0.933
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -124.85,
 				"z": -272.85,
 				"rot": 353.2,
 				"scale": 1.082
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -41.46,
 				"z": -202.45,
 				"rot": 223.2,
 				"scale": 1.145
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 113.04,
 				"z": -228.61,
 				"rot": 184.4,
 				"scale": 0.889
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -251.32,
 				"z": -223.66,
 				"rot": 349.0,
 				"scale": 0.937
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -219.05,
 				"z": -238.24,
 				"rot": 260.3,
 				"scale": 1.124
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -11.68,
 				"z": -255.39,
 				"rot": 209.9,
 				"scale": 0.94
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -191.1,
 				"z": -198.15,
 				"rot": 58.7,
 				"scale": 1.038
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -221.31,
 				"z": -299.06,
 				"rot": 65.9,
 				"scale": 1.054
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -90.48,
 				"z": -235.96,
 				"rot": 205.9,
 				"scale": 1.0
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -24.13,
 				"z": -295.42,
 				"rot": 319.7,
 				"scale": 0.868
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -18.4,
 				"z": -239.12,
 				"rot": 113.0,
 				"scale": 1.141
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 26.02,
 				"z": -198.15,
 				"rot": 347.7,
 				"scale": 1.079
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -88.5,
 				"z": -183.9,
 				"rot": 225.9,
 				"scale": 0.889
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 6.3,
 				"z": -247.28,
 				"rot": 135.2,
 				"scale": 0.965
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -17.95,
 				"z": -252.75,
 				"rot": 138.8,
 				"scale": 1.115
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 179.71,
 				"z": -185.49,
 				"rot": 111.4,
 				"scale": 0.913
 			},
 			{
-				"key": "baeume/nadelbaum_schlank_gruen",
+				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": -87.54,
 				"z": -298.08,
 				"rot": 58.3,
 				"scale": 0.953
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/dachbaum_gruen",
 				"x": 22.72,
 				"z": -257.76,
 				"rot": 162.2,
 				"scale": 0.95
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": -35.27,
 				"z": -207.11,
 				"rot": 148.6,
 				"scale": 0.967
 			},
 			{
-				"key": "baeume/nadelbaum_klassisch_gruen",
+				"key": "baeume/stufenbaum_breit_gruen",
 				"x": -11.42,
 				"z": -208.91,
 				"rot": 305.7,
 				"scale": 0.856
 			},
 			{
-				"key": "baeume/schirmbaum_gruen",
+				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 315.71,
 				"z": -214.43,
 				"rot": 272.7,
 				"scale": 0.85
 			},
 			{
-				"key": "baeume/nadelbaum_bauchig_gruen",
+				"key": "baeume/blockbirke_gruen",
 				"x": -129.93,
 				"z": -265.71,
 				"rot": 315.3,

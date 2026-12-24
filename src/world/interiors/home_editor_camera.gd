@@ -131,6 +131,15 @@ func wall_height(room_h: float) -> float:
 	return room_h * wall_ratio()
 
 
+## Height of the wall of area [param key] at local point [param p] that is still visible.
+func wall_top(p: Vector3, key: String) -> float:
+	var own := key.begins_with("wand:w") and WALL_MODES[wall_mode] < 0.0
+	var side := _near_side()
+	if own and maxf(side.x * p.x, side.y * p.z) > HomeWallCut.INNER_REACH:
+		return HomeWallCut.LOW
+	return wall_height(_room_h)
+
+
 ## Applies the wall cut again (after the room got new materials).
 func refresh_cut() -> void:
 	_cut_side = Vector2(INF, INF)
@@ -146,7 +155,7 @@ func _update_cut() -> void:
 		return
 	_cut_side = side
 	HomeFurnishing.apply_wall_cut(_room, wall_ratio(), _room_h)
-	HomeWallCut.apply(_room, side, _bounds, auto)
+	HomeWallCut.apply(_room, side, _bounds, auto, _frame)
 
 
 ## Sides of the room towards the camera: -1, 0 or +1 per axis (room-local x and z).

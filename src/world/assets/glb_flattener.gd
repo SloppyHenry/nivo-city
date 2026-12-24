@@ -2,15 +2,13 @@ class_name GlbFlattener
 extends RefCounted
 ## Flattens GLB instances into one ArrayMesh: all
 ## MeshInstance3D below [root], with transforms relative to [root],
-## one surface per material (materials are kept). Parts whose
-## name (or an ancestor's) ends with an entry of [skip_parts]
-## stay out — that is the bridge to MultiMesh (one instance per part).
-## Pure: works only with local transforms, also outside the tree.
+## one surface per material (materials are kept). Parts whose name (or an ancestor's) ends with an
+## entry of [skip_parts] stay out: they become MultiMeshes. Pure, also outside the tree.
 
 
 ## Merges all mesh parts below [root] into one ArrayMesh.
 ## With [merge_plain] all non-emissive materials end up in one
-## shared surface with vertex colors (fewer draw calls);
+## shared surface with vertex colors (fewer draw calls), except [SurfaceRelief] pictures;
 ## emissive materials keep their own surface.
 ## Language-tagged lettering meshes (`extras.teil == "schrift"`) are filtered to [param language].
 static func flatten(
@@ -33,6 +31,8 @@ static func _mesh_of(buckets: Dictionary) -> ArrayMesh:
 		var bucket: Dictionary = buckets[key]
 		var arrays: Array = bucket["arrays"]
 		_trim_empty(arrays)
+		if key is Material:
+			arrays = SurfaceRelief.with_tangents(arrays, key as Material)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		if key is StringName and key == &"__plain__":
 			mesh.surface_set_material(mesh.get_surface_count() - 1, plain_material())
@@ -196,7 +196,9 @@ static func _merge_mesh(
 			material = mi.material_override
 		var key: Variant = material if material != null else &"__kein_material__"
 		var fill := Color(-1.0, -1.0, -1.0, -1.0)
-		if merge_plain and material is StandardMaterial3D and not material.emission_enabled:
+		var solid := material is StandardMaterial3D and not PropModels.is_clear_glass(material)
+		solid = solid and not SurfaceRelief.is_tiled(material)
+		if merge_plain and solid and not (material as StandardMaterial3D).emission_enabled:
 			key = &"__plain__"
 			fill = material.albedo_color
 		if not buckets.has(key):

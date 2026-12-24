@@ -9,7 +9,7 @@ extends RefCounted
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props): no catalog, no far stage and no plan.
 const FIGURE_GROUPS: Array[String] = [
-	"menschen", "nivopixelv2", "pommesbude", "strassenkehren", "waren"
+	"menschen", "nivopixelv2", "partyschiff", "pommesbude", "strassenkehren", "waren"
 ]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
@@ -26,6 +26,9 @@ const LEAVES: PackedStringArray = [
 	"_tuer_haus_l",
 	"_tuer_haus_r",
 	"_tuer_cafe",
+	"_tuer_lokal",
+	"_tuer_lokal_l",
+	"_tuer_lokal_r",
 ]
 ## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
 const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
@@ -101,7 +104,8 @@ static func mid_mesh(key: String) -> ArrayMesh:
 
 ## Mid stage from this distance to the model center (m); only with [method mid_mesh].
 static func mitte_ab(key: String) -> float:
-	return _entry(key)["mitte_ab"]
+	var from: float = _entry(key)["mitte_ab"]
+	return maxf(from, NightlifeModels.NEAR_M) if key in NightlifeModels.TERRACE_M else from
 
 
 static func fern_ab(key: String) -> float:
@@ -158,13 +162,15 @@ static func _meta_only(key: String) -> Dictionary:
 
 static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
+	var gates := not StationCars.gate_names(key).is_empty()
 	return {
 		"aabb": raw.plot if raw.plot.has_volume() else raw.near.get_aabb(),
 		"near": raw.near,
 		"far": raw.far,
-		"mid": raw.mid,
+		"mid": null if gates else raw.mid,  # its gates never open
 		"mitte_ab": float(raw.lod.get("mitte_ab_m", 0.0)),
-		"fern_ab": float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
+		"fern_ab":
+		StationGates.SHOW_M if gates else float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
 		"foot": raw.foot,
 		"anchor": raw.anchor,
 		"entrances": raw.entrances,
@@ -195,6 +201,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var out := BuildingMeshCache.new()
 	out.entrances = BuildingEntrances.read(root)
 	var doors := BuildingEntrances.door_suffixes(out.entrances) + InteriorLeaves.names(root)
+	doors += StationCars.gate_names(key)  # they move, see [StationGates]
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	brighten_windows(out.near, key)

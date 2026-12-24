@@ -175,7 +175,7 @@ func _apply_head(cfg: AvatarConfig) -> void:
 				break
 	var top_y := float(V2Mapping.head_anchor(gehaeuse)["top_z"])
 	var frisur: String = str(cfg.parts.get("frisur", "glatze"))
-	var hut: String = str(cfg.parts.get("kopfbedeckung", "keine"))
+	var hut := DiveGear.hat_of(cfg)
 	var hair_path := V2Mapping.hair_glb_for(gehaeuse, frisur, hut)
 	_attach_head_part(hair_path, "Hair", top_y, Vector3.ONE, cfg.colors)
 	_attach_hat(hut, "Hat", cfg)
@@ -229,7 +229,7 @@ func _apply_accessories(cfg: AvatarConfig) -> void:
 	var anchor := V2Mapping.head_anchor(str(cfg.parts.get("kopf", "crt")))
 	for acc: String in cfg.accessories:
 		var entry := V2Mapping.accessory_entry(acc)
-		if entry.is_empty():
+		if entry.is_empty() or DiveGear.hides(acc, cfg):
 			continue
 		var node := _spawn_glb(str(entry["glb"]), "Acc_" + acc)
 		if node == null:

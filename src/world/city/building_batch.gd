@@ -13,9 +13,15 @@ const SCHNEE := "_schnee"
 ## Plant groups: per tile and model ([constant PLANT_TILE] m) a near and a far MultiMesh, no
 ## shadow or mid node, snow cushions ([SnowCaps]) on the near stage; drawn up to this
 ## distance (m, plus the tile spread).
-const PLANT_END := {"baeume": 1100.0, "buesche": 450.0, "blumen": 260.0, "gras": 260.0}
+const PLANT_END := {
+	"baeume": 1100.0, "buesche": 450.0, "pflanzen": 450.0, "blumen": 260.0, "gras": 260.0
+}
 ## Edge length (m) of the plant tiles; stacks of plants are keyed by these tiles.
 const PLANT_TILE := 240.0
+## Closer than this (m) no plant shows its far stage, wherever it stands in its tile.
+const PLANT_NEAR := 30.0
+## Hysteresis (m) of the visibility ranges, so that nothing flickers at the border.
+const RANGE_MARGIN := 20.0
 ## Edge length (m) of the parts of a tile's near stage.
 const PLANT_PART := 80.0
 
@@ -29,6 +35,7 @@ static func names(label: String) -> PackedStringArray:
 		label + MITTE,
 		label + DREHTUER,
 		label + TUEREN,
+		label + StreetPrints.SUFFIX,
 		label + HouseOccluder.SUFFIX
 	]
 
@@ -74,7 +81,12 @@ static func add(
 	if not Engine.is_editor_hint():
 		_add_doors(city, label + DREHTUER, key, xfs)
 		_add_leaves(city, label + TUEREN, key, xfs)
-		var occluder := HouseOccluder.of(label, key, xfs)
+		var prints := StreetPrints.batch(label, key, xfs)
+		if prints != null:
+			city.add_child(prints)
+		# Through the open gate of a station one looks into the hall.
+		var solid := StationCars.gate_names(key).is_empty()
+		var occluder := HouseOccluder.of(label, key, xfs) if solid else null
 		if occluder != null:
 			city.add_child(occluder)
 
@@ -144,7 +156,10 @@ static func plant_tile(p: Vector3) -> Vector2i:
 static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Transform3D]) -> void:
 	var c := LodSwitch.center_of(xfs)
 	var spread := LodSwitch.radius_of(xfs, c)
-	var switch := BuildingAssets.fern_ab(key) + spread * 0.5
+	var ab := BuildingAssets.fern_ab(key)
+	# Distances count from the tile's middle, and coming closer the far stage goes only
+	# RANGE_MARGIN later: a plant at the tile's edge is near up to PLANT_NEAR all the same.
+	var switch := maxf(ab + spread * 0.5, spread + minf(ab, PLANT_NEAR) + RANGE_MARGIN)
 	var end := float(PLANT_END[key.get_slice("/", 0)]) + spread
 	var far: MultiMeshInstance3D = null
 	if switch < end:
@@ -190,5 +205,5 @@ static func _until(inst: GeometryInstance3D, far: GeometryInstance3D, end: float
 static func _range(inst: GeometryInstance3D, begin: float, end: float) -> void:
 	inst.visibility_range_begin = begin
 	inst.visibility_range_end = end
-	inst.visibility_range_end_margin = 20.0
-	inst.visibility_range_begin_margin = 20.0 if begin > 0.0 else 0.0
+	inst.visibility_range_end_margin = RANGE_MARGIN
+	inst.visibility_range_begin_margin = RANGE_MARGIN if begin > 0.0 else 0.0

@@ -10,6 +10,8 @@ extends RefCounted
 const FLAG := "wasser"
 ## Heights beyond this are refused anyway (m).
 const LIMIT := 1000.0
+## Off by less than this (m), a reported height is that of the deck.
+const DECK_OFF := 0.5
 
 
 ## Reported posture of [param msg] (DRY without one).
@@ -28,7 +30,13 @@ static func move(
 	if mode != PlayerModeSwitch.Mode.FUSS or not plausible(p, y, pos):
 		p = AvatarSwim.Posture.DRY
 	player.posture = p
-	player.height = y if p != AvatarSwim.Posture.DRY else NAN
+	player.drive_y = y if mode == PlayerModeSwitch.Mode.AUTO and absf(y) < LIMIT else NAN
+	player.height = y if p != AvatarSwim.Posture.DRY or on_deck(y, pos) else NAN
+
+
+## Whether feet at height [param y] stand on a deck above the water ([WalkDecks]).
+static func on_deck(y: float, pos: Vector2) -> bool:
+	return absf(WalkDecks.height_at(pos.x, pos.y, y) - y) < DECK_OFF
 
 
 ## May a figure in posture [param p] stand at height [param y] at [param pos]?
@@ -43,18 +51,22 @@ static func plausible(p: int, y: float, pos: Vector2) -> bool:
 	return ClassDB.class_call_static(AvatarSwim.NATIVE, &"plausible", p, y, w.level, w.bed)
 
 
-## Fastest movement in [param mode] for a figure in posture [param p] (m/s).
-static func max_speed(mode: int, p: int) -> float:
+## Fastest movement in [param mode] for a figure in posture [param p] (m/s), [param scooter] =
+## with an underwater scooter.
+static func max_speed(mode: int, p: int, scooter := false) -> float:
 	var land := MovementRules.max_speed(mode)
 	if mode != PlayerModeSwitch.Mode.FUSS or p < AvatarSwim.Posture.SWIM:
 		return land
 	if not ClassDB.class_exists(AvatarSwim.NATIVE):
 		return land
+	if scooter:
+		return ClassDB.class_call_static(AvatarSwim.NATIVE, &"scooter_speed", true)
 	return ClassDB.class_call_static(AvatarSwim.NATIVE, &"max_speed", p, land)
 
 
-## Fields for the `mitspieler` entry of [param player] (the height only in the water).
+## Fields for the `mitspieler` entry of [param player] (the height only in the water and on
+## decks).
 static func entry_fields(player: PlayerRecord) -> Dictionary:
-	if player.posture == AvatarSwim.Posture.DRY:
+	if player.posture == AvatarSwim.Posture.DRY and is_nan(player.height):
 		return {"haltung": AvatarSwim.Posture.DRY}
 	return {"haltung": player.posture, "hoehe": snappedf(player.height, 0.01)}

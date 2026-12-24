@@ -1,0 +1,100 @@
+extends RefCounted
+## The step of wave_step.gdshader on the CPU, same formula, for small fields in tests:
+## damped wave equation, dry cells hold 0, a dry neighbour takes the own height (mirror edge),
+## drops push down with a Gauss bell, waves fade out towards the field edge.
+
+const EDGE_FADE := 0.06
+
+var n := 32
+var h := PackedFloat32Array()
+var prev := PackedFloat32Array()
+## true = water.
+var wet := PackedByteArray()
+var speed := 0.45
+var damping := 0.985
+## Same as the shader: smoothing of the velocity (biharmonic) and breaking of high waves.
+var smooth := WaveField.SMOOTH
+var break_from := WaveField.BREAK_FROM
+var break_full := WaveField.BREAK_FULL
+var break_loss := WaveField.BREAK_LOSS
+## Steady pushes fade where the water already stands high (the shader does).
+var limit_push := true
+
+
+func _init(size := 32) -> void:
+	n = size
+	h.resize(n * n)
+	prev.resize(n * n)
+	wet.resize(n * n)
+	wet.fill(1)
+
+
+func at(x: int, y: int) -> float:
+	return h[y * n + x]
+
+
+func _side(x: int, y: int, own: float) -> float:
+	if x < 0 or y < 0 or x >= n or y >= n:
+		return 0.0
+	return h[y * n + x] if wet[y * n + x] == 1 else own
+
+
+## Laplace of [param f] at each wet cell; a dry or outside neighbour mirrors the own value.
+func _lap(f: PackedFloat32Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(n * n)
+	for y: int in n:
+		for x: int in n:
+			var i := y * n + x
+			if wet[i] == 0:
+				continue
+			var c := f[i]
+			var sum := 0.0
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var a := x + o.x
+				var b := y + o.y
+				var inside := a >= 0 and b >= 0 and a < n and b < n and wet[b * n + a] == 1
+				sum += f[b * n + a] if inside else c
+			out[i] = sum - 4.0 * c
+	return out
+
+
+## Loss of one step at height [param v]: the damping, more where a wave grows too high.
+func loss(v: float) -> float:
+	return damping * (1.0 - break_loss * smoothstep(break_from, break_full, absf(v)))
+
+
+## One step; [param drops] Vector4(x, y in cells, radius in cells (negative: a burst), strength).
+func step(drops: Array[Vector4] = []) -> void:
+	var next := PackedFloat32Array()
+	next.resize(n * n)
+	var bilap := PackedFloat32Array()
+	bilap.resize(n * n)
+	if smooth > 0.0:
+		var q := PackedFloat32Array()
+		q.resize(n * n)
+		for i: int in n * n:
+			q[i] = h[i] - prev[i]
+		bilap = _lap(_lap(q))
+	for y: int in n:
+		for x: int in n:
+			var i := y * n + x
+			if wet[i] == 0:
+				continue
+			var c := h[i]
+			var sum := (
+				_side(x + 1, y, c) + _side(x - 1, y, c) + _side(x, y + 1, c) + _side(x, y - 1, c)
+			)
+			var v := 2.0 * c - prev[i] + speed * (sum - 4.0 * c) - smooth * bilap[i]
+			v *= loss(c)
+			for d: Vector4 in drops:
+				var off := (Vector2(x + 0.5, y + 0.5) - Vector2(d.x, d.y)) / absf(d.z)
+				var with_h := 1.0
+				if limit_push and d.z > 0.0 and -d.w * c > 0.0:
+					with_h = 1.0 - smoothstep(0.3, 0.7, absf(c))
+				v -= d.w * exp(-off.dot(off) * 2.0) * with_h
+			var uv := Vector2(x + 0.5, y + 0.5) / n
+			var e := minf(minf(uv.x, uv.y), minf(1.0 - uv.x, 1.0 - uv.y))
+			next[i] = v * smoothstep(0.0, EDGE_FADE, e)
+	prev = h
+	h = next

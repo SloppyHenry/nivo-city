@@ -112,9 +112,7 @@ func close() -> void:
 	var room := ctx.room
 	if room != null:
 		room.set_ceiling_visible(true)
-		HomeFurnishing.preview_surfaces(
-			room, str(ctx.state.get("wand", "")), str(ctx.state.get("boden", ""))
-		)
+		HomeFurnishing.preview_surfaces(room, ctx.state)
 		HomeWallCut.restore(room, ctx.room_h)
 	if _avatar != null:
 		if _avatar.body != null:
@@ -252,7 +250,8 @@ func _on_selection() -> void:
 			"duplicate": duplicate_selection,
 			"store": func() -> void: store(ctx.selection.duplicate()),
 			"sell": _sell_selected,
-			"color": _recolor,
+			"color": func(f: String) -> void: _change(HomeEditorDeals.recolor(ctx, f)),
+			"picture": func(m: String) -> void: _change(HomeEditorDeals.picture(ctx, m)),
 			"deselect": ctx.clear_selection,
 		}
 	)
@@ -266,8 +265,7 @@ func _sell_selected() -> void:
 		sell_wall()
 
 
-func _recolor(farbe: String) -> void:
-	var step := HomeEditorDeals.recolor(ctx, farbe)
+func _change(step: Array) -> void:
 	if not (step[0] as Array).is_empty():
 		send(step[0], step[1])
 

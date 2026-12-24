@@ -28,10 +28,11 @@ impl TrafficSimNative {
                 (p, h, yaw) = (k.at, [k.yaw.sin(), k.yaw.cos()], k.yaw as f64);
             }
             let lane = d.height(net) as f64;
-            let mut pose = if sim.road.is_empty() {
-                [f64::NAN; 3]
-            } else {
-                sim.road.pose(p, yaw, lane, lane + sim.road_offset)
+            let floor = super::station_runs::floor(sim, i);
+            let mut pose = match floor {
+                Some(y) if sim.road.is_empty() => [y, 0.0, 0.0],
+                None if sim.road.is_empty() => [f64::NAN; 3],
+                _ => (sim.road).pose(p, yaw, lane, floor.unwrap_or(lane + sim.road_offset)),
             };
             if let Some(k) = knocked {
                 if sim.road.is_empty() {
@@ -82,10 +83,12 @@ impl TrafficSimNative {
                 continue;
             }
             let lane = d.height(net) as f64;
+            let floor = super::station_runs::floor(sim, i);
             let y = if sim.road.is_empty() {
-                lane
+                floor.unwrap_or(lane)
             } else {
-                sim.road.pose(p, yaw as f64, lane, lane + sim.road_offset)[0]
+                let rest = floor.unwrap_or(lane + sim.road_offset);
+                sim.road.pose(p, yaw as f64, lane, rest)[0]
             } as f32;
             body.extend_from_slice(&(d.id as u16).to_le_bytes());
             for v in [q_xz(p[0]), q_xz(p[1]), q(y)] {

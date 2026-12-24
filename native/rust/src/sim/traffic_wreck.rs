@@ -79,6 +79,16 @@ impl Wreck {
         t * t * (3.0 - 2.0 * t)
     }
 
+    /// Lies at least `s` more seconds (the fire brigade is at work).
+    pub fn hold(&mut self, s: f32) {
+        self.rest = self.rest.max(self.age + s);
+    }
+
+    /// Resting for a while already: a call is over, or nobody could come.
+    pub fn waited_long(&self) -> bool {
+        self.age > REST
+    }
+
     /// Still tumbling: the player's car passes instead of being pushed out.
     pub fn flying(&self) -> bool {
         len(self.vel) > 1.5 || self.lift > 0.1

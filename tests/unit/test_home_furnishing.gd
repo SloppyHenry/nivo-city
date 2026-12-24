@@ -8,7 +8,7 @@ func test_catalog_has_all_furniture_and_surfaces() -> void:
 		return
 	var cat := HomeRules.catalog()
 	assert_true((cat.get("moebel", []) as Array).size() >= 240, "all 206+38 furniture models")
-	assert_eq((cat.get("oberflaechen", []) as Array).size(), 16, "16 surface presets")
+	assert_eq((cat.get("oberflaechen", []) as Array).size(), 22, "22 surface presets")
 
 
 func test_server_spilunke_edit_and_visitor_broadcast() -> void:

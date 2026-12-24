@@ -121,7 +121,7 @@ func test_state_is_kept_before_homes_are_converted() -> void:
 	var home := {"typ": "innen/wohnen/loft", "rev": 3, "moebel": []}
 	var state := {"version": 1, "spieler": {}, "wohnungen": {"eintraege": {"anna": home}}}
 	assert_true(WorldStore.write("welt", state))
-	var size := WorldStore._rebuild_to(state["wohnungen"])
+	var size := HomeRules.rebuild_to(state["wohnungen"])
 	var data := WorldStore.read("welt")
 	var copy := WorldStore.path("welt").get_base_dir().path_join(WorldStore.BEFORE_REBUILD % size)
 	# Only a game that knows larger rooms converts; without `masse` there is nothing to keep.
@@ -133,11 +133,11 @@ func test_state_is_kept_before_homes_are_converted() -> void:
 	var core := ServerCore.new()
 	WorldStore.apply(core, data)
 	assert_true(WorldStore.write("welt", WorldStore.capture(core)))
-	assert_eq(WorldStore._rebuild_to(WorldStore.read("welt")["wohnungen"]), 0, "nur einmal")
+	assert_eq(HomeRules.rebuild_to(WorldStore.read("welt")["wohnungen"]), 0, "nur einmal")
 	assert_eq(WorldStoreNative.read(ProjectSettings.globalize_path(copy)), raw, "bleibt unberührt")
 
 
 func test_nothing_to_keep_without_homes() -> void:
-	assert_eq(WorldStore._rebuild_to(null), 0)
-	assert_eq(WorldStore._rebuild_to({}), 0)
-	assert_eq(WorldStore._rebuild_to({"eintraege": {}}), 0)
+	assert_eq(HomeRules.rebuild_to(null), 0)
+	assert_eq(HomeRules.rebuild_to({}), 0)
+	assert_eq(HomeRules.rebuild_to({"eintraege": {}}), 0)

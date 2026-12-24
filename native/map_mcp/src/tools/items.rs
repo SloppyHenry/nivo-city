@@ -2,12 +2,12 @@
 
 use super::*;
 use crate::catalog::{self, valid_key};
-use crate::geo;
-use crate::map::Map;
+use crate::change;
+use crate::house_spot;
 use crate::place::{self, Row, Scatter};
-use crate::streets::{num, r2};
+use crate::streets::r2;
 
-const CATEGORIES: [&str; 7] = [
+pub const CATEGORIES: [&str; 8] = [
     "houses",
     "plants",
     "green_areas",
@@ -15,21 +15,22 @@ const CATEGORIES: [&str; 7] = [
     "zones",
     "places",
     "starts",
+    "props",
 ];
 
 pub fn specs() -> Vec<Value> {
     vec![
         spec(
             "houses_place",
-            "Place houses at exact spots. rot = yaw in degrees; the model front (local -z) faces rot+180.",
+            "Place houses at exact spots. The answer lists for each house what is wrong with its place ('problems': roadway, sidewalk, water, overlap, slope, edge of the map); it is placed all the same unless skip_bad is true. rot = yaw in degrees; the model front (local -z) faces rot+180.",
             json!({"map": p_map(), "houses": {"type": "array", "items": {"type": "object", "properties": {
                 "key": p_str("Building model, see catalog buildings."), "x": p_num("x"), "z": p_num("z"), "rot": p_num("Degrees.")},
-                "required": ["key", "x", "z"]}}}),
+                "required": ["key", "x", "z"]}}, "skip_bad": {"type": "boolean", "description": "Leave out houses with a problem (default false)."}}),
             &["map", "houses"],
         ),
         spec(
             "houses_along_street",
-            "Fill street sides with rows of houses, fronts to the street on the sidewalk edge (like the editor's snapping). Skips raised or lowered streets and spots on streets, in water, on other houses and outside the bounds.",
+            "Fill street sides with rows of houses, fronts to the street on the sidewalk edge (like the editor's snapping). Skips raised or lowered parts of streets and spots on streets, in water, on other houses and outside the bounds.",
             json!({"map": p_map(),
                 "segments": {"type": "array", "items": {"type": "integer"}, "description": "Segment ids (default: every street)."},
                 "keys": {"type": "array", "items": {"type": "string"}, "description": "Models to choose from at random."},
@@ -65,9 +66,10 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "items_remove",
-            "Remove things of one category within 'radius' of (x, z), inside 'area', or all.",
+            "Remove things of one category by index (map_region), within 'radius' of (x, z), inside 'area', or all.",
             json!({"map": p_map(), "category": p_enum("What.", &CATEGORIES), "x": p_num("x"), "z": p_num("z"),
-                "radius": p_num("m (default 5)."), "area": p_box("Box."), "all": {"type": "boolean"}}),
+                "radius": p_num("m (default 5)."), "index": {"type": "integer"}, "indices": {"type": "array", "items": {"type": "integer"}},
+                "area": p_box("Box."), "all": {"type": "boolean"}}),
             &["map", "category"],
         ),
     ]
@@ -90,21 +92,18 @@ fn houses_place(m: &mut Map, a: &Value) -> Result<Value, String> {
         .get("houses")
         .and_then(Value::as_array)
         .ok_or("houses missing")?;
-    let cat = catalog::get();
-    let mut n = 0;
+    let mut new = Vec::new();
     for h in list {
         let key = s(h, "key")?;
-        if !valid_key(key) || cat.building_rect(key).is_none() {
+        if !house_spot::known(key) {
             return Err(format!(
                 "unknown building model {key}; see catalog buildings"
             ));
         }
         let rot = f_or(h, "rot", 0.0)?.rem_euclid(360.0);
-        m.sub_mut("gebaeude", "gesetzt")
-            .push(json!({"key": key, "x": r2(f(h, "x")?), "z": r2(f(h, "z")?), "rot": r2(rot)}));
-        n += 1;
+        new.push(json!({"key": key, "x": r2(f(h, "x")?), "z": r2(f(h, "z")?), "rot": r2(rot)}));
     }
-    Ok(json!({"placed": n}))
+    Ok(house_spot::place(m, new, b_or(a, "skip_bad", false)))
 }
 
 fn keys_of(a: &Value, quarter_default: bool) -> Result<Vec<String>, String> {
@@ -162,6 +161,8 @@ fn along(m: &mut Map, a: &Value) -> Result<Value, String> {
             .and_then(Value::as_u64)
             .unwrap_or(500)
             .min(5000) as usize,
+        within: None,
+        density: 1.0,
     };
     Ok(json!({"placed": place::houses_along(m, &row)?}))
 }
@@ -234,42 +235,13 @@ fn green_area(m: &mut Map, a: &Value) -> Result<Value, String> {
 }
 
 fn remove(m: &mut Map, a: &Value) -> Result<Value, String> {
-    let all = b_or(a, "all", false);
-    let b = area(a, "area")?;
-    let near = match (a.get("x"), a.get("z")) {
-        (Some(_), Some(_)) => Some(([f(a, "x")?, f(a, "z")?], f_or(a, "radius", 5.0)?)),
-        _ => None,
-    };
-    if !all && b.is_none() && near.is_none() {
-        return Err("give x/z, area or all".into());
-    }
-    let hit = |p: P| {
-        all || b.is_some_and(|b| p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3])
-            || near.is_some_and(|(q, r)| geo::dist(p, q) <= r)
-    };
-    let spot = |v: &Value| -> P {
-        let pts = crate::pack::poly(v.get("punkte").or(v.get("points")));
-        if pts.is_empty() {
-            [num(v, "x"), num(v, "z")]
-        } else {
-            let n = pts.len() as f32;
-            [
-                pts.iter().map(|p| p[0]).sum::<f32>() / n,
-                pts.iter().map(|p| p[1]).sum::<f32>() / n,
-            ]
-        }
-    };
-    let list = match s(a, "category")? {
-        "houses" => m.sub_mut("gebaeude", "gesetzt"),
-        "plants" => m.sub_mut("gruen", "objekte"),
-        "green_areas" => m.sub_mut("gruen", "flaechen"),
-        "stops" => m.list_mut("haltepunkte"),
-        "zones" => m.list_mut("zonen"),
-        "places" => m.list_mut("orte"),
-        "starts" => m.list_mut("starts"),
-        c => return Err(format!("unknown category {c}")),
-    };
+    let hit = change::selection(a)?;
+    let list = change::list_mut(m, s(a, "category")?)?;
     let before = list.len();
-    list.retain(|v| !hit(spot(v)));
+    let mut i = 0;
+    list.retain(|v| {
+        i += 1;
+        !hit(i - 1, change::spot(v))
+    });
     Ok(json!({"removed": before - list.len()}))
 }

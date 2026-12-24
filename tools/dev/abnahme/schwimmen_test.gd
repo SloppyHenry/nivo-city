@@ -1,8 +1,7 @@
 extends SceneTree
 ## Acceptance pictures of living water (swimming, diving, cars in the water), night, play mode.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/schwimmen_test.gd <args>
-## Args: `bett` (Neontal river bed from fixed cameras), `messen` (frame rate at the river).
-## Pictures: .tmp/shots/schwimmen/. Untyped (--script).
+## Args: `bett` (river bed, fixed cameras), `messen` (frame rate), `tauchen` (gear). Untyped.
 
 const SHOTS := "res://.tmp/shots/schwimmen/%s.png"
 ## Fixed cameras at the Neontal river: name -> [eye, target].
@@ -64,6 +63,8 @@ func _run() -> void:
 		await _car_scenario()
 	if _args.has("laufen"):
 		await _walk_scenarios()
+	if _args.has("tauchen"):
+		await load("res://tools/dev/abnahme/tauchen_part.gd").call("run", self, _modes())
 	if _args.has("editor"):
 		await _editor_scenarios()
 	if _args.has("messen"):

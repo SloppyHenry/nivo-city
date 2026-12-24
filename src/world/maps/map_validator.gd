@@ -56,6 +56,7 @@ static func validate(d: Dictionary) -> Array[String]:
 	MapAreaRules.check(err, d)  # viertel, zonen, orte, starts
 	_terrain(err, d.get("gelaende"))
 	err.append_array(MapEnvironment.check_map(d))
+	err.append_array(MapMetro.check(d.get(MapMetro.KEY)))
 	return err.slice(0, MAX_ERRORS)
 
 

@@ -92,3 +92,24 @@ In a vehicle the mouse wheel steps through the stations (order of the catalog, f
 running track, on every change and when getting in. Station logos are picked up from
 `assets/ui/radio/sender_<id>.png` (square, transparent background); without one the dial
 shows the initials.
+
+## Light show
+
+Clubs with stage lamps run a light show to their programme (`native/rust/src/show`, shown by
+`LightShow` and `LightRig`). It follows from track, position and place alone, so all players see
+the same scenes.
+
+- `resources/musik/takt.json` holds the bars and the strength of every track. After adding tracks
+  to the catalog run `tools/musik_takt.py` with the folder of the music pack; a test fails for
+  tracks that are not measured.
+- Scenes change with phrases of eight bars: calm, washes of color, build-up, one dark beat, a
+  short strobe, drop.
+- Lamps are a list, not part of the house: `technik_json` at the root of the house model, or
+  `resources/lichtshow/<house>.json`. The models are in `assets/models/innen/technik`.
+- Never more than three flashes a second, whatever runs; "Blitzlicht reduzieren" turns them into
+  a slow swell. Rust tests check both for every track of the clubs.
+- A lighting desk can override scene, color, speed, width and brightness (`desk.rs`,
+  `LightRig.set_desk`); all values are limited there. The desk itself does not exist yet.
+- LED walls (`flaechen` next to the lamps: place, `rot`, `breite`, `hoehe`) show pictures from
+  `assets/textures/led` in three layers. `screen.rs` moves them: they glide, turn and grow a
+  little on the beat, but brightness changes by at most a tenth and never quickly.

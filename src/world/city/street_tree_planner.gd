@@ -4,7 +4,8 @@ extends RefCounted
 ## tree centered between two lamps ([GraphLampLayout] places them at 0.25 and 0.75 of a
 ## section, the trees at 0.75 and 0.25 of the opposite side); on the boulevard median
 ## an avenue of trees with bushes in between. Trees never stand in front of an entrance
-## ([DoorClearance]): they move along the sidewalk or are dropped. Pure and deterministic.
+## ([DoorClearance]) nor on the roadway ([StreetCover]): they move along the sidewalk or are
+## dropped. The narrower the street, the fewer trees. Pure and deterministic.
 
 const CLASSES: Array[int] = [
 	StreetGraph.Class.MAIN,
@@ -12,15 +13,32 @@ const CLASSES: Array[int] = [
 	StreetGraph.Class.COLLECTOR,
 	StreetGraph.Class.GRID,
 ]
-## Stylized street trees (`neonpixel-baeume-stil`; snow cushions come from [SnowCaps]).
+## One tree per this many lamp sections and side: an avenue on the wide streets, single
+## trees on the narrow ones (their sidewalk is only 3 m wide).
+const EVERY := {
+	StreetGraph.Class.MAIN: 1,
+	StreetGraph.Class.BOULEVARD: 1,
+	StreetGraph.Class.COLLECTOR: 1,
+	StreetGraph.Class.GRID: 2,
+}
+## Block trees (`neonpixel-blockbaeume`) in their neon versions; only the narrow forms, the wide
+## ones stand in parks. Left out: the birch with neon wood, its orange crown looks brown at
+## night. Snow cushions come from [SnowCaps].
 const TREES: Array[String] = [
-	"baeume/hochbaum_gruen",
-	"baeume/saeulenbaum_gruen",
-	"baeume/astbaum_gruen",
-	"baeume/nadelbaum_schlank_gruen",
+	"baeume/turmbaum_neon_laub",
+	"baeume/turmbaum_neon_holz",
+	"baeume/kapselbirke_neon_laub",
+	"baeume/stufenbaum_mittel_neon_laub",
+	"baeume/stufenbaum_mittel_neon_holz",
+	"baeume/stufenbaum_mittel_luft_neon_laub",
+	"baeume/stufenbaum_mittel_luft_neon_holz",
+	"baeume/stufenbaum_schmal_neon_laub",
+	"baeume/stufenbaum_schmal_neon_holz",
+	"baeume/stufenbaum_schmal_luft_neon_laub",
+	"baeume/stufenbaum_schmal_luft_neon_holz",
 ]
-const MEDIAN_TREE := "baeume/hochbaum_gruen"
-const MEDIAN_BUSH := "buesche/kugelbusch_s0"
+const MEDIAN_TREE := "baeume/stufenbaum_breit_luft_neon_laub"
+const MEDIAN_BUSH := "pflanzen/busch_rund_neon"
 ## Compact urban tree scaling so crowns stay clear of facades, balconies and lanes.
 const SIDEWALK_SCALE := Vector3(0.85, 0.90, 0.85)
 const MEDIAN_SCALE := Vector3(0.95, 1.00, 0.95)
@@ -32,7 +50,10 @@ const AREA := "STRASSENGRUEN"
 const DOOR_RADIUS := 1.0
 
 
-static func plan(graph: StreetGraph, doors: DoorClearance = null) -> Array[GlbPlacement]:
+## [param cover]: the built streets; null = only the street bands count.
+static func plan(
+	graph: StreetGraph, doors: DoorClearance = null, cover: StreetCover = null
+) -> Array[GlbPlacement]:
 	if doors == null:
 		doors = DoorClearance.new()
 	var out: Array[GlbPlacement] = []
@@ -43,7 +64,7 @@ static func plan(graph: StreetGraph, doors: DoorClearance = null) -> Array[GlbPl
 		_sidewalks(out, e, sp, doors)
 		if e.cls == StreetGraph.Class.BOULEVARD:
 			_median(out, e, sp, doors)
-	return out
+	return out if cover == null else cover.keep_off(out)
 
 
 static func _sidewalks(
@@ -61,9 +82,10 @@ static func _sidewalks(
 		StreetGraph.road_half(e.cls)
 		+ 0.5 * (StreetRules.CURB_WIDTH + StreetGraph.SIDEWALK_WIDTH[e.cls])
 	)
+	var every: int = EVERY[e.cls]
 	for side: float in [-1.0, 1.0]:
 		var phase := 0.75 if side < 0.0 else 0.25
-		for k: int in n:
+		for k: int in range(0 if side < 0.0 else every / 2, n, every):
 			var s := s0 + (float(k) + phase) * seg
 			var at_s := func(ds: float) -> Vector3:
 				return StreetSpans.frame_at(e, clampf(s + ds, s0, s1), side * off)[0]

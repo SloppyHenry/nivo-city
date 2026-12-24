@@ -96,25 +96,32 @@ static func dock(m: BuildMode) -> void:
 
 
 ## Cards of the green tool follow its mode: "Bewuchs" and "Fläche" only know mixes, a single
-## click only places models. The chosen card is marked whenever a tool comes back.
+## click only places models. Below the cards stand the versions of the chosen tree
+## ([TreeStyleRow]). The chosen card is marked whenever a tool comes back.
 static func _green_cards(m: BuildMode) -> void:
 	var bar := m.houses.bar
+	var styles := TreeStyleRow.new()
+	m.dock.context.add_bar(styles)
+	styles.style_chosen.connect(bar.select_green)
 	m.dock.context.item_source = func(id: StringName) -> Array:
 		if id != &"green":
 			return BuildDockItems.items_for(id)
 		var mode := bar.mode_of(id) as GreenTool.Mode
 		var rules := mode == GreenTool.Mode.GROWTH or mode == GreenTool.Mode.AREA
-		return BuildDockItems.green_items(mode != GreenTool.Mode.SINGLE, not rules)
+		return BuildDockItems.green_items(mode != GreenTool.Mode.SINGLE, not rules, styles.chosen)
 	var last: Array[int] = [-1]
 	bar.config_changed.connect(
 		func(_cfg: Dictionary) -> void:
-			if m.dock.current_tool() == &"green" and bar.mode_of(&"green") != last[0]:
+			var green := m.dock.current_tool() == &"green"
+			var fresh := styles.show_for(bar.green_key() if green else "")
+			if green and (fresh or bar.mode_of(&"green") != last[0]):
 				last[0] = bar.mode_of(&"green")
 				m.dock.context.refresh()
 				m.dock.context.mark(bar.green_key())
 	)
 	m.dock.tool_selected.connect(
 		func(id: StringName) -> void:
+			styles.show_for(bar.green_key() if id == &"green" else "")
 			match id:
 				&"house":
 					m.dock.context.mark(m.houses.house.key)
@@ -222,7 +229,7 @@ static func map_action(m: BuildMode, key: String) -> void:
 	elif key == "here":
 		play_here(m)
 	elif key == "live":
-		m.dock.set_status(MapLive.toggle(m))
+		m.maps.open_live()
 	elif key == "weather":
 		m.dock.set_status(BuildCalm.toggle_weather(m))
 	elif key == "publish":

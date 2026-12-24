@@ -76,6 +76,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)
 	for l: Dictionary in data["lichter"]:
 		_floor_node.add_child(_light(l))
+	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
 	InteriorLeaves.hang(m, current_floor, _floor_node)
 	add_child(_floor_node)
 	_place_lifts()
@@ -165,6 +166,11 @@ func set_ceiling_visible(on: bool) -> void:
 
 func floor_node() -> Node3D:
 	return _floor_node
+
+
+## Holds the ceiling of an apartment (null without a floor).
+func ceiling_node() -> Node3D:
+	return _ceiling_node
 
 
 ## Is world point [world_pos] inside the interior's footprint (with a 0.3 m inward margin)

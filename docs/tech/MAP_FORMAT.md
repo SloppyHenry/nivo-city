@@ -27,7 +27,7 @@ without zones stay byte for byte the same.
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `startwert`, `trasse`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `startwert`, `trasse`, `ubahn`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -36,7 +36,7 @@ without zones stay byte for byte the same.
 | `spieler_start` | `{x, z, rot, gesetzt?, modus?, name?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. This is the main start; `modus`/`name` see `starts`. |
 | `starts` | **Optional** (feature `starts`). Further player starts `{x, z, rot, modus?, name?}`: `rot` view direction in degrees (yaw), `modus` `auto` (default, left out) or `fuss`, `name` at most 200 characters. At most 64 starts in all. A multiplayer server spreads joining players over main start and `starts` in turn. |
 | `zonen` | **Optional** (feature `zonen`). Zones `{art, name, stil, geschosse, dichte, punkte}`: `art` one of `wohnen`, `gewerbe`, `industrie`, `park`, `altstadt`, `hafen`, `frei`; `name` district name; `stil` catalog district (e.g. `ALTSTADT`, empty = default of the kind); `geschosse` `[min, max]` storeys 0–60; `dichte` 0–1; `punkte` polygon `[[x, z], …]` with 3–2,000 points. At most 2,000 zones; the last one lies on top. |
-| `orte` | **Optional** (feature `orte`). Special places: points `{art, name, x, z}` of `art` `mission`, `laden`, `tankstelle`, `aussicht`, and areas `{art, name, punkte, richtung?}` of `art` `parkplatz` (with `richtung`, parking direction in degrees) and `sperrzone` (no-go area: nothing is placed automatically, no AI drives or walks). At most 5,000 places. |
+| `orte` | **Optional** (feature `orte`). Special places: points `{art, name, x, z}` of `art` `mission`, `laden`, `tankstelle`, `aussicht`, and areas `{art, name, punkte, richtung?}` of `art` `parkplatz` (with `richtung`, parking direction in degrees) and `sperrzone` (no-go area: nothing is placed automatically, no AI drives or walks). At most 5,000 places. The first `laden` named `Pommesbude` is where the fries stand stands (moved to the nearest place clear of houses, streets and water); a map without it has no stand. |
 | `max_steigung` | List of at most 12 slope limits per class (empty = default). |
 | `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
 | `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?, bauart?, trasse?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. `bauart`: built as bridge or tunnel, see "Bridges and tunnels" below. `trasse`: horizontal alignment, see "Alignment" below. |
@@ -47,12 +47,13 @@ without zones stay byte for byte the same.
 | `wendehammer` | List `{x, z, radius}` of turning circles. |
 | `gebaeude` | `{gesetzt, entfernt, startwert}`: placed houses `{key, x, z, rot}`, removed generated houses `{x, z}`, seed of the building planner. |
 | `gruen` | `{flaechen, objekte}`: green areas `{points: [[x, z], …]}` (at least 2 points) and single plants `{key, x, z}` (same structure as `GreeneryData`). A key suffix `_s0`…`_s3` is the snow stage of a plant, so size variants are named by word instead (growth brush: `gras/fels_klein_s0` … `gras/fels_riese_s0`, `gras/schilf_klein_s0` … `gras/schilf_hoch_s0`). |
-| `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. |
+| `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. `typ` `partyschiff` moors the party ship: (x, z) is the edge of the bank, the pier runs out along −Z of `rot` and needs about 25 m of water. |
 | `haltepunkte` | Optional list `{art, x, z, rot}` of stops set with the "Halte" tool: `art` is `taxi` or `bus`, (x, z) lies on the roadway line, `rot` (degrees, yaw) is the driving direction whose right-hand kerb gets the stop. Marked taxi stands replace the automatic ones; marked bus stops replace the randomly placed shelters. |
 | `viertel` | List of painted districts `{name, x, z}`: a block whose polygon holds the point gets that catalog district. Optional since zones. |
 | `gelaende` | **v2 only, optional.** Height grid (see below). Without it the map is flat. |
 | `umgebung` | **Optional (feature `umgebung`).** Time of day and weather the map starts with, see "Time of day and weather" below. |
 | `rand` | **Optional (feature `rand`).** How the world ends at the map border, see "Map border" below. |
+| `ubahn` | **Optional (feature `ubahn`).** Subway: lines, stations, tracks, see "Subway" below. |
 
 All coordinates are meters, `y` is the height. `class` is a class name from
 `StreetPlanData.CLASS_NAMES` (`MAIN`, `BOULEVARD`, `GRID`, …), empty for `gleis`. Segments are
@@ -297,6 +298,27 @@ scenery. While playing, a soft border keeps player and car on the map: from 90 m
 hint asks to turn back, inside 35 m the movement towards the border is braked to zero at the border;
 driving along or away from it is never braked.
 
+## Subway (`ubahn`, optional)
+
+`{linien, bahnhoefe, strecken}` (`MapMetro`, Rust `native/rust/src/metro`). Heights `y` are the rail
+top, headings `h` radians in the xz plane (0 = east, clockwise seen from above), `id` whole numbers
+from 1, unique per list.
+
+| List | Entry | Limit |
+|---|---|---|
+| `linien` | `{id, name, farbe, halte, takt, wagen, zug}`: `farbe` six hex digits, `halte` station ids in order, `takt` seconds between trains (30–3600), `wagen` 1–4, `zug` `alt` | 32 |
+| `bahnhoefe` | `{id, name, x, z, y, h, art, module, wand, aufgaenge}`: middle and heading of the axis, `art` `flach`, `module` 2–4 of 16 m, `wand` `fliesen`/`beton`/`glas`, `aufgaenge` `[{platz, art}]` with `platz` `a`/`b` (left/right at the start of the axis) or `c`/`d` (at its end) and `art` `treppe` | 200 |
+| `strecken` | `{id, a, b, punkte, profil}`: `a`/`b` = `[station, 0 or 1]` (start or end of its axis) or null for an open end | 400 |
+
+`punkte` are `[x, z, h, k, y or null, fest]`, at most 5,000: position, heading, curvature (1/m), a
+height set by hand and whether the heading stays. The curve between two points is not stored; three
+transition curves follow from position, heading and curvature on both sides (`metro/curve.rs`), so a
+track never has a kink. `profil` holds the height supports `[distance, y]`, water already considered.
+
+Trains are not stored or sent: `metro/timetable.rs` computes them from the map and the server clock.
+What lies below the ground (stations, tunnels, garages, water beds) is a computed list, too
+(`native/rust/src/underground`, class `UndergroundNative`); at least 1 m of earth stays between rooms.
+
 ## Versions and features (`version`, `braucht`)
 
 | Version | Since | Content |
@@ -317,6 +339,7 @@ driving along or away from it is never braked.
 | `umgebung` | `umgebung` | the usual start at 21:00 with changing winter weather |
 | `startwert` | `startwert` or `gebaeude.startwert` beyond ±20000 | nothing: it refused the map with "startwert: keine Zahl im erlaubten Bereich" |
 | `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
+| `ubahn` | `ubahn` | no subway; until the game shows it, `ubahn` is not in `MapFeatures.KNOWN` and such maps are refused |
 | `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the

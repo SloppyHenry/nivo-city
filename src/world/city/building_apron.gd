@@ -14,9 +14,15 @@ const TOL_AREA := 0.5
 
 ## Footprint of [rect] with origin [base] + [n] * (back + push) on block [b]
 ## (n points into the block): smallest push that keeps it off the sidewalk.
-## {"xf", "world", "push"}, empty if it leaves the block or no push fits.
+## {"xf", "world", "push"}, empty if it leaves the block or no push fits. [param cover]:
+## the built streets (turning circles, rims of squares), also kept free.
 static func fit(
-	b: BlockFinder.Block, base: Vector2, n: Vector2, rect: Rect2, back: float
+	b: BlockFinder.Block,
+	base: Vector2,
+	n: Vector2,
+	rect: Rect2,
+	back: float,
+	cover: StreetCover = null
 ) -> Dictionary:
 	var forward := -n
 	var right := Vector2(-forward.y, forward.x)
@@ -27,7 +33,10 @@ static func fit(
 		var world := GlbPlacement.polygon_to_world(xf, BlockBuildingPlanner.rect_to_blender(rect))
 		if GlbPlacement.outside_area(world, b.polygon) > TOL_AREA:
 			return {}
-		if GlbPlacement.outside_area(world, clear) <= TOL_AREA:
+		if (
+			GlbPlacement.outside_area(world, clear) <= TOL_AREA
+			and (cover == null or not cover.blocks(world, b.base_height))
+		):
 			return {"xf": xf, "world": world, "push": push}
 		push += PUSH_STEP
 	return {}

@@ -76,7 +76,7 @@ pub fn step(sim: &mut TrafficSim, dt: f32, extra_gaps: &[f32]) {
     sim.signals.resize(sim.drivers.len(), Signal::default());
     sim.wrong_way = false;
     for i in 0..sim.drivers.len() {
-        if sim.wrecks[i].is_some() {
+        if sim.off_lane(i) {
             continue;
         }
         let threat = sim.player.and_then(|p| oncoming(sim, i, &p));

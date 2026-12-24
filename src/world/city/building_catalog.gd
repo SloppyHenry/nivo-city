@@ -16,6 +16,10 @@ const DECOR_GROUPS: Array[String] = [
 	"dachbausatz",
 	"fahrzeuge",
 	"busse",
+	"props",
+	"pflanzen",
+	"kleinkram",
+	"garten",
 ]
 const OTHER := "WEITERE"
 
@@ -70,6 +74,7 @@ static func known_lists() -> Array[Dictionary]:
 		CityModelLists.INNER_MODELS,
 		fixed,
 		anchors,
+		NightlifeModels.AREAS,
 	]
 
 
@@ -139,6 +144,7 @@ const CATEGORY_OF_GROUP := {
 	"bruecke": "Wahrzeichen",
 	"justiz": "Öffentlich",
 	"fahrzeughandel": "Gewerbe",
+	"nachtleben": "Gewerbe",
 }
 const CATEGORY_OF_KEY := {
 	"haeuser/stadthaus_laden": "Gewerbe",

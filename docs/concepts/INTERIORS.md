@@ -149,6 +149,10 @@ client always agree:
   (settled when the server looks, like shifts). Own use gives the tenant notice
   (`FRIST`, 30 min), then the owner can move in. Owners can rent out again (a new NPC moves in)
   or sell (90 % of the price). One apartment belongs to at most one player (`FlatDesk`).
+- **No apartments** in hotels, the hospital, town halls and the Broadway blocks
+  (`interior/nutzung.rs`): their numbered rooms are not offered, sold or given to new players.
+  Homes that players still have there move out by the rule in section 8b; if no other house on
+  the map has room, the owner keeps the flat and its door.
 - **Keys at a door:** F view / enter, E main action (buy, own use, rent out), R sell.
   Plates: cyan NPC, green yours, pink another player's.
 - The own primary apartment (section 8) stays a place below the map, because its models are larger
@@ -157,6 +161,49 @@ client always agree:
   floor), and the door leads into the hallway at the own apartment door (then elevator and house
   door), also after a game start at home. A house without hallways leads back to its street door.
   The model is loaded in the background while the figure stands at the door.
+
+## 8b. Homes after a map change
+
+A house id holds model and rounded place, so a shifted, replaced or removed house would leave
+homes nobody can reach. When a world or save is loaded on its map, `HomeMove` hands all homes and
+today's buildings to Rust (`leben/umzug.rs`); without changes nothing happens.
+
+- **Which house:** the same model within 25 m (the house only moved), otherwise the nearest one
+  with room; another kind of house counts as 300 m farther. Bought apartments keep floor and
+  door if free, else the nearest free unit; whole houses go to whole houses. A house rebuilt
+  under the same id only moves the units it no longer has.
+- **What stays:** visiting rights, ratings, pets, tenant, price and rent (`Eigentum.wert` keeps
+  the address they come from).
+- **Furniture** (`leben/einpassen.rs`): keeps its place between the walls, else the nearest free
+  spot, else the owner's storage; what a full storage does not take and own walls that no longer
+  fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
+  knows how big it is built, also if just its plan changed.
+- **No fitting house:** the entry stays, the log says `FEHLER`, and a player who was inside stands
+  in front of the nearest building. The next map with room solves it.
+- The player gets one short text at the next login and as mail. The server keeps the world file
+  from before the move as `welt.sqlite.vor_umzug_<date>`.
+
+## 8c. Windows: inside like outside
+
+Every window of a facade has its counterpart inside, with the same size, shape and bars, and a
+balcony has a door. Rust reads the house models directly (`native/rust/src/interior/fassade/`):
+each pane is sampled every 12.5 cm by rays from both sides. Indoors the game shows clear glass,
+so bars in front of the pane are visible from both sides and are built only once.
+
+- **Check** (`tools/dev/innenraum/fenster_pruefen.gd`, part of `tools/check.sh`): measures all
+  house models and counts, per model, panes that are walled up (`zu`), partly covered (`teils`),
+  only visible from inside (`nur_innen`) or without a room (`ohne_raum`), windows that look
+  different (`groesse`, `form`, `sprossen`, `balkon_ohne_tuer`) and blocked entrances
+  (`tuer_verstellt`). Only more defects than `tests/data/window_defects.json` knows are an error;
+  a new model starts with none. The list holds a checksum of each file, so only new and
+  changed models are measured (a whole city takes minutes, a tower alone up to three). The extra `blind_json` marks panes that are closed on purpose.
+- **After changing a house model** run the tool, repair what it reports, then take over the new
+  state with `-- schreiben`. This also writes the table below. Never raise the known counts just
+  to pass the check.
+- **Table** `resources/interiors/fenster.json`: the facade windows of all houses with apartments,
+  per storey and unit of the model: direction, place, sill, size, bars, door, arch.
+  `FacadeNative.unit_windows` returns those of one unit from left to right as seen from inside,
+  the source for the plans of the apartments (not used by them yet).
 
 ## 9. Code
 

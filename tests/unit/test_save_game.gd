@@ -146,6 +146,30 @@ func test_unknown_versions_are_refused() -> void:
 		assert_true(SaveGame.sanitize(data).is_empty(), str(version))
 
 
+## Furnished homes and the storage survive writing and reading, also many of them.
+func test_furnished_homes_survive_the_save() -> void:
+	if not HomeRules.available():
+		return
+	var homes := HomeRules.ensure({}, GameMessage.LOCAL_PLAYER)["wohnungen"] as Dictionary
+	var own: Dictionary = homes["eintraege"][GameMessage.LOCAL_PLAYER]
+	for i: int in 17:
+		homes["eintraege"]["%s|hochhaeuser/mt_wohn@1,%d#1.1" % [GameMessage.LOCAL_PLAYER, i]] = own
+	homes["lager"] = {
+		GameMessage.LOCAL_PLAYER: [{"teil": "bett_schrott", "farbe": "standard", "anzahl": 2}]
+	}
+	homes = HomeRules.sanitize(homes)
+	var host := GameHost.new()
+	host.restore({"wohnungen": homes})
+	var data := _sample()
+	data.merge(host.snapshot(), true)
+	assert_true(SaveGame.write("platz1", data))
+	var other := GameHost.new()
+	other.restore(SaveGame.read("platz1"))
+	assert_eq(other.server_core().homes_state, homes)
+	host.free()
+	other.free()
+
+
 func test_host_snapshot_roundtrip() -> void:
 	var host := GameHost.new()
 	host.restore({"geld": {"bar": 512, "konto": 4}, "uhr": {"sekunden": 321.0}})
@@ -191,3 +215,54 @@ func test_clock_text() -> void:
 	assert_eq(SaveGame.clock_text(21.5), "21:30")
 	assert_almost_eq(SaveGame.clock_hours(60.0), 22.0)
 	assert_eq(SaveGame.duration_text(3900.0), "1 h 05 min")
+
+
+## A save with small rooms (no `masse`), as older games wrote it.
+func _old_home_save() -> Dictionary:
+	var data := _sample()
+	var bed := {"uid": 1, "teil": "bett", "x": 0.0, "z": 0.0, "rot": 0, "farbe": "standard"}
+	var home := {"typ": "innen/wohnen/loft", "rev": 3, "moebel": [bed]}
+	data["wohnungen"] = {"eintraege": {GameMessage.LOCAL_PLAYER: home}}
+	return data
+
+
+func test_save_is_kept_before_homes_are_converted() -> void:
+	var data := _old_home_save()
+	var size := HomeRules.rebuild_to(data["wohnungen"])
+	if size == 0:
+		return
+	assert_true(SaveGame.write("platz1", data))
+	var file := TMP + "/platz1/" + SaveGame.FILE
+	var copy := TMP + "/platz1/" + SaveGame.BEFORE_REBUILD % size
+	var before := FileAccess.get_file_as_bytes(file)
+	SaveGame.list()
+	assert_false(FileAccess.file_exists(copy), "nur Ansehen sichert nicht")
+	var loaded := SaveGame.open("platz1")
+	assert_eq(str(loaded["platz"]), "platz1")
+	assert_eq(FileAccess.get_file_as_bytes(copy), before)
+	# Playing on overwrites the save with converted homes; the copy stays.
+	# The host converts them on taking over the save ([method GameHost.restore]).
+	var played := loaded.duplicate(true)
+	played["wohnungen"] = HomeRules.sanitize(played["wohnungen"])
+	assert_true(SaveGame.write("platz1", played))
+	assert_true(FileAccess.get_file_as_bytes(file) != before)
+	SaveGame.open("platz1")
+	assert_eq(FileAccess.get_file_as_bytes(copy), before)
+	assert_false(FileAccess.file_exists(copy + "_2"), "umgerechnet: keine zweite Sicherung")
+	# Going back: the copy under the old name loads exactly like the first time.
+	assert_eq(DirAccess.copy_absolute(copy, file), OK)
+	assert_eq(FileAccess.get_file_as_bytes(file), before)
+	assert_eq(SaveGame.open("platz1"), loaded)
+	# Another old save in the same slot does not replace the first copy.
+	data["datum"] = "2026-01-01T00:00:00"
+	assert_true(SaveGame.write("platz1", data))
+	SaveGame.open("platz1")
+	assert_eq(FileAccess.get_file_as_bytes(copy), before)
+	assert_true(FileAccess.file_exists(copy + "_2"))
+
+
+func test_opening_a_current_save_keeps_nothing() -> void:
+	assert_true(SaveGame.write("platz1", _sample()))
+	SaveGame.open("platz1")
+	assert_eq(DirAccess.get_files_at(TMP + "/platz1").size(), 1)
+	assert_true(SaveGame.open("platz3").is_empty())

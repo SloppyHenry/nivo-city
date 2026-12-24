@@ -1,5 +1,5 @@
 //! Templates (blueprints): the furnishing of a home saved under a name (pieces, inner walls,
-//! wall and floor), applied to another own home, shared with contacts, and ready-made style
+//! wall, floor and ceiling), applied to another own home, shared with contacts, and ready-made style
 //! packages. Applying stores what stands in the target first, then places every piece of the
 //! template: from the storage when there, else bought (if wanted and the cash reaches), else
 //! listed as missing with its price; pieces that do not fit the target room are listed too.
@@ -10,6 +10,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 
 use super::einrichtung::{self as e, Stueck, WandSegment, WohnungStand};
+use super::einrichtung_flaechen as flaechen;
 use super::einrichtung_lager as el;
 use super::moebel_angebot as angebot;
 use super::moebel_katalog::RaumSpec;
@@ -27,6 +28,13 @@ pub struct Vorlage {
     pub von: String,
     pub wand: String,
     pub boden: String,
+    /// `""` = the target keeps its ceiling.
+    pub decke: String,
+    /// Areas with a surface of their own; those of rooms only fit a home of model `typ`.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub flaechen: flaechen::Karte,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub typ: String,
     pub moebel: Vec<Stueck>,
     pub waende: Vec<WandSegment>,
     /// Room sizes the positions belong to (`umbau.rs`).
@@ -44,6 +52,9 @@ pub fn aus(stand: &WohnungStand, name: &str, von: &str) -> Result<Vorlage, &'sta
         von: von.to_string(),
         wand: stand.wand.clone(),
         boden: stand.boden.clone(),
+        decke: stand.decke.clone(),
+        flaechen: stand.flaechen.clone(),
+        typ: stand.typ.clone(),
         moebel: stand.moebel.clone(),
         waende: stand.waende.clone(),
         masse: stand.masse,
@@ -88,20 +99,27 @@ pub fn anwenden(
     stand.waende.clear();
     stand.buchungen.clear();
     let mut kosten = 0;
-    for id in [&v.wand, &v.boden] {
+    for id in [&v.wand, &v.boden, &v.decke] {
         // A surface the cash does not reach stays as it is.
-        if let Ok((k, _)) = e::act_oberflaeche(stand, &json!({"oberflaeche": id}), bar - kosten) {
+        if let Ok((k, _)) = flaechen::anwenden(stand, &json!({"oberflaeche": id}), bar - kosten) {
             kosten += k;
         }
     }
     let mut r = Bericht::default();
+    let mut neue_wand: BTreeMap<&str, String> = BTreeMap::new();
     for w in &v.waende {
         let a = json!({"x0": w.x0, "z0": w.z0, "x1": w.x1, "z1": w.z1, "wand_art": w.art, "tuer": w.tuer});
         match e::act_wand_bauen(stand, spec, &a, bar - kosten) {
-            Ok((k, _)) => kosten += k,
+            Ok((k, _)) => {
+                kosten += k;
+                if let Some(neu) = stand.waende.last() {
+                    neue_wand.insert(&w.uid, neu.uid.clone());
+                }
+            }
             Err(_) => r.passt_nicht.push(format!("wand_{}", w.art)),
         }
     }
+    kosten += einzelne(stand, v, &neue_wand, bar - kosten);
     let mut neue_uid: BTreeMap<String, String> = BTreeMap::new();
     let mut reihe: Vec<&Stueck> = v.moebel.iter().filter(|m| m.auf.is_empty()).collect();
     reihe.extend(v.moebel.iter().filter(|m| !m.auf.is_empty()));
@@ -124,6 +142,29 @@ pub fn anwenden(
         return Ok((0, bericht));
     }
     Ok((kosten, bericht))
+}
+
+/// The surfaces of single areas; rooms only match in the same home model.
+fn einzelne(
+    stand: &mut WohnungStand,
+    v: &Vorlage,
+    neue_wand: &BTreeMap<&str, String>,
+    bar: i64,
+) -> i64 {
+    let mut kosten = 0;
+    for (key, id) in &v.flaechen {
+        let ort = key.split(':').nth(1).unwrap_or("");
+        let ziel = match neue_wand.get(ort) {
+            Some(neu) => key.replacen(ort, neu, 1),
+            None if ort.starts_with('r') && v.typ == stand.typ => key.clone(),
+            None => continue,
+        };
+        let a = json!({"oberflaeche": id, "ziel": ziel});
+        if let Ok((k, _)) = flaechen::anwenden(stand, &a, bar - kosten) {
+            kosten += k;
+        }
+    }
+    kosten
 }
 
 #[derive(Default)]
@@ -179,7 +220,7 @@ fn setzen(
     }
     let a = json!({
         "teil": m.teil, "x": m.x, "y": m.y, "z": m.z, "rot": m.rot, "farbe": m.farbe,
-        "wand": m.wand, "auf": auf,
+        "wand": m.wand, "auf": auf, "motiv": m.motiv,
     });
     let mut aus_lager = false;
     let a = super::einrichtung_ort::an_seine_wand(spec, a);
@@ -238,6 +279,9 @@ pub(super) fn lesen_eine(v: &Value) -> Option<Vorlage> {
         von: text("von").chars().take(40).collect(),
         wand: text("wand"),
         boden: text("boden"),
+        decke: text("decke"),
+        flaechen: flaechen::lesen(v.get("flaechen")),
+        typ: text("typ"),
         moebel: liste("moebel")
             .iter()
             .filter_map(e::lesen_stueck)

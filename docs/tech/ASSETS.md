@@ -22,4 +22,8 @@ falls back to Godot's default font.
 
 ## Rules
 
-- Every third-party file gets an entry in `assets/CREDITS.md` with name, author, license and URL.
+- Every third-party file gets an entry in `assets/CREDITS.md` with name, author, license and URL;
+  sounds in `assets/audio/CREDITS.toml`. The page "Mitwirkende & Lizenzen" in the main menu and
+  the settings shows both, and `tests/unit/test_licenses.gd` names sounds, fonts, logos,
+  icons and menu pictures without an entry.
+- After changing `native/rust/Cargo.lock` run `tools/gen_rust_licenses.py`.

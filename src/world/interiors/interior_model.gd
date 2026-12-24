@@ -7,20 +7,11 @@ extends RefCounted
 ## material mutex and waits for the main thread (deadlock). The
 ## indoor materials are set by [InteriorRoom] on the main thread ([InteriorLook]).
 
-## GLB lights carry Blender watts (energy ~3000, range 4096 m): color stays, strength is normalized.
-const LIGHT_ENERGY := 0.8
-const LIGHT_RANGE := 6.0
-const MAX_LIGHTS := 8
-## Fill light per room, so unlit corners aren't black.
-const FILL_ENERGY := 0.4
-const FILL_RANGE := 7.0
 ## Lamps of furniture: weaker and shorter than the ceiling lamps of an apartment.
 const SLOT_ENERGY := 0.35
 const SLOT_RANGE := 4.0
 const CEILING_ENERGY := 1.5
 const CEILING_RANGE := 8.0
-## Fill lights of a whole house with stairs.
-const MAX_FILL := 20
 
 var key := ""
 var entry: Dictionary = {}
@@ -52,6 +43,9 @@ var _ceiling_s: Array = []
 var _rooms: Array = []
 var _furniture: Array = []
 var _lights: Array[Dictionary] = []
+## Lights and neon tubes of a pub or club ([VenueLights]).
+var _venue: Array[Dictionary] = []
+var _tubes: Array[Dictionary] = []
 ## Apartment extras (zellen, hoehe_raum_m, lichtrollen, wand_slots).
 var room_meta: Dictionary = {}
 
@@ -151,6 +145,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"decke": ceiling_parts,
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
+		"neon": _tubes,
 		"moebel": furniture,
 		"dreiecke": tris,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
@@ -187,7 +182,7 @@ func _door_floor() -> float:
 	var best := INF
 	for r: Variant in _rooms:
 		var room := r as Dictionary
-		var c := _room_center(room)
+		var c := InteriorLights.room_center(room)
 		var d := Vector2(c.x - at.x, c.z - at.z).length()
 		if int(room.get("etage", 0)) == 0 and d < best:
 			best = d
@@ -201,7 +196,7 @@ func _face_lifts() -> void:
 		var best := Vector3.FORWARD
 		var best_d := INF
 		for r: Variant in _rooms:
-			var c := _room_center(r as Dictionary)
+			var c := InteriorLights.room_center(r as Dictionary)
 			var d := Vector2(c.x - l.x, c.z - l.z)
 			if (
 				int((r as Dictionary).get("etage", 0)) != 0
@@ -214,47 +209,10 @@ func _face_lifts() -> void:
 		lift_facing.append(best)
 
 
-static func _room_center(room: Dictionary) -> Vector3:
-	var xs: Array = room.get("x", [0.0, 0.0])
-	var ys: Array = room.get("y", [0.0, 0.0])
-	return Vector3((float(xs[0]) + float(xs[1])) * 0.5, 0.0, -(float(ys[0]) + float(ys[1])) * 0.5)
-
-
-## Light list of the floor: GLB lights in the band (normalized) and a fill light per room.
+## Light list of the floor: GLB lights in the band, a fill light per room, those of a venue.
 func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for l: Dictionary in _lights:
-		var y := (l["pos"] as Vector3).y
-		if y >= y0 and y <= y1 and out.size() < MAX_LIGHTS:
-			(
-				out
-				. append(
-					{
-						"pos": l["pos"],
-						"farbe": l["farbe"],
-						"energie": l.get("energie", LIGHT_ENERGY),
-						"weite": l.get("weite", LIGHT_RANGE),
-					}
-				)
-			)
-	var filled := 0
-	for r: Variant in _fill_order():
-		var room := r as Dictionary
-		if (floors > 1 and int(room.get("etage", 0)) != index) or filled >= MAX_FILL:
-			continue
-		filled += 1
-		var p := _room_center(room) + Vector3(0, float(room.get("boden_z", 0.25)) + 2.0, 0)
-		out.append(
-			{"pos": p, "farbe": NeonPalette.LAMP_WARM, "energie": FILL_ENERGY, "weite": FILL_RANGE}
-		)
-	return out
-
-
-## Rooms for fill lights: halls first, so every level of a stair house gets one.
-func _fill_order() -> Array:
-	var halls := _rooms.filter(func(r: Dictionary) -> bool: return r.get("typ") == "flur")
-	var rest := _rooms.filter(func(r: Dictionary) -> bool: return r.get("typ") != "flur")
-	return halls + rest
+	var fill := InteriorLights.fill(_rooms, index if floors > 1 else -1)
+	return InteriorLights.own(_lights, y0, y1) + fill + _venue
 
 
 func _read_meta(ex: Dictionary) -> void:
@@ -276,6 +234,8 @@ func _read_meta(ex: Dictionary) -> void:
 		var hx := float(ex.get("breite_m", 4.0)) * 0.5
 		var hz := float(ex.get("tiefe_m", 4.0)) * 0.5
 		_rooms = [{"etage": 0, "x": [-hx, hx], "y": [-hz, hz], "boden_z": 0.05}]
+	_venue = VenueLights.plan(ex, _rooms)
+	_tubes = VenueLights.tubes(ex, _rooms)
 	_read_slots(_json(ex, "licht_slots_json"), float(ex.get("hoehe_raum_m", 2.6)))
 	var raw: Variant = _json(ex, "aufzuege")
 	if raw is Array:

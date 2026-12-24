@@ -32,6 +32,23 @@ func test_shipped_map_loads_and_is_valid() -> void:
 	assert_true(m.size.x > 2500.0 and m.size.y > 1500.0)
 
 
+## Two branches may hand out the same new number; a text merge does not notice.
+func test_numbers_are_unique_and_streets_end_at_nodes() -> void:
+	var file := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join("karte.json"))
+	var raw: Dictionary = JSON.parse_string(file)
+	var nodes := {}
+	for n: Dictionary in raw["knoten"]:
+		assert_false(nodes.has(int(n["id"])), "Knoten %d doppelt" % int(n["id"]))
+		nodes[int(n["id"])] = true
+	var streets := {}
+	for s: Dictionary in raw["segmente"]:
+		var id := int(s["id"])
+		assert_false(streets.has(id), "Segment %d doppelt" % id)
+		streets[id] = true
+		for end: String in ["a", "b"]:
+			assert_true(nodes.has(int(s[end])), "Segment %d: Knoten %d fehlt" % [id, int(s[end])])
+
+
 func test_game_uses_map() -> void:
 	assert_true(MapSource.map_for(PLAN) != null)
 	MapSource.enabled = false
@@ -97,3 +114,13 @@ func test_dom_u_street() -> void:
 		func(e: Dictionary) -> bool: return e["key"] == "koeln_kirchen/koelner_dom"
 	)
 	assert_eq(dom.size(), 1)
+
+
+## The road to Industrie Ost starts at the eastern edge road: one junction with four arms.
+func test_road_to_the_industrial_east_meets_the_edge_road() -> void:
+	var graph := StreetGraph.build(_plan())
+	var degrees: Array[int] = []
+	for n: int in graph.nodes.size():
+		if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(Vector2(451, 0)) < 5.0:
+			degrees.append(graph.degree_of(n))
+	assert_eq(degrees, [4] as Array[int])

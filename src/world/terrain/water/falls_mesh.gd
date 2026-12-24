@@ -46,6 +46,7 @@ static func add(
 	var low := lv.y - TerrainMesh.SINK + 0.05
 	var lip := a + d * 0.5
 	var col := Color(share, 1.0, 0.0)
+	WaveSources.falls.append(Vector4(b.x, b.y, half, lv.y))
 	_quad(
 		sheet, [_v(lip - side, top), _v(lip + side, top), _v(b + side, low), _v(b - side, low)], col
 	)

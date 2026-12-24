@@ -34,19 +34,25 @@ class Ctx:
 	var out: Array[GlbPlacement] = []
 	## Same model never next to itself ([NeighbourIndex]).
 	var twins := NeighbourIndex.new()
+	var cover: StreetCover = null  # the built streets; null = only their bands count
 
 
 ## [rects]: "group/model" -> Rect2 of the footprint in Godot local xz
 ## (position = min x/z). [avoid]: areas without buildings (squares, islands).
 static func plan(
-	blocks: Array[BlockFinder.Block], rects: Dictionary, avoid: Array[PackedVector2Array], seed: int
+	blocks: Array[BlockFinder.Block],
+	rects: Dictionary,
+	avoid: Array[PackedVector2Array],
+	seed: int,
+	cover: StreetCover = null
 ) -> Array[GlbPlacement]:
 	var ctx := Ctx.new()
+	ctx.cover = cover
 	ctx.rects = rects
 	ctx.avoid = avoid
 	var usable := _usable(blocks)
-	_place_fixed(rects, avoid, ctx.out)
-	_place_landmarks(usable, rects, avoid, ctx.out)
+	_place_fixed(ctx)
+	_place_landmarks(usable, ctx)
 	ctx.taken.add_all(avoid)
 	for p: GlbPlacement in ctx.out:
 		ctx.taken.add(p.footprint)
@@ -86,7 +92,7 @@ static func _place_anchor(b: BlockFinder.Block, q: Dictionary, ctx: Ctx) -> void
 			return int(ctx.anchors_used.get(a, 0)) < int(ctx.anchors_used.get(c, 0))
 	)
 	for key: String in keys:
-		var p := _first_fit_on_block(b, key, ctx.rects[key], ctx.taken)
+		var p := _first_fit_on_block(b, key, ctx, ctx.taken)
 		if p != null:
 			ctx.out.append(p)
 			ctx.taken.add(p.footprint)
@@ -114,38 +120,31 @@ static func _usable(blocks: Array[BlockFinder.Block]) -> Array[BlockFinder.Block
 	return out
 
 
-static func _place_landmarks(
-	blocks: Array[BlockFinder.Block],
-	rects: Dictionary,
-	avoid: Array[PackedVector2Array],
-	out: Array[GlbPlacement]
-) -> void:
+static func _place_landmarks(blocks: Array[BlockFinder.Block], ctx: Ctx) -> void:
 	for area: String in LANDMARKS:
 		for key: String in LANDMARKS[area]:
-			if not rects.has(key):
+			if not ctx.rects.has(key):
 				continue
 			for b: BlockFinder.Block in blocks:
 				if b.area_name != area:
 					continue
-				var taken := FootprintGrid.from(avoid, out)
-				var p := _first_fit_on_block(b, key, rects[key], taken)
+				var taken := FootprintGrid.from(ctx.avoid, ctx.out)
+				var p := _first_fit_on_block(b, key, ctx, taken)
 				if p != null:
-					out.append(p)
+					ctx.out.append(p)
 					break
 
 
-static func _place_fixed(
-	rects: Dictionary, avoid: Array[PackedVector2Array], out: Array[GlbPlacement]
-) -> void:
+static func _place_fixed(ctx: Ctx) -> void:
 	for key: String in FIXED:
-		if not rects.has(key):
+		if not ctx.rects.has(key):
 			continue
 		var spot: Array = FIXED[key]
 		for k: int in int(spot[3]):
 			var c: Vector2 = spot[0] + (spot[4] as Vector2) * k
-			var p := place_at(key, rects[key], c, spot[1], spot[2])
-			if not GlbPlacement.overlaps(p.footprint, avoid):
-				out.append(p)
+			var p := place_at(key, ctx.rects[key], c, spot[1], spot[2])
+			if not GlbPlacement.overlaps(p.footprint, ctx.avoid):
+				ctx.out.append(p)
 
 
 ## Building [key] with its footprint center at [center], front facing [forward].
@@ -166,13 +165,14 @@ static func place_at(
 
 
 static func _first_fit_on_block(
-	b: BlockFinder.Block, key: String, rect: Rect2, taken: FootprintGrid
+	b: BlockFinder.Block, key: String, ctx: Ctx, taken: FootprintGrid
 ) -> GlbPlacement:
+	var rect: Rect2 = ctx.rects[key]
 	for i: int in b.polygon.size():
 		var edge := _edge(b.polygon, i)
 		var s := 0.0
 		while s + rect.size.x <= edge[2]:
-			var p := _try(b, key, rect, edge, s, taken)
+			var p := _try(b, key, rect, edge, s, taken, 0.0, ctx.cover)
 			if p != null:
 				return p
 			s += STEP
@@ -234,7 +234,7 @@ static func _try_models(
 	b: BlockFinder.Block, order: Array, ctx: Ctx, edge: Array, s: float, back := 0.0
 ) -> GlbPlacement:
 	for key: String in order:
-		var p := _try(b, key, ctx.rects[key], edge, s, ctx.taken, back)
+		var p := _try(b, key, ctx.rects[key], edge, s, ctx.taken, back, ctx.cover)
 		if p != null and not ctx.twins.clashes(key, p.footprint):
 			return p
 	return null
@@ -251,8 +251,7 @@ static func _edge(poly: PackedVector2Array, i: int) -> Array:
 	return [a, e, a.distance_to(c), n]
 
 
-## Building [key] with its left edge at [s] on the edge; front facing the street.
-## If it would stand on the sidewalk, it moves back ([BuildingApron.fit]).
+## Building [key] with its left edge at [s], front to the street; off the sidewalk ([BuildingApron.fit]).
 static func _try(
 	b: BlockFinder.Block,
 	key: String,
@@ -260,7 +259,8 @@ static func _try(
 	edge: Array,
 	s: float,
 	taken: FootprintGrid,
-	back := 0.0
+	back := 0.0,
+	cover: StreetCover = null
 ) -> GlbPlacement:
 	if s + rect.size.x > edge[2] + 0.01:
 		return null
@@ -271,7 +271,7 @@ static func _try(
 	if right.dot(edge[1]) < 0.0:
 		along += (edge[1] as Vector2) * rect.size.x
 	var fit := BuildingApron.fit(
-		b, along - right * rect.position.x - n * rect.position.y, n, rect, back
+		b, along - right * rect.position.x - n * rect.position.y, n, rect, back, cover
 	)
 	if fit.is_empty():
 		return null

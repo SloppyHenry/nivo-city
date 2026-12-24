@@ -45,7 +45,7 @@ static func category_of(id: String, art: String = "") -> String:
 		return "vinyl"
 	if id in ["pommes", "currywurst", "ramen", "gyoza", "brot", "apfel", "schokoriegel"]:
 		return "food"
-	if id in ["eistee", "wasser", "limo", "pfandflasche"]:
+	if id in ["eistee", "wasser", "limo", "pfandflasche", "bier", "cocktail"]:
 		return "drink"
 	if id in ["tierfutter", "leckerli", "leine"]:
 		return "pet"
@@ -155,6 +155,16 @@ func _draw() -> void:
 			_r(o, s, Vector4(0.3, 0.26, 0.4, 0.58), Color(col, 0.38))
 			_rb(o, s, Vector4(0.3, 0.26, 0.4, 0.58), col)
 			_r(o, s, Vector4(0.34, 0.44, 0.32, 0.18), col)
+		"bier":
+			_r(o, s, Vector4(0.26, 0.28, 0.4, 0.54), NeonPalette.WINDOW_WARM)
+			_r(o, s, Vector4(0.22, 0.18, 0.48, 0.16), NeonPalette.MOON)
+			_rb(o, s, Vector4(0.66, 0.4, 0.16, 0.26), NeonPalette.WINDOW_WARM)
+		"cocktail":
+			_ln(o, s, Vector4(0.2, 0.26, 0.5, 0.56), NeonPalette.NEON_PINK, maxf(2.0, s * 0.09))
+			_ln(o, s, Vector4(0.8, 0.26, 0.5, 0.56), NeonPalette.NEON_PINK, maxf(2.0, s * 0.09))
+			_ln(o, s, Vector4(0.24, 0.32, 0.76, 0.32), NeonPalette.NEON_ORANGE, maxf(2.0, s * 0.1))
+			_ln(o, s, Vector4(0.5, 0.56, 0.5, 0.82), NeonPalette.MOON, 1.6)
+			_ln(o, s, Vector4(0.34, 0.82, 0.66, 0.82), NeonPalette.MOON, 1.6)
 		"paket":
 			_r(o, s, Vector4(0.2, 0.26, 0.6, 0.52), NeonPalette.WINDOW_WARM)
 			_ln(o, s, Vector4(0.5, 0.26, 0.5, 0.78), NeonPalette.NEON_CYAN, maxf(1.8, s * 0.09))

@@ -7,6 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::{Fehler, Leben};
+use crate::interior::nutzung;
 use crate::interior::wohnung::{self, Adresse};
 
 /// Most bought apartments per player.
@@ -36,6 +37,30 @@ pub struct Eigentum {
     pub bis: i64,
     /// Counts tenants, so a new one gets a new name.
     pub runde: u64,
+    /// Address whose price and rent apply after the apartment moved to another house
+    /// (`umzug.rs`); "" = its own.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub wert: String,
+}
+
+impl Eigentum {
+    /// The address that sets price and rent.
+    fn wert_adresse(&self, eigene: &Adresse) -> Adresse {
+        wohnung::adresse(&self.wert).unwrap_or_else(|| eigene.clone())
+    }
+}
+
+/// The apartment `alt` has the address `neu` from now on; tenant, price and rent stay.
+pub fn umschreiben(leben: &mut Leben, alt: &str, neu: &str) {
+    if let Some(e) = leben.eigentum.iter_mut().find(|e| e.adresse == alt) {
+        if e.wert.is_empty() {
+            e.wert = alt.to_string();
+        }
+        e.adresse = neu.to_string();
+        if e.wert == e.adresse {
+            e.wert.clear();
+        }
+    }
 }
 
 fn finden<'a>(leben: &'a mut Leben, adresse: &str) -> Result<&'a mut Eigentum, Fehler> {
@@ -53,6 +78,9 @@ fn lesbar(text: &str) -> Result<Adresse, Fehler> {
 /// Buys apartment `text` for its price; returns the price to book. `cash`: what may be paid.
 pub fn kaufen(leben: &mut Leben, text: &str, cash: i64, jetzt: i64) -> Result<i64, Fehler> {
     let a = lesbar(text)?;
+    if !nutzung::hat_wohnungen(&a.haus) {
+        return Err(Fehler::WohnungNichtZuVerkaufen);
+    }
     let text = a.text();
     if leben.eigentum.iter().any(|e| e.adresse == text) {
         return Err(Fehler::BesitzDoppelt);
@@ -78,6 +106,7 @@ pub fn kaufen(leben: &mut Leben, text: &str, cash: i64, jetzt: i64) -> Result<i6
         abgerechnet: jetzt,
         bis: 0,
         runde: 0,
+        wert: String::new(),
     });
     Ok(preis)
 }
@@ -126,7 +155,7 @@ pub fn vermieten(leben: &mut Leben, text: &str, jetzt: i64, aufschlag: i64) -> R
     let a = lesbar(text)?;
     let adresse = a.text();
     let e = finden(leben, &adresse)?;
-    e.miete = wohnung::miete(&a) * (100 + aufschlag.clamp(0, 50)) / 100;
+    e.miete = wohnung::miete(&e.wert_adresse(&a)) * (100 + aufschlag.clamp(0, 50)) / 100;
     match e.stand.as_str() {
         VERMIETET => return Err(Fehler::WohnungVermietet),
         KUENDIGUNG => e.stand = VERMIETET.into(),
@@ -150,8 +179,8 @@ pub fn verkaufen(leben: &mut Leben, text: &str, aufschlag: i64) -> Result<i64, F
         .iter()
         .position(|e| e.adresse == a.text())
         .ok_or(Fehler::BesitzFehlt)?;
-    leben.eigentum.remove(i);
-    Ok(wohnung::preis(&a) * (VERKAUF_PROZENT + aufschlag.clamp(0, 50)) / 100)
+    let e = leben.eigentum.remove(i);
+    Ok(wohnung::preis(&e.wert_adresse(&a)) * (VERKAUF_PROZENT + aufschlag.clamp(0, 50)) / 100)
 }
 
 /// Stored entries from `v`; broken or doubled ones are dropped.
@@ -188,15 +217,21 @@ pub fn lesen(v: &Value, leben: &mut Leben) {
         {
             continue;
         }
+        let wert = item
+            .get("wert")
+            .and_then(Value::as_str)
+            .and_then(wohnung::adresse);
+        let w = wert.as_ref().unwrap_or(&a);
         leben.eigentum.push(Eigentum {
-            preis: ganz("preis").unwrap_or_else(|| wohnung::preis(&a)).max(0),
+            preis: ganz("preis").unwrap_or_else(|| wohnung::preis(w)).max(0),
             seit: ganz("seit").unwrap_or(0),
             mieter: text("mieter"),
-            miete: wohnung::miete(&a),
+            miete: wohnung::miete(w),
             abgerechnet: ganz("abgerechnet").unwrap_or(0),
             bis: ganz("bis").unwrap_or(0),
             runde: ganz("runde").unwrap_or(0).max(0) as u64,
             stand,
+            wert: wert.as_ref().map(Adresse::text).unwrap_or_default(),
             adresse: a.text(),
         });
     }
@@ -237,6 +272,22 @@ mod tests {
             kaufen(&mut l, A_TEXT.as_str(), 1_000_000, 0),
             Err(Fehler::BesitzDoppelt)
         );
+    }
+
+    #[test]
+    fn a_hotel_room_is_not_for_sale_but_an_old_one_can_be_sold() {
+        let mut l = Leben::neu(0);
+        for nr in 1..=5 {
+            let text = format!("hochhaeuser/hotel_neon@10,20#4.{nr}");
+            assert_eq!(
+                kaufen(&mut l, &text, 1_000_000, 0),
+                Err(Fehler::WohnungNichtZuVerkaufen)
+            );
+        }
+        let (mut alt, preis) = gekauft();
+        umschreiben(&mut alt, &A_TEXT, "hochhaeuser/hotel_neon@10,20#4.1");
+        let erloes = verkaufen(&mut alt, "hochhaeuser/hotel_neon@10,20#4.1", 0);
+        assert_eq!(erloes, Ok(preis * VERKAUF_PROZENT / 100));
     }
 
     #[test]

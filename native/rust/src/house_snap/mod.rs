@@ -100,6 +100,24 @@ impl HouseSnapNative {
         d
     }
 
+    /// `at` or the nearest place within `reach` m where `rect` turned by `rot` degrees stands
+    /// clear of streets and of `taken`; empty if there is none.
+    #[func]
+    fn free_spot(
+        at: Vector2,
+        rot: f32,
+        rect: Rect2,
+        bands: PackedFloat32Array,
+        taken: Array<PackedVector2Array>,
+        reach: f32,
+    ) -> PackedVector2Array {
+        let t: Vec<Vec<P>> = taken.iter_shared().map(|q| poly(&q)).collect();
+        rules::free_spot(p(at), rot, r(rect), &list(&bands), &t, reach)
+            .map(|s| Vector2::new(s[0], s[1]))
+            .into_iter()
+            .collect()
+    }
+
     /// true if the polygon reaches into a street band.
     #[func]
     fn collides(foot: PackedVector2Array, bands: PackedFloat32Array) -> bool {

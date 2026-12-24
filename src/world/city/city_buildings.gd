@@ -23,6 +23,7 @@ const TRACK_CLEAR := 4.0
 var placements: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
 var fences: Array[PackedVector2Array] = []
+var ground: CityGround = null
 var screen_surfaces: int = 0
 var islands: Array[Node3D] = []
 var _lod := LodSwitch.new()
@@ -64,6 +65,7 @@ func build() -> void:
 	placements = result.placements
 	kit = result.kit
 	fences = result.fences
+	ground = result.ground
 	if GAME_USES_EDITOR_DATA:
 		add_child(GreeneryPlacements.ground_node(PLAN))
 	IndustryFenceMesh.add(self, "Industriezaun", result.fences, GroundHeight.new())
@@ -120,7 +122,7 @@ static func plan_all(
 		feet[m] = BuildingAssets.footprint(key)
 		if BuildingAssets.anchor(key) != null:
 			anchors[m] = BuildingAssets.anchor(key)
-	var out := IslandPlanner.plan(blocks, feet, anchors, avoid)
+	var out := IslandPlanner.plan(blocks, feet, anchors, avoid, basis.cover())
 	var taken: Array[PackedVector2Array] = avoid.duplicate()
 	for p: GlbPlacement in out:
 		taken.append(p.footprint)
@@ -133,10 +135,11 @@ static func plan_all(
 	):
 		for key: String in keys:
 			rects[key] = BuildingAssets.rect(key)
-	var gates := IndustryFence.plan_gates(_lots(blocks), taken, _gate_rect())
+	var gates := IndustryFence.plan_gates(_lots(blocks), taken, _gate_rect(), basis.cover())
 	for g: GlbPlacement in gates:
 		taken.append(g.footprint)
-	out.append_array(gates + BlockBuildingPlanner.plan(blocks, rects, taken, SEED))
+	var houses := BlockBuildingPlanner.plan(blocks, rects, taken, SEED, basis.cover())
+	out.append_array(gates + houses)
 	out = WaterDry.drop_wet(out, WaterDry.field_of(plan_path))  # not into rivers and lakes
 	if not with_manual:
 		return out

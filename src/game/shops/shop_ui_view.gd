@@ -53,8 +53,7 @@ static func _build_head(parent: Control, ui: ShopUi, v: Dictionary) -> void:
 	(v["tier"] as Button).pressed.connect(ui.adoption_requested.emit)
 	head.add_child(v["tier"])
 	v["geld"] = InventoryHoloView._lbl(head, "", 8, NeonPalette.NEON_YELLOW, true)
-	var close := NeonMenuStyle.icon_button(&"close", "", false)
-	close.custom_minimum_size = Vector2(16.0, 15.0)
+	var close := NeonMenuStyle.close_button()
 	close.pressed.connect(ui.closed.emit)
 	head.add_child(close)
 
@@ -172,7 +171,9 @@ static func _card_buttons(
 	row: HBoxContainer, ui: ShopUi, w: Dictionary, id: String, owned: bool, in_cart: int
 ) -> void:
 	if owned:
-		row.add_child(_mini_btn("Anziehen", false, ui.buy_single.bind(id)))
+		row.add_child(
+			_mini_btn("Ablegen" if ui.wears(w) else "Anziehen", false, ui.buy_single.bind(id))
+		)
 		return
 	if in_cart > 0:
 		row.add_child(_mini_btn("−", false, ui.add_to_cart.bind(id, -1)))

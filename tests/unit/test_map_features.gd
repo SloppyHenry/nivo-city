@@ -35,8 +35,11 @@ static func full_map() -> MapData:
 func test_writer_lists_features_and_keeps_old_versions() -> void:
 	var d := MapCodec.to_dict(full_map())
 	assert_eq(int(d["version"]), MapFeatures.FEATURE_VERSION)
-	assert_eq(d["braucht"], ["bauart", "gewaesser", "profil"])
-	var plain := MapCodec.to_dict(MapStore.load_map(MapSource.NEONTAL_DIR))
+	assert_eq(d["braucht"], ["bauart", "gewaesser", "orte", "profil"])
+	var town := MapStore.load_map(MapSource.NEONTAL_DIR)
+	assert_eq(MapCodec.to_dict(town)["braucht"], ["orte"], "Neontal: Ort der Pommesbude")
+	town.places.clear()
+	var plain := MapCodec.to_dict(town)
 	assert_eq(int(plain["version"]), 2, "Gelände ohne neue Merkmale bleibt Version 2")
 	assert_false(plain.has("braucht"))
 	assert_eq(plain.keys()[0], "version", "version bleibt der erste Schlüssel")
@@ -85,7 +88,7 @@ func test_full_map_travels_byte_for_byte() -> void:
 	assert_eq(download.error, "")
 	assert_eq(FileAccess.get_file_as_bytes(download.dir.path_join(MapData.FILE)), raw)
 	var back := MapStore.load_map(download.dir)
-	assert_eq(back.needs, ["bauart", "gewaesser", "profil"])
+	assert_eq(back.needs, ["bauart", "gewaesser", "orte", "profil"])
 	assert_eq(str(back.segments[2][StreetKind.KEY]), "tunnel")
 	assert_eq((back.terrain["gewaesser"] as Array).size(), 2)
 

@@ -10,7 +10,9 @@ use serde_json::Value;
 
 use super::einrichtung_auf as auf;
 use super::einrichtung_buchung::{self as buchung, Buchung};
+use super::einrichtung_flaechen as flaechen;
 use super::einrichtung_lager as el;
+use super::einrichtung_motiv as motiv;
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
 use super::moebel_lager::{self as lager, Lager};
 
@@ -60,6 +62,9 @@ pub struct Stueck {
     pub wand: String,
     /// Uid of the carrier this piece stands on (`""` = floor or wall).
     pub auf: String,
+    /// Picture of a frame piece (`einrichtung_motiv.rs`), else `""`.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub motiv: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -69,6 +74,10 @@ pub struct WohnungStand {
     pub masse: u64,
     pub wand: String,
     pub boden: String,
+    pub decke: String,
+    /// Areas with a surface of their own (`einrichtung_flaechen.rs`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub flaechen: flaechen::Karte,
     pub rev: u64,
     pub naechste_id: u64,
     pub moebel: Vec<Stueck>,
@@ -145,8 +154,10 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
             farbe: "standard".to_string(),
             wand: wand.to_string(),
             auf: String::new(),
+            motiv: String::new(),
         });
     }
+    motiv::fuellen(&mut moebel);
     let mut next = moebel.len() as u64 + 1;
     let mut waende = Vec::new();
     for (x0, z0, x1, z1, art, tuer) in kat::start_waende(spec.typ) {
@@ -166,6 +177,8 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         masse: super::umbau::STAND_MASSE,
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
+        decke: flaechen::DECKE.to_string(),
+        flaechen: BTreeMap::new(),
         rev: 1,
         naechste_id: next,
         moebel,
@@ -194,6 +207,8 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         masse: super::umbau::STAND_MASSE,
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
+        decke: flaechen::DECKE.to_string(),
+        flaechen: BTreeMap::new(),
         rev: 1,
         naechste_id: 1,
         moebel: Vec::new(),
@@ -297,6 +312,7 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
             }
         }
     }
+    motiv::fuellen(&mut moebel);
     let mut waende = Vec::new();
     if let Some(arr) = obj.get("waende").and_then(Value::as_array) {
         for item in arr.iter().take(MAX_WAENDE) {
@@ -325,6 +341,12 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         masse: as_u64(obj.get("masse")).unwrap_or(1),
         wand,
         boden,
+        decke: clean_surface(
+            obj.get("decke").and_then(Value::as_str),
+            "decke",
+            flaechen::DECKE,
+        ),
+        flaechen: flaechen::lesen(obj.get("flaechen")),
         rev,
         naechste_id: next.max(max_id + 1),
         moebel,
@@ -436,6 +458,7 @@ pub(super) fn lesen_stueck(v: &Value) -> Option<Stueck> {
         farbe,
         wand,
         auf: clean_uid(v.get("auf").and_then(Value::as_str)),
+        motiv: motiv::lesen(teil, v.get("motiv")),
     })
 }
 
@@ -540,12 +563,13 @@ fn anwenden_mit(
         "bewegen" => act_bewegen(stand, spec, aktion)?,
         "entfernen" => act_entfernen(stand, aktion)?,
         "einlagern" => el::einlagern(stand, aktion, l)?,
-        "oberflaeche" => act_oberflaeche(stand, aktion, bar)?,
+        "oberflaeche" => flaechen::anwenden(stand, aktion, bar)?,
         "wand_bauen" => act_wand_bauen(stand, spec, aktion, bar)?,
         "wand_entfernen" => act_wand_entfernen(stand, aktion)?,
         "wand_abreissen" => act_wand_abreissen(stand, spec, aktion, bar)?,
         "zuruecknehmen" => buchung::zuruecknehmen(stand, spec, aktion, bar, l)?,
         "licht" => super::einrichtung_licht::licht_setzen(stand, aktion).map(|()| (0, 0))?,
+        "motiv" => motiv::setzen(stand, aktion).map(|()| (0, 0))?,
         "schild" => super::einrichtung_licht::schild_setzen(stand, aktion).map(|()| (0, 0))?,
         "szene" => {
             let name = aktion.get("name").and_then(Value::as_str).unwrap_or("");
@@ -570,7 +594,15 @@ fn anwenden_mit(
         *stand = vorher;
         return Err(e);
     }
-    buchung::merken(art, &vorher, stand, (kosten, erstattung), aus_lager);
+    flaechen::aufraeumen(stand);
+    motiv::fuellen(&mut stand.moebel);
+    buchung::merken(
+        (art, aktion),
+        &vorher,
+        stand,
+        (kosten, erstattung),
+        aus_lager,
+    );
     super::einrichtung_nutzung::aufraeumen(stand);
     super::einrichtung_licht::aufraeumen(stand);
     stand.rev += 1;
@@ -639,6 +671,7 @@ fn act_bewegen(
     if neu.auf == uid {
         return Err("Das kann nicht auf sich selbst stehen");
     }
+    neu.motiv.clone_from(&stand.moebel[idx].motiv);
     auf::hoehe(&mut neu, &stand.moebel);
     pruefen(&neu, def, spec, &stand.moebel, Some(uid))?;
     let alt = std::mem::replace(&mut stand.moebel[idx], neu.clone());
@@ -663,29 +696,6 @@ fn act_entfernen(stand: &mut WohnungStand, a: &Value) -> Result<(i64, i64), &'st
         !weg
     });
     Ok((0, refund))
-}
-
-pub(super) fn act_oberflaeche(
-    stand: &mut WohnungStand,
-    a: &Value,
-    bar: i64,
-) -> Result<(i64, i64), &'static str> {
-    let id = a.get("oberflaeche").and_then(Value::as_str).unwrap_or("");
-    let def = kat::oberflaeche_by_id(id).ok_or("Unbekannte Oberfläche")?;
-    let same = (def.art == "wand" && stand.wand == def.id)
-        || (def.art == "boden" && stand.boden == def.id);
-    if same {
-        return Ok((0, 0));
-    }
-    if bar < def.preis {
-        return Err("Dafür reicht dein Bargeld nicht");
-    }
-    if def.art == "wand" {
-        stand.wand = def.id.to_string();
-    } else {
-        stand.boden = def.id.to_string();
-    }
-    Ok((def.preis, 0))
 }
 
 pub(super) fn act_wand_bauen(
@@ -769,9 +779,13 @@ fn act_wand_entfernen(stand: &mut WohnungStand, a: &Value) -> Result<(i64, i64),
         .position(|w| w.uid == uid)
         .ok_or("Wand nicht gefunden")?;
     let w = stand.waende.remove(idx);
+    Ok((0, (wand_preis(&w) * VERKAUF_PROZENT) / 100))
+}
+
+/// What building `w` cost.
+pub(super) fn wand_preis(w: &WandSegment) -> i64 {
     let len = (w.x1 - w.x0).abs().max((w.z1 - w.z0).abs());
-    let cost = (len.ceil() as i64).max(1) * wand_rate(&w.art);
-    Ok((0, (cost * VERKAUF_PROZENT) / 100))
+    (len.ceil() as i64).max(1) * wand_rate(&w.art)
 }
 
 fn act_wand_abreissen(
@@ -898,6 +912,7 @@ pub(super) fn build_stueck(
         farbe,
         wand,
         auf,
+        motiv: motiv::lesen(&def.id, a.get("motiv")),
     })
 }
 
