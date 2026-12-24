@@ -117,3 +117,17 @@ fn every_clip_exists_and_seated_people_sit() {
         }
     }
 }
+
+#[test]
+fn the_audience_makes_room_for_players() {
+    let mut a = hall();
+    let all = a.places.len();
+    let i = a.places.iter().position(|p| p.sits).unwrap();
+    let p = a.places[i].pos;
+    assert!(a.keep_free(&[[p[0], p[1] + 0.45, p[2]]]));
+    assert!(!a.keep_free(&[[p[0], p[1] + 0.45, p[2]]]), "no change");
+    assert_eq!(a.far(all, &[], &[]).len(), (all - 1) * PER_FAR);
+    assert!(!a.near(all, p, all, &[]).contains(&i));
+    assert!(a.keep_free(&[]));
+    assert_eq!(a.far(all, &[], &[]).len(), all * PER_FAR);
+}

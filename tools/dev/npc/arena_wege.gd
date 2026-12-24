@@ -1,6 +1,7 @@
 extends SceneTree
-## Walks through the whole concert arena with the player's own steps ([InteriorBody]): spreads
-## out from the forecourt over a grid and tells which places can be reached on foot.
+## Walks through the whole furnished concert arena with the player's own steps
+## ([InteriorBody]): spreads out from the forecourt over a grid and tells which places can be
+## reached on foot.
 ##   godot --headless --path . --script tools/dev/start.gd -- res://tools/dev/npc/arena_wege.gd
 ## End: "ARENA WEGE ok|FEHLER".
 
@@ -12,7 +13,8 @@ const NEAR := 0.7
 const SAME_FLOOR := 0.45
 const WAYS: Array[Vector3] = [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]
 ## Places in the hall's space, as in the walking test of the model.
-## Not among them: the lift, whose doors stay shut until it runs.
+## Not among them: the lift, whose doors stay shut until it runs. The front toilets are tested
+## between cubicles and basins: the point of the model lies inside a cubicle of the furniture.
 const GOALS := {
 	"Foyer": Vector3(0.00, 0.00, -60.00),
 	"Foyer Seite links": Vector3(36.00, 0.00, -48.00),
@@ -55,7 +57,7 @@ const GOALS := {
 	"Neben Lkw": Vector3(-3.00, 0.00, 66.00),
 	"Umgang rechts": Vector3(43.50, 0.00, 0.00),
 	"WC rechts hinten": Vector3(36.00, 0.00, 8.00),
-	"WC rechts vorn": Vector3(36.00, 0.00, 3.00),
+	"WC rechts vorn": Vector3(36.00, 0.00, 1.20),
 	"Garderobe WC rechts": Vector3(27.00, 0.00, 46.00),
 	"Galerie rechts": Vector3(43.50, 6.20, 0.00),
 	"Logenflur rechts": Vector3(43.50, 11.70, 0.00),
@@ -69,7 +71,7 @@ const GOALS := {
 	"Notausgang rechts hinten": Vector3(49.50, 0.00, 13.00),
 	"Umgang links": Vector3(-43.50, 0.00, 0.00),
 	"WC links hinten": Vector3(-36.00, 0.00, 8.00),
-	"WC links vorn": Vector3(-36.00, 0.00, 3.00),
+	"WC links vorn": Vector3(-36.00, 0.00, 1.20),
 	"Garderobe WC links": Vector3(-27.00, 0.00, 46.00),
 	"Galerie links": Vector3(-43.50, 6.20, 0.00),
 	"Logenflur links": Vector3(-43.50, 11.70, 0.00),
@@ -88,6 +90,10 @@ func _initialize() -> void:
 	var hall := ArenaHall.new()
 	root.add_child(hall)
 	hall.build((load(BuildingAssets.path(Arena.MODEL)) as PackedScene).instantiate() as Node3D)
+	for room: Node in hall.find_children("Moebel*", "HouseFurniture", true, false):
+		while (room as HouseFurniture).waiting() > 0:
+			await process_frame
+		print("ARENA %s: %d Gruppen" % [room.get_parent().name, (room as HouseFurniture).hung])
 	for i: int in 3:
 		await physics_frame
 	var t0 := Time.get_ticks_msec()
@@ -96,7 +102,9 @@ func _initialize() -> void:
 	var missing := PackedStringArray()
 	for label: String in GOALS:
 		if not _reached(seen, GOALS[label]):
-			missing.append("%s %s" % [label, GOALS[label]])
+			missing.append(
+				"%s %s, nächste Stelle %s" % [label, GOALS[label], _nearest(seen, GOALS[label])]
+			)
 	for line: String in missing:
 		print("  ZU  ", line)
 	print("ARENA %d von %d Zielen" % [GOALS.size() - missing.size(), GOALS.size()])
@@ -131,3 +139,11 @@ static func _reached(seen: Dictionary[Vector3i, Vector3], goal: Vector3) -> bool
 			var flat := Vector2(p.x - goal.x, p.z - goal.z).length()
 			return flat < NEAR and absf(p.y - goal.y) < SAME_FLOOR
 	)
+
+
+static func _nearest(seen: Dictionary[Vector3i, Vector3], goal: Vector3) -> Vector3:
+	var best := START
+	for p: Vector3 in seen.values():
+		if p.distance_squared_to(goal) < best.distance_squared_to(goal):
+			best = p
+	return best

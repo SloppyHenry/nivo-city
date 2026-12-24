@@ -31,6 +31,10 @@ class Venue:
 	func slack(_i: int) -> float:
 		return 0.0
 
+	## Stands that may be close to [param _here] (model space); by default all.
+	func around(_here: Vector3) -> PackedInt32Array:
+		return PackedInt32Array(range(stands.size()))
+
 	## How full it is at [param hours], 0 = closed.
 	func open(hours: float) -> float:
 		return ClassDB.class_call_static(NATIVE, &"open", model, hours)

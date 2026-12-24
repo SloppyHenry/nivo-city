@@ -39,6 +39,7 @@ mod mesh_cut;
 mod metro;
 mod mobil;
 mod namen;
+mod neon;
 mod parking;
 #[allow(dead_code)] // the map server uses the rest
 mod plan_geo;

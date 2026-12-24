@@ -8,6 +8,10 @@ render_mode cull_disabled;
 uniform float energy_scale = 4.0;
 // Far never glows brighter than near (otherwise light balls around roof lights on the switch).
 uniform float max_energy = 0.9;
+// Neon (energy from 1.5 up) may, and windows follow the near stage.
+uniform float neon_max = 0.875;
+uniform float window_level = 0.42;
+const float NEON_FROM = 1.5;
 // Match with the near stage, per model (linear).
 uniform vec3 gain = vec3(1.0);
 // Baked facade windows still carry the cyan/pink GLB panes: pull their light
@@ -28,7 +32,8 @@ vec3 to_linear(vec3 c) {
 void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	v_energy = min(COLOR.a * energy_scale, max_energy);
+	float energy = COLOR.a * energy_scale;
+	v_energy = energy >= NEON_FROM ? min(energy, neon_max) : min(energy, max_energy) * window_level;
 	if (UV2.x > 1.5) {
 		COLOR.rgb = to_linear(COLOR.rgb);
 	}
