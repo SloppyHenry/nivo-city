@@ -107,7 +107,7 @@ static func from_scene(
 		m._lights.append({"pos": at, "farbe": light.light_color, "name": String(light.name)})
 	m._halls = HallLights.plan(extras, m._lights, m._rooms)
 	root.free()
-	if m.pieces.is_empty():
+	if not StoreRooms.clear(m.key, [m._inner_s] + m._extra_s) and m.pieces.is_empty():
 		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
 
@@ -135,7 +135,6 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
-	var furniture := _furniture if index == 0 else []
 	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
 		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
 	# Shell of this floor for drawing while the figure is inside (the city shell
@@ -157,7 +156,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
 		"neon": _tubes,
-		"moebel": furniture,
+		"moebel": _furniture if index == 0 else [],
 		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,

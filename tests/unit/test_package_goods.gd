@@ -3,7 +3,6 @@ extends "res://tests/test_case.gd"
 ## the jackets of the V2 figure.
 
 const FURNITURE := "res://assets/models/innen/wohnungsmoebel/"
-const SHOPS := "res://native/rust/src/leben/geschaefte.json"
 const VEHICLES := "res://assets/models/fahrzeuge/"
 ## Models that come without a point: height table of [HomeUseLook].
 const NO_POINT: PackedStringArray = ["palettensofa", "palettensessel", "schuhhocker"]
@@ -69,12 +68,12 @@ func test_the_cushion_ends_in_front_of_the_seat() -> void:
 
 
 func test_goods_garments_and_vehicles_have_pictures() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SHOPS))
-	for shop: Dictionary in data["arten"]:
+	for shop: Dictionary in ShopRules.catalog():
 		if str(shop["id"]) in ["friseur", "moebel"]:
 			continue
 		for ware: Dictionary in shop["sortiment"]:
 			assert_true(ItemThumb.image_of(str(ware["id"])) != null, str(ware["id"]))
+	assert_eq(ItemThumb.category_of("milch", "trinken"), "drink")
 	for id: String in ["pommes", "currywurst", "paket", "werkzeug", "gutschein", "platte_x"]:
 		assert_true(ItemThumb.image_of(id) != null, id)
 	for file: String in ResourceLoader.list_directory(VEHICLES):
