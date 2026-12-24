@@ -13,7 +13,7 @@ const BUNKS: PackedStringArray = ["hochbett", "etagenbett"]
 const HIGH_CLINIC := 0.95
 ## Seats without a back, the same from all sides, or with a desk higher than their back.
 const ROUND: PackedStringArray = [
-	"hocker", "kapsel", "pod", "hochbett", "etagenbett", "hoersaalbank"
+	"hocker", "kapsel", "pod", "hochbett", "etagenbett", "hoersaalbank", "orgelbank"
 ]
 
 
