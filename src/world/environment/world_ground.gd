@@ -55,8 +55,11 @@ func build() -> void:
 		return
 	if not Engine.is_editor_hint():
 		WaterQuery.use_city(data, MIN_RIVER)
-		_holes = CityBed.mask()
-		_add_bed(data)
+		WaterQuery.with_covered(
+			func() -> void:
+				_holes = CityBed.mask()
+				_add_bed(data)
+		)
 	for lu: Dictionary in data.get("land_use", []):
 		var kind: String = lu.get("kind", "")
 		if LAND_COLORS.has(kind):
@@ -192,6 +195,8 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshIns
 	normals.resize(tris.size())
 	normals.fill(Vector3.UP)
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	if label != "Wasser":
+		arrays = GroundOpenings.cut(arrays)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()

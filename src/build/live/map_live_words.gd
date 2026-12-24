@@ -48,6 +48,12 @@ const TOOLS := {
 	"zone_add": "Bezirk festlegen",
 	"place_add": "Ort setzen",
 	"party_ship_moor": "Partyschiff anlegen",
+	"metro_station_add": "U-Bahnhof bauen",
+	"metro_station_change": "U-Bahnhof ändern",
+	"metro_track_add": "U-Bahn-Strecke bauen",
+	"metro_line_set": "U-Bahn-Linie festlegen",
+	"metro_remove": "U-Bahn abreißen",
+	"metro_info": "U-Bahn ansehen",
 }
 
 

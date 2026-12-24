@@ -34,4 +34,5 @@ func _process(_delta: float) -> void:
 		return
 	var p := cam.global_position
 	var s := WaterQuery.at(p)
-	visible = s.wet() and p.y < s.level
+	var orbit := cam as OrbitCamera
+	visible = s.wet() and p.y < s.level and not (orbit != null and orbit.enclosed)

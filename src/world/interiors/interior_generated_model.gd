@@ -56,13 +56,14 @@ static func from_entry(model_key: String, catalog_entry: Dictionary) -> Interior
 static func prepare() -> void:
 	if not _materials.is_empty():
 		return
-	for role: int in COLORS.size():
+	var colors := COLORS + NeonPalette.WINDOW_FRAMES
+	for role: int in colors.size():
 		var mat := StandardMaterial3D.new()
 		mat.resource_name = "erzeugt_%d" % role
-		mat.albedo_color = COLORS[role]
+		mat.albedo_color = colors[role]
 		mat.roughness = 0.9
 		if role == GLASS:
-			mat.albedo_color.a = InteriorLook.GLASS_ALPHA
+			mat.albedo_color = Color(colors[role].darkened(0.6), InteriorLook.GLASS_ALPHA)
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.roughness = 0.1
 		_materials.append(mat)

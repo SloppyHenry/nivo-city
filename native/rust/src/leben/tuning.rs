@@ -6,6 +6,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::tuning_garage;
+
 /// Longest licence plate text.
 pub const KENNZEICHEN_MAX: usize = 8;
 /// Ride height steps in millimetres (index into this list is stored).
@@ -35,8 +37,16 @@ pub const LICHT_PREIS: i64 = 400;
 pub const UNTERBODEN_PREIS: i64 = 900;
 pub const FELGE_PRO_ZOLL: i64 = 250;
 pub const HOEHE_PRO_STUFE: i64 = 300;
-/// Price of a mounted body part (spoiler, bumper, skirts, rims), by part id prefix.
-const TEIL_PREISE: [(&str, i64); 12] = [
+/// Price of a mounted body part (spoiler, bumper, skirts, rims), by part id prefix;
+/// the first match counts.
+const TEIL_PREISE: [(&str, i64); 19] = [
+    ("nc_dachhutze_", 1100),
+    ("nc_kotfluegel_", 1900),
+    ("nc_rueck_", 800),
+    ("nc_koffer_", 2200),
+    ("part_nos_", 2600),
+    ("nc_haube_carbon", 2300),
+    ("nc_haube_", 1700),
     ("part_spoiler_lip", 700),
     ("part_spoiler", 2400),
     ("nc_heck_", 1400),
@@ -55,6 +65,8 @@ const TEIL_PREISE: [(&str, i64); 12] = [
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Bauplan {
+    /// Vehicle type (`tuning_garage.rs`); `""` = the first car of every player.
+    pub modell: String,
     pub lack: String,
     pub finish: usize,
     pub vinyl: usize,
@@ -68,6 +80,10 @@ pub struct Bauplan {
     pub bumper_hinten: String,
     pub schweller: String,
     pub dachhutze: String,
+    pub haube: String,
+    pub kotfluegel: String,
+    pub ruecklicht: String,
+    pub kofferraum: String,
     pub licht: String,
     pub unterboden: String,
     pub toenung: usize,
@@ -132,6 +148,7 @@ pub enum Ungueltig {
     Kennzeichen,
     Teil,
     ZuTiefOhneGewinde,
+    Modell,
 }
 
 fn farbe_ok(farbe: &str) -> bool {
@@ -192,13 +209,20 @@ pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
     if !schild_ok {
         return Err(Ungueltig::Kennzeichen);
     }
+    if tuning_garage::preis(&p.modell).is_none() {
+        return Err(Ungueltig::Modell);
+    }
     let teile = [
         (&p.felge, &["part_wheel_", "nc_felge_"][..]),
         (&p.spoiler, &["part_spoiler_", "nc_heck_", "nc_dach_"][..]),
         (&p.bumper_vorn, &["part_bumper_f_", "nc_front_"][..]),
         (&p.bumper_hinten, &["nc_heckschuerze_"][..]),
         (&p.schweller, &["nc_schweller_", "part_sideskirt_"][..]),
-        (&p.dachhutze, &["part_roofscoop_"][..]),
+        (&p.dachhutze, &["part_roofscoop_", "nc_dachhutze_"][..]),
+        (&p.haube, &["nc_haube_"][..]),
+        (&p.kotfluegel, &["nc_kotfluegel_"][..]),
+        (&p.ruecklicht, &["nc_rueck_"][..]),
+        (&p.kofferraum, &["nc_koffer_", "part_nos_"][..]),
     ];
     if !teile.iter().all(|(id, prefixe)| teil_ok(id, prefixe)) {
         return Err(Ungueltig::Teil);
@@ -251,6 +275,10 @@ pub fn kosten(alt: &Bauplan, neu: &Bauplan) -> i64 {
         + teil(&alt.bumper_hinten, &neu.bumper_hinten)
         + teil(&alt.schweller, &neu.schweller)
         + teil(&alt.dachhutze, &neu.dachhutze)
+        + teil(&alt.haube, &neu.haube)
+        + teil(&alt.kotfluegel, &neu.kotfluegel)
+        + teil(&alt.ruecklicht, &neu.ruecklicht)
+        + teil(&alt.kofferraum, &neu.kofferraum)
         + schritte(alt.zoll, neu.zoll) * FELGE_PRO_ZOLL
         + schritte(alt.hoehe, neu.hoehe) * HOEHE_PRO_STUFE
 }

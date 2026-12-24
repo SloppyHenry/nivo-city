@@ -9007,6 +9007,18 @@
       "sha256": "4179c60d551e5c49a13095315d5a82d95c00e914d10afc92146db9dcc4086882",
       "source_package": "nivocity-props-steine"
     },
+    "props/parkanzeige_wand.glb": {
+      "file": "parkanzeige_wand.glb",
+      "group": "props",
+      "sha256": "de5a7238694a42659498f4efe6b26a19874ecf9daddd3835d3396cabde8251f6",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkanzeige_wand_neon.glb": {
+      "file": "parkanzeige_wand_neon.glb",
+      "group": "props",
+      "sha256": "86d1a1cd52471aadbe98ef1e317a0cfa0632fd46bb2bf284eb3af4f7d4f46679",
+      "source_package": "nivocity-props-parken"
+    },
     "props/parkbank_klassisch.glb": {
       "file": "parkbank_klassisch.glb",
       "group": "props",
@@ -9067,40 +9079,76 @@
       "sha256": "2a9c282f689e052a6bbb5bf2cb8682d3a8b7ba9947062b3a0e95aa818f03b02a",
       "source_package": "nivocity-props-strasse"
     },
+    "props/parkschild_aufsatz.glb": {
+      "file": "parkschild_aufsatz.glb",
+      "group": "props",
+      "sha256": "7aaa8cc46acbb805df49d0b0c603fe0c35be8c9d9a02b3b6bd26c2c63fbbaaa0",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_aufsatz_neon.glb": {
+      "file": "parkschild_aufsatz_neon.glb",
+      "group": "props",
+      "sha256": "69e495717aa1155d9b069ad2c94c85f9a5f40f4ce5c594d0986c78a0bf425dda",
+      "source_package": "nivocity-props-parken"
+    },
     "props/parkschild_frei.glb": {
       "file": "parkschild_frei.glb",
       "group": "props",
-      "sha256": "11d92197c7764903874e0b81a9d9f7df1205b54491a9cb6283785a641b16700d",
+      "sha256": "b9ccf8d57e34f1854cb4dc3d3af9e1520adf44734328318b8af16dd3853cc44e",
       "source_package": "nivocity-props-parken"
     },
     "props/parkschild_frei_neon.glb": {
       "file": "parkschild_frei_neon.glb",
       "group": "props",
-      "sha256": "f63099aeb0649f8d1ce47a676662724e885ac1aeefc9d8540b78ddfaba7cdb33",
+      "sha256": "bda0d6ef0b6e32759faaabbc5a60890d0fce0d6debe660fcf2f988f73f09c947",
       "source_package": "nivocity-props-parken"
     },
     "props/parkschild_laden.glb": {
       "file": "parkschild_laden.glb",
       "group": "props",
-      "sha256": "5cd9150c35301b951659ed967cda2b7a13d68754d1b3d04932798a10b581ce04",
+      "sha256": "21ba17e44172e2c76d1230d6a9396ce9b9de8a934399382a79882ee00525db39",
       "source_package": "nivocity-props-parken"
     },
     "props/parkschild_laden_neon.glb": {
       "file": "parkschild_laden_neon.glb",
       "group": "props",
-      "sha256": "177b7fa8ad62583ee81ae4830481887162a0929bfe6def030a62d312ce032764",
+      "sha256": "e9dd91352e71e2ad12912a92b061528c169562ddf0e6ac904214e0e0724c39ba",
       "source_package": "nivocity-props-parken"
     },
     "props/parkschild_lkw.glb": {
       "file": "parkschild_lkw.glb",
       "group": "props",
-      "sha256": "001aee1593eb0bb71d35ea7b6f7702c7058d8856500c201a9a0b55bdf778ab1e",
+      "sha256": "0135556fbc466319a9218deceb66ac15cdb1bc78833ecda921cff48fe9769c3d",
       "source_package": "nivocity-props-parken"
     },
     "props/parkschild_lkw_neon.glb": {
       "file": "parkschild_lkw_neon.glb",
       "group": "props",
-      "sha256": "bb25626691fa83f791727585ecfaab1c546446abeaee4b445bc1d10f02c4f27b",
+      "sha256": "faac670b7bc98ca9dc52e1c106a2565b0322bee106b53f2f33bc8bf77a93a74b",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand.glb": {
+      "file": "parkschild_wand.glb",
+      "group": "props",
+      "sha256": "e2c18eff6d08561e5e37d3e69112c1dcc5f241ceb762a46370b126280dcc76b7",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand_gross.glb": {
+      "file": "parkschild_wand_gross.glb",
+      "group": "props",
+      "sha256": "c7a45e5ee3a9bcc6317de58a43fac7441ae1807b271fe7409ca895ec23ebdfe4",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand_gross_neon.glb": {
+      "file": "parkschild_wand_gross_neon.glb",
+      "group": "props",
+      "sha256": "284752cd057240c637c20b904522417cb756c651395b7e05d3178ddb4174f010",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/parkschild_wand_neon.glb": {
+      "file": "parkschild_wand_neon.glb",
+      "group": "props",
+      "sha256": "ccd73fc0e1c21c50d713d37642f0bc9461ab54dc5ca442d027b0259f4e7dcd1b",
       "source_package": "nivocity-props-parken"
     },
     "props/parkschranke.glb": {
@@ -9282,6 +9330,30 @@
       "group": "props",
       "sha256": "5a95b258bd62a8ab676d7616187e367446f3887be493fa9c400624a3600c372a",
       "source_package": "nivocity-props-park"
+    },
+    "props/spursignal_frei.glb": {
+      "file": "spursignal_frei.glb",
+      "group": "props",
+      "sha256": "ee38611dc64c64dee75e69aacc00b9843ceea6c964c91fa968a7a3b9f886c005",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/spursignal_frei_neon.glb": {
+      "file": "spursignal_frei_neon.glb",
+      "group": "props",
+      "sha256": "08544acc392ad0d3ead17be74a97ecffbf0b24c0e9dbbb3630b11535297dd06e",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/spursignal_gesperrt.glb": {
+      "file": "spursignal_gesperrt.glb",
+      "group": "props",
+      "sha256": "c0f87a8835433f5fe56feeb6d993e148603ca77a334826c1cac278e45af7607a",
+      "source_package": "nivocity-props-parken"
+    },
+    "props/spursignal_gesperrt_neon.glb": {
+      "file": "spursignal_gesperrt_neon.glb",
+      "group": "props",
+      "sha256": "ee5d31b924b3dbb6c6ca2e3dd162c1518d5840948e7eb2c1c2582a62dc928ff0",
+      "source_package": "nivocity-props-parken"
     },
     "props/stamm_hohl.glb": {
       "file": "stamm_hohl.glb",
@@ -9822,6 +9894,78 @@
       "group": "strasse",
       "sha256": "5c2da90350b1e677d7d9a697c8323cbf7bf65a0a3c42a67d0c34688412d47186",
       "source_package": "neonpixel-strassenmoebel"
+    },
+    "ubahn/alt_endwagen.glb": {
+      "file": "alt_endwagen.glb",
+      "group": "ubahn",
+      "sha256": "56a54767a85a09f6bcf7a4d63f4308ce16b4f94e3c2f9eb34f84339deead7584",
+      "source_package": "neonpixel-ubahnzug-v3"
+    },
+    "ubahn/alt_mittelwagen.glb": {
+      "file": "alt_mittelwagen.glb",
+      "group": "ubahn",
+      "sha256": "963232090f6bacbadf1a71eed35d73d1fa718712c64bf98a94284edbdab31791",
+      "source_package": "neonpixel-ubahnzug-v3"
+    },
+    "ubahn/flach_kopf.glb": {
+      "file": "flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "08d71a721ac74049c0fbca211a8df92ecf936683092d8f99cbb434a1c85703d0",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/flach_mittel.glb": {
+      "file": "flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "931b6f46f8b9489792c4030726c765e22aa2ef4f25a8a3e69c1327cf8b46173f",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/kasten_zweigleisig.glb": {
+      "file": "kasten_zweigleisig.glb",
+      "group": "ubahn",
+      "sha256": "1ab9c740d7e100fef2ec87d0ff342e02052ed4e246810ccd4e912fca96640f76",
+      "source_package": "neonpixel-ubahn-tunnel-v3"
+    },
+    "ubahn/treppe_fest.glb": {
+      "file": "treppe_fest.glb",
+      "group": "ubahn",
+      "sha256": "ed7b2e71d32d0f90efdc46f4669a1c523cc25a0ba731bf620bb7415da2be47e2",
+      "source_package": "neonpixel-ubahn-zugaenge-v3"
+    },
+    "ubahn/wand_beton_flach_kopf.glb": {
+      "file": "wand_beton_flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "a48cb28445116a33f22b3bd7dd6077d41f881f1cacd44849be631338e32b0b3a",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_beton_flach_mittel.glb": {
+      "file": "wand_beton_flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "915fec954983797dbbc054cc4c2b7acc5bcdfe8589977fe80bb7d24cd765fa79",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_fliesen_flach_kopf.glb": {
+      "file": "wand_fliesen_flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "433d0d1095cbbb76831a9229eb9474b47d14f57c2ec33dc337d0d1286cc17eed",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_fliesen_flach_mittel.glb": {
+      "file": "wand_fliesen_flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "00433bacab54171e2984cd46a0d832cf2d4f80c8b4a3924f274ab4072f48161d",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_glas_flach_kopf.glb": {
+      "file": "wand_glas_flach_kopf.glb",
+      "group": "ubahn",
+      "sha256": "3cd3772a28f8cd86498a42b3dedc14bf4a537c2d683de36896aad12856ce9417",
+      "source_package": "neonpixel-ubahn-v3"
+    },
+    "ubahn/wand_glas_flach_mittel.glb": {
+      "file": "wand_glas_flach_mittel.glb",
+      "group": "ubahn",
+      "sha256": "9ab96acef58a4c6076e1f0d9e232eb876f071ceb8b1a2d71deda3738f6386f9d",
+      "source_package": "neonpixel-ubahn-v3"
     },
     "unterwelt/faelscher_hinterzimmer.glb": {
       "file": "faelscher_hinterzimmer.glb",

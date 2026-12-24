@@ -189,7 +189,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	a[Mesh.ARRAY_COLOR] = arrays[2]
 	a[Mesh.ARRAY_INDEX] = arrays[3]
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(a))
 	if inst == null:
 		inst = MeshInstance3D.new()
 		inst.name = "T_%d_%d" % [t.x, t.y]

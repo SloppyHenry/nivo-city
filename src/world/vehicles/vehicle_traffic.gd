@@ -283,8 +283,7 @@ func _lane_drivers() -> Array[LaneDriver]:
 	return out
 
 
-## Free bumper distance to the next car or obstacle ahead of this car ([constant NO_GAP]
-## if there is none), from freshly collected values.
+## Free bumper distance to what is ahead of this car now ([constant NO_GAP] if nothing is).
 func lead_gap_of(vehicle: Vehicle) -> float:
 	var index: int = vehicles.find(vehicle)
 	return NO_GAP if index < 0 else _gap_with(index, _frame_positions(), _frame_headings())

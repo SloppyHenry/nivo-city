@@ -6,7 +6,8 @@ The page "Mitwirkende & Lizenzen" of the game reads this table, `assets/audio/CR
 Keep one row per work: paths below `assets/` in backticks (`*` within a folder, `**` across
 folders), author "this project" for our own work. Our own sounds, logos and icons are named one
 by one, so that a new file without an entry is noticed (`tests/unit/test_licenses.gd`). The row of
-`tools/release/linux_pakete.sh` is software that only the AppImage contains.
+`tools/release/linux_pakete.sh` is software that only the AppImage contains, the row of
+`native/cinema_browser` is the browser program of the cinema.
 
 | File | Work | Author | License | Source | Changes |
 |---|---|---|---|---|---|
@@ -30,6 +31,7 @@ by one, so that a new file without an entry is noticed (`tests/unit/test_license
 | `logo/nivo_icon.svg`, `logo/nivo_icon_256.png`, `logo/nivo_icon_1024.png`, `icons/icon_1024.png`, `icons/icon.ico`, `icons/icon.icns`, `icon.svg` | Game icons | this project | MIT (`LICENSE`) | generated for this project | |
 | `ui/settings/*.webp` | Comparison pictures of the settings | this project | MIT (`LICENSE`) | screenshots of the game | |
 | `tools/release/linux_pakete.sh` | AppImage runtime with libfuse, squashfuse, musl libc, mimalloc, zstd and zlib | AppImage project and the authors named in the license text | MIT, LGPL-2.1, BSD-2-Clause, BSD-3-Clause, Zlib (`licenses/AppImage-runtime.txt`) | https://github.com/AppImage/type2-runtime | |
+| `native/cinema_browser` | Chromium Embedded Framework 156 with Chromium (browser program of the cinema, a package of its own) | The Chromium Embedded Framework Authors, The Chromium Authors | BSD-3-Clause (`licenses/CEF.txt`) | https://github.com/chromiumembedded/cef | |
 
 ## Radio music
 

@@ -4,9 +4,11 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
 
+use super::einheiten::Art;
 use super::fenster::{self, Fenster, Status};
 use super::haus::{AUSSEN, Haus, INNEN, MOEBEL};
 use super::{V3, form, liste, tabelle};
+use crate::interior::ausblick::{HINTEN, LINKS};
 
 type Wand = ([V3; 3], u8);
 
@@ -209,18 +211,33 @@ fn only_new_defects_are_errors() {
 }
 
 #[test]
-fn the_table_gives_the_windows_of_a_unit() {
+fn the_table_holds_the_windows_of_each_home() {
     let h = Bau::neu(1).kreuz(-3.1, -3.0).haus();
-    let zeile = tabelle::zeile(&h, &fenster::alle(&h));
-    let w = tabelle::fenster(&zeile, 1, "vorn0");
-    assert_eq!(w.len(), 1);
-    assert_eq!((w[0].n, w[0].ort), ([0.0, -1.0], [0.0, -3.0]));
-    assert_eq!((w[0].breite, w[0].hoehe, w[0].bruestung), (1.5, 1.25, 1.0));
-    assert_eq!(w[0].sprossen, [1, 1]);
-    assert!(!w[0].tuer && !w[0].bogen);
-    assert!(tabelle::fenster(&zeile, 1, "flur").is_empty());
-    assert!(tabelle::fenster(&zeile, 9, "vorn0").is_empty());
-    // Godot's JSON writes the number of an equal storey as a float.
-    let geteilt = json!([zeile[1], 0.0]);
-    assert_eq!(tabelle::fenster(&geteilt, 1, "vorn0"), w);
+    let art = |v: Value| Art::lesen(&v);
+    let ganz = art(json!({"ganz": true, "tueren": [{"richtung": [0.0, 1.0]}]}));
+    let zeile = tabelle::zeile(&h, &ganz, &fenster::alle(&h));
+    // Seen from a door in the opposite wall the window lies in the back wall.
+    let w = &zeile[1]["0"][0];
+    assert_eq!(w[0], json!(HINTEN));
+    assert!((w[1].as_f64().unwrap() + w[2].as_f64().unwrap() - 1.0).abs() < 0.01);
+    assert_eq!((&w[6], &w[7]), (&json!(1), &json!(1)));
+    let seite = art(json!({"ganz": true, "tueren": [{"richtung": [1.0, 0.0]}]}));
+    let zeile = tabelle::zeile(&h, &seite, &fenster::alle(&h));
+    // Entered towards -x, the plan's x axis points to -z ... where the window is.
+    assert_eq!(zeile[1]["0"][0][0], json!(LINKS));
+}
+
+#[test]
+fn a_window_band_is_shared_by_the_homes_behind_it() {
+    let mut b = Bau::leer(1);
+    b.extras.clear();
+    b.extras.insert("etagen".into(), json!(2));
+    b.extras.insert("etagenhoehe_m".into(), json!(3.0));
+    b.glas = kasten([3.9, 4.25, -8.0], [4.0, 5.5, 8.0]);
+    let h = b.haus();
+    let art = Art::lesen(&json!({"erzeugt": true, "rect": [-3.9, -8.0, 3.9, 8.0]}));
+    let zeile = tabelle::zeile(&h, &art, &fenster::alle(&h));
+    let zahl = |nr: &str| zeile[1][nr].as_array().map_or(0, Vec::len);
+    // Units 1-3 on the left side, 4-6 on the right one; the pane is seen from both sides.
+    assert!(["4", "5", "6"].iter().all(|nr| zahl(nr) >= 1), "{zeile}");
 }

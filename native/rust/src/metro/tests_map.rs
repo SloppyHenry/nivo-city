@@ -3,9 +3,11 @@
 use super::check::{Kind, check};
 use super::doc::{Doc, Service};
 use super::line::Line;
+use super::site::Site;
 use super::snap::Way;
 use super::tests::{R, draw, hall, town, wish};
-use crate::underground::{Kind as RoomKind, Room, Rooms};
+use crate::map_check::water::Water;
+use crate::underground::{Kind as RoomKind, Room};
 
 /// Three stations; the second track bends away and dives below the canal.
 pub fn line_doc() -> Doc {
@@ -37,8 +39,8 @@ pub fn line_doc() -> Doc {
     let own = e.net.tracks.last_mut().expect("track");
     own.points.pop();
     own.b = Some((id, false));
-    let mut doc = Doc::default().merged(&e.net, &e.obstacles);
-    doc.services.push(Service {
+    let mut doc = Doc::default().merged(&e.net, &e.site);
+    doc.services = vec![Service {
         id: 1,
         name: "U1".into(),
         color: "22e7ff".into(),
@@ -46,12 +48,24 @@ pub fn line_doc() -> Doc {
         headway: 120.0,
         cars: 4,
         train: "alt".into(),
-    });
+    }];
     doc
 }
 
-fn kinds(doc: &Doc, ground: f64, others: &Rooms) -> Vec<Kind> {
-    let all = check(doc, |_, _| ground, others);
+fn level(ground: f32) -> Site {
+    let water = Water {
+        cell: 1000.0,
+        cols: 2,
+        rows: 2,
+        heights: vec![ground; 4],
+        ..Water::default()
+    };
+    Site::new(water, &[], &[])
+}
+
+/// Findings on flat ground at height `ground`.
+fn kinds(doc: &Doc, ground: f32) -> Vec<Kind> {
+    let all = check(doc, &level(ground));
     all.iter().map(|f| f.kind).collect()
 }
 
@@ -117,9 +131,9 @@ fn broken_maps_are_refused_with_reasons() {
 #[test]
 fn a_good_line_has_no_findings_and_faults_are_named() {
     let doc = line_doc();
-    assert_eq!(kinds(&doc, 0.0, &Rooms::default()), vec![]);
-    assert!(kinds(&doc, -2.0, &Rooms::default()).contains(&Kind::Shallow));
-    assert!(kinds(&doc, 2.0, &Rooms::default()).contains(&Kind::Uneven));
+    assert_eq!(kinds(&doc, 0.0), vec![]);
+    assert!(kinds(&doc, -2.0).contains(&Kind::Shallow));
+    assert!(kinds(&doc, 2.0).contains(&Kind::Uneven));
     let garage = Room::rect(
         [-250.0, 0.0],
         0.3,
@@ -127,8 +141,9 @@ fn a_good_line_has_no_findings_and_faults_are_named() {
         [-8.0, -1.0],
         (RoomKind::Garage, 7),
     );
-    let others = Rooms { all: vec![garage] };
-    let all = check(&doc, |_, _| 0.0, &others);
+    let mut site = level(0.0);
+    site.others.all.push(garage);
+    let all = check(&doc, &site);
     assert_eq!(all.len(), 1, "{all:?}");
     assert_eq!((all[0].kind, all[0].value), (Kind::Blocked, 3.0));
 
@@ -137,19 +152,19 @@ fn a_good_line_has_no_findings_and_faults_are_named() {
     d.services[0].cars = 4;
     d.halls[1].station.len = 32.0;
     d.stretches.pop();
-    let found = kinds(&d, 0.0, &Rooms::default());
+    let found = kinds(&d, 0.0);
     for k in [Kind::NoStairs, Kind::NoTrack] {
         assert!(found.contains(&k), "{k:?} in {found:?}");
     }
     let mut d = doc.clone();
     d.services[0].headway = 30.0;
-    assert!(kinds(&d, 0.0, &Rooms::default()).contains(&Kind::Headway));
+    assert!(kinds(&d, 0.0).contains(&Kind::Headway));
     let mut d = doc;
     let point = d.stretches[1].track.points[0];
     d.stretches[1].track.points[0].node.k = 0.03;
     d.stretches[1].profile[0].1 = 20.0;
     assert_ne!(point, d.stretches[1].track.points[0]);
-    let found = kinds(&d, 0.0, &Rooms::default());
+    let found = kinds(&d, 0.0);
     assert!(
         found.contains(&Kind::Radius) && found.contains(&Kind::Grade),
         "{found:?}"
