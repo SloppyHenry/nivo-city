@@ -55,6 +55,25 @@ static func cars() -> Array:
 	return _whole(data) if data is Array else none
 
 
+## All vinyl motifs with names, groups, prices and colours ([VinylList]); {} without the library.
+static func vinyls() -> Dictionary:
+	return _parse(ClassDB.class_call_static(NATIVE, &"vinyls")) if available() else {}
+
+
+## Parts with their own name and price: [{id, name_de, name_en, preis}, …].
+static func parts() -> Array:
+	var none: Array = []
+	if not available():
+		return none
+	var data: Variant = JSON.parse_string(str(ClassDB.class_call_static(NATIVE, &"parts")))
+	return data if data is Array else none
+
+
+## Highest step of the rim size that fits car [param typ].
+static func biggest_rim(typ: StringName) -> int:
+	return int(ClassDB.class_call_static(NATIVE, &"biggest_rim", str(typ))) if available() else 5
+
+
 ## Turns the active plan [param old] into [param wish], maybe another car: `{kosten, garage}`
 ## with the garage afterwards.
 static func swap(old: Dictionary, garage: Dictionary, wish: Dictionary) -> Dictionary:
