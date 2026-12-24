@@ -9,7 +9,7 @@ const SHADER: Shader = preload("res://assets/shaders/car_vinyl.gdshader")
 ## Offset of a part in the car's frame, so a pattern runs across doors and hood.
 const OFFSET := &"versatz"
 ## All drawn motifs, one brightness per colour (tools/tuning/vinyls.py).
-const ATLAS: Texture2D = preload("res://assets/textures/vinyls/atlas.png")
+const ATLAS := "res://assets/textures/vinyls/atlas.png"
 ## Layer kinds of the shader besides the old patterns 1 to 5.
 const MOTIF := 10
 const LETTERS := 11
@@ -31,6 +31,8 @@ const MIRROR: Dictionary = {
 	&"licht_pink": NeonPalette.NEON_PINK,
 }
 
+static var _atlas: Texture2D = null
+
 ## Paint -> its second pass.
 var _mats: Dictionary = {}
 var _size: Dictionary = {}
@@ -38,6 +40,13 @@ var _size: Dictionary = {}
 
 func setup(typ: StringName) -> void:
 	_size = CarParts.fit_of(typ).get("masse", {})
+
+
+## [constant ATLAS], loaded with the first car that needs it.
+static func atlas() -> Texture2D:
+	if _atlas == null:
+		_atlas = load(ATLAS) as Texture2D
+	return _atlas
 
 
 ## Tells [param mi] below [param scene] where it sits (doors, hood and boot lid closed).
@@ -113,7 +122,7 @@ func _pass_of(paint: StandardMaterial3D) -> ShaderMaterial:
 	mat.shader = SHADER
 	for key: StringName in MIRROR:
 		mat.set_shader_parameter(key, MIRROR[key])
-	mat.set_shader_parameter(&"atlas", ATLAS)
+	mat.set_shader_parameter(&"atlas", atlas())
 	if not _size.is_empty():
 		mat.set_shader_parameter(&"breite", float(_size["breite"]))
 		var ends := Vector2(-float(_size["vorn"]), -float(_size["hinten"]))
