@@ -5,7 +5,9 @@ extends RefCounted
 ## empty slot material "vx_bild_…" with the motif they show in houses and shops.
 
 const SLOT := "vx_bild_"
-const PATH := "res://assets/textures/bilder/%s.png"
+const PATHS: Array[String] = [
+	"res://assets/textures/bilder/%s.png", "res://assets/textures/bilder/%s.webp"
+]
 
 
 ## Shows picture [param motiv] in the frame [param node]; without one it keeps its own.
@@ -26,10 +28,12 @@ static func hang(node: Node, motiv: String) -> void:
 
 
 static func texture(motiv: String) -> Texture2D:
-	var path := PATH % motiv
-	if motiv.is_empty() or not ResourceLoader.exists(path):
+	if motiv.is_empty():
 		return null
-	return load(path) as Texture2D
+	for path: String in PATHS:
+		if ResourceLoader.exists(path % motiv):
+			return load(path % motiv) as Texture2D
+	return null
 
 
 ## Motifs `{id, name, format, gruppe}` that fit into frame [param teil] ([] = no frame).
