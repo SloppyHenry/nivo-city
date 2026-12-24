@@ -58,7 +58,7 @@ Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 	float rand = 1.0 - auge;
 	if (art == 1) {
 		// A soft sheen without a picture, so it differs from matt in the dark too.
-		c.schein = dunst.rgb * (0.015 + 0.3 * smoothstep(0.35, 1.0, rand));
+		c.schein = mix(lack, dunst.rgb, 0.2) * (0.03 + 0.16 * smoothstep(0.35, 1.0, rand));
 	} else if (art == 2) {
 		vec3 zelle = floor(p / FLOCKE);
 		float nah = 1.0 - smoothstep(0.4, 1.2, length(fwidth(p)) / FLOCKE);
