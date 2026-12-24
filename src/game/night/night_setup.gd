@@ -20,6 +20,8 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot, order: ShopO
 	var interiors := world.get_node_or_null("InteriorGame") as InteriorGame
 	life.streamer = interiors.streamer if interiors != null else null
 	scene.add_child(life)
+	if interiors != null:
+		ArenaPlaces.wire(life, interiors.halls)
 	var use := NightUse.new()
 	use.name = "NachtNutzen"
 	use.venues = spot.map.venues

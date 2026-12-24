@@ -35,7 +35,7 @@ func _initialize() -> void:
 	Engine.set_meta(&"weather_forced", "klar")
 	var cfg: Resource = load("res://resources/config/city_config_default.tres")
 	cfg.set("max_citizens", 0)
-	cfg.set("max_vehicles", 0)
+	cfg.set("max_vehicles", 1)
 	change_scene_to_file("res://src/world/world.tscn")
 
 
@@ -70,6 +70,7 @@ func _enter() -> void:
 	_cars.position = modes.get("avatar").global_position
 	_cars.rotation.y = -deg_to_rad(YAW)
 	modes.get("avatar").visible = false
+	current_scene.find_child("Vehicles", true, false).process_mode = Node.PROCESS_MODE_DISABLED
 	_cam = Camera3D.new()
 	_cam.fov = 40.0
 	_cars.add_child(_cam)

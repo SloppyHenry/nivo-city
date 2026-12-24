@@ -6,7 +6,8 @@ extends Node
 ## F opens the furnishing editor there. The server's rules know the same plan
 ## (`wohnung_raum.rs`), inner walls included.
 
-signal fetch_wanted(address: String, typ: String)
+## [param owner]: whose furnishing; "" = the player's own.
+signal fetch_wanted(address: String, typ: String, owner: String)
 
 ## Floor top of the plan (SLAB) minus the pieces' floor height (BODEN_Y).
 const RAISE := 0.2
@@ -24,6 +25,8 @@ var pets_source: Callable = func() -> Array: return []
 var furnishing := HomeFurnishing.new()
 var address := ""
 var typ := ""
+## Only the owner furnishes; in a house open to everybody others just look around.
+var mine := false
 var editing := false
 ## The prompt ([ActionPrompt.use_key]); shows while [member _verb] is set.
 var hint: ActionPrompt
@@ -50,14 +53,13 @@ func on_flat(addr: String, plan_min: Vector2) -> void:
 	if addr.is_empty():
 		return
 	var info := flats.info_of(addr)
-	if (
-		str(info.get("wer", "")) != FlatInfo.MINE
-		or not str(info.get("stand", "")) in ["selbst", "leer"]
-	):
+	mine = str(info.get("wer", "")) == FlatInfo.MINE
+	var guest: bool = not mine and FlatDoors.is_whole(addr) and info.get("wer") == FlatInfo.OTHER
+	if not (mine or guest) or not str(info.get("stand", "")) in ["selbst", "leer"]:
 		return
 	address = addr
 	typ = model_of(addr, plan_min)
-	fetch_wanted.emit(address, typ)
+	fetch_wanted.emit(address, typ, str(info["besitzer_id"]) if guest else "")
 
 
 ## Room model of [param addr] with the plan's least size, as the rules read it.
@@ -76,7 +78,8 @@ func take(msg: Dictionary) -> void:
 		return
 	_ensure_frame(room)
 	furnishing.apply(room, msg["stand"], _frame)
-	_show_pets(msg["stand"])
+	if mine:
+		_show_pets(msg["stand"])
 	if editing:
 		editor.update_state(msg["stand"], int(cash_source.call()))
 
@@ -129,6 +132,7 @@ func _process(_delta: float) -> void:
 	var av: AvatarController = avatar_source.call()
 	var can := (
 		not address.is_empty()
+		and mine
 		and _frame != null
 		and not editing
 		and av != null

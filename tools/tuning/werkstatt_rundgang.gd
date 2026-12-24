@@ -52,6 +52,9 @@ func _ready() -> void:
 	elif args.size() > 1 and args[1] == "musik":
 		_bare = true
 		_stereos()
+	elif args.size() > 1 and args[1] == "lagen":
+		_bare = true
+		_layers()
 	elif args.size() > 1 and args[1] == "vinyl":
 		_vinyls()
 	else:
@@ -143,6 +146,40 @@ func _stereos() -> void:
 func _show_boot(plan: Dictionary) -> void:
 	_open(plan)
 	_ui.stage.focus(WorkshopCatalog.View.KOFFER)
+
+
+## A short, a normal and a tall car with layers, from the right, the front, the left and above.
+func _layers() -> void:
+	var cars := {
+		"car_micro_city":
+		[
+			{"motiv": "rennfeld"},
+			{"motiv": "startnummer"},
+			{"motiv": "schrift_turbotoast", "farben": ["#ffe14a", "#ff2fd0"]}
+		],
+		"car_ev_sedan":
+		[{"motiv": "rauten", "farben": ["#2a1450", "#3e2070"]}, {"motiv": "drache"}],
+		"car_retro_bulli":
+		[
+			{"motiv": "streifen_retro"},
+			{"motiv": "kirschbluete"},
+			{"motiv": "schrift_vollmond", "farben": ["#7a3cff", "#ff2fd0"]}
+		],
+	}
+	var paint := {"car_micro_city": "#1e90a7", "car_ev_sedan": "#111116"}
+	for typ: String in cars:
+		var plan := {"modell": typ, "finish": 4, "lagen": cars[typ]}
+		plan["lack"] = paint.get(typ, "#f2efe6")
+		_steps.append([_view_from.bind(plan, Vector3(1.0, 0.12, 0.0)), typ + "_1"])
+		_steps.append([_view_from.bind(plan, Vector3(0.45, 0.3, 0.8)), typ + "_2"])
+		_steps.append([_view_from.bind(plan, Vector3(-1.0, 0.12, 0.0)), typ + "_3"])
+		_steps.append([_view_from.bind(plan, Vector3(0.05, 0.9, 0.45)), typ + "_4"])
+
+
+func _view_from(plan: Dictionary, side: Vector3) -> void:
+	_open(plan)
+	var aim := Vector3(0.0, 0.75, 0.0)
+	_ui.stage._goal = [aim + side.normalized() * 7.6, aim]
 
 
 ## The pages of the vinyl list, then a colour of a layer.
