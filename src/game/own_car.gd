@@ -59,7 +59,7 @@ func _connect(hud: Node) -> void:
 	client.taxi_answered.connect(_on_answer)
 	client.parked_received.connect(others.set_spot)
 	client.car_received.connect(others.set_plan)
-	client.players_changed.connect(others.keep_only)
+	client.players_changed.connect(_on_players)
 	modes.car_entered.connect(_on_entered)
 	modes.car_left.connect(_on_left)
 	modes.locked_near = func(at: Vector2) -> float:
@@ -142,9 +142,19 @@ func _share_obstacles() -> void:
 	_life.vehicles.extra_obstacles = points
 
 
+## A server that knows [TakenCar] says itself when standing cars go; with an older one they go
+## with their player's figure.
+func _on_players(list: Array) -> void:
+	if not client.state.taken_net:
+		others.keep_only(list)
+
+
 func _on_entered(own: bool) -> void:
+	var taken := {} if own or not client.state.taken_net else TakenCar.of(drive.car)
+	var again := drive.parked == null
 	client.request(
-		func(id: int, player: String) -> Dictionary: return MobilMessage.board(id, player, own)
+		func(id: int, player: String) -> Dictionary:
+			return MobilMessage.board(id, player, own, taken, again)
 	)
 
 

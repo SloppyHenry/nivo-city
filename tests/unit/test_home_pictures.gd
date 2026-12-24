@@ -78,3 +78,12 @@ func _slot(node: Node) -> StandardMaterial3D:
 			if m != null and m.resource_name.begins_with(HomePictures.SLOT):
 				return m
 	return null
+
+
+func test_every_picture_material_shows_its_picture() -> void:
+	var dir := "res://assets/materials/pictures/"
+	for file: String in ResourceLoader.list_directory(dir):
+		var mat := load(dir + file) as StandardMaterial3D
+		var motif := file.get_basename()
+		assert_true(mat != null and mat.albedo_texture != null, "%s has its picture" % motif)
+		assert_eq(HomePictures.texture(motif), mat.albedo_texture, "%s by its name" % motif)

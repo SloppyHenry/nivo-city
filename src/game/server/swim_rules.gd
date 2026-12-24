@@ -30,6 +30,7 @@ static func move(
 	if mode != PlayerModeSwitch.Mode.FUSS or not plausible(p, y, pos):
 		p = AvatarSwim.Posture.DRY
 	player.posture = p
+	player.drive_y = y if mode == PlayerModeSwitch.Mode.AUTO and absf(y) < LIMIT else NAN
 	player.height = y if p != AvatarSwim.Posture.DRY or on_deck(y, pos) else NAN
 
 

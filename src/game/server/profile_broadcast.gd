@@ -45,15 +45,26 @@ func take() -> Array[Dictionary]:
 	return out
 
 
+## The standing cars of [param player]: the own one {x, z, yaw} and, as `fremd`, the last one
+## taken over from the traffic ([TakenCar]); {} without any or once they left.
+static func standing(player: PlayerRecord) -> Dictionary:
+	if not player.connected:
+		return {}
+	var out := OwnCarRules.parked_spot(player.leben)
+	if not player.left_car.is_empty():
+		out["fremd"] = player.left_car.duplicate()
+	return out
+
+
 static func _about(recipient: String, player: PlayerRecord) -> Dictionary:
 	var out := GameMessage.profile(recipient, player.id, player.name, player.avatar.duplicate(true))
 	if not player.car.is_empty():
 		out["auto"] = player.car.duplicate(true)  # car build ([TuningRules])
 	if player.headphones_worn:
 		out["avatar"]["kopfhoerer"] = 1  # music on foot ([AvatarHeadphones])
-	var parked := OwnCarRules.parked_spot(player.leben)
+	var parked := standing(player)
 	if not parked.is_empty():
-		out["geparkt"] = parked  # where the own car stands ([OwnCarDesk])
+		out["geparkt"] = parked  # where the own car stands ([OwnCarDesk]), and `fremd`
 	var pet := PetRules.shown(player.tiere)
 	if not pet.is_empty():
 		out["avatar"]["tier"] = pet  # pet along ([PetOthers])
