@@ -26,6 +26,13 @@ const LIGHT_FADE := 9.0
 ## Brightness of a floor lamp in the models; a candle has less than half of it.
 const LAMP_POWER := 1000.0
 const LEAST_LIGHT := 0.25
+## Outdoor models with an outline at body height ([SolidShapes]), by folder.
+const OUTLINED: Array[String] = ["props/", "strasse/", "park/", "pflanzen/"]
+## Nobody bumps into these: lamps on walls, wheel stops.
+const PASSABLE: Array[String] = ["wandleuchte_", "radstopper"]
+## Of a barrier only box and foot block; the bar is the third piece of its outline.
+const BARRIER := "parkschranke"
+const BARRIER_PIECES := 2
 
 static var _told: Dictionary = {}
 
@@ -147,7 +154,8 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
 		_mesh(piece.far, InteriorPiece.material(), xfs, near_end, far_end)
-	if piece.is_solid():
+	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
+	if piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)
 	for xf: Transform3D in xfs:
 		_light(piece, xf)
@@ -172,17 +180,42 @@ func _mesh(
 	add_child(node)
 
 
-## One box per piece, as with the furniture of an apartment ([HomeFurnishing]).
+## One box per piece, as with the furniture of an apartment ([HomeFurnishing]); outdoor models
+## block with their outline, so nobody bumps into the arm of a street lamp.
 func _solid(part: String, piece: InteriorPiece, xfs: Array[Transform3D]) -> void:
-	if not _shapes.has(part):
-		_shapes[part] = BoxShape3D.new()
-		_shapes[part].size = piece.box.size
+	var boxes := outline(part)
+	if boxes.is_empty():
+		boxes.append(piece.box)
 	var body := StaticBody3D.new()
-	for xf: Transform3D in xfs:
-		var owner_id := body.create_shape_owner(body)
-		body.shape_owner_add_shape(owner_id, _shapes[part])
-		body.shape_owner_set_transform(owner_id, xf.translated_local(piece.box.get_center()))
+	for i: int in boxes.size():
+		var key := "%s/%d" % [part, i]
+		if not _shapes.has(key):
+			_shapes[key] = BoxShape3D.new()
+			_shapes[key].size = boxes[i].size
+		for xf: Transform3D in xfs:
+			var owner_id := body.create_shape_owner(body)
+			body.shape_owner_add_shape(owner_id, _shapes[key])
+			body.shape_owner_set_transform(owner_id, xf.translated_local(boxes[i].get_center()))
 	add_child(body)
+
+
+## Boxes of an outdoor model from its outline, empty for all others.
+static func outline(part: String) -> Array[AABB]:
+	var out: Array[AABB] = []
+	for folder: String in OUTLINED:
+		var s := SolidShapes.of(folder + part)
+		var count := (s.size() - 1) / 4
+		if part.begins_with(BARRIER):
+			count = mini(count, BARRIER_PIECES)
+		for i: int in count:
+			var half := Vector2(s[i * 4 + 3], s[i * 4 + 4])
+			if is_zero_approx(half.y):
+				half.y = half.x
+			var from := Vector3(s[i * 4 + 1] - half.x, 0.0, s[i * 4 + 2] - half.y)
+			out.append(AABB(from, Vector3(half.x * 2.0, s[0], half.y * 2.0)))
+		if not out.is_empty():
+			break
+	return out
 
 
 func _light(piece: InteriorPiece, xf: Transform3D) -> void:

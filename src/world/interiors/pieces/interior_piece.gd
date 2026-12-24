@@ -65,8 +65,11 @@ func extra_material(i: int, motif: String) -> Material:
 	return InteriorLook.inside_material(std)
 
 
-## Whether the figure walks around it.
+## Whether the figure walks around it; what hangs from the ceiling (origin on top) does not
+## block.
 func is_solid() -> bool:
+	if box.end.y <= SOLID_HEIGHT:
+		return false
 	var flat := minf(box.size.x, box.size.z)
 	return (
 		box.size.y >= SOLID_HEIGHT

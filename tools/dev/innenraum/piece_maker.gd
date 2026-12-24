@@ -15,7 +15,7 @@ static func make(root: Node3D) -> InteriorPiece:
 	var skip := RegEx.create_from_string(OTHER_STAGES)
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if mi.mesh == null or skip.search(String(mi.name)) != null:
+		if mi.mesh == null or skip.search(String(mi.name)) != null or _is_off(root, mi):
 			continue
 		var xf := _place(root, mi)
 		var is_far := String(mi.name).contains("_fern")
@@ -43,6 +43,27 @@ static func make(root: Node3D) -> InteriorPiece:
 	for mesh: ArrayMesh in piece.extras:
 		piece.triangles += InteriorMesh.triangle_count(mesh)
 	return piece
+
+
+## Whether [param node] belongs to a part that is off by default (glowing hob, running water):
+## "standard_an" false at the part or in the "schaltteile_json" of the model.
+static func _is_off(root: Node3D, node: Node) -> bool:
+	var raw: Variant = JSON.parse_string(str(_extras(root).get("schaltteile_json", "{}")))
+	var parts: Dictionary = raw if raw is Dictionary else {}
+	var at := node
+	while at != null and at != root:
+		var listed: Variant = parts.get(String(at.name), {})
+		if listed is Dictionary and (listed as Dictionary).get("standard_an", true) == false:
+			return true
+		if _extras(at).get("standard_an", true) == false:
+			return true
+		at = at.get_parent()
+	return false
+
+
+static func _extras(node: Node) -> Dictionary:
+	var raw: Variant = node.get_meta(&"extras", {})
+	return raw if raw is Dictionary else {}
 
 
 static func _plain(mat: Material) -> bool:
