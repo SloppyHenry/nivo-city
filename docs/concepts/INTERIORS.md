@@ -133,8 +133,12 @@ devices turn, toilets flush. Which controls a piece has is read from its model b
 `tools/dev/furniture_parts.py` (`native/rust/src/leben/moebel_teile.json`; run it after changing
 models, `--check` reports a stale list). The server keeps in `teile` of the home state only the
 controls that stand differently from the model, so everyone in the home sees the same. Looking at
-a control chooses it (small dot, prompt with its name). A fridge gives its snack only while its
-door is open. Showers and tubs hold one player each; stepping out turns the water off.
+a control chooses it (small dot, prompt with its name); R (R3 on the pad) goes on to the next one,
+for controls lying close together. A mirror beside the piece is one of the choices. A fridge gives
+its snack only while its door is open. Showers and tubs hold one player each; stepping out turns
+the shower off, a tub stays full until it is drained. F is for what the figure stands before and
+looks at: beside the door that may be the light switch, the car picture or the pet notice
+(`HomeUseAim.waits`).
 
 **Light switches.** Beside the entrance of the own apartment hangs a switch (uid `eingang`), five
 more kinds can be put up in the furnishing editor. A switch works for its room (the areas between
@@ -250,7 +254,7 @@ so bars in front of the pane are visible from both sides and are built only once
 | `interior_body.gd` | The figure inside (sphere sliding along walls, ground by ray), camera in front of walls |
 | `interior_city_shell.gd` | Switches one MultiMesh instance of the city shell off and back on |
 | `interior_home.gd`, `home_place.gd` | Own apartment with a fade (data in `wohnungen.json`), its place in the city |
-| `home_use.gd`, `home_use_pick.gd`, `home_use_aim.gd`, `home_use_look.gd` | Using furniture: nearest piece, the control in view, prompt, poses |
+| `home_use.gd`, `home_use_pick.gd`, `home_use_choice.gd`, `home_use_aim.gd`, `home_use_look.gd` | Using furniture: nearest piece, its controls, the one in view or chosen with R / R3, prompt, poses |
 | `home_parts.gd`, `home_lights.gd` | Moving and switched parts of a piece; light switches and dark rooms |
 | `home_goods.gd`, `home_bath.gd` | Things in and on furniture; shower, tub and steam |
 | `home_window.gd` | View out of the windows of the own apartment |

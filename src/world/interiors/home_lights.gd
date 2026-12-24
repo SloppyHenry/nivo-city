@@ -9,9 +9,11 @@ const DOOR := "eingang"
 const MODEL := "lichtschalter"
 const WORN := "lichtschalter_schrott"
 const WORN_WALL := "wand_spilunke"
-## Lower edge above the floor, and possible distances from the middle of the door (m).
+## Lower edge above the floor (m).
 const HEIGHT := 1.05
-const BESIDE: Array[float] = [0.95, -0.95, 1.2, -1.2, 1.5, -1.5, 1.9, -1.9]
+## Possible distances from the middle of the door (m). Positive is the side of the pet notice,
+## which hangs from 0.85 to 1.55 m; the car picture follows at 2 m.
+const BESIDE: Array[float] = [-0.95, -0.72, 0.72, -1.2, -1.5, 2.7]
 ## Half the depth of the switch plus the gap to the wall (m).
 const OFF_WALL := 0.02
 ## Pieces higher than this (m) in front of the switch would hide it.
@@ -33,7 +35,7 @@ static func hang_switch(room: InteriorRoom, state: Dictionary, holder: Node3D) -
 	if node == null:
 		return null
 	var out := room.door_outward()
-	var side := Vector3(-out.z, 0.0, out.x)
+	var side := Vector3(-out.z, 0.0, out.x) * PetHome.notice_side(room)
 	var door := on_wall(room, out)
 	var spot := Vector3.INF
 	for way: float in BESIDE:
@@ -41,7 +43,7 @@ static func hang_switch(room: InteriorRoom, state: Dictionary, holder: Node3D) -
 		if spot == Vector3.INF and _fits(room, state, at, out):
 			spot = at
 	if spot == Vector3.INF:
-		spot = door + side * BESIDE[0]
+		spot = door + side * 0.72
 	node.name = "LichtschalterEingang"
 	node.position = Vector3(spot.x, HomeEditorSnap.FLOOR_Y + HEIGHT, spot.z)
 	node.rotation.y = atan2(out.x, out.z)

@@ -99,6 +99,7 @@ static func _use(interiors: InteriorGame, client: GameClient, hud: Node) -> Home
 	use.avatar_source = func() -> AvatarController: return interiors.avatar()
 	interiors.add_child(use)
 	(hud if hud != null else interiors).add_child(use.hint)
+	(hud if hud != null else interiors).add_child(use.more)
 	client.welcomed.connect(func(s: ClientState) -> void: use.my_id = s.player_id)
 	use.use_requested.connect(
 		func(uid: String, part: String) -> void:

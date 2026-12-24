@@ -1,11 +1,8 @@
 class_name HomeUsePick
 extends RefCounted
 ## What one can do at a piece of furniture right now: its own use (sit, lamp, snack) and its
-## controls ([HomeParts]). Of several the one nearest to the middle of the view is meant, so
-## looking at the lower door of a fridge opens that one.
+## controls ([HomeParts]). Which of several is meant says [HomeUseChoice].
 
-## The own use of a piece counts as this much nearer to the middle of the view (rad).
-const MAIN_BIAS := 0.06
 const DOT_SIZE := 0.035
 ## Uses that need an open door: the snack is behind it.
 const BEHIND_DOOR := "kuehlschrank"
@@ -36,25 +33,6 @@ static func options(node: Node3D, teil: String, use: String, main: String) -> Ar
 	if not main.is_empty() and not shut and not (use == HOB and has_plate):
 		out.push_front({"teil": "", "text": main, "at": _middle(node, teil)})
 	return out
-
-
-## The option meant by the view of [param cam]; the first without a camera.
-static func choose(all: Array, cam: Camera3D) -> Dictionary:
-	if all.is_empty():
-		return {}
-	if all.size() == 1 or cam == null:
-		return all[0]
-	var best: Dictionary = all[0]
-	var best_a := INF
-	var ahead := -cam.global_basis.z
-	for o: Dictionary in all:
-		var angle := ahead.angle_to((o["at"] as Vector3) - cam.global_position)
-		if str(o["teil"]).is_empty():
-			angle -= MAIN_BIAS
-		if angle < best_a:
-			best_a = angle
-			best = o
-	return best
 
 
 static func verb(c: Dictionary, on: bool) -> String:

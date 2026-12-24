@@ -4,8 +4,8 @@ extends Node
 ## a hint shows the action, F / E asks the server ([signal use_requested]). The server's room
 ## state (`an`, `teile`, `belegt`) drives what everyone sees: lamps glow, doors open, players
 ## sit or lie on their seat. Doors, taps, plates and light switches are controls of a piece
-## ([HomeParts]); which one is meant says the view ([HomeUsePick]). Walking off a seat stands up.
-## Mirrors stay with [HomeMirror].
+## ([HomeParts]); which one is meant says the view or R ([HomeUseChoice]). Walking off a seat
+## stands up. Mirrors stay with [HomeMirror].
 
 ## [param part]: control of the piece, "" = the piece itself.
 signal use_requested(uid: String, part: String)
@@ -33,9 +33,11 @@ var my_id := ""
 var avatar_source: Callable = func() -> AvatarController: return null
 ## The prompt ([ActionPrompt.use_key]); its verb is [member _verb].
 var hint: ActionPrompt
+var more: ActionPrompt  # for the next control of the same piece
 var target: Dictionary = {}
 var _verb := ""
 var _part := ""
+var _choice := HomeUseChoice.new()
 var _marker: MeshInstance3D
 var _dot: MeshInstance3D
 var _seat_uid := ""
@@ -46,6 +48,7 @@ var _remote_sat: Array[String] = []
 
 func _init() -> void:
 	hint = ActionPrompt.use_key("MoebelHinweis", func() -> String: return _verb)
+	more = _choice.prompt()
 	_marker = HomeUseAim.marker()
 	add_child(_marker)
 	_dot = HomeUsePick.dot()
@@ -70,7 +73,9 @@ func _physics_process(_delta: float) -> void:
 			_verb = "Fertig" if _bathing() else "Aufstehen"
 			return
 	home.use_aimed = false
-	var t := {} if home.at_door(av.position) else nearest(av.global_position, av.yaw)
+	var t := nearest(av.global_position, av.yaw)
+	if not t.is_empty() and HomeUseAim.waits(home, av, t):
+		t = {}
 	if not t.is_empty() and home.at_editor_trigger(av.position, av.yaw):
 		# The editor trigger only wins when it is nearer than the piece (the wall TV itself).
 		var trg := home.room().to_global(home.furnishing.trigger_local_pos(home.room()))
@@ -83,29 +88,44 @@ func _physics_process(_delta: float) -> void:
 			home.use_aimed = true
 		else:
 			t = {}
-	_aim(t)
+	_aim(t, av)
 
 
 ## Takes [param t] as the target: prompt verb, floor ring and the dot on the control follow it.
-func _aim(t: Dictionary) -> void:
+func _aim(t: Dictionary, av: AvatarController = null) -> void:
 	target = t
 	var node := t.get("node") as Node3D
+	if home != null:
+		home.furnishing.aimed = node
 	var all: Array = []
 	if node != null:
 		all = HomeUsePick.options(node, str(t["teil"]), str(t["nutzung"]), action_text(t))
-	var pick := HomeUsePick.choose(
-		all, get_viewport().get_camera_3d() if is_inside_tree() else null
-	)
-	_verb = str(pick.get("text", ""))
+	var mirror := HomeMirror.near(get_tree(), av.global_position, true) if av != null else null
+	if mirror != null and not all.is_empty():
+		all.append(HomeUseChoice.look_at_mirror(mirror))
+	var pick := {}
+	if av == null:
+		_choice.pick([], "", Vector3.ZERO, Vector3.FORWARD)
+	else:
+		var from := HomeUseChoice.view_from(av)
+		pick = _choice.pick(all, str(t.get("uid", "")), from, av.camera.view_direction())
 	_part = str(pick.get("teil", ""))
-	_dot.visible = all.size() > 1 and not _part.is_empty()
+	_verb = "" if _part == HomeUseChoice.LOOK else str(pick.get("text", ""))
+	if mirror != null:
+		mirror.passed = not _verb.is_empty()
+	_dot.visible = all.size() > 1 and not _part.is_empty() and not _verb.is_empty()
 	if _dot.visible:
 		_dot.global_position = pick["at"]
 	HomeUseAim.show_marker(_marker, node, HomeUseAim.footprint(str(t.get("teil", ""))))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if home == null or editor.active or not event.is_action_pressed("interact"):
+	if home == null or editor.active:
+		return
+	if event.is_action_pressed(HomeUseChoice.ACTION) and _choice.step():
+		get_viewport().set_input_as_handled()
+		return
+	if not event.is_action_pressed("interact"):
 		return
 	if _seat_uid.is_empty() and (target.is_empty() or _verb in ["", "Besetzt"]):
 		return

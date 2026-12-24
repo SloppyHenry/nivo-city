@@ -70,6 +70,8 @@ const BUILT: Array[String] = [
 var edited := false
 ## The light switch beside the entrance, null in bought apartments.
 var door_switch: Node3D = null
+## The piece F is for right now ([HomeUse]); what hangs beside it (car picture, pet notice) waits.
+var aimed: Node3D = null
 ## Spawned nodes by piece `uid`.
 var piece_nodes: Dictionary = {}
 var _holder: Node3D = null
@@ -712,6 +714,7 @@ static func _ensure_defs() -> void:
 func _clear_holder() -> void:
 	piece_nodes.clear()
 	door_switch = null
+	aimed = null
 	if _holder != null and is_instance_valid(_holder):
 		if _holder.get_parent() != null:
 			_holder.get_parent().remove_child(_holder)

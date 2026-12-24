@@ -58,6 +58,8 @@ func _near() -> bool:
 	var avatar := modes.avatar
 	if _picture == null or avatar == null or not home.is_inside():
 		return false
+	if home.furnishing.aimed != null:
+		return false
 	var at := _picture.global_position
 	var delta := Vector2(at.x - avatar.position.x, at.z - avatar.position.z)
 	if delta.length() > REACH:
@@ -76,6 +78,7 @@ func _place_picture() -> void:
 	_picture = Node3D.new()
 	_picture.name = "AutoBild"
 	_room.add_child(_picture)
+	HomeUseAim.add_rival(_picture, REACH)
 	_picture.position = _room.door_point() - out * 0.04 + along * SIDE_M + Vector3.UP * HEIGHT_M
 	_picture.look_at(_picture.global_position - _room.global_basis * out, Vector3.UP)
 	var frame := MeshInstance3D.new()

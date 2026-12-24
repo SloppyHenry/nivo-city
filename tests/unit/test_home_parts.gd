@@ -155,3 +155,46 @@ func test_the_switch_hangs_on_the_inside_of_the_wall_beside_the_door() -> void:
 		var gap := (HomeLights.on_wall(room, out) - room.door_point()).dot(out)
 		assert_true(gap < 0.0 and gap > -0.4, "%s: %.2f m inside of the door" % [type, gap])
 		room.free()
+
+
+## Every control of every piece can be reached: the view chooses one, R goes round the rest.
+func test_every_control_can_be_chosen() -> void:
+	if not HomeRules.available():
+		return
+	for teil: String in HomeRules.parts_table():
+		var node := Node3D.new()
+		var all := HomeUsePick.options(node, teil, "", "Benutzen")
+		var from := Vector3(0.0, 1.4, -HomeUseAim.footprint(teil).y * 0.5 - 0.45)
+		var choice := HomeUseChoice.new()
+		var seen := {}
+		for i: int in all.size():
+			seen[str(choice.pick(all, "u1", from, Vector3.BACK)["teil"])] = true
+			choice.step()
+		assert_eq(seen.size(), all.size(), teil)
+		node.free()
+
+
+func test_looking_away_gives_up_the_chosen_control() -> void:
+	var all := [
+		{"teil": "ofen", "text": "Ofen an", "at": Vector3(0.0, 0.6, 1.0)},
+		{"teil": "tuer", "text": "Tür öffnen", "at": Vector3(0.0, 0.5, 1.0)},
+	]
+	var from := Vector3(0.0, 1.4, 0.0)
+	var choice := HomeUseChoice.new()
+	assert_eq(str(choice.pick(all, "h1", from, Vector3.BACK)["teil"]), "ofen")
+	assert_true(choice.next_text().contains("Tür öffnen"))
+	assert_true(choice.step())
+	assert_eq(str(choice.pick(all, "h1", from, Vector3.BACK)["teil"]), "tuer", "stays")
+	var aside := Vector3.BACK.rotated(Vector3.UP, 0.6)
+	assert_eq(str(choice.pick(all, "h1", from, aside)["teil"]), "ofen", "looked away")
+
+
+## Switch, car picture and pet notice hang side by side: F is for the one looked at.
+func test_f_is_for_what_the_figure_looks_at() -> void:
+	var at := Vector3(0.0, 0.0, -1.0)
+	var lamp := Vector3(0.0, 1.1, 0.0)
+	var picture := [Vector3(1.0, 1.5, 0.0), 1.5]
+	assert_false(HomeUseAim.outdone(at, 0.0, lamp, [picture]), "straight at the switch")
+	assert_true(HomeUseAim.outdone(at, 0.7, lamp, [picture]), "turned to the picture")
+	assert_false(HomeUseAim.outdone(at, 0.7, lamp, [[picture[0], 1.2]]), "out of its reach")
+	assert_false(HomeUseAim.outdone(at, 0.7, lamp, []))

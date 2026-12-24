@@ -87,7 +87,7 @@ func room() -> InteriorRoom:
 
 ## Is [p] at the apartment door (inside)?
 func at_door(p: Vector3) -> bool:
-	return not pets_aimed and door_gap(p) <= DOOR_REACH
+	return not pets_aimed and furnishing.aimed == null and door_gap(p) <= DOOR_REACH
 
 
 ## Distance (m) from [param p] to the apartment door inside, INF without an apartment.
