@@ -187,7 +187,7 @@ func _in_reach(v: NightVenues.Venue, at: Vector3) -> Dictionary[int, float]:
 	if v is HouseSeats and bool(elsewhere.call()):
 		return out
 	var here := v.xf.affine_inverse() * at
-	for i: int in v.stands.size():
+	for i: int in v.around(here):
 		var p: Vector3 = v.stands[i]["pos"]
 		var far := Vector2(p.x - here.x, p.z - here.z).length() - v.slack(i)
 		if far < REACH and absf(p.y - here.y) < MAX_DY and bool(v.stands[i]["frei"]):

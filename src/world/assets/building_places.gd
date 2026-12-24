@@ -16,6 +16,10 @@ const ARTS: PackedStringArray = [SEAT, BED, RECLINED]
 ## What a seat can be played at (`instrument`), stored by number; 0 = a seat like any other.
 const INSTRUMENTS: PackedStringArray = ["", "orgel", "klavier"]
 
+## Models that are no houses ([BuildingMeta] leaves them out) but have seats: file with the
+## text of [method encode], written by `tools/dev/arena_plaetze.gd`.
+const OWN_FILES := {Arena.MODEL: "res://resources/world/arena_plaetze.json"}
+
 static var _seats: Dictionary[String, Array] = {}
 static var _basins: Dictionary[String, Array] = {}
 
@@ -25,7 +29,10 @@ static var _basins: Dictionary[String, Array] = {}
 ## instrument ([constant INSTRUMENTS], only if it has one)}.
 static func seats(key: String) -> Array:
 	if not _seats.has(key):
-		_seats[key] = decode_seats(str(BuildingMeta.record_of(key).get("plaetze", "")))
+		var text := str(BuildingMeta.record_of(key).get("plaetze", ""))
+		if OWN_FILES.has(key):
+			text = FileAccess.get_file_as_string(OWN_FILES[key])
+		_seats[key] = decode_seats(text)
 	return _seats[key]
 
 

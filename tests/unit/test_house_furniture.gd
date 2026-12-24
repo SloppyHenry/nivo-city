@@ -87,6 +87,9 @@ func test_a_bowling_lane_can_be_walked_on() -> void:
 			assert_true(not _blocked(boxes, 0.0, z), "%s: run-up and lane at %s" % [part, z])
 		for x: float in [-0.9, 0.0, 0.9]:
 			assert_true(not _blocked(boxes, x, 4.3), "%s: aisle across the lanes" % part)
+		for z: float in [5.8, 6.8]:
+			assert_true(not _blocked(boxes, 0.65, z), "%s: way in from behind" % part)
+		assert_true(_blocked(boxes, -0.5, 6.8), "back bench")
 	assert_eq(PieceBlocks.of("billardtisch").size(), 0)
 
 
