@@ -329,7 +329,8 @@ fn special_shops_take_their_own_house_or_a_free_shop_room() {
             .as_str()
     };
     assert_eq!(modell("supermarkt"), "stadtbauten/supermarkt");
-    assert_eq!(modell("elektro"), "stadtbauten/kaufhaus");
+    assert_eq!(modell("kaufhaus"), "stadtbauten/kaufhaus");
+    assert_eq!(modell("elektro"), "haeuser/stadthaus_laden");
     for art in ARTEN.iter().filter(|a| a.nur_passend) {
         assert!(orte.iter().any(|o| o.art == art.id), "{}", art.id);
     }

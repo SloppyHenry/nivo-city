@@ -122,14 +122,21 @@ fn the_shops_show_their_whole_range() {
         (MARKT, "discounter"),
         ("altstadt/haus_baecker", "baeckerei"),
         ("altstadt/haus_buch", "buchladen"),
-        ("stadtbauten/kaufhaus", "elektro"),
-        ("stadtbauten/kaufhaus", "kleidung_fein"),
+        ("stadtbauten/kaufhaus", "kaufhaus"),
         ("laeden/elektronik", "elektro"),
         ("laeden/kleidung_solide", "kleidung"),
         ("kulturmeile/plattenladen", "schallplatten"),
     ];
     let lokale = [
-        "apotheke", "wein", "kaese", "feinkost", "metzger", "bioladen", "blumen",
+        "apotheke",
+        "wein",
+        "kaese",
+        "feinkost",
+        "metzger",
+        "bioladen",
+        "blumen",
+        "elektro",
+        "kleidung_fein",
     ];
     let alle = eigene.into_iter().chain(lokale.map(|a| (LOKAL, a)));
     for (modell, id) in alle {
@@ -320,7 +327,7 @@ fn the_staff_hands_goods_over_the_counter() {
 
 #[test]
 fn clothes_are_tried_on_bought_and_then_owned() {
-    let mut l = laden("stadtbauten/kaufhaus", "kleidung_fein");
+    let mut l = laden("laeden/kleidung_solide", "kleidung_fein");
     let (mut leben, a) = (Leben::neu(0), figur());
     let (i, at) = fach(&l, "f_leder_braun");
     let w = wer("anna", at, &leben, &a, 900);
@@ -350,7 +357,7 @@ fn clothes_are_tried_on_bought_and_then_owned() {
 
 #[test]
 fn big_devices_are_delivered_and_stay_on_show() {
-    let mut l = laden("stadtbauten/kaufhaus", "elektro");
+    let mut l = laden("laeden/elektronik", "elektro");
     let (leben, a) = (Leben::neu(0), figur());
     let (i, at) = fach(&l, "waschmaschine");
     let w = wer("anna", at, &leben, &a, 500);

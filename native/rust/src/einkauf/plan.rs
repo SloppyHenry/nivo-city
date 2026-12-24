@@ -192,4 +192,20 @@ mod tests {
             assert!([AUTOMAT, "baeckerei"].contains(&o.art.as_str()), "{}", o.id);
         }
     }
+
+    /// Kinds a house is furnished as are kinds of the game, and their plan is the house's own.
+    #[test]
+    fn furnished_houses_sell_from_their_own_shelves() {
+        for (modell, raum) in crate::einkauf::raeume() {
+            for eigen in &raum.plaene {
+                let a = art(&eigen.art).unwrap_or_else(|| panic!("{modell}: {}", eigen.art));
+                let p = plan(modell, a).unwrap();
+                assert!(
+                    p.moebel.is_empty(),
+                    "{modell}: shelves on top of its furniture"
+                );
+                assert_eq!(p.faecher.len(), eigen.faecher.len(), "{modell}");
+            }
+        }
+    }
 }

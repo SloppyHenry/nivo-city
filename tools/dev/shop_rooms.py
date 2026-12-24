@@ -20,6 +20,8 @@ MODELS = ROOT / "assets/models"
 OUT = ROOT / "native/rust/src/einkauf"
 ITEMS = ROOT / "native/rust/src/leben/gegenstaende.json"
 SALES = ("laden", "verkauf")
+# Kinds of shops as the models call them and as the game does.
+KINDS = {"vollmarkt": "supermarkt"}
 MIN_AREA = 9.0
 MAX_AREA = 350.0
 MIN_WIDTH = 2.4
@@ -166,7 +168,7 @@ def furnished(ex: dict, room: dict, slots: dict) -> list[dict]:
     parts, places = fit["teile"], fit["orte"]
     out = []
     for shop in raw if isinstance(raw, list) else [raw]:
-        plan = {"art": shop["art"], "raum": room["raum"], "boden": room["boden"], "tuer": room["tuer"]}
+        plan = {"art": KINDS.get(shop["art"], shop["art"]), "raum": room["raum"], "boden": room["boden"], "tuer": room["tuer"]}
         shelves, tills, cabins, baskets = [], [], [], []
         for shelf in shop.get("regale", []):
             at = places[shelf["ort"]]
