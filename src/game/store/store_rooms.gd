@@ -117,3 +117,19 @@ static func cleared(model: String) -> AABB:
 	var y := float(room["boden"])
 	var box := AABB(Vector3(float(r[0]) + INSET, y + CLEAR_FROM, float(r[1]) + INSET), Vector3.ZERO)
 	return box.expand(Vector3(float(r[2]) - INSET, y + CLEAR_TO, float(r[3]) - INSET))
+
+
+## A house with a sales room is furnished by its shop ([StoreView]): takes the shelves baked into
+## the model [param model] out of the lists of surfaces [param lists]. False for all other houses.
+static func clear(model: String, lists: Array) -> bool:
+	var box := cleared(model)
+	if not box.has_volume():
+		return false
+	for list: Array in lists:
+		for i: int in range(list.size() - 1, -1, -1):
+			var left := InteriorSliceRust.clear(list[i][0], box)
+			if (left[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+				list.remove_at(i)
+			else:
+				list[i][0] = left
+	return true

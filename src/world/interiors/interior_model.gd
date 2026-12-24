@@ -88,6 +88,10 @@ static func from_scene(
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
 	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
+	if m._inner != null:
+		var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL)
+		if furniture != null:
+			m._extra.append(furniture)
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
 	m.lift_parts = InteriorMesh.lift_parts(root)
@@ -98,25 +102,9 @@ static func from_scene(
 		var light := node as OmniLight3D
 		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
 	root.free()
-	if not m._clear_shop() and m.pieces.is_empty():
+	if not StoreRooms.clear(m.key, [m._inner_s] + m._extra_s) and m.pieces.is_empty():
 		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
-
-
-## A house with a sales room is furnished by its shop ([StoreView]): the shelves baked into
-## the model go. False for all other houses.
-func _clear_shop() -> bool:
-	var box := StoreRooms.cleared(key)
-	if not box.has_volume():
-		return false
-	for list: Array in [_inner_s] + _extra_s:
-		for i: int in range(list.size() - 1, -1, -1):
-			var left := InteriorSliceRust.clear(list[i][0], box)
-			if (left[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
-				list.remove_at(i)
-			else:
-				list[i][0] = left
-	return true
 
 
 ## Special location with a fade (prison, court, apartment) instead of seamless.
