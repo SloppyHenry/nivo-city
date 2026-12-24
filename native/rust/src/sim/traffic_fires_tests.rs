@@ -5,6 +5,7 @@ use super::super::follow::Follow;
 use super::super::station_runs::Phase;
 use super::super::station_runs::tests::{block, run};
 use super::super::traffic::TrafficSim;
+use super::super::traffic_services::set_calls;
 
 /// The block with car 3 written off on its far side.
 fn crash() -> (TrafficSim, usize) {
@@ -42,4 +43,25 @@ fn without_a_station_nothing_changes() {
     assert!(sim.services.fires.is_empty());
     run(&mut sim, 26.0);
     assert!(sim.wrecks[i].is_none());
+}
+
+#[test]
+fn no_wreck_waits_forever_for_engines_players_took() {
+    let (mut sim, i) = crash();
+    run(&mut sim, 6.0);
+    assert_eq!(sim.services.fires.len(), 1);
+    for id in [60000, 60001] {
+        let k = sim.drivers.iter().position(|d| d.id == id).unwrap();
+        let at = sim.pose(k).at;
+        let k = sim.take(id, at).unwrap();
+        sim.remove(k);
+    }
+    let i = i - 2;
+    assert_eq!(sim.drivers[i].id, 3);
+    for _ in 0..260 {
+        set_calls(&mut sim, &[]);
+        run(&mut sim, 0.5);
+    }
+    assert!(sim.services.fires.is_empty());
+    assert!(sim.wrecks[i].is_none(), "towed away");
 }
