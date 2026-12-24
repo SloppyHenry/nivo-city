@@ -29,6 +29,9 @@ var parking: Dictionary = ParkingSetting.of(null)
 ## Music player as [method MusicRules.view] shows it ({} without radio); `empfangen_ms` is the
 ## local clock (ms) at which it arrived, for the position.
 var music: Dictionary = {}
+## The cinema hall the player sits in (`kino_stand`, `hall.rs`), {} outside; `empfangen_ms` is
+## the local clock (ms) at which it arrived.
+var cinema: Dictionary = {}
 ## Own pets, section `tiere` ([PetRules]); {} without any.
 var pets: Dictionary = {}
 ## Last position {x, z, yaw, modus} from `willkommen`; {} without a saved position.
@@ -37,6 +40,8 @@ var spot: Dictionary = {}
 var storage: Array = []
 ## The server takes swimming and diving (`haltung`, `hoehe`; [SwimRules]).
 var swim_net := false
+## The server passes on cars taken over from the traffic (`wagen`, [TakenCar]).
+var taken_net := false
 
 
 ## Takes over `willkommen`, `zustand`, `geld_geaendert` or `leben_geaendert`; true if something may have
@@ -61,6 +66,9 @@ func apply(msg: Dictionary) -> bool:
 			navi = msg["navi"] if msg["navi"].has("punkte") else {}
 		MusicMessage.MUSIK_STAND:
 			_take_music(msg["musik"])
+		CinemaMessage.KINO_STAND:
+			cinema = (msg["kino"] as Dictionary).duplicate(true)
+			cinema["empfangen_ms"] = Time.get_ticks_msec()
 		_:
 			return false
 	return true
@@ -94,6 +102,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	weather = sections["uhr"]["wetter"]
 	day = sections["uhr"].get("tag", {})
 	swim_net = int(snapshot.get(SwimRules.FLAG, 0)) == 1
+	taken_net = int(snapshot.get(TakenCar.FLAG, 0)) == 1
 	GameClock.current_day = day
 	# Not from the sanitized sections: that would drop the contact names.
 	if snapshot.get("leben") is Dictionary:

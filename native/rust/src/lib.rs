@@ -12,6 +12,7 @@ use godot::prelude::*;
 mod alignment;
 mod ambience;
 mod car_gaps;
+mod cinema;
 mod city_ground;
 mod editor_fast;
 mod einkauf;
@@ -34,6 +35,7 @@ mod map_edge;
 mod metro;
 mod mobil;
 mod namen;
+mod parking;
 #[allow(dead_code)] // the map server uses the rest
 mod plan_geo;
 mod qr_code;

@@ -91,6 +91,7 @@ static func attach(world: Node) -> void:
 	var shops := ShopSetup.attach(world, client)
 	if shops != null:
 		NightSetup.attach(world, client, shops, StoreSetup.attach(world, client, shops))
+	CinemaVisit.attach(world, client)
 	var talk := ResidentTalk.new()
 	talk.name = "Ansprechen"
 	world.add_child(talk)
@@ -145,6 +146,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 	var host := world.get_node_or_null("GameHost") as GameHost
 	if host != null:
 		host.share_mobil(view.net, scene.get_node_or_null("CityLife") as CityLife)
+		ParkingDesk.share(host.server_core(), buildings)
 	OwnCar.wire(world, view.net, client)
 
 

@@ -6,6 +6,7 @@
   {"id": "store", "name": "Store", "system": true},
   {"id": "kamera", "name": "Kamera", "system": true},
   {"id": "musik", "name": "Musik", "system": true},
+  {"id": "kino", "name": "Kino", "system": true},
   {"id": "jobs", "name": "Jobs"},
   {"id": "auftraege", "name": "Aufträge"},
   {"id": "eauto", "name": "E-Auto"},
