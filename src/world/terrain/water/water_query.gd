@@ -27,6 +27,7 @@ static var _field_dirty := false
 static var _city_rivers: Array[PackedVector3Array] = []
 static var _city_widths := PackedFloat32Array()
 static var _city_lakes: Array[PackedVector2Array] = []
+static var _has_harbours := false
 
 
 static func available() -> bool:
@@ -112,6 +113,11 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 	_push_city()
 
 
+## Surfaces of the city rivers near [param area] ([method HarbourMesh.bands]).
+static func city_bands(area: Rect2) -> Array[PackedVector2Array]:
+	return HarbourMesh.bands(_city_rivers, _city_widths, area)
+
+
 ## Height at which water of [param level] is drawn: map water [constant TerrainMesh.SINK]
 ## lower, the city water at its one level. Maps of the editor have both, so each water decides.
 static func drawn_at(level: float) -> float:
@@ -142,6 +148,7 @@ static func reset() -> void:
 	_city_widths.clear()
 	_city_lakes.clear()
 	_native = null
+	_has_harbours = false
 	HousePools.clear()
 	bodies.clear()
 	stairs.clear()
@@ -163,6 +170,7 @@ static func _lookup() -> RefCounted:
 		_native.call(&"set_rivers", [] as Array[PackedFloat32Array])
 		_native.call(&"set_lakes", PackedInt32Array(), PackedFloat32Array())
 		_native.call(&"set_works", [] as Array[PackedFloat32Array])
+		_push_harbours(HarbourBasins.new())
 		_field_dirty = false
 	return _native
 
@@ -199,6 +207,7 @@ static func _push_field() -> void:
 			levels.append(float(l["pegel"]))
 	_native.call(&"set_lakes", cells, levels)
 	_native.call(&"set_works", f.waters.works.packed())
+	_push_harbours(f.waters.harbours)
 	stairs = PackedVector2Array()
 	for w: Dictionary in f.waters.works.list:
 		var at: Variant = WorksModels.stairs_at(w)
@@ -206,6 +215,15 @@ static func _push_field() -> void:
 			stairs.append(at)
 	_version = f.waters.version
 	_field_dirty = false
+
+
+## Harbour basins change the city water of the map ([TerrainCityWater] builds its tiles again).
+static func _push_harbours(h: HarbourBasins) -> void:
+	if h.is_empty() and not _has_harbours:
+		return
+	_has_harbours = not h.is_empty()
+	city_version += 1
+	_native.call(&"set_harbours", h.outlines(), h.depths(), WorldGround.Y_WATER)
 
 
 static func _xz(pos: Variant) -> Vector2:
