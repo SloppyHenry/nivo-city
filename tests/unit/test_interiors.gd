@@ -169,11 +169,45 @@ func test_unit_doors_lie_in_the_hallway() -> void:
 	var m := _model(WOHN)
 	assert_true(HomeDoors.unit_doors(m, 0).is_empty(), "Erdgeschoss: Lobby, keine Wohnungen.")
 	for f: int in [1, 2, m.floors - 1]:
+		var halls := m.rooms().filter(
+			func(r: Dictionary) -> bool: return int(r["etage"]) == f and r["typ"] == "flur"
+		)
 		var doors := HomeDoors.unit_doors(m, f)
 		assert_eq(doors.size(), 4, "Vier Wohnungen am Flur auf Etage %d." % f)
 		for d: Dictionary in doors:
 			var p: Vector3 = d["pos"]
-			assert_true(
-				p.z <= -1.25 and p.z >= -2.75, "Tür im Flur (Blender y 1,25–2,75): %.2f" % p.z
-			)
-			assert_almost_eq(absf((d["rein"] as Vector3).z), 1.0, 0.001)
+			var inside := func(h: Dictionary) -> bool: return _holds(h, p)
+			assert_true(halls.any(inside), "Tür im Flur: %s" % p)
+			assert_almost_eq((d["rein"] as Vector3).length(), 1.0, 0.001)
+
+
+## Blender y is Godot -z.
+static func _holds(r: Dictionary, p: Vector3) -> bool:
+	return (
+		p.x >= float(r["x"][0]) - 0.01
+		and p.x <= float(r["x"][1]) + 0.01
+		and -p.z >= float(r["y"][0]) - 0.01
+		and -p.z <= float(r["y"][1]) + 0.01
+	)
+
+
+## A bought flat is known by its number: stairs and store rooms must not shift it, and a door
+## leads into every flat.
+func test_rebuilt_towers_keep_the_numbers_of_their_flats() -> void:
+	const FLATS := {
+		WOHN: "hinten_l0 hinten_r0 vorn0 vorn1",
+		"hochhaeuser/mt_kasten": "hinten_l0 hinten_r0 vorn0 vorn1",
+		"hochhaeuser/wohnturm": "hinten_l0 hinten_r0 vorn0 vorn1",
+		"hochhaeuser/mt_loft": "hinten_r0 vorn0 vorn1",
+		"hochhaeuser/mt_schmal": "hinten_r0 vorn0 vorn1",
+		"stadtbauten/altbau_eck": "hinten_l0 hinten_r0 vorn0 vorn1",
+		"stadtbauten/gruenderzeit": "hinten_l0 hinten_r0 vorn0 vorn1",
+	}
+	for key: String in FLATS:
+		var m := _model(key)
+		for f: int in [1, m.floors - 1]:
+			var doors := FlatDoors.of(m, f)
+			var names := doors.map(func(d: Dictionary) -> String: return d["einheit"])
+			assert_eq(" ".join(PackedStringArray(names)), FLATS[key], "%s, %d" % [key, f])
+			for d: Dictionary in doors:
+				assert_almost_eq((d["pos"] as Vector3).y, 0.0, 0.001)

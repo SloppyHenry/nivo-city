@@ -24,6 +24,8 @@ const SHUT_PATTERN := "_kino_(?:notausgang_\\w+|aufzugtuer_\\w+|aufzug)$"
 const FACADE := 0.6
 ## The hinge sits at most this far (m) from an edge of the leaf.
 const HINGE := 0.3
+## A leaf named after a room is the door of its unit this close (m) to the wall of the hallway.
+const AT_DOOR := 1.0
 const NODE_NAME := "Tueren"
 const DEFAULT_ANGLE := 90.0
 
@@ -149,13 +151,26 @@ static func names(root: Node3D) -> PackedStringArray:
 
 
 ## The leaf of unit [param unit] on floor [param floor_index]: the model names it after the
-## unit (`_tuer_e3_vorn1`); {} if it has none.
-static func of_unit(m: InteriorModel, floor_index: int, unit: String) -> Dictionary:
+## unit (`_tuer_e3_vorn1`) or after the unit's first room (`_tuer_e3_vorn1_wohnen`), then the one
+## within [constant AT_DOOR] of [param at] counts; {} if it has none.
+static func of_unit(
+	m: InteriorModel, floor_index: int, unit: String, at: Vector3 = Vector3.INF
+) -> Dictionary:
 	var ending := "_tuer_e%d_%s" % [floor_index, unit]
+	var best := {}
+	var best_d := AT_DOOR
 	for leaf: Dictionary in m.leaves:
-		if str(leaf["name"]).ends_with(ending):
+		var leaf_name := str(leaf["name"])
+		if leaf_name.ends_with(ending):
 			return leaf
-	return {}
+		if not at.is_finite() or not leaf_name.contains(ending + "_"):
+			continue
+		var c: Vector3 = leaf["pos"] + leaf["mitte"]
+		var d := Vector2(c.x - at.x, c.z - at.z).length()
+		if d < best_d:
+			best_d = d
+			best = leaf
+	return best
 
 
 ## Hangs the leaves of floor [param floor_index] (a whole house: all) below [param parent].
