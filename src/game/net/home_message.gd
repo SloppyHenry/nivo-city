@@ -89,7 +89,8 @@ const OPTIONAL: Dictionary = {
 	MOEBEL_KATALOG: {"anfrage_id": W},
 	WOHNUNGEN_LISTE: {"anfrage_id": W},
 	WOHNUNG_PRUEFUNG: {"anfrage_id": W},
-	MOEBEL_NUTZEN: {"adresse": T, "sender": T},
+	# `teil`: one control of the piece (a door, a hob plate) instead of the piece itself.
+	MOEBEL_NUTZEN: {"adresse": T, "sender": T, "teil": T},
 	MOEBEL_GENUTZT: {"anfrage_id": W},
 	BESUCH: {"besitzer": T, "besucher": T, "wert": T, "haus": T},
 	BESUCH_STAND: {"anfrage_id": W},
@@ -161,6 +162,16 @@ static func use_piece(
 	}
 	if not station.is_empty():
 		out["sender"] = station
+	return out
+
+
+## Presses control [param part] of piece [param uid] ([HomeParts]).
+static func use_part(
+	request_id: int, player_id: String, owner_id: String, uid: String, part: String
+) -> Dictionary:
+	var out := use_piece(request_id, player_id, owner_id, uid)
+	if not part.is_empty():
+		out["teil"] = part
 	return out
 
 
