@@ -31,6 +31,14 @@ static func build(data: Dictionary, y: float, min_width: float) -> Array:
 	return c._arrays()
 
 
+## Mesh arrays of still water over the triangles [param tris] (a harbour basin).
+static func still(tris: PackedVector3Array) -> Array:
+	var c := CityWater.new()
+	for v: Vector3 in tris:
+		c._add(v, Vector2(v.x, v.z), Color(DEPTH, 0.0, 0.0, 0.0), Vector2.RIGHT)
+	return c._arrays()
+
+
 ## Places on the rivers and lakes for [CityMirror], at most [param step] m apart on rivers.
 static func places(data: Dictionary, y: float, step: float) -> PackedVector3Array:
 	var out := PackedVector3Array()

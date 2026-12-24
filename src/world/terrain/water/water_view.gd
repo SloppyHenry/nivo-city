@@ -8,6 +8,8 @@ var field: HeightField
 var body_count := 0
 ## Structures and falls ([WorksView]), rebuilt with the bodies.
 var works_view: WorksView
+## Harbour basins in the city water, rebuilt on their own.
+var harbour := HarbourView.new()
 
 var _seen: WaterSet
 var _seen_version := -1
@@ -17,6 +19,7 @@ var _mat_lake := WaterMaterial.new(WaterMaterial.Kind.LAKE)
 
 func _ready() -> void:
 	name = "Gewaesser"
+	add_child(harbour)
 
 
 ## Water materials: rivers and lakes (the map editor brightens them).
@@ -30,6 +33,8 @@ func _process(_delta: float) -> void:
 
 ## Rebuilds if the water bodies changed (edit, undo, load).
 func sync() -> void:
+	if field != null and is_inside_tree():
+		harbour.sync(field)
 	if field == null or (field.waters == _seen and field.waters.version == _seen_version):
 		return
 	_seen = field.waters
@@ -39,7 +44,8 @@ func sync() -> void:
 
 func rebuild() -> void:
 	for c: Node in get_children():
-		c.queue_free()
+		if c != harbour:
+			c.queue_free()
 	body_count = 0
 	for r: PackedFloat32Array in field.waters.rivers:
 		_add(WaterMesh.river(r), _mat_river)
