@@ -88,12 +88,18 @@ func test_generated_floor_has_lift_light_and_open_door() -> void:
 
 func test_shop_has_furniture() -> void:
 	var cat := InteriorCatalog.load_file()
-	var key := "altstadt/haus_baecker"
+	var key := "kulturmeile/cafe"
 	var scene := load(BuildingAssets.path(key)) as PackedScene
 	var m := InteriorModel.from_scene(key, scene, cat.entry(key))
 	var data := m.floor_data(0, false)
 	var pieces := (data["moebel"] as Array).size() + (data["einrichtung"] as Array).size()
 	assert_true(pieces >= 2, "Theke und Regale.")
+	# A house with a sales room is furnished by its shop.
+	key = "altstadt/haus_baecker"
+	scene = load(BuildingAssets.path(key)) as PackedScene
+	m = InteriorModel.from_scene(key, scene, cat.entry(key))
+	data = m.floor_data(0, false)
+	assert_eq((data["moebel"] as Array).size(), 0, "Den Laden stellt StoreView.")
 	assert_eq(m.stair_levels(), 4, "Haus mit Treppe: ein Stück, vier Ebenen.")
 
 
