@@ -10,7 +10,15 @@ extends NightVenues.Venue
 ## need and where they are from the figure's feet (forward is +z). See `test_house_seats.gd`.
 const HIPS := Vector3(0.0, 0.52, -0.06)
 
+## With more stands than this they are looked up by squares of this size (m).
+## A square has to be wider than [constant NightUse.REACH] + [constant NightUse.MAX_SLACK],
+## because only the squares next to it are searched.
+const MANY := 200
+const SQUARE_M := 2.0
+
 static var _stands_of: Dictionary[String, Array] = {}
+## Stands of large halls by square: {model: {Vector2i: PackedInt32Array}}.
+static var _squares_of: Dictionary[String, Dictionary] = {}
 
 var _kinds := PackedByteArray()
 
@@ -41,6 +49,28 @@ static func stands_of(key: String) -> Array:
 ## Forgets the stands ([method BuildingPlaces.use] in tests).
 static func clear() -> void:
 	_stands_of.clear()
+	_squares_of.clear()
+
+
+func around(here: Vector3) -> PackedInt32Array:
+	if stands.size() <= MANY:
+		return super(here)
+	if not _squares_of.has(model):
+		_squares_of[model] = {}
+		for i: int in stands.size():
+			var key := _square(stands[i]["pos"])
+			var list: PackedInt32Array = _squares_of[model].get(key, PackedInt32Array())
+			list.append(i)
+			_squares_of[model][key] = list
+	var out := PackedInt32Array()
+	for k: int in 9:
+		var next := _square(here) + Vector2i(k % 3 - 1, k / 3 - 1)
+		out.append_array(_squares_of[model].get(next, PackedInt32Array()))
+	return out
+
+
+static func _square(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / SQUARE_M), floori(p.z / SQUARE_M))
 
 
 ## Chairs may be used at any hour; citizens are there only while the house is open.

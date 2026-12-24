@@ -121,3 +121,25 @@ func _model(name: String) -> InteriorModel:
 	var key := "nachtleben/" + name
 	var entry := InteriorCatalog.load_file().entry(key)
 	return InteriorModel.from_scene(key, load(BuildingAssets.path(key)), entry)
+
+
+## The guest room of the rooftop bar is open to all; the rooms of its flats are not there for
+## somebody who is in a flat of their own.
+func test_places_of_flats_are_gone_while_the_player_is_in_a_flat() -> void:
+	var venues := NightVenues.new()
+	venues.add("nachtleben/rooftop_bar", Transform3D.IDENTITY)
+	var house := venues.list[0]
+	var use := NightUse.new()
+	var seen := {true: 0, false: 0}
+	for i: int in house.stands.size():
+		if not bool(house.stands[i]["frei"]):
+			continue
+		var here: Vector3 = house.stands[i]["pos"]
+		use.elsewhere = func() -> bool: return false
+		assert_true(use._in_reach(house, here).has(i), "stand %d" % i)
+		use.elsewhere = func() -> bool: return true
+		assert_eq(use._in_reach(house, here).has(i), not house.in_flat(i), "stand %d" % i)
+		seen[house.in_flat(i)] += 1
+	assert_true(seen[true] > 5 and seen[false] > 5, str(seen))
+	use.prompt.free()
+	use.free()

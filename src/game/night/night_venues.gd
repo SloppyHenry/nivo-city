@@ -51,6 +51,10 @@ class Venue:
 	func in_flat(i: int) -> bool:
 		return bool(stands[i].get("privat", false))
 
+	## Stands that may be close to [param _here] (model space); by default all.
+	func around(_here: Vector3) -> PackedInt32Array:
+		return PackedInt32Array(range(stands.size()))
+
 	## How full it is at [param hours], 0 = closed.
 	func open(hours: float) -> float:
 		return ClassDB.class_call_static(NATIVE, &"open", model, hours)

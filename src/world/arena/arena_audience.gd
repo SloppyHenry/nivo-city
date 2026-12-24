@@ -72,6 +72,7 @@ func clear() -> void:
 
 
 func _refresh(eye: Vector3) -> void:
+	rules.call(&"keep_free", hall.taken.call())
 	var quality := clampi(Settings.data.graphics.light_quality, 0, MOST.size() - 1)
 	if rules.call(&"tick", hours, seconds, eye, MOST[quality], FIGURES[quality]):
 		_show_crowd(rules.call(&"far"))
