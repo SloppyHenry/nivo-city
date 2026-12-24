@@ -9,6 +9,9 @@ const MAX_LIGHTS := 8
 const MAX_FILL := 20
 const ROOM := "raum"
 const FILL := "fuell"
+## Lights whose strength follows their room.
+const FITTED := "passend"
+const FRONT: Array[String] = ["_licht_neon", "_licht_blau"]
 ## GLB lights carry Blender watts (energy ~3000, range 4096 m): color stays, strength is
 ## normalized. These hold where the size of the room is unknown or [VenueLights] do the work.
 const LIGHT_ENERGY := 0.8
@@ -22,8 +25,27 @@ const REACH_MIN := 4.0
 const REACH_MAX := 20.0
 ## Energy per meter of reach: a light that has to reach further is stronger, so small and large
 ## rooms are equally bright. Where the lights of a room overlap, each gives less.
-const ENERGY_PER_M := 0.18
+const ENERGY_PER_M := 0.23
 const OVERLAP := 0.6
+## Brightness every room comes to, together with what shines in from next door: the lights cast
+## no shadows. By at most these factors the lights of a room are turned down or up for it.
+const EVEN := 0.95
+const DOWN := 0.35
+const UP := 1.4
+const ROUNDS := 3
+## Points of a room where that is measured (share of its floor), at the middle of a figure.
+const SPOTS: Array[Vector2] = [
+	Vector2(0.5, 0.5),
+	Vector2(0.25, 0.25),
+	Vector2(0.75, 0.25),
+	Vector2(0.25, 0.75),
+	Vector2(0.75, 0.75)
+]
+const LEAST_WAY := 0.8
+## Share of warm light in the color of a lamp, so cool ones do not make a room cold.
+const WARM := 0.4
+## Houses with a furniture list have light walls and lamps of their own: less from the ceiling.
+const FURNISHED := 0.62
 ## Height of a fill light: this share of the room, but at least so far above the floor (m).
 const FILL_SHARE := 0.7
 const FILL_HEIGHT := 2.0
@@ -57,6 +79,8 @@ static func plan(
 	for i: int in lights.size():
 		var l := lights[i]
 		var room: int = at[i]
+		if room < 0 and _is_outside(l):
+			continue
 		var plain: bool = room < 0 or room == hall or not here[room].has(KIND)
 		var one := one(l["pos"], l["farbe"], LIGHT_ENERGY, LIGHT_RANGE)
 		if l.has("energie"):
@@ -79,6 +103,7 @@ static func plan(
 		fill[ROOM] = boxes[i]
 		fill[FILL] = true
 		out.append(fill)
+	_even_out(out)
 	return out
 
 
@@ -159,6 +184,12 @@ static func room_box(room: Dictionary, high: float) -> AABB:
 	return AABB(room_center(room) + Vector3(-size.x * 0.5, floor_y, -size.z * 0.5), size)
 
 
+## Signs and warning lights at the front of a house do not shine through its walls.
+static func _is_outside(light: Dictionary) -> bool:
+	var name := str(light.get("name", ""))
+	return FRONT.any(func(part: String) -> bool: return name.contains(part))
+
+
 ## Smallest of [param boxes] around [param pos], as the box of a hall also holds the rooms below
 ## its rows; -1 = none.
 static func room_at(boxes: Array[AABB], pos: Vector3, edge := 0.0) -> int:
@@ -172,8 +203,57 @@ static func room_at(boxes: Array[AABB], pos: Vector3, edge := 0.0) -> int:
 
 
 static func _fit(light: Dictionary, room: AABB, count: int) -> void:
+	light["farbe"] = (light["farbe"] as Color).lerp(NeonPalette.LAMP_WARM, WARM)
 	light["weite"] = reach(room.size, count)
 	light["energie"] = energy(room.size, count, light["weite"])
+	light[FITTED] = true
+
+
+## Turns the fitted [param lights] up or down until all rooms of a storey are equally bright.
+static func _even_out(lights: Array[Dictionary]) -> void:
+	var rooms := {}
+	for i: int in lights.size():
+		if lights[i].has(FITTED):
+			(rooms.get_or_add(lights[i][ROOM], []) as Array).append(i)
+	var shares := {}
+	var gets := {}
+	for box: AABB in rooms:
+		shares[box] = 1.0
+		gets[box] = _shining_in(lights, box)
+	for round: int in ROUNDS:
+		var next := {}
+		for box: AABB in rooms:
+			var own := 0.0
+			var other := 0.0
+			for i: int in gets[box]:
+				if lights[i][ROOM] == box:
+					own += gets[box][i]
+				else:
+					other += gets[box][i] * float(shares.get(lights[i][ROOM], 1.0))
+			next[box] = clampf((EVEN - other) / maxf(own, 0.01), DOWN, UP)
+		shares = next
+	for box: AABB in rooms:
+		for i: int in rooms[box]:
+			lights[i]["energie"] *= shares[box]
+
+
+## What each of [param lights] on the storey of [param box] gives there on average: {index: sum}.
+static func _shining_in(lights: Array[Dictionary], box: AABB) -> Dictionary:
+	var out := {}
+	for i: int in lights.size():
+		var room: AABB = lights[i][ROOM]
+		var far: float = lights[i]["weite"]
+		if absf(room.position.y - box.position.y) > FIGURE or not box.grow(far).intersects(room):
+			continue
+		var sum := 0.0
+		for spot: Vector2 in SPOTS:
+			var at := box.position + box.size * Vector3(spot.x, 0.0, spot.y) + Vector3.UP * FIGURE
+			var way := maxf(at.distance_to(lights[i]["pos"]), LEAST_WAY)
+			if way < far:
+				sum += pow(1.0 - pow(way / far, 4.0), 2.0) / way
+		if sum > 0.0:
+			out[i] = sum / SPOTS.size() * float(lights[i]["energie"])
+	return out
 
 
 static func _is_on(room: Variant, level: int) -> bool:

@@ -36,12 +36,16 @@ func _boxes(lights: Array[Dictionary]) -> Array[AABB]:
 	return out
 
 
-func test_every_room_has_its_light_equally_strong_on_all_storeys() -> void:
+func test_every_room_has_its_light_equally_bright_on_all_storeys() -> void:
 	var lights := _house(3, 12)
 	assert_eq(lights.size(), 36, "a lamp each, a fill light only where there is none")
 	assert_true(lights[-1].has(InteriorLights.FILL))
 	for l: Dictionary in lights:
-		assert_almost_eq(l["energie"], lights[0]["energie"], 0.001)
+		var got := 0.0
+		var gives := InteriorLights._shining_in(lights, l[InteriorLights.ROOM])
+		for i: int in gives:
+			got += gives[i]
+		assert_almost_eq(got, InteriorLights.EVEN, 0.1, "own light and that from next door")
 		assert_almost_eq(l["weite"], lights[0]["weite"], 0.001)
 	assert_eq(InteriorLights.most(lights), 28, "no more lit than before")
 
@@ -125,3 +129,4 @@ func test_a_house_of_the_city() -> void:
 		var own := lights.filter(func(l: Dictionary) -> bool: return box.has_point(l["pos"]))
 		assert_true(own.size() >= 1, "light in every room")
 	assert_true(InteriorLights.most(lights) <= 28)
+	assert_eq(lights.filter(func(l: Dictionary) -> bool: return l["pos"].z < -6.0).size(), 0)
