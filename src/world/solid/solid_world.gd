@@ -34,6 +34,11 @@ func clear() -> void:
 	_grid = ClassDB.instantiate(NATIVE) as RefCounted
 
 
+## The grid itself for other Rust classes ([BoatPhysics]).
+func native() -> RefCounted:
+	return _grid
+
+
 ## Buildings block with their footprint, street models with their outline ([SolidShapes]).
 func add_placed(placed: Array[GlbPlacement]) -> void:
 	var by_key: Dictionary[String, Array] = {}

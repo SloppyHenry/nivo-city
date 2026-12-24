@@ -213,7 +213,9 @@ func _wish(wish: Dictionary) -> void:
 
 ## A free seat in the middle of hall [param hall]: [venue, stand].
 func _seat_in(hall: int) -> Array:
-	var goal := {1: Vector3(-14.75, 4.0, 30.0)}[hall] as Vector3
+	var places := CinemaPlaces.new()
+	places.scan(_city().placements)
+	var goal := places.halls[hall - 1].area.get_center()
 	var best := []
 	var far := INF
 	for v: NightVenues.Venue in _use.venues.near(Vector2(_site.origin.x, _site.origin.z), 90.0):

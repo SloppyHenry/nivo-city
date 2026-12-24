@@ -72,3 +72,49 @@ func test_houses_above_an_apartment_are_no_walls_for_the_camera() -> void:
 	cam.follow(Vector3(0, InteriorStreamer.INSTANCE_Y + 1.4, 0), none, 0.0)
 	assert_eq(cam._current, OrbitCamera.INDOOR_DIST_MAX, "below the map it does not")
 	cam.free()
+
+
+func test_over_the_shoulder_the_camera_moves_aside_and_closer() -> void:
+	var cam := OrbitCamera.new()
+	cam.pitch = 0.0
+	cam.shoulder = true
+	var none: Array[Rect2] = []
+	var pivot := Vector3(0, 1.4, 0)
+	cam.follow(pivot, none, 0.0)
+	assert_almost_eq(cam._current, OrbitCamera.SHOULDER_DIST, 0.001)
+	var aside := cam._shoulder_offset(pivot, 0.0, Callable())
+	assert_almost_eq(aside.x, -OrbitCamera.SHOULDER_SIDE, 0.001, "to the right of +z")
+	var wall := func(_from: Vector3, at: Vector3) -> Vector3:
+		return Vector3(maxf(at.x, -0.5), at.y, at.z)
+	aside = cam._shoulder_offset(pivot, 0.0, wall)
+	assert_almost_eq(aside.x, -0.5 + OrbitCamera.WALL_GAP, 0.001, "a wall beside holds it")
+	cam._current = 0.3
+	aside = cam._shoulder_offset(pivot, 0.0, Callable())
+	assert_true(absf(aside.x) < 0.1, "close to the figure it stays behind")
+	cam.shoulder = false
+	assert_eq(cam._shoulder_offset(pivot, 0.0, Callable()), Vector3.ZERO, "outside a shop")
+	cam.free()
+
+
+func test_turns_to_a_point_until_the_player_looks_around() -> void:
+	var cam := OrbitCamera.new()
+	var none: Array[Rect2] = []
+	cam.yaw = 3.0
+	cam.turn_to(Vector3(5, 1, 5), Vector3(-5, 4, 5))
+	cam.follow(Vector3.ZERO, none, 0.02)
+	assert_true(absf(angle_difference(cam.yaw, 3.0)) < 0.2, "smoothly, not at once")
+	for i: int in 200:
+		cam.follow(Vector3.ZERO, none, 0.02)
+	assert_almost_eq(angle_difference(cam.yaw, -PI / 2.0), 0.0, 0.01, "along the shorter way")
+	assert_almost_eq(cam.pitch, atan2(3.0, 10.0), 0.01, "up to the middle of the screen")
+	cam.look(0.5, 0.0)
+	var own := cam.yaw
+	cam.follow(Vector3.ZERO, none, 0.02)
+	assert_eq(cam.yaw, own, "afterwards the view is free")
+	cam.turn_to(Vector3.ZERO, Vector3(0, 0, 9))
+	cam.follow(Vector3.ZERO, none, 0.02)
+	cam.look(0.05, 0.0)
+	own = cam.yaw
+	cam.follow(Vector3.ZERO, none, 0.02)
+	assert_eq(cam.yaw, own, "looking around ends the turn")
+	cam.free()

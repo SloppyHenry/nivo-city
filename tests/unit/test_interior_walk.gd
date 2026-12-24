@@ -102,6 +102,78 @@ func test_furniture_tables_and_rails_are_no_steps() -> void:
 	PhysicsServer3D.free_rid(_body)
 
 
+## A handrail sticks out of the wall and ends at the last step: whoever goes up close to the
+## wall rises against it from below and has to move aside instead of stopping.
+func test_end_of_a_handrail_does_not_stop_on_the_last_step() -> void:
+	var w := _world()
+	_mesh_box(Vector3(-3, 0, -5), Vector3(3, 0.19, -1))
+	_mesh_box(Vector3(-0.6, 0, -1), Vector3(-0.33, 3, 3))
+	_mesh_box(Vector3(-0.33, 0.905, -1.05), Vector3(-0.24, 0.975, 3))
+	var space := _space(w)
+	for pace: float in PACES:
+		for x: float in [-0.02, 0.0, 0.02, 0.1]:
+			var dir := Vector3(-0.2, 0, -1).normalized()
+			var p := _walk(space, Vector3(x, 0, 0), dir, pace, 2.5)
+			assert_true(p.y > 0.18 and p.z < -1.5, "pace %.2f from %.2f: %s" % [pace, x, p])
+	PhysicsServer3D.free_rid(_body)
+
+
+## The ceiling beside a flight of stairs sticks out a little further than the railing below it:
+## whoever goes up leaning against that side rises past its edge.
+func test_ceiling_edge_beside_the_stairs_does_not_stop() -> void:
+	var w := _world()
+	for i: int in 12:
+		_mesh_box(Vector3(-0.5, 0, -8), Vector3(1.0, 0.25 * (i + 1), -0.25 * i - 1.0))
+	_mesh_box(Vector3(-0.5, 0, -8), Vector3(-0.33, 2.7, 2))
+	# Upper floor, wide enough for those who lean on that way once they are up.
+	_mesh_box(Vector3(-6, 2.7, -8), Vector3(-0.32, 3.0, 2))
+	var space := _space(w)
+	for pace: float in PACES:
+		for push: float in [0.0, 15.0, 35.0]:
+			var dir := Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(push))
+			var p := _walk(space, Vector3(0.0, 0, 0), dir, pace, 7.0)
+			assert_true(p.y > 2.9, "pace %.2f push %d: %s" % [pace, push, p])
+	PhysicsServer3D.free_rid(_body)
+
+
+## Two low steps taken at a slant: whoever has sunk a little into the edge of the second one
+## gets out again and up.
+func test_sunk_into_the_edge_of_a_step_goes_on() -> void:
+	var w := _world()
+	_mesh_box(Vector3(-6, 0, -6), Vector3(6, 0.25, -0.375))
+	_mesh_box(Vector3(-6, 0, -6), Vector3(6, 0.5, -0.66))
+	var space := _space(w)
+	for sunk: float in [0.0, 0.004, 0.01, 0.02]:
+		for pace: float in PACES:
+			var start := Vector3(0, 0, -0.3683 - sunk)
+			var p := _walk(space, start, Vector3(-0.85, 0, -0.5).normalized(), pace, 3.0)
+			assert_almost_eq(p.y, 0.5, 0.01, "sunk %.3f pace %.2f: %s" % [sunk, pace, p])
+	PhysicsServer3D.free_rid(_body)
+
+
+## Beside a low window niche the figure leans in, sinks and used to slip through a railing.
+func test_railing_beside_a_window_niche_holds() -> void:
+	var w := _world()
+	_mesh_box(Vector3(-2.7, 0, -6), Vector3(-2.25, 3, 2))  # the pane
+	_mesh_box(Vector3(-2.5, 0, -6), Vector3(-2, 0.5, 2))
+	_mesh_box(Vector3(-2.5, 1.7, -6), Vector3(-2, 3, 2))
+	_mesh_box(Vector3(-2.5, 0.5, -6), Vector3(-2, 1.7, -0.95))
+	for i: int in 8:
+		_mesh_box(Vector3(-1.99 + i * 0.27, 0, -1.34), Vector3(-1.96 + i * 0.27, 0.96, -1.31))
+	_mesh_box(Vector3(-2, 0.95, -1.35), Vector3(0, 1, -1.3))
+	var space := _space(w)
+	for i: int in 120:
+		var pace := PACES[i % 2]
+		var lean := Vector3(-1, 0, -0.2 - 0.02 * i).normalized()
+		var p := _walk(space, Vector3(-1.6, 0, -0.3 - 0.002 * i), lean, pace, 1.5)
+		p = _walk(space, p, Vector3(-0.3 + 0.007 * i, 0, -1).normalized(), pace, 1.5)
+		assert_true(p.z > -1.05, "run %d behind the railing: %s" % [i, p])
+		assert_true(InteriorWalk.fit(space, p) >= InteriorWalk.ROOM, "run %d stuck: %s" % [i, p])
+		p = _walk(space, p, Vector3(1, 0, 1).normalized(), pace, 1.5)
+		assert_true(p.x > -1.2 and p.z > -0.2, "run %d gets away: %s" % [i, p])
+	PhysicsServer3D.free_rid(_body)
+
+
 func test_enclosed_figure_gets_out_but_not_through() -> void:
 	# A box put on the figure: it touches the wall already and may only leave the free way.
 	var w := _world()

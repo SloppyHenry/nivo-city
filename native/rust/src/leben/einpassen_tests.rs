@@ -21,12 +21,12 @@ fn setzen(w: &mut Wohnungen, key: &str, typ: &str, teil: &str, felder: Value) ->
 }
 
 fn gueltig(s: &WohnungStand) {
-    let (spec, rects) = (kat::raum(&s.typ), wohnung_raum::hindernisse(&s.typ));
+    let (spec, sperren) = (kat::raum(&s.typ), wohnung_raum::sperren(&s.typ));
     for m in &s.moebel {
         let def = kat::moebel_by_id(&m.teil).unwrap();
         pruefen(m, def, spec, &s.moebel, Some(&m.uid))
             .unwrap_or_else(|f| panic!("{} in {}: {f}", m.teil, s.typ));
-        assert!(!e::in_wand(&rects, m), "{} in a wall", m.teil);
+        assert!(!e::in_wand(&sperren, m), "{} in a wall", m.teil);
     }
 }
 

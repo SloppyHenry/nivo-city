@@ -5,6 +5,15 @@ extends Control
 ## Uses exclusively [NeonPalette] colors so every item matches Nivo City's look.
 
 const IMAGES := "res://assets/textures/item_thumbs/%s.png"
+const CATEGORIES: Dictionary[String, String] = {
+	"kleidung": "fashion",
+	"friseur": "fashion",
+	"essen": "food",
+	"trinken": "drink",
+	"pflege": "care",
+	"heilen": "care",
+	"lesen": "leisure",
+}
 ## All records share one picture.
 const VINYL_IMAGE := "schallplatte"
 
@@ -38,9 +47,10 @@ static func image_of(id: String) -> Texture2D:
 	return _images[file] as Texture2D
 
 
+## Category of [param id]; [param art] is its kind in a shop or its use in the inventory.
 static func category_of(id: String, art: String = "") -> String:
-	if art == "kleidung" or art == "friseur":
-		return "fashion"
+	if CATEGORIES.has(art):
+		return CATEGORIES[art]
 	if art == "platte" or id.begins_with("platte_"):
 		return "vinyl"
 	if id in ["pommes", "currywurst", "ramen", "gyoza", "brot", "apfel", "schokoriegel"]:
@@ -72,10 +82,15 @@ static func category_color(cat: String) -> Color:
 			return NeonPalette.SIGNAL_GREEN
 		"vinyl":
 			return NeonPalette.NEON_ORANGE
+		"care":
+			return NeonPalette.SNOW
+		"leisure":
+			return NeonPalette.NEON_ORANGE
 		_:
 			return NeonPalette.SCHEME_VIOLET_COOL
 
 
+## Its name for the player.
 static func category_label(cat: String) -> String:
 	match cat:
 		"food":
@@ -92,8 +107,12 @@ static func category_label(cat: String) -> String:
 			return "Tierbedarf"
 		"vinyl":
 			return "Vinyl-LP"
+		"care":
+			return "Pflege"
+		"leisure":
+			return "Freizeit"
 		_:
-			return "Ausrüstung"
+			return "Alltag"
 
 
 func _draw() -> void:

@@ -266,12 +266,14 @@ impl LifeNative {
         })
     }
 
-    /// `action`: "wegwerfen" drops `count` pieces of `item`, "verkaufen" sells them for CR.
+    /// `action`: "wegwerfen" drops `count` pieces of `item`, "verkaufen" sells them for CR,
+    /// "benutzen" eats, drinks, reads … one.
     #[func]
     fn item_action(raw: GString, action: GString, item: GString, count: i64, now: i64) -> GString {
         change(&raw, now, |leben| match action.to_string().as_str() {
             "wegwerfen" => inventar::wegwerfen(leben, &item.to_string(), count).map(|()| None),
             "verkaufen" => inventar::verkaufen(leben, &item.to_string(), count).map(Some),
+            "benutzen" => inventar::benutzen(leben, &item.to_string(), now).map(|()| None),
             // From the own fridge (`einrichtung_nutzung`): the server decided it.
             "erhalten" => {
                 let p = inventar::Posten {

@@ -2,8 +2,8 @@ class_name SeatPoint
 extends RefCounted
 ## Seat and lying points of the furniture models: empty nodes `<teil>_sitz` / `<teil>_liege`,
 ## numbered from 1 on pieces with several places. They lie on top of the cushion or mattress.
-## A piece takes one person, so the place nearest to its middle counts; it always faces the
-## front (-z), only the arms of corner sofas have turned places.
+## A piece takes one person, so the place nearest to its middle counts; it faces the front (-z)
+## unless its node is turned (booths with benches facing each other).
 
 const SEAT := "sitz"
 const BED := "liege"
@@ -19,6 +19,9 @@ const KNEES := 0.12
 ## up to [constant REACH_UP] (m).
 const LOW := 0.3
 const REACH_UP := 0.8
+## The cloth of deck chairs sags behind its front bar; the thighs lie on the bar (m).
+const SAGGING := "liegestuhl"
+const BAR := 0.42
 
 static var _edges: Dictionary = {}
 
@@ -30,6 +33,8 @@ static func of(piece: Node3D, teil: String, kind: String) -> Vector3:
 	if node == null:
 		return Vector3.INF
 	var at := _local(node, piece)
+	if teil.contains(SAGGING):
+		at.y = maxf(at.y, BAR)
 	return at if at.y > LOW else _on_top(piece, at)
 
 

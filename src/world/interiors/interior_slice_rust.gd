@@ -19,3 +19,11 @@ static func active() -> bool:
 ## Surface arrays with the triangles touching the band [lo]..[hi]; empty if none.
 static func slice(arrays: Array, lo: float, hi: float) -> Array:
 	return ClassDB.class_call_static(NATIVE, &"slice", arrays, lo, hi)
+
+
+## [param arrays] without the triangles whose middle lies in [param box]; unchanged without
+## the native library.
+static func clear(arrays: Array, box: AABB) -> Array:
+	if not _available:
+		return arrays
+	return ClassDB.class_call_static(NATIVE, &"clear", arrays, box.position, box.end)

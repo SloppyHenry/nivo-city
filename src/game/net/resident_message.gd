@@ -2,7 +2,8 @@ class_name ResidentMessage
 extends RefCounted
 ## Talking to a resident of the street ([ResidentDesk]): the game asks for the person
 ## `bewohner` (`bew:<id>`); the server answers with `bewohner_antwort` (name, what they are
-## up to by their day plan, relationship) and the person becomes a contact.
+## up to by their day plan, relationship) and the person becomes a contact. With `geschenk`
+## (item id) one piece of the inventory is given to them and they like the player more.
 
 const BEWOHNER_ANSPRECHEN := "bewohner_ansprechen"
 const BEWOHNER_ANTWORT := "bewohner_antwort"
@@ -40,6 +41,7 @@ const FIELDS: Dictionary = {
 	},
 }
 const OPTIONAL: Dictionary = {
+	BEWOHNER_ANSPRECHEN: {"geschenk": GameMessage.Kind.TEXT},
 	BEWOHNER_ANTWORT: {"anfrage_id": GameMessage.Kind.WHOLE, "wunsch": GameMessage.Kind.TEXT},
 	BEWOHNER_AUFTRAG:
 	{
@@ -57,3 +59,10 @@ static func ask(request_id: int, player_id: String, resident: String) -> Diction
 		"spieler_id": player_id,
 		"bewohner": resident,
 	}
+
+
+## Gives one piece of [param item] from the inventory to [param resident].
+static func give(request_id: int, player_id: String, resident: String, item: String) -> Dictionary:
+	var out := ask(request_id, player_id, resident)
+	out["geschenk"] = item
+	return out

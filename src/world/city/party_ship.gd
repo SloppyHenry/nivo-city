@@ -30,6 +30,8 @@ const UPPER: Array[Rect2] = [Rect2(-3.6, -7.5, 7.2, 15.9), Rect2(-2.1, 8.4, 5.7,
 const STAIRS := Rect2(-3.2, 8.4, 1.1, 4.9)
 ## The hull below the main deck stops swimmers: half width, ends along z, height.
 const HULL := Vector4(3.5, -10.5, 11.0, 1.7)
+## The same hull for the waves (length, width, draught in m); its bow lies at -z.
+const WAVES := Vector3(28.5, 7.0, 1.0)
 
 
 ## Pier origins (bank edge at water height) on the map.

@@ -264,6 +264,14 @@ static func visit(
 	)
 
 
+## Underside of the ceiling in room model [param typ] (m above the room's origin): there hung
+## pieces are fixed (`einrichtung_decke.rs`).
+static func ceiling_y(typ: String) -> float:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"ceiling_y"):
+		return 2.65
+	return float(ClassDB.class_call_static(NATIVE, &"ceiling_y", typ))
+
+
 ## `{teil: nutzung}` of every usable piece (`sitzen`, `schlafen`, `lampe`, …).
 static func usage_table() -> Dictionary:
 	if not available() or not ClassDB.class_has_method(NATIVE, &"usage_table"):

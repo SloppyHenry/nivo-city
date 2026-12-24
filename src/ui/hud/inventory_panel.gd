@@ -10,7 +10,17 @@ const KEY := KEY_I
 const TAB_KEY := KEY_TAB
 const TABS := ["Gegenstände", "Immobilien", "Fahrzeuge", "Gelt & Ruf"]
 const EMPTY := "(leer)"
+## What using a thing is called, by its `nutzen`.
+const USE_VERBS: Dictionary = {
+	"essen": "Essen",
+	"trinken": "Trinken",
+	"pflege": "Benutzen",
+	"heilen": "Einnehmen",
+	"lesen": "Lesen",
+}
 
+## Key of the resident close by who could be given something; "" without one.
+var gift_to := func() -> String: return ""
 var tab := 0
 var selected := 0
 var _state: ClientState = null
@@ -91,6 +101,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif HudCard.pressed(event, KEY_V):
 		get_viewport().set_input_as_handled()
 		_emit_item_action("verkaufen", items)
+	elif HudCard.pressed(event, KEY_ENTER):
+		get_viewport().set_input_as_handled()
+		_emit_item_action("benutzen", items)
+	elif HudCard.pressed(event, KEY_G):
+		get_viewport().set_input_as_handled()
+		_give(items)
 	elif HudCard.pressed(event, KEY_DELETE) or HudCard.pressed(event, KEY_BACKSPACE):
 		get_viewport().set_input_as_handled()
 		_emit_item_action("wegwerfen", items)
@@ -106,6 +122,22 @@ func _emit_item_action(action: String, items: Array) -> void:
 	requested.emit(
 		func(id: int, player: String) -> Dictionary:
 			return LifeMessage.item_action(id, player, action, item_id, 1)
+	)
+
+
+## Gives one piece of the selected item to the resident close by.
+func _give(items: Array) -> void:
+	_clamp_selection()
+	var who: String = gift_to.call()
+	var entry := items[selected] as Dictionary
+	if who.is_empty() or int(entry.get("geschenk", 0)) <= 0:
+		_note = "Kein Geschenk" if not who.is_empty() else "Dafür muss jemand neben dir stehen"
+		_refresh()
+		return
+	var item := str(entry["id"])
+	requested.emit(
+		func(id: int, player: String) -> Dictionary:
+			return ResidentMessage.give(id, player, who, item)
 	)
 
 
@@ -186,7 +218,9 @@ func _fill_list(grid: GridContainer, list: Array, empty: String, estate: bool) -
 			sub += " · Akku %d %%" % int(e.get("akku", 0))
 		var col := NeonMenuStyle.heading_color if estate else NeonPalette.NEON_VIOLET
 		var image := "" if estate else str(e.get("modell", ""))
-		grid.add_child(InventoryHoloView.info_tile(_label(e.get("typ", "?")), sub, col, image))
+		grid.add_child(
+			InventoryHoloView.info_tile(InventoryText.label(e.get("typ", "?")), sub, col, image)
+		)
 
 
 func _refresh_inspector() -> void:
@@ -203,7 +237,7 @@ func _refresh_inspector() -> void:
 		return
 	var entry := items[selected] as Dictionary
 	var id := str(entry.get("id", ""))
-	var cat := ItemThumb.category_of(id)
+	var cat := ItemThumb.category_of(id, str(entry.get("nutzen", "")))
 	(ins["cat"] as Label).text = ItemThumb.category_label(cat)
 	(ins["cat"] as Label).add_theme_color_override("font_color", ItemThumb.category_color(cat))
 	(ins["title"] as Label).text = str(entry.get("name", id))
@@ -214,6 +248,15 @@ func _refresh_inspector() -> void:
 	var lines := ["Anzahl: %d" % int(entry.get("anzahl", 1))]
 	lines.append("Verkauf: %s" % (UiFormat.money(price) if price > 0 else "Auftragsgegenstand"))
 	(ins["details"] as Label).text = "\n".join(lines)
+	var use := str(USE_VERBS.get(str(entry.get("nutzen", "")), ""))
+	if not use.is_empty():
+		var take := NeonMenuStyle.icon_button(&"check", use + " [Enter]", true)
+		take.pressed.connect(func() -> void: _emit_item_action("benutzen", items))
+		acts.add_child(take)
+	if int(entry.get("geschenk", 0)) > 0:
+		var give := NeonMenuStyle.icon_button(&"user", "Verschenken [G]", false)
+		give.pressed.connect(func() -> void: _give(items))
+		acts.add_child(give)
 	if price > 0:
 		var sell := NeonMenuStyle.icon_button(&"coins", "1× Verkaufen", true)
 		sell.pressed.connect(func() -> void: _emit_item_action("verkaufen", items))
@@ -237,64 +280,16 @@ static func text_for(
 	var body: Array = []
 	match shown_tab:
 		0:
-			body = _items(life.get("inventar", []), cursor)
+			body = InventoryText.items(life.get("inventar", []), cursor)
 		1:
-			body = _estates(life.get("immobilien", []))
+			body = InventoryText.estates(life.get("immobilien", []))
 		2:
-			body = _vehicles(life.get("fahrzeuge", []))
+			body = InventoryText.vehicles(life.get("fahrzeuge", []))
 		_:
-			body = _money(life, cash, bank)
+			body = InventoryText.money(life, cash, bank)
 	lines.append_array(body if not body.is_empty() else [EMPTY])
 	if shown_tab == 0 and not (life.get("inventar", []) as Array).is_empty():
 		lines.append("[↑/↓] wählen · [V] verkaufen · [Entf] wegwerfen")
 	if not note.is_empty():
 		lines.append("! " + note)
 	return "\n".join(lines)
-
-
-static func _items(list: Array, cursor: int = 0) -> Array:
-	var out := []
-	for i: int in list.size():
-		var entry := list[i] as Dictionary
-		var mark := "▸ " if i == cursor else "  "
-		var title := str(entry.get("name", entry.get("id", "?")))
-		var price := int(entry.get("preis", 0))
-		var suffix := " · %s" % UiFormat.money(price) if price > 0 else ""
-		out.append("%s%2d × %s%s" % [mark, int(entry.get("anzahl", 0)), title, suffix])
-	return out
-
-
-static func _estates(list: Array) -> Array:
-	var out := []
-	if not list.is_empty():
-		out.append("%d Immobilie(n)" % list.size())
-	for item: Variant in list:
-		var entry := item as Dictionary
-		var spot := "x %d · z %d" % [int(entry.get("x", 0)), int(entry.get("z", 0))]
-		out.append("%s  (%s)" % [_label(entry.get("typ", "?")), spot])
-	return out
-
-
-static func _vehicles(list: Array) -> Array:
-	var out := []
-	for item: Variant in list:
-		var entry := item as Dictionary
-		var car := WorkshopCars.name_of(StringName(str(entry.get("modell", "?"))))
-		var line := "%s · %s" % [_label(entry.get("typ", "?")), car]
-		if int(entry.get("akku_max", 0)) > 0:
-			line += " · Akku %d %%" % int(entry.get("akku", 0))
-		out.append(line)
-	return out
-
-
-static func _money(life: Dictionary, cash: int, bank: int) -> Array:
-	var ruf: Dictionary = life.get("ruf", {})
-	return [
-		"Bargeld %s" % UiFormat.money(cash),
-		"Konto   %s" % UiFormat.money(bank),
-		UiFormat.reputation(int(ruf.get("ansehen", 0)), int(ruf.get("strassenruf", 0))),
-	]
-
-
-static func _label(raw: Variant) -> String:
-	return str(raw).replace("_", " ").capitalize()

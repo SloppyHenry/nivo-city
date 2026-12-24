@@ -23,6 +23,7 @@ const PLACE_COLORS := {
 	"tankstelle": NeonPalette.NEON_ORANGE,
 	"sperrzone": NeonPalette.NEON_PINK,
 	"aussicht": NeonPalette.NEON_VIOLET,
+	"liegeplatz": NeonPalette.WATER_SPARK,
 }
 
 ## Ground height at (x, z); flat without terrain.
@@ -120,6 +121,8 @@ func _place(p: Dictionary, lit: bool) -> void:
 	var c: Color = PLACE_COLORS.get(kind, NeonPalette.MOON)
 	if not p.has("punkte"):
 		_post(MapPlaces.spot(p), c if not lit else NeonPalette.MOON, 8.0)
+		if p.has("richtung"):
+			_arrow(MapPlaces.spot(p), float(p["richtung"]), c)
 		return
 	var poly := MapZones.polygon(p)
 	_area(poly, c, lit, kind == MapPlaces.BLOCKED)
@@ -127,10 +130,13 @@ func _place(p: Dictionary, lit: bool) -> void:
 		for i: int in range(0, poly.size() - 2, 2):
 			_seg(poly[i], poly[i + 2], c)  # hatching marks the no-go area
 	if p.has("richtung"):
-		var m := MapZones.centre(poly)
-		var d := Vector2.from_angle(deg_to_rad(90.0 - float(p["richtung"])))
-		_seg(m, m + d * 6.0, c)
-		_seg(m + d * 6.0, m + d * 4.0 + d.orthogonal() * 1.5, c)
+		_arrow(MapZones.centre(poly), float(p["richtung"]), c)
+
+
+func _arrow(at: Vector2, degrees: float, c: Color) -> void:
+	var d := Vector2.from_angle(deg_to_rad(90.0 - degrees))
+	_seg(at, at + d * 6.0, c)
+	_seg(at + d * 6.0, at + d * 4.0 + d.orthogonal() * 1.5, c)
 
 
 func _start(s: Dictionary, lit: bool) -> void:
