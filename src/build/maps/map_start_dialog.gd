@@ -26,7 +26,7 @@ func _ready() -> void:
 	hdr.alignment = BoxContainer.ALIGNMENT_CENTER
 	hdr.add_theme_constant_override(&"separation", 6)
 	box.add_child(hdr)
-	hdr.add_child(NeonMenuIcon.new(&"skyline", NeonMenuStyle.heading_color, 13.0))
+	hdr.add_child(UiIcon.new(&"skyline", NeonMenuStyle.heading_color, 13.0))
 	var title := Label.new()
 	title.text = "Stadt-Editor"
 	title.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_TITLE)

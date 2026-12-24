@@ -16,7 +16,7 @@ var _note := Label.new()
 
 ## [param text]: message from the server, e.g. "Passwort falsch."
 func _init(server_name: String = "", text: String = "") -> void:
-	super._init("ZUGANG", HINT, HINT)
+	super._init("Zugang", HINT, HINT)
 	name = "AccessDialog"
 	limit_height(160.0)
 	_note.text = text if not text.is_empty() else "Dieser Server braucht ein Passwort."

@@ -19,12 +19,22 @@ name, "Ansehen · Street", bar) with cash and bank chips beside it; top right cl
 place with coordinates and, only while one is running, the "Aktive Mission" card (order, shift with
 time and bar) and the route, all in one width (`HudRightColumn`). New offers only blink a lamp at the
 orders button (`OfferLamp`) until the menu is opened; the battery shows in the own e-car only; minimap
-bottom left as a rounded square with "N" and +/− zoom, chat above it; hotbar with the first 8
+bottom left as a round map (`MinimapFrame`) with "N" on the rim and +/− zoom, chat above it; hotbar with the first 8
 item stacks bottom centre; menu buttons bottom right (J orders, I inventory, O settings, ESC).
 The I/J/K cards (`HudCard`) and the big map use the same glass panels; the key hint is a glass
 pill top centre that fades out after 6 s (`HudHint`). The furnishing mode reads clock and date
 from the HUD (`HudView.current_info`), so both show the same game time. Everything else in the table below follows with its system. Base resolution 640×360 like the rest of the UI, every size below is
 in UI pixels.
+
+One look for every screen (HUD, windows, menus, editors, workshop):
+
+- **Icons**: one drawing, `assets/textures/ui/icons.svg`, shown by `UiIcon` (or `UiIcon.texture` for
+  the `icon` of a button). Round lines of one width on a 24 grid. No text symbols, no second set.
+- **Corners**: three radii in `NeonMenuStyle`: `RADIUS_WINDOW` (windows, HUD cards), `RADIUS`
+  (buttons, tiles, fields), `RADIUS_SMALL` (bars, key caps).
+- **Glass**: `NeonMenuStyle.glass_panel` / `HudParts.glass`; list cards `HoloFrame.tile_card` with a
+  thin rim in the category colour.
+- **Window head**: icon in the heading colour, title bright in sentence case, `close_button` right.
 
 ## 1. What the HUD has to show
 
