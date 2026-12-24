@@ -181,6 +181,8 @@ static func _dress(list: Dictionary, plan: Dictionary) -> void:
 	for mat: StandardMaterial3D in list:
 		var built: Dictionary = list[mat]
 		var mi: MeshInstance3D = built["mi"]
+		if mi.mesh == null:
+			continue  # the factory wheel under a bought rim
 		if kind == CHROME:
 			var silver := NeonPalette.MOON if wish.is_empty() else Color(wish)
 			mi.set_surface_override_material(built["s"], CarVinyl.chrome(silver))

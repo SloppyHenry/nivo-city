@@ -22,7 +22,7 @@ static func of(id: String, tile: Vector2) -> VinylThumb:
 	else:
 		return null
 	var out := VinylThumb.new()
-	out.texture = CarVinyl.ATLAS
+	out.texture = CarVinyl.atlas()
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	var room := tile - Vector2(MARGIN, MARGIN) * 2.0
