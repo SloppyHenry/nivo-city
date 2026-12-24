@@ -10,10 +10,11 @@ static func _text(m: MapData) -> String:
 	return JSON.stringify(MapCodec.to_dict(m), "\t", false)
 
 
-## Neontal without its boat berths.
+## Neontal without its boat berths and its subway.
 static func plain_map() -> MapData:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
 	m.places.clear()
+	m.metro = {}
 	return m
 
 
@@ -38,11 +39,12 @@ static func with_areas() -> MapData:
 func test_neontal_writes_byte_for_byte_as_before() -> void:
 	var raw := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join(MapData.FILE))
 	var now := JSON.parse_string(raw) as Dictionary
-	assert_eq(now["braucht"], ["liegeplatz", "orte"], "Bootsliegeplätze und Pommesbude")
+	assert_eq(now["braucht"], ["liegeplatz", "orte", "ubahn"], "Boote, Pommesbude, U-Bahn")
 	_writes_the_same(now, 3)
-	# The same map before it had berths: version 2 without the new keys.
+	# The same map before it had berths and a subway: version 2 without the new keys.
 	var old := now.duplicate(true)
 	old.erase("orte")
+	old.erase("ubahn")
 	old.erase("braucht")
 	old["version"] = 2.0
 	_writes_the_same(old, 2)
