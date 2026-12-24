@@ -152,7 +152,7 @@ func _leave(train: Object) -> void:
 	await _shot("7_ausgestiegen", car.origin)
 	var hall: Object = _metro.layout.hall(train.line.stops[train.stop])
 	var side := signf((hall.xf.affine_inverse() * _at()).x)
-	await _stand_in_door(train, hall, car * Vector3(train.side * 1.5, 0.95, z))
+	await _stand_in_door(train, hall, car * Vector3(train.side * 1.35, 0.95, z))
 	var stairs: Object = null
 	for s: Object in _metro.layout.shafts:
 		if s.station == hall.id and s.used:
