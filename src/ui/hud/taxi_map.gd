@@ -7,7 +7,7 @@ extends NaviMap
 ## Closed without a ride.
 signal cancelled
 
-const TAXI_TITLE := "TAXI"
+const TAXI_TITLE := "Taxi"
 const TAXI_HELP := "Klick: Ziel · nochmal/Enter: losfahren\nN: Navi-Ziel · Rad: Zoom · Esc: zurück"
 ## A click this close to the offered goal (m on the map) counts as confirming it.
 const SAME_M := 15.0

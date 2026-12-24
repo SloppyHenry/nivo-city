@@ -45,7 +45,7 @@ func _ready() -> void:
 ## Opens the panel: [param rows] = [[key, value], …], [param actions] = [[label, Callable], …];
 ## [param extra] (e.g. color swatches) sits between the rows and the actions.
 func open(title: String, rows: Array, actions: Array, extra: Control = null) -> void:
-	_title.text = title.to_upper()
+	_title.text = title
 	for c: Node in _rows.get_children() + _acts.get_children() + _extra.get_children():
 		c.queue_free()
 	if extra != null:

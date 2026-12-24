@@ -101,10 +101,56 @@ func test_demolish_modes_have_finders() -> void:
 
 func test_green_cards_have_pictures() -> void:
 	var items := BuildDockItems.green_items(true, true)
-	assert_eq(items.size(), BuildDockItems.MIX_LABELS.size() + GreeneryCatalog.all_keys().size())
+	var cards := {}
+	for key: String in GreeneryCatalog.all_keys():
+		var form := BlockTrees.form_of(key)
+		cards[key if form.is_empty() else form] = true  # one card per tree form
+	assert_eq(items.size(), BuildDockItems.MIX_LABELS.size() + cards.size())
 	for it: Dictionary in items:
 		assert_true(BuildDockItems.tex(it) != null, "picture for %s" % it["key"])
 	for it: Dictionary in BuildDockItems.green_items(true, false):
 		assert_true(str(it["key"]).begins_with(BuildDockItems.MIX))
 	for it: Dictionary in BuildDockItems.green_items(false, true):
 		assert_false(str(it["key"]).begins_with(BuildDockItems.MIX))
+
+
+## One card per tree form; the row below offers its versions and the card follows the choice.
+func test_tree_versions() -> void:
+	var row := TreeStyleRow.new()
+	var picked: Array[String] = []
+	row.style_chosen.connect(func(key: String) -> void: picked.append(key))
+	assert_false(row.show_for("baeume/turmbaum_gruen"), "Karte bleibt grün")
+	assert_true(row.visible, "Versionen sichtbar")
+	var cards := row.find_children("*", "Button", true, false)
+	assert_eq(cards.size(), BlockTrees.STYLES.size(), "alle Versionen")
+	(cards[-1] as Button).pressed.emit()
+	assert_eq(picked, ["baeume/turmbaum_neon_holz"] as Array[String])
+	assert_true(row.show_for(picked[0]), "Karte wechselt")
+	var trees := BuildDockItems.green_items(false, true, row.chosen).filter(
+		func(it: Dictionary) -> bool: return it["kind"] == "Bäume"
+	)
+	assert_eq(trees.size(), 25, "eine Karte je Form")
+	var tower := trees.filter(func(it: Dictionary) -> bool: return it["name"] == "Turmbaum")
+	assert_eq(tower.size(), 1)
+	for form: String in BlockTrees.NAMES:
+		assert_true(BuildingAssets.exists(BlockTrees.first_of(form)), form)
+	assert_eq(tower[0]["key"], picked[0], "Karte zeigt die gewählte Version")
+	assert_eq(
+		BlockTrees.versions("baeume/palme_glatt_hoch").size(), 4, "Palmen nur grün/Schnee/Neon"
+	)
+	row.show_for("buesche/kugelbusch_s0")
+	assert_false(row.visible, "nur bei Bäumen")
+	row.free()
+
+
+func test_every_plant_tab_is_a_chip_and_shows_all_cards() -> void:
+	var bar := BuildContextBar.new()
+	bar.show_tool(&"green", true, true)
+	for tab: String in GreeneryCatalog.tabs():
+		assert_true(bar._kinds().has(tab), "%s als Knopf" % tab)
+	bar._on_kind("Deko")
+	var shown := bar._cards.get_children().filter(
+		func(n: Node) -> bool: return not n.is_queued_for_deletion()
+	)
+	assert_eq(shown.size(), (GreeneryCatalog.tabs()["Deko"] as Array).size(), "alle Deko-Karten")
+	bar.free()

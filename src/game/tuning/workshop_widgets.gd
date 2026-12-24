@@ -21,7 +21,7 @@ static func panel(parent: Control, rect: Rect2) -> PanelContainer:
 	p.size = rect.size
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(p)
-	NeonMenuStyle.glass_panel(p, NeonMenuBg.Kind.PANEL, 6.0)
+	NeonMenuStyle.glass_panel(p, NeonMenuBg.Kind.PANEL, NeonMenuStyle.RADIUS_WINDOW)
 	return p
 
 
@@ -34,7 +34,7 @@ static func slot(content: Dictionary, middle: bool, far: bool, changed: bool) ->
 	var box := PanelContainer.new()
 	box.custom_minimum_size = SLOT_SIZE
 	var edge := Color(accent, 0.9) if middle else Color(0, 0, 0, 0)
-	var style := NeonGlassStyle.glass(edge, 5, 2, 2, 0.35 if middle else 0.0)
+	var style := NeonGlassStyle.glass(edge, NeonMenuStyle.RADIUS, 2, 2, 0.35 if middle else 0.0)
 	if middle:
 		style.border_width_bottom = 2
 		style.shadow_color = Color(accent, 0.35)
@@ -46,7 +46,7 @@ static func slot(content: Dictionary, middle: bool, far: bool, changed: bool) ->
 	col.add_theme_constant_override("separation", 1)
 	box.add_child(col)
 	if content.has("icon"):
-		var icon := WorkshopIcon.new(StringName(content["icon"]), 16.0)
+		var icon := UiIcon.new(StringName(content["icon"]), TEXT, 16.0)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(icon)
 	var cap := label(col, str(content.get("text", "")), 6 if content.has("icon") else 8, TEXT)
@@ -61,7 +61,7 @@ static func row(choice: Dictionary, price: int, owned: bool, chosen: bool) -> Co
 	var box := PanelContainer.new()
 	var edge := Color(accent, 0.9) if chosen else Color(0, 0, 0, 0)
 	box.add_theme_stylebox_override(
-		"panel", NeonGlassStyle.glass(edge, 4, 5, 3, 0.3 if chosen else 0.0)
+		"panel", NeonGlassStyle.glass(edge, NeonMenuStyle.RADIUS, 5, 3, 0.3 if chosen else 0.0)
 	)
 	box.mouse_filter = Control.MOUSE_FILTER_STOP
 	var line := HBoxContainer.new()
@@ -101,13 +101,16 @@ static func stat(parent: Control, title: String, old: float, now: float) -> void
 		func() -> void:
 			var w := bar.size.x
 			var f := func(v: float) -> float: return clampf(v / 2.5, 0.0, 1.0) * w
-			bar.draw_rect(Rect2(0, 0, w, 4), Color(NeonPalette.NIGHT_SKY, 0.9))
-			bar.draw_rect(Rect2(0, 0, f.call(minf(old, now)), 4), Color(TEXT, 0.8))
+			_bar(bar, w, NeonPalette.FOG)
 			if absf(d) > 0.005:
-				var a: float = f.call(minf(old, now))
-				var b: float = f.call(maxf(old, now))
-				bar.draw_rect(Rect2(a, 0, b - a, 4), GOOD if d > 0.0 else BAD)
+				_bar(bar, f.call(maxf(old, now)), GOOD if d > 0.0 else BAD)
+			_bar(bar, f.call(minf(old, now)), NeonMenuStyle.accent)
 	)
+
+
+static func _bar(item: Control, width: float, color: Color) -> void:
+	var box := NeonMenuStyle.box(color, color, 2, 0.0, 0.0, 0.0)
+	item.draw_style_box(box, Rect2(0.0, 0.0, width, 4.0))
 
 
 ## A pill button in unified Nivo-Glass look.

@@ -1,20 +1,15 @@
 class_name Minimap
 extends PanelContainer
-## Minimap bottom left (docs/concepts/HUD.md): a rounded square in a glass frame with "N"
-## above it and zoom buttons (+/−) beside it, always on for orientation: every street
-## and path around the player, heading up; with a route also
-## the navigation route in cyan, the goal as a dot at the edge when it is far away, and the
-## next turn-by-turn step ([method MobilNet.next_step]) as an arrow with metres at the top.
+## Minimap bottom left (docs/concepts/HUD.md), heading up, in a round [MinimapFrame]: every
+## street and path around the player, the route in cyan, the goal as a dot at the edge and the
+## next step ([method MobilNet.next_step]) as an arrow with metres at the top.
 ## Display only: roads come from [method MobilNet.plan], the route from [member ClientState.navi].
 
 ## In pixels of the 640×360 base viewport (the window shows it scaled): the map itself.
-const SIZE := Vector2(88.0, 78.0)
+const SIZE := Vector2(90.0, 90.0)
 const MARGIN := 10.0
-const ZOOM_BUTTON := 13.0
-## Room above the map for "N".
-const NORTH_ROOM := 8.0
 ## Height of the whole block from the bottom screen edge (the chat sits above).
-const TOP_FROM_BOTTOM := MARGIN + SIZE.y + NORTH_ROOM + 8.0
+const TOP_FROM_BOTTOM := MARGIN + SIZE.y + MinimapFrame.RIM * 2.0 + 6.0
 const MIN_RANGE_M := 90.0
 const MAX_RANGE_M := 880.0
 const FONT_SIZE := 8
@@ -48,8 +43,7 @@ var road_path: Array[bool] = []
 var road_box: Array[Rect2] = []
 var route := PackedVector2Array()
 var goal := Vector2.INF
-## The own apartment ([HomeMarker]), INF without one.
-var home := Vector2.INF
+var home := Vector2.INF  ## The own apartment ([HomeMarker]), INF without one.
 ## Where a small job from the street leads ([ResidentTalk]), INF without one.
 var errand := Vector2.INF
 var center := Vector2.ZERO
@@ -62,7 +56,7 @@ var _step_at := -1000000
 var range_m := RANGE_M
 var _canvas := Control.new()
 var _streets := MinimapRoads.new(self)
-var _map := PanelContainer.new()
+var _frame := MinimapFrame.new(_canvas)
 var _step_text := ""
 var _style := -1
 
@@ -76,42 +70,11 @@ func _init() -> void:
 	offset_right = MARGIN
 	offset_top = -MARGIN
 	offset_bottom = -MARGIN
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 3)
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 0)
-	var north := HudParts.label(NeonPalette.UI_TEXT, FONT_SIZE, true, true)
-	north.text = "N"
-	north.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	north.custom_minimum_size.y = NORTH_ROOM
-	column.add_child(north)
-	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map.custom_minimum_size = SIZE
-	# The rounded panel masks the drawing.
-	_map.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_canvas.draw.connect(_paint)
 	_canvas.add_child(_streets)
-	_map.add_child(_canvas)
-	column.add_child(_map)
-	row.add_child(column)
-	var zoom := VBoxContainer.new()
-	zoom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	zoom.alignment = BoxContainer.ALIGNMENT_END
-	zoom.add_theme_constant_override("separation", 3)
-	for step_by: float in [1.0 / 1.5, 1.5]:
-		var inward := step_by < 1.0
-		var b := HudParts.icon_button(
-			&"plus" if inward else &"minus", NeonPalette.UI_TEXT, ZOOM_BUTTON, 7.0
-		)
-		b.name = "ZoomIn" if inward else "ZoomOut"
-		b.tooltip_text = "Reinzoomen" if inward else "Rauszoomen"
-		b.pressed.connect(zoom_by.bind(step_by))
-		zoom.add_child(b)
-	row.add_child(zoom)
-	add_child(row)
+	_frame.zoomed.connect(zoom_by)
+	add_child(_frame)
 	visible = false
 
 
@@ -122,24 +85,9 @@ func _ready() -> void:
 
 ## Draws the frames in [param style] ([enum SettingsOptions.HudStyle]).
 func use_style(style: int) -> void:
-	if style == _style:
-		return
-	_style = style
-	var look := HudLook.of(style)
-	HudParts.set_glass(self, look, 7, Vector2(5, 3))
-	_map.add_theme_stylebox_override("panel", map_box(5, 0.94 if look.framed else 0.6))
-
-
-## Dark ground of a drawn map, the rim of a menu card; flat, because it masks the drawing.
-static func map_box(radius: int, alpha: float) -> StyleBoxFlat:
-	return NeonMenuStyle.box(
-		Color(NeonPalette.SIGN_PANEL, alpha),
-		Color(NeonMenuColors.violet, 0.45),
-		radius,
-		0.0,
-		0.0,
-		0.0
-	)
+	if style != _style:
+		_style = style
+		_frame.use_look(HudLook.of(style))
 
 
 ## Zooms in (factor < 1) or out; the range stays within [MIN_RANGE_M, MAX_RANGE_M].
@@ -182,6 +130,7 @@ func show_pose(pos: Vector2, heading: float, _mode: int) -> void:
 		return
 	center = pos
 	yaw = heading
+	_frame.show_heading(yaw)
 	# The step lookup crosses into Rust with the whole route: a few times a second is enough.
 	var now := Time.get_ticks_msec()
 	if now - _step_at >= STEP_MS:
@@ -256,7 +205,7 @@ func _paint() -> void:
 	_streets.show_view(center, mid, yaw, scale, (r - 5.0) / scale * 1.5)
 	draw_marks(_canvas, mid, scale, center, yaw, r - 5.0)
 	# The next step at the top, above the player arrow.
-	text_at(_canvas, _step_text, Vector2(0, 11), SIZE.x, ROUTE_COLOR)
+	text_at(_canvas, _step_text, Vector2(0, 20), SIZE.x, ROUTE_COLOR)
 
 
 ## [param text] centred in [param width] at [param at] (baseline) in the HUD font.

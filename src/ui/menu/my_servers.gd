@@ -18,7 +18,7 @@ var _rows := VBoxContainer.new()
 
 
 func _init() -> void:
-	super._init("MEINE SERVER", HINT, PAD_HINT)
+	super._init("Meine Server", HINT, PAD_HINT)
 	name = "MyServers"
 	limit_height(240.0)
 

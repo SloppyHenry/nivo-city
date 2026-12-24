@@ -14,7 +14,7 @@ static func header(parent: Control, title: String, icon: StringName = &"gear") -
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	parent.add_child(row)
-	var gear := NeonMenuIcon.new(icon, NeonMenuStyle.heading_color, 13.0, 1.3)
+	var gear := UiIcon.new(icon, NeonMenuStyle.heading_color, 13.0)
 	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(gear)
 	var l := Label.new()
@@ -26,26 +26,7 @@ static func header(parent: Control, title: String, icon: StringName = &"gear") -
 	if medium != null:
 		l.add_theme_font_override("font", medium)
 	row.add_child(l)
-	var close := Button.new()
-	close.custom_minimum_size = Vector2(15.0, 15.0)
-	close.focus_mode = Control.FOCUS_NONE
-	close.tooltip_text = "Schließen"
-	var clear := StyleBoxEmpty.new()
-	var hover := NeonMenuStyle.box(
-		Color(NeonPalette.FOG.lerp(NeonPalette.NEON_VIOLET, 0.3), 0.85),
-		Color(NeonMenuStyle.rim, 0.8),
-		4,
-		0.0,
-		0.0,
-		0.0
-	)
-	close.add_theme_stylebox_override("normal", clear)
-	close.add_theme_stylebox_override("hover", hover)
-	close.add_theme_stylebox_override("pressed", NeonMenuStyle.entry_active())
-	close.add_theme_stylebox_override("focus", hover)
-	var x := NeonMenuIcon.new(&"close", NeonPalette.MOON, 11.0, 1.2)
-	x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	close.add_child(x)
+	var close := NeonMenuStyle.close_button()
 	row.add_child(close)
 	parent.add_child(NeonMenuStyle.divider())
 	return close
@@ -92,14 +73,14 @@ static func side_column(parent: Control) -> Dictionary:
 	var info := PanelContainer.new()
 	info.add_theme_stylebox_override("panel", NeonMenuStyle.card(6.0))
 	info.custom_minimum_size.y = 54.0
-	NeonMenuStyle.glass_panel(info, NeonMenuBg.Kind.CARD, 5.0)
+	NeonMenuStyle.glass_panel(info, NeonMenuBg.Kind.CARD, NeonMenuStyle.RADIUS)
 	col.add_child(info)
 	var compare := SettingsCompare.new()
 	col.add_child(compare)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	info.add_child(row)
-	var ic := NeonMenuIcon.new(&"info", NeonMenuStyle.heading_color, 9.0, 1.0)
+	var ic := UiIcon.new(&"info", NeonMenuStyle.heading_color, 9.0)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(ic)
 	var texts := VBoxContainer.new()

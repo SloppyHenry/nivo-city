@@ -28,7 +28,7 @@ static var account: Dictionary = {}
 
 
 func _init() -> void:
-	super._init("MEHRSPIELER", HINT, PAD_HINT)
+	super._init("Mehrspieler", HINT, PAD_HINT)
 	name = "MultiplayerScreen"
 	set_list_width(300.0)
 	limit_height(285.0)
@@ -40,7 +40,7 @@ func _ready() -> void:
 	account_row.logged_out.connect(func() -> void: account = {})
 	look_button = add_button("Aussehen …", _on_look)
 	var caption := Label.new()
-	caption.text = "BEITRETEN"
+	caption.text = "Beitreten"
 	caption.add_theme_color_override("font_color", NeonPalette.UI_TEXT_DIM)
 	list.add_child(caption)
 	tabs = JoinTabs.new(net.address, net.port)

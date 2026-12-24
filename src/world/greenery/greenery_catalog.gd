@@ -4,35 +4,83 @@ extends RefCounted
 ## `res://assets/models/` per category (tab). Keys like "baeume/linde".
 
 const MODELS_DIR := "res://assets/models/"
-## Tab -> list of whole groups ("baeume") or single keys ("strasse/poller").
+## Tab -> list of whole groups ("baeume") or beginnings of keys ("props/poller_"). A model
+## belongs to the first tab that names it.
 const TABS: Dictionary = {
 	"Bäume": ["baeume"],
-	"Sträucher & Hecken": ["buesche"],
-	"Blumen & Wiese": ["blumen", "gras"],
+	"Sträucher & Hecken":
+	[
+		"pflanzen/busch_",
+		"pflanzen/strauch_",
+		"pflanzen/formschnitt_",
+		"pflanzen/hecke_",
+		"buesche",
+	],
+	"Blumen & Wiese": ["pflanzen", "blumen", "gras"],
 	"Möbel":
 	[
-		"strasse/parkbank",
-		"strasse/muelleimer",
-		"strasse/fahrradstaender",
-		"strasse/poller",
-		"strasse/hydrant",
-		"strasse/laterne_alt",
-		"strasse/doppellaterne",
-		"strasse/litfasssaeule",
+		"props/parkbank_",
+		"props/baumbank_",
+		"props/picknicktisch",
+		"props/muelleimer_",
+		"props/fahrradstaender_",
+		"props/poller_",
+		"props/hydrant",
+		"props/parklaterne",
+		"props/litfasssaeule",
+		"props/bushaltestelle",
+		"props/briefkasten",
+		"props/stromkasten",
+		"props/ampel",
+		"props/trinkbrunnen",
+		"props/infotafel_",
+		"props/wegweiser_",
 		"strasse/telefonzelle",
-		"strasse/bushaltestelle",
-		"park/picknicktisch",
-		"park/trinkbrunnen",
+		"kleinkram/getraenkeautomat",
+		"kleinkram/snackautomat",
+	],
+	"Parken":
+	[
+		"props/parkschranke",
+		"props/parkscheinautomat",
+		"props/lkw_terminal",
+		"props/e_ladesaeule",
+		"props/parkschild_",
+		"strasse/schild_parken",
+		"props/radstopper",
+		"props/flutlichtmast",
+		"props/trafostation",
+	],
+	"Laternen & Schilder":
+	[
+		"strasse/strassenlaterne",
+		"strasse/doppellaterne",
+		"strasse/laterne_",
+		"strasse/schild_",
+		"strasse/strassenschild",
+		"strasse/fussgaengerampel",
+		"strasse/gully",
+		"strasse/kanaldeckel_dampf",
+	],
+	"Zäune & Garten":
+	[
+		"props/gitterzaun_",
+		"props/bauzaun_",
+		"props/metallzaun_",
+		"props/lattenzaun_",
+		"props/naturzaun",
+		"props/steinmauer_",
+		"garten",
 	],
 	"Deko":
 	[
-		"park/pavillon",
 		"park/rutsche",
-		"park/sandkasten",
 		"park/schaukel",
-		"park/tischtennis",
 		"park/wippe",
+		"park",
+		"props",
 		"plaetze",
+		"kleinkram",
 	],
 }
 
@@ -40,11 +88,13 @@ const TABS: Dictionary = {
 ## Tab -> Array[String] of the existing keys (missing GLBs are dropped).
 static func tabs() -> Dictionary:
 	var out := {}
+	var used := {}
 	for tab: String in TABS:
 		var keys: Array[String] = []
 		for entry: String in TABS[tab]:
 			for key: String in _expand(entry):
-				if not keys.has(key):
+				if not used.has(key):
+					used[key] = true
 					keys.append(key)
 		out[tab] = keys
 	return out
@@ -63,18 +113,16 @@ static func all_keys() -> Array[String]:
 
 static func _expand(entry: String) -> Array[String]:
 	var out: Array[String] = []
-	if entry.contains("/"):
-		if ResourceLoader.exists(MODELS_DIR + entry + ".glb"):
-			out.append(entry)
-		return out
-	var dir := MODELS_DIR + entry
+	var group := entry.get_slice("/", 0)
+	var start := entry if entry.contains("/") else entry + "/"
+	var dir := MODELS_DIR + group
 	if not DirAccess.dir_exists_absolute(dir):
 		return out
 	for file: String in DirAccess.get_files_at(dir):
 		var name := file.trim_suffix(".import")
 		if name.ends_with(".glb"):
-			var key := entry + "/" + name.get_basename()
-			if TreeModels.offered(key) and not out.has(key):
+			var key := group + "/" + name.get_basename()
+			if key.begins_with(start) and TreeModels.offered(key) and not out.has(key):
 				out.append(key)
 	out.sort()
 	return out

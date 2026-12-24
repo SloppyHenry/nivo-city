@@ -61,6 +61,7 @@ PACKAGE_GROUPS = {
     "neonpixel-stadtbauten": "stadtbauten",
     "neonpixel-strassen": "strasse",
     "neonpixel-strassenmoebel": "strasse",
+    "neonpixel-laternen": "strasse",
     "neonpixel-tiere": "tiere",
     "neonpixel-wahrzeichen": "wahrzeichen",
     "neonpixel-zaeune": "garten",
@@ -93,6 +94,14 @@ PACKAGE_GROUPS = {
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
     "nivocity-wachen": "wachen",
+    "nivocity-props-park": "props",
+    "nivocity-props-strasse": "props",
+    "nivocity-props-parken": "props",
+    "nivocity-props-wasser": "props",
+    "nivocity-props-stadtrand": "props",
+    "nivocity-props-steine": "props",
+    "nivocity-props-hecken": "pflanzen",
+    "nivocity-props-vegetation": "pflanzen",
 }
 
 
