@@ -24,7 +24,8 @@ static func of(raw: Variant) -> Dictionary:
 		return {}
 	if not (text.begins_with(HOME) or _is_building(text)):
 		return {}
-	return {"gebaeude": text, "stock": clampi(int(stock), 0, MAX_FLOOR)}
+	var out := {"gebaeude": text, "stock": clampi(int(stock), 0, MAX_FLOOR)}
+	return MetroPlace.with_spot(out, d.get("lage")) if MetroPlace.is_metro(out) else out
 
 
 ## Place from a report by [player_id]: `wohnung:` without an owner id defaults to
@@ -37,8 +38,11 @@ static func of_player(raw: Variant, player_id: String) -> Dictionary:
 	return home_of(player_id if owner.is_empty() else owner)
 
 
-## Same place (outdoors = outdoors)?
+## Same place (outdoors = outdoors)? The subway belongs to outdoors: one sees others on the
+## stairs, the platform and in the train.
 static func same(a: Dictionary, b: Dictionary) -> bool:
+	a = {} if MetroPlace.is_metro(a) else a
+	b = {} if MetroPlace.is_metro(b) else b
 	if a.is_empty() or b.is_empty():
 		return a.is_empty() and b.is_empty()
 	return a["gebaeude"] == b["gebaeude"] and int(a["stock"]) == int(b["stock"])

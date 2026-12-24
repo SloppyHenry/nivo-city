@@ -2,25 +2,19 @@
 
 use super::curve::{Node, max_curvature};
 use super::net::{Net, Track, pieces, worst};
-use super::profile::{MAX_GRADE, Profile, Under};
+use super::profile::{MAX_GRADE, Profile};
+use super::site::Site;
 use crate::alignment::element::Element;
 use std::ops::Range;
 
 /// Rail top of a flat station below the street in m.
 pub const FLAT: f64 = -5.95;
+/// Grade an open end takes at most on its own.
+const GENTLE: f64 = 0.02;
 /// Distance between cross-sections in m.
 pub const STEP: f64 = 2.0;
-/// Step for finding obstacles in m.
+/// Step for looking at the ground above in m.
 const SCAN: f64 = 4.0;
-
-/// Water or another obstacle: a band along `a`-`b` the rail top must stay below.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Obstacle {
-    pub a: [f64; 2],
-    pub b: [f64; 2],
-    pub half: f64,
-    pub top: f64,
-}
 
 /// Cross-section position: pose and rail top.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -39,28 +33,6 @@ pub struct Line {
     /// Distance of every node.
     pub at: Vec<f64>,
     pub profile: Profile,
-}
-
-impl Obstacle {
-    /// Signed distance from the middle of the band.
-    fn side(&self, p: [f64; 2]) -> f64 {
-        let (dx, dz) = (self.b[0] - self.a[0], self.b[1] - self.a[1]);
-        let l = dx.hypot(dz).max(1e-6);
-        ((p[1] - self.a[1]) * dx - (p[0] - self.a[0]) * dz) / l
-    }
-
-    /// Quick test: nodes on both sides, or one so near that a curve could reach the band.
-    fn near(&self, nodes: &[Node]) -> bool {
-        nodes.windows(2).any(|w| {
-            let (a, b) = (self.side(w[0].pos()), self.side(w[1].pos()));
-            a * b <= 0.0 || a.abs().min(b.abs()) < self.half + 0.5 * w[0].dist(w[1].pos())
-        })
-    }
-
-    /// Below 0 inside the band.
-    fn outside(&self, x: f64, z: f64) -> f64 {
-        self.side([x, z]).abs() - self.half
-    }
 }
 
 /// Points and weights of the three-point Gauss rule on 0..1.
@@ -101,18 +73,22 @@ fn march(a: &Node, els: &[Element], step: f64, s0: f64) -> Vec<Section> {
 }
 
 impl Line {
-    pub fn new(net: &Net, t: &Track, obstacles: &[Obstacle]) -> Self {
+    /// Heights between the given ones stay below the ground and water of `site`.
+    pub fn new(net: &Net, t: &Track, site: Option<&Site>) -> Self {
         let mut line = Self::flat(net, t);
-        let supports = supports(net, t, &line.at);
-        let under = line.crossings(obstacles);
-        line.profile = Profile::new(&supports, &under);
+        let supports = supports(net, t, &line, site);
+        line.profile = Profile::new(&supports);
+        if let Some(site) = site.filter(|s| s.is_rough()) {
+            let ceilings = line.ceilings(site);
+            line.profile = Profile::below(&supports, &ceilings, [t.a.is_some(), t.b.is_some()]);
+        }
         line
     }
 
     /// With the height supports the map stores.
     pub fn stored(net: &Net, t: &Track, supports: &[(f64, f64)]) -> Self {
         let mut line = Self::flat(net, t);
-        line.profile = Profile::new(supports, &[]);
+        line.profile = Profile::new(supports);
         line
     }
 
@@ -189,57 +165,29 @@ impl Line {
         best
     }
 
-    /// Stretches below obstacles, with exact edges between the scan points.
-    fn crossings(&self, obstacles: &[Obstacle]) -> Vec<Under> {
-        if obstacles.is_empty() {
-            return Vec::new();
-        }
-        let mut out = Vec::new();
-        for o in obstacles.iter().filter(|o| o.near(&self.nodes)) {
-            let all: Vec<Section> = (0..self.pieces.len())
-                .flat_map(|i| self.sections(i, SCAN))
-                .collect();
-            let mut from = None;
-            for w in all.windows(2) {
-                let (a, b) = (o.outside(w[0].x, w[0].z), o.outside(w[1].x, w[1].z));
-                let edge = w[0].s + (w[1].s - w[0].s) * (a / (a - b)).clamp(0.0, 1.0);
-                if a > 0.0 && b <= 0.0 {
-                    from = Some(edge);
-                } else if a <= 0.0 && b > 0.0 {
-                    out.push(Under {
-                        from: from.take().unwrap_or(0.0),
-                        to: edge,
-                        top: o.top,
-                    });
-                }
-            }
-            if let Some(from) = from {
-                out.push(Under {
-                    from,
-                    to: self.length(),
-                    top: o.top,
-                });
-            }
-        }
-        out.retain(|u| u.to - u.from > 0.05);
-        out
+    /// Highest rail top along the way, at every scan point.
+    fn ceilings(&self, site: &Site) -> Vec<(f64, f64)> {
+        (0..self.pieces.len())
+            .flat_map(|i| self.sections(i, SCAN))
+            .map(|q| (q.s, site.ceiling(q.x, q.z)))
+            .collect()
     }
 }
 
 /// Worst violation of a track: curves and lengths of the nodes `part`, then the grade.
-pub fn bad_part(net: &Net, t: &Track, water: &[Obstacle], part: Range<usize>) -> f64 {
+pub fn bad_part(net: &Net, t: &Track, site: &Site, part: Range<usize>) -> f64 {
     let nodes = net.nodes(t);
     let end = part.end.min(nodes.len());
     let v = worst(&nodes[part.start.min(end)..end]);
-    if v > 0.0 || (net.level(t) && !water.iter().any(|o| o.near(&nodes))) {
+    if v > 0.0 || (net.level(t) && !site.is_rough()) {
         return v;
     }
-    let grade = Line::new(net, t, water).profile.steepest();
+    let grade = Line::new(net, t, Some(site)).profile.steepest();
     v.max(grade / MAX_GRADE - 1.0)
 }
 
-pub fn bad_track(net: &Net, t: &Track, water: &[Obstacle]) -> f64 {
-    bad_part(net, t, water, 0..usize::MAX)
+pub fn bad_track(net: &Net, t: &Track, site: &Site) -> f64 {
+    bad_part(net, t, site, 0..usize::MAX)
 }
 
 /// Nearest place to `p` on the stretch from `a` to `b`.
@@ -256,8 +204,9 @@ fn between(a: &Section, b: &Section, p: [f64; 2]) -> Section {
     }
 }
 
-/// Heights that are given: stations and points set by hand. Open ends follow the next one.
-fn supports(net: &Net, t: &Track, at: &[f64]) -> Vec<(f64, f64)> {
+/// Heights that are given: stations and points set by hand. An open end lies as high as a
+/// station there would, as far as a gentle grade allows.
+fn supports(net: &Net, t: &Track, line: &Line, site: Option<&Site>) -> Vec<(f64, f64)> {
     let own = |side: Option<super::net::Side>| side.and_then(|s| net.station(s.0)).map(|s| s.y);
     let mut out = Vec::new();
     let shift = usize::from(t.a.is_some());
@@ -266,20 +215,30 @@ fn supports(net: &Net, t: &Track, at: &[f64]) -> Vec<(f64, f64)> {
     }
     for (i, p) in t.points.iter().enumerate() {
         if let Some(y) = p.y {
-            out.push((at[i + shift], y));
+            out.push((line.at[i + shift], y));
         }
     }
-    let end = at.last().copied().unwrap_or(0.0);
+    let end = line.length();
     if let Some(y) = own(t.b) {
         out.push((end, y));
     }
-    let first = out.first().map_or(FLAT, |v| v.1);
+    let open = |n: Option<&Node>, s: f64, next: Option<&(f64, f64)>| {
+        let y = match (site, n) {
+            (Some(site), Some(n)) => site.surface(n.x, n.z) + FLAT,
+            _ => FLAT,
+        };
+        next.map_or(y, |q| {
+            let most = GENTLE * (q.0 - s).abs();
+            y.clamp(q.1 - most, q.1 + most)
+        })
+    };
     if out.first().is_none_or(|v| v.0 > 0.0) {
-        out.insert(0, (0.0, first));
+        let y = open(line.nodes.first(), 0.0, out.first());
+        out.insert(0, (0.0, y));
     }
-    let (s, last) = out[out.len() - 1];
-    if s < end {
-        out.push((end, last));
+    if out.last().is_some_and(|v| v.0 < end) {
+        let y = open(line.nodes.last(), end, out.last());
+        out.push((end, y));
     }
     out
 }

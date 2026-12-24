@@ -12,7 +12,7 @@ fn jump(e: &Edit, last: &mut Vec<[f64; 2]>) -> f64 {
     let Some(t) = e.shown.tracks.last() else {
         return 0.0;
     };
-    let line = Line::new(&e.shown, t, &[]);
+    let line = Line::new(&e.shown, t, None);
     let mut now = Vec::new();
     let total = line.length();
     for i in 0..=40 {

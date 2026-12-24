@@ -6,12 +6,12 @@
 
 mod areas;
 mod index;
-mod input;
+pub(crate) mod input;
 mod net;
 mod place;
 mod rules;
 mod shape;
-mod water;
+pub(crate) mod water;
 
 #[cfg(test)]
 mod areas_tests;
@@ -55,7 +55,7 @@ fn ints(d: &VarDictionary, key: &str) -> Vec<i32> {
         .unwrap_or_default()
 }
 
-fn unpack(d: &VarDictionary) -> Input {
+pub(crate) fn unpack(d: &VarDictionary) -> Input {
     let pts: Vec<[f32; 3]> = floats(d, "pts")
         .as_chunks::<3>()
         .0

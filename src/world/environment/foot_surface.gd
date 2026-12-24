@@ -24,6 +24,8 @@ func _enter_tree() -> void:
 
 ## Ground kind at world position [param p]: one of the constants above.
 func kind_at(p: Vector3) -> String:
+	if interiors != null and interiors.metro != null and interiors.metro.walk.below():
+		return CONCRETE
 	if _indoors(p):
 		return WOOD
 	if _snow_cover() >= SNOW_FROM:

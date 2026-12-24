@@ -29,13 +29,13 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "map_overview",
-            "Summary of an open map: size, bounds, counts, terrain heights, street length per class, network parts.",
+            "Summary of an open map: size, bounds, counts, terrain heights, street length per class, network parts, subway.",
             json!({"map": p_map()}),
             &["map"],
         ),
         spec(
             "map_region",
-            "Everything inside a box: nodes, segments, houses, plants, stops, zones, places (with ids/indices for removal), at most 'limit' per kind.",
+            "Everything inside a box: nodes, segments, houses, plants, stops, zones, places, subway stations (with ids/indices for removal), at most 'limit' per kind.",
             json!({"map": p_map(), "area": p_box("Box in m."), "limit": {"type": "integer", "description": "Default 200."}}),
             &["map", "area"],
         ),
@@ -53,13 +53,13 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "map_check",
-            "Run the editor's map check ('Bereit zum Spielen?': loose ends, separate network parts, steep streets, tight curves, houses without street or in water, start, stops, tunnels, zones) plus houses on streets, overlapping houses and unknown models. ready = no errors.",
+            "Run the editor's map check ('Bereit zum Spielen?': loose ends, separate network parts, steep streets, tight curves, houses without street or in water, start, stops, tunnels, zones, subway) plus houses on streets, overlapping houses and unknown models. ready = no errors.",
             json!({"map": p_map(), "limit": {"type": "integer", "description": "Findings listed (default 60)."}}),
             &["map"],
         ),
         spec(
             "map_preview",
-            "Top view as PNG (night colours: streets warm by class, bridges light blue, tunnels grey, houses amber, plants green, start white, roundabouts and squares lilac, car parks and other places magenta, stops blue, findings orange crosses). Faint grid line every 100 m (500 m when zoomed out).",
+            "Top view as PNG (night colours: streets warm by class, bridges light blue, tunnels grey, houses amber, plants green, start white, roundabouts and squares lilac, car parks and other places magenta, stops blue, subway tracks in the colour of their line with pale station boxes, findings orange crosses). Faint grid line every 100 m (500 m when zoomed out).",
             json!({"map": p_map(), "size": {"type": "integer", "description": "Longest side in px (64-2048, default 768)."},
                 "area": p_box("Optional box (default whole map)."), "heights": {"type": "boolean", "description": "Contour lines and lighter high ground (default true); 'contour_step_m' in the answer is the height between two lines, every fifth is stronger."}, "findings": {"type": "boolean", "description": "Mark check findings (default true)."}}),
             &["map"],
@@ -169,6 +169,8 @@ pub fn overview(m: &Map) -> Value {
     let findings = check::run(m);
     let errors = findings.iter().filter(|f| f.severity == "fehler").count();
     let _ = cat;
+    let subway =
+        crate::subway::read(m).map_or_else(|e| json!(e), |d| crate::subway_words::overview(&d));
     json!({
         "name": m.name(), "size": m.doc.get("groesse"), "bounds": m.bounds(),
         "player_start": m.doc.get("spieler_start"),
@@ -177,7 +179,7 @@ pub fn overview(m: &Map) -> Value {
             "green_areas": m.sub("gruen", "flaechen").len(), "stops": m.list("haltepunkte").len(),
             "zones": m.list("zonen").len(), "places": m.list("orte").len(), "starts": m.list("starts").len() + 1, "props": m.list("props").len()},
         "options": crate::options::current(m), "street_length_m": lengths, "terrain": terrain,
-        "check": {"errors": errors, "hints": findings.len() - errors},
+        "subway": subway, "check": {"errors": errors, "hints": findings.len() - errors},
     })
 }
 
@@ -217,12 +219,13 @@ fn region(m: &Map, a: &Value) -> Out {
             .map(|(i, v)| json!({"index": i, "art": v.get("art"), "name": v.get("name")}))
             .collect()
     };
+    let halls = crate::subway_words::stations(m, limit, &|p| inside(b, p))?;
     text(json!({
         "nodes": pick(m.list("knoten")), "segments": segs,
         "houses": pick(m.sub("gebaeude", "gesetzt")), "plants": pick(m.sub("gruen", "objekte")),
         "stops": pick(m.list("haltepunkte")), "zones": polys(m.list("zonen"), "punkte"), "places": polys(m.list("orte"), "punkte"),
         "starts": pick(m.list("starts")), "props": pick(m.list("props")), "roundabouts": pick(m.list("plaetze")),
-        "green_areas": polys(m.sub("gruen", "flaechen"), "points"),
+        "green_areas": polys(m.sub("gruen", "flaechen"), "points"), "subway_stations": halls,
         "water_works": m.terrain.as_ref().map(|t| polys(crate::shore::list(t), "punkte")).unwrap_or_default(),
     }))
 }
