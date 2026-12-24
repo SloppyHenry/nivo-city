@@ -11,6 +11,7 @@ use godot::prelude::*;
 
 mod alignment;
 mod ambience;
+mod arena;
 mod car_gaps;
 mod cinema;
 mod city_ground;

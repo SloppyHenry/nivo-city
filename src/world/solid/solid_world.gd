@@ -49,6 +49,11 @@ func add_placed(placed: Array[GlbPlacement]) -> void:
 		add_models(key, by_key[key] as Array[Transform3D])
 
 
+## A house given only by its outline (x, z).
+func add_outline(outline: PackedVector2Array) -> void:
+	_grid.call(&"add_building", outline)
+
+
 ## Copies of the street model [param key] at [param at].
 func add_models(key: String, at: Array[Transform3D]) -> void:
 	var shape := SolidShapes.of(key)

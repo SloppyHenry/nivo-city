@@ -1,0 +1,164 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://bl33vuuqhd7xn"
+path="res://.godot/imported/konzertarena.glb-582fe82e145b5df719dd05e9387f303c.scn"
+
+[deps]
+
+source_file="res://assets/models/arena/konzertarena.glb"
+dest_files=["res://.godot/imported/konzertarena.glb-582fe82e145b5df719dd05e9387f303c.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"vx_kachel_arena_backstage_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_backstage_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_backstage_boden.tres"
+},
+"vx_kachel_arena_backstage_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_backstage_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_backstage_wand.tres"
+},
+"vx_kachel_arena_buehne_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_buehne_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_buehne_boden.tres"
+},
+"vx_kachel_arena_foyer_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_foyer_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_foyer_boden.tres"
+},
+"vx_kachel_arena_foyer_decke": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_foyer_decke.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_foyer_decke.tres"
+},
+"vx_kachel_arena_foyer_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_foyer_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_foyer_wand.tres"
+},
+"vx_kachel_arena_galerie_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_galerie_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_galerie_boden.tres"
+},
+"vx_kachel_arena_garderobe_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_garderobe_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_garderobe_boden.tres"
+},
+"vx_kachel_arena_garderobe_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_garderobe_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_garderobe_wand.tres"
+},
+"vx_kachel_arena_loge_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_loge_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_loge_boden.tres"
+},
+"vx_kachel_arena_loge_decke": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_loge_decke.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_loge_decke.tres"
+},
+"vx_kachel_arena_loge_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_loge_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_loge_wand.tres"
+},
+"vx_kachel_arena_platz_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_platz_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_platz_boden.tres"
+},
+"vx_kachel_arena_rampe_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_rampe_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_rampe_boden.tres"
+},
+"vx_kachel_arena_rang_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_rang_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_rang_boden.tres"
+},
+"vx_kachel_arena_saal_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_saal_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_saal_boden.tres"
+},
+"vx_kachel_arena_saal_decke": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_saal_decke.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_saal_decke.tres"
+},
+"vx_kachel_arena_saal_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_saal_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_saal_wand.tres"
+},
+"vx_kachel_arena_umgang_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_umgang_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_umgang_boden.tres"
+},
+"vx_kachel_arena_umgang_sockel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_umgang_sockel.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_umgang_sockel.tres"
+},
+"vx_kachel_arena_umgang_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_umgang_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_umgang_wand.tres"
+},
+"vx_kachel_arena_wc_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_wc_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_wc_boden.tres"
+},
+"vx_kachel_arena_wc_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/arena_wc_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/arena_wc_wand.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1
