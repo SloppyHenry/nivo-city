@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Two real games without windows on a dedicated server, together in halls 2 to 5 of the large
+# Two real games (with small windows) on a dedicated server, together in halls 2 to 5 of the large
 # cinema. With the browser program (NIVO_CINEMA_BROWSER, macOS) the film really plays in both.
 #   tools/dev/kino/kino_zwei.sh
+# Needs a graphics card: without one a MultiMesh tells no places, so no house is found.
 # End: "KINO GESAMT ok|FEHLER"; logs and notes in .tmp/kino_zwei/.
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
@@ -25,7 +26,7 @@ for _ in $(seq 1 240); do
 done
 grep -E "KINO|SERVER|ERROR" "$OUT/server.log" | head
 for name in Anna Ben; do
-	timeout 1200 godot --headless --path . --audio-driver Dummy --script tools/dev/start.gd -- \
+	timeout 1200 godot --path . --resolution 640x360 --audio-driver Dummy --script tools/dev/start.gd -- \
 		res://tools/dev/kino/kino_zwei_gast.gd --port "$PORT" --name $name >"$OUT/$name.log" 2>&1 &
 	eval "$name=$!"
 done

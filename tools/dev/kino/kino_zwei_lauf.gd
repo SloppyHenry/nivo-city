@@ -94,10 +94,15 @@ func _hand_over(label: String, hall: int, first: bool) -> void:
 
 
 func _go_out() -> void:
-	_use._leave()
+	if _use.is_seated():
+		_use._leave()
 	await _wait(1.0)
-	await _set_there(_site * Vector3(2.0 if _me == "Anna" else -2.0, 0.0, -7.0))
+	await _set_there(_site * _before_the_door())
 	await _until_true(func() -> bool: return _use.client.state.cinema.is_empty())
+
+
+func _before_the_door() -> Vector3:
+	return Vector3(2.0 if _me == "Anna" else -2.0, 0.0, -7.0)
 
 
 ## Sits down on a free seat in the middle of the hall: [venue, stand].
@@ -120,8 +125,10 @@ func _sit_in(hall: int) -> Array:
 		if place.area.has_point(p) and v.stands[i]["frei"] and not busy.has(i) and d < far:
 			far = d
 			best = i
-	await _set_there(v.xf * (v.stands[best]["pos"] as Vector3))
+	# Like everybody else through the door: inside a house without rooms the figure is pushed out.
+	await _set_there(_site * _before_the_door())
 	await _room_there()
+	await _set_there(v.xf * (v.stands[best]["pos"] as Vector3))
 	await _wait(2.0)
 	_use._ask(v.id, best)
 	await _until_true(func() -> bool: return _use.is_seated())
