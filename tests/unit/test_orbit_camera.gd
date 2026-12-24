@@ -72,3 +72,22 @@ func test_houses_above_an_apartment_are_no_walls_for_the_camera() -> void:
 	cam.follow(Vector3(0, InteriorStreamer.INSTANCE_Y + 1.4, 0), none, 0.0)
 	assert_eq(cam._current, OrbitCamera.INDOOR_DIST_MAX, "below the map it does not")
 	cam.free()
+
+
+func test_over_the_shoulder_the_camera_moves_aside_and_closer() -> void:
+	var cam := OrbitCamera.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(cam)
+	cam.pitch = 0.0
+	cam.shoulder = true
+	var none: Array[Rect2] = []
+	cam.follow(Vector3(0, 1.4, 0), none, 0.0)
+	assert_almost_eq(cam.position.x, -OrbitCamera.SHOULDER_SIDE, 0.001, "to the right of +z")
+	assert_almost_eq(cam.position.z, -OrbitCamera.SHOULDER_DIST, 0.001)
+	var wall := func(pivot: Vector3, at: Vector3) -> Vector3:
+		return Vector3(maxf(at.x, -0.4), at.y, at.z) if at.x < pivot.x else at
+	cam.follow(Vector3(0, 1.4, 0), none, 0.0, wall)
+	assert_true(cam.position.x > -0.4 and cam.position.x < 0.0, "a wall beside holds it")
+	cam.shoulder = false
+	cam.follow(Vector3(0, 1.4, 0), none, 0.0)
+	assert_almost_eq(cam.position.x, 0.0, 0.001, "outside it is behind again")
+	cam.free()

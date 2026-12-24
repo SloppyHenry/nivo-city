@@ -4,8 +4,15 @@ extends RefCounted
 ## origin, shoes and small pieces stand on it; front −Z.
 
 const HANGER := 0.06
-## Slots of the figure that do not hang.
-const STANDING: PackedStringArray = ["schuhe", "accessoire", "kopf", "frisur"]
+## Outline of a hat from the brim up (radius, height), and its band.
+const HAT: PackedVector2Array = [
+	Vector2(0.16, 0.0),
+	Vector2(0.16, 0.015),
+	Vector2(0.1, 0.02),
+	Vector2(0.09, 0.12),
+	Vector2(0.0, 0.13)
+]
+const HAT_BAND: PackedVector2Array = [Vector2(0.103, 0.02), Vector2(0.101, 0.045)]
 
 
 ## Mesh for a piece of the slot [param part] (`teil` in the catalog) in [param c].
@@ -17,9 +24,13 @@ static func mesh_of(part: String, c: Color) -> Mesh:
 				m.taper(Vector3(x, 0.05, 0.02), Vector3(0.085, 0.09, 0.2), 0.6, c)
 				m.box(Vector3(x, 0.01, 0.0), Vector3(0.09, 0.02, 0.26), NeonPalette.SNOW)
 				m.box(Vector3(x, 0.035, -0.09), Vector3(0.08, 0.04, 0.08), c)
-		"accessoire", "kopf":
-			m.ball(Vector3(0, 0.07, 0), Vector3(0.2, 0.14, 0.2), c)
-			m.box(Vector3(0, 0.03, -0.11), Vector3(0.16, 0.015, 0.1), c.darkened(0.2))
+		"kopfbedeckung":
+			m.lathe(HAT, Vector3.ZERO, c, 10)
+			m.lathe(HAT_BAND, Vector3.ZERO, c.darkened(0.4), 10)
+		"accessoire":
+			m.box(Vector3(0, 0.07, 0), Vector3(0.18, 0.14, 0.09), c)
+			m.box(Vector3(0, 0.075, -0.047), Vector3(0.06, 0.05, 0.01), NeonPalette.METAL)
+			m.box(Vector3(0, 0.15, 0), Vector3(0.09, 0.02, 0.02), c.darkened(0.2))
 		"hose":
 			_hanger(m)
 			for x: float in [-0.085, 0.085]:

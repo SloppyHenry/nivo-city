@@ -17,13 +17,19 @@ const REACH_BASKETS := 1.8
 ## Goods further off the view's middle than this (rad) are not meant.
 const ANGLE := 0.62
 const ANGLE_WIDE := 0.95
+## With goods in hand the till counts as so much closer to the middle: a service counter often
+## stands right behind it.
+const TILL_PULL := 0.35
 ## Compartments behind the figure are out of reach.
 const EYES := 1.45
 
 
 ## The target of [param view] for a figure at [param feet] and a camera at [param eye] looking
-## along [param dir] (all world): {art, i, at (world)}; {} without one.
-static func pick(view: StoreView, feet: Vector3, eye: Vector3, dir: Vector3) -> Dictionary:
+## along [param dir] (all world), [param loaded] with goods: {art, i, at (world)}; {} without
+## one.
+static func pick(
+	view: StoreView, feet: Vector3, eye: Vector3, dir: Vector3, loaded := false
+) -> Dictionary:
 	var to_local := view.global_transform.affine_inverse()
 	var f := to_local * feet
 	var e := to_local * eye
@@ -32,7 +38,11 @@ static func pick(view: StoreView, feet: Vector3, eye: Vector3, dir: Vector3) -> 
 	var best_a := INF
 	for t: Dictionary in _near(view, f):
 		var a := d.angle_to((t["at"] as Vector3) - e)
-		if a <= (ANGLE if t["art"] == SHELF else ANGLE_WIDE) and a < best_a:
+		if a > (ANGLE if t["art"] == SHELF else ANGLE_WIDE):
+			continue
+		if loaded and t["art"] == TILL:
+			a *= TILL_PULL
+		if a < best_a:
 			best = t
 			best_a = a
 	if not best.is_empty():

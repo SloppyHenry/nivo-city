@@ -122,8 +122,8 @@ impl Laden {
         if w.art == "kleidung" && wer.leben.sammlung.contains(&w.id) {
             return Err(Absage::GehoertDir);
         }
-        if w.max == 1 && k.stuecke.iter().any(|s| s.ware == w.id) {
-            return Err(Absage::NurEins);
+        if k.stuecke.iter().filter(|s| s.ware == w.id).count() as i64 >= w.max {
+            return Err(Absage::Hoechstens(w.max));
         }
         let mut posten = k.posten();
         match posten.iter_mut().find(|p| p.0 == w.id) {

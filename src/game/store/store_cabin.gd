@@ -57,6 +57,8 @@ func enter(
 	_kind = str(shop.kind["id"])
 	av.place(Vector2(at.origin.x, at.origin.z), at.basis.get_euler().y)
 	av.set_physics_process(false)
+	# Turned to the open curtain: the look from the front, its back in the mirror.
+	av.rotation.y += PI
 	looks = []
 	var all := PackedStringArray()
 	for w: Dictionary in wares:

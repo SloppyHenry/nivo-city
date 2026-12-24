@@ -6,7 +6,7 @@ const SHOTS := "res://.tmp/shots/laden/"
 const TRIPS: Array[Array] = [
 	["regal", false, 4], ["theke", true, 3], ["kleidung", false, 2], ["elektro", true, 2]
 ]
-const FRAMES := 120
+const BILDZEIT := preload("res://tools/dev/laden/bildzeit.gd")
 ## Second of the clock at noon.
 const NOON := 900.0
 
@@ -50,8 +50,9 @@ func _trip(form: String, count: int) -> void:
 	if not await _enter(site):
 		return
 	var shop := _use.shop
+	_host.server_core().clock.seconds = NOON
 	await _shot(form + "_1_eingang")
-	await _measure(form)
+	print("  %s: %s" % [form, await BILDZEIT.of(get_tree(), shop)])
 	await _basket(shop)
 	var taken := await _take(shop, form, count)
 	_check(taken == count, "%d von %d Stück" % [taken, count])
@@ -161,9 +162,11 @@ func _face(shop: StoreView, at: Vector3, far: float, out := Vector3.ZERO) -> voi
 	_stand(shop.global_transform, spot, rad_to_deg(atan2(-look.x, -look.z)))
 	await _wait(0.35)
 	var cam := _modes.avatar.camera
-	var want := (shop.to_global(at) - cam.global_position).normalized()
-	cam.pitch = clampf(cam.pitch + asin(want.y) - asin(cam.view_direction().y), -1.2, 1.2)
-	await _wait(0.35)
+	for i: int in 3:
+		var want := (shop.to_global(at) - cam.global_position).normalized()
+		cam.pitch = clampf(asin(want.y), -1.2, 1.2)
+		cam.yaw = atan2(want.x, want.z)
+		await _wait(0.2)
 
 
 func _try_on(shop: StoreView) -> void:
@@ -249,24 +252,6 @@ func _press(key: StoreKeys.Act) -> void:
 		event.set(&"pressed", down)
 		Input.parse_input_event(event)
 		await get_tree().process_frame
-
-
-func _measure(label: String) -> void:
-	Engine.max_fps = 0
-	var with := await _frame_ms()
-	_use.shop.visible = false
-	var without := await _frame_ms()
-	_use.shop.show()
-	var n := (_use.shop.plan["faecher"] as Array).size()
-	print("  %s: %.2f ms je Bild, ohne Laden %.2f, %d Fächer" % [label, with, without, n])
-
-
-func _frame_ms() -> float:
-	await _wait(0.3)
-	var t := Time.get_ticks_usec()
-	for i: int in FRAMES:
-		await get_tree().process_frame
-	return (Time.get_ticks_usec() - t) / 1000.0 / FRAMES
 
 
 func _boot() -> bool:

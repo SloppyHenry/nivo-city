@@ -313,7 +313,7 @@ fn clothes_are_tried_on_bought_and_then_owned() {
     let (i, at) = fach(&l, "f_leder_braun");
     let w = wer("anna", at, &leben, &a, 900);
     l.nehmen(&w, i).unwrap();
-    assert_eq!(l.nehmen(&w, i), Err(Absage::NurEins));
+    assert_eq!(l.nehmen(&w, i), Err(Absage::Hoechstens(1)));
     let kabine = [l.plan.kabinen[0][0], l.plan.kabinen[0][1]];
     l.kabine(&wer("anna", kabine, &leben, &a, 900), 0).unwrap();
     let bob = wer("bob", kabine, &leben, &a, 900);

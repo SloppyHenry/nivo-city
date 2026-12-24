@@ -28,6 +28,9 @@ const MIN_HEIGHT := 0.25
 const MIN_CLIPPED := 0.3
 ## How quickly the distance grows again after an obstacle.
 const GROW_RATE := 6.0
+## Over the shoulder: sideways offset (m) and longest distance while [member shoulder] is on.
+const SHOULDER_SIDE := 0.62
+const SHOULDER_DIST := 2.1
 
 ## Yaw around y; 0 = toward +z.
 var yaw: float = 0.0
@@ -40,6 +43,9 @@ var _current: float = DIST_START
 var walls: FootprintGrid = null
 ## First person: eyes of the figure instead of the camera behind it.
 var first_person: bool = false
+## Look past the figure's right shoulder, so it does not cover what one looks at (shops).
+var shoulder: bool = false
+var _side: float = 0.0
 ## The camera stays [constant MIN_HEIGHT] above this (the water surface while swimming) and
 ## never rises above [member ceiling_y] (below the surface while diving).
 var floor_y := 0.0
@@ -88,11 +94,14 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	if first_person:
 		_follow_eyes(pivot)
 		return
+	pivot += _shoulder_offset(pivot, delta, clip)
 	var back := -view_direction()
 	# Apartments lie below the map: the houses above them are no walls there.
 	var below := pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
 	var indoors := below or (walls != null and walls.blocks(pivot))
 	var wanted := minf(distance, INDOOR_DIST_MAX) if indoors else distance
+	if shoulder:
+		wanted = minf(wanted, SHOULDER_DIST)
 	var free := wanted if indoors else free_distance(pivot, back, wanted, lots, floor_y)
 	if not indoors:
 		free = minf(
@@ -110,6 +119,20 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	if is_inside_tree():
 		global_position = at
 		look_at(at - back, Vector3.UP)
+
+
+## Step to the right of [param pivot] for [member shoulder], as far as walls allow.
+func _shoulder_offset(pivot: Vector3, delta: float, clip: Callable) -> Vector3:
+	# In a tight spot the camera is close to the figure: straight behind, not inside an arm.
+	var goal := SHOULDER_SIDE * clampf(_current / SHOULDER_DIST, 0.0, 1.0) if shoulder else 0.0
+	_side = goal if delta <= 0.0 else lerpf(_side, goal, 1.0 - exp(-GROW_RATE * delta))
+	if _side < 0.01:
+		return Vector3.ZERO
+	var right := Vector3(-cos(yaw), 0.0, sin(yaw))
+	if clip.is_valid() and is_inside_tree():
+		var end: Vector3 = clip.call(pivot, pivot + right * (_side + WALL_GAP))
+		return right * clampf(pivot.distance_to(end) - WALL_GAP, 0.0, _side)
+	return right * _side
 
 
 ## First person: at the eyes above [param pivot], looking along [method view_direction].

@@ -65,8 +65,8 @@ static func _solid(body: StaticBody3D, at: Transform3D, mid: Vector3, size: Vect
 
 func _choose(kind: String) -> void:
 	var wood := kind in WOODEN
-	_frame = NeonPalette.TREE_TRUNK.lightened(0.05) if wood else NeonPalette.METAL_DARK
-	_board = NeonPalette.TREE_TRUNK.lightened(0.18) if wood else NeonPalette.STONE.lightened(0.1)
+	_frame = NeonPalette.TREE_TRUNK.lightened(0.2) if wood else NeonPalette.METAL.lightened(0.2)
+	_board = NeonPalette.TREE_TRUNK.lightened(0.32) if wood else NeonPalette.STONE.lightened(0.35)
 	_light = ShopWorld.SIGN_COLORS.get(kind, NeonPalette.WINDOW_WARM)
 	if kind in GOLDEN:
 		_board = NeonPalette.METAL_DARK

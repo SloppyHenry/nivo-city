@@ -237,7 +237,7 @@ func _refresh_inspector() -> void:
 		return
 	var entry := items[selected] as Dictionary
 	var id := str(entry.get("id", ""))
-	var cat := ItemThumb.category_of(id)
+	var cat := ItemThumb.category_of(id, str(entry.get("nutzen", "")))
 	(ins["cat"] as Label).text = ItemThumb.category_label(cat)
 	(ins["cat"] as Label).add_theme_color_override("font_color", ItemThumb.category_color(cat))
 	(ins["title"] as Label).text = str(entry.get("name", id))

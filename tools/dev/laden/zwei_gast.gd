@@ -56,7 +56,8 @@ func _go_in() -> void:
 	_check(_use.get("shop") == _shop, "im Laden")
 
 
-## Both reach for the compartment closest to the door at the same time.
+## Both take a basket and reach for the same compartment at the same time: the closest one to
+## the door that one of them alone could nearly empty.
 func _empty_the_shelf() -> int:
 	var plan: Dictionary = _shop.get("plan")
 	var door: Array = plan["tuer"]
@@ -65,16 +66,20 @@ func _empty_the_shelf() -> int:
 	for i: int in (plan["faecher"] as Array).size():
 		var c: Dictionary = plan["faecher"][i]
 		var d := Vector2(float(c["x"]) - float(door[0]), float(c["z"]) - float(door[1])).length()
-		if d < best_d and not bool(c["bedient"]):
+		var most := int((_shop.get("wares") as Dictionary)[str(c["ware"])]["max"])
+		if d < best_d and not bool(c["bedient"]) and int(c["platz"]) < most * 2:
 			best = i
 			best_d = d
+	var stack: Array = plan["koerbe"][0]
+	_put(Vector2(float(stack[0]), float(stack[1])))
+	await create_timer(1.0).timeout
+	_use.call("_ask", "korb", 0)
+	await create_timer(1.0).timeout
 	var c: Dictionary = plan["faecher"][best]
 	var out := Vector2(0, -1).rotated(-deg_to_rad(float(c["grad"])))
 	var aside := out.orthogonal() * (0.4 if _name == "Anna" else -0.4)
 	_put(Vector2(float(c["x"]), float(c["z"])) + out * 0.9 + aside)
 	await create_timer(1.0).timeout
-	_use.call("_ask", "korb", 0)
-	await create_timer(0.5).timeout
 	await _together("greifen")
 	for k: int in 14:
 		_use.call("_ask", "nehmen", best)

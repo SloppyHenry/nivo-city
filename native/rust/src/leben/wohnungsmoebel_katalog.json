@@ -547,7 +547,7 @@
   },
   {
     "id": "fernseher_wand_luxus",
-    "name": "Fernseher Wand Luxus",
+    "name": "Wandfernseher groß",
     "kategorie": "wand",
     "untergruppe": "deko",
     "stil": "luxus",
@@ -651,7 +651,7 @@
   },
   {
     "id": "herd_freistehend",
-    "name": "Herd Freistehend",
+    "name": "Standherd",
     "kategorie": "sonstiges",
     "untergruppe": "kueche",
     "stil": "standard",
@@ -1002,7 +1002,7 @@
   },
   {
     "id": "kuehlschrank",
-    "name": "Kuehlschrank",
+    "name": "Kühlschrank",
     "kategorie": "sonstiges",
     "untergruppe": "kueche",
     "stil": "standard",
@@ -1119,7 +1119,7 @@
   },
   {
     "id": "lautsprecher_stand_paar",
-    "name": "Lautsprecher Stand Paar",
+    "name": "Standlautsprecher (Paar)",
     "kategorie": "deko",
     "untergruppe": "deko",
     "stil": "standard",
@@ -1288,7 +1288,7 @@
   },
   {
     "id": "pc_monitor_standard",
-    "name": "Pc Monitor Standard",
+    "name": "PC-Monitor",
     "kategorie": "moebel",
     "untergruppe": "pc",
     "stil": "standard",
@@ -1301,7 +1301,7 @@
   },
   {
     "id": "pc_monitor_ultrawide",
-    "name": "Pc Monitor Ultrawide",
+    "name": "Breitbild-Monitor",
     "kategorie": "moebel",
     "untergruppe": "pc",
     "stil": "standard",
@@ -1314,7 +1314,7 @@
   },
   {
     "id": "pc_setup_laptop",
-    "name": "Pc Setup Laptop",
+    "name": "Laptop",
     "kategorie": "moebel",
     "untergruppe": "pc",
     "stil": "standard",
@@ -1327,7 +1327,7 @@
   },
   {
     "id": "pc_tower_gaming",
-    "name": "Pc Tower Gaming",
+    "name": "Gaming-PC",
     "kategorie": "moebel",
     "untergruppe": "pc",
     "stil": "standard",
@@ -1340,7 +1340,7 @@
   },
   {
     "id": "pc_tower_standard",
-    "name": "Pc Tower Standard",
+    "name": "PC",
     "kategorie": "moebel",
     "untergruppe": "pc",
     "stil": "standard",
@@ -1392,7 +1392,7 @@
   },
   {
     "id": "pendelleuchte_kugel",
-    "name": "Pendelleuchte Kugel",
+    "name": "Kugel-Pendelleuchte",
     "kategorie": "moebel",
     "untergruppe": "lampe",
     "stil": "standard",
@@ -1444,7 +1444,7 @@
   },
   {
     "id": "pflanze_farn",
-    "name": "Pflanze Farn",
+    "name": "Farn",
     "kategorie": "deko",
     "untergruppe": "pflanze",
     "stil": "standard",
@@ -1483,7 +1483,7 @@
   },
   {
     "id": "pflanze_kaktus_klein",
-    "name": "Pflanze Kaktus Klein",
+    "name": "Kleiner Kaktus",
     "kategorie": "deko",
     "untergruppe": "pflanze",
     "stil": "standard",
@@ -1496,7 +1496,7 @@
   },
   {
     "id": "pflanze_klein_busch",
-    "name": "Pflanze Klein Busch",
+    "name": "Zimmerbusch",
     "kategorie": "deko",
     "untergruppe": "pflanze",
     "stil": "standard",
@@ -1509,7 +1509,7 @@
   },
   {
     "id": "pflanze_monstera",
-    "name": "Pflanze Monstera",
+    "name": "Monstera",
     "kategorie": "deko",
     "untergruppe": "pflanze",
     "stil": "standard",
@@ -1587,7 +1587,7 @@
   },
   {
     "id": "regal_niedrig_breit",
-    "name": "Regal Niedrig Breit",
+    "name": "Breites Regal",
     "kategorie": "moebel",
     "untergruppe": "regal",
     "stil": "standard",
@@ -1600,7 +1600,7 @@
   },
   {
     "id": "regal_niedrig_klein",
-    "name": "Regal Niedrig Klein",
+    "name": "Kleines Regal",
     "kategorie": "moebel",
     "untergruppe": "regal",
     "stil": "standard",
@@ -1821,7 +1821,7 @@
   },
   {
     "id": "schreibtischlampe_gelenk",
-    "name": "Schreibtischlampe Gelenk",
+    "name": "Gelenklampe",
     "kategorie": "deko",
     "untergruppe": "lampe",
     "stil": "standard",
@@ -2042,7 +2042,7 @@
   },
   {
     "id": "spielkonsole_retro",
-    "name": "Spielkonsole Retro",
+    "name": "Retro-Spielkonsole",
     "kategorie": "deko",
     "untergruppe": "deko",
     "stil": "standard",
@@ -2289,7 +2289,7 @@
   },
   {
     "id": "toilette_modern",
-    "name": "Toilette Modern",
+    "name": "Toilette",
     "kategorie": "sonstiges",
     "untergruppe": "bad",
     "stil": "standard",
@@ -2419,7 +2419,7 @@
   },
   {
     "id": "tuer_weiss_glatt",
-    "name": "Tuer Weiss Glatt",
+    "name": "Weiße Tür",
     "kategorie": "moebel",
     "untergruppe": "architektur",
     "stil": "standard",

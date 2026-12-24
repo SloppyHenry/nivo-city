@@ -7,8 +7,8 @@ const HEIGHT := 2.55
 ## One lamp for about so many metres of shop, at most [constant MOST].
 const EVERY := 6.5
 const MOST := 6
-const ENERGY := 0.75
-const RANGE := 7.5
+const ENERGY := 1.9
+const RANGE := 9.0
 const CALM := 0.35
 
 
@@ -22,7 +22,7 @@ static func hang(plan: Dictionary, view: Node3D) -> void:
 		var cell := Vector2(i % across + 0.5, i / across + 0.5) / Vector2(across, deep)
 		var lamp := OmniLight3D.new()
 		lamp.name = "Deckenlicht%d" % i
-		lamp.light_color = NeonPalette.LAMP_WARM
+		lamp.light_color = NeonPalette.WINDOW_CREAM
 		lamp.light_energy = ENERGY
 		lamp.omni_range = RANGE
 		lamp.position = Vector3(

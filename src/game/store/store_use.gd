@@ -56,6 +56,8 @@ func _physics_process(_delta: float) -> void:
 	var here := rooms.around(av.global_position) if av != null else null
 	if here != shop:
 		_enter(here)
+	if av != null:
+		av.camera.shoulder = shop != null
 	target = {}
 	if shop != null and not cabin.active() and not MouseCapture.blocked(get_tree()):
 		_aim(av)
@@ -81,7 +83,8 @@ func _aim(av: AvatarController) -> void:
 			target = {"art": StoreAim.SHELF, "i": _held, "at": at}
 			return
 		_held = -1
-	target = StoreAim.pick(shop, av.global_position, av.camera.global_position, dir)
+	var loaded := not shop.load_of(me()).is_empty()
+	target = StoreAim.pick(shop, av.global_position, av.camera.global_position, dir, loaded)
 
 
 ## What the texts on the HUD say now.
@@ -93,7 +96,7 @@ func _show(av: AvatarController) -> void:
 	tag.show_basket(StoreTexts.basket(shop, me()))
 	if cabin.active():
 		tag.show_tag(cabin.label(), "", "Links/rechts: anderes Teil")
-		tag.put_at(Vector2(0.62, 0.4))
+		tag.put_at(Vector2(0.62, 0.4), false)
 		return
 	var t := StoreTexts.tag(shop, target, me(), client.state.life)
 	tag.show_tag(t[0], t[1], t[2])
@@ -101,7 +104,10 @@ func _show(av: AvatarController) -> void:
 		var cam := av.camera
 		if not cam.is_position_behind(target["at"]):
 			var on_screen := cam.unproject_position(target["at"])
-			tag.put_at(on_screen / cam.get_viewport().get_visible_rect().size)
+			tag.put_at(
+				on_screen / cam.get_viewport().get_visible_rect().size,
+				target["art"] == StoreAim.SHELF
+			)
 
 
 ## Verb of the use key (0), of putting back (1) and of the extra key (2); "" = not possible.

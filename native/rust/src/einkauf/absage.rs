@@ -23,7 +23,7 @@ pub enum Absage {
     ErstLeeren,
     GibtEsNicht,
     GehoertDir,
-    NurEins,
+    Hoechstens(i64),
     Kauf(Weigerung),
 }
 
@@ -44,7 +44,8 @@ impl Absage {
             Absage::ErstLeeren => "Leg erst alles zurück".into(),
             Absage::GibtEsNicht => "Das gibt es hier nicht".into(),
             Absage::GehoertDir => "Das gehört dir schon".into(),
-            Absage::NurEins => "Davon brauchst du nur eins".into(),
+            Absage::Hoechstens(1) => "Davon brauchst du nur eins".into(),
+            Absage::Hoechstens(n) => format!("Mehr als {n} davon gibt es nicht auf einmal"),
             Absage::Kauf(w) => w.text(),
         }
     }

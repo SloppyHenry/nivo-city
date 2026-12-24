@@ -145,7 +145,7 @@ static func _build_inspector(parent: Control) -> Dictionary:
 
 static func item_tile(entry: Dictionary, selected: bool, on_pick: Callable) -> Button:
 	var id := str(entry.get("id", ""))
-	var cat := ItemThumb.category_of(id)
+	var cat := ItemThumb.category_of(id, str(entry.get("nutzen", "")))
 	var accent := ItemThumb.category_color(cat)
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
@@ -161,7 +161,7 @@ static func item_tile(entry: Dictionary, selected: bool, on_pick: Callable) -> B
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
 	row.add_theme_constant_override("separation", 5)
 	b.add_child(row)
-	var thumb := ItemThumb.new(id, "", 22.0)
+	var thumb := ItemThumb.new(id, str(entry.get("nutzen", "")), 22.0)
 	thumb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(thumb)
 	var col := VBoxContainer.new()
