@@ -9,7 +9,9 @@ extends RefCounted
 const FILE := "res://resources/world/solid_shapes.json"
 const NATIVE := &"SolidShapeNative"
 ## Model groups that block; from the plant groups only keys containing one of [constant EXTRA].
-const GROUPS: Array[String] = ["baeume", "strasse", "park", "plaetze", "props"]
+const GROUPS: Array[String] = [
+	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten"
+]
 const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"
 ## Groups whose models never block, whatever their footprint.
