@@ -18,8 +18,8 @@ MAP = "resources/karten/neontal/karte.json"
 SITES = [
     ("park_lot_city", 87.19, 638.4, -104.87, 19.0, 12.0),
     ("park_lot_ev_hub", 431.55, -274.02, -90.05, 17.0, 13.0),
-    ("park_underground_entry", -271.4, -35.3, 101.0, 26.0, 14.0),
-    ("park_garage_multi", -66.0, 310.0, 90.0, 29.25, 14.75),
+    ("park_underground_entry", -271.11, -33.83, 101.0, 26.0, 14.0),
+    ("park_garage_multi", -65.0, 316.0, 90.0, 29.25, 14.75),
     ("park_garage_modern_nivo", 777.55, 122.22, -171.66, 29.25, 14.75),
     ("park_truck_yard", 958.0, -221.47, -83.38, 36.0, 23.75),
 ]
