@@ -20,8 +20,8 @@ const LIGHT_RANGE: float = 26.0
 const LIGHT_ANGLE: float = 36.0
 const LIGHT_ENERGY: float = 1.0
 const LIGHT_SPECULAR: float = 0.15
-const LIGHT_ATTENUATION: float = 1.4
-## Position of the headlight on the car.
+const LIGHT_ATTENUATION: float = 0.8
+## Position of the headlight on the car; the front is +z, a spot light shines along -z.
 const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
 ## Effect radius of the player car for plant touches.
 const TOUCH_RADIUS: float = 1.2
@@ -111,7 +111,7 @@ func setup(
 	_top = float(VehicleBuild.spec(model.typ).get("top", CarPhysics.MAX_SPEED))
 	var light := SpotLight3D.new()
 	light.name = "Scheinwerfer"
-	light.position = parts.light_pos(LIGHT_POS)
+	light.transform = VehicleLights.spot_local_transform(parts.light_pos(LIGHT_POS))
 	light.spot_range = LIGHT_RANGE
 	light.spot_angle = LIGHT_ANGLE
 	light.spot_attenuation = LIGHT_ATTENUATION

@@ -22,6 +22,9 @@ const INSTRUMENT_VERBS: Dictionary = {
 	InstrumentTones.ORGAN: "Orgel spielen", InstrumentTones.PIANO: "Klavier spielen"
 }
 
+## The own figure has taken its place at [param at] (world).
+signal placed(at: Vector3)
+
 var venues: NightVenues
 var life: NightLife
 var client: GameClient
@@ -184,7 +187,7 @@ func _in_reach(v: NightVenues.Venue, at: Vector3) -> Dictionary[int, float]:
 	if v is HouseSeats and bool(elsewhere.call()):
 		return out
 	var here := v.xf.affine_inverse() * at
-	for i: int in v.stands.size():
+	for i: int in v.around(here):
 		var p: Vector3 = v.stands[i]["pos"]
 		var far := Vector2(p.x - here.x, p.z - here.z).length() - v.slack(i)
 		if far < REACH and absf(p.y - here.y) < MAX_DY and bool(v.stands[i]["frei"]):
@@ -233,6 +236,8 @@ func _place(who: String, v: NightVenues.Venue, stand: int) -> void:
 	pose.venue = v
 	pose.stand = stand
 	_poses[who] = pose
+	if who == client.state.player_id and stand >= 0:
+		placed.emit(v.spot(stand))
 
 
 func _drink(who: String, ware: String) -> void:

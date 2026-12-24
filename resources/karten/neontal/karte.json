@@ -12689,6 +12689,42 @@
 				"rot": 0.0
 			},
 			{
+				"key": "wachen/bld_klinik",
+				"x": 187.9,
+				"z": -283.5,
+				"rot": 180.0
+			},
+			{
+				"key": "wachen/bld_polizei",
+				"x": -71.93,
+				"z": 340.25,
+				"rot": 90.0
+			},
+			{
+				"key": "wachen/bld_rettungswache",
+				"x": 154.12,
+				"z": 580.76,
+				"rot": 185.6
+			},
+			{
+				"key": "wachen/bld_feuerwehr",
+				"x": 429.605,
+				"z": -192.24,
+				"rot": 180.0
+			},
+			{
+				"key": "freizeit/xxl_kino",
+				"x": 467.4,
+				"z": -394.0,
+				"rot": 90.0
+			},
+			{
+				"key": "freizeit/autokino",
+				"x": 624.8,
+				"z": -426.7,
+				"rot": 3.5
+			},
+			{
 				"key": "parken/park_lot_city",
 				"x": 87.19,
 				"z": 638.4,
@@ -12789,6 +12825,22 @@
 			{
 				"x": 49.0,
 				"z": -415.87
+			},
+			{
+				"x": 190.0,
+				"z": -281.245
+			},
+			{
+				"x": 186.71,
+				"z": -300.82
+			},
+			{
+				"x": -430.25,
+				"z": 186.995
+			},
+			{
+				"x": 424.48,
+				"z": -196.125
 			}
 		],
 		"startwert": 5151.0
@@ -12868,6 +12920,48 @@
 	},
 	"orte": [
 		{
+			"art": "liegeplatz",
+			"name": "Strandweg",
+			"x": -110.0,
+			"z": -487.5,
+			"richtung": 86.3
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Uferstraße West",
+			"x": -320.7,
+			"z": -484.4,
+			"richtung": 86.3
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Hafenstraße",
+			"x": -531.4,
+			"z": -473.3,
+			"richtung": 93.8
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Broadway-Brücke",
+			"x": 269.3,
+			"z": -482.9,
+			"richtung": 90.0
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Uferstraße Mitte",
+			"x": 0.7,
+			"z": -483.9,
+			"richtung": 82.5
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Uferstraße Ost",
+			"x": 447.8,
+			"z": -514.5,
+			"richtung": 105.0
+		},
+		{
 			"art": "laden",
 			"name": "Pommesbude",
 			"x": 0.0,
@@ -12875,6 +12969,7 @@
 		}
 	],
 	"braucht": [
+		"liegeplatz",
 		"orte"
 	]
 }

@@ -5,7 +5,7 @@
 
 pub mod escape;
 pub mod grid;
-mod node;
+pub(crate) mod node;
 pub mod shapes;
 #[cfg(test)]
 mod tests;

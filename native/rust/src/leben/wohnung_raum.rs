@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use super::eigentum;
 use super::einrichtung_fenster::Loch;
-use super::moebel_katalog::RaumSpec;
+use super::moebel_katalog::{BODEN_Y, RaumSpec};
 use crate::interior::masse::{ALTE_MASSE, MASSE, Masse};
 use crate::interior::{ausblick, grundriss, layout, wohnung};
 
@@ -83,16 +83,64 @@ pub fn raum(typ: &str) -> Option<RaumSpec> {
         breite,
         tiefe,
         hoehe: g.hoehe,
+        decke: unterseite(&g) - (layout::SLAB - BODEN_Y),
+        decke_bis: f64::INFINITY,
         tuer_x: g.tuer_x - g.breite * 0.5,
         tuer_z: -tiefe * 0.5,
     })
 }
 
+/// Underside of what lies above the entrance level (ceiling slab or the floor upstairs), in
+/// the height of the plan.
+fn unterseite(g: &grundriss::Grundriss) -> f64 {
+    g.blocks
+        .iter()
+        .filter(|b| matches!(b.role, layout::CEILING | layout::FLOOR))
+        .map(|b| b.min[1])
+        .filter(|y| (1.0..=g.hoehe + 0.01).contains(y))
+        .fold(g.hoehe, f64::min)
+}
+
+/// What is in the way in room `typ`, as floor rectangles `[x0, z0, x1, z1]`.
+#[derive(Clone, Debug, Default)]
+pub struct Sperren {
+    /// For pieces on the floor ([`hindernisse`]).
+    pub boden: Vec<[f64; 4]>,
+    /// For pieces at the ceiling ([`decken_hindernisse`]).
+    pub decke: Vec<[f64; 4]>,
+}
+
+pub fn sperren(typ: &str) -> Sperren {
+    Sperren {
+        boden: hindernisse(typ),
+        decke: decken_hindernisse(typ),
+    }
+}
+
+/// Inner walls of a bought apartment where they reach the ceiling (door lintels too) and the
+/// flight of stairs, above which the ceiling is open.
+fn decken_hindernisse(typ: &str) -> Vec<[f64; 4]> {
+    let Some(g) = plan(typ) else {
+        return super::wohnung_waende::feste(typ).decke;
+    };
+    let (mx, mz) = (g.breite * 0.5, g.tiefe * 0.5);
+    let oben = unterseite(&g);
+    g.blocks
+        .iter()
+        .filter(|b| match b.role {
+            layout::WALL | layout::PARTITION => b.min[1] < oben - 0.05 && b.max[1] > oben - 0.5,
+            layout::FLOOR => b.min[1] > 0.1 && b.min[1] < 1.0,
+            _ => false,
+        })
+        .map(|b| [b.min[0] - mx, b.min[2] - mz, b.max[0] - mx, b.max[2] - mz])
+        .collect()
+}
+
 /// Inner walls and built-in units of a bought apartment as floor rectangles in room
-/// coordinates `[x0, z0, x1, z1]` (none for other models). Furniture must stay clear of them.
+/// coordinates `[x0, z0, x1, z1]`, else the fixed walls. Furniture must stay clear of them.
 pub fn hindernisse(typ: &str) -> Vec<[f64; 4]> {
     let Some(g) = plan(typ) else {
-        return Vec::new();
+        return super::wohnung_waende::feste(typ).boden;
     };
     let (mx, mz) = (g.breite * 0.5, g.tiefe * 0.5);
     let innen = |b: &layout::Block| {
@@ -219,7 +267,7 @@ mod tests {
             !hindernisse(&typ_mit_masse(ADR, 12.0, 11.0)).is_empty(),
             "bath, walls"
         );
-        assert!(hindernisse("innen/wohnen/loft").is_empty());
+        assert!(hindernisse("innen/wohnen/wg_zimmer").is_empty());
         assert!(ohne_masse(&typ_von(ADR), &typ_mit_masse(ADR, 12.0, 11.0)));
         assert!(raum("wohnung:x~1x").is_none());
     }

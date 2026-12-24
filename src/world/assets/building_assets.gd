@@ -37,20 +37,20 @@ const LEAVES: PackedStringArray = [
 	"_tuer_treppenhaus_r",
 	"_nivo_tuer_laden_l",
 	"_nivo_tuer_laden_r",
+	"_eingang_links_l",
+	"_eingang_links_r",
+	"_eingang_rechts_l",
+	"_eingang_rechts_r",
 ]
+## Depth of the canopy that sticks out of the front, within the footprint: one walks below it.
+const CANOPY_M: Dictionary[String, float] = {"freizeit/xxl_kino": 3.62}
 ## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
 const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
-## Window light of the near stage: name part, emission strength (as bright as the far texture).
-const WINDOW_LIGHT := "glaslicht"
-const WINDOW_ENERGY := 0.8
-const MITTE := "_mitte"  # hand-built mid stage (only very detailed models)
+## Suffix of the hand-built mid stage (only very detailed models, e.g. the Kölner Dom).
+const MITTE := "_mitte"
 ## Far and mid stage suffixes (not part of the near stage or a house shell).
 const FAR_AND_MID: PackedStringArray = ["_fern", MITTE]
-const FERN_FACADE := "vx_fern_"
-const FERN_ENERGY := 0.6  # far facade emission (`vx_fern_*`), otherwise overexposed
 
-static var _bright: Dictionary = {}
-static var _homely: Dictionary = {}
 static var _cache: Dictionary = {}
 static var _tints: Dictionary = {}
 
@@ -81,7 +81,9 @@ static func rect(key: String) -> Rect2:
 	if PlanRects.has(key):
 		return PlanRects.of(key)
 	var e := _entry(key)
-	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
+	var body := BuildingEntrances.body_rect(e["aabb"], e["entrances"])
+	var canopy := float(CANOPY_M.get(key, 0.0))
+	return Rect2(body.position + Vector2(0.0, canopy), body.size - Vector2(0.0, canopy))
 
 
 ## Entrances of [key] (see [BuildingEntrances.read]).
@@ -185,6 +187,7 @@ static func _load(key: String) -> Dictionary:
 		"anchor": raw.anchor,
 		"entrances": raw.entrances,
 		"cores": raw.cores,
+		"neon": raw.neon,
 	}
 
 
@@ -197,6 +200,11 @@ static func clear_cache() -> void:
 ## Boxes inside the shell for [HouseOccluder]: low corner, high corner, low corner ...
 static func cores(key: String) -> PackedVector3Array:
 	return _entry(key).get("cores", PackedVector3Array())
+
+
+## Places for neon on the walls and roofs, see [CityNeon].
+static func neon_spots(key: String) -> PackedFloat32Array:
+	return _entry(key).get("neon", PackedFloat32Array())
 
 
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
@@ -214,14 +222,13 @@ static func _raw(key: String) -> BuildingMeshCache:
 	doors += StationCars.gate_names(key)  # they move, see [StationGates]
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
-	brighten_windows(out.near, key)
+	WindowGlow.brighten(out.near, key)
 	out.near = MeshLods.auto(SurfaceMerger.merge(out.near))
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
-		out.far = box_mesh(out.near.get_aabb())
+		out.far = FarMatch.box_mesh(out.near.get_aabb())
 	else:
-		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
-		warm_windows(far, key)
+		WindowGlow.far(far, key)
 		out.far = FarMerger.merge(far)
 	out.far = FarMatch.stage(key, out.near, out.mid, out.far)
 	out.lod = GlbMeta.lod(root)
@@ -230,6 +237,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.anchor = GlbMeta.anchor(root)
 	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
 	out.cores = HouseOccluder.bake(out.near, shut, out.far)
+	out.neon = CityNeon.bake(out.near)
 	root.free()
 	BuildingMeshCache.write(path(key), out, lang)
 	return out
@@ -240,63 +248,5 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang)
 	if mid.get_surface_count() == 0:
 		return null
-	brighten_windows(mid, key)
+	WindowGlow.brighten(mid, key)
 	return MeshLods.auto(SurfaceMerger.merge(mid))
-
-
-## Window light bright and opaque: otherwise near is much darker than the far texture
-## and the windows seemed to go out when getting closer. Opaque saves the prepass.
-static func brighten_windows(mesh: ArrayMesh, model: String = "") -> void:
-	_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
-	warm_windows(mesh, model)
-
-
-## Window panes in the mood of [model] ([method NeonPalette.home_window]) instead of
-## the GLB cyan/pink/green; neon signs and screens keep their color.
-static func warm_windows(mesh: ArrayMesh, model: String = "") -> void:
-	for i: int in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):
-			continue
-		var key := [mat, model]
-		if not _homely.has(key):
-			var tone := NeonPalette.home_window(mat.albedo_color, model)
-			var warm := mat.duplicate() as StandardMaterial3D
-			warm.albedo_color = Color(tone, mat.albedo_color.a)
-			warm.emission = tone
-			_homely[key] = warm
-		mesh.surface_set_material(i, _homely[key])
-
-
-## Materials with [part] in their name get emission strength [energy]; [opaque] makes them opaque.
-static func _set_energy(mesh: ArrayMesh, part: String, energy: float, opaque: bool) -> void:
-	for i: int in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat == null or not mat.resource_name.contains(part):
-			continue
-		if not _bright.has(mat):
-			var lit := mat.duplicate() as StandardMaterial3D
-			if opaque:
-				lit.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-				lit.albedo_color.a = 1.0
-			lit.emission_energy_multiplier = energy
-			_bright[mat] = lit
-		mesh.surface_set_material(i, _bright[mat])
-
-
-## Dark box as the far stage for GLBs without a `_fern` mesh.
-static func box_mesh(box: AABB) -> Mesh:
-	var mesh := BoxMesh.new()
-	mesh.size = box.size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.BUILDING_BASE[0]
-	mesh.material = mat
-	var arr := ArrayMesh.new()
-	var arrays := mesh.get_mesh_arrays()
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i: int in verts.size():
-		verts[i] += box.get_center()
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	arr.surface_set_material(0, mat)
-	return arr

@@ -79,6 +79,7 @@ static func attach(world: Node) -> void:
 	workshop.name = "Werkstatt"
 	world.add_child(workshop)
 	workshop.setup(interiors.home, modes, world.get_node("Hud"), client)
+	BoatSetup.wire(world, client, others)
 	PetSetup.attach(world, client, interiors, others)
 	HomeLink.wire(interiors, client, world.get_node("Hud"))
 	var sweep := SweepGame3D.new()
@@ -92,7 +93,9 @@ static func attach(world: Node) -> void:
 	world.add_child(fries)
 	fries.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(fries.show_state)
-	NightSetup.attach(world, client, ShopSetup.attach(world, client))
+	var shops := ShopSetup.attach(world, client)
+	if shops != null:
+		NightSetup.attach(world, client, shops, StoreSetup.attach(world, client, shops))
 	CinemaVisit.attach(world, client)
 	ParkingUse.attach(world, client)
 	var talk := ResidentTalk.new()
@@ -104,6 +107,7 @@ static func attach(world: Node) -> void:
 		world.get_node("Hud") as CanvasLayer,
 		client
 	)
+	(world.get_node("Hud/InventoryPanel") as InventoryPanel).gift_to = talk.key
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.

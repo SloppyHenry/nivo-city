@@ -2100,6 +2100,12 @@
       "sha256": "a786ea38415e58bc067256198621c1c38b3439e12ff675b20afe4b0c3654958f",
       "source_package": "neonpixel-fahrzeughandel-cozy"
     },
+    "freizeit/autokino.glb": {
+      "file": "autokino.glb",
+      "group": "freizeit",
+      "sha256": "e398e23a6a1355b5c5648283ebb0e3f3346342c137df40248d79330d77c93a8a",
+      "source_package": "nivocity-kino"
+    },
     "freizeit/bowlingcenter.glb": {
       "file": "bowlingcenter.glb",
       "group": "freizeit",
@@ -2129,6 +2135,12 @@
       "group": "freizeit",
       "sha256": "d3d99007442229e8833d99fc84db4012518a4185d6413cb2244c7fe4ef7205f4",
       "source_package": "neonpixel-freizeit-cozy"
+    },
+    "freizeit/xxl_kino.glb": {
+      "file": "xxl_kino.glb",
+      "group": "freizeit",
+      "sha256": "f1395da3d3e71dfd7e45edcb62f4bf884291820d587f087b9c4a6ba056eac3c0",
+      "source_package": "nivocity-kino"
     },
     "garten/gartenhaus.glb": {
       "file": "gartenhaus.glb",
@@ -2769,13 +2781,13 @@
     "innen/bowling/bowlingbahn.glb": {
       "file": "bowlingbahn.glb",
       "group": "innen/bowling",
-      "sha256": "3b070a42365fcb78993694595c3630a5aa30b3e19b7bdb69cd254691de4628b3",
+      "sha256": "8104ea0d4f1310bd66984a5bd3ac8ca4c7291344b2b98b49313a5d4630380a23",
       "source_package": "neonpixel-bowlingbahn"
     },
     "innen/bowling/bowlingbahn_vip.glb": {
       "file": "bowlingbahn_vip.glb",
       "group": "innen/bowling",
-      "sha256": "1197f29b55764b939099dd7d5b9b1f06b93b1aadc8f64dc508f9e69722a487da",
+      "sha256": "cdb24dc0825d1ffb90d0ad1bafe93a4e865d68cccbd7799f1c17e77c8fd735c5",
       "source_package": "neonpixel-bowlingbahn"
     },
     "innen/bowling/bowlingkegel.glb": {
@@ -8148,6 +8160,18 @@
       "sha256": "d2c3ac92bbb076d1e7532a2868a69c54291edcc9febf928df1fc5a1482399bd3",
       "source_package": "neonpixel-objektmoebel"
     },
+    "innen/wohnungsmoebel/balkonbeet_blumen.glb": {
+      "file": "balkonbeet_blumen.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "0177fa37c5961d3f2ef544fac057c17261125bcd5e59bdce0dfc2713cf348e84",
+      "source_package": "nivocity-hofmoebel"
+    },
+    "innen/wohnungsmoebel/balkonbeet_gemuese.glb": {
+      "file": "balkonbeet_gemuese.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "410826ad2c0534db4991b5f6d6b18041071e8951572db96666f1e28a5c67774b",
+      "source_package": "nivocity-hofmoebel"
+    },
     "innen/wohnungsmoebel/ballettstange.glb": {
       "file": "ballettstange.glb",
       "group": "innen/wohnungsmoebel",
@@ -9186,6 +9210,12 @@
       "sha256": "e83cf5d1ab5e23ba5fa8da0800ab3c4251f82ee958f573ab8b3522de6808b48b",
       "source_package": "neonpixel-objektmoebel"
     },
+    "innen/wohnungsmoebel/opferkerzen.glb": {
+      "file": "opferkerzen.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "e2f4442d9ab8d28a73c05aec0575b041add564c0ff91ea9c31ea4491e74e03c4",
+      "source_package": "neonpixel-objektmoebel"
+    },
     "innen/wohnungsmoebel/orgel_spieltisch.glb": {
       "file": "orgel_spieltisch.glb",
       "group": "innen/wohnungsmoebel",
@@ -9233,6 +9263,24 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "6f4cb611dd1ae77f16643b66ef702c1906ed1f9d984b7d48c99eb563beba179e",
       "source_package": "neonpixel-objektmoebel"
+    },
+    "innen/wohnungsmoebel/palettensessel.glb": {
+      "file": "palettensessel.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "b3b70021e47e1d16c70863bd9d1099f74c53349cc1efb60b64aae8ace854c39f",
+      "source_package": "nivocity-hofmoebel"
+    },
+    "innen/wohnungsmoebel/palettensofa.glb": {
+      "file": "palettensofa.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "2ee9d32b783f869e8be1bf461bd9fdd518c822da0ff08087648e7fd31e0a4ba6",
+      "source_package": "nivocity-hofmoebel"
+    },
+    "innen/wohnungsmoebel/palettentisch.glb": {
+      "file": "palettentisch.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "d431634a7e57d77174c679c654eca7e3bc9d74530aee0ef9d570754a7ccb8343",
+      "source_package": "nivocity-hofmoebel"
     },
     "innen/wohnungsmoebel/papierkorb_rund.glb": {
       "file": "papierkorb_rund.glb",
@@ -9396,6 +9444,30 @@
       "sha256": "a84a9c6507a32b40a175e821b28f63abfabe6cc856865e81a8dec3516babf639",
       "source_package": "neonpixel-objektmoebel"
     },
+    "innen/wohnungsmoebel/planrahmen.glb": {
+      "file": "planrahmen.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "064e2ec1d0e16f905bd1b09552ecc459eccf81002940eada86568b358c7a625d",
+      "source_package": "nivocity-flughafenmoebel"
+    },
+    "innen/wohnungsmoebel/planrahmen_breit.glb": {
+      "file": "planrahmen_breit.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "c3568611e85ec4cc017dd5d33725c052fef27645f02e447d6a87a66ec4ee574f",
+      "source_package": "nivocity-flughafenmoebel"
+    },
+    "innen/wohnungsmoebel/planrahmen_klein.glb": {
+      "file": "planrahmen_klein.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "2db0a4b0bbd3b7a664d9f98fa8675bc25faa1831b6b4dc6922bdcbf2bb5d7a6d",
+      "source_package": "nivocity-flughafenmoebel"
+    },
+    "innen/wohnungsmoebel/planrahmen_schmal.glb": {
+      "file": "planrahmen_schmal.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "109af718ef171b3b3478368aff47fe4890dd27139fab4a52429b7d56dbddfdc6",
+      "source_package": "nivocity-flughafenmoebel"
+    },
     "innen/wohnungsmoebel/plattenspieler_neon.glb": {
       "file": "plattenspieler_neon.glb",
       "group": "innen/wohnungsmoebel",
@@ -9486,6 +9558,12 @@
       "sha256": "01b130af514154c18c3dd41c8ffb820980fea7c523f3c2052ce3f9050bf98330",
       "source_package": "neonpixel-objektmoebel"
     },
+    "innen/wohnungsmoebel/radarschirm.glb": {
+      "file": "radarschirm.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "1c6aab763215de3178a6d93fac094803903efe164808729ea923707d0477990b",
+      "source_package": "nivocity-flughafenmoebel"
+    },
     "innen/wohnungsmoebel/rednerpult.glb": {
       "file": "rednerpult.glb",
       "group": "innen/wohnungsmoebel",
@@ -9515,6 +9593,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "8e420a5192e8029a0caa78fa61bd3c397feb0b9d27feaeeddbf3e9ae3bfb9b25",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/ritterruestung.glb": {
+      "file": "ritterruestung.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "9718ffeb6f92a3cbc716fc1891dcd38a40e94225984a6f4c292b49c5d06ef4f2",
+      "source_package": "nivocity-kulturmoebel"
     },
     "innen/wohnungsmoebel/saalsitze_gruen.glb": {
       "file": "saalsitze_gruen.glb",
@@ -9881,6 +9965,12 @@
       "group": "innen/wohnungsmoebel",
       "sha256": "fdb5fe99bb5b73206e430c3b90cef90485be473a108804414cd6f9c7e18d166b",
       "source_package": "neonpixel-wohnungsmoebel"
+    },
+    "innen/wohnungsmoebel/teleskop.glb": {
+      "file": "teleskop.glb",
+      "group": "innen/wohnungsmoebel",
+      "sha256": "6fed7a041b7a077a498def8de324a008756e3f07febe9b909fdefe9d2d434a73",
+      "source_package": "nivocity-kulturmoebel"
     },
     "innen/wohnungsmoebel/teppich_rauten.glb": {
       "file": "teppich_rauten.glb",
@@ -15798,6 +15888,30 @@
       "group": "villen",
       "sha256": "3bcd34d2fed624c984bb2f0bcd21c2d35e76b7dfa34ca459da4f7201fe4c2544",
       "source_package": "neonpixel-villen-cozy"
+    },
+    "wachen/bld_feuerwehr.glb": {
+      "file": "bld_feuerwehr.glb",
+      "group": "wachen",
+      "sha256": "691799788f32ba9bc427ae39b72975f3d7ba21d7851ad76e54cb9993165f593c",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_klinik.glb": {
+      "file": "bld_klinik.glb",
+      "group": "wachen",
+      "sha256": "53afc4f6ddd5e1a0c774a754cddf80b3836c8d1823e39883da75ea43c6d1c161",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_polizei.glb": {
+      "file": "bld_polizei.glb",
+      "group": "wachen",
+      "sha256": "dfd34c1e5c4aa2036cf71398c193414879bf786154a3ca0e34418d1556bf7261",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_rettungswache.glb": {
+      "file": "bld_rettungswache.glb",
+      "group": "wachen",
+      "sha256": "4d0d28484889bdb2c5796adb15d2c374a0ba5237a885fe24c4d2f6c56f74f5a1",
+      "source_package": "nivocity-wachen"
     },
     "wahrzeichen/bahnsteige.glb": {
       "file": "bahnsteige.glb",

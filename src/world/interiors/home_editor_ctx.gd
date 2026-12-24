@@ -36,6 +36,8 @@ var _storage_known := false
 var defs: Dictionary = {}
 var room_size := Vector2(5.0, 7.0)
 var room_h := 2.6
+## Height of the ceiling's underside, where hung pieces are fixed ([HomeCeiling]).
+var ceiling_y := 2.65
 var grid_on := true
 ## Alt held: no snapping.
 var free := false
@@ -195,6 +197,7 @@ func load_room(over: Dictionary = {}) -> void:
 	for raw: Variant in HomeRules.catalog().get("moebel", []):
 		if raw is Dictionary:
 			defs[str((raw as Dictionary)["id"])] = raw
+	ceiling_y = HomeRules.ceiling_y(str(state.get("typ", "")))
 	if room.model == null or over.has("size"):
 		return
 	var meta: Dictionary = room.model.room_meta

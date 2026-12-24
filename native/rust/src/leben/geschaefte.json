@@ -1,10 +1,9 @@
 {
-	"_doc": "Läden der Stadt (geschaeft.rs). 'modelle': Wortteile von Gebäudemodellen, die zu dieser Ladenart passen; die Arten wählen in dieser Reihenfolge, allgemeine Wörter wie 'laden' darum zuletzt. 'oeffnet'/'schliesst': Spielstunden, über Mitternacht erlaubt, gleich = immer offen. Waren: 'moebel' (Möbelhaus: Sortiment aus moebel_angebote.json, Lieferung ins Möbellager, Katalogpreis ohne Preisfaktor), 'gegenstand' (Inventar), 'kleidung' (gehört dir danach, wird angezogen), 'friseur' (Dienst), 'platte' (Sammelstück). 'teil' = [Slot, Teil-ID] der Figur, 'farbe' = [Farbrolle, Index]. Der Ladenpreis liegt immer über dem Verkaufspreis aus gegenstaende.json.",
+	"_doc": "Läden der Stadt (geschaeft.rs). 'modelle': Wortteile von Gebäudemodellen, die zu dieser Ladenart passen; die Arten wählen in dieser Reihenfolge, allgemeine Wörter wie 'laden' darum zuletzt. 'oeffnet'/'schliesst': Spielstunden, über Mitternacht erlaubt, gleich = immer offen. 'form' = wie man einkauft (laden/): regal, theke (Personal reicht an), kleidung (Umkleide), friseur, elektro, ausstellung, karte (Bestellkarte ohne Rundgang). 'gruppen' = Warengruppen aus gegenstaende.json, Preis dort mal 'stufe' Prozent. 'koerbe': korb oder wagen. 'nur_passend': nur in passenden Häusern. Waren: 'moebel' (Möbelhaus: Sortiment aus moebel_angebote.json, Lieferung ins Möbellager, Katalogpreis ohne Preisfaktor), 'gegenstand' (Inventar), 'kleidung' (gehört dir danach, wird angezogen), 'friseur' (Dienst), 'platte' (Sammelstück). 'teil' = [Slot, Teil-ID] der Figur, 'farbe' = [Farbrolle, Index]. Der Ladenpreis liegt immer über dem Verkaufspreis aus gegenstaende.json.",
 	"platten_preis": 35,
 	"arten": [
 		{
-			"id": "kleidung", "name": "Modeladen", "schild": "MODE", "oeffnet": 10, "schliesst": 24, "anzahl": 3,
-			"modelle": ["kleidung", "boutique", "mode", "kosmetik"],
+			"id": "kleidung", "name": "Modeladen", "schild": "MODE", "oeffnet": 10, "schliesst": 24, "anzahl": 3, "modelle": ["kleidung_solide", "boutique", "mode_"], "form": "kleidung",
 			"sortiment": [
 				{"id": "bomber_lila", "art": "kleidung", "name": "Bomberjacke Lila", "preis": 120, "teil": ["jacke", "bomber"], "farbe": ["jacke", 4]},
 				{"id": "lederjacke_schwarz", "art": "kleidung", "name": "Lederjacke Nachtschwarz", "preis": 180, "teil": ["jacke", "leder"], "farbe": ["jacke", 8]},
@@ -21,13 +20,11 @@
 			]
 		},
 		{
-			"id": "schallplatten", "name": "Plattenladen", "schild": "VINYL", "oeffnet": 14, "schliesst": 4, "anzahl": 2,
-			"modelle": ["plattenladen", "platte", "musik", "buch", "galerie", "pfandhaus"],
+			"id": "schallplatten", "name": "Plattenladen", "schild": "VINYL", "oeffnet": 14, "schliesst": 4, "anzahl": 2, "modelle": ["plattenladen", "platte", "musik", "galerie", "pfandhaus"], "form": "regal",
 			"sortiment": []
 		},
 		{
-			"id": "friseur", "name": "Friseur", "schild": "FRISEUR", "oeffnet": 10, "schliesst": 24, "anzahl": 2,
-			"modelle": ["friseur", "salon", "tattoo", "kosmetik"],
+			"id": "friseur", "name": "Friseur", "schild": "FRISEUR", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["friseur", "salon", "tattoo", "kosmetik"], "form": "friseur",
 			"sortiment": [
 				{"id": "schnitt_kurz", "art": "friseur", "name": "Kurzhaarschnitt", "preis": 25, "teil": ["frisur", "kurz"]},
 				{"id": "schnitt_undercut", "art": "friseur", "name": "Undercut", "preis": 35, "teil": ["frisur", "undercut"]},
@@ -44,8 +41,7 @@
 			]
 		},
 		{
-			"id": "ramen", "name": "Ramen-Bar", "schild": "RAMEN", "oeffnet": 17, "schliesst": 6, "anzahl": 3,
-			"modelle": ["ramen", "nudel", "dimsum", "bbq", "teehaus", "imbiss", "diner"],
+			"id": "ramen", "name": "Ramen-Bar", "schild": "RAMEN", "oeffnet": 17, "schliesst": 6, "anzahl": 3, "modelle": ["ramen", "nudel", "dimsum", "bbq", "teehaus", "imbiss", "diner"], "form": "karte",
 			"sortiment": [
 				{"id": "ramen", "art": "gegenstand", "preis": 9},
 				{"id": "gyoza", "art": "gegenstand", "preis": 5},
@@ -53,33 +49,167 @@
 			]
 		},
 		{
-			"id": "lebensmittel", "name": "Späti & Lebensmittel", "schild": "SPÄTI", "oeffnet": 0, "schliesst": 0, "anzahl": 3,
-			"modelle": ["supermarkt", "lebensmittel", "baecker", "marktzeile", "fischmarkt", "stadthaus_laden", "laden"],
-			"sortiment": [
-				{"id": "brot", "art": "gegenstand", "preis": 3},
-				{"id": "apfel", "art": "gegenstand", "preis": 2},
-				{"id": "wasser", "art": "gegenstand", "preis": 2},
-				{"id": "eistee", "art": "gegenstand", "preis": 3},
-				{"id": "schokoriegel", "art": "gegenstand", "preis": 2}
-			]
-		},
-		{
-			"id": "tierbedarf", "name": "Tierbedarf", "schild": "TIERBEDARF", "oeffnet": 8, "schliesst": 24, "anzahl": 2,
-			"modelle": ["tier", "zoo", "kraeuterladen", "laden"],
-			"sortiment": [
-				{"id": "tierfutter", "art": "gegenstand", "preis": 8},
-				{"id": "leckerli", "art": "gegenstand", "preis": 3},
-				{"id": "leine", "art": "gegenstand", "preis": 14}
-			]
-		},
-		{
-			"id": "moebel", "name": "Möbelhaus", "schild": "MÖBEL", "oeffnet": 9, "schliesst": 21, "anzahl": 2,
-			"modelle": ["moebelhaus", "moebel", "einrichtung", "kaufhaus", "lagerhalle"],
+			"id": "supermarkt", "name": "Supermarkt", "schild": "SUPERMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "modelle": ["supermarkt"], "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "fleisch", "kaese", "trocken", "suess", "getraenke", "wein", "drogerie", "lesen", "tier"],
 			"sortiment": []
 		},
 		{
-			"id": "bar", "name": "Theke", "schild": "", "oeffnet": 12, "schliesst": 5, "anzahl": 0,
-			"modelle": [],
+			"id": "discounter", "name": "Discounter", "schild": "DISCOUNT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "modelle": ["discounter"], "form": "regal", "stufe": 75, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "trocken", "suess", "getraenke", "drogerie"],
+			"sortiment": []
+		},
+		{
+			"id": "bioladen", "name": "Bioladen", "schild": "BIO", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "modelle": ["biomarkt", "bioladen"], "form": "regal", "stufe": 140, "nur_passend": true, "koerbe": "korb", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "kaese", "trocken", "feinkost"],
+			"sortiment": []
+		},
+		{
+			"id": "feinkost", "name": "Feinkost", "schild": "FEINKOST", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "modelle": ["feinkost"], "form": "theke", "stufe": 180, "nur_passend": true, "gruppen": ["feinkost", "kaese", "wein", "suess"],
+			"sortiment": []
+		},
+		{
+			"id": "wein", "name": "Weinhandlung", "schild": "WEIN", "oeffnet": 11, "schliesst": 24, "anzahl": 2, "modelle": ["weinhandlung", "weinladen"], "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["wein"],
+			"sortiment": []
+		},
+		{
+			"id": "kaese", "name": "Käseladen", "schild": "KÄSE", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "modelle": ["kaeseladen", "kaese"], "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["kaese"],
+			"sortiment": []
+		},
+		{
+			"id": "apotheke", "name": "Apotheke", "schild": "APOTHEKE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "modelle": ["apotheke"], "form": "theke", "stufe": 100, "nur_passend": true, "gruppen": ["apotheke"],
+			"sortiment": []
+		},
+		{
+			"id": "baeckerei", "name": "Bäckerei", "schild": "BÄCKEREI", "oeffnet": 5, "schliesst": 24, "anzahl": 2, "modelle": ["baecker"], "form": "theke", "stufe": 120, "nur_passend": true, "gruppen": ["backwaren"],
+			"sortiment": []
+		},
+		{
+			"id": "metzger", "name": "Metzgerei", "schild": "METZGEREI", "oeffnet": 7, "schliesst": 24, "anzahl": 2, "modelle": ["metzger"], "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["fleisch"],
+			"sortiment": []
+		},
+		{
+			"id": "obst", "name": "Obst & Gemüse", "schild": "OBST", "oeffnet": 7, "schliesst": 24, "anzahl": 2, "modelle": ["obst_gemuese", "obst"], "form": "regal", "stufe": 110, "nur_passend": true, "koerbe": "korb", "gruppen": ["obst", "gemuese"],
+			"sortiment": []
+		},
+		{
+			"id": "drogerie", "name": "Drogerie", "schild": "DROGERIE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "modelle": ["drogerie", "kosmetik"], "form": "regal", "stufe": 90, "nur_passend": true, "koerbe": "korb", "gruppen": ["drogerie", "suess"],
+			"sortiment": []
+		},
+		{
+			"id": "buchladen", "name": "Buchladen", "schild": "BÜCHER", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "modelle": ["buchladen", "haus_buch"], "form": "regal", "stufe": 100, "nur_passend": true, "gruppen": ["lesen"],
+			"sortiment": []
+		},
+		{
+			"id": "blumen", "name": "Blumenladen", "schild": "BLUMEN", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "modelle": ["blumenladen", "florist"], "form": "regal", "stufe": 100, "nur_passend": true, "gruppen": ["blumen"],
+			"sortiment": [
+				{"id": "pflanze_kaktus_klein", "art": "moebel"},
+				{"id": "pflanze_klein_busch", "art": "moebel"},
+				{"id": "pflanze_farn", "art": "moebel"},
+				{"id": "pflanze_monstera", "art": "moebel"}
+			]
+		},
+		{
+			"id": "spielwaren", "name": "Spielwaren", "schild": "SPIELWAREN", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "modelle": ["spielwaren"], "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "korb", "gruppen": ["spielzeug"],
+			"sortiment": []
+		},
+		{
+			"id": "schuhe", "name": "Schuhladen", "schild": "SCHUHE", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["schuhe", "schuhladen"], "form": "kleidung", "stufe": 100, "nur_passend": true,
+			"sortiment": [
+				{"id": "s_sneaker_weiss", "art": "kleidung", "name": "Sneaker Hell", "preis": 55, "teil": ["schuhe", "sneaker"], "farbe": ["schuhe", 7]},
+				{"id": "s_sneaker_schwarz", "art": "kleidung", "name": "Sneaker Schwarz", "preis": 55, "teil": ["schuhe", "sneaker"], "farbe": ["schuhe", 8]},
+				{"id": "s_hightop_lila", "art": "kleidung", "name": "High-Tops Lila", "preis": 79, "teil": ["schuhe", "hightop"], "farbe": ["schuhe", 4]},
+				{"id": "s_stiefel_schwarz", "art": "kleidung", "name": "Stiefel Schwarz", "preis": 98, "teil": ["schuhe", "stiefel"], "farbe": ["schuhe", 8]},
+				{"id": "s_sandalen", "art": "kleidung", "name": "Ledersandalen", "preis": 45, "teil": ["schuhe", "sandalen"], "farbe": ["schuhe", 6]},
+				{"id": "s_plateau", "art": "kleidung", "name": "Plateausneaker", "preis": 89, "teil": ["schuhe", "plateau"], "farbe": ["schuhe", 5]}
+			]
+		},
+		{
+			"id": "baumarkt", "name": "Baumarkt", "schild": "BAUMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 2, "modelle": ["baumarkt"], "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["baumarkt"],
+			"sortiment": [
+				{"id": "regal_niedrig_klein", "art": "moebel"},
+				{"id": "regal_niedrig_breit", "art": "moebel"},
+				{"id": "pendelleuchte_kugel", "art": "moebel"},
+				{"id": "tuer_weiss_glatt", "art": "moebel"},
+				{"id": "toilette_modern", "art": "moebel"},
+				{"id": "waschbecken", "art": "moebel"}
+			]
+		},
+		{
+			"id": "getraenkemarkt", "name": "Getränkemarkt", "schild": "GETRÄNKE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "modelle": ["getraenke"], "form": "regal", "stufe": 85, "nur_passend": true, "koerbe": "wagen", "gruppen": ["getraenke", "wein"],
+			"sortiment": []
+		},
+		{
+			"id": "elektro", "name": "Elektrofachgeschäft", "schild": "ELEKTRO", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["elektronik", "elektro", "kaufhaus"], "form": "elektro", "stufe": 100, "nur_passend": true, "gruppen": ["technik"],
+			"sortiment": [
+				{"id": "pc_monitor_standard", "art": "moebel"},
+				{"id": "pc_monitor_ultrawide", "art": "moebel"},
+				{"id": "pc_setup_laptop", "art": "moebel"},
+				{"id": "pc_tower_standard", "art": "moebel"},
+				{"id": "pc_tower_gaming", "art": "moebel"},
+				{"id": "spielkonsole_retro", "art": "moebel"},
+				{"id": "lautsprecher_stand_paar", "art": "moebel"},
+				{"id": "fernseher_wand_luxus", "art": "moebel"},
+				{"id": "waschmaschine", "art": "moebel"},
+				{"id": "kuehlschrank", "art": "moebel"},
+				{"id": "herd_freistehend", "art": "moebel"},
+				{"id": "schreibtischlampe_gelenk", "art": "moebel"}
+			]
+		},
+		{
+			"id": "kleidung_guenstig", "name": "Modediscounter", "schild": "KLEIDER", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "modelle": ["kleidung_billig"], "form": "kleidung", "stufe": 100, "nur_passend": true,
+			"sortiment": [
+				{"id": "g_tshirt_rot", "art": "kleidung", "name": "T-Shirt Rot", "preis": 8, "teil": ["oberteil", "tshirt"], "farbe": ["oberteil", 9]},
+				{"id": "g_tshirt_blau", "art": "kleidung", "name": "T-Shirt Blau", "preis": 8, "teil": ["oberteil", "tshirt"], "farbe": ["oberteil", 2]},
+				{"id": "g_tanktop", "art": "kleidung", "name": "Tanktop", "preis": 6, "teil": ["oberteil", "tanktop"], "farbe": ["oberteil", 7]},
+				{"id": "g_langarm", "art": "kleidung", "name": "Langarmshirt", "preis": 11, "teil": ["oberteil", "langarm"], "farbe": ["oberteil", 5]},
+				{"id": "g_shorts", "art": "kleidung", "name": "Shorts", "preis": 10, "teil": ["hose", "shorts"], "farbe": ["unterteil", 3]},
+				{"id": "g_leggings", "art": "kleidung", "name": "Leggings", "preis": 9, "teil": ["hose", "leggings"], "farbe": ["unterteil", 8]},
+				{"id": "g_hose", "art": "kleidung", "name": "Stoffhose", "preis": 14, "teil": ["hose", "hose"], "farbe": ["unterteil", 6]},
+				{"id": "g_sandalen", "art": "kleidung", "name": "Sandalen", "preis": 12, "teil": ["schuhe", "sandalen"], "farbe": ["schuhe", 6]},
+				{"id": "g_muetze", "art": "kleidung", "name": "Strickmütze", "preis": 7, "teil": ["kopfbedeckung", "muetze"], "farbe": ["kopfbedeckung", 9]},
+				{"id": "g_regenmantel", "art": "kleidung", "name": "Regenmantel", "preis": 25, "teil": ["jacke", "regenmantel"], "farbe": ["jacke", 4]}
+			]
+		},
+		{
+			"id": "kleidung_fein", "name": "Herren- & Damenmode", "schild": "MODEHAUS", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["kleidung_fein", "modehaus", "kaufhaus"], "form": "kleidung", "stufe": 100, "nur_passend": true,
+			"sortiment": [
+				{"id": "f_hemd_weiss", "art": "kleidung", "name": "Baumwollhemd Weiß", "preis": 110, "teil": ["oberteil", "hemd"], "farbe": ["oberteil", 7]},
+				{"id": "f_pulli_wolle", "art": "kleidung", "name": "Merinopullover", "preis": 140, "teil": ["oberteil", "pulli"], "farbe": ["oberteil", 1]},
+				{"id": "f_midirock", "art": "kleidung", "name": "Faltenrock", "preis": 130, "teil": ["hose", "midirock"], "farbe": ["unterteil", 1]},
+				{"id": "f_kleid", "art": "kleidung", "name": "Abendkleid", "preis": 260, "teil": ["hose", "kleid"], "farbe": ["unterteil", 9]},
+				{"id": "f_mantel_grau", "art": "kleidung", "name": "Wollmantel Grau", "preis": 320, "teil": ["jacke", "mantel"], "farbe": ["jacke", 3]},
+				{"id": "f_leder_braun", "art": "kleidung", "name": "Lederjacke Braun", "preis": 380, "teil": ["jacke", "leder"], "farbe": ["jacke", 6]},
+				{"id": "f_hut", "art": "kleidung", "name": "Filzhut", "preis": 90, "teil": ["kopfbedeckung", "hut"], "farbe": ["kopfbedeckung", 6]},
+				{"id": "f_stiefel", "art": "kleidung", "name": "Lederstiefel", "preis": 210, "teil": ["schuhe", "stiefel"], "farbe": ["schuhe", 8]}
+			]
+		},
+		{
+			"id": "kleidung_luxus", "name": "Couture", "schild": "COUTURE", "oeffnet": 11, "schliesst": 24, "anzahl": 2, "modelle": ["kleidung_luxus"], "form": "kleidung", "stufe": 100, "nur_passend": true,
+			"sortiment": [
+				{"id": "l_anzug", "art": "kleidung", "name": "Maßanzug", "preis": 890, "teil": ["outfit", "suit_m"]},
+				{"id": "l_hosenanzug", "art": "kleidung", "name": "Hosenanzug", "preis": 890, "teil": ["outfit", "suit_f"]},
+				{"id": "l_smart", "art": "kleidung", "name": "Designer-Zweiteiler", "preis": 740, "teil": ["outfit", "classy_m"]},
+				{"id": "l_ensemble", "art": "kleidung", "name": "Designer-Ensemble", "preis": 740, "teil": ["outfit", "classy_f"]},
+				{"id": "l_mantel", "art": "kleidung", "name": "Kaschmirmantel", "preis": 980, "teil": ["jacke", "mantel"], "farbe": ["jacke", 8]},
+				{"id": "l_bomber", "art": "kleidung", "name": "Seidenbomber", "preis": 620, "teil": ["jacke", "bomber"], "farbe": ["jacke", 1]},
+				{"id": "l_plateau", "art": "kleidung", "name": "Plateauschuhe", "preis": 450, "teil": ["schuhe", "plateau"], "farbe": ["schuhe", 9]}
+			]
+		},
+		{
+			"id": "lebensmittel", "name": "Späti & Lebensmittel", "schild": "SPÄTI", "oeffnet": 0, "schliesst": 0, "anzahl": 3, "modelle": ["spaeti", "kiosk", "lebensmittel", "marktzeile", "stadthaus_laden", "laden"], "form": "regal", "stufe": 120, "koerbe": "korb", "gruppen": ["getraenke", "suess", "lesen"],
+			"sortiment": [
+				{"id": "brot", "art": "gegenstand"},
+				{"id": "apfel", "art": "gegenstand"},
+				{"id": "milch", "art": "gegenstand"}
+			]
+		},
+		{
+			"id": "tierbedarf", "name": "Tierbedarf", "schild": "TIERBEDARF", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "modelle": ["tier", "zoo", "kraeuterladen", "laden"], "form": "regal", "koerbe": "korb", "gruppen": ["tier"],
+			"sortiment": []
+		},
+		{
+			"id": "moebel", "name": "Möbelhaus", "schild": "MÖBEL", "oeffnet": 9, "schliesst": 21, "anzahl": 2, "modelle": ["moebelhaus", "moebel", "einrichtung", "kaufhaus", "lagerhalle"], "form": "ausstellung",
+			"sortiment": []
+		},
+		{
+			"id": "bar", "name": "Theke", "schild": "", "oeffnet": 12, "schliesst": 5, "anzahl": 0, "modelle": [], "form": "karte",
 			"sortiment": [
 				{"id": "bier", "art": "verzehr", "preis": 4},
 				{"id": "cocktail", "art": "verzehr", "preis": 9},
@@ -90,8 +220,7 @@
 			]
 		},
 		{
-			"id": "club", "name": "Club-Bar", "schild": "", "oeffnet": 22, "schliesst": 5, "anzahl": 0,
-			"modelle": [],
+			"id": "club", "name": "Club-Bar", "schild": "", "oeffnet": 22, "schliesst": 5, "anzahl": 0, "modelle": [], "form": "karte",
 			"sortiment": [
 				{"id": "bier", "art": "verzehr", "preis": 5},
 				{"id": "cocktail", "art": "verzehr", "preis": 11},
@@ -100,8 +229,7 @@
 			]
 		},
 		{
-			"id": "tauchen", "name": "Tauch- & Badeladen", "schild": "TAUCHEN", "oeffnet": 9, "schliesst": 24, "anzahl": 2,
-			"modelle": ["tauch", "bootshaus", "angel", "sport", "laden"],
+			"id": "tauchen", "name": "Tauch- & Badeladen", "schild": "TAUCHEN", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "modelle": ["tauch", "bootshaus", "angel", "sport", "laden"], "form": "kleidung",
 			"sortiment": [
 				{"id": "bade_shorts", "art": "kleidung", "name": "Badeshorts", "preis": 30, "teil": ["outfit", "bade_shorts"], "farbe": ["unterteil", 2], "farben": [["jacke", 7]]},
 				{"id": "bade_boardshorts", "art": "kleidung", "name": "Boardshorts", "preis": 35, "teil": ["outfit", "bade_boardshorts"], "farbe": ["unterteil", 6], "farben": [["jacke", 0]]},
@@ -124,8 +252,7 @@
 			]
 		},
 		{
-			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0,
-			"modelle": [],
+			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0, "modelle": [], "form": "karte",
 			"sortiment": [
 				{"id": "limo", "art": "gegenstand", "preis": 2},
 				{"id": "wasser", "art": "gegenstand", "preis": 2},

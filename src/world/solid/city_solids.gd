@@ -10,6 +10,8 @@ static func build(
 	life: CityLife, graph: StreetGraph, plan: StreetPlanData, placed: Array[GlbPlacement]
 ) -> void:
 	life.solid_source = [graph, plan, placed]
+	YardModels.use(placed)
+	YardView.refresh(life)
 	if life.solids == null:
 		life.solids = SolidWorld.create()
 	var out := life.solids

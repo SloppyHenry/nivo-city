@@ -17,10 +17,13 @@ const ANSWERS: Array[String] = [
 	ResidentMessage.BEWOHNER_ANTWORT,
 	ResidentMessage.BEWOHNER_AUFTRAG,
 	NightMessage.NACHT_STAND,
+	StoreMessage.LADEN_STAND,
+	StoreMessage.LADEN_EREIGNIS,
 	InstrumentMessage.NACHT_KLANG,
 	PULT_STAND,
 	ParkingMessage.PARKEN_STAND,
 	ParkingMessage.PARKEN_UMGESETZT,
+	BoatMessage.LIST,
 ]
 
 const REQUESTS: Array[String] = [PULT_STELLEN]

@@ -439,11 +439,13 @@
 					"fahrzeughandel/gebrauchtwagenplatz",
 					"fahrzeughandel/schrottplatz",
 					"fahrzeughandel/werkstatt",
+					"freizeit/autokino",
 					"freizeit/bowlingcenter",
 					"freizeit/boxhalle",
 					"freizeit/fitnessstudio",
 					"freizeit/hallenbad",
 					"freizeit/spielhalle",
+					"freizeit/xxl_kino",
 					"haeuser/bungalow_modern",
 					"haeuser/flachbau_backstein",
 					"haeuser/flachbau_holz",
@@ -536,6 +538,10 @@
 					"villen/villa_backstein",
 					"villen/villa_lodge",
 					"villen/villa_modern",
+					"wachen/bld_feuerwehr",
+					"wachen/bld_klinik",
+					"wachen/bld_polizei",
+					"wachen/bld_rettungswache",
 					"wahrzeichen/broadway_bruecke",
 					"weltwahrzeichen/himmelsspindel",
 					"weltwahrzeichen/lumenbluete",
@@ -2229,6 +2235,15 @@
 					12.63
 				]
 			},
+			"freizeit/autokino": {
+				"height": 18.48,
+				"rect": [
+					-29.0,
+					-34.5,
+					58.0,
+					69.0
+				]
+			},
 			"freizeit/bowlingcenter": {
 				"height": 14.2,
 				"rect": [
@@ -2272,6 +2287,15 @@
 					-6.0,
 					14.0,
 					12.5
+				]
+			},
+			"freizeit/xxl_kino": {
+				"height": 22.39,
+				"rect": [
+					-28.37,
+					0.0,
+					57.29,
+					56.5
 				]
 			},
 			"haeuser/bungalow_modern": {
@@ -4110,6 +4134,42 @@
 					20.0
 				]
 			},
+			"wachen/bld_feuerwehr": {
+				"height": 14.5,
+				"rect": [
+					-9.5,
+					-8.0,
+					24.75,
+					16.0
+				]
+			},
+			"wachen/bld_klinik": {
+				"height": 16.08,
+				"rect": [
+					-17.0,
+					-12.5,
+					30.75,
+					26.25
+				]
+			},
+			"wachen/bld_polizei": {
+				"height": 17.75,
+				"rect": [
+					-15.75,
+					-9.0,
+					31.0,
+					17.75
+				]
+			},
+			"wachen/bld_rettungswache": {
+				"height": 14.0,
+				"rect": [
+					-9.75,
+					-7.25,
+					18.25,
+					14.5
+				]
+			},
 			"wahrzeichen/bahnsteige": {
 				"height": 7.25,
 				"rect": [
@@ -4610,6 +4670,7 @@
 			"gewaesser",
 			"zonen",
 			"orte",
+			"liegeplatz",
 			"starts",
 			"umgebung",
 			"rand",
@@ -4693,7 +4754,8 @@
 			"mission",
 			"laden",
 			"tankstelle",
-			"aussicht"
+			"aussicht",
+			"liegeplatz"
 		]
 	},
 	"plants": {

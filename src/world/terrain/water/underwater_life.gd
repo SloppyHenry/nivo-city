@@ -4,14 +4,17 @@ extends Node3D
 ## schools that swerve away from the camera. Only looks, nothing goes over the network; the
 ## schools' homes come from the position ([UnderwaterScatter.hash01]).
 
-const SCHOOL_CELL := 30.0
+const SCHOOL_CELL := 18.0
 const SCHOOL_SIZE := 22
-const SCHOOL_SHARE := 0.6
-const SHY := 2.5
+const SCHOOL_SHARE := 0.7
+const SHY := 1.6
+## Share of the fish with a glowing stripe; the rest stays calm so these stand out.
+const GLOW_SHARE := 0.2
 const SPECKS_FULL := 400
 const SPECKS_SIMPLE := 140
 
 const SPECK_SHADER: Shader = preload("res://src/world/terrain/water/underwater_speck.gdshader")
+const FISH_SHADER: Shader = preload("res://src/world/terrain/water/underwater_fish.gdshader")
 var _specks: GPUParticles3D
 var _bubbles: GPUParticles3D
 var _fish: MultiMeshInstance3D
@@ -25,6 +28,7 @@ func _ready() -> void:
 	var speck := ShaderMaterial.new()
 	speck.shader = SPECK_SHADER
 	speck.set_shader_parameter(&"color", Color(NeonPalette.WATER_SPARK, 0.16))
+	speck.set_shader_parameter(&"glow", NeonPalette.NEON_CYAN)
 	speck.render_priority = 127
 	(_specks.draw_pass_1 as QuadMesh).material = speck
 	_bubbles = _particles(18, 0.03, 2.5, Vector3(0.12, 0.05, 0.12), 0.6)
@@ -95,33 +99,26 @@ func _school(mm: MultiMesh, n: int, c: Vector2i, cam: Vector3) -> int:
 	var y := lerpf(w.bed + 0.5, w.level - 0.6, UnderwaterScatter.hash01(c, 10))
 	var phase := UnderwaterScatter.hash01(c, 11) * TAU + _t * 0.25
 	var center := Vector3(mid.x + cos(phase) * 5.0, y, mid.y + sin(phase) * 5.0)
-	var heading := Vector3(-sin(phase), 0.0, cos(phase))
+	var turn := Basis.looking_at(Vector3(-sin(phase), 0.0, cos(phase)))
 	for i: int in SCHOOL_SIZE:
 		if n >= mm.instance_count:
 			return n
 		var o := Vector3(
-			sin(i * 2.3 + _t) * 0.9, sin(i * 1.7 + _t * 1.3) * 0.3, cos(i * 3.1 + _t) * 0.9
+			sin(i * 2.3 + _t) * 1.3, sin(i * 1.7 + _t * 1.3) * 0.35, cos(i * 3.1 + _t) * 1.3
 		)
 		var p := center + o
 		var away := p - cam
 		if away.length() < SHY:
 			p = cam + away.normalized() * SHY
-		mm.set_instance_transform(n, Transform3D(Basis.looking_at(heading), p))
+		var size := 1.4 + 0.9 * UnderwaterScatter.hash01(c, 40 + i)
+		mm.set_instance_transform(n, Transform3D(turn.scaled(Vector3.ONE * size), p))
 		n += 1
 	return n
 
 
 func _make_fish() -> MultiMeshInstance3D:
 	var body := _fish_mesh()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.WATER.lerp(NeonPalette.MOON, 0.35)
-	mat.metallic = 0.6
-	mat.roughness = 0.35
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	# Muted blue-silver flank that still reads in the dark haze.
-	mat.emission_enabled = true
-	mat.emission = NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.4)
-	mat.emission_energy_multiplier = 0.2
+	var mat := _fish_material()
 	body.surface_set_material(0, mat)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -134,6 +131,17 @@ func _make_fish() -> MultiMeshInstance3D:
 	node.custom_aabb = AABB(Vector3(-1e5, -1e3, -1e5), Vector3(2e5, 2e3, 2e5))
 	add_child(node)
 	return node
+
+
+## Blue-silver flank; a few fish carry a glowing stripe ([code]underwater_fish.gdshader[/code]).
+static func _fish_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = FISH_SHADER
+	mat.set_shader_parameter(&"color", NeonPalette.WATER.lerp(NeonPalette.MOON, 0.35))
+	mat.set_shader_parameter(&"flank", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.4))
+	mat.set_shader_parameter(&"glow", NeonPalette.NEON_CYAN)
+	mat.set_shader_parameter(&"glow_share", GLOW_SHARE)
+	return mat
 
 
 func _particles(

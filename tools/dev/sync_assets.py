@@ -29,6 +29,7 @@ MODELS = REPO / "assets" / "models"
 
 # Package -> target group (from the READMEs of the Blender packages).
 PACKAGE_GROUPS = {
+    "nivocity-kino": "freizeit",
     "neonpixel-altstadt": "altstadt",
     "neonpixel-bahnhofsviertel": "bahnhofsviertel",
     "neonpixel-baeume": "baeume",
@@ -109,6 +110,7 @@ PACKAGE_GROUPS = {
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
+    "nivocity-wachen": "wachen",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",

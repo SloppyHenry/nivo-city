@@ -146,7 +146,10 @@ fn umzuege(typ: &str, moebel: &[Stueck]) -> Vec<Umzug> {
 /// Pieces of a bought flat that stand in a wall or built-in unit now: the nearest free
 /// spot, else taken out (returned with what stood on them).
 fn ausweichen(stand: &mut WohnungStand) -> Vec<Stueck> {
-    let rects = super::wohnung_raum::hindernisse(&stand.typ);
+    if super::wohnung_waende::ist_heim(&stand.typ) {
+        return Vec::new();
+    }
+    let sperren = super::wohnung_raum::sperren(&stand.typ);
     let spec = kat::raum(&stand.typ);
     let mut raus = Vec::new();
     for uid in stand
@@ -162,14 +165,14 @@ fn ausweichen(stand: &mut WohnungStand) -> Vec<Stueck> {
         let Some(def) = kat::moebel_by_id(&alt.teil) else {
             continue;
         };
-        if !e::in_wand(&rects, &alt) {
+        if !e::in_wand(&sperren, &alt) {
             continue;
         }
         let frei = ringe().find_map(|(dx, dz)| {
             let mut neu = alt.clone();
             neu.x = ((alt.x + dx) * 100.0).round() / 100.0;
             neu.z = ((alt.z + dz) * 100.0).round() / 100.0;
-            let passt = !e::in_wand(&rects, &neu)
+            let passt = !e::in_wand(&sperren, &neu)
                 && e::pruefen(&neu, def, spec, &stand.moebel, Some(&uid)).is_ok();
             passt.then_some(neu)
         });

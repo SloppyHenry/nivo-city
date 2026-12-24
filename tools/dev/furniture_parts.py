@@ -5,8 +5,9 @@ furniture_parts.py            writes native/rust/src/leben/moebel_teile.json and
                               resources/interiors/moebel_zubehoer.json
 furniture_parts.py --check    only compares
 
-Both come from the extras of the GLBs in assets/models/innen/wohnungsmoebel. A control is one thing
-to press: {"id", "art", "name", "an" (as the model stands), "ort" (middle, piece space),
+Both come from the extras of the GLBs in assets/models/innen/wohnungsmoebel and of the pieces the
+catalog shares with other buildings. A control is one thing to press: {"id", "art", "name", "an"
+(as the model stands), "ort" (middle, seen from the spot of the piece),
 "bewegt": [[part, "dreh", axis, degrees] | [part, "weg", way in m]], "zeigt": [parts],
 "versteckt": [parts], "dreht": [[part, axis, seconds per turn]]}. Run it after every new export.
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 MODELS = REPO / "assets/models/innen/wohnungsmoebel"
+CATALOG = REPO / "native/rust/src/leben/wohnungsmoebel_katalog.json"
 THINGS = REPO / "assets/models/innen/haushalt"
 CONTROLS = REPO / "native/rust/src/leben/moebel_teile.json"
 GOODS = REPO / "resources/interiors/moebel_zubehoer.json"
@@ -46,6 +48,7 @@ PASSIVE = ("schmutz", "glimm", "anzeige")
 # What a running device is called, by the start of the piece's name.
 DEVICES = {
     "aquarium": "Aquariumlicht",
+    "apothekenschrank": "Beleuchtung",
     "arcade": "Automat",
     "bad_spiegel": "Spiegellicht",
     "bett": "Leselicht",
@@ -55,15 +58,22 @@ DEVICES = {
     "holo": "Hologramm",
     "kaffeemaschine": "Kaffeemaschine",
     "kamin": "Kaminfeuer",
+    "kleiderwand": "Beleuchtung",
+    "kuehlschrank_getraenke": "Beleuchtung",
     "mikrowelle": "Mikrowelle",
     "pc_monitor": "Bildschirm",
     "pc_tower": "Computer",
+    "regal_fein": "Beleuchtung",
+    "schmuckvitrine": "Beleuchtung",
     "schreibtisch_": "Bildschirm",
+    "schuhregal": "Beleuchtung",
     "spiegel": "Spiegellicht",
     "spielkonsole": "Konsole",
+    "tiefkuehltruhe": "Beleuchtung",
     "toaster": "Toaster",
     "wand_neonschild": "Neonschild",
     "wasch": "Waschmaschine",
+    "weinregal": "Beleuchtung",
 }
 
 
@@ -122,8 +132,8 @@ def spin(part: str, e: dict) -> list:
 class Piece:
     """One piece of furniture: its parts and the controls made of them."""
 
-    def __init__(self, path: Path) -> None:
-        self.id = path.stem
+    def __init__(self, path: Path, shift: list) -> None:
+        self.id, self.shift = path.stem, shift
         gltf = read(path)
         self.extras, self.parts, self.boxes = {}, {}, {}
         for node in gltf["nodes"]:
@@ -157,7 +167,7 @@ class Piece:
         low, high = self.boxes[main] or ([0, 0, 0], [0, 0, 0])
         entry = {"id": ident or main, "art": art, "name": name}
         entry["an"] = bool(show) and self.parts[show[0]].get("standard_an", True) is not False
-        entry["ort"] = [round((low[k] + high[k]) / 2, 3) for k in range(3)]
+        entry["ort"] = [round((low[k] + high[k]) / 2 - self.shift[k], 3) for k in range(3)]
         moves = [m for m in (motion(p, self.parts[p]) for p in move) if m]
         turns = [spin(p, self.parts[p]) for p in turn]
         for key, value in (("bewegt", moves), ("zeigt", show), ("versteckt", hide), ("dreht", turns)):
@@ -225,7 +235,9 @@ class Piece:
         if "waesche_haengt" in show:
             self.add("waesche", "Wäsche", show=show)
         elif show or turn or move:
-            name = next((v for k, v in DEVICES.items() if self.id.startswith(k)), "Gerät")
+            lamp = any(k in self.id for k in ("leuchte", "lampe"))
+            name = next((v for k, v in DEVICES.items() if self.id.startswith(k)), "")
+            name = name or ("Licht" if lamp else "Gerät")
             self.add("geraet", name, move, show, turn=turn, at=[*show, *turn, *move][0], ident="geraet")
 
     def clock(self) -> list:
@@ -251,8 +263,11 @@ class Piece:
 
 def collect() -> tuple[dict, dict]:
     controls, goods = {}, {}
-    for path in sorted(MODELS.glob("*.glb")):
-        piece = Piece(path)
+    catalog = {m["id"]: m for m in json.loads(CATALOG.read_text(encoding="utf-8"))}
+    shared = [m for m in catalog.values() if m["ordner"] != MODELS.name]
+    paths = [*MODELS.glob("*.glb"), *(MODELS.parent / m["ordner"] / f"{m['id']}.glb" for m in shared)]
+    for path in sorted(paths, key=lambda p: p.stem):
+        piece = Piece(path, catalog.get(path.stem, {}).get("versatz", [0, 0, 0]))
         found = piece.controls()
         if found:
             controls[piece.id] = found

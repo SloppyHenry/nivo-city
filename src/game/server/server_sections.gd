@@ -9,7 +9,7 @@ const NAME_LENGTH := 16
 const DEFAULT_AVATAR_SEED := 4242
 ## Highest value of `modus` ([enum PlayerModeSwitch.Mode]). Deliberately without a reference to the
 ## class: [SaveGame] should compile without the game world and autoloads.
-const MAX_MODE := 3  # TAXI
+const MAX_MODE := 4  # BOOT
 ## A taxi ride is not resumed: whoever left in a taxi comes back on foot.
 const TAXI_MODE := 3
 const FOOT_MODE := 1
