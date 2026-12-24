@@ -20,8 +20,7 @@ signal phone_shown(player_id: String, look: Dictionary)
 signal corrected(spot: Dictionary)
 ## Chat line from the server; empty [param from_name] = message from the server.
 signal chat_received(id: int, from_name: String, text: String)
-## The admin service deleted chat line [param id].
-signal chat_removed(id: int)
+signal chat_removed(id: int)  # the admin service deleted this chat line
 signal disconnected(reason: String)  # the network connection has ended; once
 signal traffic_received(data: String)  # traffic state ([TrafficCodec], Base64)
 ## Apartment state from the server ([HomeMessage]).

@@ -79,6 +79,7 @@ static func attach(world: Node) -> void:
 	workshop.name = "Werkstatt"
 	world.add_child(workshop)
 	workshop.setup(interiors.home, modes, world.get_node("Hud"), client)
+	BoatSetup.wire(world, client, others)
 	PetSetup.attach(world, client, interiors, others)
 	HomeLink.wire(interiors, client, world.get_node("Hud"))
 	var sweep := SweepGame3D.new()

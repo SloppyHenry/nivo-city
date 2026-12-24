@@ -22,6 +22,9 @@ const INSTRUMENT_VERBS: Dictionary = {
 	InstrumentTones.ORGAN: "Orgel spielen", InstrumentTones.PIANO: "Klavier spielen"
 }
 
+## The own figure has taken its place at [param at] (world).
+signal placed(at: Vector3)
+
 var venues: NightVenues
 var life: NightLife
 var client: GameClient
@@ -233,6 +236,8 @@ func _place(who: String, v: NightVenues.Venue, stand: int) -> void:
 	pose.venue = v
 	pose.stand = stand
 	_poses[who] = pose
+	if who == client.state.player_id and stand >= 0:
+		placed.emit(v.spot(stand))
 
 
 func _drink(who: String, ware: String) -> void:
