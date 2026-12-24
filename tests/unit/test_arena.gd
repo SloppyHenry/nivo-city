@@ -182,22 +182,6 @@ func test_figure_of_the_audience_is_cheap() -> void:
 	assert_almost_eq(mesh.get_aabb().size.y, 1.67, 0.1)
 
 
-## The model names its tiled textures only; one without a picture keeps its plain color.
-func test_named_surfaces_get_their_tiles() -> void:
-	var root := Node3D.new()
-	for motif: String in ["beton_hell", "gibt_es_nicht"]:
-		var mesh := _mesh(root, "arena_" + motif)
-		var plain := StandardMaterial3D.new()
-		plain.resource_name = TiledSurfaces.SLOT + motif
-		(mesh.mesh as BoxMesh).material = plain
-	var missing := TiledSurfaces.dress(root, HomeSurfaceLook.DIR)
-	assert_eq(missing, PackedStringArray(["gibt_es_nicht"]))
-	var tiled := (root.get_child(0) as MeshInstance3D).get_active_material(0) as StandardMaterial3D
-	assert_true(tiled.albedo_texture != null and tiled.normal_enabled, "both pictures")
-	assert_true((root.get_child(1) as MeshInstance3D).get_surface_override_material(0) == null)
-	root.free()
-
-
 ## The shader takes this many colors for hair and faces.
 func test_colors_of_the_figures_fill_the_shader() -> void:
 	for part: StringName in [&"hair", &"face"]:

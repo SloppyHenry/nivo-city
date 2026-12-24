@@ -21,6 +21,13 @@ const MASK_EVERY := 0.4
 const LOOK_EVERY := 1.0
 ## Loss per step (step shader `damping`).
 const DAMPING := 0.985
+## Smoothing of the velocity (biharmonic, removes the finest ripples; stable while
+## 8 * c² + 128 * SMOOTH - 3 <= 1 / DAMPING) and breaking: from BREAK_FROM m height the loss
+## grows softly, at BREAK_FULL m a step keeps only 1 - BREAK_LOSS.
+const SMOOTH := 0.003
+const BREAK_FROM := 0.8
+const BREAK_FULL := 1.5
+const BREAK_LOSS := 0.3
 
 var grid := WaveGrid.new(FULL.x, FULL.y, FULL.z)
 var sources := WaveSources.new()
@@ -90,6 +97,8 @@ func _build(full: bool) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = STEP_SHADER
 		m.set_shader_parameter(&"texels", float(lv.x))
+		m.set_shader_parameter(&"ripple_smooth", SMOOTH)
+		m.set_shader_parameter(&"break_at", Vector3(BREAK_FROM, BREAK_FULL, BREAK_LOSS))
 		m.set_shader_parameter(&"mask", _mask)
 		rect.material = m
 		v.add_child(rect)
