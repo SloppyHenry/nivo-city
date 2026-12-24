@@ -30,6 +30,7 @@
 		"nachtleben/techno_club": "named",
 		"vergnuegen/karaoke": "named",
 		"industrie/werkstor": "gate",
+		"industrie/containerstapel": "gate",
 		"industrie": "works",
 		"werkviertel": "works",
 		"hafen": "works",
