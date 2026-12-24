@@ -8,8 +8,8 @@ extends Node
 const SAMPLE_INTERVAL := 0.25
 ## Values follow the samples this fast (per second), so steps never show.
 const FOLLOW := 0.8
-## Streets never dry out completely: the wet night look stays (dew, puddles).
-const MIN_WET := 0.35
+## Streets never dry out: puddles and gloss carry the neon onto the ground, rain adds a little.
+const MIN_WET := 0.85
 ## Cloud threshold of the sky shader for no clouds and full cover.
 const CLOUD_CLEAR := 0.72
 const CLOUD_FULL := 0.18

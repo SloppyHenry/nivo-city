@@ -1,13 +1,10 @@
 // Car tail light spot: one MultiMesh plane per car behind it.
 // INSTANCE_CUSTOM: r = energy, b = opacity. Instance color = light color.
-// Radial falloff as in ground_glow.gdshader. The low beam is a light volume
+// Runs out very softly: red saturates early and would show a disc. The low beam is a light volume
 // (vehicle_beam_volume.gdshader).
 shader_type spatial;
 // fog_disabled: fog on an additive plane would show the whole plane as a box.
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled;
-
-// 0 = straight falloff with a visible rim, 1 = runs out softly.
-uniform float soft = 0.0;
 
 varying float energy;
 varying float opacity;
@@ -23,7 +20,6 @@ void vertex() {
 
 void fragment() {
 	float d = clamp(length(UV - vec2(0.5)) * 2.0, 0.0, 1.0);
-	float round_edge = (1.0 - d * d) * (1.0 - d * d) * (1.0 - 0.45 * d);
-	float fade = mix(clamp(1.0 - 1.3 * d, 0.0, 1.0), round_edge, soft);
+	float fade = pow(1.0 - d * d, 3.0) * (1.0 - 0.45 * d);
 	ALBEDO = srgb_to_linear(COLOR.rgb) * fade * opacity * energy;
 }

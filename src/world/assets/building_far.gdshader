@@ -9,8 +9,8 @@ uniform float energy_scale = 4.0;
 // Far never glows brighter than near (otherwise light balls around roof lights on the switch).
 uniform float max_energy = 0.9;
 // Neon (energy from 1.5 up) may, and windows follow the near stage.
-uniform float neon_max = 0.9;
-uniform float window_level = 1.0;
+uniform float neon_max = 0.875;
+uniform float window_level = 0.42;
 const float NEON_FROM = 1.5;
 // Match with the near stage, per model (linear).
 uniform vec3 gain = vec3(1.0);

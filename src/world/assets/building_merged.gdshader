@@ -16,8 +16,8 @@ uniform float foliage_self_light = 0.16;
 uniform float emission_peak = 1.1;
 // The same for neon (energy from 1.5 up), so signs and tubes stand out against windows,
 // and the overall strength of both.
-uniform float neon_peak = 1.1;
-uniform float window_level = 1.0;
+uniform float neon_peak = 1.25;
+uniform float window_level = 0.42;
 const float NEON_FROM = 1.5;
 
 varying float v_energy;

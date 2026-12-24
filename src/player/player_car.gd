@@ -18,9 +18,9 @@ const NEAR_OUTSIDE: float = 0.05
 ## Headlights: range, cone angle, energy and specular (soft enough not to blow out snow/cars).
 const LIGHT_RANGE: float = 26.0
 const LIGHT_ANGLE: float = 36.0
-const LIGHT_ENERGY: float = 1.0
+const LIGHT_ENERGY: float = 0.35
 const LIGHT_SPECULAR: float = 0.15
-const LIGHT_ATTENUATION: float = 1.4
+const LIGHT_ATTENUATION: float = 0.8
 ## Position of the headlight on the car.
 const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
 ## Effect radius of the player car for plant touches.

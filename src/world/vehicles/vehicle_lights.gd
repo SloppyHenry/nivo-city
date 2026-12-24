@@ -4,7 +4,7 @@ extends Node3D
 ##
 ## The low beam is a light volume per car ([VehicleBeamVolumes]) that also
 ## lights kerbs, walls and trees; the red spot behind is one plane per car in
-## a [MultiMeshInstance3D], 2.5 times brighter when braking. Both sit rigidly
+## a [MultiMeshInstance3D], brighter when braking. Both sit rigidly
 ## in the car frame, the lamps come from the model (`scheinwerfer_m`). The cars nearest
 ## the camera get real headlights ([constant SPOT_COUNTS] per light quality),
 ## blended as in [LightBudget].
@@ -15,9 +15,9 @@ const BEAM_SHADER: Shader = preload("res://assets/shaders/vehicle_beam.gdshader"
 const LAMP_HALF: float = 0.65
 const LAMP_FRONT: float = 1.9
 ## Tail light spot: width, length, opacity.
-const REAR_WIDTH: float = 2.0
-const REAR_LENGTH: float = 1.5
-const REAR_OPACITY: float = 0.28
+const REAR_WIDTH: float = 2.8
+const REAR_LENGTH: float = 2.4
+const REAR_OPACITY: float = 0.12
 ## Tail light energy when decelerating and in normal operation.
 const BRAKE_FACTOR: float = 1.8
 const PLAIN_ENERGY: float = 1.0
@@ -28,9 +28,9 @@ const BEAM_Y: float = 0.05
 ## Real headlights: range, angle, energy, specular, height, and downward tilt (radians).
 const SPOT_RANGE: float = 22.0
 const SPOT_ANGLE: float = 36.0
-const SPOT_ENERGY: float = 0.85
+const SPOT_ENERGY: float = 0.2
 const SPOT_SPECULAR: float = 0.15
-const SPOT_ATTENUATION: float = 1.6
+const SPOT_ATTENUATION: float = 0.8
 const SPOT_HEIGHT: float = 0.7
 const SPOT_PITCH: float = 0.07
 ## Number of real headlights per light_quality level (LOW … ULTRA).
@@ -87,7 +87,7 @@ static func rear_local(half_length: float = HALF_CAR_LENGTH) -> Transform3D:
 	return Transform3D(basis, Vector3(0.0, BEAM_Y, -(half_length + REAR_LENGTH * HALF)))
 
 
-## The tail light energy: 2.5 times when decelerating.
+## The tail light energy, higher when decelerating.
 static func rear_energy(braking: bool) -> float:
 	return BRAKE_FACTOR if braking else PLAIN_ENERGY
 

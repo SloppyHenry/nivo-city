@@ -53,13 +53,13 @@
 		"partyschiff": "none"
 	},
 	"quarters": {
-		"": {"factor": 0.8, "colors": ["cyan", "violet", "pink", "yellow"]},
-		"TÜRMEVIERTEL": {"factor": 1.2, "colors": ["cyan", "pink", "violet", "yellow"]},
-		"BAHNHOFSVIERTEL": {"factor": 1.2, "colors": ["pink", "cyan", "yellow", "green"]},
-		"KULTURMEILE": {"factor": 1.0, "colors": ["violet", "yellow", "cyan"]},
-		"ALTSTADT": {"factor": 0.7, "colors": ["yellow", "violet", "green"]},
-		"WOHNBLOCKS": {"factor": 0.6, "colors": ["cyan", "violet", "green"]},
-		"INDUSTRIE": {"factor": 0.8, "colors": ["orange", "cyan", "yellow"]},
-		"INDUSTRIE_OST": {"factor": 0.7, "colors": ["orange", "cyan", "yellow"]}
+		"": {"factor": 2.08, "colors": ["cyan", "violet", "pink", "yellow"]},
+		"TÜRMEVIERTEL": {"factor": 3.12, "colors": ["cyan", "pink", "violet", "yellow"]},
+		"BAHNHOFSVIERTEL": {"factor": 3.12, "colors": ["pink", "cyan", "yellow", "green"]},
+		"KULTURMEILE": {"factor": 2.6, "colors": ["violet", "yellow", "cyan"]},
+		"ALTSTADT": {"factor": 1.82, "colors": ["yellow", "violet", "green"]},
+		"WOHNBLOCKS": {"factor": 1.56, "colors": ["cyan", "violet", "green"]},
+		"INDUSTRIE": {"factor": 2.08, "colors": ["orange", "cyan", "yellow"]},
+		"INDUSTRIE_OST": {"factor": 1.82, "colors": ["orange", "cyan", "yellow"]}
 	}
 }

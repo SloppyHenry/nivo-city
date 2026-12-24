@@ -7,7 +7,7 @@ render_mode unshaded, shadows_disabled;
 uniform sampler2D atlas : source_color, filter_nearest_mipmap, repeat_disable;
 // Place of every picture in the atlas (0..1): x, y, width, height.
 uniform vec4 pictures[96];
-uniform float energy = 2.0;
+uniform float energy = 1.2;
 uniform float swell = 1.0;
 uniform float rim_m = 0.07;
 

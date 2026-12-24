@@ -23,11 +23,38 @@ const LIGHT_DOWN := 0.6
 ## Share of the light of yellow and green signs.
 const WEAK_SHINE := 0.45
 
-## Places and colors of the brightest signs for [method LightBudget.add_sources].
+## Places and colors of the brightest signs for [method LightBudget.add_signs].
 var light_points: Array[Vector3] = []
 var light_colors: Array[Color] = []
 var tubes := 0
 var signs := 0
+## Materials that swell slowly.
+var _alive: Array[ShaderMaterial] = []
+
+
+## Hangs the neon of [param houses] into [param scene]; its signs shine through the lamps'
+## [param budget]. Nothing happens without the native library.
+static func attach(scene: Node3D, houses: Array[GlbPlacement], budget: LightBudget) -> void:
+	var neon := build(houses)
+	if neon == null:
+		return
+	scene.add_child(neon)
+	if budget != null:
+		budget.add_signs(neon.light_points, neon.light_colors)
+
+
+func _ready() -> void:
+	Settings.changed.connect(_on_settings_changed)
+	_on_settings_changed(&"display")
+
+
+## The option against flashing light also stops the slow swelling of tubes and signs.
+func _on_settings_changed(section: StringName) -> void:
+	if section != &"display":
+		return
+	var swell := 0.0 if Settings.data.display.reduce_flashing else 1.0
+	for mat: ShaderMaterial in _alive:
+		mat.set_shader_parameter(&"swell", swell)
 
 
 ## Neon for [param houses]; null without the native library.
@@ -97,8 +124,9 @@ static func bake(mesh: ArrayMesh) -> PackedFloat32Array:
 func _fill(plan: Dictionary) -> void:
 	var palette := NeonPalette.NEON_COLORS
 	var box := BoxMesh.new()
-	tubes = _batch("Tubes", box, plan["tubes"], palette, _material(TUBE_SHADER), 1)
-	signs = _batch("Signs", box, plan["signs"], palette, _sign_material(), 1)
+	_alive = [_material(TUBE_SHADER), _sign_material()]
+	tubes = _batch("Tubes", box, plan["tubes"], palette, _alive[0], 1)
+	signs = _batch("Signs", box, plan["signs"], palette, _alive[1], 1)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE
 	for i: int in (plan["pools"]["transforms"] as Array).size():
@@ -138,7 +166,7 @@ func _lights(items: Dictionary, palette: Array[Color]) -> void:
 		var out := t.basis.z.normalized() if kind == "band" else Vector3.ZERO
 		var foot := t.origin.y - t.basis.y.length() * 0.5 - LIGHT_DOWN
 		var at := Vector3(t.origin.x, foot, t.origin.z) + out * LIGHT_OUT
-		light_points.append(at - Vector3.UP * LightBudget.LIGHT_HEIGHT)
+		light_points.append(at)
 		light_colors.append(_shine(palette[items["colors"][i]]))
 
 

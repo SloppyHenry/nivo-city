@@ -72,6 +72,7 @@ func _build_life() -> void:
 	life.defer_traffic = true
 	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
 	KitLamps.light(life.lamps.budget, buildings.kit)
+	CityNeon.attach(scene, buildings.placements, life.lamps.budget)
 	DensityControl.attach(life)
 
 

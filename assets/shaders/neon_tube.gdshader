@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
 
-uniform float energy = 2.2;
+uniform float energy = 1.2;
 // 0 = no swelling at all (option against flashing light).
 uniform float swell = 1.0;
 // A tube never gets thinner than this share of its distance, so it neither breaks into dots

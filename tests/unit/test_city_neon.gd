@@ -76,3 +76,18 @@ func test_block_gets_places_and_neon_stays_near_it() -> void:
 func test_same_houses_same_neon() -> void:
 	var text := FileAccess.get_file_as_string(CityNeon.CONFIG)
 	assert_eq(_plan(text, 12), _plan(text, 12))
+
+
+## The option against flashing light stops the swelling, and only while it is on.
+func test_option_stops_the_swelling() -> void:
+	var none: Array[GlbPlacement] = []
+	var neon := CityNeon.build(none)
+	assert_true(neon != null, "native library missing")
+	var before := Settings.data.display.reduce_flashing
+	for on: bool in [true, false]:
+		Settings.data.display.reduce_flashing = on
+		neon._on_settings_changed(&"display")
+		for mat: ShaderMaterial in neon._alive:
+			assert_eq(mat.get_shader_parameter(&"swell"), 0.0 if on else 1.0)
+	Settings.data.display.reduce_flashing = before
+	neon.free()
