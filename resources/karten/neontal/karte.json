@@ -1730,6 +1730,48 @@
 			"x": -162.0,
 			"z": -479.0,
 			"y": 0.0
+		},
+		{
+			"id": 315.0,
+			"x": 541.0,
+			"z": -356.4,
+			"y": 0.0
+		},
+		{
+			"id": 316.0,
+			"x": 541.0,
+			"z": -337.6,
+			"y": 0.0
+		},
+		{
+			"id": 317.0,
+			"x": 541.0,
+			"z": -347.0,
+			"y": 0.0
+		},
+		{
+			"id": 318.0,
+			"x": 474.0,
+			"z": -347.0,
+			"y": 0.0
+		},
+		{
+			"id": 319.0,
+			"x": 474.0,
+			"z": -356.4,
+			"y": 0.0
+		},
+		{
+			"id": 320.0,
+			"x": 474.0,
+			"z": -337.6,
+			"y": 0.0
+		},
+		{
+			"id": 321.0,
+			"x": 458.2,
+			"z": -347.0,
+			"y": 0.0
 		}
 	],
 	"segmente": [
@@ -11104,6 +11146,60 @@
 			"kind": "parkweg",
 			"name": "Strandweg",
 			"points": []
+		},
+		{
+			"id": 212.0,
+			"a": 315.0,
+			"b": 317.0,
+			"class": "FOOTPATH",
+			"kind": "parkweg",
+			"name": "",
+			"points": []
+		},
+		{
+			"id": 213.0,
+			"a": 316.0,
+			"b": 317.0,
+			"class": "FOOTPATH",
+			"kind": "parkweg",
+			"name": "",
+			"points": []
+		},
+		{
+			"id": 214.0,
+			"a": 317.0,
+			"b": 318.0,
+			"class": "FOOTPATH",
+			"kind": "parkweg",
+			"name": "",
+			"points": []
+		},
+		{
+			"id": 215.0,
+			"a": 319.0,
+			"b": 318.0,
+			"class": "FOOTPATH",
+			"kind": "parkweg",
+			"name": "",
+			"points": []
+		},
+		{
+			"id": 216.0,
+			"a": 320.0,
+			"b": 318.0,
+			"class": "FOOTPATH",
+			"kind": "parkweg",
+			"name": "",
+			"points": []
+		},
+		{
+			"id": 217.0,
+			"a": 318.0,
+			"b": 321.0,
+			"class": "FOOTPATH",
+			"kind": "parkweg",
+			"name": "",
+			"points": []
 		}
 	],
 	"gebiete": [
@@ -12970,6 +13066,263 @@
 	],
 	"braucht": [
 		"liegeplatz",
-		"orte"
-	]
+		"orte",
+		"ubahn"
+	],
+	"ubahn": {
+		"bahnhoefe": [
+			{
+				"art": "flach",
+				"aufgaenge": [
+					{
+						"art": "treppe",
+						"platz": "a"
+					},
+					{
+						"art": "treppe",
+						"platz": "b"
+					},
+					{
+						"art": "treppe",
+						"platz": "c"
+					},
+					{
+						"art": "treppe",
+						"platz": "d"
+					}
+				],
+				"h": 2.034443,
+				"id": 1.0,
+				"module": 4.0,
+				"name": "Parktor",
+				"wand": "beton",
+				"x": -144.0,
+				"y": -5.95,
+				"z": 310.0
+			},
+			{
+				"art": "flach",
+				"aufgaenge": [
+					{
+						"art": "treppe",
+						"platz": "a"
+					},
+					{
+						"art": "treppe",
+						"platz": "b"
+					},
+					{
+						"art": "treppe",
+						"platz": "c"
+					},
+					{
+						"art": "treppe",
+						"platz": "d"
+					}
+				],
+				"h": 2.034443,
+				"id": 2.0,
+				"module": 4.0,
+				"name": "Funkenplatz",
+				"wand": "fliesen",
+				"x": -56.75,
+				"y": -5.95,
+				"z": 135.5
+			},
+			{
+				"art": "flach",
+				"aufgaenge": [
+					{
+						"art": "treppe",
+						"platz": "a"
+					},
+					{
+						"art": "treppe",
+						"platz": "b"
+					},
+					{
+						"art": "treppe",
+						"platz": "c"
+					},
+					{
+						"art": "treppe",
+						"platz": "d"
+					}
+				],
+				"h": 2.034443,
+				"id": 4.0,
+				"module": 4.0,
+				"name": "Glimmerplatz",
+				"wand": "glas",
+				"x": 56.5,
+				"y": -5.95,
+				"z": -91.0
+			},
+			{
+				"art": "flach",
+				"aufgaenge": [
+					{
+						"art": "treppe",
+						"platz": "a"
+					},
+					{
+						"art": "treppe",
+						"platz": "b"
+					},
+					{
+						"art": "treppe",
+						"platz": "c"
+					},
+					{
+						"art": "treppe",
+						"platz": "d"
+					}
+				],
+				"h": 2.034443,
+				"id": 6.0,
+				"module": 4.0,
+				"name": "Opernplatz",
+				"wand": "fliesen",
+				"x": 144.75,
+				"y": -5.95,
+				"z": -267.5
+			},
+			{
+				"art": "flach",
+				"aufgaenge": [
+					{
+						"art": "treppe",
+						"platz": "a"
+					},
+					{
+						"art": "treppe",
+						"platz": "b"
+					},
+					{
+						"art": "treppe",
+						"platz": "c"
+					},
+					{
+						"art": "treppe",
+						"platz": "d"
+					}
+				],
+				"h": 0.0,
+				"id": 8.0,
+				"module": 4.0,
+				"name": "Konzertarena",
+				"wand": "glas",
+				"x": 507.5,
+				"y": -5.95,
+				"z": -347.0
+			}
+		],
+		"linien": [
+			{
+				"farbe": "22e7ff",
+				"halte": [
+					1.0,
+					2.0,
+					4.0,
+					6.0,
+					8.0
+				],
+				"id": 1.0,
+				"name": "U1 Broadway",
+				"takt": 120.0,
+				"wagen": 4.0,
+				"zug": "alt"
+			}
+		],
+		"strecken": [
+			{
+				"a": [
+					1.0,
+					0.0
+				],
+				"b": [
+					2.0,
+					1.0
+				],
+				"id": 3.0,
+				"profil": [
+					[
+						0.0,
+						-5.95
+					],
+					[
+						131.097,
+						-5.95
+					]
+				],
+				"punkte": []
+			},
+			{
+				"a": [
+					2.0,
+					0.0
+				],
+				"b": [
+					4.0,
+					1.0
+				],
+				"id": 5.0,
+				"profil": [
+					[
+						0.0,
+						-5.95
+					],
+					[
+						189.235,
+						-5.95
+					]
+				],
+				"punkte": []
+			},
+			{
+				"a": [
+					4.0,
+					0.0
+				],
+				"b": [
+					6.0,
+					1.0
+				],
+				"id": 7.0,
+				"profil": [
+					[
+						0.0,
+						-5.95
+					],
+					[
+						133.333,
+						-5.95
+					]
+				],
+				"punkte": []
+			},
+			{
+				"a": [
+					6.0,
+					0.0
+				],
+				"b": [
+					8.0,
+					0.0
+				],
+				"id": 9.0,
+				"profil": [
+					[
+						0.0,
+						-5.95
+					],
+					[
+						363.628,
+						-5.95
+					]
+				],
+				"punkte": []
+			}
+		]
+	}
 }
