@@ -11,6 +11,8 @@ const PLACE := Rect2(16, 104, 172, 186)
 const COLUMNS := 2
 const ROWS := 5
 const TILE := Vector2(76, 27)
+## Least difference in brightness between a motif and the ground behind it.
+const CONTRAST := 0.15
 
 ## The choices as in [method WorkshopCatalog.choices]; the first takes the layer off.
 var list: Array[Dictionary] = []
@@ -98,12 +100,13 @@ func show_choice(on: bool, at: int, paint: Color) -> void:
 
 
 func _tile(i: int, paint: Color) -> Control:
+	var behind := _behind(str(list[i]["wert"]), paint)
 	var tile := Control.new()
 	tile.custom_minimum_size = TILE
 	tile.tooltip_text = str(list[i]["name"])
 	tile.draw.connect(
 		func() -> void:
-			tile.draw_rect(Rect2(Vector2.ZERO, TILE), paint)
+			tile.draw_rect(Rect2(Vector2.ZERO, TILE), behind)
 			if tile.get_meta(&"an", false):
 				tile.draw_rect(Rect2(-1, -1, TILE.x + 2, TILE.y + 2), WorkshopWidgets.accent, false)
 	)
@@ -118,9 +121,21 @@ func _tile(i: int, paint: Color) -> Control:
 	if picture != null:
 		tile.add_child(picture)
 	else:
-		var ink := NeonPalette.NIGHT_SKY if paint.get_luminance() > 0.45 else NeonPalette.UI_TEXT
+		var light := behind.get_luminance() > 0.45
+		var ink := NeonPalette.NIGHT_SKY if light else NeonPalette.UI_TEXT
 		var name := WorkshopWidgets.label(tile, str(list[i]["name"]), 7, ink)
 		name.set_anchors_preset(Control.PRESET_FULL_RECT)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return tile
+
+
+## The car's paint, or another ground if the main colour of motif [param id] would vanish on it.
+static func _behind(id: String, paint: Color) -> Color:
+	var colours: Array = VinylList.motif(id).get("farben", [])
+	if colours.is_empty() or str(colours[0]).is_empty():
+		return paint
+	var ink := Color(str(colours[0])).get_luminance()
+	if absf(ink - paint.get_luminance()) > CONTRAST:
+		return paint
+	return NeonPalette.MARKING_WHITE if ink < 0.4 else NeonPalette.ROOF_PROP
