@@ -22,6 +22,8 @@ const SLOTS: Array[String] = [
 var _ui: WorkshopUi
 var _out := "user://werkstatt_vorschau"
 var _frame := 0
+## Pictures of the car alone, without the screen around it.
+var _bare := false
 ## [action, picture name] in order.
 var _steps: Array = []
 
@@ -44,6 +46,9 @@ func _ready() -> void:
 		_all_cars()
 	elif args.size() > 1 and args[1] == "lack":
 		_paints()
+	elif args.size() > 1 and args[1] == "lagen":
+		_bare = true
+		_layers()
 	elif args.size() > 1 and args[1] == "vinyl":
 		_vinyls()
 	else:
@@ -97,6 +102,40 @@ func _paints() -> void:
 		var plan := {"lack": "#3a5cff", "finish": i, "felge": "nc_felge_y_bronze"}
 		_steps.append([_open.bind(plan), "lack_%d" % i])
 	_steps.append([_choose.bind(0, "lack", WorkshopCatalog.PAINT.size()), "lack_frei"])
+
+
+## A short, a normal and a tall car with layers, from the right, the front, the left and above.
+func _layers() -> void:
+	var cars := {
+		"car_micro_city":
+		[
+			{"motiv": "rennfeld"},
+			{"motiv": "startnummer"},
+			{"motiv": "schrift_turbotoast", "farben": ["#ffe14a", "#ff2fd0"]}
+		],
+		"car_ev_sedan":
+		[{"motiv": "rauten", "farben": ["#2a1450", "#3e2070"]}, {"motiv": "drache"}],
+		"car_retro_bulli":
+		[
+			{"motiv": "streifen_retro"},
+			{"motiv": "kirschbluete"},
+			{"motiv": "schrift_vollmond", "farben": ["#7a3cff", "#ff2fd0"]}
+		],
+	}
+	var paint := {"car_micro_city": "#1e90a7", "car_ev_sedan": "#111116"}
+	for typ: String in cars:
+		var plan := {"modell": typ, "finish": 4, "lagen": cars[typ]}
+		plan["lack"] = paint.get(typ, "#f2efe6")
+		_steps.append([_view_from.bind(plan, Vector3(1.0, 0.12, 0.0)), typ + "_1"])
+		_steps.append([_view_from.bind(plan, Vector3(0.45, 0.3, 0.8)), typ + "_2"])
+		_steps.append([_view_from.bind(plan, Vector3(-1.0, 0.12, 0.0)), typ + "_3"])
+		_steps.append([_view_from.bind(plan, Vector3(0.05, 0.9, 0.45)), typ + "_4"])
+
+
+func _view_from(plan: Dictionary, side: Vector3) -> void:
+	_open(plan)
+	var aim := Vector3(0.0, 0.75, 0.0)
+	_ui.stage._goal = [aim + side.normalized() * 7.6, aim]
 
 
 ## The pages of the vinyl list, then a colour of a layer.
@@ -155,6 +194,7 @@ func _process(_delta: float) -> void:
 	elif _frame % SETTLE == 1:
 		_ui.stage._process(JUMP_S)
 	elif _frame % SETTLE == SETTLE - 1:
-		var picture := get_tree().root.get_texture().get_image()
+		var from: Viewport = _ui.stage if _bare else get_tree().root as Viewport
+		var picture := from.get_texture().get_image()
 		picture.save_png(_out.path_join(str(_steps[step][1]) + ".png"))
 	_frame += 1
