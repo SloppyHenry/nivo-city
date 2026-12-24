@@ -35,7 +35,7 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 3)
 	add_child(col)
 	var title := Label.new()
-	title.text = "HÄUSER"
+	title.text = "Häuser"
 	title.theme_type_variation = UiTheme.MENU_TITLE
 	col.add_child(title)
 	_city = _options(col, "Oberkategorie", city_selected)

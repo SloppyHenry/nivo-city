@@ -36,7 +36,7 @@ var _manual_touched := false
 
 
 func _init() -> void:
-	super._init("WETTER", HINT, HINT)
+	super._init("Wetter", HINT, HINT)
 	name = "WeatherScreen"
 	limit_height(420.0)
 

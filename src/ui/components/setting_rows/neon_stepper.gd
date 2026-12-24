@@ -7,8 +7,8 @@ signal item_selected(index: int)
 
 var _items: PackedStringArray = PackedStringArray()
 var _selected := -1
-var _left: NeonMenuIcon
-var _right: NeonMenuIcon
+var _left: UiIcon
+var _right: UiIcon
 
 
 func _init() -> void:
@@ -27,8 +27,8 @@ func _init() -> void:
 	_right = _chevron(&"chevron_r", 1.0)
 
 
-func _chevron(id: StringName, side: float) -> NeonMenuIcon:
-	var ic := NeonMenuIcon.new(id, NeonPalette.UI_TEXT, 8.0, 1.0)
+func _chevron(id: StringName, side: float) -> UiIcon:
+	var ic := UiIcon.new(id, NeonPalette.UI_TEXT, 8.0)
 	ic.anchor_left = side
 	ic.anchor_right = side
 	ic.anchor_top = 0.5
