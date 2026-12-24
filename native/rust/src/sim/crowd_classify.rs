@@ -3,7 +3,7 @@
 use super::crowd_places::Kind;
 
 /// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
-const NOT_BUILDINGS: [&str; 18] = [
+const NOT_BUILDINGS: [&str; 19] = [
     "baeume",
     "blumen",
     "buesche",
@@ -17,6 +17,7 @@ const NOT_BUILDINGS: [&str; 18] = [
     "innen",
     "unterwelt",
     "park",
+    "parken",
     "plaetze",
     "props",
     "pflanzen",
@@ -119,6 +120,7 @@ mod tests {
         assert_eq!(classify("plaetze/brunnen"), Some(Kind::Sight));
         assert_eq!(classify("park/trinkbrunnen"), Some(Kind::Fountain));
         assert_eq!(classify("props/parkbank_klassisch_neon"), Some(Kind::Bench));
+        assert_eq!(classify("parken/park_garage_multi"), None);
         assert_eq!(classify("props/baustelle_barke"), None);
         assert_eq!(classify("props/e_ladesaeule_neon"), None);
         assert_eq!(classify("pflanzen/busch_rund"), None);

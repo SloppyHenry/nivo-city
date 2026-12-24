@@ -52,6 +52,29 @@ func test_show_fills_all_buffers() -> void:
 		rig.free()
 
 
+## The mirror ball hangs in the disco only and turns the same for everybody.
+func test_disco_ball_turns() -> void:
+	var rig := LightRig.of(CLUBS[1], 1)
+	assert_eq(rig._balls.size(), 1)
+	rig.show_moment(_title(CLUBS[1]), 0, false, 3)
+	var start := rig._balls[0]._ball.rotation.y
+	rig.show_moment(_title(CLUBS[1]), 10_000, false, 3)
+	assert_almost_eq(rig._balls[0]._ball.rotation.y - start, TAU * 0.25, 0.01)
+	rig.free()
+	var other := LightRig.of(CLUBS[0], 1)
+	assert_eq(other._balls.size(), 0)
+	other.free()
+
+
+## The live stage brings its lamps in the model alone.
+func test_live_stage_has_lamps() -> void:
+	var rig := LightRig.of("nachtleben/livemusik", 1)
+	assert_true(rig != null and rig.has_node("par_kopf"))
+	var scene := rig.show_moment(_title("nachtleben/livemusik"), 20_000, false, 3)
+	assert_false(scene.is_empty())
+	rig.free()
+
+
 func test_same_moment_looks_the_same_for_everybody() -> void:
 	var a := LightRig.of(CLUBS[0], 5)
 	var b := LightRig.of(CLUBS[0], 5)

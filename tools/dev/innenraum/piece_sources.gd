@@ -23,10 +23,13 @@ const FOLDERS: PackedStringArray = [
 ]
 ## Pieces from outdoors that stand in houses, car parks and their yards.
 const OUTDOOR_ROOT := "res://assets/models/"
-const OUTDOOR_FOLDERS: PackedStringArray = ["props", "strasse", "park", "pflanzen", "buesche"]
+const OUTDOOR_FOLDERS: PackedStringArray = [
+	"props", "strasse", "park", "pflanzen", "buesche", "kleinkram"
+]
 const OUTDOOR: PackedStringArray = [
 	"e_ladesaeule",
 	"flutlichtmast",
+	"getraenkeautomat",
 	"gitterzaun_halb",
 	"gitterzaun_hoch",
 	"gitterzaun_pfosten",
@@ -50,6 +53,7 @@ const OUTDOOR: PackedStringArray = [
 	"picknicktisch",
 	"poller_metall",
 	"radstopper",
+	"snackautomat",
 	"spursignal_frei",
 	"spursignal_gesperrt",
 	"strassenlaterne",

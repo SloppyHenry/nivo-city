@@ -33,12 +33,27 @@ static func change_type(life: Dictionary, typ: StringName) -> void:
 		own["modell"] = String(typ)
 
 
-## Where the own car stands {x, z, yaw}; {} while it is driven or without one.
+## The car just parked in [param result] stands on the level at [param height] of a car park
+## (NAN: none known).
+static func set_level(result: Dictionary, height: float) -> void:
+	var own := car(result.get("leben", {}))
+	own.erase("hoehe")
+	if not own.is_empty() and not is_nan(height):
+		var at := Vector2(float(own["x"]), float(own["z"]))
+		if ParkingDecks.covers(at):
+			own["hoehe"] = snappedf(height, 0.01)
+
+
+## Where the own car stands {x, z, yaw} and, in a car park, `hoehe` (its level); {} while it is
+## driven or without one.
 static func parked_spot(life: Dictionary) -> Dictionary:
 	var f := car(life)
 	if f.is_empty() or not bool(f.get("abgestellt", false)):
 		return {}
-	return {"x": float(f["x"]), "z": float(f["z"]), "yaw": float(f.get("yaw", 0.0))}
+	var out := {"x": float(f["x"]), "z": float(f["z"]), "yaw": float(f.get("yaw", 0.0))}
+	if f.get("hoehe") is float and ParkingDecks.covers(Vector2(out["x"], out["z"])):
+		out["hoehe"] = f["hoehe"]
+	return out
 
 
 ## The owner standing at [param at] gets in.

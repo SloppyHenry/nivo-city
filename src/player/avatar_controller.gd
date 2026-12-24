@@ -247,8 +247,7 @@ func _follow(delta: float) -> void:
 	camera.walls = walls
 	camera.follow(pivot, lots, delta, AvatarWaterFrame.camera_clip(self))
 	if body != null and camera.is_inside_tree():
-		var near := camera.global_position.distance_to(pivot) < 0.65
-		body.visible = not (near or camera.first_person)
+		body.visible = not camera.hides_figure(pivot)
 
 
 ## Indoors [member blocker] decides the position, outdoors the lots.
