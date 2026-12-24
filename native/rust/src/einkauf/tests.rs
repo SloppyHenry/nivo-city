@@ -219,7 +219,8 @@ fn from_the_shelf_to_the_till() {
 
 #[test]
 fn a_cart_holds_more_and_self_service_scans_piece_by_piece() {
-    let mut l = laden(MARKT, "supermarkt");
+    // The furnished supermarket has no self-service till, a shop of the rules has one.
+    let mut l = laden(MARKT, "discounter");
     let (leben, a) = (Leben::neu(0), figur());
     let korb = [l.plan.koerbe[0][0], l.plan.koerbe[0][1]];
     l.korb(&wer("anna", korb, &leben, &a, 50)).unwrap();
