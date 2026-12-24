@@ -245,7 +245,10 @@ mod tests {
             let (clip, _) = act(m, 5, i, 100.0).unwrap();
             assert!(!clip.contains("paar"), "{clip}");
             assert!(s.clips.iter().any(|c| c == clip));
-            assert_eq!(for_players(s), ["sitz", "tanzflaeche"].contains(&s.art));
+            assert_eq!(
+                for_players(s),
+                ["sitz", "tanzflaeche", "dj"].contains(&s.art)
+            );
         }
         assert!(act(m, 5, 9999, 1.0).is_none());
     }

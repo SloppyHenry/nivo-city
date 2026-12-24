@@ -8,6 +8,18 @@ const PULT_STELLEN := "pult_stellen"
 ## `pulte`: {house id: {stand: {wer, stand}}}, `stand` as JSON (native/rust/src/show/console.rs).
 const PULT_STAND := "pult_stand"
 
+## Answers for one player that [signal GameClient.taxi_answered] passes on as they are.
+const ANSWERS: Array[String] = [
+	MobilMessage.TAXI_PREIS,
+	MobilMessage.TAXI_LOS,
+	MobilMessage.AUTO_ORT,
+	HomeMessage.BESUCH_STAND,
+	ResidentMessage.BEWOHNER_ANTWORT,
+	ResidentMessage.BEWOHNER_AUFTRAG,
+	NightMessage.NACHT_STAND,
+	PULT_STAND,
+]
+
 const REQUESTS: Array[String] = [PULT_STELLEN]
 
 const FIELDS: Dictionary = {

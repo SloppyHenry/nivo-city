@@ -61,25 +61,20 @@ func _take_key(key: InputEventKey) -> bool:
 		return false
 	if key.ctrl_pressed or key.meta_pressed or key.alt_pressed:
 		return false
-	var number := key.physical_keycode - KEY_1
-	if card.can(StageLink.LIGHT):
-		if number >= 0 and number < SCENES.size():
-			_scene(number)
-			return true
-		match key.physical_keycode:
-			KEY_SPACE:
-				_change("licht", "strobo", true)
-				return true
-			KEY_B:
-				_blackout()
-				return true
-	match key.physical_keycode:
-		KEY_R:
-			_automatic()
-		KEY_F:
-			use.escape_close()
-		_:
-			return false
+	var code := key.physical_keycode
+	var light := card.can(StageLink.LIGHT)
+	if light and code >= KEY_1 and code < KEY_1 + SCENES.size():
+		_scene(code - KEY_1)
+	elif light and code == KEY_SPACE:
+		_change("licht", "strobo", true)
+	elif light and code == KEY_B:
+		_blackout()
+	elif code == KEY_R:
+		_automatic()
+	elif code == KEY_F:
+		use.escape_close()
+	else:
+		return false
 	return true
 
 

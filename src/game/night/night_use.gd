@@ -134,10 +134,13 @@ func _aim(at: Vector3) -> void:
 			busy[int(guests[k])] = true
 		var shut := v.open(life.hours.call()) <= 0.0
 		for i: int in v.stands.size():
-			if busy.has(i) or not bool(v.stands[i]["frei"]):
+			var desk := StageDesk.reach(str(v.stands[i]["art"])) > 0
+			if (
+				busy.has(i) and (not desk or life.taken_in(v).has(i))
+				or not bool(v.stands[i]["frei"])
+			):
 				continue
-			var art := str(v.stands[i]["art"])
-			if shut and (art == NightDesk.DANCE or StageDesk.reach(art) > 0):
+			if shut and (desk or str(v.stands[i]["art"]) == NightDesk.DANCE):
 				continue
 			var p := v.spot(i)
 			var far := Vector2(p.x - at.x, p.z - at.z).length()

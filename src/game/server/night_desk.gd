@@ -62,6 +62,8 @@ static func refusal(
 	var mine: Dictionary = taken(core).get(venue.id, {})
 	if str(mine.get(str(i), player.id)) != player.id:
 		return "Hier ist schon jemand"
+	if StageDesk.reach(art) > 0:
+		return ""  # Whoever works there makes room.
 	var used := PackedInt32Array()
 	for key: String in mine:
 		used.append(int(key))

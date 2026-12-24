@@ -29,6 +29,11 @@ const FIELDS: Dictionary = {
 }
 
 
+## Fields of the night life's messages, those of the desks ([StageMessage]) among them.
+static func fields_of(type: String) -> Dictionary:
+	return FIELDS.get(type, StageMessage.FIELDS.get(type, {}))
+
+
 static func use(request_id: int, player_id: String, house: String, stand: int) -> Dictionary:
 	return {
 		"typ": NACHT_NUTZEN,
