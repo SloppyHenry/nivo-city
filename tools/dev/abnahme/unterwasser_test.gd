@@ -1,9 +1,8 @@
 extends SceneTree
-## Acceptance of the world under water (night, play mode): pictures from fixed cameras below the
-## surface, a dive of the own figure, mode change and pause under water, GPU time above/below.
+## Acceptance under water (night, play mode): fixed cameras, dive, mode change, pause, GPU time.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/unterwasser_test.gd [args]
 ## `editor`: the water works test map (river, basin with quay, dam lake) instead of Neontal.
-## `kurz`: water line, shore, ground, fish, line series and (Neontal) the dive only.
+## `kurz`: shore, ground, Vela from above, dive (Neontal); line series only (editor).
 ## `gpu`: GPU time too. `einfach`: simple stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
@@ -16,6 +15,7 @@ const CITY := {
 	"neontal_ufermauer": [Vector3(-30, -1.2, -482), Vector3(-30, -1.0, -466)],
 	"neontal_pfeiler": [Vector3(222, -1.2, -506), Vector3(231, -1.0, -515)],
 	"neontal_ufer_oben": [Vector3(-30, 30.0, -520), Vector3(-30, 0.0, -478)],
+	"neontal_vela_oben": [Vector3(-985, 60.0, -200), Vector3(-985, 0.0, -160)],  # land: no water
 }
 const EDITOR := {
 	"editor_fluss": [Vector3(-250, -1.0, 0), Vector3(-240, -1.4, 12)],
@@ -72,9 +72,7 @@ func _run() -> void:
 	var views: Dictionary = EDITOR if _args.has("editor") else CITY
 	if _args.has("kurz"):
 		var few := {}
-		for v: String in [
-			"editor_fluss", "neontal_wasserlinie", "neontal_ufer_oben", "neontal_grund"
-		]:
+		for v: String in ["neontal_ufer_oben", "neontal_grund", "neontal_vela_oben"]:
 			if views.has(v):
 				few[v] = views[v]
 		views = few
@@ -88,7 +86,15 @@ func _run() -> void:
 			await _shot([eye + up, to + up], v + "_ueber" + _tag)
 			var on := Vector3(0, -eye.y, 0)
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
-	await _debug_and_fish({} if _args.has("kurz") else views)
+	if _args.has("kurz"):  # full stage proof of the line on the map, the dive in Neontal
+		if _args.has("editor"):
+			await _line_series(Vector3(-250, 0, 0))
+		else:
+			await _dive_and_switch()
+		print("UNTERWASSER FERTIG fehler=%d" % _fails)
+		quit()
+		return
+	await _debug_and_fish(views)
 	await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
 	var help: GDScript = load("res://tools/dev/abnahme/unterwasser_hilfe.gd")
 	help.call("report", root)
@@ -101,12 +107,6 @@ func _run() -> void:
 		_tag,
 		_sv()
 	)
-	if _args.has("kurz"):
-		if not _args.has("editor"):
-			await _dive_and_switch()
-		print("UNTERWASSER FERTIG fehler=%d" % _fails)
-		quit()
-		return
 	await _probe_above(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
 	if not _args.has("editor"):
 		if _args.has("gpu"):
