@@ -102,7 +102,7 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 func _show_car(driving: bool) -> void:
 	var taxi := mode == PlayerModeSwitch.Mode.TAXI
 	var wanted := {} if taxi else taken
-	if driving and car != null and (taxi != _taxi or wanted != _built):
+	if driving and car != null and (taxi != _taxi or wanted != _built or _changed_type()):
 		remove_child(car)
 		car.queue_free()
 		car = null
@@ -115,6 +115,12 @@ func _show_car(driving: bool) -> void:
 	body.visible = not driving
 	if car != null:
 		car.visible = driving
+
+
+## Their own car is another one now ([TuningDesk]).
+func _changed_type() -> bool:
+	var own := not _taxi and _built.is_empty()
+	return own and car_model.model.typ != TuningRules.car_type(car_plan)
 
 
 ## Their own car in their color, the one taken over [param other], or the taxi they ride in.
@@ -133,4 +139,4 @@ func _build_car(taxi: bool, other: Dictionary) -> void:
 	elif not other.is_empty():
 		car_model.build(car, Color.html(other["farbe"]), StringName(other["typ"]))
 	else:
-		car_model.build(car, _color)
+		car_model.build(car, _color, TuningRules.car_type(car_plan))
