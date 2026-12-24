@@ -6,11 +6,12 @@ const OUT := "res://.tmp/shots/arena/"
 const CONCERT := 60.0
 const SUPPORT := 1410.0
 const NOON := 900.0
-## Where the arena is tried out while the map has none.
+## What is left out in turns when measuring, how often, frames to settle and frames measured.
 const PARTS: Array[String] = ["alles", "ohne Menge", "ohne Figuren", "ohne Publikum", "ohne Halle"]
 const ROUNDS := 8
 const SETTLE := 6
 const PER_ROUND := 20
+## Where the arena is tried out while the map has none.
 const SPOT := {"typ": Arena.PROP, "x": 551.5, "z": -264.0, "rot": 90.0}
 ## Pictures: name, eye and goal in the hall's space.
 const VIEWS := {
