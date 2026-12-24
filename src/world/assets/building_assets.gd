@@ -16,7 +16,7 @@ const FIGURE_GROUPS: Array[String] = [
 	"pommesbude",
 	"strassenkehren",
 	"ubahn",
-	"waren",
+	"waren"
 ]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0

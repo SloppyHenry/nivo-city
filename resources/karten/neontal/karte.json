@@ -12702,14 +12702,14 @@
 			},
 			{
 				"key": "parken/park_underground_entry",
-				"x": -271.4,
-				"z": -35.3,
+				"x": -271.11,
+				"z": -33.83,
 				"rot": 101.0
 			},
 			{
 				"key": "parken/park_garage_multi",
-				"x": -66.0,
-				"z": 310.0,
+				"x": -65.0,
+				"z": 316.0,
 				"rot": 90.0
 			},
 			{
