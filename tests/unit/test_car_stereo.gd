@@ -26,6 +26,11 @@ func _loud(core: ServerCore, on: bool) -> Dictionary:
 	core.handle(MusicMessage.change(5, ANNA, {"aktion": "laut", "an": on}))
 	for msg: Dictionary in core.tick(1.0):
 		if msg["typ"] == GameMessage.PROFIL and msg["spieler_id"] == BEN:
+			assert_eq(GameMessage.problem(msg), "", "fit for the link")
+			var back := GameMessage.decode(GameMessage.encode(msg))
+			assert_eq(
+				back.get("auto_musik", {}).get("stufe"), msg.get("auto_musik", {}).get("stufe")
+			)
 			return msg.get("auto_musik", {})
 	return {"nichts": true}
 

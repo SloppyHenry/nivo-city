@@ -182,14 +182,20 @@ func _ben() -> void:
 
 ## Whether Ben hears Anna's stereo as [param loud] says: one voice at her car, or none.
 func _hear(loud: bool) -> void:
-	await create_timer(3.0).timeout
 	var stereo := root.find_child("CarStereo", true, false)
-	var voices: Array = stereo.get("_slots").filter(
-		func(v: Node) -> bool: return not str(v.get("player_id")).is_empty()
-	)
+	var voices: Array = []
+	for _k: int in 30:
+		await create_timer(0.5).timeout
+		voices = stereo.get("_slots").filter(
+			func(v: Node) -> bool: return not str(v.get("player_id")).is_empty()
+		)
+		if voices.size() == int(loud):
+			break
 	print("NACHT %s hört %d Anlagen" % [_right(voices.size() == int(loud)), voices.size()])
 	for v: Node in voices:
 		print("NACHT Ben: spielt %s, %.1f dB" % [v.get("playing"), v.get("volume_db")])
+	if voices.size() != int(loud):
+		print("NACHT Ben weiß: %s" % [stereo.get("_playing")])
 
 
 func _right(ok: bool) -> String:
