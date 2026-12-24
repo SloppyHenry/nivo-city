@@ -36,11 +36,13 @@ func _drops(pos: Vector2, dir: Vector2, v: float) -> Array[Vector4]:
 
 
 ## (highest, at the stop, 10 s after) for a boat at [param v] m/s.
-func _boat(v: float) -> Vector3:
+func _boat(v: float, mid_x := -1.0) -> Vector3:
 	var r: RefCounted = CIRCLE.basin()
 	var base: PackedByteArray = (r.get("wet") as PackedByteArray).duplicate()
 	var dt := CIRCLE.game_step()
 	var mid := Vector2(CIRCLE.BASIN, CIRCLE.BASIN) * 0.5
+	if mid_x > 0.0:
+		mid.x = mid_x
 	var top := 0.0
 	var t := 0.0
 	while t < CIRCLE.SWIM_SECS:
@@ -56,7 +58,9 @@ func _boat(v: float) -> Vector3:
 	for i: int in int(CIRCLE.REST_SECS / dt):
 		r.call("step")
 	var rest: float = CIRCLE.peak(r)
-	print("WELLEN BOOT v=%.1f hoch=%.3f halt=%.3f ruhe=%.3f" % [v, top, stop, rest])
+	print(
+		"WELLEN BOOT mitte=%.1f v=%.1f hoch=%.3f halt=%.3f ruhe=%.3f" % [mid.x, v, top, stop, rest]
+	)
 	return Vector3(top, stop, rest)
 
 
@@ -65,3 +69,11 @@ func test_circling_boat_stays_low_and_settles() -> void:
 		var b := _boat(v)
 		assert_true(b.x < 1.0, "boat at %.1f m/s under 1 m" % v)
 		assert_true(b.z < 0.15, "boat at %.1f m/s calm after 10 s" % v)
+
+
+## Close to the wall: the hull passes 0.5 m from the basin's wall once per round.
+func test_boat_near_the_wall_settles() -> void:
+	var wall := 2.0 * CELL
+	var b := _boat(3.0, wall + 0.5 + HULL.y * 0.5 + CIRCLE.RADIUS)
+	assert_true(b.x < 1.5, "near the wall it may be higher, but not wild: %.3f" % b.x)
+	assert_true(b.z < 0.15, "calm 10 s after stopping: %.3f" % b.z)

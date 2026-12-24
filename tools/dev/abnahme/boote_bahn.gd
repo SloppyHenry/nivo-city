@@ -2,6 +2,8 @@ extends RefCounted
 ## Finds a curved boat course on deep water for boote_part.gd, without a picture: a whole circle
 ## if one fits, else an arc of 90°. Every point of the course is checked with the hull's corners.
 
+## Open water between hull and land (m).
+const CLEAR := 2.0
 const RADIUS := 6.0
 const SPEED := 3.0
 const DEEP := 1.0
@@ -18,10 +20,15 @@ static func _deep(q: Vector2) -> bool:
 static func fits(p: Vector2, yaw: float, hull: Vector3) -> bool:
 	var f := Vector2(sin(yaw), cos(yaw))
 	var s := Vector2(-f.y, f.x)
+	# Hull points and, CLEAR m further out, a ring that must be open water too.
 	for a: float in [-0.5, 0.0, 0.5]:
 		for b: float in [-0.5, 0.5]:
-			if not _deep(p + f * hull.x * a + s * hull.y * b):
+			var q := p + f * hull.x * a + s * hull.y * b
+			if not _deep(q) or not _deep(q + (q - p).normalized() * CLEAR):
 				return false
+	for k: float in [-1.0, 1.0]:
+		if not _deep(p + f * k * (hull.x * 0.5 + CLEAR)):
+			return false
 	return true
 
 
