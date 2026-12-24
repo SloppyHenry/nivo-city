@@ -4,8 +4,6 @@ extends RefCounted
 ## wall/floor surface overrides, furniture GLBs (without `_fern` LODs), color variants,
 ## collision boxes for solid floor items, and lookup for the wall editor trigger.
 
-const DIR_NEW := "res://assets/models/innen/wohnungsmoebel/%s.glb"
-const DIR_OLD := "res://assets/models/innen/moebel/%s.glb"
 const ZONES_PATH := "res://resources/interiors/farbzonen.json"
 const WALL_CUT_SHADER := preload("res://src/world/interiors/home_wall_cut.gdshader")
 const CUSTOM_WALL_THICK := 0.16
@@ -213,7 +211,7 @@ static func instantiate_piece(teil: String, farbe: String = "standard") -> Node3
 	if farbe != "standard" and not farbe.is_empty():
 		_apply_color(node, teil, farbe)
 	HomeSurfaceLook.weave(node, teil)
-	return node
+	return HomePieceModel.centred(node, teil)
 
 
 ## Drops the far meshes of a model and tunes its lights and neon.
@@ -237,7 +235,7 @@ func _spawn_piece(d: Dictionary, body: StaticBody3D) -> void:
 	_holder.add_child(node)
 	piece_nodes[uid] = node
 	_add_collision(d, body)
-	if teil.contains("spiegel"):
+	if teil.contains("spiegel") and not teil.contains("leuchte"):
 		HomeMirror.attach(_holder, d, _defs.get(teil, {}))
 
 
@@ -610,9 +608,7 @@ static func _wall_cut_mat(preset_id: String, role: String) -> ShaderMaterial:
 
 static func _scene_of(teil: String) -> PackedScene:
 	if not _scenes.has(teil):
-		var p_new := DIR_NEW % teil
-		var p_old := DIR_OLD % teil
-		var path := p_new if ResourceLoader.exists(p_new) else p_old
+		var path := HomePieceModel.path(teil)
 		_scenes[teil] = load(path) if ResourceLoader.exists(path) else null
 	return _scenes[teil] as PackedScene
 

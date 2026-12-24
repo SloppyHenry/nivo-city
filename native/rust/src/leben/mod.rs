@@ -19,6 +19,7 @@ mod einrichtung_auf;
 mod einrichtung_bereiche;
 pub mod einrichtung_besuch;
 mod einrichtung_buchung;
+pub mod einrichtung_decke;
 mod einrichtung_fenster;
 mod einrichtung_flaechen;
 pub mod einrichtung_haustier;

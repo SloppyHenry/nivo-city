@@ -56,6 +56,9 @@ static func plan(
 		out.rings.append(b.ring)
 		names.append(HouseBlocks.quarter_of(b, districts))
 	out._pave(names, houses)
+	for court: PackedVector2Array in Forecourts.of(houses):
+		out.paved.append(court)
+		out.paved_kinds.append(Kind.SLABS)
 	out._add_lines(graph, roads)
 	out._add_corners(graph)
 	out._add_strips(graph)
