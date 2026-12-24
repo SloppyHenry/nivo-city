@@ -32,9 +32,22 @@ pub const AUTOS: [(&str, i64); 18] = [
     ("car_neon_coupe", 65_000),
 ];
 
-/// Biggest rims (inches) that stay inside the wheel arches at full lock and in every ride height,
-/// measured on the models (tools/tuning/radkasten.gd). 21 inches fit every car.
-const ZOLL_MAX: [(&str, i64); 0] = [];
+/// Biggest rims (inches) that go no deeper into the fender than the factory wheel, in every ride
+/// height and at full lock, measured on the models (tools/tuning/radkasten.gd). The other cars
+/// end at 21 inches, which were always on sale.
+const ZOLL_MAX: [(&str, i64); 11] = [
+    (MODELL, 23),
+    ("car_micro_city", 24),
+    ("car_city_compact", 24),
+    ("car_hatchback", 23),
+    ("car_retro_classic", 23),
+    ("car_retro_bulli", 23),
+    ("car_ev_crossover", 23),
+    ("car_offroad_4x4", 22),
+    ("car_roadster", 23),
+    ("car_neon_coupe", 23),
+    ("util_pickup_truck", 24),
+];
 
 /// Biggest rim size for car type `typ` in inches.
 pub fn zoll_max(typ: &str) -> i64 {
