@@ -27,6 +27,7 @@ static func build(
 		out.add_fences(fences as Array[PackedVector2Array], GroundHeight.new())
 	GroundOpenings.add_solids(out)
 	PartyShip.raise(out, life.road.ground_at)
+	Arena.raise(out, life.road.ground_at)
 	if life.citizens != null and life.citizens.crowd != null:
 		var points := out.points()
 		points.append_array(GroundOpenings.points())

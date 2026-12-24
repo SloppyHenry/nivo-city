@@ -246,15 +246,8 @@ func _on_message(msg: Dictionary) -> void:
 		LifeMessage.HANDY_ZEIGEN:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})
-		MobilMessage.TAXI_PREIS, MobilMessage.TAXI_LOS, MobilMessage.AUTO_ORT, HomeMessage.BESUCH_STAND:
-			if str(msg["spieler_id"]) == state.player_id:
-				taxi_answered.emit(msg)
-		ResidentMessage.BEWOHNER_ANTWORT, ResidentMessage.BEWOHNER_AUFTRAG, NightMessage.NACHT_STAND:
-			if str(msg["spieler_id"]) == state.player_id:
-				taxi_answered.emit(msg)
-		InstrumentMessage.NACHT_KLANG:
-			if str(msg["spieler_id"]) == state.player_id:
-				taxi_answered.emit(msg)
+		var type when type in StageMessage.ANSWERS:
+			_take_answer(msg)
 		HomeMessage.HAUS_STAND:
 			house_received.emit(str(msg["haus"]), msg["wohnungen"])
 		HomeMessage.WOHNUNG_STAND:
@@ -298,3 +291,8 @@ func _end(reason: String) -> void:
 	leave()
 	_lost = true
 	disconnected.emit(reason)
+
+
+func _take_answer(msg: Dictionary) -> void:
+	if str(msg["spieler_id"]) == state.player_id:
+		taxi_answered.emit(msg)

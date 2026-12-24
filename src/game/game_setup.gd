@@ -65,6 +65,7 @@ static func attach(world: Node) -> void:
 	others.metro = MetroWorld.attach(
 		scene, interiors, func() -> float: return client.server_time.seconds
 	)
+	ArenaSetup.attach(world, client, interiors)
 	var surface := FootSurface.new()
 	surface.name = "FootSurface"
 	surface.interiors = interiors

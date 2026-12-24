@@ -53,6 +53,7 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 		var radio := world.get_node_or_null("Hud/RadioPlayer") as RadioPlayer
 		return radio.heard_ms(title) if radio != null else -1
 	scene.add_child(show)
+	StageSetup.attach(world, use, show, music)
 	world.get_node("Hud").add_child(use.prompt)
 	client.taxi_answered.connect(use.take)
 	_add_instruments(world, scene, client, use)

@@ -36,6 +36,8 @@ var cash_source: Callable = func() -> int: return 0
 var others: RemotePlayers = null
 ## The subway below the city; null without.
 var metro: MetroWorld = null
+## Concert arenas: large halls that always stand in the city, with floors of their own.
+var halls: Array[ArenaHall] = []
 var place: Dictionary = {}
 var _modes: PlayerModeSwitch = null
 var _avatar: AvatarController = null
@@ -291,7 +293,8 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 	if below != null:
 		return below
 	if not _in_flat() and _closest(to, true) < 0 and _closest(from, true) < 0:
-		return null
+		if ArenaHall.at(halls, to) == null:
+			return null
 	if streamer.is_riding() or _panel != null or editor.active or look_open:
 		return from
 	return InteriorBody.move(_avatar.get_world_3d().direct_space_state, from, to)
@@ -308,7 +311,7 @@ func _clip(pivot: Vector3, at: Vector3) -> Vector3:
 	if metro != null and metro.walk.below():
 		return metro.clip(pivot, at)
 	var site := _closest(pivot, true)
-	if not _in_flat() and site < 0:
+	if not _in_flat() and site < 0 and ArenaHall.at(halls, pivot) == null:
 		return at
 	var cam := InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
 	# An apartment has walls of its own; the street door of the house does not count there.

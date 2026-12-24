@@ -14,6 +14,9 @@ const VERBS: Dictionary = {
 	"tanzflaeche": "Tanzen",
 	"billard_stoss": "Billard spielen",
 	"dart": "Dart spielen",
+	"dj": "Auflegen",
+	"lichtpult": "Licht steuern",
+	"tonpult": "Ton mischen",
 }
 const INSTRUMENT_VERBS: Dictionary = {
 	InstrumentTones.ORGAN: "Orgel spielen", InstrumentTones.PIANO: "Klavier spielen"
@@ -73,6 +76,15 @@ func sits_at_instrument(who: String) -> bool:
 func set_playing(who: String, on: bool) -> void:
 	if _poses.has(who):
 		_poses[who].playing = on
+
+
+## The stand the player has: {haus, platz, art}; {} without one.
+func own_stand() -> Dictionary:
+	if not is_seated():
+		return {}
+	var pose := _poses[client.state.player_id]
+	var art := str(pose.venue.stands[pose.stand]["art"])
+	return {"haus": pose.venue.id, "platz": pose.stand, "art": art}
 
 
 func _physics_process(_delta: float) -> void:
@@ -155,7 +167,10 @@ func _aim(at: Vector3) -> void:
 			busy[int(guests[k])] = true
 		var shut := v.open(life.hours.call()) <= 0.0
 		for i: int in close:
-			if busy.has(i) or shut and str(v.stands[i]["art"]) == NightDesk.DANCE:
+			var desk := StageDesk.reach(str(v.stands[i]["art"])) > 0
+			if busy.has(i) and (not desk or life.taken_in(v).has(i)):
+				continue
+			if shut and (desk or str(v.stands[i]["art"]) == NightDesk.DANCE):
 				continue
 			if close[i] < _far:
 				_far = close[i]
