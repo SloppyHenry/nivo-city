@@ -1,8 +1,9 @@
 extends SceneTree
 ## Writes `resources/interiors/gebaeude.json`: one entry for every house model of
 ## the city. Models with rooms of their own get a door, the others also an outline
-## for a generated interior. Run after new models arrive:
-##   godot --headless --path . -s res://tools/dev/innenraum/gebaeude_katalog.gd
+## for a generated interior. Run after new models arrive, best with their groups or keys
+## (the other entries stay as they are):
+##   godot --headless --path . -s res://tools/dev/innenraum/gebaeude_katalog.gd [-- <group or key>…]
 
 const OUT := "res://resources/interiors/gebaeude.json"
 const HEIGHT := 3.0
@@ -23,9 +24,6 @@ const PORCHES := {"wahrzeichen/oper": 4.5}
 ## Shop floors without furniture in the model.
 const FURNISH := {
 	"haeuser/stadthaus_laden": "laden",
-	"altstadt/haus_baecker": "laden",
-	"altstadt/haus_bar": "lokal",
-	"altstadt/haus_buch": "laden",
 	"kulturmeile/cafe": "lokal",
 	"bahnhofsviertel/imbiss_zeile": "lokal",
 	"bahnhofsviertel/pfandhaus": "laden",
@@ -34,7 +32,13 @@ const FURNISH := {
 
 func _initialize() -> void:
 	var lines: PackedStringArray = []
+	var only := OS.get_cmdline_user_args()
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT))
 	for key: String in InteriorSites.houses():
+		var wanted := only.is_empty() or only.has(key) or only.has(key.get_slice("/", 0))
+		if not wanted and old.has(key):
+			lines.append('\t"%s": %s' % [key, _line(OUT, key)])
+			continue
 		var root_node := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
 		var entry := _entry(key, root_node)
 		root_node.free()
@@ -45,6 +49,15 @@ func _initialize() -> void:
 	file.store_string("{\n" + note + ",\n".join(lines) + "\n}\n")
 	print("%d Gebäude -> %s" % [lines.size(), OUT])
 	quit()
+
+
+## The entry of [param key] as it stands in the file (parsing would turn whole numbers into floats).
+static func _line(path: String, key: String) -> String:
+	var head := '\t"%s": ' % key
+	for line: String in FileAccess.get_file_as_string(path).split("\n"):
+		if line.begins_with(head):
+			return line.trim_prefix(head).trim_suffix(",")
+	return "{}"
 
 
 func _entry(key: String, root_node: Node3D) -> Dictionary:
@@ -58,7 +71,7 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 		out["moebel"] = FURNISH[key]
 	if rooms.length() > 2:
 		out["ganz"] = not str(ex.get("aufzuege", "")).contains("kabine")
-		out["tueren"] = _doors(key, shell)
+		out["tueren"] = _doors(key, root_node, shell)
 		if PORCHES.has(key):
 			out["tueren"][0]["tiefe"] = PORCHES[key]
 		return out
@@ -88,15 +101,16 @@ static func _art(ex: Dictionary) -> String:
 	return "wohnhaus" if use in ["wohnen", "hotel"] else "dienst"
 
 
-func _doors(key: String, shell: Mesh) -> Array:
+func _doors(key: String, root_node: Node3D, shell: Mesh) -> Array:
 	if FIXED_DOORS.has(key):
 		var out := []
 		for d: Array in FIXED_DOORS[key]:
 			out.append(_door(d[0], d[1]))
 		return out
-	if key.begins_with(NightlifeModels.GROUP + "/"):
-		var known: Vector3 = BuildingAssets.entrances(key)[0]["pos"]
-		return [_door(known.x, known.z)]
+	var known := BuildingEntrances.read(root_node)
+	if not known.is_empty():  # the model lists its main door first
+		var pos: Vector3 = known[0]["pos"]
+		return [_door(pos.x, pos.z)]
 	var found := _front_opening(shell)
 	if found == Vector2.INF:
 		push_warning("%s: keine Türöffnung, Mitte der Front" % key)

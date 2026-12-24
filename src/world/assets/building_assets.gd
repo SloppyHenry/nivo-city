@@ -26,9 +26,7 @@ const LEAVES: PackedStringArray = [
 	"_tuer_eingang_l",
 	"_tuer_eingang_r",
 	"_tuer_laden",
-	"_tuer_e0_laden",
 	"_tuer_laden0_0",
-	"_tuer_e0_laden0_0",
 	"_tuer_halle",
 	"_tuer_haus_l",
 	"_tuer_haus_r",
@@ -37,7 +35,8 @@ const LEAVES: PackedStringArray = [
 	"_tuer_lokal_l",
 	"_tuer_lokal_r",
 ]
-const SKIP: PackedStringArray = ["_innen", "_fern", MITTE, "_schnee"]  # _schnee: seasonal layer
+## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
+const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
 ## Window light of the near stage: name part, emission strength (as bright as the far texture).
 const WINDOW_LIGHT := "glaslicht"
 const WINDOW_ENERGY := 0.8
@@ -74,8 +73,11 @@ static func aabb(key: String) -> AABB:
 	return _entry(key)["aabb"]
 
 
-## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade.
+## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
+## or the fixed one of [PlanRects].
 static func rect(key: String) -> Rect2:
+	if PlanRects.has(key):
+		return PlanRects.of(key)
 	var e := _entry(key)
 	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
 
