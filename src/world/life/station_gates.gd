@@ -44,9 +44,17 @@ func setup(traffic: VehicleTraffic, sites: Array[GlbPlacement]) -> void:
 		body.transform = shut
 		add_child(body)
 		var gate := {"bay": k, "car": cars.get(int(bay["car"])), "node": node, "shut": shut}
+		gate["number"] = int(bay["car"])
 		gate.merge({"body": body, "top": (part["mesh"] as Mesh).get_aabb().end.y})
 		gate.merge({"lift": float(bay["lift"]), "open": 0.0, "hall": halls[site]})
 		_gates.append(gate)
+
+
+## The car [param number] was away with a player and is back as [param car].
+func car_back(number: int, car: Vehicle) -> void:
+	for g: Dictionary in _gates:
+		if int(g["number"]) == number:
+			g["car"] = car
 
 
 func _process(delta: float) -> void:

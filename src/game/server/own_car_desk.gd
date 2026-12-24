@@ -34,6 +34,10 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			# A borrowed car (or a refused own one) leaves the own car where it stands.
 			player.borrowed_car = true
 			player.boarding = 0
+			var why := _refusal(core, msg, player)
+			if not why.is_empty():
+				player.taken_car = {}
+				return [GameMessage.error(TakenTraffic.ERR_GONE, why, msg)]
 			_take_over(core, msg, player)
 			if int(msg["eigen"]) == 0:
 				player.boarding = MovementThrottle.MAX_WAITING
@@ -82,10 +86,23 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 	return []
 
 
+## Takes the car [param msg] names out of the traffic; the reason if the player can't have it.
+static func _refusal(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> String:
+	if core.city == null or int(msg["eigen"]) == 1 or not msg.has(TakenCar.NUMBER):
+		return ""
+	return TakenTraffic.take(core.city, int(msg[TakenCar.NUMBER]), player.position)
+
+
 ## Notes the car taken over from the traffic that [param msg] names ([TakenCar]).
 static func _take_over(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> void:
 	player.taken_car = TakenCar.clean(msg.get("wagen")) if int(msg["eigen"]) == 0 else {}
-	if int(msg.get("wieder", 0)) == 1 and not player.left_car.is_empty():
+	var again := int(msg.get("wieder", 0)) == 1
+	var number: int = msg.get(
+		TakenCar.NUMBER, player.left_car.get(TakenCar.NUMBER, -1) if again else -1
+	)
+	if core.city != null and number >= 0 and int(msg["eigen"]) == 0:
+		player.taken_car[TakenCar.NUMBER] = number
+	if again and not player.left_car.is_empty():
 		player.left_car = {}
 		core.profiles.changed(player, core.online())
 
