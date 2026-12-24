@@ -179,7 +179,7 @@ mod tests {
         assert!(of("haeuser/wohnhaus").is_empty());
         let pool = of("nachtleben/billardkneipe");
         let players = pool.iter().filter(|s| matches!(s.role, Role::Pool(..)));
-        assert_eq!(players.count(), 6, "two at each of three tables");
+        assert_eq!(players.count(), 18, "two at each of nine tables");
     }
 
     #[test]

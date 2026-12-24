@@ -3,13 +3,14 @@ extends SceneTree
 ## furniture, and which places for players ([NightVenues]) are out of reach.
 ##   godot --headless --path . --script tools/dev/start.gd -- \
 ##     res://tools/dev/innenraum/moebel_wege.gd [key,key…]
-## Without keys: all night life houses. End: "MOEBEL WEGE ERGEBNIS ok|<n> Fehler".
+## Without keys: all night life houses; `leer` as a word of its own: without the furniture.
+## End: "MOEBEL WEGE ERGEBNIS ok|<n> Fehler".
 
 const HOUSE := preload("res://tools/dev/innenraum/bewegung_haus.gd")
 ## A cell this close to the height of a room's floor belongs to it (m).
 const LEVEL := 0.7
-## So close (m) a player has to get to take a place, as in [NightUse].
-const REACH := 1.0
+## Give up after so many cells.
+const CELLS := 250000
 
 var _bad := 0
 
@@ -23,9 +24,12 @@ func _run() -> void:
 	var args := Array(OS.get_cmdline_user_args()).filter(
 		func(a: String) -> bool: return not a.begins_with("res://")
 	)
+	var bare := args.has("leer")
+	args.erase("leer")
 	var keys := Array(NightlifeModels.all() if args.is_empty() else str(args[0]).split(","))
 	for key: String in keys:
 		var house := HOUSE.new()
+		house.bare = bare
 		if await house.build(self, key):
 			_rooms(house)
 			_places(house)
@@ -39,7 +43,11 @@ func _run() -> void:
 
 
 func _rooms(h: HOUSE) -> void:
-	var cells: Array = h.flood().cells.values()
+	var flood := h.flood(null, CELLS)
+	if flood.full:
+		print("HAUS ", h.key, " zu groß, nicht ganz geprüft")
+		_bad += 1
+	var cells: Array = flood.cells.values()
 	h.set_meta(&"cells", cells)
 	for r: Dictionary in h.model._rooms:
 		var x: Array = r["x"]
@@ -59,15 +67,20 @@ func _places(h: HOUSE) -> void:
 	var cells: Array = h.get_meta(&"cells")
 	var far := {}
 	var count := 0
-	for s: Dictionary in NightVenues.stands_of(h.key):
+	var venues := NightVenues.new()
+	venues.add(h.key, Transform3D.IDENTITY)
+	var v := venues.list[0]
+	for i: int in v.stands.size():
+		var s: Dictionary = v.stands[i]
 		if not (s["innen"] and s["frei"]):
 			continue
 		count += 1
 		var at: Vector3 = s["pos"]
+		var reach := NightUse.REACH + v.slack(i)
 		var near := cells.any(
 			func(p: Vector3) -> bool:
 				return (
-					Vector2(p.x - at.x, p.z - at.z).length() < REACH
+					Vector2(p.x - at.x, p.z - at.z).length() < reach
 					and absf(p.y - at.y) < NightUse.MAX_DY
 				)
 		)

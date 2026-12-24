@@ -28,9 +28,12 @@ class Venue:
 	func yaw(i: int) -> float:
 		return wrapf(xf.basis.get_euler().y + deg_to_rad(float(stands[i]["rot"])) + PI, -PI, PI)
 
-	## How much further off (m) than others stand [param i] can be taken (wide beds).
+	## How much further off (m) than others stand [param i] can be taken: wide beds, and the
+	## middle of a sofa behind its table.
 	func slack(i: int) -> float:
-		return NightUse.MAX_SLACK if lies(i) else 0.0
+		if lies(i):
+			return NightUse.MAX_SLACK
+		return NightUse.SOFA_SLACK if str(stands[i]["art"]) == "sofa" else 0.0
 
 	## Whether stand [param i] has a cushion or mattress the figure rests on.
 	func on_cushion(i: int) -> bool:

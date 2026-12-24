@@ -8,6 +8,7 @@ const REACH := 1.0
 const MAX_DY := 1.3
 ## Most that [method NightVenues.Venue.slack] gives (m).
 const MAX_SLACK := 0.6
+const SOFA_SLACK := 0.4
 const WALK_OFF := 0.25
 const VERBS: Dictionary = {
 	"liege": "Hinlegen",
