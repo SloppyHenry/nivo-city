@@ -212,7 +212,12 @@ func set_kerb_blocked(points: PackedVector2Array) -> void:
 
 
 ## The kerb spot that stays free at [param density] nearest [param at] within
-## [param range_m]: Vector3(x, z, yaw), or Vector3.INF if there is none.
-func free_kerb_spot(at: Vector2, range_m: float, seed: int, density: float) -> Vector3:
-	var p: PackedFloat64Array = _native.call(&"free_kerb_spot", at.x, at.y, range_m, seed, density)
+## [param range_m] where none of the cars [param taken] stands: Vector3(x, z, yaw), or
+## Vector3.INF if there is none.
+func free_kerb_spot(
+	at: Vector2, range_m: float, seed: int, density: float, taken := PackedVector2Array()
+) -> Vector3:
+	var p: PackedFloat64Array = _native.call(
+		&"free_kerb_spot", at.x, at.y, range_m, seed, density, taken
+	)
 	return Vector3(p[0], p[1], p[2]) if p.size() == 3 else Vector3.INF
