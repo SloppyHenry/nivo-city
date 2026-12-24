@@ -16,8 +16,7 @@ const ERR_FULL := "voll"
 const ERR_RATE := "zu_viele"
 const ERR_AVATAR := "avatar"
 const ERR_TOKEN := "token"
-## Maximum number of guests (the local player doesn't count).
-const MAX_GUESTS := 16
+const MAX_GUESTS := 16  # the local player doesn't count
 const MAX_KNOWN := 1000  # players a world remembers at most (names are free)
 
 var clock := GameClock.new()
@@ -45,6 +44,7 @@ var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
+var city: CityLife = null  # the traffic guests take cars from ([TakenTraffic]); null = none
 var walls: FootprintGrid = null  # footprints of the city's buildings; null = unknown
 var mobil: MobilNet = null  # stations and routes ([MobilDesk]); null without streets
 var taxi := TaxiTariff.new()  # set by the admin ([ServerSettingsFile], [TaxiDesk])
@@ -182,7 +182,7 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
-	out.merge({SwimRules.FLAG: 1, TakenCar.FLAG: 1})
+	out.merge({SwimRules.FLAG: 1, TakenCar.FLAG: 1, TakenCar.NUMBERS: int(city != null)})
 	return MusicDesk.with_view(out, self, player) if with_life else out
 
 

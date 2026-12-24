@@ -13,7 +13,7 @@ pub fn fuer_handy(stand: &Value) -> Value {
     let mut out = stand.clone();
     let raum = kat::raum(stand["typ"].as_str().unwrap_or(""));
     out["raum"] = json!({
-        "breite": raum.breite, "tiefe": raum.tiefe, "hoehe": raum.hoehe, "tuer_x": raum.tuer_x, "tuer_z": raum.tuer_z,
+        "breite": raum.breite, "tiefe": raum.tiefe, "hoehe": raum.hoehe, "decke": raum.decke, "tuer_x": raum.tuer_x, "tuer_z": raum.tuer_z,
     });
     if let Some(moebel) = out["moebel"].as_array_mut() {
         for m in moebel {

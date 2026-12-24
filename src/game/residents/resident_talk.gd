@@ -56,10 +56,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if k == null or not k.pressed or k.echo or k.physical_keycode != KEY_G or _near < 0:
 		return
 	get_viewport().set_input_as_handled()
-	var key := "bew:%d" % _near
+	var who := "bew:%d" % _near
 	client.request(
-		func(id: int, player: String) -> Dictionary: return ResidentMessage.ask(id, player, key)
+		func(id: int, player: String) -> Dictionary: return ResidentMessage.ask(id, player, who)
 	)
+
+
+## Key of the resident close to the player; "" without one.
+func key() -> String:
+	var i := nearest()
+	return "" if i < 0 else "bew:%d" % i
 
 
 ## Index of the figure nearest to the player on foot within [constant REACH]; -1 if none.

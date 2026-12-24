@@ -13,6 +13,8 @@ var sites: Array[Dictionary] = []
 ## The pubs and clubs with their stands.
 var venues: NightVenues = null
 var _by_id: Dictionary[String, Dictionary] = {}
+## House of a shop: {xf: Transform3D, modell: "group/name"}.
+var _houses: Dictionary[String, Dictionary] = {}
 
 
 ## The sites for [param buildings].
@@ -25,10 +27,12 @@ static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 	var heights := PackedFloat32Array()
 	var grounds := PackedFloat32Array()
 	var widths := PackedFloat32Array()
+	var houses: Array[Dictionary] = []
 	for b: GlbPlacement in buildings:
-		var door := entrance(b)
+		var door := shop_door(b)
 		if door.is_empty():
 			continue
+		houses.append({"xf": b.transform, "modell": b.group + "/" + b.model})
 		models.append(b.group + "/" + b.model)
 		var at: Vector3 = door["pos"]
 		var out: Vector2 = door["dir"]
@@ -47,12 +51,33 @@ static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 		site["breite"] = widths[site["gebaeude"]]
 		map.sites.append(site)
 		map._by_id[str(site["id"])] = site
+		map._houses[str(site["id"])] = houses[site["gebaeude"]]
 	return map
 
 
 ## The site [param id]; {} if there is none.
 func site(id: String) -> Dictionary:
 	return _by_id.get(id, {})
+
+
+## Transform of the house of shop [param id].
+func frame_of(id: String) -> Transform3D:
+	return _houses[id]["xf"] if _houses.has(id) else Transform3D.IDENTITY
+
+
+## Model "group/name" of the house of shop [param id]; "" if there is none.
+func model_of(id: String) -> String:
+	return str(_houses[id]["modell"]) if _houses.has(id) else ""
+
+
+## The door of the sales room of [param b] if it has one, else its [method entrance].
+static func shop_door(b: GlbPlacement) -> Dictionary:
+	var door := StoreRules.door(b.group + "/" + b.model)
+	if door.is_empty():
+		return entrance(b)
+	var out := b.transform.basis * Vector3(door["dir"].x, 0.0, door["dir"].y)
+	var dir := Vector2(out.x, out.z).normalized()
+	return {"pos": b.transform * (door["pos"] as Vector3), "dir": dir, "width": door["width"]}
 
 
 ## The world entrance of [param b]: {pos: Vector3, dir: Vector2 (out, unit), width}; from the

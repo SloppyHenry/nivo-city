@@ -51,6 +51,8 @@ var pieces: Array[Dictionary] = []
 ## Lights and neon tubes of a pub or club ([VenueLights]).
 var _venue: Array[Dictionary] = []
 var _tubes: Array[Dictionary] = []
+## Lights of a cinema ([HallLights]), instead of the model's own as they are.
+var _halls: Array[Dictionary] = []
 ## Apartment extras (zellen, hoehe_raum_m, lichtrollen, wand_slots).
 var room_meta: Dictionary = {}
 
@@ -67,7 +69,8 @@ static func from_scene(
 	var root := scene.instantiate() as Node3D
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
-	m._read_meta(GlbMeta.extras(root))
+	var extras := GlbMeta.extras(root)
+	m._read_meta(extras)
 	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
 	m.bounds = InteriorMesh.bounds_in(root, m._inner != null)
@@ -100,9 +103,11 @@ static func from_scene(
 		m.leaves = InteriorLeaves.read(root)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
-		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
+		var at := _local_pos(root, light)
+		m._lights.append({"pos": at, "farbe": light.light_color, "name": String(light.name)})
+	m._halls = HallLights.plan(extras, m._lights, m._rooms)
 	root.free()
-	if m.pieces.is_empty():
+	if not StoreRooms.clear(m.key, [m._inner_s] + m._extra_s) and m.pieces.is_empty():
 		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
 
@@ -130,7 +135,6 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
-	var furniture := _furniture if index == 0 else []
 	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
 		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
 	# Shell of this floor for drawing while the figure is inside (the city shell
@@ -152,7 +156,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
 		"neon": _tubes,
-		"moebel": furniture,
+		"moebel": _furniture if index == 0 else [],
 		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
@@ -218,6 +222,8 @@ func _face_lifts() -> void:
 
 ## Light list of the floor: GLB lights in the band, a fill light per room, those of a venue.
 func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
+	if not _halls.is_empty():
+		return _halls
 	var fill := InteriorLights.fill(_rooms, index if floors > 1 else -1)
 	return InteriorLights.own(_lights, y0, y1) + fill + _venue
 

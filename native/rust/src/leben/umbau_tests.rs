@@ -139,10 +139,10 @@ fn bought_flats_stay_valid_and_lose_nothing() {
                     .map_or(0, |l| lager::bestand(l, "stuhl_holz"));
                 assert_eq!(st.moebel.len() + lager as usize, n, "{typ}");
                 assert!(lager <= 1, "{typ}: {lager} of {n} in the storage");
-                let rects = super::super::wohnung_raum::hindernisse(&typ);
+                let sperren = super::super::wohnung_raum::sperren(&typ);
                 let spec = kat::raum(&typ);
                 for m in &st.moebel {
-                    assert!(!e::in_wand(&rects, m), "{typ} {} in a wall", m.uid);
+                    assert!(!e::in_wand(&sperren, m), "{typ} {} in a wall", m.uid);
                     assert!(m.x.abs() < spec.breite * 0.5 && m.z.abs() < spec.tiefe * 0.5);
                 }
             }

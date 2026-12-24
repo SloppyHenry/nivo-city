@@ -92,7 +92,9 @@ static func attach(world: Node) -> void:
 	world.add_child(fries)
 	fries.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(fries.show_state)
-	NightSetup.attach(world, client, ShopSetup.attach(world, client))
+	var shops := ShopSetup.attach(world, client)
+	if shops != null:
+		NightSetup.attach(world, client, shops, StoreSetup.attach(world, client, shops))
 	CinemaVisit.attach(world, client)
 	var talk := ResidentTalk.new()
 	talk.name = "Ansprechen"
@@ -103,6 +105,7 @@ static func attach(world: Node) -> void:
 		world.get_node("Hud") as CanvasLayer,
 		client
 	)
+	(world.get_node("Hud/InventoryPanel") as InventoryPanel).gift_to = talk.key
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.

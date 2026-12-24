@@ -33,6 +33,8 @@ static func stands_of(key: String) -> Array:
 		var hips := Vector3(HIPS.x, HIPS.y - SitFit.HIP_LIFT, HIPS.z)
 		if str(s["art"]) == BuildingPlaces.BED:
 			hips = Vector3(0.0, hips.y, 0.0)
+		elif str(s["art"]) == BuildingPlaces.RECLINED:
+			hips = Vector3.ZERO
 		var rec := {"art": s["art"], "innen": true, "polster": s["pos"], "rot": s["rot"]}
 		rec["pos"] = (s["pos"] as Vector3) - turn * hips
 		rec["clips"] = PackedStringArray()
@@ -51,6 +53,8 @@ static func clear() -> void:
 
 func place(i: int, body: Avatar) -> Transform3D:
 	var at := Transform3D(Basis(Vector3.UP, yaw(i)), xf * (stands[i]["polster"] as Vector3))
+	if reclines(i):
+		return at.scaled_local(body.global_basis.get_scale())
 	return at * (HomeUseLook.lying(body) if lies(i) else HomeUseLook.sitting(body))
 
 
@@ -84,6 +88,10 @@ func lies(i: int) -> bool:
 	return str(stands[i]["art"]) == BuildingPlaces.BED
 
 
+func reclines(i: int) -> bool:
+	return str(stands[i]["art"]) == BuildingPlaces.RECLINED
+
+
 ## Chairs may be used at any hour; citizens are there only while the house is open.
 func open(_hours: float) -> float:
 	return 1.0
@@ -94,7 +102,8 @@ func guests(
 ) -> PackedFloat32Array:
 	if _kinds.is_empty():
 		for i: int in stands.size():
-			_kinds.append(int(not lies(i) and str(stands[i]["instrument"]).is_empty()))
+			var empty := lies(i) or not str(stands[i]["instrument"]).is_empty()
+			_kinds.append(0 if empty else 2 if reclines(i) else 1)
 	return ClassDB.class_call_static(
 		NightVenues.NATIVE, &"sitters", model, at, _kinds, seconds, hours, taken
 	)

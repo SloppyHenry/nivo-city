@@ -134,11 +134,12 @@ fn platz(
     let mut p = m.clone();
     p.x = anteilig(m.x, hx, alt.breite, neu.breite);
     p.z = anteilig(m.z, hz, alt.tiefe, neu.tiefe);
+    super::einrichtung_decke::hoehe(&mut p, def, neu);
     if def.montage == "wand" {
         return raum.haengen(&p, def, alle);
     }
     let passt =
-        |s: &Stueck| !e::in_wand(&raum.rects, s) && e::pruefen(s, def, neu, alle, None).is_ok();
+        |s: &Stueck| !e::in_wand(&raum.sperren, s) && e::pruefen(s, def, neu, alle, None).is_ok();
     umbau::ringe().find_map(|(dx, dz)| {
         let mut s = p.clone();
         s.x = rund(p.x + dx);

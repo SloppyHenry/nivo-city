@@ -17,7 +17,8 @@ const ACTIVE_M := 6.0
 ## The player can use it this close to the glass (m).
 const REACH := 1.5
 ## Render layer of the glass, hidden from its own camera.
-const GLASS_LAYER := 1 << 19
+## (20 belongs to [SnowShelter], which hides it from the player's camera.)
+const GLASS_LAYER := 1 << 18
 const FAR := 40.0
 
 var glass := Vector2(0.5, 0.65)
@@ -82,7 +83,7 @@ func _ready() -> void:
 	_view.msaa_3d = Viewport.MSAA_DISABLED
 	_cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	_cam.projection = Camera3D.PROJECTION_FRUSTUM
-	_cam.cull_mask = ~GLASS_LAYER & 0xFFFFF
+	_cam.cull_mask = 0xFFFFF & ~(GLASS_LAYER | 1 << (SnowShelter.PASS_LAYER - 1))
 	_cam.current = true
 	_view.add_child(_cam)
 	add_child(_view)
