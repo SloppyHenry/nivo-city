@@ -13,9 +13,15 @@ const HALF := 0.9
 
 
 static func build(
-	graph: StreetGraph, layout: TrafficLayout, solids: SolidWorld, plan: StreetPlanData
+	graph: StreetGraph,
+	layout: TrafficLayout,
+	solids: SolidWorld,
+	plan: StreetPlanData,
+	houses: FootprintGrid = null
 ) -> GraphSidewalks:
 	var walks := GraphSidewalks.build(graph, layout, solids)
+	if houses != null:
+		SidewalkHouses.clear(walks, houses)
 	if plan != null:
 		join(walks, plan.roads)
 	return walks

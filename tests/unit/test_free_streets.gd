@@ -5,6 +5,13 @@ extends "res://tests/test_case.gd"
 ## A works gate spans the drive into its yard and so stands over the sidewalk.
 const GATE := "werkstor"
 
+## The clinic beside the town hall reaches with one corner onto the 8 m sidewalk of the slanting
+## main street: at most this much of it (m²) ...
+const CLINIC := "bld_klinik"
+const CLINIC_AREA := 12.0
+## ... and at least this much (m) stays free in front of the corner.
+const CLINIC_FREE := 4.0
+
 ## Folder of the map -> its city, built once.
 static var _cities: Dictionary = {}
 
@@ -60,7 +67,46 @@ func test_no_house_on_a_street() -> void:
 			assert_true(road <= StreetCover.TOUCH, at + " auf der Fahrbahn")
 			if p.model != GATE:
 				var walk := c.cover.overlap(StreetCover.Layer.WALK, p.footprint, y)
-				assert_true(walk <= StreetCover.TOUCH, at + " auf dem Gehweg")
+				var most := CLINIC_AREA if p.model == CLINIC else StreetCover.TOUCH
+				assert_true(walk <= most, at + " auf dem Gehweg")
+
+
+## In front of the clinic's corner the sidewalk stays wide, and people walk around it: the
+## crowd knows no walls, so its lines keep [constant SidewalkHouses.GAP] m off every house.
+func test_people_walk_around_the_corner_of_the_clinic() -> void:
+	var c: City = _both().get("Neontal")
+	if c == null:
+		return
+	for p: GlbPlacement in c.plan.placements:
+		if p.model == CLINIC:
+			for foot: Vector2 in p.footprint:
+				var at := Vector3(foot.x, p.transform.origin.y, foot.y)
+				assert_false(c.cover.on_road(at, CLINIC_FREE), "%v" % foot)
+	var layout := GraphTrafficLayout.build(c.graph, PlanBasis.of(CityBuildings.PLAN).plan)
+	var walks := GraphSidewalks.build(c.graph, layout)
+	var none: Array[PackedVector2Array] = []
+	var houses := FootprintGrid.from(none, c.plan.placements)
+	var before := _tight_links(walks.graph, houses)
+	assert_true(before > 0, "the corner reaches the walking line")
+	SidewalkHouses.clear(walks, houses)
+	assert_eq(_tight_links(walks.graph, houses), 0, "before: %d" % before)
+
+
+## Links of wide sidewalks on which somebody stepping aside would touch a house.
+func _tight_links(g: SidewalkGraph, houses: FootprintGrid) -> int:
+	var out := 0
+	for a: int in g.nodes.size():
+		for b: int in g.neighbors[a]:
+			if b < a or minf(g.room[a], g.room[b]) < SidewalkHouses.GAP:
+				continue
+			if g.crossing_between(a, b) >= 0:
+				continue
+			for i: int in 9:
+				var q := g.nodes[a].lerp(g.nodes[b], i / 8.0)
+				if houses.push_out(q, 1.2) != q:
+					out += 1
+					break
+	return out
 
 
 func test_no_plant_and_no_furniture_on_the_roadway() -> void:
