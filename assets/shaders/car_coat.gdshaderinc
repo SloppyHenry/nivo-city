@@ -60,10 +60,10 @@ Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 		float nah = 1.0 - smoothstep(0.4, 1.2, length(fwidth(p)) / FLOCKE);
 		float korn = coat_zufall(zelle);
 		// Every flake lies a little differently and flashes at its own angle.
-		float blitzt = step(0.93, fract(korn * 7.0 + dot(r, vec3(3.1, 4.3, 2.7))));
+		float blitzt = step(0.95, fract(korn * 7.0 + dot(r, vec3(3.1, 4.3, 2.7))));
 		vec3 silber = mix(lack, vec3(1.0), 0.35);
 		c.farbe = mix(lack, silber, 0.35) * mix(1.0, 0.65 + 0.7 * korn, nah);
-		c.schein = silber * (mix(0.08, blitzt * 0.55, nah) + 0.2 * rand * rand);
+		c.schein = silber * (mix(0.08, blitzt * 0.3, nah) + 0.2 * rand * rand);
 	} else if (art == 3) {
 		float weg = smoothstep(0.3, 0.85, rand);
 		float bunt = (max(lack.r, max(lack.g, lack.b)) - min(lack.r, min(lack.g, lack.b)));
@@ -77,7 +77,10 @@ Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 		c.schein = bild * bild * (0.1 + 0.9 * pow(rand, 2.0));
 	} else if (art == 5) {
 		c.farbe = lack * 0.35;
-		c.schein = stadt(r) * mix(lack, vec3(1.0), 0.4 + 0.5 * pow(rand, 4.0)) * 0.8;
+		vec3 bild = stadt(r);
+		// Less violet than the sky: silver has to look like silver.
+		bild = mix(vec3(dot(bild, vec3(0.3, 0.6, 0.1))), bild, 0.5);
+		c.schein = bild * mix(lack, vec3(1.0), 0.4 + 0.5 * pow(rand, 4.0)) * 0.8;
 	}
 	return c;
 }
