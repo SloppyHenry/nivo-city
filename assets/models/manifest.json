@@ -2769,13 +2769,13 @@
     "innen/bowling/bowlingbahn.glb": {
       "file": "bowlingbahn.glb",
       "group": "innen/bowling",
-      "sha256": "3b070a42365fcb78993694595c3630a5aa30b3e19b7bdb69cd254691de4628b3",
+      "sha256": "8104ea0d4f1310bd66984a5bd3ac8ca4c7291344b2b98b49313a5d4630380a23",
       "source_package": "neonpixel-bowlingbahn"
     },
     "innen/bowling/bowlingbahn_vip.glb": {
       "file": "bowlingbahn_vip.glb",
       "group": "innen/bowling",
-      "sha256": "1197f29b55764b939099dd7d5b9b1f06b93b1aadc8f64dc508f9e69722a487da",
+      "sha256": "cdb24dc0825d1ffb90d0ad1bafe93a4e865d68cccbd7799f1c17e77c8fd735c5",
       "source_package": "neonpixel-bowlingbahn"
     },
     "innen/bowling/bowlingkegel.glb": {
