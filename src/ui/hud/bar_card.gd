@@ -1,8 +1,11 @@
 class_name BarCard
 extends VBoxContainer
-## The slim card at the counter of a pub or club: one tile per drink or dish with its number
-## key, picture and price, above the hotbar. Shows only; [NightOrder] takes the keys.
+## The slim card at a counter or vending machine: one tile per entry with its number key,
+## picture and price, above the hotbar; long lists have pages. Shows only; [ShopOrder] takes
+## the keys.
 
+## Tiles on one page: the number keys 1–9.
+const PAGE := 9
 const TILE := Vector2(34, 34)
 const THUMB := 16.0
 ## Bottom edge above the bottom of the screen (640 × 360 grid): clear of the key hints.
@@ -16,6 +19,7 @@ var _look: HudLook
 var _row := HBoxContainer.new()
 var _note: Label
 var _tiles: Array[PanelContainer] = []
+var _page := -1
 var _flash := 0.0
 var _said := 0.0
 
@@ -46,12 +50,29 @@ func fill(list: Array) -> void:
 	goods = list
 	visible = not goods.is_empty()
 	_note.text = ""
+	_page = -1
+	mark(0)
+
+
+## Index of the first entry on the page shown.
+func page_start() -> int:
+	return maxi(_page, 0) * PAGE
+
+
+## Entries on the page shown.
+func on_page() -> int:
+	return _tiles.size()
+
+
+func _turn_to(page: int) -> void:
+	if page == _page:
+		return
+	_page = page
 	for t: PanelContainer in _tiles:
 		t.queue_free()
 	_tiles.clear()
-	for i: int in goods.size():
-		_tiles.append(_tile(i, goods[i]))
-	mark(clampi(chosen, 0, maxi(goods.size() - 1, 0)))
+	for i: int in range(page_start(), mini(page_start() + PAGE, goods.size())):
+		_tiles.append(_tile(i - page_start(), goods[i]))
 
 
 ## The marked entry; {} without a card.
@@ -61,8 +82,12 @@ func marked() -> Dictionary:
 
 func mark(i: int) -> void:
 	chosen = posmod(i, maxi(goods.size(), 1))
+	@warning_ignore("integer_division")
+	_turn_to(chosen / PAGE)
 	for k: int in _tiles.size():
-		_tiles[k].modulate = Color.WHITE if k == chosen else Color(1, 1, 1, 0.72)
+		_tiles[k].modulate = Color.WHITE if page_start() + k == chosen else Color(1, 1, 1, 0.72)
+	if goods.size() > PAGE:
+		_note.text = "%s · %d/%d" % [marked()["name"], chosen + 1, goods.size()]
 
 
 ## The marked entry has been served: a short flash.
@@ -82,10 +107,11 @@ func _process(delta: float) -> void:
 		_said -= delta
 		if _said <= 0.0:
 			_note.text = ""
-	if _flash > 0.0 and chosen < _tiles.size():
+	var at := chosen - page_start()
+	if _flash > 0.0 and at < _tiles.size():
 		_flash = maxf(_flash - delta, 0.0)
-		_tiles[chosen].modulate = Color.WHITE * (1.0 + 1.5 * _flash / FLASH_S)
-		_tiles[chosen].modulate.a = 1.0
+		_tiles[at].modulate = Color.WHITE * (1.0 + 1.5 * _flash / FLASH_S)
+		_tiles[at].modulate.a = 1.0
 
 
 func _tile(i: int, ware: Dictionary) -> PanelContainer:

@@ -228,7 +228,8 @@ both sides; `spieler` `{liste: [{id, name, online?, ansehen?}]}` answers `spiele
 ## Shops (`laeden`)
 
 The phone finds the shops and vending machines of the city and navigates there (`navi_ziel`
-with their `x`, `z`); it does not buy (buying happens in the game at the shop, `laden_kaufen`).
+with their `x`, `z`); it does not buy (buying happens in the game at the shop, see
+[SHOPPING.md](../concepts/SHOPPING.md)).
 `laeden_holen` is answered with
 
 ```json
@@ -241,8 +242,8 @@ with their `x`, `z`); it does not buy (buying happens in the game at the shop, `
              "name": "Ramen-Schale", "preis": 9, "max": 5, "ansehen": 0}]}]}}
 ```
 
-- `art`: `ramen`, `lebensmittel`, `kleidung`, `schallplatten`, `friseur`, `tierbedarf`,
-  `bar`, `club`, `tauchen`, `automat`. `offen` is computed from the game clock at the moment of
+- `art`: the ids of `arten` (supermarket, discounter, organic, wine, cheese, pharmacy, four
+  levels of clothes, electronics …); new ones may be added at any time. `offen` is computed from the game clock at the moment of
   the answer; `oeffnet` equal to `schliesst` means always open, hours may run past midnight.
 - Goods with `art` `verzehr` (bars and clubs) are eaten or drunk at once and never appear in
   `inventar`.

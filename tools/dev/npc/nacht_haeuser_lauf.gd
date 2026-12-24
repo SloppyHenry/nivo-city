@@ -169,7 +169,7 @@ func _evening() -> void:
 ## At a counter: number keys order from the bar card, the figure eats or drinks at once.
 func _order() -> void:
 	_host.server_core().clock.seconds = LATE
-	var order := get_tree().current_scene.get_node("NachtKarte") as NightOrder
+	var order := get_tree().current_scene.get_node("Bestellkarte") as ShopOrder
 	var is_bar := func(s: Dictionary) -> bool: return str(s["art"]) == "bar"
 	var site: Dictionary = order.spot.map.sites.filter(is_bar)[0]
 	for v: NightVenues.Venue in _use.venues.list:
