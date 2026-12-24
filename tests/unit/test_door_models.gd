@@ -131,6 +131,17 @@ func test_inner_doors_of_any_room_are_leaves() -> void:
 	root.free()
 
 
+## Leaves never block, so one that can't swing would be walked through while it looks shut.
+func test_a_leaf_without_room_to_swing_stays_in_the_house() -> void:
+	var shut := {"oeffnen_grad": 0}
+	var root := _house({"h_tuer_dach": shut, "h_tuer_treppe_e1": shut, "h_tuer_treppe_e2": {}})
+	var found: Array = InteriorLeaves.read(root).map(
+		func(leaf: Dictionary) -> String: return leaf["name"]
+	)
+	assert_eq(found, ["h_tuer_treppe_e2"])
+	root.free()
+
+
 ## An outer door taken for an inner one leaves a hole in the facade: no model may have any.
 func test_no_outer_portal_counts_as_an_inner_door() -> void:
 	var portal := RegEx.create_from_string("_tuer_(?:\\w*portal|(?:haupt)?eingang)")
