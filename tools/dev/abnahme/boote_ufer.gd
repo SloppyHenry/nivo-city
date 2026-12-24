@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Water a figure still stands in at the bank (m), as in the exit rule of the boats.
 const SHALLOW := 0.5
-## Berth at the quay wall whose pictures are kept (Neontal: Uferstraße West).
+## Berth at the quay wall whose pictures are kept (Neontal: Uferstraße Mitte).
 const QUAY := 4
 
 
