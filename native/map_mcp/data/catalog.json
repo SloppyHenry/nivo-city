@@ -4608,6 +4608,7 @@
 			"gewaesser",
 			"zonen",
 			"orte",
+			"liegeplatz",
 			"starts",
 			"umgebung",
 			"rand",
@@ -4691,7 +4692,8 @@
 			"mission",
 			"laden",
 			"tankstelle",
-			"aussicht"
+			"aussicht",
+			"liegeplatz"
 		]
 	},
 	"plants": {

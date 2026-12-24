@@ -343,6 +343,14 @@ wave_info={
 "type": "vec4",
 "value": Vector4(0, 0, 0.15625, 0)
 }
+wave_hulls={
+"type": "mat4",
+"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+wave_bows={
+"type": "mat4",
+"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
 weather={
 "type": "vec4",
 "value": Vector4(0.6, 0, 0.1, 0)

@@ -94,3 +94,27 @@ func test_over_the_shoulder_the_camera_moves_aside_and_closer() -> void:
 	cam.shoulder = false
 	assert_eq(cam._shoulder_offset(pivot, 0.0, Callable()), Vector3.ZERO, "outside a shop")
 	cam.free()
+
+
+func test_turns_to_a_point_until_the_player_looks_around() -> void:
+	var cam := OrbitCamera.new()
+	var none: Array[Rect2] = []
+	cam.yaw = 3.0
+	cam.turn_to(Vector3(5, 1, 5), Vector3(-5, 4, 5))
+	cam.follow(Vector3.ZERO, none, 0.02)
+	assert_true(absf(angle_difference(cam.yaw, 3.0)) < 0.2, "smoothly, not at once")
+	for i: int in 200:
+		cam.follow(Vector3.ZERO, none, 0.02)
+	assert_almost_eq(angle_difference(cam.yaw, -PI / 2.0), 0.0, 0.01, "along the shorter way")
+	assert_almost_eq(cam.pitch, atan2(3.0, 10.0), 0.01, "up to the middle of the screen")
+	cam.look(0.5, 0.0)
+	var own := cam.yaw
+	cam.follow(Vector3.ZERO, none, 0.02)
+	assert_eq(cam.yaw, own, "afterwards the view is free")
+	cam.turn_to(Vector3.ZERO, Vector3(0, 0, 9))
+	cam.follow(Vector3.ZERO, none, 0.02)
+	cam.look(0.05, 0.0)
+	own = cam.yaw
+	cam.follow(Vector3.ZERO, none, 0.02)
+	assert_eq(cam.yaw, own, "looking around ends the turn")
+	cam.free()

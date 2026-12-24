@@ -119,6 +119,7 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var pose := buffer.follow(time)
 	if pose.is_empty():
 		return
+	var boating := mode == PlayerModeSwitch.Mode.BOOT
 	var driving := mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]
 	# After getting in or appearing there is no reference height: topmost surface.
 	var near := position.y if visible and car != null and car.visible else INF
@@ -135,6 +136,10 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 		var tilt := CarPose.solve(road, at, yaw, near)
 		position.y = tilt.x
 		rotation = Vector3(tilt.y, yaw, tilt.z)
+	body.motion.set_sitting(boating)
+	if boating:  # [BoatFleet] puts the figure at the helm
+		visible = true
+		return
 	if not driving:
 		position.y = water.height(position, delta, road)
 	var moved := position.distance_to(before) if visible else 0.0

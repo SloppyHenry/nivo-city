@@ -1,9 +1,9 @@
 //! Taking a car over from the traffic of a server and giving it back.
 
-use super::super::services::FIRE;
+use super::super::services::{AMBULANCE, FIRE};
 use super::super::station_runs::Phase;
 use super::super::station_runs::tests::{block, run};
-use super::super::traffic_services::set_calls;
+use super::super::traffic_services::{set_calls, units};
 use super::*;
 
 fn index(sim: &TrafficSim, id: i64) -> Option<usize> {
@@ -122,4 +122,61 @@ fn a_car_taken_on_a_call_comes_back_parked() {
     run(&mut sim, 1.0);
     assert!(sim.bring_back(out, &[]));
     assert_eq!(sim.stations.dock(out).unwrap().phase, Phase::Parked);
+}
+
+/// Like the host, which hands the open calls over five times a second.
+fn host(sim: &mut TrafficSim, calls: &[(u8, [f32; 2])], s: f32) {
+    for _ in 0..(s * 5.0) as i64 {
+        set_calls(sim, calls);
+        run(sim, 0.2);
+    }
+}
+
+#[test]
+fn another_car_answers_the_call_of_one_taken_on_its_way() {
+    let mut sim = city();
+    let call = [(FIRE, [-60.0, 80.0])];
+    host(&mut sim, &call, 12.0);
+    let phase = |sim: &TrafficSim, id: i64| sim.stations.dock(id).unwrap().phase;
+    let engines = [FIRST_ID, FIRST_ID + 1];
+    let first = engines
+        .into_iter()
+        .find(|&id| phase(&sim, id) == Phase::Away);
+    let first = first.expect("nobody on the way");
+    let other = engines[0] + engines[1] - first;
+    assert_eq!(phase(&sim, other), Phase::Parked);
+    grab(&mut sim, first);
+    host(&mut sim, &call, 0.2);
+    let next = phase(&sim, other);
+    assert!(matches!(next, Phase::Alarm(_)), "{next:?}");
+    host(&mut sim, &call, 60.0);
+    let there = units(&sim);
+    assert!(there.len() == 1 && there[0].2, "{there:?}");
+    // Nobody left: no car is on its way, so the call ends.
+    grab(&mut sim, other);
+    host(&mut sim, &call, 1.0);
+    assert!(units(&sim).is_empty());
+}
+
+#[test]
+fn a_car_taken_in_its_open_gate_comes_back_dark() {
+    let mut sim = city();
+    let id = FIRST_ID + 3;
+    let bay = sim.pose(index(&sim, id).unwrap()).at;
+    let call = [(AMBULANCE, [-60.0, 80.0])];
+    host(&mut sim, &call, 4.0);
+    let i = index(&sim, id).unwrap();
+    assert_eq!(sim.stations.dock(id).unwrap().phase, Phase::Out);
+    let open = |sim: &TrafficSim, i: usize| {
+        sim.stations.bays[3].open_for(sim.pose(i).at, sim.signals[i].siren)
+    };
+    assert!(sim.signals[i].siren && open(&sim, i));
+    grab(&mut sim, id);
+    host(&mut sim, &[], 5.0);
+    assert!(sim.bring_back(id, &[]));
+    host(&mut sim, &[], 1.0);
+    let i = index(&sim, id).unwrap();
+    assert!(dist(sim.pose(i).at, bay) < 0.1);
+    assert!(!sim.drivers[i].siren && !sim.signals[i].siren && !sim.signals[i].hazard);
+    assert!(!open(&sim, i), "the gate stays shut");
 }

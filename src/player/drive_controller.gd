@@ -17,8 +17,9 @@ var parked: PlayerCar = null
 var own: PlayerCar = null
 ## Number of [member car] in the traffic it was just taken from ([TakenTraffic]), else -1.
 var number: int = -1
-## The server refused [member car]: getting out leaves nothing standing.
-var refused: bool = false
+## Getting out of [member car] leaves nothing standing: the server refused it, or a guest
+## started in it and the server never heard of it.
+var vanishes: bool = false
 ## [member car] is the own car.
 var driving_own: bool = false
 ## More collision boxes Vector3(x, z, yaw) around a point (parked city and remote cars).
@@ -219,7 +220,7 @@ func release(to_camera: bool = true) -> void:
 	if driving_own:
 		own = car
 		driving_own = false
-	elif refused:
+	elif vanishes:
 		car.queue_free()
 		_city.vehicles.obstacle = parked
 	else:
@@ -229,7 +230,7 @@ func release(to_camera: bool = true) -> void:
 				_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
 		parked = car
 		_city.vehicles.obstacle = parked
-	refused = false
+	vanishes = false
 	var left := car
 	car = null
 	if impact != null:

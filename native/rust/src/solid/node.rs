@@ -24,6 +24,10 @@ pub struct SolidGridNative {
 }
 
 impl SolidGridNative {
+    pub(crate) fn solids(&self) -> &Solids {
+        &self.solids
+    }
+
     fn figure(radii: Vector2) -> Figure {
         Figure {
             wall: radii.x,
