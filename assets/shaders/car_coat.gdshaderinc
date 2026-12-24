@@ -48,12 +48,12 @@ vec3 stadt(vec3 r) {
 	return mix(himmel.rgb * 0.12, licht, an);
 }
 
-// Finish 2 metallic, 3 pearl, 4 high gloss, 5 chrome. p: metres in the car's frame, r: mirrored
+// Kind of finish: 2 metallic, 3 pearl, 4 high gloss, 5 chrome. p: metres in the car's frame, r: mirrored
 // view (world), auge: 1 = looked at straight, 0 = along the surface.
-Coat coat(int finish, vec3 lack, vec3 p, vec3 r, float auge) {
+Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 	Coat c = Coat(lack, vec3(0.0));
 	float rand = 1.0 - auge;
-	if (finish == 2) {
+	if (art == 2) {
 		vec3 zelle = floor(p / FLOCKE);
 		float nah = 1.0 - smoothstep(0.4, 1.2, length(fwidth(p)) / FLOCKE);
 		float korn = coat_zufall(zelle);
@@ -61,16 +61,16 @@ Coat coat(int finish, vec3 lack, vec3 p, vec3 r, float auge) {
 		float blitzt = step(0.86, fract(korn * 7.0 + dot(r, vec3(3.1, 4.3, 2.7))));
 		c.farbe = lack * mix(1.0, 0.65 + 0.7 * korn, nah);
 		c.schein = (lack + 0.12) * mix(0.07, blitzt * 0.5, nah);
-	} else if (finish == 3) {
+	} else if (art == 3) {
 		float weg = smoothstep(0.08, 0.75, rand);
 		float bunt = (max(lack.r, max(lack.g, lack.b)) - min(lack.r, min(lack.g, lack.b)));
 		vec3 schimmer = 0.5 + 0.5 * cos(TAU * (rand * 1.3 + r.y * 0.35 + vec3(0.0, 0.33, 0.67)));
 		vec3 gedreht = hue_turned(lack, 0.3 * weg);
 		c.farbe = mix(gedreht, mix(lack, schimmer, 0.45), 1.0 - smoothstep(0.05, 0.3, bunt));
 		c.schein = mix(gedreht, schimmer, 0.35) * (0.05 + 0.3 * weg);
-	} else if (finish == 4) {
+	} else if (art == 4) {
 		c.schein = stadt(r) * (0.07 + 0.6 * pow(rand, 2.5));
-	} else if (finish == 5) {
+	} else if (art == 5) {
 		c.farbe = lack * 0.35;
 		c.schein = stadt(r) * mix(lack, vec3(1.0), 0.12 + 0.6 * pow(rand, 4.0)) * 0.75;
 	}
