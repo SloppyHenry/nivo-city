@@ -39,7 +39,7 @@ func _go() -> void:
 		quit(1)
 		return
 	print("NACHT %s: verbunden" % _name)
-	_watch()
+	_log_memory()
 	_modes().get_parent().get_node("PixelViewport/SubViewport/Scene3D").add_child(_cam)
 	await create_timer(8.0).timeout
 	if _name == "Anna":
@@ -93,7 +93,7 @@ func _anna() -> void:
 
 
 ## Memory every half minute into the log of this client (see speicher_lauf.gd).
-func _watch() -> void:
+func _log_memory() -> void:
 	var probe: GDScript = load("res://tools/tuning/speicher_lauf.gd")
 	while true:
 		probe.call("line", _name)
