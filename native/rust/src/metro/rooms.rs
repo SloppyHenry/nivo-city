@@ -2,8 +2,9 @@
 
 use super::doc::{Doc, Hall};
 use super::line::{Line, Section};
-use super::net::STATION_HALF;
-use crate::underground::{Kind, Room};
+use super::net::{Net, STATION_HALF, Track};
+use super::site::Site;
+use crate::underground::{EARTH, Kind, Room};
 
 /// Structure around the rail top (bottom, top) in m.
 pub const TUNNEL: [f64; 2] = [-0.95, 4.85];
@@ -20,13 +21,33 @@ pub fn rooms(doc: &Doc) -> Vec<Room> {
     let net = doc.net();
     let mut out: Vec<Room> = doc.halls.iter().flat_map(hall).collect();
     for t in &doc.stretches {
-        let line = Line::stored(&net, &t.track, &t.profile);
-        for i in 0..line.pieces.len() {
-            let all = line.sections(i, PART);
-            out.extend(all.windows(2).map(|w| part(&w[0], &w[1], t.track.id)));
-        }
+        out.extend(of_line(
+            &Line::stored(&net, &t.track, &t.profile),
+            t.track.id,
+        ));
     }
     out
+}
+
+fn of_line(line: &Line, owner: u32) -> Vec<Room> {
+    let parts = (0..line.pieces.len()).flat_map(|i| {
+        let all = line.sections(i, PART);
+        let one = |w: &[Section]| part(&w[0], &w[1], owner);
+        all.windows(2).map(one).collect::<Vec<_>>()
+    });
+    parts.collect()
+}
+
+/// Whether a new track `t` leaves enough earth to everything that lies below the ground.
+#[allow(dead_code)] // only the map server
+pub fn is_free(doc: &Doc, net: &Net, t: &Track, site: &Site) -> bool {
+    let own = of_line(&Line::new(net, t, Some(site)), t.id);
+    let ends = [t.a, t.b];
+    let joined =
+        |r: &Room| r.kind == Kind::MetroStation && ends.iter().flatten().any(|e| e.0 == r.owner);
+    let built = rooms(doc);
+    let mut others = built.iter().filter(|r| !joined(r)).chain(&site.others.all);
+    !others.any(|r| own.iter().any(|o| o.meets(r, EARTH)))
 }
 
 fn hall(h: &Hall) -> Vec<Room> {

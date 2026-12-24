@@ -180,7 +180,7 @@ func _fill_list(grid: GridContainer, list: Array, empty: String, estate: bool) -
 		var sub := (
 			"X %d · Z %d" % [int(e.get("x", 0)), int(e.get("z", 0))]
 			if estate
-			else str(e.get("modell", "?"))
+			else WorkshopCars.name_of(StringName(str(e.get("modell", "?"))))
 		)
 		if not estate and int(e.get("akku_max", 0)) > 0:
 			sub += " · Akku %d %%" % int(e.get("akku", 0))
@@ -279,7 +279,8 @@ static func _vehicles(list: Array) -> Array:
 	var out := []
 	for item: Variant in list:
 		var entry := item as Dictionary
-		var line := "%s · %s" % [_label(entry.get("typ", "?")), entry.get("modell", "?")]
+		var car := WorkshopCars.name_of(StringName(str(entry.get("modell", "?"))))
+		var line := "%s · %s" % [_label(entry.get("typ", "?")), car]
 		if int(entry.get("akku_max", 0)) > 0:
 			line += " · Akku %d %%" % int(entry.get("akku", 0))
 		out.append(line)

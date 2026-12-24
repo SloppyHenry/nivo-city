@@ -6,6 +6,7 @@ use super::crowd_places::Kind;
 use super::crowd_venue::busy;
 use super::night_stands::{self, PAIR_CLIPS, Role, Stand, chance, mix};
 use super::nightlife;
+use crate::show::console::{Reach, reach};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Guest {
@@ -116,8 +117,12 @@ pub fn act(model: &str, seed: u64, i: usize, seconds: f64) -> Option<(&'static s
     Some((clip, since as f32))
 }
 
-/// Whether players may use stand `i` (nobody takes over the work there).
+/// Whether players may use stand `i`: nobody takes over the work there, except at a desk for
+/// light or sound.
 pub fn for_players(s: &Stand) -> bool {
+    if reach(s.art) != Reach::default() {
+        return true;
+    }
     !matches!(s.role, Role::Staff | Role::Band)
         && !matches!(s.art, "raucher" | "steh" | "waerme" | "feuer")
 }
@@ -129,15 +134,20 @@ fn visit(s: &Stand, key: u64, now: Now, full: f32) -> Option<u64> {
         Role::Band => return (full >= BAND_FROM).then_some(0),
         _ => {}
     }
-    let long = STAY.0 + f64::from(chance(key, 2, 0)) * STAY.1;
-    let n = (now.seconds / long + f64::from(chance(key, 3, 0))).floor();
     let dry = if s.inside {
         1.0
     } else {
         (1.0 - now.rain * 1.5).max(0.0)
     };
-    let n = n as i64 as u64;
-    (chance(key, 4, n) < share(s.art) * full * dry).then_some(n)
+    stay(key, now.seconds, share(s.art) * full * dry)
+}
+
+/// Number of the visit to the place `key` at `seconds` if somebody is there; `likely`: share
+/// of the time (0..1) it is taken.
+pub(super) fn stay(key: u64, seconds: f64, likely: f32) -> Option<u64> {
+    let long = STAY.0 + f64::from(chance(key, 2, 0)) * STAY.1;
+    let n = (seconds / long + f64::from(chance(key, 3, 0))).floor() as i64 as u64;
+    (chance(key, 4, n) < likely).then_some(n)
 }
 
 /// What the person at stand `s` does, and for how long already.
@@ -200,7 +210,7 @@ fn once_or(s: &Stand, k: usize, rest: usize, gone: f64, t: f64) -> (&'static str
     running(&s.clips[rest], t)
 }
 
-fn running(clip: &'static str, t: f64) -> (&'static str, f64) {
+pub(super) fn running(clip: &'static str, t: f64) -> (&'static str, f64) {
     (clip, t.rem_euclid(length(clip)))
 }
 
@@ -240,7 +250,10 @@ mod tests {
             let (clip, _) = act(m, 5, i, 100.0).unwrap();
             assert!(!clip.contains("paar"), "{clip}");
             assert!(s.clips.iter().any(|c| c == clip));
-            assert_eq!(for_players(s), ["sitz", "tanzflaeche"].contains(&s.art));
+            assert_eq!(
+                for_players(s),
+                ["sitz", "tanzflaeche", "dj"].contains(&s.art)
+            );
         }
         assert!(act(m, 5, 9999, 1.0).is_none());
     }

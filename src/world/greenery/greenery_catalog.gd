@@ -46,6 +46,8 @@ const TABS: Dictionary = {
 		"props/lkw_terminal",
 		"props/e_ladesaeule",
 		"props/parkschild_",
+		"props/parkanzeige_",
+		"props/spursignal_",
 		"strasse/schild_parken",
 		"props/radstopper",
 		"props/flutlichtmast",

@@ -49,10 +49,10 @@ func test_writer_lists_features_and_keeps_old_versions() -> void:
 func test_unknown_feature_and_newer_version_are_refused() -> void:
 	var d := MapCodec.to_dict(full_map())
 	assert_true(MapValidator.validate(d).is_empty(), "volle Karte gültig")
-	d["braucht"] = ["profil", "ubahn"]
+	d["braucht"] = ["profil", "seilbahn"]
 	var err := MapValidator.validate(d)
 	assert_eq(err.size(), 1)
-	assert_true(err[0].contains("braucht ubahn"), err[0])
+	assert_true(err[0].contains("braucht seilbahn"), err[0])
 	d["braucht"] = []
 	d["version"] = float(MapData.VERSION + 1)
 	assert_true(MapValidator.validate(d)[0].contains("Bitte das Spiel aktualisieren"))
@@ -65,7 +65,7 @@ func test_guest_refuses_server_map_it_cannot_show() -> void:
 	var ok := {"format": {"version": 3, "braucht": ["profil"]}}
 	assert_eq(MapFeatures.refusal(ok), "")
 	assert_eq(MapFeatures.refusal({"pruefsumme": "x"}), "", "alter Server sagt nichts")
-	var newer := {"format": {"version": 3, "braucht": ["ubahn"]}}
+	var newer := {"format": {"version": 3, "braucht": ["seilbahn"]}}
 	assert_true(MapFeatures.refusal(newer).begins_with("Der Server spielt eine neuere Karte."))
 	assert_false(MapFeatures.refusal({"format": {"version": 9}}).is_empty())
 	assert_eq(MapFeatures.capability()["merkmale"], MapFeatures.KNOWN)

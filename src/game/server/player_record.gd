@@ -8,6 +8,8 @@ var name: String = ServerSections.DEFAULT_NAME
 var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
 ## Build plan of the own car ([TuningRules]); {} = factory, sent to everyone with the profile.
 var car: Dictionary = {}
+## The other owned cars, type -> plan; only the player gets them.
+var garage: Dictionary = {}
 var wallet := Wallet.new()
 ## Reputation, property, shift and contacts ([LifeRules]).
 var leben: Dictionary = {}
@@ -54,9 +56,10 @@ var switched_at: float = 0.0
 var taxi_m: float = 0.0
 ## Metres driven since the last booking ([MobilDesk]).
 var drive_m: float = 0.0
-## Mode (-1 without a position) and position before the last accepted report.
+## Mode (-1 without a position), position and facing before the last accepted report.
 var last_mode: int = -1
 var last_position := Vector2.ZERO
+var last_yaw := 0.0
 ## The route {ziel, punkte, meter}, {} without a goal; not saved.
 var navi: Dictionary = {}
 var navi_checked: float = -INF
@@ -65,11 +68,26 @@ var navi_routed: float = -INF
 var drive_y := NAN
 ## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
 var borrowed_car: bool = false
+## So many reports on foot may still follow after getting in ([OwnCarDesk]); not saved.
+var boarding: int = 0
+## The car taken over from the traffic {typ, farbe} while driving it, and the last one left
+## standing {typ, farbe, x, z, yaw} ([TakenCar]); not saved.
+var taken_car: Dictionary = {}
+var left_car: Dictionary = {}
 
 
 func _init(player_id: String = "") -> void:
 	id = player_id
 	musik = MusicRules.sanitize({})
+
+
+## Leaves the session: position unknown, cars taken over from the traffic are gone.
+func sign_off() -> void:
+	connected = false
+	has_position = false
+	boarding = 0
+	taken_car = {}
+	left_car = {}
 
 
 ## Takes over an accepted position.
@@ -80,6 +98,7 @@ func move_to(pos: Vector2, heading: float, new_mode: int, time: float) -> void:
 	elif mode == PlayerModeSwitch.Mode.TAXI:
 		taxi_m = 0.0  # got out: the rest of the ride is gone
 	last_position = position
+	last_yaw = yaw
 	position = pos
 	yaw = heading
 	mode = new_mode
@@ -115,6 +134,8 @@ func to_dict(with_post: bool = false) -> Dictionary:
 		"profil": {"name": name, "avatar": avatar.duplicate(true), "auto": car.duplicate(true)},
 		"geld": wallet.to_dict(),
 	}
+	if not garage.is_empty():
+		out["profil"]["garage"] = garage.duplicate(true)
 	if not leben.is_empty():
 		out["leben"] = leben.duplicate(true)
 	if not handy.is_empty():
@@ -139,6 +160,7 @@ func restore(sections: Dictionary) -> void:
 	name = str(profile["name"])
 	avatar = (profile["avatar"] as Dictionary).duplicate(true)
 	car = (profile.get("auto", {}) as Dictionary).duplicate(true)
+	garage = (profile.get("garage", {}) as Dictionary).duplicate(true)
 	wallet.restore(sections["geld"])
 	# Worlds and saves from before `leben` start with a new life.
 	leben = sections["leben"] if sections.has("leben") else LifeRules.sanitize({})

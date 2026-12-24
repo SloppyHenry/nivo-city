@@ -79,6 +79,8 @@ const OPTIONAL: Dictionary = {
 	TAXI_FAHRT: {"name": T},
 	# Where the own car stands ([OwnCarDesk]).
 	GameMessage.PROFIL: {"geparkt": M},
+	# The car taken over from the traffic ([TakenCar]); `wieder` 1 = the one left standing before.
+	AUTO_EINSTEIGEN: {"wagen": M, "wieder": W},
 }
 
 
@@ -131,11 +133,18 @@ static func taxi_ride(
 	return out
 
 
-## Gets into a car: [param own] the own one (the server checks the distance) or another.
-static func board(request_id: int, player_id: String, own: bool) -> Dictionary:
-	return {
+## Gets into a car: [param own] the own one (the server checks the distance) or another one,
+## [param taken] ([TakenCar], {} = not said); [param again] = the one left standing before.
+static func board(
+	request_id: int, player_id: String, own: bool, taken := {}, again := false
+) -> Dictionary:
+	var out := {
 		"typ": AUTO_EINSTEIGEN, "anfrage_id": request_id, "spieler_id": player_id, "eigen": int(own)
 	}
+	if not taken.is_empty():
+		out["wagen"] = taken
+		out["wieder"] = int(again)
+	return out
 
 
 ## Left the own car at [param at] facing [param yaw].

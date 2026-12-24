@@ -36,7 +36,9 @@ static func map_for(plan_path: String) -> MapData:
 	var dir := active_dir if not active_dir.is_empty() else NEONTAL_DIR
 	if not _cache.has(dir):
 		_load(dir)
-	return _cache[dir] as MapData
+	var map := _cache[dir] as MapData
+	GroundOpenings.use(map)
+	return map
 
 
 static func _load(dir: String) -> void:

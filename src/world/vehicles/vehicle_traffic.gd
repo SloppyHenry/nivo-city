@@ -50,6 +50,7 @@ var sim: RefCounted = null
 ## State of all cars from Rust after the last step ([NativeDriver] reads from it).
 var native_state := PackedFloat32Array()
 var native_stride: int = 24
+var driven_ms := 0.0  # Time the Rust traffic has driven (its clock).
 ## Articulated buses among [member vehicles] of the Rust traffic.
 var articulated: Array[Vehicle] = []
 ## Hands the streets of the build mode to [member sim].
@@ -101,7 +102,7 @@ func spawn_lanes(
 			add_driver(driver, VehicleParts.random_color(rng))
 
 
-## Attaches a car with a finished driver. [param bay_id] and [param typ]: car of a bay.
+## Attaches a car with a finished driver. [param bay_id], [param color], [param typ]: car of a bay.
 func add_driver(
 	driver: VehicleDriver, color: Color, bay_id: int = -1, typ: StringName = &""
 ) -> Vehicle:
@@ -110,7 +111,8 @@ func add_driver(
 	vehicle.name = "Vehicle%d" % id
 	add_child(vehicle)
 	var type := typ if bay_id >= 0 else VehicleModels.ai_type_for(id)
-	vehicle.setup(driver, color, road, not bodiless, type)
+	var paint := color if bay_id >= 0 else VehicleParts.color_for(id)
+	vehicle.setup(driver, paint, road, not bodiless, type)
 	vehicles.append(vehicle)
 	_next_id += int(bay_id < 0)
 	return vehicle
@@ -281,8 +283,7 @@ func _lane_drivers() -> Array[LaneDriver]:
 	return out
 
 
-## Free bumper distance to the next car or obstacle ahead of this car ([constant NO_GAP]
-## if there is none), from freshly collected values.
+## Free bumper distance to what is ahead of this car now ([constant NO_GAP] if nothing is).
 func lead_gap_of(vehicle: Vehicle) -> float:
 	var index: int = vehicles.find(vehicle)
 	return NO_GAP if index < 0 else _gap_with(index, _frame_positions(), _frame_headings())
