@@ -6,14 +6,16 @@ extends Node
 
 ## Pause between two changes sent (s); [constant StageDesk.MOST_A_SECOND] lets them all through.
 const SEND_S := 0.12
+## Pause between two presses (s): the light switches less than three times a second, so the
+## server refuses faster ones (SWITCH_MS in console.rs).
+const PRESS_S := 0.45
 ## Presses waiting at most; more are forgotten.
-const QUEUE := 6
+const QUEUE := 4
 ## The view over the hall: this far above and in front of the feet at the desk (m), looking
 ## down so that the hall lies above the card (degrees).
 const EYE := Vector2(2.3, 0.9)
 const DOWN := 13.0
 const FOV := 78.0
-const SCENES: Array[String] = ["", "ruhig", "flaechen", "aufbau", "drop"]
 
 var link: StageLink
 var use: NightUse
@@ -25,6 +27,7 @@ var _desk: Dictionary = {}
 var _wish: Dictionary = {}
 var _presses: Array[Array] = []
 var _until := 0.0
+var _until_press := 0.0
 
 
 func _ready() -> void:
@@ -56,6 +59,7 @@ func _process(delta: float) -> void:
 	if not is_open():
 		return
 	_until -= delta
+	_until_press -= delta
 	_send_next()
 	card.show_state(link.desk(_desk["haus"], _desk["platz"]))
 	card.show_scene(show.scene)
@@ -92,12 +96,12 @@ func _take_key(key: InputEventKey) -> bool:
 		return false
 	var code := key.physical_keycode
 	var light := card.can(StageLink.LIGHT)
-	if light and code >= KEY_1 and code < KEY_1 + SCENES.size():
-		_scene(code - KEY_1)
+	if light and code >= KEY_1 and code < KEY_1 + StageCard.SCENES.size():
+		card.pick_scene(code - KEY_1)
 	elif light and code == KEY_SPACE:
 		_change("licht", "strobo", true)
 	elif light and code == KEY_B:
-		_blackout()
+		card.toggle_dark()
 	elif code == KEY_R:
 		_automatic()
 	elif code == KEY_F:
@@ -119,21 +123,13 @@ func _take_button(button: InputEventJoypadButton) -> bool:
 		JOY_BUTTON_X:
 			_change("licht", "strobo", true)
 		JOY_BUTTON_Y:
-			_blackout()
+			card.toggle_dark()
 		JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
 			var step := 1 if button.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
-			_scene(posmod(card.scene_index() + step, SCENES.size()))
+			card.pick_scene(posmod(card.scene_index() + step, StageCard.SCENES.size()))
 		_:
 			return false
 	return true
-
-
-func _scene(i: int) -> void:
-	_change("licht", "szene", SCENES[i] if i > 0 else null)
-
-
-func _blackout() -> void:
-	_change("licht", "blackout", not card.is_dark())
 
 
 ## [param part] is "licht" or "ton".
@@ -162,7 +158,8 @@ func _press(wish: Dictionary) -> void:
 func _send_next() -> void:
 	if _until > 0.0:
 		return
-	if not _presses.is_empty():
+	if not _presses.is_empty() and _until_press <= 0.0:
+		_until_press = PRESS_S
 		var press: Array = _presses.pop_front()
 		_send(press[0], press[1])
 	elif not _wish.is_empty():

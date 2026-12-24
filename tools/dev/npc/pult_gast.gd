@@ -28,14 +28,14 @@ func _watch(mirror: Node) -> void:
 	await _together("fremd")
 	if _name == "Anna":
 		_play.call("_change", "licht", "farbe", 0)
-		_play.call("_scene", 4)
+		_play.get("card").call("pick_scene", 4)
 	await create_timer(1.5).timeout
 	_check(str(_show.get("scene")) == "Drop", "sieht Drop: %s" % _show.get("scene"))
 	await _notes("pult", 20)
 	await _picture("drop")
 	await _together("gesehen")
 	if _name == "Anna":
-		_play.call("_blackout")
+		_play.get("card").call("toggle_dark")
 	await create_timer(1.0).timeout
 	_check(str(_show.get("scene")) == "Blackout", "sieht Blackout: %s" % _show.get("scene"))
 	await _picture("blackout")

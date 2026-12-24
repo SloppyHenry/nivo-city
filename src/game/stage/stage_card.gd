@@ -31,7 +31,7 @@ const SWATCH := Vector2(22.0, 12.0)
 const ABOVE := 3.0
 const SAY_S := 1.6
 ## So long (ms) an own change wins against the state of the server.
-const OWN_MS := 700
+const OWN_MS := 1200
 const KEYS: Array = [
 	["1-5", "Szene"], ["Leertaste", "Strobo"], ["B", "Blackout"], ["R", "Automatik"], ["Esc", "Weg"]
 ]
@@ -90,6 +90,30 @@ func scene_index() -> int:
 	return _scene
 
 
+## Scene [param i] of [constant SCENES]; shown at once, before the server has answered.
+func pick_scene(i: int) -> void:
+	_scene = i
+	_touched["szene"] = Time.get_ticks_msec()
+	_mark(_scenes, i)
+	changed.emit("licht", "szene", SCENE_KEYS[i] if i > 0 else null)
+
+
+func toggle_dark() -> void:
+	_dark.button_pressed = not _dark.button_pressed
+	_pick_dark()
+
+
+func _pick_dark() -> void:
+	_touched["blackout"] = Time.get_ticks_msec()
+	NeonMenuStyle.set_lit(_dark, _dark.button_pressed)
+	changed.emit("licht", "blackout", _dark.button_pressed)
+
+
+## An own change is shown for a while before the state of the server counts again.
+func _is_own(id: String) -> bool:
+	return Time.get_ticks_msec() - _touched.get(id, -OWN_MS) < OWN_MS
+
+
 ## [param reach]: 1 light, 2 sound, 3 both; [param lift]: the trusses can be lowered.
 func open(reach: int, lift: bool) -> void:
 	_reach = reach
@@ -130,9 +154,8 @@ func _process(delta: float) -> void:
 
 ## Shows the settings [param desk] {licht, ton} of the server.
 func show_state(desk: Dictionary) -> void:
-	var now := Time.get_ticks_msec()
 	for id: String in _sliders:
-		if now - _touched.get(id, -OWN_MS) < OWN_MS:
+		if _is_own(id):
 			continue
 		var path := id.split("/")
 		var value: Variant = (desk.get(path[0], {}) as Dictionary).get(path[1])
@@ -142,12 +165,14 @@ func show_state(desk: Dictionary) -> void:
 		return
 	var light: Dictionary = desk.get("licht", {})
 	var scene: Variant = light.get("szene")
-	_scene = maxi(SCENE_KEYS.find(str(scene)), 0) if scene != null else 0
-	_mark(_scenes, _scene)
+	if not _is_own("szene"):
+		_scene = maxi(SCENE_KEYS.find(str(scene)), 0) if scene != null else 0
+		_mark(_scenes, _scene)
 	var color: Variant = light.get("farbe")
 	_mark(_colors, int(color) + 1 if color != null else 0)
-	_dark.set_pressed_no_signal(bool(light.get("blackout", false)))
-	NeonMenuStyle.set_lit(_dark, _dark.button_pressed)
+	if not _is_own("blackout"):
+		_dark.set_pressed_no_signal(bool(light.get("blackout", false)))
+		NeonMenuStyle.set_lit(_dark, _dark.button_pressed)
 
 
 ## The scene the lamps show right now ([member LightShow.scene]).
@@ -185,8 +210,9 @@ func _add_light(lift: bool) -> void:
 	var column := _column("Licht")
 	var scenes := _row(column)
 	for i: int in SCENES.size():
-		var key: Variant = SCENE_KEYS[i] if i > 0 else null
-		_scenes.append(_button(scenes, SCENES[i], "szene", func() -> Variant: return key))
+		var b := _button(scenes, SCENES[i], "", Callable())
+		b.pressed.connect(pick_scene.bind(i))
+		_scenes.append(b)
 	var colors := _row(column)
 	_colors.append(_button(colors, "Auto", "farbe", func() -> Variant: return null))
 	for i: int in LightRig.PALETTE.size():
@@ -201,8 +227,9 @@ func _add_light(lift: bool) -> void:
 		_slider(column, LIFT)
 	var last := _row(column)
 	_strobe = _button(last, "Strobo", "strobo", func() -> Variant: return true)
-	_dark = _button(last, "Blackout", "blackout", func() -> Variant: return _dark.button_pressed)
+	_dark = _button(last, "Blackout", "", Callable())
 	_dark.toggle_mode = true
+	_dark.pressed.connect(_pick_dark)
 	var reset := _button(last, "Automatik", "", Callable())
 	reset.pressed.connect(automatic.emit)
 

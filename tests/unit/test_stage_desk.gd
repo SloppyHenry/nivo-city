@@ -54,10 +54,12 @@ func test_quick_presses_count_but_not_without_end() -> void:
 	var desk := _take(core, "anna")
 	var last: Array[Dictionary] = []
 	for i: int in StageDesk.MOST_A_SECOND + 1:
-		var wish := {"licht": {"farbe": i % 3}}
+		var wish := {"ton": {"bass": i % 3}}
 		last = core.handle(StageMessage.change(9, "anna", desk, wish, -1))
 		assert_eq(_refused(last), i == StageDesk.MOST_A_SECOND, str(i))
 	assert_false(_refused(_wish(core, "anna", desk, {"licht": {"farbe": 1}})), "a second later")
+	last = core.handle(StageMessage.change(9, "anna", desk, {"licht": {"farbe": 2}}, -1))
+	assert_true(_refused(last), "the light never switches that fast")
 
 
 func test_strobe_ends_and_leaving_brings_the_automatic_show_back() -> void:
