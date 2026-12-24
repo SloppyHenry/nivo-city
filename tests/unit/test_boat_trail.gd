@@ -56,10 +56,37 @@ func test_band_reaches_the_stern() -> void:
 					var gap := points[i] - points[i + 1]
 					assert_true(Vector2(gap.x, gap.y).length() <= most, "no long gaps")
 				var band := BoatTrail.band_of(points, run[3])
-				assert_true(band[-1].z < band[0].z * 0.4, "narrow at the stern")
-				assert_eq(band[0].w, 1.0, "full further back")
+				assert_true(band[-1].z < band[0].z * 0.7, "narrow at the stern")
+				var behind := Vector2(band[-1].x - band[-2].x, band[-1].y - band[-2].y)
+				assert_true(behind.length() < NEAR + 0.01, "a point close behind the stern")
+				assert_true(band[-2].w > 0.99, "all foam within 0.3 m")
+				assert_true(band[0].w < 0.6, "loose further back")
 				trail.free()
 				run[1].free()
+
+
+func test_slow_boat_churns_less() -> void:
+	var widths: Array[float] = []
+	for v: float in [3.0, 13.0]:
+		var run := _drive(v, 30.0)
+		var trail: BoatTrail = run[0]
+		widths.append(trail.path((run[1] as Node3D).get_instance_id())[-1].z)
+		trail.free()
+		run[1].free()
+	assert_true(widths[0] < widths[1] * 0.7, "narrower %s" % [widths])
+	assert_true(BoatTrail.power(3.0) < 0.3 and BoatTrail.power(13.0) == 1.0, "and weaker")
+
+
+func test_jump_begins_a_new_band() -> void:
+	var run := _drive(8.0, 30.0)
+	var trail: BoatTrail = run[0]
+	var boat: Node3D = run[1]
+	boat.position += Vector3(60.0, 0.0, 0.0)
+	(run[2] as WaterOccupants.Entry).pos = boat.position
+	trail.step(1.0 / 30.0, [run[2]], float(run[3]) + 1.0 / 30.0)
+	assert_eq((trail.trails[boat.get_instance_id()] as Array).size(), 1)
+	trail.free()
+	boat.free()
 
 
 func test_standing_boat_lets_its_band_run_out() -> void:

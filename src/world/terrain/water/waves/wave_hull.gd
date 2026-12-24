@@ -11,9 +11,11 @@ const META := &"wave_hull"
 const BOW_META := &"wave_bow"
 ## The boat this player steers (true): it is always among the hulls the field knows.
 const OWN_META := &"wave_own"
-## The hole a boat wants instead of its whole waterline (Vector3: from, to in m towards the bow
-## from the middle, half width): only where its floor can sink below the water. A planing or
-## leaning hull is far narrower at the water further ahead, there the water must stay.
+## The hole a boat wants instead of its whole waterline (Vector4: from, to in m towards the bow
+## from the middle, half width, height of its floor): only where that floor is below the water
+## now or less than DRY m above it, at least SHORTEST m long. A planing hull is far narrower at
+## the water further ahead, there the water must stay. Leaning over (roll in rad), the raised
+## side comes in by LEAN_IN m.
 const HOLE_META := &"wave_hole"
 ## Most hulls the field knows at once (the step shader has as many slots).
 const MOST := 4
@@ -30,6 +32,10 @@ const STERN := 0.2
 const WATERLINE := Vector2(0.8, 0.88)
 const BOW_TAPER := 0.35
 const CUT_MARGIN := 0.08
+const DRY := 0.06
+const SHORTEST := 0.6
+const LEAN := Vector2(0.03, 0.08)
+const LEAN_IN := 0.13
 
 
 ## Hull size of [param body], or zero when it has none.
@@ -139,21 +145,37 @@ static func holes(entries: Array[WaterOccupants.Entry], focus: Vector2) -> Array
 	for i: int in mini(ships.size(), MOST):
 		var e: WaterOccupants.Entry = ships[i]
 		var face := facing(e.body, heading(e.body, e.velocity))
-		var hole := _hole(e.body, drawn_at(e), face)
+		var hole := _hole(e, drawn_at(e), face)
 		hulls[i] = hole[0]
 		bows[i] = Vector4(face.x, face.y, e.level, hole[1].w)
 	return [hulls, bows]
 
 
-## Columns of [method holes] for [param body] at [param at] whose bow points to [param face]
-## (level 0): the box it names itself, else the waterline of its hull.
-static func _hole(body: Object, at: Vector2, face: Vector2) -> Array[Vector4]:
-	if body is Node and (body as Node).has_meta(HOLE_META):
-		var box := (body as Node).get_meta(HOLE_META) as Vector3
-		var c := at + face * (box.x + box.y) * 0.5
-		var half := (box.y - box.x) * 0.5 + CUT_MARGIN
-		return [Vector4(c.x, c.y, half, box.z + CUT_MARGIN), Vector4(face.x, face.y, 0.0, 0.001)]
-	return _waterline(of(body), at, face)
+## Columns of [method holes] for the body of [param e] at [param at] whose bow points to
+## [param face] (level 0): the box it names itself, else the waterline of its hull.
+static func _hole(e: WaterOccupants.Entry, at: Vector2, face: Vector2) -> Array[Vector4]:
+	var node := e.body as Node3D
+	if node == null or not node.has_meta(HOLE_META):
+		return _waterline(of(e.body), at, face)
+	var box := node.get_meta(HOLE_META) as Vector4
+	var xf := node.global_transform if node.is_inside_tree() else node.transform
+	var bow: Vector3 = node.get_meta(BOW_META, Vector3.FORWARD)
+	var side := Vector2(-face.y, face.x)
+	var out := xf.basis.inverse() * Vector3(side.x, 0.0, side.y)
+	out = Vector3(out.x, 0.0, out.z).normalized() * box.z
+	var tilt := (xf.basis * out).y  # how much higher the floor lies on that side
+	# The front end: where the lower side of the floor comes out of the water.
+	var low := (xf * (bow * box.x + Vector3.UP * box.w)).y - absf(tilt)
+	var high := (xf * (bow * box.y + Vector3.UP * box.w)).y - absf(tilt)
+	var front := box.y
+	if high > e.level + DRY:
+		var part := (e.level + DRY - low) / maxf(high - low, 0.001)
+		front = maxf(lerpf(box.x, box.y, clampf(part, 0.0, 1.0)), box.x + SHORTEST)
+	var cut := LEAN_IN * smoothstep(LEAN.x, LEAN.y, absf(tilt) / box.z)
+	var c := at + face * (box.x + front) * 0.5 - side * signf(tilt) * cut * 0.5
+	var half := Vector2((front - box.x) * 0.5, box.z - cut * 0.5)
+	half += Vector2.ONE * CUT_MARGIN
+	return [Vector4(c.x, c.y, half.x, half.y), Vector4(face.x, face.y, 0.0, 0.001)]
 
 
 static func _waterline(hull: Vector3, at: Vector2, face: Vector2) -> Array[Vector4]:

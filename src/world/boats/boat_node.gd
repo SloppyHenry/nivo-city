@@ -5,8 +5,8 @@ extends Node3D
 ## where another player steers it ([method follow]).
 
 ## Hole in the water over the cockpit floor behind the helm, which sinks below it when the bow
-## rises ([constant WaveHull.HOLE_META]).
-const HOLE := Vector3(-2.4, 0.0, 0.87)
+## rises, out to under the gunwales ([constant WaveHull.HOLE_META]).
+const HOLE := Vector4(-2.4, 0.0, 1.0, 0.5)
 const TYPE := &"boat_smuggler"
 const COLOR := NeonPalette.NEON_CYAN
 ## Anchor of the driver's seat in the model, and the seat of a model without one (surface of

@@ -34,48 +34,89 @@ func run(test: Object, boat: Node3D) -> void:
 	await _past_the_ship(test, boat)
 
 
-## The release pictures: still water without a boat, inside, stern, above and side at full speed,
-## twice at the party ship, from below, and the wake of a slow boat.
+## The release pictures: inside, stern and above at full speed, at the party ship, from below,
+## the wake of a slow boat; the wake in two strengths. Then the frame rate.
 func _pictures(test: Object, boat: Node3D) -> void:
-	await _still_water(test, boat)
-	var goal: Vector2 = test.call("_middle", boat)
-	test.call("_modes").call("put", goal, test.call("_along", goal), BOOT)
-	test.call("_key", KEY_W, true)
+	await _start(test, boat)
 	await test.call("_wait", 6.0)
 	print("BOOTE TEMPO %.1f m/s" % boat.physics.ahead)
-	for shot: Array in [
-		["welle_innen", Vector3(0.0, 7.0, -1.5)],
-		["welle_heck", Vector3(-3.0, 3.5, -11.0)],
-		["welle_oben", Vector3(0.0, 17.0, -7.0)],
-		["welle_seite", Vector3(8.5, 1.7, -2.0)],
-	]:
-		await test.call("_wait", 0.5)
-		await test.call("_side", boat, shot[0], shot[1], false)
-		print("BOOTE BILDRATE %.0f" % Engine.get_frames_per_second())
+	await test.call("_side", boat, "welle_innen", Vector3(0.0, 7.0, -1.5), false)
+	await _twice(test, boat, "welle_heck", Vector3(-3.0, 3.5, -11.0))
+	await _twice(test, boat, "welle_oben", Vector3(0.0, 17.0, -7.0))
 	test.call("_key", KEY_W, false)
 	await _past_the_ship(test, boat)
 	await _from_below(test, boat)
-	test.call("_key", KEY_W, true)
-	for i: int in 300:
-		await test.process_frame
-		if boat.physics.ahead > 3.5:
-			break
+	await _start(test, boat)
+	await _hold(test, boat, 4.0)
 	print("BOOTE TEMPO %.1f m/s" % boat.physics.ahead)
-	await test.call("_side", boat, "langsam_heck", Vector3(-3.0, 3.5, -11.0), false)
+	await _twice(test, boat, "langsam_heck", Vector3(-3.0, 3.5, -11.0))
+	await _start(test, boat)
+	await test.call("_wait", 6.0)
+	await _rate(test, "volle Fahrt %.1f m/s" % boat.physics.ahead)
 	test.call("_key", KEY_W, false)
+	await _still_rate(test, boat)
 
 
-## The bank by the berth with nothing but water in view: all water of the game uses this shader.
-func _still_water(test: Object, boat: Node3D) -> void:
-	var spot := Node3D.new()
-	(test.call("_scene") as Node).add_child(spot)
-	# Berth at the south bank; 45 m along it no boat is in view.
-	var at := Vector2(boat.global_position.x + 45.0, boat.global_position.z - 12.0)
-	spot.global_position = Vector3(at.x, float(boat.surface), at.y)
-	test.call("check", "stilles Wasser am Ort", _depth(test, at) > 0.5, "%.1f m" % _depth(test, at))
-	await test.call("_side", spot, "stilles_wasser", Vector3(0.0, 2.5, -9.0))
-	print("BOOTE BILDRATE %.0f" % Engine.get_frames_per_second())
-	spot.queue_free()
+func _start(test: Object, boat: Node3D) -> void:
+	var goal: Vector2 = test.call("_middle", boat)
+	test.call("_modes").call("put", goal, test.call("_along", goal), BOOT)
+	test.call("_key", KEY_W, true)
+	await test.process_frame
+
+
+## Holds about 3.5 m/s for [param s] seconds.
+func _hold(test: Object, boat: Node3D, s: float) -> void:
+	var end := Time.get_ticks_msec() + s * 1000.0
+	while Time.get_ticks_msec() < end:
+		test.call("_key", KEY_W, boat.physics.ahead < 3.5)
+		await test.process_frame
+
+
+## The same view with the wake as in the game (_a) and at 60 % (_b).
+func _twice(test: Object, boat: Node3D, name: String, off: Vector3) -> void:
+	for strong: Array in [["_a", 1.0], ["_b", 0.6]]:
+		_strength(test, strong[1])
+		await test.call("_wait", 0.7)
+		await test.call("_side", boat, name + strong[0], off, false)
+	_strength(test, 1.0)
+
+
+func _strength(test: Object, much: float) -> void:
+	var trails: Array = test.root.find_children("*", "BoatTrail", true, false)
+	if trails.is_empty():
+		test.call("check", "Heckspur gefunden", false, "")
+	for trail: Node in trails:
+		var band := trail.get_child(0) as MeshInstance3D
+		(band.material_override as ShaderMaterial).set_shader_parameter(&"strength", much)
+
+
+## Pictures per second over 10 s without saving or checking, not held back by the screen.
+func _rate(test: Object, name: String) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await test.call("_wait", 1.0)
+	var from := Time.get_ticks_usec()
+	var last := from
+	var worst := 0
+	var n := 0
+	while Time.get_ticks_usec() - from < 10_000_000:
+		await test.process_frame
+		n += 1
+		worst = maxi(worst, Time.get_ticks_usec() - last)
+		last = Time.get_ticks_usec()
+	var info := "BOOTE BILDRATE %s: %.1f je s, längstes Bild %.0f ms"
+	print(info % [name, n / ((last - from) / 1e6), worst / 1000.0])
+
+
+## Frame rate looking at still water 45 m along the bank from the boat.
+func _still_rate(test: Object, boat: Node3D) -> void:
+	await test.call("_wait", 4.0)
+	var at := Vector3(boat.global_position.x + 45.0, float(boat.surface), boat.global_position.z)
+	var cam: Camera3D = test.get("_cam")
+	var back: Camera3D = (test.call("_sv") as SubViewport).get_camera_3d()
+	cam.make_current()
+	cam.look_at_from_position(at + Vector3(0.0, 2.5, 9.0), at + Vector3(0.0, 0.8, 0.0))
+	await _rate(test, "stilles Wasser")
+	back.make_current()
 
 
 ## A diver's look at the lying hull, with the same water look as the player's camera has.
@@ -92,6 +133,9 @@ func _from_below(test: Object, boat: Node3D) -> void:
 	await test.call("_side", boat, "von_unten", Vector3(3.5, -1.1, -4.5))
 	test.call("check", "Kamera unter Wasser", went[0], "")
 	haze.queue_free()
+	# The look from below had taken the water surface out of this camera's view.
+	var layer: int = load("res://src/world/environment/city_mirror.gd").WATER_LAYER
+	(test.get("_cam") as Camera3D).set_cull_mask_value(layer, true)
 
 
 ## Prints at which height the water stands over the floor in front of the back seat, and how far
@@ -166,7 +210,7 @@ func _one_hull(test: Object, boat: Node3D, frames: int) -> void:
 		for k: int in 4:
 			var at := Vector2(now[0][k].x, now[0][k].y)
 			var off := at.distance_to(Vector2(boat.global_position.x, boat.global_position.z))
-			here += int(now[0][k].z > 0.0 and off < 2.0)
+			here += int(now[0][k].z > 0.0 and off < 3.0)
 		bad += int(here != 1 or (fields[0].holes[0] as Projection)[0].z <= 0.0)
 	var info := (
 		"%d Bilder, %d ohne, %.1f m/s, %d Wellenfeld"
@@ -231,7 +275,7 @@ func _past_the_ship(test: Object, boat: Node3D) -> void:
 	test.call("check", "Schiff und Boot im Wasser gemeldet", near == 2, "%d" % near)
 	var side := signf(Vector2(boat.global_basis.x.x, boat.global_basis.x.z).dot(out))
 	await test.call("_side", boat, "partyschiff_oben", Vector3(side * 10.0, 15.0, -8.0), false)
-	await test.call("_side", boat, "partyschiff_seite", Vector3(side * 7.0, 3.0, -12.0), false)
+	await _twice(test, boat, "partyschiff_seite", Vector3(side * 7.0, 3.0, -12.0))
 	test.call("_key", KEY_W, false)
 
 

@@ -2,11 +2,14 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 // Churned stern water of a boat ([BoatTrail]): flakes on a band that thin out with age and
 // towards the band's sides. COLOR.r = across (0..1), COLOR.g = life left (1 new, 0 gone),
-// COLOR.b = 0 right at the stern .. 1 a little behind it.
+// COLOR.b = foam by the way behind the stern, COLOR.a = power of the boat (0 slow, 1 fast).
 
 #include "res://src/world/terrain/water/waves/water_waves.gdshaderinc"
 
-uniform vec3 foam : source_color = vec3(0.6, 0.8, 0.85);
+// Few light flakes on churned water that is hardly lighter than the water around it.
+uniform vec3 foam : source_color = vec3(0.45, 0.6, 0.64);
+uniform vec3 churn : source_color = vec3(0.2, 0.33, 0.4);
+uniform float strength = 1.0;
 
 varying vec3 world;
 
@@ -40,14 +43,17 @@ void fragment() {
 	float fine = trail_noise(world.xz * 6.0) * 0.6 + trail_noise(world.xz * 13.0 + 9.1) * 0.4;
 	// The sides are ragged: noise moves them in and out, so no straight edge remains.
 	float across = abs(COLOR.r * 2.0 - 1.0) + (coarse - 0.5) * 0.7 + (fine - 0.5) * 0.3;
-	float body = (1.0 - smoothstep(0.05, 0.85, across)) * COLOR.b;
-	// Dense churn while young that breaks up into flakes, on a faint milky ground.
-	float cover = body * mix(0.15, 0.8, life * life * life);
-	float flake = smoothstep(cover + 0.06, cover - 0.12, fine * 0.7 + coarse * 0.3);
-	ALBEDO = foam;
-	EMISSION = foam * 0.12;
-	float milk = body * life * life * life * (0.03 + 0.1 * coarse);
+	float body = (1.0 - smoothstep(0.05, 0.85, across)) * COLOR.b * mix(0.55, 1.0, COLOR.a);
+	// Churn that is densest at the stern and breaks up into flakes with way and age.
+	float cover = body * mix(0.2, 0.68, life * life);
+	float n = fine * 0.7 + coarse * 0.3;
+	float flake = smoothstep(cover + 0.06, cover - 0.12, n);
+	float spark = smoothstep(cover * 0.62 + 0.03, cover * 0.62 - 0.05, n);
+	// Unlit: the colour is what one sees, so it stays dark enough for the night.
+	ALBEDO = mix(churn, foam, spark);
+	float milk = body * life * life * 0.1;
 	// Nothing at the outermost line of the band, wherever the noise stands.
 	float rim = 1.0 - smoothstep(0.8, 1.0, abs(COLOR.r * 2.0 - 1.0));
-	ALPHA = max(milk, flake * body * (0.2 + 0.45 * life)) * rim * smoothstep(0.0, 0.15, life);
+	float cloth = flake * mix(0.28, 0.45, spark) * mix(0.5, 1.0, life);
+	ALPHA = max(milk, cloth * mix(0.6, 1.0, COLOR.a)) * strength * rim * smoothstep(0.0, 0.15, life);
 }

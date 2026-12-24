@@ -7,6 +7,8 @@ const STEP := 0.125
 const SLICE := 0.25
 ## Height (m) of the cockpit floor over the keel.
 const FLOOR := 0.5
+## Half width (cm) of that floor up to the side walls.
+const WALL := 96
 
 
 func after_each() -> void:
@@ -105,7 +107,7 @@ func test_driven_boat_heading_and_facing() -> void:
 ## that cuts the water, and covers the floor wherever it is below the water.
 func test_boats_hole_covers_the_wet_floor_and_nothing_beside_the_hull() -> void:
 	var wet := 0
-	for ahead: float in [0.0, 4.8, 13.0]:
+	for ahead: float in [0.0, 4.8, 8.0, 13.0]:
 		var boat := BoatNode.new()
 		boat.setup(0, null)
 		boat.physics.place(Vector2.ZERO, 0.0)
@@ -133,15 +135,34 @@ func test_boats_hole_covers_the_wet_floor_and_nothing_beside_the_hull() -> void:
 		if outside > 0:
 			print("%s widths %s" % [name, widths])
 		assert_eq(outside, 0, "%s: no hole beside the hull" % name)
-		for i: int in range(-8, 9):
+		for i: int in range(-WALL, WALL + 1):
 			for j: int in range(-22, 17):
-				var p := boat.transform * Vector3(i / 10.0, FLOOR, j / 10.0)
+				var p := boat.transform * Vector3(i / 100.0, FLOOR, j / 10.0)
 				if p.y < 0.0:
 					wet += 1
 					var dry := WaveHull.in_hole(Vector2(p.x, p.z), hole[0][0], hole[1][0])
 					assert_true(dry, "%s: water on the floor at %s" % [name, p])
 		boat.free()
 	assert_true(wet > 0, "the floor does sink below the water at some speed")
+
+
+## Leaning over in a curve the hole moves to the low side, where the water stands higher.
+func test_leaning_boat_keeps_its_low_side_dry() -> void:
+	for roll: float in [-0.12, 0.12]:
+		var boat := BoatNode.new()
+		boat.setup(0, null)
+		var basis := Basis.from_euler(Vector3(-0.1, 0.0, roll))
+		boat.transform = Transform3D(basis, Vector3(0.0, -0.35, 0.0))
+		WaterQuery.bodies.clear()
+		WaterQuery.bodies.report(boat, boat.position, Vector3(0, 0, 9), 0.45, 0.0)
+		var hole := WaveHull.holes(WaterQuery.bodies.entries(), Vector2.ZERO)
+		var low := -signf(roll)
+		var wet := boat.transform * Vector3(low * 0.95, FLOOR, -2.0)
+		assert_true(wet.y < 0.0, "the low side is under water")
+		assert_true(WaveHull.in_hole(Vector2(low * 0.95, -2.0), hole[0][0], hole[1][0]), "dry")
+		var beside := Vector2(-low * 0.92, -2.0)
+		assert_false(WaveHull.in_hole(beside, hole[0][0], hole[1][0]), "raised side")
+		boat.free()
 
 
 ## Rise and bow up (rad) at a steady [param ahead] m/s with full power ([BoatPhysics]).
@@ -229,6 +250,7 @@ func test_hole_keeps_up_with_a_fast_boat_and_slow_pictures() -> void:
 	var yaw := 0.7
 	var way := Vector3(sin(yaw), 0.0, cos(yaw))
 	boat.rotation.y = yaw
+	boat.position.y = -0.9  # the whole floor under water
 	for i: int in 5:
 		WaterQuery.bodies.report(boat, boat.position, way * 13.0, 0.45, -0.2)
 		boat.position += way * 1.3
@@ -242,7 +264,7 @@ func test_hole_keeps_up_with_a_fast_boat_and_slow_pictures() -> void:
 		assert_almost_eq(bow.z, -0.2, 0.001, "level")
 		assert_eq(got[0][1], Vector4.ZERO, "no other hull")
 		for z: float in [-2.2, -1.8, -1.4, -1.1]:
-			for x: float in [-0.8, 0.0, 0.8]:
+			for x: float in [-0.95, 0.0, 0.95]:
 				var p: Vector3 = boat.transform * Vector3(x, 0.0, z)
 				var dry := WaveHull.in_hole(Vector2(p.x, p.z), hole, bow)
 				assert_true(dry, "dry at %.1f %.1f" % [x, z])
