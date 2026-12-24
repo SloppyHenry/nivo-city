@@ -27,8 +27,11 @@ var _profile: Dictionary = {}
 var _color: Color
 ## Last place below the ground, in the car or in the world.
 var _below := Vector3.ZERO
-## Whether [member car] is built as a taxi.
+## The car taken over from the traffic they drive ([TakenCar]); {} = their own.
+var taken: Dictionary = {}
+## Whether [member car] is built as a taxi, and as which car taken over.
 var _taxi := false
+var _built: Dictionary = {}
 ## Build plan of this player's car ([TuningRules]); shown while driving.
 var car_plan: Dictionary = {}
 var _shown_plan: Dictionary = {}
@@ -143,14 +146,15 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 
 func _show_car(driving: bool) -> void:
 	var taxi := mode == PlayerModeSwitch.Mode.TAXI
-	if driving and car != null and taxi != _taxi:
+	var wanted := {} if taxi else taken
+	if driving and car != null and (taxi != _taxi or wanted != _built):
 		remove_child(car)
 		car.queue_free()
 		car = null
 	if driving and car == null:
-		_build_car(taxi)
+		_build_car(taxi, wanted)
 		_shown_plan = {}
-	if car_model != null and not _taxi and _shown_plan != car_plan:
+	if car_model != null and not _taxi and _built.is_empty() and _shown_plan != car_plan:
 		_shown_plan = car_plan.duplicate(true)
 		car_model.show_plan(car_plan)
 	body.visible = not driving
@@ -158,9 +162,10 @@ func _show_car(driving: bool) -> void:
 		car.visible = driving
 
 
-## Their own car in their color, or the taxi they ride in.
-func _build_car(taxi: bool) -> void:
+## Their own car in their color, the one taken over [param other], or the taxi they ride in.
+func _build_car(taxi: bool, other: Dictionary) -> void:
 	_taxi = taxi
+	_built = other
 	car = Node3D.new()
 	car.name = "Auto"
 	car.visible = false
@@ -170,5 +175,7 @@ func _build_car(taxi: bool) -> void:
 	if taxi:
 		car_model.build(car, TaxiLook.COLOR, TaxiLook.TYPE)
 		TaxiLook.dress(car, car_model.model)
+	elif not other.is_empty():
+		car_model.build(car, Color.html(other["farbe"]), StringName(other["typ"]))
 	else:
 		car_model.build(car, _color)
