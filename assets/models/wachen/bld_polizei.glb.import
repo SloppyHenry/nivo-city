@@ -40,7 +40,135 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_flaeche_amt_boden_terrazzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/amt_boden_terrazzo.tres",
+"use_external/path": "res://assets/materials/surfaces/amt_boden_terrazzo.tres"
+},
+"vx_flaeche_bad_boden_schach": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_schach.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_schach.tres"
+},
+"vx_flaeche_bad_borte_metro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_borte_metro.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_borte_metro.tres"
+},
+"vx_flaeche_bad_borte_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_borte_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_borte_petrol.tres"
+},
+"vx_flaeche_bad_wand_metro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_metro.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_metro.tres"
+},
+"vx_flaeche_bad_wand_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_petrol.tres"
+},
+"vx_flaeche_boden_dielen_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_dielen_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_dielen_eiche.tres"
+},
+"vx_flaeche_boden_fischgraet_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres"
+},
+"vx_flaeche_buero_decke_raster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_decke_raster.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_decke_raster.tres"
+},
+"vx_flaeche_buero_teppich_blau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_teppich_blau.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_teppich_blau.tres"
+},
+"vx_flaeche_buero_teppich_grau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_teppich_grau.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_teppich_grau.tres"
+},
+"vx_flaeche_buero_teppich_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_teppich_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_teppich_petrol.tres"
+},
+"vx_flaeche_buero_wand_akustik": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_wand_akustik.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_wand_akustik.tres"
+},
+"vx_flaeche_buero_wand_raufaser": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_wand_raufaser.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_wand_raufaser.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_laden_wand_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_putz.tres"
+},
+"vx_flaeche_lager_boden_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_boden_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_boden_beton.tres"
+},
+"vx_flaeche_lager_wand_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_wand_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_wand_beton.tres"
+},
+"vx_flaeche_lobby_wand_nuss": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lobby_wand_nuss.tres",
+"use_external/path": "res://assets/materials/surfaces/lobby_wand_nuss.tres"
+},
+"vx_flaeche_wache_halle_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wache_halle_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/wache_halle_boden.tres"
+},
+"vx_flaeche_wache_polizei_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wache_polizei_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/wache_polizei_boden.tres"
+},
+"vx_flaeche_wache_polizei_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wache_polizei_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/wache_polizei_wand.tres"
+},
+"vx_flaeche_wache_zelle_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wache_zelle_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/wache_zelle_wand.tres"
+},
+"vx_flaeche_wohn_paneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_paneel.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_paneel.tres"
+},
+"vx_flaeche_wohn_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_putz.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

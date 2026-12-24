@@ -40,7 +40,120 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_flaeche_bad_boden_sechseck": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_sechseck.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_sechseck.tres"
+},
+"vx_flaeche_bad_borte_mint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_borte_mint.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_borte_mint.tres"
+},
+"vx_flaeche_bad_wand_mint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_mint.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_mint.tres"
+},
+"vx_flaeche_boden_dielen_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_dielen_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_dielen_eiche.tres"
+},
+"vx_flaeche_boden_fischgraet_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres"
+},
+"vx_flaeche_buero_decke_raster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_decke_raster.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_decke_raster.tres"
+},
+"vx_flaeche_buero_wand_raufaser": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_wand_raufaser.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_wand_raufaser.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_klinik_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/klinik_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/klinik_boden_linoleum.tres"
+},
+"vx_flaeche_klinik_op_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/klinik_op_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/klinik_op_boden.tres"
+},
+"vx_flaeche_klinik_op_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/klinik_op_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/klinik_op_wand.tres"
+},
+"vx_flaeche_klinik_wand_band": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/klinik_wand_band.tres",
+"use_external/path": "res://assets/materials/surfaces/klinik_wand_band.tres"
+},
+"vx_flaeche_kueche_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres"
+},
+"vx_flaeche_kueche_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_putz.tres"
+},
+"vx_flaeche_kueche_wand_creme": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_wand_creme.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_wand_creme.tres"
+},
+"vx_flaeche_laden_wand_lamellen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_lamellen.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_lamellen.tres"
+},
+"vx_flaeche_laden_wand_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_putz.tres"
+},
+"vx_flaeche_lager_boden_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_boden_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_boden_beton.tres"
+},
+"vx_flaeche_lager_wand_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_wand_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_wand_beton.tres"
+},
+"vx_flaeche_lobby_boden_band": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lobby_boden_band.tres",
+"use_external/path": "res://assets/materials/surfaces/lobby_boden_band.tres"
+},
+"vx_flaeche_wohn_paneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_paneel.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_paneel.tres"
+},
+"vx_flaeche_wohn_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_putz.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

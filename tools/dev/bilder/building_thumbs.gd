@@ -1,7 +1,7 @@
 extends SceneTree
 ## Renders a preview image per catalog model ([BuildingCatalog]) to
 ## [constant OUT_DIR] (`gruppe__modell.png`). Needs a window (not headless):
-##   godot --path . -s res://tools/dev/bilder/building_thumbs.gd
+##   godot --path . --script tools/dev/start.gd -- res://tools/dev/bilder/building_thumbs.gd
 ## Existing images stay, except with `-- --neu`. Images sit on the build-menu backdrop ([method backdrop]).
 ## `-- --app <folder>`: larger street-side images of every building of the property market
 ## (`einheiten.json`) for the phone app, written to <folder>.
@@ -92,6 +92,7 @@ func _shoot(key: String, path := "", from := Vector3(0.75, 0.6, -1.0)) -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = BuildingAssets.near_mesh(key)
 	_holder.add_child(mesh)
+	_shut_gates(key)
 	var box := mesh.mesh.get_aabb()
 	var center := box.get_center()
 	var dist := box.size.length() * 1.9
@@ -105,6 +106,18 @@ func _shoot(key: String, path := "", from := Vector3(0.75, 0.6, -1.0)) -> void:
 	if path.is_empty():
 		shot = backdrop(shot)
 	shot.save_png(thumb_path(key) if path.is_empty() else path)
+
+
+## The gates of [param key], which the near stage leaves to [StationGates].
+func _shut_gates(key: String) -> void:
+	var parts := StationGates._parts(key)
+	for ending: String in StationCars.gate_names(key):
+		if not parts.has(ending):
+			continue
+		var gate := MeshInstance3D.new()
+		gate.mesh = parts[ending]["mesh"]
+		gate.transform = parts[ending]["xf"]
+		_holder.add_child(gate)
 
 
 ## Puts [param shot] (transparent background) on the editor backdrop: night sky fading into the

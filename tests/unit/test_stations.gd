@@ -69,6 +69,16 @@ func test_a_hospital_has_bays_without_gates_inside_its_outline() -> void:
 	assert_eq(BuildingAssets.entrances(HOSPITAL).size(), 4, "neither gates nor roof doors")
 
 
+func test_room_doors_stay_out_of_the_near_stage() -> void:
+	for key: String in NEW + ([HOSPITAL] as Array[String]):
+		var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
+		var leaves := InteriorLeaves.names(root)
+		assert_true(leaves.size() >= 5, "room doors of %s" % key)
+		for mi: Node in root.find_children("*_tuer_e?_*", "MeshInstance3D", true, false):
+			assert_true(leaves.has(String(mi.name)), "%s is part of the facade" % mi.name)
+		root.free()
+
+
 func test_a_call_opens_the_gate_and_the_engine_leaves() -> void:
 	var city := _city()
 	var life: CityLife = city["life"]
