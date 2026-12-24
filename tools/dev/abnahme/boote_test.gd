@@ -4,7 +4,8 @@ extends SceneTree
 ## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
 ## `ohne`: only 20 s of play, nobody touches a boat. `kurz`: only the pictures in [KURZ], no banks.
-## `gast`: only the second player. `welle`: only the waves (boote_welle.gd).
+## `gast`: only the second player. `welle`: only the waves (boote_welle.gd), `bilder` in addition:
+## only their six pictures, one after the other.
 ## The second player comes from boote_gast.gd. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
 
@@ -201,6 +202,11 @@ func _side(body: Node3D, name: String, off: Vector3, settle := true) -> void:
 
 func _save(name: String) -> void:
 	print("BOOTE BILD %s modus=%s" % [name, _modes().get("mode")])
+	# The picture first: the checks take long, and a long frame would show in the next one.
+	if DisplayServer.get_name() != "headless" and (name in KURZ or not _short):
+		await RenderingServer.frame_post_draw
+		_sv().get_texture().get_image().save_png(SHOTS % ("%s_%s" % [_pre, name]))
+		print("BOOTE GESPEICHERT %s" % name)
 	var water: GDScript = load("res://tools/dev/abnahme/boote_wasser.gd")
 	water.call("camera_above", self, name)
 	if name in ["liegeplatz", "schnelle_fahrt_seite"]:
@@ -209,12 +215,6 @@ func _save(name: String) -> void:
 		water.call("open_sky", self, boat)
 	if name.begins_with("kurve"):
 		water.call("measure_sides", self, _fleet().get("boats")[0], name)
-	if DisplayServer.get_name() == "headless":
-		return
-	if _short and name not in KURZ:
-		return
-	await RenderingServer.frame_post_draw
-	_sv().get_texture().get_image().save_png(SHOTS % ("%s_%s" % [_pre, name]))
 
 
 func _key(code: Key, on: bool) -> void:

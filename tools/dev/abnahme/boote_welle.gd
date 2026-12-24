@@ -13,6 +13,9 @@ var _hull: GDScript = load("res://src/world/terrain/water/waves/wave_hull.gd")
 func run(test: Object, boat: Node3D) -> void:
 	# One step of the wave field per picture, however slow the pictures are.
 	Engine.max_physics_steps_per_frame = 2
+	if OS.get_cmdline_user_args().has("bilder"):
+		await _pictures(test, boat)
+		return
 	var goal: Vector2 = test.call("_middle", boat)
 	test.call("_modes").call("put", goal, test.call("_along", goal), BOOT)
 	test.call("_key", KEY_W, true)
@@ -29,6 +32,64 @@ func run(test: Object, boat: Node3D) -> void:
 	await test.call("_side", boat, "welle_heck", Vector3(-3.0, 3.5, -11.0), false)
 	test.call("_key", KEY_W, false)
 	await _past_the_ship(test, boat)
+
+
+## The release pictures: still water without a boat, inside, stern, above and side at full speed,
+## twice at the party ship, from below, and the wake of a slow boat.
+func _pictures(test: Object, boat: Node3D) -> void:
+	await _still_water(test, boat)
+	var goal: Vector2 = test.call("_middle", boat)
+	test.call("_modes").call("put", goal, test.call("_along", goal), BOOT)
+	test.call("_key", KEY_W, true)
+	await test.call("_wait", 6.0)
+	print("BOOTE TEMPO %.1f m/s" % boat.physics.ahead)
+	for shot: Array in [
+		["welle_innen", Vector3(0.0, 7.0, -1.5)],
+		["welle_heck", Vector3(-3.0, 3.5, -11.0)],
+		["welle_oben", Vector3(0.0, 17.0, -7.0)],
+		["welle_seite", Vector3(8.5, 1.7, -2.0)],
+	]:
+		await test.call("_wait", 0.5)
+		await test.call("_side", boat, shot[0], shot[1], false)
+		print("BOOTE BILDRATE %.0f" % Engine.get_frames_per_second())
+	test.call("_key", KEY_W, false)
+	await _past_the_ship(test, boat)
+	await _from_below(test, boat)
+	test.call("_key", KEY_W, true)
+	for i: int in 300:
+		await test.process_frame
+		if boat.physics.ahead > 3.5:
+			break
+	print("BOOTE TEMPO %.1f m/s" % boat.physics.ahead)
+	await test.call("_side", boat, "langsam_heck", Vector3(-3.0, 3.5, -11.0), false)
+	test.call("_key", KEY_W, false)
+
+
+## The bank by the berth with nothing but water in view: all water of the game uses this shader.
+func _still_water(test: Object, boat: Node3D) -> void:
+	var spot := Node3D.new()
+	(test.call("_scene") as Node).add_child(spot)
+	# Berth at the south bank; 45 m along it no boat is in view.
+	var at := Vector2(boat.global_position.x + 45.0, boat.global_position.z - 12.0)
+	spot.global_position = Vector3(at.x, float(boat.surface), at.y)
+	test.call("check", "stilles Wasser am Ort", _depth(test, at) > 0.5, "%.1f m" % _depth(test, at))
+	await test.call("_side", spot, "stilles_wasser", Vector3(0.0, 2.5, -9.0))
+	print("BOOTE BILDRATE %.0f" % Engine.get_frames_per_second())
+	spot.queue_free()
+
+
+## A diver's look at the lying hull, with the same water look as the player's camera has.
+func _from_below(test: Object, boat: Node3D) -> void:
+	var goal: Vector2 = test.call("_middle", boat)
+	test.call("_modes").call("put", goal, test.call("_along", goal), BOOT)
+	await test.call("_wait", 3.0)
+	var deep := _depth(test, goal)
+	test.call("check", "tief genug für den Blick von unten", deep > 2.2, "%.1f m" % deep)
+	var haze: Node = load("res://src/world/terrain/water/underwater_haze.gd").new()
+	(test.get("_cam") as Camera3D).add_child(haze)
+	await test.call("_side", boat, "von_unten", Vector3(3.5, -1.1, -4.5))
+	test.call("check", "Kamera unter Wasser", haze.get("submerged"), "")
+	haze.queue_free()
 
 
 ## Prints at which height the water stands over the floor in front of the back seat, and how far
