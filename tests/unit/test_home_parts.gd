@@ -154,6 +154,14 @@ func test_the_switch_hangs_on_the_inside_of_the_wall_beside_the_door() -> void:
 		var out := room.door_outward()
 		var gap := (HomeLights.on_wall(room, out) - room.door_point()).dot(out)
 		assert_true(gap < 0.0 and gap > -0.4, "%s: %.2f m inside of the door" % [type, gap])
+		var holder := Node3D.new()
+		var switch := HomeLights.hang_switch(room, {}, holder)
+		assert_true(switch != null, "%s has a switch" % type)
+		if switch != null:
+			var way := (switch.position - room.door_point()).dot(Vector3(-out.z, 0.0, out.x))
+			var free := absf(way - WorkshopSpot.side_in(room))
+			assert_true(free >= HomeLights.PICTURE_GAP - 0.01, "%s: clear of the car" % type)
+		holder.free()
 		room.free()
 
 
