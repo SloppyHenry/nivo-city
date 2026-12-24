@@ -142,3 +142,16 @@ func test_tree_versions() -> void:
 	row.show_for("buesche/kugelbusch_s0")
 	assert_false(row.visible, "nur bei Bäumen")
 	row.free()
+
+
+func test_every_plant_tab_is_a_chip_and_shows_all_cards() -> void:
+	var bar := BuildContextBar.new()
+	bar.show_tool(&"green", true, true)
+	for tab: String in GreeneryCatalog.tabs():
+		assert_true(bar._kinds().has(tab), "%s als Knopf" % tab)
+	bar._on_kind("Deko")
+	var shown := bar._cards.get_children().filter(
+		func(n: Node) -> bool: return not n.is_queued_for_deletion()
+	)
+	assert_eq(shown.size(), (GreeneryCatalog.tabs()["Deko"] as Array).size(), "alle Deko-Karten")
+	bar.free()

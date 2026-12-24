@@ -28,6 +28,9 @@ const NO_HOUSES: Array[String] = [
 	"innen",
 	"park",
 	"partyschiff",
+	"kleinkram",
+	"garten",
+	"ubahn",
 ]
 
 

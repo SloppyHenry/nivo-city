@@ -21,6 +21,15 @@ func test_no_walking_link_leads_over_asphalt() -> void:
 	assert_eq(bad, 0)
 
 
+func test_people_get_to_the_industrial_east_on_foot() -> void:
+	var basis := PlanBasis.of(MapSource.LEGACY_PLAN)
+	var layout := GraphTrafficLayout.build(basis.graph, basis.plan)
+	var sg := GraphSidewalks.build(basis.graph, layout).graph
+	var town := sg.nearest_node(Vector2(380, 6))
+	assert_true(_joined(sg, town, sg.nearest_node(Vector2(560, 6))), "along the south side")
+	assert_true(_joined(sg, town, sg.nearest_node(Vector2(560, -6))), "along the north side")
+
+
 func test_alleys_are_walked_along_the_houses() -> void:
 	var lane := StreetGraph.Class.LANE
 	var grid := StreetGraph.Class.GRID
