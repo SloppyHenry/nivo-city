@@ -1,17 +1,22 @@
 extends "res://tools/dev/npc/nacht_haeuser_lauf.gd"
 ## Sequence for [code]licht_orte.gd[/code]. Arguments: `tag=vorher` (start of the file names),
-## `nur=tuerme,markt` (only these places), `wetter=klar,regen,schnee`, `innen=0` (no rooms).
+## `nur=tuerme,markt` (only these places), `wetter=klar,regen,schnee`, `innen=0` (no rooms),
+## `auto=0` (no pictures with the own car).
 
 const OUT := "res://.tmp/shots/licht/"
 const PLACES_FILE := "res://tools/dev/bilder/licht_orte.json"
 ## Clubs and pubs for the inside pictures (model file names).
 const ROOMS: PackedStringArray = ["grossraumdisco", "brauhaus"]
 const FOV := 75.0
+## Places for the own car with its headlights on the nearest wall, and its distance to it (m).
+const CAR_PLACES: PackedStringArray = ["feuerwache", "ueberstrahlt", "kulturmeile", "suedstadt"]
+const CAR_GAP := 8.0
+const CAR_WAIT := 2.0
 ## Seconds until the weather has settled and until a new place is loaded.
 const WEATHER_WAIT := 9.0
 const PLACE_WAIT := 3.0
 
-var _args := {"tag": "jetzt", "nur": "", "wetter": "klar,regen,schnee", "innen": "1"}
+var _args := {"tag": "jetzt", "nur": "", "wetter": "klar,regen,schnee", "innen": "1", "auto": "1"}
 var _scene: Node3D
 
 
@@ -42,6 +47,8 @@ func _tour(tag: String) -> void:
 		for place: Dictionary in _places():
 			await _stand(place)
 			await _picture("%s_%s_%s" % [tag, place["name"], weather])
+			if _args["auto"] == "1" and place["name"] in CAR_PLACES and weather != "regen":
+				await _own_car("%s_auto_%s_%s" % [tag, place["name"], weather])
 	if _args["innen"] == "1":
 		_weather("klar")
 		await _rooms(tag)
@@ -64,6 +71,44 @@ func _stand(place: Dictionary) -> void:
 	_modes.avatar.visible = false
 	_look(from, goal)
 	await _wait(PLACE_WAIT)
+
+
+## The own car in front of the nearest wall: as the player sees it, and from the side.
+func _own_car(label: String) -> void:
+	var drive := get_tree().current_scene.get_node("DriveController") as DriveController
+	var life := _scene.find_child("CityLife", true, false) as CityLife
+	var eye := Vector2(_cam.global_position.x, _cam.global_position.z)
+	var way := _to_wall(life.walls, eye)
+	var ahead := way.normalized()
+	var spot := eye + ahead * maxf(way.length() - CAR_GAP, 0.0)
+	var car := drive.build_car(
+		NeonPalette.NEON_COLORS[1], VehicleModels.PLAYER_TYPE, spot, atan2(ahead.x, ahead.y)
+	)
+	car.camera.make_current()
+	await _wait(CAR_WAIT)
+	await _picture(label)
+	var side := Vector2(-ahead.y, ahead.x)
+	var from := spot + side * 6.0 - ahead * 1.0
+	var goal := spot + ahead * CAR_GAP * 0.5
+	var y := car.position.y
+	_look(Vector3(from.x, y + 2.2, from.y), Vector3(goal.x, y + 1.0, goal.y))
+	await _wait(CAR_WAIT)
+	await _picture(label + "_seite")
+	car.queue_free()
+
+
+## Way from [param eye] to the nearest building, straight ahead (-z) without one.
+static func _to_wall(walls: FootprintGrid, eye: Vector2) -> Vector2:
+	var best := Vector2(0.0, -30.0)
+	for k: int in 32:
+		var dir := Vector2.from_angle(TAU * k / 32.0)
+		for step: int in range(2, 60):
+			var at := dir * step * 0.5
+			if walls.blocks(Vector3(eye.x + at.x, 1.5, eye.y + at.y)):
+				if at.length() < best.length():
+					best = at
+				break
+	return best
 
 
 func _weather(name: String) -> void:
