@@ -61,6 +61,7 @@ static func placements(plan_path: String, buildings: Array[GlbPlacement]) -> Arr
 		p.group = now.get_slice("/", 0)
 		p.model = now.get_slice("/", 1)
 		p.transform = GreeneryGenerator.to_transform(obj)
+		p.set_meta(&"lift", float(obj.get("y", 0.0)))
 		p.area_name = "GREENERY"
 		out.append(p)
 	return out
