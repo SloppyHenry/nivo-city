@@ -9,6 +9,8 @@ const TRIPS: Array[Array] = [
 const BILDZEIT := preload("res://tools/dev/laden/bildzeit.gd")
 ## Second of the clock at noon.
 const NOON := 900.0
+## So long (ms) the world may take on a busy machine that has to build all shaders first.
+const LOADING := 600000
 
 var _fails := 0
 var _modes: PlayerModeSwitch
@@ -255,7 +257,8 @@ func _press(key: StoreKeys.Act) -> void:
 
 
 func _boot() -> bool:
-	for k: int in 480:
+	var from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < LOADING:
 		await _wait(0.5)
 		var w := get_tree().current_scene
 		if w == null or WorldLoadScreen.is_active() or not w.has_node("Einkaufen"):
@@ -267,6 +270,8 @@ func _boot() -> bool:
 			if _modes.avatar == null:
 				_modes.put(_modes.spot(), 0.0, PlayerModeSwitch.Mode.FUSS)
 			return true
+	var on_screen := WorldLoadScreen.current
+	print("  Welt: %s" % ("ohne Ladebild" if on_screen == null else str(on_screen.steps)))
 	return false
 
 

@@ -76,9 +76,8 @@ static func color_of(id: String) -> Color:
 static func _build(entry: Dictionary, size: Dictionary) -> Mesh:
 	var id := str(entry["id"])
 	if str(entry.get("art", "")) == "kleidung":
-		return StoreClothes.mesh_of(
-			str((entry.get("teil", ["oberteil"]) as Array)[0]), color_of(id)
-		)
+		var piece: Array = entry.get("teil", ["oberteil", ""])
+		return StoreClothes.mesh_of(str(piece[0]), str(piece[1]), color_of(id))
 	var form := str(size.get("form", "karton"))
 	if form == "modell" and ResourceLoader.exists(DIR % id):
 		var model := _model(DIR % id)

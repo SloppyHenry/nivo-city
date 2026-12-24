@@ -13,10 +13,20 @@ const HAT: PackedVector2Array = [
 	Vector2(0.0, 0.13)
 ]
 const HAT_BAND: PackedVector2Array = [Vector2(0.103, 0.02), Vector2(0.101, 0.045)]
+## Outline of a cap or a knitted hat, and its turned-up edge.
+const CAP: PackedVector2Array = [
+	Vector2(0.1, 0.0),
+	Vector2(0.1, 0.06),
+	Vector2(0.08, 0.11),
+	Vector2(0.04, 0.135),
+	Vector2(0.0, 0.14)
+]
+const CAP_EDGE: PackedVector2Array = [Vector2(0.107, 0.0), Vector2(0.107, 0.04)]
 
 
-## Mesh for a piece of the slot [param part] (`teil` in the catalog) in [param c].
-static func mesh_of(part: String, c: Color) -> Mesh:
+## Mesh for a piece of the slot [param part], variant [param form] (`teil` in the catalog), in
+## [param c].
+static func mesh_of(part: String, form: String, c: Color) -> Mesh:
 	var m := StoreMesh.new()
 	match part:
 		"schuhe":
@@ -24,9 +34,15 @@ static func mesh_of(part: String, c: Color) -> Mesh:
 				m.taper(Vector3(x, 0.05, 0.02), Vector3(0.085, 0.09, 0.2), 0.6, c)
 				m.box(Vector3(x, 0.01, 0.0), Vector3(0.09, 0.02, 0.26), NeonPalette.SNOW)
 				m.box(Vector3(x, 0.035, -0.09), Vector3(0.08, 0.04, 0.08), c)
-		"kopfbedeckung":
+		"kopfbedeckung" when form == "hut":
 			m.lathe(HAT, Vector3.ZERO, c, 10)
 			m.lathe(HAT_BAND, Vector3.ZERO, c.darkened(0.4), 10)
+		"kopfbedeckung":
+			m.lathe(CAP, Vector3.ZERO, c, 10)
+			if form == "cap":
+				m.box(Vector3(0, 0.012, -0.13), Vector3(0.13, 0.015, 0.1), c.darkened(0.25))
+			else:
+				m.lathe(CAP_EDGE, Vector3.ZERO, c.darkened(0.2), 10)
 		"accessoire":
 			m.box(Vector3(0, 0.07, 0), Vector3(0.18, 0.14, 0.09), c)
 			m.box(Vector3(0, 0.075, -0.047), Vector3(0.06, 0.05, 0.01), NeonPalette.METAL)
