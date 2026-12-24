@@ -40,6 +40,8 @@ const WAY: Array[Vector2] = [
 ## Started like the main menu: with the terrain of the map.
 var menu := false
 var _hall: ArenaHall
+## Lamps left out one by one in this view.
+var _lamps: Array[OmniLight3D] = []
 
 
 func start() -> void:
@@ -164,10 +166,12 @@ func _times(label: String) -> void:
 ## What is left out in the view [param label].
 func _parts(label: String) -> Array[String]:
 	var out: Array[String] = PARTS + FITTINGS
+	_lamps = []
 	if LAMPS.has(label):
+		_lamps = _hall.light.get(LAMPS[label])
 		out.append("ohne Lampen")
-		for i: int in (_hall.light.get(LAMPS[label]) as Array).size():
-			out.append("ohne Lampe %d" % (i + 1))
+	for i: int in _lamps.size():
+		out.append("ohne Lampe %d" % (i + 1))
 	return out
 
 
@@ -195,11 +199,13 @@ static func _load() -> String:
 	return "unbekannt" if f == null else f.get_line().get_slice(" ", 0)
 
 
-## All lamps of the plain light on but those [param part] names (in the view's own room).
+## Switches the lamps [param part] names off and all others of the plain light on.
 func _switch_lamps(part: String) -> void:
-	for group: Array in [_hall.light.hall, _hall.light.foyer]:
-		for i: int in group.size():
-			(group[i] as Light3D).visible = part not in ["ohne Lampen", "ohne Lampe %d" % (i + 1)]
+	for lamp: Light3D in _hall.light.hall + _hall.light.foyer:
+		lamp.visible = part != "ohne Lampen"
+	for i: int in _lamps.size():
+		if part == "ohne Lampe %d" % (i + 1):
+			_lamps[i].visible = false
 
 
 func _leave_out(show: ArenaShow, part: String) -> void:
