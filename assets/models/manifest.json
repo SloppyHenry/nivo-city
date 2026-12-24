@@ -13951,6 +13951,48 @@
       "sha256": "58a414ea8a9d4b09c40d758f6aab1a1af53acb8f39bcabfa0109638ad5314df9",
       "source_package": "neonpixel-park"
     },
+    "parken/park_garage_modern_nivo.glb": {
+      "file": "park_garage_modern_nivo.glb",
+      "group": "parken",
+      "sha256": "1945e2bc526786353e8fdb9d0f6b76195e66ebbbf260a07ab282db92b506ed12",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_garage_multi.glb": {
+      "file": "park_garage_multi.glb",
+      "group": "parken",
+      "sha256": "aeaf58c0e868a327c9ac1cd7752caf4ca9d291c31e5109317137db76881ef595",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_lot_city.glb": {
+      "file": "park_lot_city.glb",
+      "group": "parken",
+      "sha256": "5f00fe6407424f77d912881fac38dbeb9258e3cbed9a63d71687037a660c0ead",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_lot_ev_hub.glb": {
+      "file": "park_lot_ev_hub.glb",
+      "group": "parken",
+      "sha256": "6ef273743cff0dc507a946330fea0c18f1a8234ba69b451583fa299ebc32119d",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_truck_yard.glb": {
+      "file": "park_truck_yard.glb",
+      "group": "parken",
+      "sha256": "a801c8b6a43740c8c6dd28a3d41885a83d1d8e6efeaf5fbb2cdfec89ccf6a7fb",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_underground_entry.glb": {
+      "file": "park_underground_entry.glb",
+      "group": "parken",
+      "sha256": "b7f1fed3a2c398d0278010b018af8a946eaf81276a619dc1c85500fbc9dba30f",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_underground_interior.glb": {
+      "file": "park_underground_interior.glb",
+      "group": "parken",
+      "sha256": "a9df1501b3dec094e5337d3851e9fa3e198702eae646af7d56ce5415da27253b",
+      "source_package": "nivocity-parken"
+    },
     "partyschiff/anleger.glb": {
       "file": "anleger.glb",
       "group": "partyschiff",
@@ -15846,6 +15888,30 @@
       "group": "villen",
       "sha256": "3bcd34d2fed624c984bb2f0bcd21c2d35e76b7dfa34ca459da4f7201fe4c2544",
       "source_package": "neonpixel-villen-cozy"
+    },
+    "wachen/bld_feuerwehr.glb": {
+      "file": "bld_feuerwehr.glb",
+      "group": "wachen",
+      "sha256": "691799788f32ba9bc427ae39b72975f3d7ba21d7851ad76e54cb9993165f593c",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_klinik.glb": {
+      "file": "bld_klinik.glb",
+      "group": "wachen",
+      "sha256": "53afc4f6ddd5e1a0c774a754cddf80b3836c8d1823e39883da75ea43c6d1c161",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_polizei.glb": {
+      "file": "bld_polizei.glb",
+      "group": "wachen",
+      "sha256": "dfd34c1e5c4aa2036cf71398c193414879bf786154a3ca0e34418d1556bf7261",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_rettungswache.glb": {
+      "file": "bld_rettungswache.glb",
+      "group": "wachen",
+      "sha256": "4d0d28484889bdb2c5796adb15d2c374a0ba5237a885fe24c4d2f6c56f74f5a1",
+      "source_package": "nivocity-wachen"
     },
     "wahrzeichen/bahnsteige.glb": {
       "file": "bahnsteige.glb",

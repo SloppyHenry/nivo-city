@@ -225,12 +225,16 @@ static func entry_share(from: Vector2, to: Vector2, box: Rect2) -> float:
 
 
 ## Fraction of the way from [param from] to [param to] that stays outside the buildings
-## of [param grid] (with [constant WALL_GAP] before the wall); 1 if the way is free.
+## of [param grid] and the walls and floors of the car parks (with [constant WALL_GAP] before
+## them); 1 if the way is free.
 static func grid_share(grid: FootprintGrid, from: Vector3, to: Vector3) -> float:
-	if grid == null or grid.blocks(from):
-		return 1.0
 	var length := from.distance_to(to)
 	if length < 1e-4:
+		return 1.0
+	var parking := ParkingDecks.free_share(from, to)
+	if parking < 1.0:
+		return maxf(parking - WALL_GAP / length, 0.0)
+	if grid == null or grid.blocks(from):
 		return 1.0
 	var steps := ceili(length / 0.2)
 	for i: int in range(1, steps + 1):

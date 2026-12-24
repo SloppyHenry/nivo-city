@@ -169,9 +169,10 @@ func cut_for_map(mask: Dictionary) -> void:
 		_set_map_mask(mat, mask)
 
 
-## Opens the ground over the basins of the houses ([HousePools]). Called through the group.
+## Opens the ground over the basins of the houses ([HousePools]) and the ramps of underground
+## car parks ([GroundOpenings]). Called through the group.
 func open_pools() -> void:
-	var any := not HousePools.list.is_empty()
+	var any := not HousePools.list.is_empty() or GroundOpenings.in_buildings()
 	if any or _has_pools:
 		_has_pools = any
 		_add_ground()

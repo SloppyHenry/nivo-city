@@ -59,9 +59,9 @@ func build(
 	LoadReport.step("Laternen, Ampeln und Verkehr", 0.55)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
-	lots = building_rects(buildings)
+	lots = building_rects(ParkingModels.others(buildings))
 	_doors = DoorClearance.build(buildings)
-	walls.add_placed(buildings)  # fill instead of replace: camera and car hold the grid
+	walls.add_placed(ParkingModels.others(buildings))  # fill instead of replace: camera and car hold the grid
 	var streets := get_parent().get_node_or_null("Streets") as StreetBuilder
 	if streets != null:
 		road.use_streets(streets)
@@ -83,7 +83,7 @@ func build(
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
 	PartyShipView.attach(self)
 	var places := CityPlaces.collect(_with_kit(buildings), furniture_plan)
-	walks = FootpathWalks.build(graph, traffic_layout, solids, plan)
+	walks = FootpathWalks.build(graph, traffic_layout, solids, plan, walls)
 	controller.crosswalks = walks.crosswalks
 	_spread_rng = rng  # first start: cars, light models and people in the first frames
 	if defer_traffic:
@@ -127,7 +127,7 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	_spread_rng = rng
 	_build_traffic_lights(graph, plan)
 	CitySolids.refresh(self, null, graph, plan)
-	walks = FootpathWalks.build(graph, traffic_layout, solids, plan)
+	walks = FootpathWalks.build(graph, traffic_layout, solids, plan, walls)
 	controller.crosswalks = walks.crosswalks
 	_build_vehicles(graph, plan, rng)
 
