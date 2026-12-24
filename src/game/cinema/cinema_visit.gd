@@ -8,7 +8,7 @@ const STEP := 0.25
 const RETRY_SECONDS := 10.0
 const MAX_TRIES := 6
 const NOTE_SECONDS := 6.0
-const MISSING_TEXT := "Kino: Für Filme fehlt das Kino-Paket, du siehst nur das Standbild"
+const MISSING_TEXT := "Kino: Filme laufen auf diesem Gerät noch nicht, du siehst das Standbild"
 
 var places := CinemaPlaces.new()
 var film := CinemaFilm.new()

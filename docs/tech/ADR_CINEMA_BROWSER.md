@@ -33,18 +33,18 @@ program ends.
   alone does not see.
 - Leaving the page, popups, downloads, camera, microphone, dialogs and foreign command line
   switches are refused. There is no remote debugging port.
-- The profile lies in a temporary folder and is deleted at the end.
+- The profile lies in a temporary folder and is deleted at the end, after a crash at the next start.
 
 ## Measured on macOS, Godot 4.8
 
 | Question | Result |
 |---|---|
 | Picture, sound, pause, jump | Work at 1280x720 |
-| Sandbox | GPU, network, storage, audio and page processes run in the sandbox. The video capture service does not (Chromium does not support it there); the page gets no camera or microphone. |
+| Sandbox | All processes of Chromium run in the sandbox. Its camera service has none on macOS and would start with the first sound, so that process ends itself before it loads Chromium (`no_camera.rs`). |
 | Attempts to break out | `file://`, foreign web addresses, `127.0.0.1`, WebSocket, frames, beacons, popups, camera and leaving the page were all refused |
 | Two games in step | The audible sound of both is within about 0.1 s some 4 s after joining and within 0.01 s after about 15 s |
 | Crash of GPU, page or main process of the program | The game keeps running; the film comes back by itself (up to three times, then the still picture stays) |
-| End of the program | 0.2 to 0.3 s after the input closes |
+| End of the program | 0.2 s after the input closes, up to 3 s on a busy computer |
 | Load of the game process | About 22 % CPU in the bare test room, plus about 50 % in the browser processes |
 | Memory | About 0.7 GB resident in sum (shared pages counted more than once) |
 | Size | About 330 MB unpacked for one architecture |

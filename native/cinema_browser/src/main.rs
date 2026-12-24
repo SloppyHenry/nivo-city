@@ -13,6 +13,7 @@ mod client;
 mod filter;
 #[cfg(target_os = "macos")]
 mod mac;
+mod no_camera;
 mod output;
 mod page;
 mod pipe;
@@ -31,6 +32,7 @@ use wire::Command;
 const CLOSE_TIME: Duration = Duration::from_secs(3);
 
 fn main() -> Result<(), String> {
+    no_camera::refuse();
     #[cfg(target_os = "macos")]
     let _library = load_chromium()?;
     let _ = cef::api_hash(cef::sys::CEF_API_VERSION_LAST, 0);
@@ -45,6 +47,8 @@ fn main() -> Result<(), String> {
     }
     #[cfg(target_os = "macos")]
     mac::prepare();
+    #[cfg(unix)]
+    remove_old_profiles();
     let pipe = pipe::take_stdout().map_err(|e| e.to_string())?;
     let output = output::Output::start(pipe, || leave());
     let result = run(&args, Cinema::new(output));
@@ -55,6 +59,26 @@ fn main() -> Result<(), String> {
 /// Chromium's working folder. Nothing in it outlives the process.
 fn profile() -> PathBuf {
     std::env::temp_dir().join(format!("nivo-cinema-{}", std::process::id()))
+}
+
+/// Folders of browsers that were killed and could not clean up.
+#[cfg(unix)]
+fn remove_old_profiles() {
+    for entry in std::fs::read_dir(std::env::temp_dir())
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let name = entry.file_name();
+        let pid = name.to_str().and_then(|n| n.strip_prefix("nivo-cinema-"));
+        let Some(pid) = pid.and_then(|p| p.parse::<i32>().ok()).filter(|p| *p > 0) else {
+            continue;
+        };
+        // SAFETY: signal 0 only asks whether the process exists.
+        if unsafe { libc::kill(pid, 0) } != 0 {
+            let _ = std::fs::remove_dir_all(entry.path());
+        }
+    }
 }
 
 fn remove_profile() {

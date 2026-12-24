@@ -6,6 +6,9 @@ use cef::{rc::*, *};
 
 const PAGE: &[u8] = include_bytes!("page.html");
 
+/// Holds for the page and every frame in it, so Chromium never looks for devices.
+const NO_DEVICES: &str = "camera=(), microphone=(), display-capture=(), geolocation=(), midi=(), usb=(), serial=(), hid=()";
+
 wrap_resource_handler! {
     pub struct PageHandler {
         sent: Arc<Mutex<usize>>,
@@ -34,6 +37,11 @@ wrap_resource_handler! {
                 response.set_status(200);
                 response.set_mime_type(Some(&"text/html".into()));
                 response.set_charset(Some(&"utf-8".into()));
+                response.set_header_by_name(
+                    Some(&"Permissions-Policy".into()),
+                    Some(&NO_DEVICES.into()),
+                    1,
+                );
             }
             if let Some(length) = response_length {
                 *length = PAGE.len() as i64;
