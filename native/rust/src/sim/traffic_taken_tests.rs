@@ -135,18 +135,23 @@ fn host(sim: &mut TrafficSim, calls: &[(u8, [f32; 2])], s: f32) {
 #[test]
 fn another_car_answers_the_call_of_one_taken_on_its_way() {
     let mut sim = city();
-    let call = [(AMBULANCE, [-60.0, 80.0])];
+    let call = [(FIRE, [-60.0, 80.0])];
     host(&mut sim, &call, 12.0);
-    assert_eq!(sim.stations.dock(FIRST_ID + 3).unwrap().phase, Phase::Away);
-    grab(&mut sim, FIRST_ID + 3);
+    let phase = |sim: &TrafficSim, id: i64| sim.stations.dock(id).unwrap().phase;
+    let engines = [FIRST_ID, FIRST_ID + 1];
+    let first = engines.into_iter().find(|&id| phase(&sim, id) == Phase::Away);
+    let first = first.expect("nobody on the way");
+    let other = engines[0] + engines[1] - first;
+    assert_eq!(phase(&sim, other), Phase::Parked);
+    grab(&mut sim, first);
     host(&mut sim, &call, 0.2);
-    let next = sim.stations.dock(FIRST_ID + 4).unwrap().phase;
+    let next = phase(&sim, other);
     assert!(matches!(next, Phase::Alarm(_)), "{next:?}");
     host(&mut sim, &call, 60.0);
     let there = units(&sim);
     assert!(there.len() == 1 && there[0].2, "{there:?}");
-    // Nobody left: no car is on its way, so the people give up (`services::ANSWER`).
-    grab(&mut sim, FIRST_ID + 4);
+    // Nobody left: no car is on its way, so the call ends.
+    grab(&mut sim, other);
     host(&mut sim, &call, 1.0);
     assert!(units(&sim).is_empty());
 }
