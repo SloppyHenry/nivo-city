@@ -56,15 +56,13 @@ func _shop_after_car() -> void:
 	for n: Node in get_tree().current_scene.find_children("*", "ShopSpot", true, false):
 		spot = n
 	var shop := spot as ShopSpot
-	if shop == null or shop.map == null:
-		print("  (kein Laden in der Karte)")
-		return
-	var me := _modes.spot()
 	var is_machine := func(s: Dictionary) -> bool: return str(s["art"]) == ShopRules.VENDING
-	var machines := shop.map.sites.filter(is_machine)
+	var known := shop != null and shop.map != null
+	var machines: Array = shop.map.sites.filter(is_machine) if known else []
 	if machines.is_empty():
 		print("  (kein Automat in der Karte)")
 		return
+	var me := _modes.spot()
 	var best: Dictionary = machines[0]
 	for s: Dictionary in machines:
 		if (
