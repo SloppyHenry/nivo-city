@@ -606,7 +606,7 @@ fn anwenden_mit(
         }
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
-    if let Some(e) = hindernis(stand, &vorher) {
+    if let Some(e) = hindernis(stand, &vorher, art) {
         *stand = vorher;
         return Err(e);
     }
@@ -626,10 +626,10 @@ fn anwenden_mit(
     Ok((stand.clone(), kosten, erstattung))
 }
 
-/// Pieces must stay clear of inner walls, built-in units and windows (bought apartments).
-fn hindernis(stand: &WohnungStand, vorher: &WohnungStand) -> Option<&'static str> {
-    let sperren = super::wohnung_raum::sperren(&stand.typ);
-    if stand.moebel.iter().any(|m| in_wand(&sperren, m)) {
+/// Pieces must stay clear of inner walls, built-in units and windows. Taking back a sale puts a
+/// piece where it was, wall or not.
+fn hindernis(stand: &WohnungStand, vorher: &WohnungStand, art: &str) -> Option<&'static str> {
+    if art != "zuruecknehmen" && super::wohnung_waende::neu_in_wand(vorher, stand) {
         return Some("Dort steht eine Wand");
     }
     super::einrichtung_fenster::neu_verdeckt(vorher, stand).then_some("Dort ist ein Fenster")
