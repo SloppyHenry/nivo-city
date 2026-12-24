@@ -306,6 +306,14 @@
 					"wahrzeichen/konzerthaus",
 					"wahrzeichen/museum"
 				],
+				"PARKEN": [
+					"parken/park_garage_modern_nivo",
+					"parken/park_garage_multi",
+					"parken/park_lot_city",
+					"parken/park_lot_ev_hub",
+					"parken/park_truck_yard",
+					"parken/park_underground_entry"
+				],
 				"SLUMS": [
 					"slums/budenzeile",
 					"slums/container_2",
@@ -3713,6 +3721,60 @@
 					-8.25,
 					30.0,
 					19.2
+				]
+			},
+			"parken/park_garage_modern_nivo": {
+				"height": 15.11,
+				"rect": [
+					-23.75,
+					-14.75,
+					53.0,
+					29.5
+				]
+			},
+			"parken/park_garage_multi": {
+				"height": 18.5,
+				"rect": [
+					-23.75,
+					-14.75,
+					53.0,
+					29.5
+				]
+			},
+			"parken/park_lot_city": {
+				"height": 0.75,
+				"rect": [
+					-19.0,
+					-12.0,
+					38.0,
+					24.0
+				]
+			},
+			"parken/park_lot_ev_hub": {
+				"height": 5.75,
+				"rect": [
+					-17.0,
+					-13.0,
+					34.0,
+					26.0
+				]
+			},
+			"parken/park_truck_yard": {
+				"height": 1.0,
+				"rect": [
+					-36.0,
+					-23.75,
+					72.0,
+					47.5
+				]
+			},
+			"parken/park_underground_entry": {
+				"height": 8.55,
+				"rect": [
+					-26.0,
+					-14.0,
+					52.0,
+					28.0
 				]
 			},
 			"slums/budenzeile": {
