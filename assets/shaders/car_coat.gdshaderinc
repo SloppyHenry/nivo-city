@@ -32,7 +32,7 @@ vec3 hue_turned(vec3 c, float turn) {
 // windows in front of it, a dark line and the glow of the street below.
 vec3 stadt(vec3 r) {
 	if (r.y < 0.0) {
-		return mix(vec3(0.05), strasse.rgb * 1.3 + 0.08, smoothstep(0.03, 0.35, -r.y));
+		return mix(vec3(0.05), strasse.rgb * 0.5 + himmel.rgb * 0.7 + 0.12, smoothstep(0.03, 0.35, -r.y));
 	}
 	vec3 sky = mix(dunst.rgb, himmel.rgb * 0.6, smoothstep(0.05, 0.65, r.y));
 	float um = atan(r.x, r.z) * 5.0;
@@ -58,19 +58,21 @@ Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 		float nah = 1.0 - smoothstep(0.4, 1.2, length(fwidth(p)) / FLOCKE);
 		float korn = coat_zufall(zelle);
 		// Every flake lies a little differently and flashes at its own angle.
-		float blitzt = step(0.86, fract(korn * 7.0 + dot(r, vec3(3.1, 4.3, 2.7))));
+		float blitzt = step(0.93, fract(korn * 7.0 + dot(r, vec3(3.1, 4.3, 2.7))));
 		vec3 silber = mix(lack, vec3(1.0), 0.35);
-		c.farbe = mix(lack, silber, 0.35) * mix(1.0, 0.5 + korn, nah);
-		c.schein = silber * (mix(0.08, blitzt * 0.7, nah) + 0.35 * rand * rand);
+		c.farbe = mix(lack, silber, 0.35) * mix(1.0, 0.65 + 0.7 * korn, nah);
+		c.schein = silber * (mix(0.08, blitzt * 0.55, nah) + 0.2 * rand * rand);
 	} else if (art == 3) {
 		float weg = smoothstep(0.3, 0.85, rand);
 		float bunt = (max(lack.r, max(lack.g, lack.b)) - min(lack.r, min(lack.g, lack.b)));
 		vec3 schimmer = 0.5 + 0.5 * cos(TAU * (rand * 1.3 + r.y * 0.35 + vec3(0.0, 0.33, 0.67)));
-		vec3 gedreht = hue_turned(lack, 0.24 * weg);
+		vec3 gedreht = hue_turned(lack, 0.2 * weg);
 		c.farbe = mix(gedreht, mix(lack, schimmer, 0.45), 1.0 - smoothstep(0.05, 0.3, bunt));
 		c.schein = mix(gedreht, schimmer, 0.35) * (0.05 + 0.3 * weg);
 	} else if (art == 4) {
-		c.schein = stadt(r) * (0.07 + 0.6 * pow(rand, 2.5));
+		// Squared: the haze stays off the colour, only bright things show on it.
+		vec3 bild = stadt(r);
+		c.schein = bild * bild * (0.1 + 0.9 * pow(rand, 2.0));
 	} else if (art == 5) {
 		c.farbe = lack * 0.35;
 		c.schein = stadt(r) * mix(lack, vec3(1.0), 0.4 + 0.5 * pow(rand, 4.0)) * 0.8;
