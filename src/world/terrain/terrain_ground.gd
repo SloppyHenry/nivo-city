@@ -1,0 +1,128 @@
+class_name TerrainGround
+extends RefCounted
+## Ground patterns of the terrain shaders (terrain_core.gdshaderinc): layered textures, their
+## mean colors, the ground kinds of the map and what lies near streets and water. Only the
+## look; heights, collision and map format do not know it.
+
+const PATTERNS := preload("res://assets/textures/ground/ground_patterns.png")
+const NORMALS := preload("res://assets/textures/ground/ground_normals.png")
+## Mean colors (linear) of meadow, earth, gravel, sand and rock, printed by
+## tools/dev/bilder/ground_atlas.py.
+const MEANS: PackedVector3Array = [
+	Vector3(0.1041, 0.1312, 0.0442),
+	Vector3(0.1724, 0.1065, 0.0538),
+	Vector3(0.1455, 0.1132, 0.0786),
+	Vector3(0.1516, 0.1094, 0.0562),
+	Vector3(0.1395, 0.1122, 0.0773),
+]
+## Brightness of the kinds against each other (all patterns are equally bright).
+const TINTS: PackedFloat32Array = [0.85, 0.82, 1.15, 1.6, 1.12]
+## Nearness map: street, nothing, water.
+const WAY := 0
+const NOTHING := 128
+const WATER := 255
+## Water reaches this much further than its surface (m).
+const SHORE_M := 5.0
+
+## Weak references to all materials with the patterns, and what the last map gave them.
+static var _mats: Array[WeakRef] = []
+static var _map := {}
+static var _noise: ImageTexture
+
+
+## Gives the terrain material [param mat] everything but the map; [param plain] = mean colors
+## only (see-through terrain).
+static func dress(mat: ShaderMaterial, plain := false) -> void:
+	mat.set_shader_parameter(&"ground_patterns", PATTERNS)
+	mat.set_shader_parameter(&"ground_normals", NORMALS)
+	mat.set_shader_parameter(&"ground_noise", _noise_texture())
+	mat.set_shader_parameter(&"ground_mean", MEANS)
+	mat.set_shader_parameter(&"ground_tint", TINTS)
+	mat.set_shader_parameter(&"sea_color", NeonPalette.WATER.lightened(0.25))
+	mat.set_shader_parameter(&"moon_color", NeonPalette.MOON)
+	mat.set_shader_parameter(&"moon_dir", NightEnvironment.MOON_DIRECTION.normalized())
+	mat.set_meta(&"plain", plain)
+	_mats = _mats.filter(func(r: WeakRef) -> bool: return r.get_ref() != null)
+	_mats.append(weakref(mat))
+	_show_map(mat)
+	_show_detail(mat)
+
+
+## The graphics options changed.
+static func refresh() -> void:
+	for r: WeakRef in _mats:
+		if r.get_ref() != null:
+			_show_detail(r.get_ref())
+
+
+## Shows ground kinds and nearness of [param f] on all terrain materials ([param near] from
+## [method near_image]).
+static func publish(f: HeightField, near: Image) -> void:
+	var soil := Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_L8, f.soil)
+	var size := Vector2(f.cols, f.rows) * f.cell
+	_map = {
+		"soil": ImageTexture.create_from_image(soil),
+		"near": ImageTexture.create_from_image(near),
+		"rect": Vector4(f.origin.x, f.origin.y, size.x, size.y),
+	}
+	for r: WeakRef in _mats:
+		if r.get_ref() != null:
+			_show_map(r.get_ref())
+
+
+## Streets of [param plan] (may be null) and water of [param f] as brightness, half as fine as
+## the grid, so both fade out softly. Runs on a worker thread.
+static func near_image(f: HeightField, plan: StreetPlanData) -> Image:
+	var out := PackedByteArray()
+	out.resize(f.cols * f.rows)
+	out.fill(NOTHING)
+	_mark(out, TerrainBrush.road_mask(f, plan), WAY)
+	_mark(out, f.water, WATER)
+	_mark(out, _river_mask(f), WATER)
+	for lake: Dictionary in f.waters.lakes:
+		for ci: int in lake["zellen"] as PackedInt32Array:
+			out[ci] = WATER
+	var img := Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_L8, out)
+	img.resize(maxi(f.cols / 2, 1), maxi(f.rows / 2, 1), Image.INTERPOLATE_BILINEAR)
+	return img
+
+
+## Writes [param value] into every cell of [param out] that is set in [param mask].
+static func _mark(out: PackedByteArray, mask: PackedByteArray, value: int) -> void:
+	var i := mask.find(1)
+	while i >= 0:
+		out[i] = value
+		i = mask.find(1, i + 1)
+
+
+static func _river_mask(f: HeightField) -> PackedByteArray:
+	var mask := PackedByteArray()
+	mask.resize(f.cols * f.rows)
+	for r: PackedFloat32Array in f.waters.rivers:
+		for i: int in range(0, r.size() - WaterSet.STRIDE, WaterSet.STRIDE):
+			var j := i + WaterSet.STRIDE
+			var ends: Array[Vector3] = [Vector3(r[i], 0.0, r[i + 1]), Vector3(r[j], 0.0, r[j + 1])]
+			TerrainBrush._mask_line(f, ends, r[i + 2] * 0.5 + SHORE_M, mask)
+	return mask
+
+
+static func _show_map(mat: ShaderMaterial) -> void:
+	if _map.is_empty():
+		return
+	mat.set_shader_parameter(&"ground_soil", _map["soil"])
+	mat.set_shader_parameter(&"ground_near", _map["near"])
+	mat.set_shader_parameter(&"ground_rect", _map["rect"])
+
+
+static func _show_detail(mat: ShaderMaterial) -> void:
+	var weak: bool = Settings.data.graphics.light_quality == SettingsOptions.Quality.LOW
+	var level := 0 if mat.get_meta(&"plain", false) else (1 if weak else 2)
+	mat.set_shader_parameter(&"detail", level)
+
+
+static func _noise_texture() -> ImageTexture:
+	if _noise == null:
+		var img := RoadTextures.puddle_texture().get_image()
+		img.generate_mipmaps()
+		_noise = ImageTexture.create_from_image(img)
+	return _noise

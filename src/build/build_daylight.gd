@@ -59,7 +59,6 @@ func add_ground(view: TerrainView, water: WaterView, visuals: BuildVisuals) -> v
 	for mat: ShaderMaterial in view.materials():
 		_tweaks.add(mat, &"gain", TERRAIN_GAIN)
 		_tweaks.add(mat, &"vivid", TERRAIN_VIVID)
-		_tweaks.add(mat, &"line_color", NeonPalette.NIGHT_SKY)
 	if water != null:
 		for mat: ShaderMaterial in water.materials():
 			_tweaks.add(mat, &"gain", WATER_GAIN)

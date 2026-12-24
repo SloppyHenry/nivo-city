@@ -45,10 +45,9 @@ func _ready() -> void:
 			&"foam_color", NeonPalette.WATER_SPARK.lerp(NeonPalette.MARKING_WHITE, 0.4)
 		)
 	_spray.set_shader_parameter(&"spray", 1.0)
-	# Deck plate behind walls: drawn like the terrain (same shader, palette and snow).
+	# Deck plate behind walls: drawn like the terrain (same shader, patterns and snow).
 	_deck.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
-	_deck.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
-	_deck.set_shader_parameter("slope_color", NeonPalette.SAND.lightened(0.45))
+	TerrainGround.dress(_deck)
 	_deck.next_pass = RoadTextures.snow_pass()
 	add_child(_pieces)
 

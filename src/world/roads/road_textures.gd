@@ -18,11 +18,15 @@ const TILE_SPECKLE: float = 0.18
 const TILE_LIGHT: float = 0.06
 const TILE_DARK: float = 0.08
 const JOINT_MIX: float = 0.35
+## Mean color (linear) of the asphalt patterns, printed by tools/dev/bilder/ground_atlas.py.
+const PATTERN_MEAN := Vector3(0.0822, 0.0717, 0.0709)
+const PATTERN_METERS: float = 4.0
 ## Eine Textur-Kachel in Metern.
 const ASPHALT_METERS: float = 2.3
 const TILE_METERS: float = 4.0
 const ROUGHNESS: float = 0.95
 const WET_SHADER: Shader = preload("res://assets/shaders/wet_ground.gdshader")
+const ASPHALT_SHADER: Shader = preload("res://assets/shaders/wet_asphalt.gdshader")
 const SNOW_SHADER: Shader = preload("res://assets/shaders/snow_overlay.gdshader")
 static var _snow_pass: ShaderMaterial
 ## Sidewalk slabs: texture px per meter, stone size in px (1.0 x 0.5 m),
@@ -166,9 +170,22 @@ static func wet_material(texture: Texture2D, meters: float) -> ShaderMaterial:
 	return mat
 
 
-## Wet asphalt with speckle and puddles.
+## Wet asphalt with puddles: the asphalt patterns of [TerrainGround], darkened to
+## [constant NeonPalette.ASPHALT]; patches and cracks only in some tiles. [param rng] is moved
+## on as by [method asphalt_texture], so the textures made after it stay the same.
 static func wet_asphalt(rng: RandomNumberGenerator) -> ShaderMaterial:
-	return wet_material(asphalt_texture(rng), ASPHALT_METERS)
+	for i: int in ASPHALT_SIZE * ASPHALT_SIZE:
+		rng.randf()
+	var mat := ShaderMaterial.new()
+	mat.shader = ASPHALT_SHADER
+	var tone := NeonPalette.ASPHALT.srgb_to_linear()
+	mat.set_shader_parameter("ground_patterns", TerrainGround.PATTERNS)
+	mat.set_shader_parameter("ground_normals", TerrainGround.NORMALS)
+	mat.set_shader_parameter("pattern_mean", PATTERN_MEAN)
+	mat.set_shader_parameter("pattern_gain", Vector3(tone.r, tone.g, tone.b) / PATTERN_MEAN)
+	mat.set_shader_parameter("puddle_tex", puddle_texture())
+	mat.set_shader_parameter("tile_meters", PATTERN_METERS)
+	return mat
 
 
 ## Wet sidewalk and plaza slabs: a bit rougher, fewer puddles.
