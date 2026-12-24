@@ -1,7 +1,8 @@
 extends SceneTree
 ## Regenerates the far levels of all city buildings from the near models; the GLBs stay
 ## unchanged. Result: `assets/models_fern/<gruppe>_<name>.res`.
-##   godot --headless --path . --script tools/fern/fern_bauen.gd -- [model…]
+##   godot --headless --path . --script tools/dev/start.gd -- res://tools/fern/fern_bauen.gd [model…]
+## (started directly the autoloads are missing, near meshes stay empty and textures turn dark)
 ## Models whose old outline doesn't fit ([constant SHELL]) or that have no `_fern`
 ## get a new hull; the others keep their geometry and get new textures.
 ## Models with `"nah"` in the far comparison stay at the near mesh.
@@ -44,7 +45,8 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(FarMatch.GENERATED)
 	var keys: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():
-		keys.append(a)
+		if not a.begins_with("res://"):
+			keys.append(a)
 	if keys.is_empty():
 		keys = _all_keys()
 	var done := 0
