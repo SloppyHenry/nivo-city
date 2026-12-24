@@ -1,0 +1,83 @@
+class_name GroundOpenings
+extends RefCounted
+## Stairs that lead from the pavement below the ground: every ground mesh is cut open there
+## ([method cut]), and lamps, trees, furniture and people keep away.
+
+const NATIVE := &"MeshCutNative"
+## The pavement ends this far beside the stairs, under the railing (m).
+const MARGIN := 0.05
+## Railing: height, half thickness and distance from the opening (m).
+const RAIL_HEIGHT := 1.1
+const RAIL_HALF := 0.08
+
+static var _holes := PackedVector2Array()
+static var _at: Array[Transform3D] = []
+static var _map: MapData = null
+
+
+## Takes over the stairs of [param map]; cheap if it is still the same.
+static func use(map: MapData) -> void:
+	if is_same(map, _map):
+		return
+	_map = map
+	_holes.clear()
+	_at.clear()
+	var layout := MetroLayout.of(map)
+	if layout == null:
+		return
+	var half := MetroLayout.OPENING * 0.5 + Vector2(MARGIN, 0.0)
+	for s: MetroLayout.Shaft in layout.shafts:
+		if not s.used:
+			continue
+		_at.append(s.xf)
+		for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var p := s.xf * Vector3(c.x * half.x, 0.0, c.y * half.y)
+			_holes.append(Vector2(p.x, p.z))
+
+
+static func count() -> int:
+	return _at.size()
+
+
+## Mesh arrays [param arrays] without the openings.
+static func cut(arrays: Array) -> Array:
+	if _holes.is_empty() or not ClassDB.class_exists(NATIVE):
+		return arrays
+	return ClassDB.class_call_static(NATIVE, &"holes", arrays, _holes)
+
+
+## Keeps the stairs and the way to them free in [param doors].
+static func add_to(doors: DoorClearance) -> void:
+	for xf: Transform3D in _at:
+		var middle := Vector2(xf.origin.x, xf.origin.z)
+		var down := Vector2(xf.basis.z.x, xf.basis.z.z)
+		doors.add_zone(middle, down, MetroLayout.OPENING.x)
+		doors.add_zone(middle, -down, MetroLayout.OPENING.x)
+
+
+## Railing around the opening at [param xf] on three sides, from one end to the other.
+static func railing(xf: Transform3D) -> PackedVector3Array:
+	var x := MetroLayout.OPENING.x * 0.5 + MARGIN + RAIL_HALF
+	var z := MetroLayout.OPENING.y * 0.5
+	var out := PackedVector3Array()
+	for p: Vector2 in [
+		Vector2(-x, -z), Vector2(-x, z + RAIL_HALF), Vector2(x, z + RAIL_HALF), Vector2(x, -z)
+	]:
+		out.append(xf * Vector3(p.x, 0.0, p.y))
+	return out
+
+
+## The railings are solid for figures and cars.
+static func add_solids(solids: SolidWorld) -> void:
+	for xf: Transform3D in _at:
+		solids.add_line(railing(xf), RAIL_HEIGHT, RAIL_HALF)
+
+
+## Circles (x, z, radius) that keep people from walking into the openings.
+static func points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for xf: Transform3D in _at:
+		for z: float in [-3.4, -1.7, 0.0, 1.7, 3.4]:
+			var p := xf * Vector3(0.0, 0.0, z)
+			out.append(Vector3(p.x, p.z, MetroLayout.OPENING.x * 0.5))
+	return out

@@ -1,11 +1,13 @@
 use super::curve::{Node, join, max_curvature};
-use super::edit::{Edit, Street};
+use super::edit::Edit;
 use super::hall::Wish;
-use super::line::{Line, Obstacle, STEP};
+use super::line::{Line, STEP};
 use super::net::{MIN_RADIUS, Net};
 use super::profile::MAX_GRADE;
 use super::shift::What;
+use super::site::Site;
 use super::snap::Way;
+use super::tests_site::{river, street};
 use crate::alignment::element::{Pose, end};
 use crate::alignment::fit::wrap;
 
@@ -20,21 +22,15 @@ pub fn wish(h: f64, link: bool) -> Wish {
     }
 }
 
-/// Two streets crossing at right angles and a canal beside them.
+/// Two streets crossing at right angles and a river beside them.
 pub fn town(way: Way) -> Edit {
-    let street = |a, b| Street { a, b, half: 8.0 };
+    let roads = [
+        street(&[[-600.0, 0.0, 0.0], [600.0, 0.0, 0.0]]),
+        street(&[[0.0, 0.0, -600.0], [0.0, 0.0, 600.0]]),
+    ];
     Edit {
         way,
-        streets: vec![
-            street([-600.0, 0.0], [600.0, 0.0]),
-            street([0.0, -600.0], [0.0, 600.0]),
-        ],
-        obstacles: vec![Obstacle {
-            a: [300.0, -600.0],
-            b: [300.0, 600.0],
-            half: 9.0,
-            top: -7.8,
-        }],
+        site: Site::new(river(), &roads, &[]),
         ..Edit::default()
     }
 }
@@ -58,7 +54,7 @@ pub fn draw(e: &mut Edit, points: &[[f64; 2]]) {
 
 pub fn check_smooth(net: &Net, e: &Edit) {
     for t in &net.tracks {
-        let line = Line::new(net, t, &e.obstacles);
+        let line = Line::new(net, t, Some(&e.site));
         for (i, p) in line.pieces.iter().enumerate() {
             let (a, b) = (line.nodes[i], line.nodes[i + 1]);
             let els = p.as_ref().expect("piece");
@@ -161,7 +157,7 @@ fn drag_leaves_the_rest_untouched() {
         })
         .collect();
     draw(&mut e, &p);
-    let before = Line::new(&e.net, &e.net.tracks[0], &[]);
+    let before = Line::new(&e.net, &e.net.tracks[0], None);
     let id = e.net.tracks[0].id;
     let at = p[4];
     e.drag_start(What::Point(id, 4), at);
@@ -169,7 +165,7 @@ fn drag_leaves_the_rest_untouched() {
         e.drag_to([at[0], at[1] + f64::from(i)], R, true);
     }
     e.drag_end();
-    let after = Line::new(&e.net, &e.net.tracks[0], &[]);
+    let after = Line::new(&e.net, &e.net.tracks[0], None);
     for i in 0..before.pieces.len() {
         let same = before.pieces[i] == after.pieces[i];
         assert_eq!(same, i != 3 && i != 4, "piece {i}");
@@ -177,7 +173,7 @@ fn drag_leaves_the_rest_untouched() {
     check_smooth(&e.net, &e);
     assert!(e.step_back(false));
     assert_eq!(
-        Line::new(&e.net, &e.net.tracks[0], &[]).pieces,
+        Line::new(&e.net, &e.net.tracks[0], None).pieces,
         before.pieces
     );
     assert!(e.step_back(true));
@@ -195,12 +191,12 @@ fn grabbing_a_track_does_not_move_it() {
             [-120.0, 60.0],
         ],
     );
-    let old = Line::new(&e.net, &e.net.tracks[0], &[]);
+    let old = Line::new(&e.net, &e.net.tracks[0], None);
     let what = e.pick([-300.0, 138.0], 30.0).expect("track");
     assert!(matches!(what, What::Track(..)));
     e.drag_start(what, [-300.0, 138.0]);
     let net = &e.drag.as_ref().expect("drag").net;
-    let new = Line::new(net, &net.tracks[0], &[]);
+    let new = Line::new(net, &net.tracks[0], None);
     let mut off: f64 = 0.0;
     for i in 0..new.pieces.len() {
         for s in new.sections(i, STEP) {
@@ -263,7 +259,7 @@ fn track_dives_below_water_and_depth_keeps_the_grade() {
         ],
     );
     let t = &e.net.tracks[0];
-    let line = Line::new(&e.net, t, &e.obstacles);
+    let line = Line::new(&e.net, t, Some(&e.site));
     let (_, s, _) = line.nearest([300.0, 0.0]).expect("near");
     assert!(s.y <= -7.79, "{}", s.y);
     check_smooth(&e.net, &e);

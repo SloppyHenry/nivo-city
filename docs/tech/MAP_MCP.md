@@ -55,6 +55,7 @@ Register it in the client, for example in a `.mcp.json`; use absolute paths:
 | Streets | `street_add`, `street_grid`, `street_change`, `street_node_move`, `street_remove`, `roundabout_add`, `roundabout_remove` |
 | Things | `houses_place`, `houses_along_street`, `zone_fill`, `plants_place`, `plants_scatter`, `plants_grow`, `green_area_add`, `furniture_place`, `furniture_along_street` |
 | Places | `stop_add`, `player_start_set`, `player_start_choose`, `zone_add`, `place_add`, `party_ship_moor` |
+| Subway | `metro_station_add`, `metro_station_change`, `metro_track_add`, `metro_line_set`, `metro_remove`, `metro_info` |
 | Change | `items_change` (move, turn, rename, retype any placed thing), `items_remove`, `map_options` |
 
 Coordinates are metres (x east, z south, y up), rotations are degrees. `tools/list` returns the
@@ -78,6 +79,14 @@ shapes the course) it runs evenly from one height to the next. The construction 
 height: embankment, bridge or tunnel; `bauart` forces one kind for the whole street. Crossings with
 at least 5 m between the streets pass over or under, the others become junctions. A street that is
 too steep for its class or too low over water is refused with the reason.
+
+**Subway:** `metro_station_add` snaps a station to a street axis, connects it to the nearest station
+and extends the line, so three calls make a line of three stations. `metro_track_add` connects two
+stations by hand, also through given points and depths. Tracks dive below water and valleys by
+themselves. A step that brings a new error (too steep, curve too tight, house, roadway, water or
+another room below the ground in the way) is refused with the German text of the map check, and for
+stations with the nearest place that fits. Removing is never refused; the answer lists what is left
+open. Stairs come up 9.4 m beside the axis, which fits the sidewalk of a `MAIN` street or open ground.
 
 ## Editor and server compared
 
@@ -174,6 +183,8 @@ the tool, its place and the client's name for the panel. While it runs, the serv
 - Map check, terrain generator, water, street profiles, crossings, construction kinds, splitting a
   street (`street_cut`) and placing a house at a street (`house_snap`) are the game's own Rust files from `native/rust/src`, compiled in with `#[path]`. They must stay free of
   Godot types.
+- The subway (`metro`, `underground`) is shared as well: `metro/site.rs` holds what surrounds it
+  (ground, streets, water, houses), `metro/check.rs` the rules, `metro/words.rs` the German texts.
 - Street classes, building models, plants, limits and check texts come from
   `native/map_mcp/data/catalog.json`, exported from the game tables. After changing those, run
   `tools/map_mcp/run_godot_checks.sh export` and rebuild. `test_map_mcp.gd` fails when it is stale.

@@ -8,6 +8,7 @@ mod ground;
 mod inspect;
 mod items;
 mod maps;
+mod metro;
 mod places;
 mod scene;
 mod shore;
@@ -21,7 +22,7 @@ use serde_json::{Value, json};
 pub const INSTRUCTIONS: &str = "Builds maps for the game Nivo City. Coordinates are meters in the xz \
 plane (x east, z south, y up), rotations are degrees. Typical flow: map_create (or map_copy), \
 terrain_generate or water tools, street_add / street_grid, zone_add and zone_fill, stops and places, \
-plants, player_start_set, map_check, map_preview, then map_save. To correct something, change it \
+plants, a subway below wide streets (metro_station_add), player_start_set, map_check, map_preview, then map_save. To correct something, change it \
 (street_change, street_node_move, items_change) instead of removing it. Nothing reaches the disk before map_save. The map id @editor is the map open in the running game's \
 map editor (only while the player has switched on the live connection): changes show up there at once, \
 the player watches, can pause or stop you and can undo everything. Work there in many small steps, \
@@ -39,6 +40,7 @@ pub fn list() -> Vec<Value> {
     v.extend(ground::specs());
     v.extend(shore::specs());
     v.extend(edit::specs());
+    v.extend(metro::specs());
     v.extend(scene::specs());
     v
 }
@@ -53,6 +55,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> Value {
         .or_else(|| ground::call(s, name, args))
         .or_else(|| shore::call(s, name, args))
         .or_else(|| edit::call(s, name, args))
+        .or_else(|| metro::call(s, name, args))
         .or_else(|| scene::call(s, name, args))
         .unwrap_or_else(|| Err(format!("unknown tool {name}")));
     match r {

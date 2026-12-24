@@ -103,7 +103,8 @@ func _open() -> void:
 	_freeze(true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = client.state.player_id.hash()
-	_ui.open(client.state.car_plan, VehicleParts.random_color(rng), client.state.cash)
+	var state := client.state
+	_ui.open(state.car_plan, state.garage, VehicleParts.random_color(rng), state.cash)
 
 
 func _close() -> void:
@@ -133,7 +134,7 @@ func _buy(plan: Dictionary) -> void:
 func _on_state(state: ClientState) -> void:
 	if _ui != null and not _wish.is_empty() and TuningRules.sanitize(_wish) == state.car_plan:
 		_wish = {}
-		_ui.bought(state.car_plan, state.cash)
+		_ui.bought(state.car_plan, state.garage, state.cash)
 
 
 func _on_rejected(code: String, text: String) -> void:
