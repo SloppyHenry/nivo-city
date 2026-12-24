@@ -71,6 +71,7 @@ static func chrome(tint: Color) -> ShaderMaterial:
 		for key: StringName in MIRROR:
 			mat.set_shader_parameter(key, MIRROR[key])
 		mat.set_shader_parameter(&"finish", CarLook.FINISH_ROUGH.size() - 1)
+		mat.set_shader_parameter(&"rad", true)
 		mat.set_shader_parameter(&"grund", tint)
 		mat.set_shader_parameter(&"rau", CarLook.FINISH_ROUGH[-1])
 		mat.set_shader_parameter(&"metall", CarLook.FINISH_METAL[-1])

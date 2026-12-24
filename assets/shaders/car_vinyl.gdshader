@@ -47,11 +47,17 @@ const int BUCHSTABEN[20] = {
 	17, 25, 21, 19, 17, 4, 4, 4, 4, 4, 17, 17, 17, 10, 4, 14, 17, 17, 17, 14
 };
 
+// Chrome of a rim: it mirrors by its place in the world, so the picture stands still while the
+// wheel turns.
+uniform bool rad = false;
+
 varying vec3 ort;
+varying vec3 spiegel;
 varying vec3 richtung;
 
 void vertex() {
 	ort = VERTEX + versatz;
+	spiegel = rad ? mat3(MODEL_MATRIX) * VERTEX + vec3(0.0, 0.62, 0.0) : ort;
 	richtung = NORMAL;
 	if (schaden > 0.0) {
 		vec3 p = (zum_auto * vec4(VERTEX, 1.0)).xyz;
@@ -247,7 +253,7 @@ void fragment() {
 			discard;
 		}
 		vec3 blick = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
-		Coat c = coat(finish, grund.rgb, ort, blick, clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+		Coat c = coat(finish, grund.rgb, spiegel, blick, clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 		ALBEDO = c.farbe * (1.0 - 0.75 * schaden);
 		EMISSION = c.schein * (1.0 - schaden);
 		ROUGHNESS = mix(rau, 0.95, schaden);
