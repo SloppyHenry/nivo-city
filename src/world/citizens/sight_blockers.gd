@@ -19,6 +19,8 @@ var _grid: Dictionary = {}
 static func build(buildings: Array[GlbPlacement]) -> SightBlockers:
 	var out := SightBlockers.new()
 	for b: GlbPlacement in buildings:
+		if YardModels.has(YardModels.key_of(b)):
+			continue
 		if b.footprint.size() >= 3 and absf(_area(b.footprint)) >= MIN_AREA:
 			out.add(b.footprint)
 	return out

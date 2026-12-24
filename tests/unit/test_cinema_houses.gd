@@ -1,0 +1,112 @@
+extends "res://tests/test_case.gd"
+## Both cinema buildings: house light, doors and seats of the large one, the yard of the
+## drive-in ([YardModels]) with its floors, solid parts and bays.
+
+const LUMO := "freizeit/xxl_kino"
+const YARD := "freizeit/autokino"
+
+
+func after_each() -> void:
+	YardModels.use([])
+
+
+func _yard(at := Vector2(100.0, 50.0), rot: float = 90.0) -> GlbPlacement:
+	var entry := {"key": YARD, "x": at.x, "z": at.y, "rot": rot}
+	return BuildingOverrides.to_placement(entry, BuildingAssets.rect(YARD))
+
+
+func _model() -> InteriorModel:
+	var catalog := InteriorCatalog.load_file()
+	var scene := load(BuildingAssets.path(LUMO)) as PackedScene
+	return InteriorModel.from_scene(LUMO, scene, catalog.entry(LUMO))
+
+
+func test_the_large_cinema_is_one_house_with_two_floors() -> void:
+	var catalog := InteriorCatalog.load_file()
+	assert_true(catalog.has(LUMO))
+	var m := _model()
+	assert_eq(m.floors, 1)
+	assert_eq(m.stair_levels(), 2)
+	var names := m.leaves.map(func(d: Dictionary) -> String: return d["name"])
+	for leaf: String in ["tuer_saal_2_l", "tuer_saal_5_r", "tuer_wc_damen", "kabine_85_6"]:
+		assert_true(names.has("xxl_kino_" + leaf), leaf)
+	for d: Dictionary in m.leaves:
+		assert_eq(
+			d.get("zu", false),
+			not ("tuer_" in d["name"] or "kabine" in d["name"]) or "aufzug" in d["name"],
+			d["name"]
+		)
+
+
+func test_every_hall_has_a_light_of_its_own() -> void:
+	var m := _model()
+	var lamps := {}
+	for g: Dictionary in m.pieces:
+		if int(g["saal"]) > 0:
+			lamps[int(g["saal"])] = true
+			assert_true("leuchte" in str(g["teil"]), str(g["teil"]))
+	assert_eq(lamps.size(), 5)
+	var lights := {}
+	for l: Dictionary in m.floor_data(0, false)["lichter"]:
+		lights[int(l.get("saal", 0))] = true
+	for hall: int in 6:
+		assert_true(lights.has(hall), "Licht für Saal %d" % hall)
+
+
+func test_the_house_light_follows_the_film() -> void:
+	assert_eq(CinemaLight.number_of("saal_3_paerchen"), 3)
+	assert_eq(CinemaLight.number_of("autokino"), 0)
+	assert_eq(CinemaLight.wanted_for({}), 1.0)
+	assert_eq(CinemaLight.wanted_for({"film": {"video": "a"}, "laeuft": true}), 0.0)
+	assert_eq(CinemaLight.wanted_for({"film": {"video": "a"}}), CinemaLight.PAUSED)
+
+
+func test_people_recline_where_the_model_says_so() -> void:
+	var kinds := {}
+	for s: Dictionary in BuildingPlaces.seats(LUMO):
+		kinds[s["art"]] = int(kinds.get(s["art"], 0)) + 1
+	assert_eq(kinds.get(BuildingPlaces.RECLINED, 0), 132)
+	assert_eq(kinds.get(BuildingPlaces.BED, 0), 0)
+	assert_eq(kinds.get(BuildingPlaces.SEAT, 0), 847)
+
+
+func test_a_yard_is_open_but_has_floors() -> void:
+	var p := _yard()
+	YardModels.use([p])
+	var lane := p.transform * Vector3(-25.8, 0.0, 0.0)
+	var terrace := p.transform * Vector3(14.0, 0.0, -25.0)
+	assert_almost_eq(YardModels.height_at(lane.x, lane.z), 0.25, 0.001)
+	assert_almost_eq(YardModels.height_at(terrace.x, terrace.z), 0.4, 0.001)
+	assert_true(is_nan(YardModels.height_at(lane.x + 60.0, lane.z + 60.0)))
+	assert_true(is_nan(YardModels.height_at(lane.x, lane.z, 12.0)))
+	assert_false(FootprintGrid.from([], [p]).blocks(lane + Vector3.UP * 0.5))
+	assert_true(CityLife.building_rects([p]).is_empty())
+
+
+func test_cars_pass_the_lanes_and_reach_every_bay() -> void:
+	var solids := SolidWorld.create()
+	if solids == null:
+		return
+	var p := _yard()
+	solids.add_placed([p])
+	assert_true(solids.count() > 40, "%d Teile" % solids.count())
+	var half := Vector2(1.0, 2.4)
+	for z: float in range(-34, 28, 2):
+		for x: float in [-25.8, 25.8]:
+			assert_true(_free(solids, p, Vector2(x, z), 0.0, half), "Spur %s, %s" % [x, z])
+	var sites: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://native/rust/src/parking/parking_sites.json")
+	)
+	var bays: Array = sites[YARD]["felder"]
+	assert_eq(bays.size(), 24)
+	assert_true((sites[YARD]["anlage"]["schranken"] as Array).is_empty())
+	for bay: Dictionary in bays:
+		var at := Vector2(bay["at"][0], bay["at"][1])
+		var yaw := atan2(-float(bay["out"][0]), -float(bay["out"][1]))
+		assert_true(_free(solids, p, at, yaw, half), "Platz %s" % bay["id"])
+
+
+func _free(s: SolidWorld, p: GlbPlacement, at: Vector2, yaw: float, half: Vector2) -> bool:
+	var w := p.transform * Vector3(at.x, 0.0, at.y)
+	var turn := yaw + p.transform.basis.get_euler().y
+	return s.bump(Vector3(w.x, w.z, turn), half, 0.25).is_empty()

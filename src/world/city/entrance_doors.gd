@@ -15,6 +15,8 @@ const SPEED := 2.5
 ## Leaves slide this share of their width.
 const SLIDE_SHARE := 0.95
 const HANDLE := "_griff_"
+## Leaves of plain glass (cinema): one looks through them, they do not glow.
+const GLASS_DOOR := "_eingang_"
 
 static var _parts: Dictionary = {}
 
@@ -40,6 +42,8 @@ func add_for(key: String, xfs: Array[Transform3D]) -> void:
 			var mi := MeshInstance3D.new()
 			mi.mesh = part["mesh"]
 			mi.visibility_range_end = SHOW_M
+			if str(part["name"]).contains(GLASS_DOOR):
+				InteriorLook.apply(mi)
 			mi.transform = xf * (part["xf"] as Transform3D)
 			add_child(mi)
 			var center: Vector3 = xf * (part["center"] as Vector3)
