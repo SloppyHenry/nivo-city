@@ -148,9 +148,9 @@ func apply_plan(plan: Dictionary) -> void:
 
 
 ## Puts the car at a spot facing [yaw] (0 = +z).
-func place(pos: Vector2, yaw: float) -> void:
+func place(pos: Vector2, yaw: float, near: float = INF) -> void:
 	physics.place(pos, yaw)
-	apply_pose(INF)
+	apply_pose(near)
 	_snap_camera()
 
 

@@ -32,6 +32,8 @@ static func move(
 	player.posture = p
 	player.drive_y = y if mode == PlayerModeSwitch.Mode.AUTO and absf(y) < LIMIT else NAN
 	player.height = y if p != AvatarSwim.Posture.DRY or on_deck(y, pos) else NAN
+	if mode == PlayerModeSwitch.Mode.AUTO and not ParkingDecks.covers(pos):
+		player.height = NAN  # everywhere else each game computes it from its own map
 
 
 ## Whether feet at height [param y] stand on a deck above the water ([WalkDecks]).
