@@ -62,6 +62,9 @@ static func attach(world: Node) -> void:
 	var scene := world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
 	interiors.setup(scene, scene.get_node_or_null("Buildings"), modes, world.get_node("Hud"))
 	interiors.others = others
+	others.metro = MetroWorld.attach(
+		scene, interiors, func() -> float: return client.server_time.seconds
+	)
 	ArenaSetup.attach(world, client, interiors)
 	var surface := FootSurface.new()
 	surface.name = "FootSurface"

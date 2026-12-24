@@ -29,6 +29,7 @@ pub fn run(map: &Map) -> Vec<Finding> {
     let mut out = game_rules(map);
     out.extend(houses(map));
     out.extend(plants(map));
+    out.extend(subway(map));
     out
 }
 
@@ -194,7 +195,8 @@ fn plants(map: &Map) -> Vec<Finding> {
         let hit = bands
             .iter()
             .any(|(a, b, _, road)| geo::dist(geo::closest(p, *a, *b).0, p) < *road);
-        if hit && on_street < 50 {
+        let hangs = o.get("y").and_then(Value::as_f64).unwrap_or(0.0) > 0.0;
+        if hit && !hangs && on_street < 50 {
             on_street += 1;
             out.push(extra(
                 "pflanze_auf_strasse",
@@ -205,6 +207,19 @@ fn plants(map: &Map) -> Vec<Finding> {
         }
     }
     out
+}
+
+fn subway(map: &Map) -> Vec<Finding> {
+    let (doc, found) = match crate::subway::findings(map) {
+        Ok(f) => f,
+        Err(e) => return vec![extra("ubahn_kaputt", "fehler", e, [0.0, 0.0])],
+    };
+    let one = |f: &crate::metro::check::Finding| {
+        let w = crate::metro::words::words(&doc, f);
+        let severity = if w.error { "fehler" } else { "hinweis" };
+        extra(w.id, severity, w.text, [f.x as f32, f.z as f32])
+    };
+    found.iter().map(one).collect()
 }
 
 fn centre(poly: &[P; 4]) -> P {

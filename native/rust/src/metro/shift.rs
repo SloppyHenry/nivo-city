@@ -4,8 +4,9 @@ use super::curve::{Node, join};
 use super::edit::Edit;
 use super::hall::apart;
 use super::lead::Guide;
-use super::line::{Line, Obstacle, bad_part, bad_track};
-use super::net::{Net, Point, Track};
+use super::line::{Line, bad_part, bad_track};
+use super::net::{Net, Point, Station, Track};
+use super::site::Site;
 use super::snap::snap;
 use crate::alignment::element::{Pose, end};
 
@@ -45,7 +46,7 @@ impl Edit {
             return Some(What::Station(s.id));
         }
         for t in &self.net.tracks {
-            let near = Line::new(&self.net, t, &[]).nearest(p);
+            let near = Line::new(&self.net, t, None).nearest(p);
             if let Some((i, at, d)) = near.filter(|n| n.2 < radius.max(4.5))
                 && best.is_none_or(|b| d < b.0)
             {
@@ -81,10 +82,10 @@ impl Edit {
         let lines = self.street_lines();
         let r = if free { 1e-6 } else { radius };
         self.hit = snap(self.way, want, &lines, r, self.hit.target);
-        let bad = |q: [f64; 2]| bad_move(&d, q, &self.obstacles);
+        let bad = |q: [f64; 2]| bad_move(&d, q, &self.site);
         if let Some(q) = self.guide.to(self.hit.pos, &bad) {
             self.hit.pos = q;
-            self.shown = moved(&d, q);
+            self.shown = moved(&d, q, &self.site);
         }
         self.drag = Some(d);
     }
@@ -98,19 +99,19 @@ impl Edit {
 }
 
 /// Violation when the dragged part of `d` lies at `q`; only what it can change.
-fn bad_move(d: &Drag, q: [f64; 2], water: &[Obstacle]) -> f64 {
-    let net = moved(d, q);
+fn bad_move(d: &Drag, q: [f64; 2], site: &Site) -> f64 {
+    let net = moved(d, q, site);
     match d.what {
         What::Point(id, i) => {
             let Some(t) = net.tracks.iter().find(|t| t.id == id) else {
                 return -1.0;
             };
             let at = i + usize::from(t.a.is_some());
-            bad_part(&net, t, water, at.saturating_sub(2)..at + 3)
+            bad_part(&net, t, site, at.saturating_sub(2)..at + 3)
         }
         What::Station(id) => {
             let own = net.tracks.iter().filter(|t| touches(t, id));
-            let v = own.fold(-1.0, |v: f64, t| v.max(bad_track(&net, t, water)));
+            let v = own.fold(-1.0, |v: f64, t| v.max(bad_track(&net, t, site)));
             v.max(net.station(id).map_or(-1.0, |s| apart(&net, s, None)))
         }
         What::Track(..) => -1.0,
@@ -133,25 +134,18 @@ fn center(net: &Net, what: What) -> Option<[f64; 2]> {
 }
 
 /// The net of `d` with the dragged part at `q`.
-fn moved(d: &Drag, q: [f64; 2]) -> Net {
+fn moved(d: &Drag, q: [f64; 2], site: &Site) -> Net {
     let mut net = d.net.clone();
     match d.what {
         What::Station(id) => {
-            if let Some(s) = net.stations.iter_mut().find(|s| s.id == id) {
-                (s.x, s.z) = (q[0], q[1]);
-            }
-            for i in 0..net.tracks.len() {
-                if touches(&net.tracks[i], id) {
-                    let mut t = net.tracks[i].clone();
-                    if t.a.is_some_and(|s| s.0 == id) && !t.points.is_empty() {
-                        net.relax(&mut t, 0);
-                    }
-                    if t.b.is_some_and(|s| s.0 == id) && !t.points.is_empty() {
-                        let last = t.points.len() - 1;
-                        net.relax(&mut t, last);
-                    }
-                    net.tracks[i] = t;
-                }
+            if let Some(old) = net.station(id).cloned() {
+                let mut s = Station {
+                    x: q[0],
+                    z: q[1],
+                    ..old
+                };
+                s.y = site.rail(&s);
+                net.set_station(s);
             }
         }
         What::Point(id, i) => {
@@ -172,7 +166,7 @@ fn moved(d: &Drag, q: [f64; 2]) -> Net {
 /// Puts a point onto track `id` at distance `s`, exactly on the curve. Returns its index.
 pub fn insert(net: &mut Net, id: u32, piece: usize, s: f64) -> Option<usize> {
     let at = net.tracks.iter().position(|t| t.id == id)?;
-    let line = Line::new(net, &net.tracks[at], &[]);
+    let line = Line::new(net, &net.tracks[at], None);
     let node = on_curve(&line, piece, s)?;
     let i = piece + 1 - usize::from(net.tracks[at].a.is_some());
     let mut p = Point::at(node.pos());

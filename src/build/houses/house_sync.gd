@@ -36,11 +36,18 @@ static func house_sig(e: Dictionary) -> String:
 
 
 static func green_sig(o: Dictionary) -> String:
-	return "%s|%.2f|%.2f" % [TreeModels.current(str(o["key"])), float(o["x"]), float(o["z"])]
+	var at := Vector3(float(o["x"]), float(o.get("y", 0.0)), float(o["z"]))
+	return "%s|%s" % [TreeModels.current(str(o["key"])), _spot(at)]
 
 
 static func green_sig_of(p: GlbPlacement) -> String:
-	return "%s/%s|%.2f|%.2f" % [p.group, p.model, p.transform.origin.x, p.transform.origin.z]
+	var at := Vector3(p.transform.origin.x, p.get_meta(&"lift", 0.0), p.transform.origin.z)
+	return "%s/%s|%s" % [p.group, p.model, _spot(at)]
+
+
+## Two signs on one wall may hang above each other.
+static func _spot(at: Vector3) -> String:
+	return "%.2f|%.2f|%.2f" % [at.x, at.y, at.z]
 
 
 static func make_green(o: Dictionary) -> GlbPlacement:
@@ -51,6 +58,7 @@ static func make_green(o: Dictionary) -> GlbPlacement:
 	p.group = key.get_slice("/", 0)
 	p.model = key.get_slice("/", 1)
 	p.transform = GreeneryGenerator.to_transform(o)
+	p.set_meta(&"lift", float(o.get("y", 0.0)))
 	p.area_name = "GREENERY"
 	return p
 

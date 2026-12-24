@@ -38,6 +38,8 @@ var posture: int = Posture.DRY
 var water := WaterSample.new()
 ## true while the figure is stuck in the water and holding jump brings it out.
 var help_offered := false
+## Below the ground there is no water, whatever lies above.
+var off := false
 ## The figure holds an underwater scooter ([DiveGear]).
 var scooter := false
 ## Dry ground for the help: `func(x, z, near) -> float` (the figure's own ground).
@@ -103,6 +105,8 @@ func can_jump() -> bool:
 ## Where the figure ends up after walking from [param from] to [param to] (`to.y` = ground
 ## there): walls in the water, pulling up, floating and diving, drift.
 func resolve(from: Vector3, to: Vector3, dir: Vector2, keys: Dictionary, delta: float) -> Vector3:
+	if off:
+		return to
 	if is_climbing():
 		return _climbing(delta)
 	var s := WaterQuery.at(to)
