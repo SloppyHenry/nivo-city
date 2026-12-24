@@ -11121,7 +11121,7 @@
 			"id": 212.0,
 			"a": 316.0,
 			"b": 315.0,
-			"class": "GRID",
+			"class": "LANE",
 			"kind": "strasse",
 			"name": "Lieferhof",
 			"points": []

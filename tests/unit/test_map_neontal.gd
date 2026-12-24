@@ -141,7 +141,8 @@ func test_the_arena_plot_is_level_and_kept_free() -> void:
 		assert_false(plot.has_point(at), "%s/%s" % [p.group, p.model])
 
 
-## The delivery road behind the arena leaves Schlotweg at a junction with three arms.
+## The delivery road behind the arena leaves Schlotweg at a junction with three arms. As a
+## lane it has no traffic and nobody parks there.
 func test_the_delivery_road_of_the_arena_meets_schlotweg() -> void:
 	var graph := StreetGraph.build(_plan())
 	var degrees: Array[int] = []
@@ -149,3 +150,8 @@ func test_the_delivery_road_of_the_arena_meets_schlotweg() -> void:
 		if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(Vector2(694.4, -264)) < 5.0:
 			degrees.append(graph.degree_of(n))
 	assert_eq(degrees, [3] as Array[int])
+	var lanes := _plan().roads.filter(
+		func(r: StreetPlanData.Poly) -> bool: return r.name == "Lieferhof"
+	)
+	assert_eq(lanes.size(), 1)
+	assert_eq(lanes[0].cls, StreetGraph.Class.LANE)
