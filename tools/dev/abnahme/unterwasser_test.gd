@@ -3,8 +3,10 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/unterwasser_test.gd [args]
 ## `editor`: the water works test map (river, basin with quay, dam lake) instead of Neontal.
 ## `kurz`: ground, fish, line series, dive (Neontal); line series only (editor).
-## `gpu`: GPU time too. `einfach`: simple stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
+## `gpu`: GPU time too. `einfach`: simple stage. `ohne_leuchten`: glow and near light off (_aus).
+## Pictures: .tmp/shots/unterwasser/. Untyped (--script).
 
+const LIGHTS_OFF := preload("res://tools/dev/abnahme/unterwasser_leuchten_aus.gd")
 const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
 ## Neontal: name -> [eye (x, below surface, z), target (x, y offset to the surface, z)].
 const CITY := {
@@ -32,7 +34,7 @@ var _tag := ""
 
 func _initialize() -> void:
 	_args = OS.get_cmdline_user_args()
-	_tag = "_einfach" if _args.has("einfach") else ""
+	_tag = ("_einfach" if _args.has("einfach") else "") + LIGHTS_OFF.tag(_args)
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path("res://.tmp/shots/unterwasser")
 	)
@@ -259,7 +261,8 @@ func _dive_and_switch() -> void:
 	await RenderingServer.frame_post_draw
 	_sv().get_texture().get_image().save_png(SHOTS % ("tauchen_spiel" + _tag))
 	part.call("press", "ab", false, false)
-	var snd := _sound(cam)
+	var hz := cam.get_node_or_null("Unterwasser") as UnderwaterHaze
+	var snd: UnderwaterSound = hz.world.sound if hz != null and hz.world != null else null
 	check("klang gedämpft unter wasser", snd != null and snd.muffled, "")
 	paused = true
 	await _frames(5)
@@ -275,11 +278,6 @@ func _dive_and_switch() -> void:
 	check("moduswechsel: welt aus", not UnderwaterWorld.active, "")
 
 
-func _sound(cam: Camera3D) -> UnderwaterSound:
-	var h := cam.get_node_or_null("Unterwasser") as UnderwaterHaze
-	return h.world.sound if h != null and h.world != null else null
-
-
 func _load() -> String:
 	var f := FileAccess.open("/proc/loadavg", FileAccess.READ)
 	return f.get_line().get_slice(" ", 0) if f != null else "?"
@@ -290,6 +288,7 @@ func _sv() -> SubViewport:
 
 
 func _frames(n: int) -> void:
+	LIGHTS_OFF.apply(root, _args)
 	for i: int in n:
 		await process_frame
 
