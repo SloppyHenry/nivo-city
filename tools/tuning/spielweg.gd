@@ -16,7 +16,7 @@ func _run() -> void:
 	await process_frame
 	var setup: GDScript = load("res://tools/dev/innenraum/innen_start.gd")
 	setup.call(&"isolate", SHOTS)
-	change_scene_to_file("res://src/world/world.tscn")
+	(load("res://src/game/save_launcher.gd") as GDScript).call(&"begin", "")  # like "new game"
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	var way: Node = (load("res://tools/tuning/spielweg_lauf.gd") as GDScript).new()
 	root.add_child(way)

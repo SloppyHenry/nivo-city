@@ -18,6 +18,9 @@ pub const FERNSEHER: &str = "fernseher";
 pub const KUEHLSCHRANK: &str = "kuehlschrank";
 pub const SPIEGEL: &str = "spiegel";
 pub const HERD: &str = "herd";
+/// Taking a shower or a bath: the place is taken like a seat, the water runs meanwhile.
+pub const DUSCHEN: &str = "duschen";
+pub const BADEN: &str = "baden";
 /// Station of a radio switched on without one chosen.
 pub const START_SENDER: &str = "nachtschicht";
 /// Snacks of the fridge (items of `gegenstaende.json`), one after another.
@@ -25,13 +28,15 @@ pub const SNACKS: &[&str] = &["apfel", "eistee", "schokoriegel", "limo", "brot",
 /// Game seconds between two snacks of one player from one fridge.
 pub const SNACK_PAUSE: i64 = 300;
 /// Most switched-on pieces stored per apartment.
-const MAX_AN: usize = 80;
+pub(super) const MAX_AN: usize = 80;
 
 /// What using a piece did.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Wirkung {
     Sitzen,
     Schlafen,
+    Duschen,
+    Baden,
     Aufstehen,
     Schalter { an: bool },
     Snack(String),
@@ -45,6 +50,8 @@ impl Wirkung {
         match self {
             Wirkung::Sitzen => SITZEN,
             Wirkung::Schlafen => SCHLAFEN,
+            Wirkung::Duschen => DUSCHEN,
+            Wirkung::Baden => BADEN,
             Wirkung::Aufstehen => "aufstehen",
             Wirkung::Schalter { an: true } => "an",
             Wirkung::Schalter { an: false } => "aus",
@@ -79,6 +86,10 @@ pub fn nutzung(def: &MoebelDef) -> &'static str {
         KUEHLSCHRANK
     } else if hat(&["herd", "kochnische", "ofen"]) {
         HERD
+    } else if id.starts_with("dusche") {
+        DUSCHEN
+    } else if hat(&["badewanne", "whirlpool"]) {
+        BADEN
     } else if hat(&["spiegel"]) {
         SPIEGEL
     } else if hat(&["fernseher"]) {
@@ -112,6 +123,7 @@ pub fn nutzen(
         LAMPE | RADIO | FERNSEHER | HERD => schalten(stand, uid)?,
         KUEHLSCHRANK => snack(stand, uid, spieler, jetzt)?,
         SPIEGEL => Wirkung::Spiegel,
+        DUSCHEN | BADEN => super::einrichtung_teile::waschen(stand, uid, spieler, nutzung(def))?,
         _ => return Err("Damit kann man nichts machen"),
     };
     if w != Wirkung::Spiegel {
@@ -120,7 +132,7 @@ pub fn nutzen(
     Ok(w)
 }
 
-fn belegen(
+pub(super) fn belegen(
     stand: &mut WohnungStand,
     uid: &str,
     spieler: &str,
@@ -128,12 +140,14 @@ fn belegen(
 ) -> Result<Wirkung, &'static str> {
     match stand.belegt.get(uid) {
         Some(p) if p == spieler => {
+            super::einrichtung_teile::wasser_zu(stand, spieler);
             stand.belegt.remove(uid);
             return Ok(Wirkung::Aufstehen);
         }
         Some(_) => return Err("Da ist schon jemand"),
         None => {}
     }
+    super::einrichtung_teile::wasser_zu(stand, spieler);
     stand.belegt.retain(|_, p| p != spieler);
     stand.belegt.insert(uid.to_string(), spieler.to_string());
     Ok(if bett {
@@ -174,6 +188,7 @@ fn snack(
 
 /// `spieler` leaves the apartment (or the server): their seat or bed is free again.
 pub fn verlassen(stand: &mut WohnungStand, spieler: &str) -> bool {
+    super::einrichtung_teile::wasser_zu(stand, spieler);
     let vorher = stand.belegt.len();
     stand.belegt.retain(|_, p| p != spieler);
     if stand.belegt.len() != vorher {

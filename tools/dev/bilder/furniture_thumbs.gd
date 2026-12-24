@@ -87,6 +87,7 @@ func _shoot(path: String, id: String) -> void:
 		return
 	for child: Node in node.find_children("*_fern", "", true, false):
 		child.free()
+	_switch_off(node)
 	_holder.add_child(node)
 	var box := _aabb_of(node)
 	var center := box.get_center()
@@ -98,6 +99,14 @@ func _shoot(path: String, id: String) -> void:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	_view.get_texture().get_image().save_png(OUT_DIR + id + ".png")
+
+
+## Running water and glowing plates are only there while switched on; lamps stay.
+static func _switch_off(node: Node3D) -> void:
+	for n: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var extras: Dictionary = n.get_meta("extras", {})
+		if not bool(extras.get("standard_an", true)) and str(extras.get("effekt", "")) != "licht":
+			(n as MeshInstance3D).visible = false
 
 
 static func _aabb_of(root_node: Node3D) -> AABB:

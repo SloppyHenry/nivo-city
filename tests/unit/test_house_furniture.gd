@@ -74,6 +74,27 @@ func test_street_things_block_with_their_outline() -> void:
 	assert_eq(HouseFurniture.outline("stuhl_holz").size(), 0)
 
 
+func test_a_bowling_lane_can_be_walked_on() -> void:
+	for part: String in PieceBlocks.BOXES:
+		var piece := load(InteriorPiece.path(part)) as InteriorPiece
+		var boxes := PieceBlocks.of(part)
+		for box: AABB in boxes:
+			assert_true(piece.box.grow(0.06).encloses(box), "%s: %s sticks out" % [part, box])
+		assert_true(_blocked(boxes, 0.0, -19.0), "machine")
+		assert_true(_blocked(boxes, 0.8, 2.0), "ball return")
+		assert_true(_blocked(boxes, 0.7, 5.25), "desk")
+		for z: float in [-10.0, 0.0, 2.0, 3.5]:
+			assert_true(not _blocked(boxes, 0.0, z), "%s: run-up and lane at %s" % [part, z])
+		for x: float in [-0.9, 0.0, 0.9]:
+			assert_true(not _blocked(boxes, x, 4.3), "%s: aisle across the lanes" % part)
+	assert_eq(PieceBlocks.of("billardtisch").size(), 0)
+
+
+## Whether a figure bumps into one of [param boxes] at x, z.
+static func _blocked(boxes: Array[AABB], x: float, z: float) -> bool:
+	return boxes.any(func(b: AABB) -> bool: return b.has_point(Vector3(x, 0.4, z)))
+
+
 func test_lamps_on_the_ceiling_do_not_block_and_few_are_lit() -> void:
 	var lamp := load(InteriorPiece.path("deckenleuchte_teller")) as InteriorPiece
 	assert_true(lamp.is_mounted() and not lamp.is_solid())

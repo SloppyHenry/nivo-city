@@ -202,9 +202,12 @@ func _mesh(
 
 
 ## One box per piece, as with the furniture of an apartment ([HomeFurnishing]); outdoor models
-## block with their outline, so nobody bumps into the arm of a street lamp.
+## block with their outline, so nobody bumps into the arm of a street lamp, a few with their own
+## boxes ([PieceBlocks]).
 func _solid(part: String, piece: InteriorPiece, xfs: Array[Transform3D]) -> void:
-	var boxes := outline(part)
+	var boxes := PieceBlocks.of(part)
+	if boxes.is_empty():
+		boxes = outline(part)
 	if boxes.is_empty():
 		boxes.append(piece.box)
 	var body := StaticBody3D.new()
