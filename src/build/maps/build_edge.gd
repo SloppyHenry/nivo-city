@@ -13,6 +13,7 @@ var _m: BuildMode
 func setup(m: BuildMode, drive: DriveController, modes: PlayerModeSwitch) -> void:
 	_m = m
 	var field := m.terrain.field
+	WaterQuery.use_field(field as HeightField)  # also below the surface in the editor view
 	view.name = "Kartenrand"
 	view.process_mode = Node.PROCESS_MODE_ALWAYS  # follows the map while the editor rests the world
 	view.map = m.map
