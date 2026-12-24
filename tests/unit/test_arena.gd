@@ -4,6 +4,8 @@ extends "res://tests/test_case.gd"
 
 const SIZE := Vector3(100.0, 30.0, 120.0)
 
+static var _reader: GDScript = load("res://tools/dev/building_meta_run.gd")
+
 
 static func _mesh(root: Node3D, label: String) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
@@ -232,8 +234,7 @@ func test_trucks_stand_at_the_ramps() -> void:
 
 
 static func _list_of_the_model() -> Dictionary:
-	var reader: GDScript = load("res://tools/dev/building_meta_run.gd")
-	for d: Dictionary in reader.call(&"gltf_nodes", Arena.MODEL):
+	for d: Dictionary in _reader.call(&"gltf_nodes", Arena.MODEL):
 		var extras: Variant = d.get("extras")
 		if extras is Dictionary and (extras as Dictionary).has(HouseList.EXTRA):
 			return extras
@@ -276,8 +277,7 @@ func test_seats_come_in_blocks_side_by_side() -> void:
 
 
 func test_places_of_the_file_are_those_of_the_model() -> void:
-	var reader: GDScript = load("res://tools/dev/building_meta_run.gd")
-	var text := str(reader.call(&"places", Arena.MODEL)["plaetze"])
+	var text := str(_reader.call(&"places", Arena.MODEL)["plaetze"])
 	var places := BuildingPlaces.seats(Arena.MODEL)
 	assert_true(places.size() > 3506, "run tools/dev/arena_plaetze.gd")
 	assert_true(places == BuildingPlaces.decode_seats(text), "run tools/dev/arena_plaetze.gd")
