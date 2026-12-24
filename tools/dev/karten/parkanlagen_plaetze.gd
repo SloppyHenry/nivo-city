@@ -1,24 +1,19 @@
 extends SceneTree
-## Lots for car parks ([ParkingModels]) on the default map. With entries it checks them: which
-## houses would go, whether somebody lives or shops there, how near the next ones are and how far
-## the lanes are from the street. Without entries it looks for lots where no house has to go,
-## front to the street, both lanes at the roadway, nearest to the wanted place first.
+## Checks the lots of the car parks ([ParkingModels]) on the default map: which houses give way,
+## whether somebody lives or shops there, how near the next ones are, how far the lanes are from
+## the roadway and how level the ground is. Further lots can be tried out without the map.
 ##   godot --headless --path . --script tools/dev/start.gd -- \
-##     res://tools/dev/karten/parkanlagen_plaetze.gd [key,x,z,rot …] [suche=key,x,z …]
+##     res://tools/dev/karten/parkanlagen_plaetze.gd [key,x,z,rot …]
 
 const LANE := 3.8
 const REACH := 14.0
 const NEAR := 6.0
-const STEP := 2.0
-const BEST := 6
-const APART := 30.0
-## Distances of the front from the edge of the block (m).
-const SETBACKS: Array[float] = [0.1, 1.5, 3.0, 5.0]
 const DOOR_M := 3.0
 
 var _houses: Array[GlbPlacement] = []
 var _boxes: Array[Rect2] = []
 var _cover: StreetCover
+var _field: HeightField
 var _homes: Dictionary = {}
 var _lanes: Dictionary = {}
 var _doors := PackedVector2Array()
@@ -26,32 +21,41 @@ var _doors := PackedVector2Array()
 
 func _process(_delta: float) -> bool:
 	var path := MapSource.LEGACY_PLAN
-	_houses = CityBuildings.plan_all(path).filter(
-		func(h: GlbPlacement) -> bool: return h.footprint.size() >= 3
-	)
+	# The car parks themselves already drove away what stood in their place.
+	_houses = CityBuildings.plan_all(path, false)
+	var sites: Array[Dictionary] = []
+	for e: Dictionary in MapSource.placed_buildings(path):
+		var p := BuildingOverrides.to_placement(e, BuildingAssets.rect(e["key"]))
+		if ParkingModels.is_site(p):
+			sites.append(e)
+		else:
+			_houses.append(p)
+	_houses = _houses.filter(func(h: GlbPlacement) -> bool: return h.footprint.size() >= 3)
 	for h: GlbPlacement in _houses:
 		_boxes.append(GlbPlacement.bounds(h.footprint))
 	_cover = PlanBasis.of(path).cover()
+	_field = TerrainCodec.decode(MapSource.map_for(path).terrain)
 	_homes = JSON.parse_string(
 		FileAccess.get_file_as_string("res://resources/interiors/einheiten.json")
 	)
 	for s: Dictionary in ShopMap.of(_houses).sites:
 		_doors.append(Vector2(float(s["px"]), float(s["pz"])))
 	for arg: String in OS.get_cmdline_user_args().slice(1):
-		var f := arg.trim_prefix("suche=").split(",")
+		var f := arg.split(",")
 		var key := "%s/%s" % [ParkingModels.GROUP, f[0]]
-		if arg.begins_with("suche="):
-			_search(key, Vector2(float(f[1]), float(f[2])), PlanBasis.of(path).blocks())
-		else:
-			_check(key, {"x": float(f[1]), "z": float(f[2]), "rot": float(f[3])})
+		sites.append({"key": key, "x": float(f[1]), "z": float(f[2]), "rot": float(f[3])})
+	for e: Dictionary in sites:
+		_check(str(e["key"]), e)
 	quit()
 	return true
 
 
 func _check(key: String, entry: Dictionary) -> void:
-	entry["key"] = key
 	var p := BuildingOverrides.to_placement(entry, BuildingAssets.rect(key))
-	print("PLATZ ", JSON.stringify(entry), " Fahrbahn=", _cover.on_road_at_all(p.footprint))
+	var road := _cover.on_road_at_all(p.footprint)
+	print(
+		"PLATZ ", JSON.stringify(entry), " Fahrbahn=", road, " Gehweg=", _cover.blocks(p.footprint)
+	)
 	print("  Umriss ", p.footprint)
 	for i: int in _houses.size():
 		var gap := _gap(p.footprint, _houses[i].footprint)
@@ -60,6 +64,13 @@ func _check(key: String, entry: Dictionary) -> void:
 		elif gap < NEAR:
 			print("  nah %.1f m " % gap, _about(i))
 	print("  Wege zur Fahrbahn ", _ways(key, p))
+	var low := INF
+	var top := -INF
+	for c: Vector2 in p.footprint:
+		var h := _field.height_at(c.x, c.y)
+		low = minf(low, h)
+		top = maxf(top, h)
+	print("  Boden %.2f bis %.2f m" % [low, top])
 
 
 ## Model, middle, outline and what is in house [param i].
@@ -75,85 +86,6 @@ func _about(i: int) -> String:
 			shop = shop or d.distance_to(Vector2(at.x, at.z)) < DOOR_M
 	var facts := [name, mid.x, mid.y, h.area_name, _homes.has(name), shop, h.footprint]
 	return "%s %.1f/%.1f %s Spielerwohnung=%s Laden=%s %s" % facts
-
-
-func _search(key: String, wish: Vector2, blocks: Array[BlockFinder.Block]) -> void:
-	var found: Array[Dictionary] = []
-	for b: BlockFinder.Block in blocks:
-		if b.outer or not b.island.is_empty():
-			continue
-		var area := b.clear if not b.clear.is_empty() else b.polygon
-		var box := GlbPlacement.bounds(b.polygon)
-		var near: Array[int] = []
-		for i: int in _houses.size():
-			if _boxes[i].intersects(box):
-				near.append(i)
-		for i: int in b.polygon.size():
-			var ends := [b.polygon[i], b.polygon[(i + 1) % b.polygon.size()]]
-			_edge(key, b, area, ends, near, found)
-	for f: Dictionary in found:
-		f["weit"] = snappedf(wish.distance_to(Vector2(f["x"], f["z"])), 1.0)
-	found.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p["weit"] < q["weit"])
-	print("SUCHE %s: %d Lagen ohne Abriss" % [key, found.size()])
-	var shown: Array[Vector2] = []
-	for f: Dictionary in found:
-		var at := Vector2(f["x"], f["z"])
-		if shown.any(func(o: Vector2) -> bool: return o.distance_to(at) < APART):
-			continue
-		shown.append(at)
-		print("  FREI ", JSON.stringify(f))
-		if shown.size() >= BEST:
-			break
-
-
-func _edge(
-	key: String,
-	b: BlockFinder.Block,
-	area: PackedVector2Array,
-	ends: Array,
-	near: Array[int],
-	found: Array[Dictionary]
-) -> void:
-	var lot := BuildingAssets.rect(key)
-	var from: Vector2 = ends[0]
-	var to: Vector2 = ends[1]
-	var length := from.distance_to(to)
-	if length < lot.size.x * 0.6:
-		return
-	var out := (to - from).normalized().orthogonal()
-	if Geometry2D.is_point_in_polygon((from + to) * 0.5 + out * 0.5, b.polygon):
-		out = -out
-	var rot := atan2(-out.x, -out.y)
-	var right := Vector2(cos(rot), -sin(rot))
-	for back: float in SETBACKS:
-		var s := 0.0
-		while s <= length:
-			var o := from.lerp(to, s / length) + out * (lot.position.y - back)
-			o -= right * lot.get_center().x
-			s += STEP
-			var entry := {"key": key, "x": snappedf(o.x, 0.01), "z": snappedf(o.y, 0.01)}
-			entry["rot"] = snappedf(rad_to_deg(rot), 0.01)
-			var p := BuildingOverrides.to_placement(entry, lot)
-			if not _is_free(p, area, near):
-				continue
-			var ways := _ways(key, p)
-			if ways.has(INF):
-				continue
-			entry["wege"] = ways
-			entry["gebiet"] = b.area_name
-			found.append(entry)
-
-
-func _is_free(p: GlbPlacement, area: PackedVector2Array, near: Array[int]) -> bool:
-	for c: Vector2 in p.footprint:
-		if not Geometry2D.is_point_in_polygon(c, area):
-			return false
-	if not Geometry2D.clip_polygons(p.footprint, area).is_empty():
-		return false
-	for i: int in near:
-		if GlbPlacement.overlaps_one(p.footprint, _houses[i].footprint):
-			return false
-	return not _cover.blocks(p.footprint)
 
 
 ## How far (m) the roadway is from the front in each lane, INF if there is none or a house.

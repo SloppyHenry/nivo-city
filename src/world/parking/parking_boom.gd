@@ -47,7 +47,7 @@ func opening() -> float:
 
 func _process(delta: float) -> void:
 	var goal := 1.0 if wanted else 0.0
-	if is_equal_approx(_open, goal) or _joint == null:
+	if _open == goal or _joint == null:
 		return
 	_open = move_toward(_open, goal, delta / _seconds)
 	var t := _open * _open * (3.0 - 2.0 * _open)

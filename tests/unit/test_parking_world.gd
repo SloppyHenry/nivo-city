@@ -155,3 +155,22 @@ func test_the_ground_is_open_over_the_ramp() -> void:
 		)
 	_clean()
 	assert_true(not GroundOpenings.in_buildings(), "gone with the building")
+
+
+## A car park stands on the highest point below it, a house on the lowest one.
+func test_no_ground_comes_through_the_floor_on_a_slope() -> void:
+	var p := _placed(CELLAR)
+	var slope := Slope.new()
+	var origin := Vector2(p.transform.origin.x, p.transform.origin.z)
+	var high := ParkingGround.of_building(p.group, slope, origin, p.footprint)
+	var low := ParkingGround.of_building("haeuser", slope, origin, p.footprint)
+	for c: Vector2 in p.footprint:
+		assert_true(high >= slope.height_at(c.x, c.y) - 0.001, "above every corner")
+		assert_true(low <= slope.height_at(c.x, c.y) + 0.001, "houses as before")
+
+
+class Slope:
+	extends GroundHeight
+
+	func height_at(x: float, z: float) -> float:
+		return 5.0 + x * 0.01 + z * 0.02
