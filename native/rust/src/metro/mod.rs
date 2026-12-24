@@ -1,8 +1,9 @@
 //! Subway building: stations, tracks as one smooth line, snapping, depth and undo. The
-//! rules and shapes are plain Rust; only this file, `api_map` and `store` know Godot.
+//! rules and shapes are plain Rust; only this file, `api_*` and `store` know Godot.
 
 mod aboard;
 mod alter;
+mod api_edit;
 mod api_map;
 mod api_site;
 mod api_world;
@@ -18,6 +19,7 @@ mod grow;
 mod hall;
 mod lead;
 mod line;
+mod mend;
 mod merge;
 mod mesh;
 mod motion;
@@ -31,11 +33,12 @@ mod shafts;
 mod shift;
 mod site;
 mod snap;
-#[allow(dead_code)] // the map server uses the rest
 mod spots;
 mod store;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_edit;
 #[cfg(test)]
 mod tests_feel;
 #[cfg(test)]
@@ -68,6 +71,8 @@ use view::View;
 pub struct MetroNative {
     edit: Edit,
     view: View,
+    /// The subway of the map this session started from.
+    doc: doc::Doc,
 }
 
 fn xz(p: Vector2) -> [f64; 2] {
@@ -262,12 +267,13 @@ impl MetroNative {
         to_mesh(&mesh::tunnel(at.map_or(&[], |s| &s.sections)), &colors)
     }
 
-    /// Band on the street above piece `i`.
+    /// Band `y` above the street over piece `i`.
     #[func]
     fn ribbon(&self, i: i64, half: f64, y: f64, colors: PackedColorArray) -> VarArray {
         let at = self.view.strips.get(i as usize);
+        let up = |s: &line::Section| self.edit.site.surface(s.x, s.z) + y;
         to_mesh(
-            &mesh::ribbon(at.map_or(&[], |s| &s.sections), half, y),
+            &mesh::ribbon(at.map_or(&[], |s| &s.sections), half, up),
             &colors,
         )
     }

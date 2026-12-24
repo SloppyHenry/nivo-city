@@ -4,6 +4,8 @@ extends Label
 ## things that make way; invalid = red with a reason.
 
 const GAP := Vector2(18.0, 14.0)
+## Distance to the edge of the window; without room on the right it stands left.
+const EDGE := 6.0
 ## What the pointer snapped to ([RoadSnap.snap] kind), shown first.
 const SNAP_NAMES := {
 	"node": "an Knoten",
@@ -26,7 +28,11 @@ func _ready() -> void:
 func show_at(screen: Vector2, text_value: String, valid: bool) -> void:
 	text = text_value
 	add_theme_color_override("font_color", NeonPalette.UI_TEXT if valid else NeonPalette.SIGNAL_RED)
+	reset_size()
+	var right := get_viewport_rect().size.x - size.x - EDGE
 	position = screen + GAP
+	if position.x > right:
+		position.x = maxf(EDGE, minf(right, screen.x - GAP.x - size.x))
 	visible = true
 
 
