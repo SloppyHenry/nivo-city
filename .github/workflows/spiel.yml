@@ -122,13 +122,45 @@ jobs:
   pruefen:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # A full import takes 6 to over 10 minutes here (locally the limit stays at 600 s).
+      CHECK_LIMIT: 1200
+      # About 1.3 GB packed. Without filesystem_cache Godot misses changed import settings.
+      IMPORT_PATHS: |
+        .godot/imported
+        .godot/uid_cache.bin
+        .godot/editor/filesystem_cache*
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { lfs: true }
       - uses: ./.github/actions/godot
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with: { workspaces: native/rust, key: pruefen }
-      - run: ./tools/check.sh
+      # Import results of the last run: Godot compares the checksums and imports only what changed.
+      # The key covers sources and settings; the week in it forces one full import per week, which
+      # also drops the results of deleted files.
+      - id: key
+        run: |
+          prefix="godot-import-$GODOT_VERSION-$(date -u +%G-%V)-"
+          sources=$(git ls-files -s | awk -F'\t' '{ all[$2] = $1 } END { for (f in all) if ((f ".import") in all) print f, all[f], all[f ".import"] }' | LC_ALL=C sort | sha256sum | cut -c1-20)
+          { echo "prefix=$prefix"; echo "key=$prefix$sources"; } | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: import
+        with:
+          path: ${{ env.IMPORT_PATHS }}
+          key: ${{ steps.key.outputs.key }}
+          restore-keys: ${{ steps.key.outputs.prefix }}
+      - id: check
+        run: ./tools/check.sh
+      # Also after failed tests, but only a finished import without errors. Only main saves: about
+      # one copy per change of the assets, and nothing from a pull request.
+      - if: >-
+          !cancelled() && github.ref == 'refs/heads/main' &&
+          steps.check.outputs.imported == 'true' && steps.import.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.IMPORT_PATHS }}
+          key: ${{ steps.key.outputs.key }}
 
   export:
     needs: [pruefen, native-bin]
