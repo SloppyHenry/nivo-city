@@ -1,7 +1,7 @@
 class_name WallMount
 extends RefCounted
 ## Signs and signals for house walls ([constant PropModels.WALL]) in build mode: they snap to the
-## nearest wall, face away from the house and hang at a height that key R changes. Pure.
+## nearest wall of the model, face away from the house and hang at a height that key R changes. Pure.
 
 ## Up to here from the pointer a wall is found (m).
 const REACH := 8.0
@@ -11,8 +11,15 @@ const MIN_HEIGHT := 1.0
 const MAX_HEIGHT := 30.0
 const STEP := 1.0
 const FINE_STEP := 0.25
-## A sign this close to a house's outline hangs on it (m).
+## A sign on a house's plot or this close to it belongs to it (m).
 const ON_WALL := 0.3
+## So uneven may a wall be behind a sign (m).
+const EVEN := 0.3
+## Height between two probes for the wall (m).
+const PROBE := 0.2
+
+## Surfaces of the house models, by key.
+static var _solids: Dictionary[String, TriangleMesh] = {}
 
 
 static func applies(key: String) -> bool:
@@ -37,12 +44,12 @@ static func show(preview: HousePreview, key: String, s: Dictionary) -> void:
 	preview.show_ghost(key, s["pos"], s["rot"], s["ok"], s["y"])
 
 
-## Placement for pointer [param p] at the houses [param walls]: {"pos", "rot" (degrees), "y", "ok"}.
+## Placement for pointer [param p] at [param houses]: {"pos", "rot" (degrees), "y", "ok"}.
 ## [param free] hangs it where the pointer is, turned by [param turn] (key R).
 static func place(
 	key: String,
 	p: Vector2,
-	walls: Array[PackedVector2Array],
+	houses: Array[GlbPlacement],
 	height: float,
 	free: bool,
 	turn: float = 0.0
@@ -51,20 +58,28 @@ static func place(
 	var out := {"pos": p, "rot": 0.0 if is_nan(turn) else turn, "y": y, "ok": free}
 	if free:
 		return out
+	var size := _size(key)
 	var best := REACH
-	var half := BuildingAssets.rect(key).size.x * 0.5
-	for poly: PackedVector2Array in walls:
-		for i: int in poly.size():
-			var a := poly[i]
-			var b := poly[(i + 1) % poly.size()]
-			var d := Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p)
-			if d >= best or a.distance_to(b) < 0.1:
+	for h: GlbPlacement in houses:
+		var solid := _solid(h.group + "/" + h.model)
+		if solid == null or not GlbPlacement.bounds(h.footprint).grow(REACH).has_point(p):
+			continue
+		for i: int in h.footprint.size():
+			var a := h.footprint[i]
+			var b := h.footprint[(i + 1) % h.footprint.size()]
+			if a.distance_to(b) < 0.1:
 				continue
-			best = d
-			var n := _outward(a, b, poly)
-			out["pos"] = _along(p, a, b, half) + n * GAP
-			out["rot"] = rad_to_deg(atan2(-n.x, -n.y))
-			out["ok"] = true
+			var n := _outward(a, b, h.footprint)
+			var at := _along(p, a, b, size.x * 0.5)
+			at -= (
+				n
+				* _depth(h, solid, at, n, Rect2(-size.x * 0.4, y + 0.1, size.x * 0.8, size.y - 0.2))
+			)
+			if at.is_finite() and at.distance_to(p) < best:
+				best = at.distance_to(p)
+				out["pos"] = at + n * GAP
+				out["rot"] = rad_to_deg(atan2(-n.x, -n.y))
+				out["ok"] = true
 	return out
 
 
@@ -76,12 +91,8 @@ static func on_house(objects: Array[Dictionary], footprint: PackedVector2Array) 
 		if not applies(str(o["key"])):
 			continue
 		var p := Vector2(float(o["x"]), float(o["z"]))
-		for k: int in footprint.size():
-			var next := footprint[(k + 1) % footprint.size()]
-			var foot := Geometry2D.get_closest_point_to_segment(p, footprint[k], next)
-			if foot.distance_to(p) <= ON_WALL:
-				out.append(i)
-				break
+		if Geometry2D.is_point_in_polygon(p, footprint) or _edge_distance(p, footprint) <= ON_WALL:
+			out.append(i)
 	return out
 
 
@@ -96,3 +107,58 @@ static func _along(p: Vector2, a: Vector2, b: Vector2, half: float) -> Vector2:
 static func _outward(a: Vector2, b: Vector2, poly: PackedVector2Array) -> Vector2:
 	var n := (b - a).normalized().orthogonal()
 	return -n if Geometry2D.is_point_in_polygon((a + b) * 0.5 + n * 0.05, poly) else n
+
+
+static func _edge_distance(p: Vector2, poly: PackedVector2Array) -> float:
+	var best := INF
+	for i: int in poly.size():
+		var foot := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
+		best = minf(best, foot.distance_to(p))
+	return best
+
+
+## Width and height of the sign [param key] (m).
+static func _size(key: String) -> Vector2:
+	var box := BuildingAssets.near_mesh(key).get_aabb()
+	return Vector2(box.size.x, box.size.y)
+
+
+## How far behind [param at] (on the footprint of [param h]) its wall is, INF without one: a plot
+## may include a yard. [param area] is the sign seen from the front (x along the wall, y up). What
+## sticks out most counts (a ledge), but not a single mast.
+static func _depth(
+	h: GlbPlacement, solid: TriangleMesh, at: Vector2, n: Vector2, area: Rect2
+) -> float:
+	var back := h.transform.affine_inverse()
+	var dir := (back.basis * Vector3(-n.x, 0.0, -n.y)).normalized()
+	var hits: Array[Vector2] = []  # depth, column
+	var rows := maxi(2, ceili(area.size.y / PROBE))
+	for u: float in [0.0, 0.5, 1.0]:
+		for row: int in rows + 1:
+			var c := area.position + area.size * Vector2(u, float(row) / rows)
+			var q := at + n + n.orthogonal() * c.x
+			var from := Vector3(q.x, h.transform.origin.y + c.y, q.y)
+			var hit := solid.intersect_ray(back * from, dir)
+			if not hit.is_empty():
+				var depth := (h.transform * (hit["position"] as Vector3)).distance_to(from) - 1.0
+				hits.append(Vector2(depth, u))
+	hits.sort()
+	return _support(hits)
+
+
+## The smallest depth at which [param hits] (sorted) carry a sign: in two columns or more.
+static func _support(hits: Array[Vector2]) -> float:
+	for i: int in hits.size():
+		for k: int in range(i + 1, hits.size()):
+			if hits[k].x - hits[i].x > EVEN:
+				break
+			if hits[k].y != hits[i].y:
+				return hits[i].x
+	return INF
+
+
+static func _solid(key: String) -> TriangleMesh:
+	if not _solids.has(key):
+		var mesh := BuildingAssets.near_mesh(key)
+		_solids[key] = mesh.generate_triangle_mesh() if mesh != null else null
+	return _solids[key]

@@ -6,8 +6,23 @@ const SIGN := "props/parkschild_wand"
 const HOUSE: PackedVector2Array = [Vector2(0, 0), Vector2(20, 0), Vector2(20, 10), Vector2(0, 10)]
 
 
-func _at(p: Vector2, height: float = NAN) -> Dictionary:
-	return WallMount.place(SIGN, p, [HOUSE] as Array[PackedVector2Array], height, false)
+func before_each() -> void:
+	var box := BoxMesh.new()  # stands on the right half of its plot
+	box.size = Vector3(10, 12, 10)
+	WallMount._solids["test/kasten"] = box.generate_triangle_mesh()
+
+
+func _house() -> GlbPlacement:
+	var h := GlbPlacement.new()
+	h.group = "test"
+	h.model = "kasten"
+	h.transform = Transform3D(Basis(), Vector3(15, 0, 5))
+	h.footprint = HOUSE
+	return h
+
+
+func _at(p: Vector2, height: float = 2.0) -> Dictionary:
+	return WallMount.place(SIGN, p, [_house()] as Array[GlbPlacement], height, false)
 
 
 ## Where the front (local −Z) of a placed object looks.
@@ -30,10 +45,11 @@ func test_only_signs_without_a_foot_hang() -> void:
 
 func test_it_hangs_on_the_nearest_wall_and_looks_away() -> void:
 	for c: Array in [
-		[Vector2(10, -2), Vector2(10, 0), Vector2(0, -1)],
-		[Vector2(10, 1), Vector2(10, 0), Vector2(0, -1)],
+		[Vector2(15, -2), Vector2(15, 0), Vector2(0, -1)],
+		[Vector2(15, 1), Vector2(15, 0), Vector2(0, -1)],
 		[Vector2(23, 5), Vector2(20, 5), Vector2(1, 0)],
-		[Vector2(8, 13), Vector2(8, 10), Vector2(0, 1)],
+		[Vector2(13, 13), Vector2(13, 10), Vector2(0, 1)],
+		[Vector2(8, 5), Vector2(10, 5), Vector2(-1, 0)],
 	]:
 		var s := _at(c[0])
 		assert_true(s["ok"], str(c[0]))
@@ -44,12 +60,22 @@ func test_it_hangs_on_the_nearest_wall_and_looks_away() -> void:
 func test_it_stays_clear_of_the_corners() -> void:
 	var half := BuildingAssets.rect(SIGN).size.x * 0.5
 	assert_true(half > 1.0)
-	assert_true(absf(float(_at(Vector2(0.2, -1))["pos"].x) - half) < 0.01)
+	assert_true(absf(float(_at(Vector2(19.9, -1))["pos"].x) - (20.0 - half)) < 0.01)
+
+
+func test_a_ledge_carries_the_sign_and_a_mast_does_not() -> void:
+	var wall: Array[Vector2] = [Vector2(5.0, 0.0), Vector2(5.0, 0.5), Vector2(5.0, 1.0)]
+	var ledge: Array[Vector2] = [Vector2(4.5, 0.0), Vector2(4.5, 1.0)]
+	assert_eq(WallMount._support(ledge + wall), 4.5)
+	var mast: Array[Vector2] = [Vector2(1.0, 0.5), Vector2(1.0, 0.5), Vector2(1.0, 0.5)]
+	assert_eq(WallMount._support(mast + wall), 5.0)
+	assert_eq(WallMount._support(mast), INF)
 
 
 func test_without_a_wall_only_freely() -> void:
 	assert_false(_at(Vector2(100, 100))["ok"])
-	var none: Array[PackedVector2Array] = []
+	assert_false(_at(Vector2(15, -2), 20.0)["ok"], "über dem Dach")
+	var none: Array[GlbPlacement] = []
 	var s := WallMount.place(SIGN, Vector2(5, 5), none, NAN, true)
 	assert_true(s["ok"])
 	assert_eq(s["pos"], Vector2(5, 5))
@@ -63,7 +89,7 @@ func test_r_changes_the_height() -> void:
 	assert_eq(WallMount.next_height(SIGN, NAN, false), usual + WallMount.STEP)
 	assert_eq(WallMount.next_height(SIGN, 5.0, true), 5.0 + WallMount.FINE_STEP)
 	assert_eq(WallMount.next_height(SIGN, WallMount.MAX_HEIGHT, false), WallMount.MIN_HEIGHT)
-	assert_eq(_at(Vector2(10, -2), 7.0)["y"], 7.0)
+	assert_eq(_at(Vector2(15, -2), 3.0)["y"], 3.0)
 
 
 func test_height_is_part_of_the_map() -> void:

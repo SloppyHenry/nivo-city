@@ -173,7 +173,8 @@ func _place_one() -> void:
 ## Where a single object would go: {"pos", "rot", "ok"}.
 func _single_spot() -> Dictionary:
 	if _on_wall():
-		return WallMount.place(species[0], _pos, _blocked(_pos, 30.0), lift, _free_place, turn)
+		var houses := cells.houses_near(_pos, 60.0, true)
+		return WallMount.place(species[0], _pos, houses, lift, _free_place, turn)
 	var bands := actions.bands_near(_pos, 40.0)
 	var blocked := _blocked(_pos, 6.0)
 	if not species.is_empty() and StreetFurnitureSnap.applies(species[0]):

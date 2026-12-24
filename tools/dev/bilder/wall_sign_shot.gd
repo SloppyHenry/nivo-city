@@ -32,8 +32,7 @@ func _run() -> void:
 	green.set("mode", 0)
 	for i: int in SIGNS.size():
 		green.set("species", ["props/" + SIGNS[i]] as Array[String])
-		var p: Vector2 = wall[0].lerp(wall[1], (i + 0.5) / SIGNS.size()) + wall[2] * 2.0
-		green.call("motion", p, Vector2.ZERO)
+		green.call("motion", _pointer(wall, i), Vector2.ZERO)
 		print("WAND %s gesetzt=%s" % [SIGNS[i], green.call("press")])
 	(actions.get("cells") as Object).call("flush")
 	print("WAND Objekte %d -> %d" % [n0, map.get("greenery_objects").size()])
@@ -41,10 +40,12 @@ func _run() -> void:
 		print("WAND ", o)
 	var cam := Camera3D.new()
 	(houses.get("cells").call("city") as Node).add_child(cam)
-	var mid: Vector2 = (wall[0] + wall[1]) * 0.5
-	var from: Vector2 = mid + wall[2] * 17.0 + (wall[1] - wall[0]).normalized() * 5.0
+	var first: Dictionary = map.get("greenery_objects")[n0]
+	var last: Dictionary = map.get("greenery_objects")[-1]
+	var mid := (Vector2(first["x"], first["z"]) + Vector2(last["x"], last["z"])) * 0.5 as Vector2
+	var from: Vector2 = mid + wall[2] * 13.0 + (wall[1] - wall[0]).normalized() * 4.0
 	var ground: float = (house.get("transform") as Transform3D).origin.y
-	cam.global_position = Vector3(from.x, ground + 4.0, from.y)
+	cam.global_position = Vector3(from.x, ground + 3.0, from.y)
 	cam.look_at(Vector3(mid.x, ground + 4.5, mid.y))
 	cam.make_current()
 	await _shot("wand")
@@ -54,14 +55,26 @@ func _run() -> void:
 	quit()
 
 
-## A house with a long wall and room for the signs.
+## Pointer for sign [param i]: spread along the wall, a little in front of it.
+func _pointer(wall: Array[Vector2], i: int) -> Vector2:
+	return wall[0].lerp(wall[1], (i + 0.5) / SIGNS.size()) + wall[2] * 2.0
+
+
+## A house whose longest wall takes all signs.
 func _house(cells: Object) -> Object:
-	for p: Object in cells.call("houses_near", Vector2.ZERO, 400.0):
-		var poly: PackedVector2Array = p.get("footprint")
-		if poly.size() >= 4 and poly.size() <= 8:
-			var w := _longest(poly)
-			if (w[0] as Vector2).distance_to(w[1]) > 14.0:
-				return p
+	var mount: GDScript = load("res://src/build/houses/wall_mount.gd")
+	for p: Object in cells.call("houses_near", Vector2.ZERO, 500.0):
+		var wall := _longest(p.get("footprint"))
+		var length := (wall[0] as Vector2).distance_to(wall[1])
+		if length < 16.0 or length > 26.0:
+			continue
+		var near: Array = cells.call("houses_near", wall[0], 60.0, true)
+		var fits := func(i: int) -> bool:
+			var at := _pointer(wall, i)
+			var s: Dictionary = mount.call("place", "props/" + SIGNS[i], at, near, NAN, false)
+			return bool(s["ok"]) and at.distance_to(s["pos"]) < 3.0
+		if range(SIGNS.size()).all(fits):
+			return p
 	return null
 
 
