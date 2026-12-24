@@ -62,18 +62,19 @@ fn nobody_sees_a_car_vanish_beside_them() {
     sim.jams.others = vec![[900.0, 0.0], [0.0, 20.0]];
     wait(&mut sim, 200.0);
     assert_eq!(sim.jams.moved, 0);
-    // The player with the camera: only while they look, or right behind their back.
-    for (z, watched, moved) in [
-        (20.0, true, 0),
-        (40.0, false, 0),
-        (20.0, false, 1),
-        (5.0, true, 1),
+    // The player with the camera: far off in the picture later than behind their back.
+    for (z, watched, seconds, moved) in [
+        (20.0, true, 200.0, 0),
+        (20.0, false, 95.0, 1),
+        (40.0, false, 200.0, 0),
+        (-10.0, true, 115.0, 0),
+        (-10.0, true, 125.0, 1),
     ] {
         let mut sim = town(1);
         sim.jams.eye = Some([0.0, z]);
         sim.drivers[0].watched = watched;
-        wait(&mut sim, 95.0);
-        assert_eq!(sim.jams.moved, moved, "{z} {watched}");
+        wait(&mut sim, seconds);
+        assert_eq!(sim.jams.moved, moved, "{z} {watched} {seconds}");
     }
 }
 

@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use super::driver::{Route, STUCK_SPEED};
+use super::driver::{Driver, Route, STUCK_SPEED};
 use super::follow::Follow;
 use super::lanes::LaneNet;
 use super::stations::{FIRST_ID, dist};
@@ -15,8 +15,11 @@ use super::traffic::{SPAWN_TRIES, TrafficSim};
 const LONG: f64 = 90.0;
 /// Closer than this (m) to a player no car leaves, unless it is the one with the camera, who
 /// looks elsewhere; then this close.
-const NEAR: f32 = 60.0;
+pub const NEAR: f32 = 60.0;
 const BEHIND: f32 = 40.0;
+/// In the picture of the camera up to this far (m) only after standing even longer (s).
+const SIGHT: f32 = 150.0;
+const LATE: f64 = 120.0;
 /// After one has left, the others this near (m) wait so long (s).
 const AROUND: f32 = 50.0;
 const PAUSE: f64 = 4.0;
@@ -45,9 +48,13 @@ impl Jams {
         self.still.get(&id).copied().unwrap_or(0.0)
     }
 
-    /// Whether some player would miss a car at `p`; `watched`: it is in the camera's view.
-    fn noticed(&self, p: [f32; 2], watched: bool) -> bool {
-        let least = if watched { NEAR } else { BEHIND };
+    /// Whether some player would miss car `d` at `p`.
+    fn noticed(&self, d: &Driver, p: [f32; 2]) -> bool {
+        let least = match (d.watched, self.standing(d.id) > LATE) {
+            (false, _) => BEHIND,
+            (true, false) => SIGHT,
+            (true, true) => NEAR,
+        };
         self.eye.is_some_and(|e| dist(e, p) < least)
             || self.others.iter().any(|&o| dist(o, p) < NEAR)
     }
@@ -86,7 +93,7 @@ pub fn step(sim: &mut TrafficSim, delta: f64) {
     for i in stuck {
         let p = sim.drivers[i].position(&net);
         let quiet = sim.jams.left.iter().all(|l| dist(l.0, p) >= AROUND);
-        if quiet && !sim.jams.noticed(p, sim.drivers[i].watched) && send_away(sim, i, &net) {
+        if quiet && !sim.jams.noticed(&sim.drivers[i], p) && send_away(sim, i, &net) {
             sim.jams.left.push((p, 0.0));
         }
     }
@@ -109,7 +116,7 @@ fn send_away(sim: &mut TrafficSim, i: usize, net: &LaneNet) -> bool {
         let s = sim.rng.randf() * net.pieces[lane as usize].length as f64 * 0.5;
         let c = net.point_at(lane as usize, s);
         let flows = |sim: &TrafficSim| {
-            let there = |d: &&super::driver::Driver| d.piece == lane;
+            let there = |d: &&Driver| d.piece == lane;
             (sim.drivers.iter().filter(there)).all(|d| sim.jams.standing(d.id) < FLOWS)
         };
         if !sim.jams.far([c[0], c[2]]) || !flows(sim) || !sim.room_at([c[0], c[2]]) {
