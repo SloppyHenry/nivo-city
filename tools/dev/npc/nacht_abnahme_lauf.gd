@@ -32,6 +32,7 @@ func _inside(v: NightVenues.Venue) -> void:
 	_hud(false)
 	_cam.fov = 70.0
 	await _enter(v)
+	_step_in(v)
 	if v.model.get_file() in ["techno_club", "grossraumdisco", "livemusik"]:
 		_view(v)
 	else:
@@ -57,11 +58,17 @@ func _inside(v: NightVenues.Venue) -> void:
 			await _keep(label + "_neon")
 
 
+## The figure just behind the door: only then the house shows clear panes instead of lit ones.
+func _step_in(v: NightVenues.Venue) -> void:
+	var door: Dictionary = InteriorCatalog.load_file().entry(v.model)["tueren"][0]
+	_put(v.xf * ((door["pos"] as Vector3) - (door["richtung"] as Vector3) * 0.9), v)
+
+
 ## From the front door into the room, below the lamps.
 func _from_door(v: NightVenues.Venue) -> void:
 	var door: Dictionary = InteriorCatalog.load_file().entry(v.model)["tueren"][0]
 	var inward := -(door["richtung"] as Vector3)
-	var eye := (door["pos"] as Vector3) + inward * 0.9
+	var eye := (door["pos"] as Vector3) + inward * 1.4
 	eye.y = 1.95
 	_look(v.xf * eye, v.xf * Vector3(eye.x * 0.5, 1.45, eye.z + inward.z * 6.0))
 
