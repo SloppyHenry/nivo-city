@@ -144,6 +144,9 @@ func _travel() -> void:
 func _leave(train: Object) -> void:
 	var car: Transform3D = train.cars[_metro.walk.car]
 	var z: float = _metro.walk.local.z
+	# A pole stands in the middle of the doorway: past it on one side, as a player would.
+	await _walk(car * Vector3(_metro.walk.local.x, 0.95, z + 0.4), 3.0)
+	await _walk(car * Vector3(train.side * 0.8, 0.95, z + 0.4), 3.0)
 	await _walk(car * Vector3(train.side * 3.2, 0.95, z), 5.0)
 	_check("ausgestiegen", _metro.walk.where == MetroWalk.Where.STATION, _metro.walk.where)
 	await _shot("7_ausgestiegen", car.origin)
