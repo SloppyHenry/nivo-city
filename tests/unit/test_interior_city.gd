@@ -7,14 +7,6 @@ const TOWER := "wolkenkratzer/wk_glas"
 const MAX_GAP := 1.2
 ## Houses whose catalog door is older than their model; each leaves the list with its rebuild.
 const OLD_DOORS: PackedStringArray = [
-	"altstadt/eckhaus_90",
-	"altstadt/haus_baecker",
-	"altstadt/haus_bar",
-	"altstadt/haus_buch",
-	"altstadt/haus_erker",
-	"altstadt/haus_fachwerk",
-	"altstadt/haus_hoch",
-	"altstadt/haus_mansard",
 	"bahnhofsviertel/motel",
 	"bahnhofsviertel/pfandhaus",
 	"bahnhofsviertel/spielhalle",
