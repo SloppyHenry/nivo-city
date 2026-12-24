@@ -131,8 +131,9 @@ static func _refresh(area: AABB) -> void:
 func _left_out() -> Array[int]:
 	var out: Array[int] = []
 	for i: int in _boxes.size():
-		for area: AABB in _open.values():
-			if _boxes[i].intersects(area):
+		for id: int in _open:
+			# Whoever is freed without ever having been in the tree could not close.
+			if is_instance_id_valid(id) and _boxes[i].intersects(_open[id] as AABB):
 				out.append(i)
 				break
 	return out
