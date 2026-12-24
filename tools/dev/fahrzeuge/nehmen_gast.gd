@@ -38,6 +38,8 @@ func _go() -> void:
 	var own: Node3D = drive.get("own")
 	var beside := INF if own == null else me.distance_to(own.position)
 	_near(me)
+	_look_at(_original().position)
+	await _shot("1_vorher")
 	var alone := not OS.get_environment("OHNE_NUMMER").is_empty()
 	if not alone or _name == "Anna":
 		_modes().call("_enter", AUTO)
@@ -49,7 +51,9 @@ func _go() -> void:
 		var far := taken.position.distance_to(me)
 		_check("Auto steht noch da (%.1f m)" % far, far < 4.0)
 		_check("ins richtige Auto (%s, eigenes %.1f m weg)" % [typ, beside], good)
-	await create_timer(2.0).timeout
+	await create_timer(1.0).timeout
+	await _shot("2_eingestiegen")
+	await create_timer(1.0).timeout
 	_mark("los")
 	var mine: bool = _modes().get("mode") == AUTO
 	print("NEHMEN %s: %s" % [_name, "hat das Auto" if mine else "abgewiesen, zu Fuß"])
@@ -91,6 +95,7 @@ func _drive_and_leave() -> void:
 	await create_timer(2.0).timeout
 	Input.action_release(&"car_forward")
 	await create_timer(3.0).timeout
+	await _shot("3_gefahren")
 	_modes().call("leave_car")
 	await create_timer(1.0).timeout
 	_mark("steht")
@@ -105,7 +110,10 @@ func _stay(other: String) -> void:
 	var there := false
 	for car: Node3D in parked.get_children():
 		there = there or str((car.get_meta(&"look") as Dictionary).get("typ", "")) == _typ
+		_look_at(car.position)
 	_check("sieht das abgestellte Auto von " + other, there)
+	await create_timer(1.0).timeout
+	await _shot("4_abgestellt")
 	_check("Original weiter aus dem Verkehr", not _seen())
 	_mark("gesehen")
 	for k: int in BACK_S:
@@ -124,6 +132,28 @@ func _near(me: Vector3) -> void:
 		if far < 12.0 or car.name == _car:
 			var seen := "sichtbar" if car.visible else "unsichtbar"
 			print("NEHMEN %s: %s %s %.1f m" % [_name, car.name, seen, far])
+
+
+func _original() -> Node3D:
+	var traffic: Node = root.find_child("TrafficMirror", true, false).get("life").get("vehicles")
+	return traffic.get_node(_car)
+
+
+func _look_at(at: Vector3) -> void:
+	var me: Node3D = _modes().get("avatar")
+	if me != null:
+		me.get("camera").set("yaw", atan2(at.x - me.position.x, at.z - me.position.z))
+
+
+## What the player sees, when there is a window.
+func _shot(label: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await create_timer(0.2).timeout
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.resize(960, 540)
+	image.save_jpg("%s%s_%s.jpg" % [DIR, _name, label], 0.8)
 
 
 ## Whether this game shows the original among the traffic.
