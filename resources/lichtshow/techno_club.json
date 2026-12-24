@@ -794,5 +794,8 @@
    "folge": 1,
    "kanal": 280
   }
+ ],
+ "flaechen": [
+  {"id": "led_wand_01", "pos": [0, -9.45, 4.35], "rot": 0, "breite": 6.6, "hoehe": 2.2}
  ]
 }

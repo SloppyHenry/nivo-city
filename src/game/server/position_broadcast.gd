@@ -56,5 +56,7 @@ static func _visible(players: Array[PlayerRecord]) -> Array:
 			"ort": p.place.duplicate(),
 		}
 		entry.merge(SwimRules.entry_fields(p))
+		if p.mode == PlayerModeSwitch.Mode.AUTO and not p.taken_car.is_empty():
+			entry["wagen"] = p.taken_car.duplicate()
 		out.append(entry)
 	return out

@@ -7,7 +7,7 @@ use super::frame::{self, Frame};
 use super::lamp::PALETTE;
 use super::rig::{Hall, Kind, Rig, Vec3};
 use super::scene::Scene;
-use super::space;
+use super::{beat, screen, space};
 
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -132,6 +132,24 @@ impl LightShowNative {
     #[func]
     fn spots(&self) -> PackedFloat32Array {
         packed(Some(&self.frame.spots))
+    }
+
+    /// The LED walls at `pos_ms` of `title` with `pictures` to choose from; numbers in the order
+    /// of `screen::Screen`.
+    #[func]
+    fn screen(
+        &self,
+        title: GString,
+        pos_ms: i64,
+        gentle: bool,
+        pictures: i64,
+    ) -> PackedFloat32Array {
+        let title = title.to_string();
+        let moment = beat::at(&title, pos_ms);
+        let count = pictures.max(1) as usize;
+        let seed = self.rig.seed;
+        let now = screen::at(&title, seed, &moment, pos_ms, &self.desk, gentle, count);
+        PackedFloat32Array::from(&now.numbers()[..])
     }
 
     /// Real lights, see [`Self::PER_LIGHT`]: position, color, brightness.
