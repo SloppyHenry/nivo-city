@@ -137,6 +137,38 @@ func test_frames_show_the_picture_of_their_place() -> void:
 	assert_true(InteriorPiece._picture(frame, "deckel_acht").albedo_texture != null)
 
 
+## A piece the game lacks is left out without a word: a bakery would have no counter.
+func test_houses_list_only_pieces_the_game_has() -> void:
+	var missing := {}
+	var lists := 0
+	for dir: String in DirAccess.get_directories_at(BuildingAssets.MODELS_DIR):
+		for file: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + dir):
+			if file.get_extension() != "glb":
+				continue
+			var groups := HouseList.read(_root_extras(BuildingAssets.MODELS_DIR + dir + "/" + file))
+			lists += int(not groups.is_empty())
+			for g: Dictionary in groups:
+				if not InteriorPiece.exists(str(g["teil"])):
+					missing[dir + "/" + file.get_basename() + ": " + str(g["teil"])] = true
+	assert_true(lists > 0, "houses with a list: %d" % lists)
+	assert_eq(missing.keys(), [])
+
+
+## Extras of the node with the list, read from the glTF JSON only; {} if there is none.
+static func _root_extras(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_32() != 0x46546C67:
+		return {}
+	file.seek(12)
+	var text := file.get_buffer(file.get_32() + 4).slice(4).get_string_from_utf8()
+	if not text.contains(HouseList.EXTRA):
+		return {}
+	for n: Dictionary in (JSON.parse_string(text) as Dictionary).get("nodes", []):
+		if (n.get("extras", {}) as Dictionary).has(HouseList.EXTRA):
+			return n["extras"]
+	return {}
+
+
 func _hang_all(groups: Array, parent: Node3D, lights: Array) -> HouseFurniture:
 	var node := HouseFurniture.hang(groups, parent, lights)
 	var end := Time.get_ticks_msec() + 20000

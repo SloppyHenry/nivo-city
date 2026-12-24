@@ -662,7 +662,7 @@ static func _apply_color(root: Node, teil: String, farbe: String) -> void:
 			var base := mi.get_active_material(s) as StandardMaterial3D
 			if base == null:
 				continue
-			var mname := base.resource_name
+			var mname := TintedTile.plain_name(base)
 			if not neo_str.is_empty() and neo_mats.has(mname):
 				var copy := base.duplicate() as StandardMaterial3D
 				var c := Color.from_string(neo_str, NeonPalette.NEON_CYAN)
@@ -671,7 +671,8 @@ static func _apply_color(root: Node, teil: String, farbe: String) -> void:
 				mi.set_surface_override_material(s, copy)
 			elif not alb_str.is_empty() and alb_mats.has(mname):
 				var copy := base.duplicate() as StandardMaterial3D
-				copy.albedo_color = Color.from_string(alb_str, base.albedo_color)
+				var c := Color.from_string(alb_str, TintedTile.color_of(base))
+				copy.albedo_color = TintedTile.albedo_for(base, c)
 				mi.set_surface_override_material(s, copy)
 
 
@@ -696,7 +697,8 @@ static func _tint_node(root: Node, tint: Color) -> void:
 			if base == null or base.emission_enabled:
 				continue
 			var copy := base.duplicate() as StandardMaterial3D
-			copy.albedo_color = base.albedo_color.lerp(tint, 0.55)
+			var c := TintedTile.color_of(base).lerp(tint, 0.55)
+			copy.albedo_color = TintedTile.albedo_for(base, c)
 			mi.set_surface_override_material(s, copy)
 
 

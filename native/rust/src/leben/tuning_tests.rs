@@ -89,6 +89,72 @@ fn preise_summieren_sich() {
 }
 
 #[test]
+fn die_neuen_lacke_stehen_hinten() {
+    let w = Bauplan::werk();
+    for (finish, preis) in [(1, 300), (2, 900), (3, 1_600), (4, 700), (5, 3_200)] {
+        let n = Bauplan {
+            finish,
+            lack: "#1e90a7".into(),
+            ..w.clone()
+        };
+        assert_eq!(pruefen(&n), Ok(()), "any colour goes with finish {finish}");
+        assert_eq!(kosten(&w, &n), LACK_PREIS + preis);
+    }
+    let fremd = Bauplan { finish: 6, ..w };
+    assert_eq!(pruefen(&fremd), Err(Ungueltig::Wert));
+}
+
+#[test]
+fn felgen_haben_ausfuehrung_zweitfarbe_und_grenze() {
+    let w = Bauplan::werk();
+    let n = Bauplan {
+        felge: "nc_felge_mesh".into(),
+        felge_art: 4,
+        felge_farbe: "#c4c5c8".into(),
+        felge_farbe2: "#111116".into(),
+        ..w.clone()
+    };
+    assert_eq!(pruefen(&n), Ok(()));
+    assert_eq!(kosten(&w, &n), 2_100 + 900 + 2 * FARBE_PREIS);
+    let fremd = Bauplan {
+        felge_art: 5,
+        ..w.clone()
+    };
+    assert_eq!(pruefen(&fremd), Err(Ungueltig::Wert));
+    let mut grenzen = Vec::new();
+    for (typ, _) in tuning_garage::AUTOS {
+        let most = tuning_garage::zoll_max(typ);
+        assert!(
+            (21..=24).contains(&most),
+            "old plans up to 21 inches stay valid: {typ}"
+        );
+        grenzen.push(most);
+        for (zoll, inches) in FELGE_ZOLL.iter().enumerate() {
+            let p = Bauplan {
+                modell: typ.into(),
+                zoll,
+                ..w.clone()
+            };
+            assert_eq!(pruefen(&p).is_ok(), *inches <= most, "{typ} {inches}");
+        }
+    }
+    assert!(grenzen.iter().any(|g| *g > 21));
+}
+
+#[test]
+fn benannte_teile_sind_vollstaendig() {
+    let teile = crate::leben::tuning_teile::teile();
+    assert!(teile.len() >= 23);
+    for t in teile {
+        assert!(
+            t.preis > 0 && !t.name_de.is_empty() && !t.name_en.is_empty(),
+            "{}",
+            t.id
+        );
+    }
+}
+
+#[test]
 fn mehr_motor_zieht_staerker_und_verbraucht_mehr() {
     let w = Bauplan::werk();
     let stark = fahrwerte(&Bauplan {
