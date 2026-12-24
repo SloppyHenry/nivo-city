@@ -15,19 +15,22 @@ enum Phase { AUTO, GRUPPE, UNTER }
 const PLATE_MAX := 8
 
 var stage := WorkshopStage.new()
+var mixer := WorkshopMixer.new()
+var vinyls := WorkshopVinyls.new()
 var cash: int = 0
 var _typ: StringName = VehicleModels.PLAYER_TYPE
 var _cars := WorkshopCars.new()
 ## Car for sale that Enter was pressed on once; the second Enter buys it.
 var _asked: StringName = &""
 var _color := Color.WHITE
-var _owned: Dictionary = {}
-var _plan: Dictionary = {}
+var _build := WorkshopBuild.new()
 var _phase := Phase.AUTO
 var _car := 0
 var _group := 0
 var _sub := 0
 var _view: Dictionary = {}
+## Colour field that is being mixed freely, also while its colour is one of the swatches.
+var _free := ""
 
 
 ## Opens with the stored build [param owned] of the driven car (factory paint [param color])
@@ -51,9 +54,10 @@ func bought(owned: Dictionary, garage: Dictionary, money: int) -> void:
 		_phase = Phase.AUTO
 	_car = 0
 	_typ = _cars.types[0]
-	_owned = _cars.plan(_typ)
-	_plan = _owned.duplicate(true)
-	stage.show_plan(_plan)
+	_build.start(_cars.plan(_typ))
+	_sub = mini(_sub, maxi(0, _fields().size() - 1))
+	_open_vinyls()
+	stage.show_plan(_build.plan)
 	_render()
 
 
@@ -62,9 +66,8 @@ func _show_car(i: int) -> void:
 	_car = i
 	_asked = &""
 	_typ = _cars.types[i]
-	_owned = _cars.plan(_typ)
-	_plan = _owned.duplicate(true)
-	stage.show_car(_color, _plan)
+	_build.start(_cars.plan(_typ))
+	stage.show_car(_color, _build.plan)
 
 
 func _ready() -> void:
@@ -79,11 +82,14 @@ func _ready() -> void:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(picture)
 	_view = WorkshopView.build(self)
+	mixer.mixed.connect(_mix)
+	vinyls.picked.connect(pick)
+	vinyls.turned.connect(_render)
 	_render()
 
 
 func _fields() -> Array[String]:
-	return WorkshopCatalog.subs_of(_group, _typ)
+	return WorkshopCatalog.subs_of(_group, _typ, _build.plan)
 
 
 func _field() -> String:
@@ -99,6 +105,7 @@ func step_carousel(d: int) -> void:
 			_group = wrapi(_group + d, 0, WorkshopCatalog.GROUPS.size())
 		Phase.UNTER:
 			_sub = wrapi(_sub + d, 0, _fields().size())
+			_open_vinyls()
 			stage.focus(WorkshopCatalog.SUBS[_field()][2])
 	_render()
 
@@ -107,24 +114,48 @@ func step_carousel(d: int) -> void:
 func step_choice(d: int) -> void:
 	if _phase != Phase.UNTER or WorkshopCatalog.SUBS[_field()][3] == "text":
 		return
-	var list := WorkshopCatalog.choices(_field(), _typ)
+	var list := _choices()
 	pick(wrapi(_chosen(list) + d, 0, list.size()))
+
+
+func _choices() -> Array[Dictionary]:
+	if WorkshopCatalog.SUBS[_field()][3] == "motiv":
+		return vinyls.list
+	return WorkshopCatalog.choices(_field(), _typ)
+
+
+## Turns the vinyl list to the motif of the open layer.
+func _open_vinyls() -> void:
+	if _phase == Phase.UNTER and WorkshopCatalog.SUBS[_field()][3] == "motiv":
+		vinyls.open(str(_build.value(_field())))
 
 
 ## Takes choice [param i] of the open sub-category.
 func pick(i: int) -> void:
-	var list := WorkshopCatalog.choices(_field(), _typ)
+	var list := _choices()
 	var value: Variant = list[i]["wert"]
-	if _field() == "hoehe" and int(value) < 2 and int(_plan.get("fahrwerk", 0)) < 2:
+	_free = _field() if list[i].has("frei") else ""
+	if not _free.is_empty():
+		var now := str(_build.value(_field()))
+		value = now if not now.is_empty() else WorkshopMixer.START
+	if _field() == "hoehe" and int(value) < 2 and int(_build.plan.get("fahrwerk", 0)) < 2:
 		value = 2
-	_plan[_field()] = value
-	stage.show_plan(_plan)
+	_build.put(_field(), value)
+	stage.show_plan(_build.plan)
+	_render()
+
+
+## The bars show another colour.
+func _mix(color: String) -> void:
+	_free = _field()
+	_build.put(_field(), color)
+	stage.show_plan(_build.plan)
 	_render()
 
 
 func set_plate(text: String) -> void:
-	_plan["kennzeichen"] = text.to_upper().left(PLATE_MAX)
-	stage.show_plan(_plan)
+	_build.put("kennzeichen", text.to_upper().left(PLATE_MAX))
+	stage.show_plan(_build.plan)
 	WorkshopView.side(self, _view)
 
 
@@ -137,6 +168,7 @@ func enter() -> void:
 	elif _phase == Phase.GRUPPE:
 		_phase = Phase.UNTER
 		_sub = 0
+		_open_vinyls()
 		stage.focus(WorkshopCatalog.SUBS[_field()][2])
 	_render()
 
@@ -158,8 +190,8 @@ func back() -> void:
 		_phase = Phase.GRUPPE
 		stage.focus(WorkshopCatalog.View.SCHRAEG)
 	elif _phase == Phase.GRUPPE:
-		_plan = _owned.duplicate(true)
-		stage.show_plan(_plan)
+		_build.reset()
+		stage.show_plan(_build.plan)
 		_phase = Phase.AUTO
 	else:
 		closed.emit()
@@ -178,15 +210,21 @@ func toast(text: String) -> void:
 
 
 func buy() -> void:
-	if _plan != _owned or not _cars.is_active(_typ):
-		buy_requested.emit(_plan.duplicate(true))
+	if _build.plan != _build.owned or not _cars.is_active(_typ):
+		buy_requested.emit(_build.plan.duplicate(true))
 
 
 func _chosen(list: Array[Dictionary]) -> int:
+	var free := list.size() - 1 if not list.is_empty() and list[-1].has("frei") else -1
+	if free >= 0 and _free == _field():
+		return free
+	var now: Variant = _build.value(_field())
 	for i: int in list.size():
-		if list[i]["wert"] == _plan.get(_field(), list[0]["wert"]):
+		if list[i]["wert"] == now:
 			return i
-	return 0
+	if _field().begins_with("lage_"):
+		return -1  # a motif of another group
+	return free if free >= 0 and not str(now).is_empty() else 0
 
 
 ## Open changes: [[title, price]].
@@ -194,10 +232,7 @@ func changes() -> Array:
 	var out: Array = []
 	if not _cars.is_owned(_typ):
 		out.append([WorkshopCars.name_of(_typ), _cars.price(_typ)])
-	for field: String in WorkshopCatalog.SUBS:
-		if _plan.get(field) != _owned.get(field):
-			var only := WorkshopCatalog.with(_owned, field, _plan.get(field))
-			out.append([WorkshopCatalog.SUBS[field][0], TuningRules.cost(_owned, only)])
+	out.append_array(_build.changes())
 	return out
 
 
@@ -205,40 +240,27 @@ func _render() -> void:
 	if _view.is_empty():
 		return
 	var slots: Array[Dictionary] = []
-	var at := 0
-	match _phase:
-		Phase.AUTO:
-			for typ: StringName in _cars.types:
-				slots.append({"text": WorkshopCars.name_of(typ), "changed": _cars.is_owned(typ)})
-			at = _car
-		Phase.GRUPPE:
-			for g: Array in WorkshopCatalog.GROUPS:
-				slots.append({"icon": g[1], "text": g[0], "changed": _group_changed(g[2])})
-			at = _group
-		Phase.UNTER:
-			for f: String in _fields():
-				var s: Array = WorkshopCatalog.SUBS[f]
-				slots.append({"icon": s[1], "text": s[0], "changed": _plan.get(f) != _owned.get(f)})
-			at = _sub
+	var at := WorkshopView.fill_slots(slots, view_state(), _cars, _fields())
 	WorkshopView.show(self, _view, slots, at)
 	if _phase == Phase.AUTO and not _cars.types.is_empty():
 		(_view["hinweis"] as Label).text = _cars.note(_typ)
 
 
-func _group_changed(fields: Array) -> bool:
-	return fields.any(func(f: String) -> bool: return _plan.get(f) != _owned.get(f))
-
-
 ## Data the view needs for the left list, the stats and the titles.
 func view_state() -> Dictionary:
-	var out := {"phase": _phase, "plan": _plan, "owned": _owned, "cash": cash, "typ": _typ}
+	var out := {"phase": _phase, "plan": _build.plan, "owned": _build.owned, "cash": cash}
+	out["typ"] = _typ
+	out["build"] = _build
+	out["stelle"] = [_car, _group, _sub][_phase]
 	out["titel"] = ["Fahrzeug wählen", "Werkstatt", ""][_phase]
 	if _phase == Phase.UNTER:
 		out["feld"] = _field()
 		out["titel"] = WorkshopCatalog.GROUPS[_group][0]
-		var list := WorkshopCatalog.choices(_field(), _typ)
+		var list := _choices()
 		out["wahl"] = list
 		out["gewaehlt"] = _chosen(list)
+		out["frei"] = not list.is_empty() and list[out["gewaehlt"]].has("frei")
+		out["wert"] = _build.value(_field())
 	match _phase:
 		Phase.AUTO:
 			out["name"] = WorkshopCars.name_of(_typ)
@@ -253,6 +275,9 @@ func _input(event: InputEvent) -> void:
 	if not visible or WorkshopView.typing(_view):
 		return
 	var handled := true
+	if mixer.handle(event) or vinyls.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_left"):
 		step_carousel(-1)
 	elif event.is_action_pressed("ui_right"):

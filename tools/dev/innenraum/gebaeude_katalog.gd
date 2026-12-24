@@ -21,9 +21,13 @@ const FIXED_DOORS := {
 }
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}
-## Shop floors without furniture in the model.
+## Shops and pubs below apartments: open to walk in, so the house is not sold whole
+## ([method FlatDoors.is_house]). Models without furniture of their own get some of this kind.
 const FURNISH := {
 	"haeuser/stadthaus_laden": "laden",
+	"altstadt/haus_baecker": "laden",
+	"altstadt/haus_bar": "lokal",
+	"altstadt/haus_buch": "laden",
 	"kulturmeile/cafe": "lokal",
 	"bahnhofsviertel/imbiss_zeile": "lokal",
 	"bahnhofsviertel/pfandhaus": "laden",

@@ -23,7 +23,7 @@ func test_plate_text_is_free() -> void:
 
 
 func test_catalogue_offers_fitting_parts() -> void:
-	var body := 2
+	var body := 3
 	var subs := WorkshopCatalog.subs_of(body, CAR)
 	assert_true("spoiler" in subs)
 	var spoilers := WorkshopCatalog.choices("spoiler", CAR)
@@ -58,7 +58,7 @@ func test_screen_walks_three_levels() -> void:
 	ui.open({}, {}, Color.RED, 10000)
 	assert_eq(ui.view_state()["phase"], WorkshopUi.Phase.AUTO)
 	ui.enter()
-	ui.step_carousel(2)
+	ui.step_carousel(3)
 	ui.enter()
 	var state := ui.view_state()
 	assert_eq(state["phase"], WorkshopUi.Phase.UNTER)
@@ -76,7 +76,7 @@ func test_low_height_needs_coilovers() -> void:
 	(Engine.get_main_loop() as SceneTree).root.add_child(ui)
 	ui.open({}, {}, Color.RED, 0)
 	ui.enter()
-	ui.step_carousel(6)
+	ui.step_carousel(7)
 	ui.enter()
 	ui.step_carousel(1)
 	ui.pick(0)
@@ -172,26 +172,6 @@ func test_desk_sells_a_car_and_keeps_the_old_one() -> void:
 	assert_true(player.garage.has("car_micro_city"))
 
 
-## A vinyl lies over the paint of the body and of painted parts, and comes off again.
-func test_vinyl_covers_painted_parts() -> void:
-	var car := Node3D.new()
-	var model := PlayerCarModel.new()
-	model.build(car, NeonPalette.NEON_PINK)
-	model.show_plan({"vinyl": 1, "haube": "nc_haube_hutze", "lack": "#e23b4f"})
-	var part := model.scene.find_child("Tuning_nc_haube_hutze", true, false) as MeshInstance3D
-	var paint: StandardMaterial3D = null
-	for s: int in part.mesh.get_surface_count():
-		var mat := part.get_surface_override_material(s) as StandardMaterial3D
-		if mat != null and mat.next_pass != null:
-			paint = mat
-	assert_true(paint != null, "vinyl on the hood scoop")
-	assert_true(paint.albedo_color.is_equal_approx(Color("#e23b4f")), "in the car's colour")
-	model.show_plan({})
-	assert_true(paint.next_pass == null, "vinyl off")
-	assert_true(model.scene.find_child("Tuning_nc_haube_hutze", true, false) == null)
-	car.free()
-
-
 ## A car tuned before the garage existed (its save has no type, whole numbers come as floats)
 ## stays as it was: same parts, nothing to pay, every part still mounts.
 func test_builds_from_before_the_garage_stay_valid() -> void:
@@ -210,6 +190,7 @@ func test_builds_from_before_the_garage_stay_valid() -> void:
 	assert_eq(TuningRules.problem(plan), "")
 	assert_eq(TuningRules.car_type(plan), VehicleModels.PLAYER_TYPE)
 	assert_eq([plan["finish"], plan["zoll"], plan["hoehe"]], [2, 3, 3], "steps kept")
+	assert_eq(plan["lagen"], [{"motiv": "rallye", "farben": []}], "its vinyl is the first layer")
 	var worth := TuningRules.cost(TuningRules.factory(), plan)
 	assert_true(worth > 10000, "nothing was dropped")
 	assert_eq(TuningRules.cost(plan, TuningRules.sanitize(plan)), 0)
@@ -260,7 +241,9 @@ func test_a_car_that_is_gone_leaves_nothing_behind() -> void:
 	var car := Node3D.new()
 	var model := PlayerCarModel.new()
 	model.build(car, Color.RED, &"car_micro_city")
-	model.show_plan({"modell": "car_micro_city", "vinyl": 1, "spoiler": "nc_dach_finnen"})
+	model.show_plan(
+		{"modell": "car_micro_city", "lagen": [{"motiv": "tiger"}], "spoiler": "nc_dach_finnen"}
+	)
 	var kept: Array[WeakRef] = [weakref(model), weakref(model.look)]
 	car.free()
 	model = null

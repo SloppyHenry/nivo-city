@@ -51,12 +51,14 @@ static func read(root: Node3D) -> Array[Dictionary]:
 		var hit := _hit(mi, outer) if by_angle else _pattern.search(mi.name)
 		if hit == null or mi.mesh == null:
 			continue
+		var angle := float(GlbMeta.extras(mi).get(ANGLE, DEFAULT_ANGLE))
+		if is_zero_approx(angle):  # no room to swing: stays shut and blocks like a wall
+			continue
 		if _pattern.search(mi.name) == null:
 			if _on_facade(root, mi, entrances) or not _hinged(mi.mesh.get_aabb()):
 				continue
 		var stairs := not hit.get_string(1).is_empty()
 		var center := mi.mesh.get_aabb().get_center()
-		var angle := float(GlbMeta.extras(mi).get(ANGLE, DEFAULT_ANGLE))
 		(
 			out
 			. append(
