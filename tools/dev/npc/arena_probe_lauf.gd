@@ -10,13 +10,16 @@ const NOON := 900.0
 const DOORS := 1356.0
 ## What is left out in turns when measuring, how often, frames to settle and frames measured.
 const PARTS: Array[String] = ["ohne Menge", "ohne Figuren", "ohne Publikum"]
+const FITTINGS: Array[String] = ["ohne Sitze", "ohne Möbel"]
+## Lamps of [ArenaLight] by the view that shows them, left out one by one and all together.
+const LAMPS := {"saal_hinten": "hall", "rang": "hall", "foyer": "foyer"}
 const ROUNDS := 25
 const SETTLE := 6
 const PER_ROUND := 20
 ## Where the arena is tried out while the map has none.
 const SPOT := {"typ": Arena.PROP, "x": 551.5, "z": -264.0, "rot": 90.0}
 ## Views whose frame time is measured.
-const TIMED: Array[String] = ["saal_hinten", "rang", "buehne", "menge"]
+const TIMED: Array[String] = ["foyer", "saal_hinten", "rang", "buehne", "menge"]
 ## Pictures: name, eye and goal in the hall's space.
 const VIEWS := {
 	"vorplatz": [Vector3(18, 7, -104), Vector3(0, 14, -40)],
@@ -129,11 +132,12 @@ func _times(label: String) -> void:
 	var show := _hall.get_node("Programm") as ArenaShow
 	var people := show.audience.counts()
 	var all_ms: Array[float] = []
+	var parts := _parts(label)
 	var cost := {}
 	for round_no: int in ROUNDS:
 		var whole := await _round(show, "alles")
 		all_ms.append(whole.x)
-		for part: String in PARTS:
+		for part: String in parts:
 			var less := await _round(show, part)
 			# Once more with everything: the mean of before and after takes out a drift.
 			var after := await _round(show, "alles")
@@ -146,7 +150,7 @@ func _times(label: String) -> void:
 			% [label, people.x, people.y, _middle(all_ms, 0.5), _load()]
 		)
 	)
-	for part: String in PARTS:
+	for part: String in parts:
 		var ms: Array = cost[part].map(func(v: Vector2) -> float: return v.x)
 		var gpu: Array = cost[part].map(func(v: Vector2) -> float: return v.y)
 		print(
@@ -157,11 +161,22 @@ func _times(label: String) -> void:
 		)
 
 
+## What is left out in the view [param label].
+func _parts(label: String) -> Array[String]:
+	var out: Array[String] = PARTS + FITTINGS
+	if LAMPS.has(label):
+		out.append("ohne Lampen")
+		for i: int in (_hall.light.get(LAMPS[label]) as Array).size():
+			out.append("ohne Lampe %d" % (i + 1))
+	return out
+
+
 ## Medians of one round with [param part]: frame and graphics time (ms).
 func _round(show: ArenaShow, part: String) -> Vector2:
 	var view := (_hall.get_viewport() as SubViewport).get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view, true)
 	_leave_out(show, part)
+	_switch_lamps(part)
 	for k: int in SETTLE:
 		await get_tree().process_frame
 	var ms := []
@@ -180,9 +195,18 @@ static func _load() -> String:
 	return "unbekannt" if f == null else f.get_line().get_slice(" ", 0)
 
 
+## All lamps of the plain light on but those [param part] names (in the view's own room).
+func _switch_lamps(part: String) -> void:
+	for group: Array in [_hall.light.hall, _hall.light.foyer]:
+		for i: int in group.size():
+			(group[i] as Light3D).visible = part not in ["ohne Lampen", "ohne Lampe %d" % (i + 1)]
+
+
 func _leave_out(show: ArenaShow, part: String) -> void:
 	var audience := show.audience
-	var all := part == "alles"
+	var all := part not in PARTS
+	_hall.get_node("Sitze").visible = part != "ohne Sitze"
+	_hall.get_node("Einrichtung").visible = part != "ohne Möbel"
 	audience.get_node("Menge").visible = all or part == "ohne Figuren"
 	for n: Node in audience.get_children():
 		if n is NightFigure:
