@@ -32,7 +32,7 @@ func _init() -> void:
 	_opening.size = MetroLayout.OPENING
 	_spot.visible = false
 	_spot.mesh = _disc
-	_spot.material_override = MetroLooks.plate(Color(NeonPalette.NEON_GREEN, 0.5), 15)
+	_spot.material_override = MetroLooks.plate(Color(NeonPalette.NEON_GREEN, 0.5), 17)
 	add_child(_spot)
 
 

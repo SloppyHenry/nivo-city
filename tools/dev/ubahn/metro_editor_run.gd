@@ -33,6 +33,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _frames(150)
+	# A window on a sleeping screen would only get one frame per second.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 60
 	_bm = current_scene.get_node("BuildMode") as BuildMode
 	TestKarte.setup(_bm, "ubahn")
 	while not _bm.roads.store.is_ready():

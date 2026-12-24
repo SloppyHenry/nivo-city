@@ -10,11 +10,14 @@ const RIBBON_HALF := 2.4
 const RIBBON_Y := 0.14
 const PLATE_Y := 0.18
 const HALL_WIDTH := 16.4
+## Dark rim around bands and outlines, so that they stand out on light streets (m).
+const RIM := 1.1
+const RIM_ALPHA := 0.8
 ## Time to go down or up again (s).
 const GLIDE := 0.45
 ## Strength of the bands and outlines on the street, and what is left of them from below.
-const BAND_ALPHA := 0.7
-const PLATE_ALPHA := 0.38
+const BAND_ALPHA := 0.9
+const PLATE_ALPHA := 0.6
 const BELOW_ALPHA := 0.12
 
 var native: RefCounted
@@ -35,10 +38,11 @@ var _saved: Dictionary[int, bool] = {}
 var _veil := MetroLooks.veil()
 var _solid := MetroLooks.xray()
 var _ghost := MetroLooks.xray()
-var _band := MetroLooks.plate(NeonPalette.NEON_CYAN, 12)
-var _plate := MetroLooks.plate(NeonPalette.NEON_CYAN, 13)
+var _rim := MetroLooks.plate(NeonPalette.NIGHT_SKY, 12)
+var _band := MetroLooks.plate(NeonPalette.NEON_CYAN, 13)
+var _plate := MetroLooks.plate(NeonPalette.NEON_CYAN, 14)
 ## Outline of the station being placed: green, yellow or red.
-var _wish := MetroLooks.plate(NeonPalette.NEON_GREEN, 14)
+var _wish := MetroLooks.plate(NeonPalette.NEON_GREEN, 15)
 
 
 func _ready() -> void:
@@ -126,6 +130,7 @@ func _fade() -> void:
 	var t := soft()
 	marks.depth = t
 	_band.albedo_color.a = lerpf(BAND_ALPHA, BELOW_ALPHA, t)
+	_rim.albedo_color.a = lerpf(RIM_ALPHA, 0.0, t)
 	_plate.albedo_color.a = lerpf(PLATE_ALPHA, BELOW_ALPHA, t)
 	_wish.albedo_color.a = lerpf(0.55, 0.3, t)
 	_veil.visible = t > 0.02
@@ -143,11 +148,12 @@ func _piece(i: int) -> Node3D:
 	tunnel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tunnel.visible = soft() > 0.02
 	root.add_child(tunnel)
-	var band := MeshInstance3D.new()
-	band.mesh = MetroLooks.mesh(native.call(&"ribbon", i, RIBBON_HALF, RIBBON_Y, colors))
-	band.material_override = _band
-	band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(band)
+	for half: float in [RIBBON_HALF, RIBBON_HALF + RIM]:
+		var band := MeshInstance3D.new()
+		band.mesh = MetroLooks.mesh(native.call(&"ribbon", i, half, RIBBON_Y, colors))
+		band.material_override = _band if half == RIBBON_HALF else _rim
+		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(band)
 	add_child(root)
 	return root
 
@@ -197,13 +203,14 @@ func _hall(id: int, length: float) -> Node3D:
 		mi.material_override = _solid
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		body.add_child(mi)
-	var plate := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(HALL_WIDTH, length)
-	plate.mesh = plane
-	plate.material_override = _plate
-	plate.position.y = MetroLayout.STREET + PLATE_Y
-	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(plate)
+	for rim: float in [0.0, RIM * 2.0]:
+		var plate := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(HALL_WIDTH + rim, length + rim)
+		plate.mesh = plane
+		plate.material_override = _plate if rim == 0.0 else _rim
+		plate.position.y = MetroLayout.STREET + PLATE_Y
+		plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(plate)
 	add_child(root)
 	return root

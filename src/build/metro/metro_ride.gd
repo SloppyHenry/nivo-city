@@ -68,7 +68,7 @@ static func _far(s: MetroLayout.Shaft, p: Vector2) -> float:
 	return Vector2(s.xf.origin.x, s.xf.origin.z).distance_to(p)
 
 
-## Streets, terrain and block ground near [param spots] get their openings, or close them.
+## Streets, terrain, block ground and paving near [param spots] get their openings, or close them.
 static func _cut(m: BuildMode, spots: PackedVector2Array) -> void:
 	var tiles := {}
 	var road_tiles := {}
@@ -87,6 +87,11 @@ static func _cut(m: BuildMode, spots: PackedVector2Array) -> void:
 	var life := _life(m)
 	if life.ground != null:
 		life.ground.show_ground(life.ground.data)
+	# Paving between houses and sidewalk ([BuildingApron]).
+	for n: Node in m.terrain.view.get_parent().find_children("Vorplatz", "", true, false):
+		var houses := n.get_parent() as CityBuildings
+		if houses != null:
+			(n as MeshInstance3D).mesh = BuildingApron.mesh(houses.placements)
 
 
 ## A new [MetroWorld] in place of the old one, and solid railings.
