@@ -102,6 +102,25 @@ func test_the_server_keeps_doors_and_the_light_of_the_room() -> void:
 	assert_eq(str(_press(core, "k1", "tuer_kuehl")["typ"]), GameMessage.FEHLER, "not from afar")
 
 
+func test_one_player_per_shower_and_everyone_inside_sees_it() -> void:
+	if not HomeRules.available():
+		return
+	var core := _core()
+	core.handle(GameMessage.hello(2, "ben", "Ben"))
+	core.record("ben").place = ServerPlace.home_of("anna")
+	_add(core, "dusche_kabine", "d1")
+	var told := false
+	for m: Dictionary in core.handle(HomeMessage.use_part(21, "anna", "anna", "d1", "")):
+		if str(m["spieler_id"]) == "ben" and str(m["typ"]) == HomeMessage.WOHNUNG_STAND:
+			told = str((m["stand"]["belegt"] as Dictionary).get("d1", "")) == "anna"
+	assert_true(told, "Ben sees Anna in the shower")
+	var second := core.handle(HomeMessage.use_part(22, "ben", "anna", "d1", ""))
+	assert_eq(str(second[0]["typ"]), GameMessage.FEHLER, "taken")
+	assert_eq(str(_press(core, "d1", "").get("wirkung", "")), "aufstehen")
+	second = core.handle(HomeMessage.use_part(23, "ben", "anna", "d1", ""))
+	assert_eq(str(second[0].get("wirkung", "")), "duschen", "free again")
+
+
 func test_the_view_picks_the_control() -> void:
 	if not HomeRules.available():
 		return
