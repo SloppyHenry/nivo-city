@@ -73,6 +73,8 @@ def printed(glb: Path) -> list[str]:
             return []
         data = json.loads(f.read(struct.unpack("<I", head[12:16])[0]))
     names = {m.get("name", "") for m in data.get("materials", [])}
+    if glb.parent.name in OWN_PICTURES:
+        names = {n for n in names if not n.startswith(PICTURE)}
     return sorted(n for n in names if shared(n))
 
 
@@ -144,7 +146,6 @@ def main() -> int:
                 shutil.copyfile(source, atlas)
                 print("copied:", atlas.relative_to(REPO))
     models = {g: printed(g) for g in sorted((REPO / "assets" / "models").rglob("*.glb"))}
-    models = {g: names for g, names in models.items() if g.parent.name not in OWN_PICTURES}
     models = {g: names for g, names in models.items() if names}
     for glb, names in models.items():
         problem = link(glb, names, not args.check)
