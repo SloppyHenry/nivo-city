@@ -3,11 +3,12 @@ extends Resource
 ## Disk cache per building model (`user://cache/modelle/`): merged near and
 ## far meshes plus metadata. On a warm start this saves reading back the GLB meshes
 ## ([method Mesh.surface_get_arrays]), which costs seconds with a window (Metal).
-## Key: [constant PlanCache.CACHE_VERSION], model path, GLB size, outside tiles and far match.
+## Key: [constant PlanCache.CACHE_VERSION], model path, GLB size, outside tiles,
+## corner stones and far match.
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 10
+const MESH_VERSION := 11
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
@@ -65,6 +66,8 @@ static func _path(glb: String, language: String = "") -> String:
 	)
 	leaves += ",".join(StationCars.gate_names(key))
 	leaves += str(FacadeTiles.of(key))
+	var stones := CornerStones.of(key)
+	leaves += "" if stones.is_empty() else str(CornerStones.PROUD_M) + str(stones)
 	var lang: String = language if not language.is_empty() else AssetLanguage.active()
 	var id := (
 		"%d.%d|%s|%d|%s|%s|%s|%s"
