@@ -18,6 +18,9 @@ const LID_SPEED := 1.6
 ## Length and height (m) that still fit into the standard views.
 const FULL_LENGTH := 5.0
 const FULL_HEIGHT := 1.75
+## Taller cars (m) sit lower in the picture, so the title bar leaves the roof free.
+const LOW_ROOF := 1.35
+const LIFT := 0.8
 ## Soft lights around the turntable, so paint and parts are clear from every view:
 ## position, energy.
 const FILL: Array = [
@@ -51,6 +54,7 @@ var _lid_open := 0.0
 var _lid_goal := 0.0
 ## Longer and taller cars are seen from farther away (1 = a compact coupé).
 var _size := 1.0
+var _lift := Vector3.ZERO
 
 
 func _init() -> void:
@@ -80,6 +84,7 @@ func show_car(color: Color, plan: Dictionary) -> void:
 	car_model.show_plan(plan)
 	var body := car_model.model
 	_size = maxf(1.0, maxf(body.laenge_m / FULL_LENGTH, body.hoehe_m / FULL_HEIGHT))
+	_lift = Vector3.UP * maxf(0.0, body.hoehe_m - LOW_ROOF) * LIFT
 	_lid = null
 	for name: String in LIDS:
 		if _lid == null:
@@ -102,9 +107,10 @@ func focus(view: int) -> void:
 
 func _process(delta: float) -> void:
 	var k := 1.0 - exp(-CAM_SPEED * delta)
-	var at: Vector3 = _goal[1] + (_goal[0] - _goal[1]) * _size
+	var look: Vector3 = _goal[1] + _lift
+	var at: Vector3 = look + (_goal[0] - _goal[1]) * _size
 	_cam.position = _cam.position.lerp(at, k)
-	_look = _look.lerp(_goal[1], k)
+	_look = _look.lerp(look, k)
 	_cam.look_at(_look)
 	if _lid != null and not is_equal_approx(_lid_open, _lid_goal):
 		_lid_open = move_toward(_lid_open, _lid_goal, delta * LID_SPEED)

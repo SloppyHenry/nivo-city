@@ -241,6 +241,7 @@ func test_other_players_see_the_new_car() -> void:
 	assert_eq(parked.points().size(), 1, "and only once")
 	parked.free()
 	var driver := RemotePlayer.new()
+	driver.setup("p2", "Ben")
 	driver.mode = PlayerModeSwitch.Mode.AUTO
 	driver.car_plan = TuningRules.sanitize({})
 	driver._show_car(true)
