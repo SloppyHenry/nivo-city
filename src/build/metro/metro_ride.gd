@@ -60,6 +60,9 @@ func start(m: BuildMode, near: Vector2) -> bool:
 func arrive(modes: PlayerModeSwitch) -> void:
 	if _spot.is_empty():
 		return
+	# The car stays where it is: `put` would park it at the stairs.
+	if modes.mode == PlayerModeSwitch.Mode.AUTO:
+		modes.leave_car()
 	modes.put(_spot["pos"] as Vector2, float(_spot["yaw"]), PlayerModeSwitch.Mode.FUSS)
 	_spot = {}
 

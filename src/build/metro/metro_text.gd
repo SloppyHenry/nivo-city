@@ -39,12 +39,7 @@ static func track(state: Dictionary) -> String:
 
 
 static func is_bad(state: Dictionary, trouble: Dictionary) -> bool:
-	return (
-		bool(state["blocked"])
-		or bool(state["clash"])
-		or bool(state["led"])
-		or bool(trouble.get("error", false))
-	)
+	return bool(state["blocked"]) or bool(state["clash"]) or bool(trouble.get("error", false))
 
 
 ## Rail top [param y] below a surface at [param ground].
