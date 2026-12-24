@@ -36,6 +36,8 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frame += 1
+	if _frame % 100 == 0:
+		print("STRASSE Bild %d nach %d s" % [_frame, Time.get_ticks_msec() / 1000])
 	if _frame < _next:
 		return false
 	if _cam == null:
