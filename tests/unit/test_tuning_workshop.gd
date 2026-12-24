@@ -55,7 +55,7 @@ func test_plates_sit_on_the_plate_nodes() -> void:
 func test_screen_walks_three_levels() -> void:
 	var ui := WorkshopUi.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(ui)
-	ui.open({}, Color.RED, 10000)
+	ui.open({}, {}, Color.RED, 10000)
 	assert_eq(ui.view_state()["phase"], WorkshopUi.Phase.AUTO)
 	ui.enter()
 	ui.step_carousel(2)
@@ -74,7 +74,7 @@ func test_screen_walks_three_levels() -> void:
 func test_low_height_needs_coilovers() -> void:
 	var ui := WorkshopUi.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(ui)
-	ui.open({}, Color.RED, 0)
+	ui.open({}, {}, Color.RED, 0)
 	ui.enter()
 	ui.step_carousel(6)
 	ui.enter()
@@ -82,3 +82,111 @@ func test_low_height_needs_coilovers() -> void:
 	ui.pick(0)
 	assert_eq(int(ui.view_state()["plan"]["hoehe"]), 2, "Ohne Gewinde nur bis -20 mm")
 	ui.queue_free()
+
+
+## Every car for sale has a name, a model, its own parts for every slot it offers and a
+## readable, unique name for each of them.
+func test_cars_for_sale_are_complete() -> void:
+	if not TuningRules.available():
+		return
+	var cars := TuningRules.cars()
+	assert_eq(cars.size(), 18)
+	assert_eq(str(cars[0][0]), String(VehicleModels.PLAYER_TYPE), "first car is free")
+	for entry: Array in cars:
+		var typ := StringName(str(entry[0]))
+		assert_true(WorkshopCars.NAMES.has(String(typ)), "name of %s" % typ)
+		assert_true(VehicleModels.model(typ) != null, "model of %s" % typ)
+		for field: String in ["haube", "kotfluegel", "ruecklicht", "kofferraum", "felge"]:
+			var names := {}
+			for choice: Dictionary in WorkshopCatalog.choices(field, typ):
+				names[choice["name"]] = true
+			# The bulli has its engine in the back: no hood to change.
+			if field != "haube" or typ != &"car_retro_bulli":
+				assert_true(names.size() >= 2, "%s for %s" % [field, typ])
+			assert_eq(names.size(), WorkshopCatalog.choices(field, typ).size(), "unique " + field)
+
+
+func test_every_offered_part_is_allowed() -> void:
+	if not TuningRules.available():
+		return
+	for entry: Array in TuningRules.cars():
+		var typ := StringName(str(entry[0]))
+		for field: String in CarParts.SLOTS + ["felge"]:
+			for id: String in CarParts.parts_for(typ, [field] as Array[String]):
+				var plan := TuningRules.sanitize({"modell": String(typ), field: id})
+				assert_eq(TuningRules.problem(plan), "", id)
+				assert_true(TuningRules.cost(TuningRules.factory(), plan) > 0, "price of " + id)
+
+
+## Another car: the first Enter asks, the second one buys; owned cars come out at once.
+func test_screen_buys_and_swaps_cars() -> void:
+	if not TuningRules.available():
+		return
+	var ui := WorkshopUi.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(ui)
+	var wishes: Array[Dictionary] = []
+	ui.buy_requested.connect(func(plan: Dictionary) -> void: wishes.append(plan))
+	ui.open({}, {"car_roadster": {"spoiler": "nc_heck_ducktail"}}, Color.RED, 9500)
+	ui.step_carousel(1)
+	assert_eq(ui.view_state()["typ"], &"car_roadster", "own cars come first")
+	ui.enter()
+	assert_eq(wishes.size(), 1, "an owned car needs no second Enter")
+	assert_eq(str(wishes[0]["spoiler"]), "nc_heck_ducktail", "with its build")
+	ui.step_carousel(1)
+	assert_eq(ui.view_state()["typ"], &"car_micro_city", "then the cheapest one for sale")
+	assert_eq(int(ui.changes()[0][1]), 9000)
+	ui.enter()
+	assert_eq(wishes.size(), 1, "first Enter only asks")
+	ui.enter()
+	assert_eq(wishes.size(), 2)
+	ui.step_carousel(1)
+	ui.enter()
+	ui.enter()
+	assert_eq(wishes.size(), 2, "too expensive")
+	ui.queue_free()
+
+
+## The server books the price, keeps the old car in the garage and remembers it all.
+func test_desk_sells_a_car_and_keeps_the_old_one() -> void:
+	if not TuningRules.available():
+		return
+	var core := ServerCore.new()
+	var player := PlayerRecord.new("p1")
+	player.leben = {"fahrzeuge": [{"typ": "eauto", "modell": "car_jdm_coupe"}]}
+	player.car = TuningRules.sanitize({"spoiler": "nc_heck_ducktail"})
+	player.wallet.cash = 10000
+	var wish := {"modell": "car_micro_city"}
+	TuningDesk.answer(core, TuningMessage.tune(1, "p1", {"modell": "car_neon_coupe"}), player)
+	assert_eq(TuningRules.car_type(player.car), VehicleModels.PLAYER_TYPE, "too expensive")
+	TuningDesk.answer(core, TuningMessage.tune(2, "p1", wish), player)
+	assert_eq(TuningRules.car_type(player.car), &"car_micro_city")
+	assert_eq(player.wallet.cash, 1000)
+	assert_eq(str(player.leben["fahrzeuge"][0]["modell"]), "car_micro_city")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(player.to_dict()))
+	var profile := ServerSections.profile(saved["profil"])
+	var old: Dictionary = profile["garage"]["car_jdm_coupe"]
+	assert_eq(str(old["spoiler"]), "nc_heck_ducktail", "kept with its parts, also in a save")
+	TuningDesk.answer(core, TuningMessage.tune(3, "p1", old), player)
+	assert_eq(TuningRules.car_type(player.car), VehicleModels.PLAYER_TYPE)
+	assert_eq(player.wallet.cash, 1000, "swapping is free")
+	assert_true(player.garage.has("car_micro_city"))
+
+
+## A vinyl lies over the paint of the body and of painted parts, and comes off again.
+func test_vinyl_covers_painted_parts() -> void:
+	var car := Node3D.new()
+	var model := PlayerCarModel.new()
+	model.build(car, NeonPalette.NEON_PINK)
+	model.show_plan({"vinyl": 1, "haube": "nc_haube_hutze", "lack": "#e23b4f"})
+	var part := model.scene.find_child("Tuning_nc_haube_hutze", true, false) as MeshInstance3D
+	var paint: StandardMaterial3D = null
+	for s: int in part.mesh.get_surface_count():
+		var mat := part.get_surface_override_material(s) as StandardMaterial3D
+		if mat != null and mat.next_pass != null:
+			paint = mat
+	assert_true(paint != null, "vinyl on the hood scoop")
+	assert_true(paint.albedo_color.is_equal_approx(Color("#e23b4f")), "in the car's colour")
+	model.show_plan({})
+	assert_true(paint.next_pass == null, "vinyl off")
+	assert_true(model.scene.find_child("Tuning_nc_haube_hutze", true, false) == null)
+	car.free()

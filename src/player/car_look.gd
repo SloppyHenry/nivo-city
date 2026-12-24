@@ -1,8 +1,8 @@
 class_name CarLook
 extends RefCounted
 ## Shows a build plan ([TuningRules]) on a loaded [PlayerCarModel]: paint and finish, headlight
-## colour, window tint, rim size, ride height, licence plates and underglow. Body parts
-## (spoilers, bumpers, skirts, rims) come from [CarParts]. Display only, the same for the own
+## colour, window tint, ride height, licence plates and underglow. Body parts come from
+## [CarParts], rims from [CarRims], vinyls from [CarVinyl]. Display only, the same for the own
 ## car, other players' cars and the workshop preview.
 
 ## Finish index -> roughness and metallic of the paint.
@@ -22,9 +22,19 @@ const GLOW_ENERGY := 2.2
 const GLOW_RANGE := 3.0
 ## Glow energy of a recoloured headlight.
 const HEADLIGHT_ENERGY := 2.0
+## Second paint colours this close in hue to the paint are a shade of it (sills); others such as
+## a black roof keep their own colour.
+const SHADE_HUE := 0.06
+const SHADE_SATURATION := 0.15
 
 var _model: PlayerCarModel
 var _paint: Array[StandardMaterial3D] = []
+## Shades of the paint: material -> brightness relative to it.
+var _shades: Dictionary = {}
+var _second: Array[StandardMaterial3D] = []
+## Paint of the car as built (the model's own and the one shown without a plan).
+var _model_paint := Color.WHITE
+var _base := Color.WHITE
 var _heads: Array[StandardMaterial3D] = []
 var _glass: Array[StandardMaterial3D] = []
 var _glass_base: Array[Color] = []
@@ -32,6 +42,8 @@ var _wheel_y: Array[float] = []
 var _plates: Array[Label3D] = []
 var _glow: OmniLight3D
 var _parts := CarParts.new()
+var _rims := CarRims.new()
+var _vinyl := CarVinyl.new()
 
 
 ## Takes the materials of [param model] apart once; [param car] holds plates and glow.
@@ -45,7 +57,8 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 			if mat == null:
 				continue
 			var role := str(roles.get(mi.mesh.surface_get_material(s).resource_name, ""))
-			_sort(mat, mi.mesh.surface_get_material(s).resource_name, role, mi)
+			_sort(mat, mi, s, role)
+	_find_shades()
 	for w: Node3D in model.wheels:
 		_wheel_y.append(w.position.y)
 	for end: String in ["vorn", "hinten"]:
@@ -56,16 +69,23 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 	_glow.omni_range = GLOW_RANGE
 	_glow.visible = false
 	car.add_child(_glow)
+	_vinyl.setup(model.model.typ)
 	_parts.setup(model)
+	_parts.mounted = CarVinyl.place.bind(model.scene)
+	if not _paint.is_empty():
+		_parts.paint = _paint[0]
+	_rims.setup(model)
 
 
 ## Shows [param plan] ([param values] from [method TuningRules.values]).
 func apply(plan: Dictionary, values: Dictionary) -> void:
 	var paint := str(plan.get("lack", ""))
 	var finish := clampi(int(plan.get("finish", 1)), 0, FINISH_ROUGH.size() - 1)
-	for mat: StandardMaterial3D in _paint:
-		if not paint.is_empty():
-			mat.albedo_color = Color(paint)
+	var body := Color(paint) if not paint.is_empty() else _base
+	for mat: StandardMaterial3D in _paint + _shades.keys():
+		mat.albedo_color = body
+		if _shades.has(mat):
+			mat.albedo_color.v = body.v * float(_shades[mat])
 		mat.roughness = FINISH_ROUGH[finish]
 		mat.metallic = FINISH_METAL[finish]
 	var head := str(plan.get("licht", ""))
@@ -76,7 +96,8 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 	for i: int in _glass.size():
 		_glass[i].albedo_color = _glass_base[i] * Color(tint, tint, tint, 1.0)
 	var lift := float(values.get("hoehe_m", 0.0))
-	var scale := float(values.get("rad", 1.0))
+	var size := float(values.get("rad", 1.0))
+	var scale := CarRims.wheel_scale(size)
 	_model.scene.position.y = lift + (scale - 1.0) * _model.model.radius()
 	for i: int in _model.wheels.size():
 		_model.wheels[i].scale = Vector3.ONE * scale
@@ -90,6 +111,20 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 		_glow.light_color = Color(glow)
 		_glow.light_energy = GLOW_ENERGY
 	_parts.apply(plan)
+	_rims.apply(plan, size)
+	for mat: StandardMaterial3D in _paint:
+		_vinyl.apply(plan, mat)
+
+
+## Which second paint colours are shades of the paint and how bright.
+func _find_shades() -> void:
+	for mat: StandardMaterial3D in _second:
+		var own := mat.albedo_color
+		var apart := absf(own.h - _model_paint.h)
+		if minf(apart, 1.0 - apart) > SHADE_HUE:
+			continue
+		if minf(own.s, _model_paint.s) > SHADE_SATURATION:
+			_shades[mat] = own.v / maxf(0.01, _model_paint.v)
 
 
 ## A private copy of surface [param s] (shared materials are copied once).
@@ -106,12 +141,19 @@ func _own(mi: MeshInstance3D, s: int, seen: Dictionary) -> StandardMaterial3D:
 
 
 ## Paint (`lack`/`lack2`), headlights (white glow without a role) and glass.
-func _sort(mat: StandardMaterial3D, name: String, role: String, mi: MeshInstance3D) -> void:
+func _sort(mat: StandardMaterial3D, mi: MeshInstance3D, s: int, role: String) -> void:
+	var name := mi.mesh.surface_get_material(s).resource_name
 	if _model.wheels.any(func(w: Node3D) -> bool: return w.is_ancestor_of(mi) or w == mi):
 		return
-	if role == "lack" or role == "lack2":
+	if role == "lack":
+		CarVinyl.place(mi, _model.scene)
 		if not _paint.has(mat):
 			_paint.append(mat)
+			_base = mat.albedo_color
+			_model_paint = (mi.mesh.surface_get_material(s) as StandardMaterial3D).albedo_color
+	elif role == "lack2":
+		if not _second.has(mat):
+			_second.append(mat)
 	elif name.begins_with("vx_glas_"):
 		if not _glass.has(mat):
 			_glass.append(mat)

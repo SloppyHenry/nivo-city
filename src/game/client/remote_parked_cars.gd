@@ -33,7 +33,11 @@ func set_spot(player_id: String, spot: Dictionary) -> void:
 func set_plan(player_id: String, plan: Dictionary) -> void:
 	_plans[player_id] = plan
 	var car: Node3D = _cars.get(player_id)
-	if car != null:
+	if car != null and _type_of(car) != TuningRules.car_type(plan):
+		var at := {"x": car.position.x, "z": car.position.z, "yaw": car.get_meta(&"yaw", 0.0)}
+		_drop(player_id)
+		set_spot(player_id, at)
+	elif car != null:
 		(car.get_meta(&"model") as PlayerCarModel).show_plan(plan)
 
 
@@ -81,7 +85,8 @@ func _build(player_id: String) -> Node3D:
 	var car := Node3D.new()
 	car.name = "Geparkt_%s" % player_id.validate_node_name()
 	var parts := PlayerCarModel.new()
-	parts.build(car, VehicleParts.random_color(rng))
+	var typ := TuningRules.car_type(_plans.get(player_id, {}))
+	parts.build(car, VehicleParts.random_color(rng), typ)
 	for light: Light3D in car.find_children("*", "Light3D", true, false):
 		light.visible = false
 	car.set_meta(&"model", parts)
@@ -89,6 +94,10 @@ func _build(player_id: String) -> Node3D:
 	add_child(car)
 	_cars[player_id] = car
 	return car
+
+
+static func _type_of(car: Node3D) -> StringName:
+	return (car.get_meta(&"model") as PlayerCarModel).model.typ
 
 
 func _drop(player_id: String) -> void:

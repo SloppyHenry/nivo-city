@@ -99,7 +99,8 @@ func show_state(state: ClientState) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = state.player_id.hash()
 	_color = VehicleParts.random_color(rng)
-	drive.park_own(_color, Vector2(float(spot["x"]), float(spot["z"])), float(spot["yaw"]))
+	var at := Vector2(float(spot["x"]), float(spot["z"]))
+	drive.park_own(_color, at, float(spot["yaw"]), TuningRules.car_type(state.car_plan))
 	if drive.own != null and drive.own.shown_plan != state.car_plan:
 		drive.own.apply_plan(state.car_plan)
 

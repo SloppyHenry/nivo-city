@@ -5,7 +5,7 @@ extends RefCounted
 ## ([method TuningRules.cost]); the camera view per sub-category from [member View].
 
 ## Where the workshop camera looks while a sub-category is open ([WorkshopStage]).
-enum View { SCHRAEG, VORN, HINTEN, SEITE, RAD, DACH, INNEN }
+enum View { SCHRAEG, VORN, HINTEN, SEITE, RAD, DACH, INNEN, HAUBE, KOFFER }
 
 const PAINT: Array[String] = [
 	"#e23b4f",
@@ -48,7 +48,11 @@ const SUBS: Dictionary = {
 	"bumper_vorn": ["BUMPER VORN", "skirt", View.VORN, "teil", ["bumper_vorn"]],
 	"bumper_hinten": ["BUMPER HINTEN", "skirt", View.HINTEN, "teil", ["bumper_hinten"]],
 	"schweller": ["SCHWELLER", "skirt", View.SEITE, "teil", ["schweller"]],
-	"dachhutze": ["DACHHUTZE", "spoiler", View.DACH, "teil", ["dachhutze"]],
+	"dachhutze": ["DACH", "spoiler", View.DACH, "teil", ["dachhutze"]],
+	"haube": ["MOTORHAUBE", "spoiler", View.HAUBE, "teil", ["haube"]],
+	"kotfluegel": ["KOTFLÜGEL", "skirt", View.SEITE, "teil", ["kotfluegel"]],
+	"kofferraum": ["KOFFERRAUM", "avas", View.KOFFER, "teil", ["kofferraum"]],
+	"ruecklicht": ["RÜCKLICHTER", "light", View.HINTEN, "teil", ["ruecklicht"]],
 	"toenung": ["SCHEIBENTÖNUNG", "tint", View.SEITE, "stufe", ["KLAR", "LEICHT", "DUNKEL"]],
 	"licht": ["SCHEINWERFER", "light", View.VORN, "farbe", LIGHT],
 	"unterboden": ["UNTERBODEN-LICHT", "glow", View.SEITE, "farbe", GLOW],
@@ -94,14 +98,34 @@ const GROUPS: Array = [
 	[
 		"KAROSSERIE",
 		"spoiler",
-		["spoiler", "bumper_vorn", "bumper_hinten", "schweller", "dachhutze"]
+		[
+			"spoiler",
+			"bumper_vorn",
+			"bumper_hinten",
+			"schweller",
+			"kotfluegel",
+			"haube",
+			"dachhutze",
+			"kofferraum"
+		]
 	],
-	["LICHT & SCHEIBEN", "light", ["licht", "unterboden", "toenung"]],
+	["LICHT & SCHEIBEN", "light", ["licht", "ruecklicht", "unterboden", "toenung"]],
 	["KENNZEICHEN", "plate", ["kennzeichen"]],
 	["ANTRIEB", "mot", ["akku", "motor", "antrieb", "reku", "laden"]],
 	["FAHRWERK & BREMSEN", "susp", ["fahrwerk", "hoehe", "bremse", "reifen", "leichtbau"]],
 	["SOUND", "avas", ["sound", "hupe"]],
 ]
+## Names of parts whose id says too little.
+const PART_NAMES: Dictionary = {
+	"nc_dachhutze_box": "DACHBOX",
+	"nc_koffer_sound": "SOUNDANLAGE",
+	"nc_koffer_led": "LED-BODEN",
+	"part_nos_bottles": "NOS-FLASCHEN",
+	"nc_rueck_band": "LICHTBAND",
+	"nc_rueck_rauch": "RAUCHGLAS",
+	"nc_haube_hutze": "LUFTHUTZE",
+	"nc_dach_flugel": "FLÜGEL",
+}
 
 
 ## Sub-category fields of group [param g] that [param typ] offers (parts only if they fit).
@@ -142,6 +166,8 @@ static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 
 ## Readable name of part [param id]: `nc_heck_schwanenhals` -> `SCHWANENHALS`.
 static func part_name(id: String) -> String:
+	if PART_NAMES.has(id):
+		return PART_NAMES[id]
 	var words := id.split("_")
 	var keep: Array[String] = []
 	for w: String in words.slice(2 if words[0] == "nc" else 2):

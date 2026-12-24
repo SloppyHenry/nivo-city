@@ -8,6 +8,8 @@ var name: String = ServerSections.DEFAULT_NAME
 var avatar: Dictionary = {"seed": ServerSections.DEFAULT_AVATAR_SEED}
 ## Build plan of the own car ([TuningRules]); {} = factory, sent to everyone with the profile.
 var car: Dictionary = {}
+## The other owned cars, type -> plan; only the player gets them.
+var garage: Dictionary = {}
 var wallet := Wallet.new()
 ## Reputation, property, shift and contacts ([LifeRules]).
 var leben: Dictionary = {}
@@ -113,6 +115,8 @@ func to_dict(with_post: bool = false) -> Dictionary:
 		"profil": {"name": name, "avatar": avatar.duplicate(true), "auto": car.duplicate(true)},
 		"geld": wallet.to_dict(),
 	}
+	if not garage.is_empty():
+		out["profil"]["garage"] = garage.duplicate(true)
 	if not leben.is_empty():
 		out["leben"] = leben.duplicate(true)
 	if not handy.is_empty():
@@ -137,6 +141,7 @@ func restore(sections: Dictionary) -> void:
 	name = str(profile["name"])
 	avatar = (profile["avatar"] as Dictionary).duplicate(true)
 	car = (profile.get("auto", {}) as Dictionary).duplicate(true)
+	garage = (profile.get("garage", {}) as Dictionary).duplicate(true)
 	wallet.restore(sections["geld"])
 	# Worlds and saves from before `leben` start with a new life.
 	leben = sections["leben"] if sections.has("leben") else LifeRules.sanitize({})

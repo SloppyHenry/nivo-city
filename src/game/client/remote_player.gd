@@ -98,7 +98,8 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 
 func _show_car(driving: bool) -> void:
 	var taxi := mode == PlayerModeSwitch.Mode.TAXI
-	if driving and car != null and taxi != _taxi:
+	var typ := TaxiLook.TYPE if taxi else TuningRules.car_type(car_plan)
+	if driving and car != null and typ != car_model.model.typ:
 		remove_child(car)
 		car.queue_free()
 		car = null
@@ -126,4 +127,4 @@ func _build_car(taxi: bool) -> void:
 		car_model.build(car, TaxiLook.COLOR, TaxiLook.TYPE)
 		TaxiLook.dress(car, car_model.model)
 	else:
-		car_model.build(car, _color)
+		car_model.build(car, _color, TuningRules.car_type(car_plan))
