@@ -30,6 +30,7 @@ var _long: Dictionary[Vehicle, bool] = {}
 var _places := {}
 var _stats := {"seen": 0.0, "long": 0, "told": 0, "jumps": 0, "pops": 0, "near": 0, "way": 0.0}
 var _most := 0
+var _shown := 0
 # The tour: piece, place on it, the pieces to come and the time behind a car.
 var _piece := -1
 var _s := 0.0
@@ -195,6 +196,28 @@ func _count(t: float) -> void:
 			if int(_stats["long"]) <= 12:
 				print("VORAUGEN t=%.0f %s ort=%s abstand=%.0f" % [t, v.typ, p.round(), near])
 		_long[v] = seen > 120.0
+		if seen > JAM and seen <= JAM + DT and near < 60.0 and _shown < 4:
+			_shown += 1
+			_around(v, all, t)
+
+
+## Who stands around [param car]: place, piece of lane (L = path through a junction), speed, how
+## long, and how far from the player.
+func _around(car: Vehicle, all: PackedFloat64Array, t: float) -> void:
+	print("UMGEBUNG t=%.0f %s" % [t, car.position.round()])
+	for i: int in _traffic.vehicles.size():
+		var v := _traffic.vehicles[i]
+		if v.position.distance_to(car.position) > 40.0:
+			continue
+		var piece := int(all[i * 3])
+		var p := _net.pieces[piece]
+		var text := "   %s ort=%s stück=%d%s s=%.1f/%.1f v=%.1f steht=%.0f auge=%.0f"
+		var kind := "" if p.src < 0 else "L"
+		var at := v.position.round()
+		var far := v.position.distance_to(_eye)
+		var way := [all[i * 3 + 1], p.length, all[i * 3 + 2]]
+		var stood: float = _stands.get(v, 0.0)
+		print(text % ([v.typ, at, piece, kind] + way + [stood, far]))
 
 
 ## Cars that turn up elsewhere: in all, out of or into the picture, and right beside the player.
