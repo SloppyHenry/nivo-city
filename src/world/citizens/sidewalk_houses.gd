@@ -1,33 +1,59 @@
 class_name SidewalkHouses
 extends RefCounted
-## Sidewalks past a house that stands out onto them: the crowd knows no walls, so the walking
-## line keeps far enough off the house for people who step aside. Nothing changes where no
-## house is near the line.
+## Wide sidewalks past a house that stands out onto them: the crowd knows no walls, so the
+## walking line keeps far enough off the house for people who step aside. Nothing changes
+## where no house is near the line, where the line leads through a house (a passage) or where
+## there is no room for the way around.
 
-## Side step of the crowd (`MAX_SIDE`) plus half a body (`BODY_HALF`) and a little air (m).
-const GAP := 1.3
-## Distance (m) between the points of a line led around a house.
+## Side step of the crowd (`MAX_SIDE`) plus half a body (`BODY_HALF`), and a little air (m).
+const TOUCH := 1.2
+const GAP := 1.4
+## Free half width (m) a sidewalk needs: on a narrow one the line has nowhere to go.
+const WIDE := 2.0
+## Distance (m) between the points looked at along a line.
 const STEP := 1.0
 
 
 static func clear(walks: GraphSidewalks, houses: FootprintGrid) -> void:
 	var g := walks.graph
-	for a: int in g.nodes.size():
+	var count := g.nodes.size()
+	for a: int in count:
+		_step_off(walks, houses, a)
+	for a: int in count:
 		for b: int in (g.neighbors[a] as Array[int]).duplicate():
-			var narrow := minf(g.room[a], g.room[b]) < GAP
-			if b < a or narrow or g.crossing_between(a, b) >= 0:
-				continue
-			if houses.overlaps(_strip(g.nodes[a], g.nodes[b])):
+			if b > a and b < count and is_wide(g, a, b) and not _free(g, houses, a, b):
 				_around(walks, houses, a, b)
 
 
-## The line from [param a] to [param b] with [constant GAP] m on each side.
-static func _strip(a: Vector2, b: Vector2) -> PackedVector2Array:
-	var side := (b - a).normalized().orthogonal() * GAP
-	return PackedVector2Array([a + side, b + side, b - side, a - side])
+## Whether link a-b runs along a wide sidewalk (not over a crossing).
+static func is_wide(g: SidewalkGraph, a: int, b: int) -> bool:
+	return minf(g.room[a], g.room[b]) >= WIDE and g.crossing_between(a, b) < 0
 
 
-## Leads link a-b around the house; it stays as it is if that would need the roadway.
+## A corner of the way too close to a house moves off it.
+static func _step_off(walks: GraphSidewalks, houses: FootprintGrid, a: int) -> void:
+	var g := walks.graph
+	var at := g.nodes[a]
+	if g.room[a] < WIDE or houses.blocks(Vector3(at.x, g.heights[a], at.y)):
+		return
+	var to := houses.push_out(at, GAP)
+	if to == at or houses.push_out(to, TOUCH) != to:
+		return
+	for b: int in g.neighbors[a]:
+		if not is_wide(g, a, b) or walks.roads.over(to, g.nodes[b], g.heights[a]) > 0.0:
+			return
+	g.nodes[a] = to
+
+
+## Whether people stepping aside between [param a] and [param b] touch no house.
+static func _free(g: SidewalkGraph, houses: FootprintGrid, a: int, b: int) -> bool:
+	var from := g.nodes[a]
+	var to := g.nodes[b]
+	var side := (to - from).normalized().orthogonal() * TOUCH
+	return not houses.overlaps(PackedVector2Array([from + side, to + side, to - side, from - side]))
+
+
+## Leads link a-b around the house, with new nodes only where the line leaves its old course.
 static func _around(walks: GraphSidewalks, houses: FootprintGrid, a: int, b: int) -> void:
 	var g := walks.graph
 	var from := g.nodes[a]
@@ -36,17 +62,23 @@ static func _around(walks: GraphSidewalks, houses: FootprintGrid, a: int, b: int
 	var n := maxi(2, ceili(from.distance_to(to) / STEP))
 	var pts := PackedVector2Array()
 	for j: int in n + 1:
-		pts.append(houses.push_out(from.lerp(to, float(j) / n), GAP))
+		var at := from.lerp(to, float(j) / n)
+		if houses.blocks(Vector3(at.x, y, at.y)):
+			return
+		pts.append(at if j == 0 or j == n else houses.push_out(at, GAP))
 		if j > 0 and walks.roads.over(pts[j - 1], pts[j], y) > 0.0:
 			return
-	g.nodes[a] = pts[0]
-	g.nodes[b] = pts[n]
+		if houses.push_out(pts[j], TOUCH) != pts[j]:
+			return
 	g.unlink(a, b)
-	var half := minf(g.room[a], g.room[b])
 	var last := a
 	for j: int in range(1, n):
-		var h := lerpf(g.heights[a], g.heights[b], float(j) / n)
-		var id := g.add_node(pts[j], h, half)
-		g.connect_nodes(last, id)
-		last = id
+		var moved := false
+		for k: int in [j - 1, j, j + 1]:
+			moved = moved or pts[k] != from.lerp(to, float(k) / n)
+		if moved:
+			var h := lerpf(g.heights[a], g.heights[b], float(j) / n)
+			var id := g.add_node(pts[j], h, minf(g.room[a], g.room[b]))
+			g.connect_nodes(last, id)
+			last = id
 	g.connect_nodes(last, b)
