@@ -1,22 +1,30 @@
 extends "res://tools/dev/npc/nacht_haeuser_lauf.gd"
 ## Sequence for [code]licht_orte.gd[/code]. Arguments: `tag=vorher` (start of the file names),
 ## `nur=tuerme,markt` (only these places), `wetter=klar,regen,schnee`, `innen=0` (no rooms),
-## `auto=0` (no pictures with the own car).
+## `auto=0` (no pictures with the own car), `licht=0.35,1` (own headlight at these energies),
+## `abstand=8` (own car to the wall, m).
 
 const OUT := "res://.tmp/shots/licht/"
 const PLACES_FILE := "res://tools/dev/bilder/licht_orte.json"
 ## Clubs and pubs for the inside pictures (model file names).
 const ROOMS: PackedStringArray = ["grossraumdisco", "brauhaus"]
 const FOV := 75.0
-## Places for the own car with its headlights on the nearest wall, and its distance to it (m).
+## Places for the own car with its headlights on the nearest wall.
 const CAR_PLACES: PackedStringArray = ["feuerwache", "ueberstrahlt", "kulturmeile", "suedstadt"]
-const CAR_GAP := 8.0
 const CAR_WAIT := 2.0
 ## Seconds until the weather has settled and until a new place is loaded.
 const WEATHER_WAIT := 9.0
 const PLACE_WAIT := 3.0
 
-var _args := {"tag": "jetzt", "nur": "", "wetter": "klar,regen,schnee", "innen": "1", "auto": "1"}
+var _args := {
+	"tag": "jetzt",
+	"nur": "",
+	"wetter": "klar,regen,schnee",
+	"innen": "1",
+	"auto": "1",
+	"licht": "",
+	"abstand": "8",
+}
 var _scene: Node3D
 
 
@@ -35,6 +43,8 @@ func start() -> void:
 	_scene = get_tree().current_scene.find_child("Scene3D", true, false) as Node3D
 	_scene.add_child(_cam)
 	_hud(false)
+	var neon := _scene.find_child("CityNeon", true, false)
+	print("LICHT Neon: ", "none" if neon == null else [neon.get("tubes"), neon.get("signs")])
 	await _tour(str(_args["tag"]))
 	print("LICHT ENDE")
 
@@ -80,7 +90,8 @@ func _own_car(label: String) -> void:
 	var eye := Vector2(_cam.global_position.x, _cam.global_position.z)
 	var way := _to_wall(life.walls, eye)
 	var ahead := way.normalized()
-	var spot := eye + ahead * maxf(way.length() - CAR_GAP, 0.0)
+	var gap := float(_args["abstand"])
+	var spot := eye + ahead * maxf(way.length() - gap, 0.0)
 	var car := drive.build_car(
 		NeonPalette.NEON_COLORS[1], VehicleModels.PLAYER_TYPE, spot, atan2(ahead.x, ahead.y)
 	)
@@ -88,12 +99,15 @@ func _own_car(label: String) -> void:
 	await _wait(CAR_WAIT)
 	await _picture(label)
 	var side := Vector2(-ahead.y, ahead.x)
-	var from := spot + side * 6.0 - ahead * 1.0
-	var goal := spot + ahead * CAR_GAP * 0.5
+	var from := spot + side * 3.5 - ahead * 5.0
+	var goal := spot + ahead * gap * 0.7
 	var y := car.position.y
-	_look(Vector3(from.x, y + 2.2, from.y), Vector3(goal.x, y + 1.0, goal.y))
+	_look(Vector3(from.x, y + 2.8, from.y), Vector3(goal.x, y + 0.8, goal.y))
 	await _wait(CAR_WAIT)
 	await _picture(label + "_seite")
+	for energy: String in str(_args["licht"]).split(",", false):
+		(car.get_node("Scheinwerfer") as SpotLight3D).light_energy = float(energy)
+		await _picture("%s_seite_%s" % [label, energy])
 	car.queue_free()
 
 
