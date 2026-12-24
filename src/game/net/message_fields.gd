@@ -17,6 +17,7 @@ static func of(type: String) -> Dictionary:
 		WeatherMessage.FIELDS,
 		ShopMessage.FIELDS,
 		NightMessage.FIELDS,
+		ParkingMessage.FIELDS,
 		CinemaMessage.FIELDS,
 	]:
 		if fields.has(type):
