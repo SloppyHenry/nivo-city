@@ -48,7 +48,8 @@ func _ready() -> void:
 	_on_settings_changed(&"display")
 
 
-## The option against flashing light also stops the slow swelling of tubes and signs.
+## The option against flashing light also stops the slow swelling of tubes and signs and the
+## flicker of dying letters.
 func _on_settings_changed(section: StringName) -> void:
 	if section != &"display":
 		return
@@ -198,10 +199,17 @@ static func _sign_material() -> ShaderMaterial:
 	mat.set_shader_parameter(&"atlas", atlas)
 	var size := atlas.get_size()
 	var places: Array[Vector4] = []
+	var letters: Array[Vector4] = []
+	var dying: Array[float] = []
 	for m: Dictionary in _motifs():
 		var r: Array = m["rect"]
 		places.append(Vector4(r[0] / size.x, r[1] / size.y, r[2] / size.x, r[3] / size.y))
+		var d: Array = m.get("dying", [0, 0, 0, 1, 1])
+		dying.append(d[0])
+		letters.append(Vector4(d[1] / r[2], d[2] / r[3], d[3] / r[2], d[4] / r[3]))
 	mat.set_shader_parameter(&"pictures", places)
+	mat.set_shader_parameter(&"letters", letters)
+	mat.set_shader_parameter(&"dying", dying)
 	return mat
 
 
