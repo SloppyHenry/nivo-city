@@ -100,6 +100,7 @@ func _add(label: String, surf: StreetMesher.Surface, mat: Material) -> void:
 	if nrm.size() != surf.verts.size():
 		nrm = TerrainMesh.normals(surf.verts, surf.indices)
 	arrays[Mesh.ARRAY_NORMAL] = nrm
+	arrays = GroundOpenings.cut(arrays)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()

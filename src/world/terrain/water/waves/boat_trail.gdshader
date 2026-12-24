@@ -9,7 +9,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 // Few light flakes on churned water that is hardly lighter than the water around it.
 uniform vec3 foam : source_color = vec3(0.45, 0.6, 0.64);
 uniform vec3 churn : source_color = vec3(0.2, 0.33, 0.4);
-uniform float strength = 1.0;
+uniform float strength = 0.6;
 
 varying vec3 world;
 

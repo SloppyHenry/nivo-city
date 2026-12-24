@@ -72,13 +72,13 @@ func _hold(test: Object, boat: Node3D, s: float) -> void:
 		await test.process_frame
 
 
-## The same view with the wake as in the game (_a) and at 60 % (_b).
+## The same view with the wake as in the game (_b) and stronger (_a).
 func _twice(test: Object, boat: Node3D, name: String, off: Vector3) -> void:
 	for strong: Array in [["_a", 1.0], ["_b", 0.6]]:
 		_strength(test, strong[1])
 		await test.call("_wait", 0.7)
 		await test.call("_side", boat, name + strong[0], off, false)
-	_strength(test, 1.0)
+	_strength(test, 0.6)
 
 
 func _strength(test: Object, much: float) -> void:

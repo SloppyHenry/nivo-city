@@ -2,6 +2,8 @@ extends "res://tools/dev/npc/nacht_gast.gd"
 ## One of the two games of `zwei.sh`: Anna buys and tunes a car before Ben joins, then takes
 ## another one, drives it and parks it. Ben says each time what he sees and takes a picture.
 
+## PlayerModeSwitch.OWN_CAR; the class itself would load before the autoloads.
+const OWN_CAR := -3
 const FIRST := {
 	"modell": "car_roadster",
 	"lack": "#22c7e8",
@@ -78,6 +80,11 @@ func _anna() -> void:
 	_mark("getauscht", SECOND)
 	await _for("Ben_2")
 	await _walk_to(drive.get("own"))
+	for _k: int in 60:  # a car of the traffic right beside the figure would be nearer
+		if _modes().call("near_car") == OWN_CAR:
+			break
+		await create_timer(0.5).timeout
+	print("NACHT Anna erreicht: ", _modes().call("near_car"), " (eigenes = %d)" % OWN_CAR)
 	_modes().call("_enter", 2)
 	await create_timer(1.0).timeout
 	print("NACHT Anna sitzt im eigenen Auto: ", drive.get("driving_own"))
