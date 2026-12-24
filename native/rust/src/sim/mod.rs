@@ -74,6 +74,7 @@ pub mod follow;
 pub mod gate;
 pub mod heap;
 pub mod house_seats;
+pub mod jams;
 pub mod knots;
 pub mod lane_gaps;
 pub mod lanes;

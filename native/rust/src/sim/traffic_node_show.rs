@@ -127,8 +127,13 @@ impl TrafficSimNative {
 
     /// Activity level per car: 0 within `full` m of `eye` or (on the ground) of one of `others`,
     /// else 1.
+    /// Also tells where the players are, so that no car vanishes beside them ([`super::jams`]).
     #[func]
-    fn grade(&self, eye: Vector3, others: PackedVector3Array, full: f32) -> PackedByteArray {
+    fn grade(&mut self, eye: Vector3, others: PackedVector3Array, full: f32) -> PackedByteArray {
+        if let Some(sim) = self.sim.as_mut() {
+            sim.jams.eye = eye.is_finite().then_some([eye.x, eye.z]);
+            sim.jams.others = others.as_slice().iter().map(|o| [o.x, o.z]).collect();
+        }
         let close = |p: Vector3| {
             eye.distance_to(p) < full
                 || (others.as_slice().iter())
