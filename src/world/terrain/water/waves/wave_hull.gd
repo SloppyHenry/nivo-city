@@ -14,6 +14,11 @@ const SOFT_SPEED := 6.0
 const PUSH := 0.003
 const BOW := 0.35
 const STERN := 0.2
+## Hole in the water surface (no water inside the boat): the waterline outline, tapering to a
+## point over the front BOW_TAPER of the length and CUT_MARGIN m smaller all round than the
+## hull, so the water rather reaches under the hull than leaves a gap beside it.
+const BOW_TAPER := 0.4
+const CUT_MARGIN := 0.08
 
 
 ## Hull size of [param body], or zero when it has none.
@@ -70,9 +75,31 @@ static func drops(pos: Vector3, dir: Vector2, hull: Vector3, v: float) -> Array[
 	return out
 
 
-## Shader slot of a hull: centre x, z, half length, half width; and its heading.
-static func slot(pos: Vector3, dir: Vector2, hull: Vector3) -> Array[Vector4]:
-	return [Vector4(pos.x, pos.z, hull.x * 0.5, hull.y * 0.5), Vector4(dir.x, dir.y, 0, 0)]
+## Shader slot of a hull: centre x, z, half length, half width; its heading for the waves and
+## the way the boat faces (for the hole in the surface, [method cut_in]).
+static func slot(pos: Vector3, dir: Vector2, hull: Vector3, face := Vector2.ZERO) -> Array[Vector4]:
+	var f := dir if face == Vector2.ZERO else face
+	return [Vector4(pos.x, pos.z, hull.x * 0.5, hull.y * 0.5), Vector4(dir.x, dir.y, f.x, f.y)]
+
+
+## The way [param body] faces (unit, xz) from its basis; [param fallback] without one.
+static func facing(body: Object, fallback: Vector2) -> Vector2:
+	if body is Node3D:
+		var f := -(body as Node3D).global_basis.z
+		var d := Vector2(f.x, f.z)
+		if d.length() > 0.01:
+			return d.normalized()
+	return fallback
+
+
+## True where the surface is cut away at offset [param o] (m, xz) from the hull's centre,
+## facing [param face]; same shape as cut_in() in wave_step.gdshader.
+static func cut_in(o: Vector2, face: Vector2, hull: Vector3, margin := CUT_MARGIN) -> bool:
+	var half := hull.x * 0.5
+	var a := o.dot(face)
+	var side := absf(o.dot(Vector2(-face.y, face.x)))
+	var t := clampf((half - a) / (BOW_TAPER * hull.x), 0.0, 1.0)
+	return a > -half + margin and a < half - margin and side < hull.y * 0.5 * sqrt(t) - margin
 
 
 ## Light pitch and roll (rad) for a lying boat's picture only, never its collision.

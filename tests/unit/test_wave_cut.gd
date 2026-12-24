@@ -1,0 +1,101 @@
+extends "res://tests/test_case.gd"
+## The hole a hull leaves in the water surface ([method WaveHull.cut_in]) lies inside the real
+## boat at its waterline: standing, at speed and in a curve (heading from the velocity, hole
+## from the way the boat faces).
+
+const BOAT := "res://assets/models/fahrzeuge/boat_smuggler.glb"
+## Sample spacing (m), as fine as the field.
+const STEP := 0.0625
+
+
+## Triangles of the model (xz, the ones reaching below [param line]) in the model's frame,
+## long side along -Z like the boats run turns it.
+func _footprint(model: Node3D, line_frac: float) -> Dictionary:
+	var faces := PackedVector3Array()
+	var box := AABB()
+	for m: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var tf := mi.transform
+		var p := mi.get_parent()
+		while p != null and p != model:
+			tf = (p as Node3D).transform * tf if p is Node3D else tf
+			p = p.get_parent()
+		for v: Vector3 in mi.mesh.get_faces():
+			faces.append(tf * v)
+	for v: Vector3 in faces:
+		box = box.expand(v) if box.size != Vector3.ZERO else AABB(v, Vector3.ZERO)
+	var turn := box.size.x > box.size.z
+	var line := box.position.y + box.size.y * line_frac
+	var tris: Array[PackedVector2Array] = []
+	for i: int in range(0, faces.size(), 3):
+		var t := PackedVector2Array()
+		var low := INF
+		for k: int in 3:
+			var v := faces[i + k] - box.get_center()
+			t.append(Vector2(-v.z, v.x) if turn else Vector2(v.x, v.z))
+			low = minf(low, faces[i + k].y)
+		if low <= line:
+			tris.append(t)
+	var size := Vector2(box.size.z, box.size.x) if turn else Vector2(box.size.x, box.size.z)
+	return {"tris": tris, "hull": Vector3(size.y, size.x, 0.6)}
+
+
+func _covered(tris: Array[PackedVector2Array], p: Vector2) -> bool:
+	for t: PackedVector2Array in tris:
+		if Geometry2D.point_is_inside_triangle(p, t[0], t[1], t[2]):
+			return true
+	return false
+
+
+## Cut points of a boat facing [param face] whose waves head [param dir]; returns those
+## outside the hull (model frame) and how many points the hole has.
+func _check(fp: Dictionary, face: Vector2, dir: Vector2) -> Vector2i:
+	var hull: Vector3 = fp["hull"]
+	var slot := WaveHull.slot(Vector3.ZERO, dir, hull, face)
+	var f := Vector2(slot[1].z, slot[1].w)
+	var outside := 0
+	var inside := 0
+	var r := hull.x * 0.5
+	for i: int in range(-int(r / STEP), int(r / STEP) + 1):
+		for j: int in range(-int(r / STEP), int(r / STEP) + 1):
+			var o := Vector2(i, j) * STEP
+			if not WaveHull.cut_in(o, f, hull):
+				continue
+			inside += 1
+			# Back into the boat's own frame: forward is -Z (x, z) = (0, -1).
+			var a := o.dot(f)
+			var s := o.dot(Vector2(-f.y, f.x))
+			if not _covered(fp["tris"], Vector2(-s, -a)):
+				outside += 1
+	return Vector2i(outside, inside)
+
+
+func test_hole_stays_inside_the_hull() -> void:
+	var model := (load(BOAT) as PackedScene).instantiate() as Node3D
+	var fp := _footprint(model, 0.3)
+	model.free()
+	var tris: Array = fp["tris"]
+	assert_true(tris.size() > 10, "hull triangles found")
+	var face := Vector2(0.6, 0.8)
+	var cases := {
+		"stand": face,
+		"schnell": face,
+		"kurve": face.rotated(0.5),
+	}
+	for name: String in cases:
+		var r := _check(fp, face, cases[name])
+		print("WELLEN LOCH %s punkte=%d draussen=%d" % [name, r.y, r.x])
+		assert_true(r.y > 100, "%s: the hole is there (%d)" % [name, r.y])
+		assert_eq(r.x, 0, "%s: no hole point outside the hull" % name)
+
+
+func test_hole_is_pointed_and_smaller_than_the_hull() -> void:
+	var hull := Vector3(8.0, 2.4, 0.6)
+	var f := Vector2(0, 1)
+	assert_true(WaveHull.cut_in(Vector2.ZERO, f, hull), "middle is cut")
+	assert_false(WaveHull.cut_in(Vector2(1.15, 0), f, hull), "not up to the side")
+	assert_false(WaveHull.cut_in(Vector2(0.9, 3.5), f, hull), "pointed at the bow")
+	assert_true(WaveHull.cut_in(Vector2(0.9, -3.5), f, hull), "full width at the stern")
+	assert_false(WaveHull.cut_in(Vector2(0, 3.95), f, hull), "short of the bow tip")

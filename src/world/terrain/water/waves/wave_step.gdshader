@@ -22,10 +22,13 @@ uniform vec3 break_at = vec3(0.8, 1.5, 0.3);
 // About 1 s of foam at 30 steps per second.
 uniform float foam_fade = 0.9;
 uniform vec4 drops[24];
-// Hulls of boats: pairs of (centre uv, half length, half width in uv) and (heading x, z).
-// Their water is held still and reflects like a wall; alpha = 0 marks it for the surface.
+// Hulls of boats: pairs of (centre uv, half length, half width in uv) and (heading x, z, facing
+// x, z). Their water is held still and reflects like a wall; alpha = 0 marks the hole in the
+// surface, the hull's pointed waterline `cut_margin` smaller (WaveHull.cut_in).
 uniform vec4 hulls[8];
 uniform int hull_count = 0;
+uniform float cut_margin = 0.0025;
+uniform float bow_taper = 0.4;
 uniform int drop_count = 0;
 
 const float EDGE_FADE = 0.06;
@@ -46,6 +49,25 @@ float hull_in(vec2 uv, float px) {
 		inside = max(inside, 1.0 - smoothstep(c.w - px, c.w + px, r));
 	}
 	return inside;
+}
+
+// 1 inside the hole the surface leaves for a hull (no water inside the boat).
+float cut_in(vec2 uv) {
+	for (int i = 0; i < 4; i++) {
+		if (i >= hull_count) {
+			break;
+		}
+		vec4 c = hulls[i * 2];
+		vec2 f = hulls[i * 2 + 1].zw;
+		vec2 o = uv - c.xy;
+		float a = dot(o, f);
+		float t = clamp((c.z - a) / (bow_taper * 2.0 * c.z), 0.0, 1.0);
+		if (a > -c.z + cut_margin && a < c.z - cut_margin
+				&& abs(dot(o, vec2(-f.y, f.x))) < c.w * sqrt(t) - cut_margin) {
+			return 1.0;
+		}
+	}
+	return 0.0;
 }
 
 bool wet(vec2 uv) {
@@ -98,7 +120,7 @@ void fragment() {
 	vec2 back = (shift - drift) * px;
 	vec2 src = UV + back;
 	if (!wet(UV)) {
-		COLOR = vec4(0.0, 0.0, 0.0, 1.0 - hull_in(UV, px.x));
+		COLOR = vec4(0.0, 0.0, 0.0, 1.0 - cut_in(UV));
 	} else {
 		vec4 s = at(src);
 		float h = s.r;
@@ -126,6 +148,6 @@ void fragment() {
 		vec2 e = min(UV, 1.0 - UV);
 		float edge = smoothstep(0.0, EDGE_FADE, min(e.x, e.y));
 		float held = 1.0 - hull_in(UV, px.x);
-		COLOR = vec4(clamp(next * edge * held, -4.0, 4.0), h * edge * held, foam, held);
+		COLOR = vec4(clamp(next * edge * held, -4.0, 4.0), h * edge * held, foam, 1.0 - cut_in(UV));
 	}
 }

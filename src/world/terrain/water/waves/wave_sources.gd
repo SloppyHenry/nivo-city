@@ -129,7 +129,7 @@ func _hull(out: Array[Vector4], e: WaterOccupants.Entry, dt: float) -> void:
 	var dir := WaveHull.heading(e.body, e.velocity)
 	var v := Vector2(e.velocity.x, e.velocity.z).length()
 	if hulls.size() < WaveHull.MOST * 2:
-		hulls.append_array(WaveHull.slot(e.pos, dir, hull))
+		hulls.append_array(WaveHull.slot(e.pos, dir, hull, WaveHull.facing(e.body, dir)))
 	if v < 0.25:
 		var k := _rng.randf_range(-0.5, 0.5)
 		var p := e.pos + Vector3(dir.x, 0, dir.y) * hull.x * k
