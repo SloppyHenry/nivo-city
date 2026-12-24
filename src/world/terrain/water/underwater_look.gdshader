@@ -75,11 +75,13 @@ float shimmer(vec2 xz, vec2 slope, float away, float t) {
 }
 
 // Light of the glowing groups on the point p, more on things that are lit already.
-vec3 pool_light(vec3 p, float lum) {
+vec3 pool_light(vec3 p, vec3 cam, float lum) {
 	vec3 sum = vec3(0.0);
 	for (int i = 0; i < pool_count; i++) {
 		vec3 v = (p - pool_at[i].xyz) / pool_at[i].w;
-		sum += pool_color[i].rgb * exp(-dot(v, v));
+		// Gone with the plants, which sink away right in front of the camera.
+		float near = smoothstep(0.9, 2.6, distance(cam, pool_at[i].xyz));
+		sum += pool_color[i].rgb * exp(-dot(v, v)) * near;
 	}
 	return sum * (0.11 + 0.5 * lum);
 }
@@ -170,7 +172,7 @@ void fragment() {
 		float near_lit = exp(-pow(dist / 11.0, 2.0)) * (1.0 - bright);
 		scene = scene * (1.0 + 1.6 * near_lit)
 			+ mix(moon_tint.rgb, window_tint.rgb, 0.5) * 0.012 * near_lit;
-		scene += pool_light(p, lum) * (1.0 - bright);
+		scene += pool_light(p, cam, lum) * (1.0 - bright);
 		float c = caustics(p.xz, TIME, full, below_top) * exp(-below_top * 0.3);
 		scene *= 1.0 + c * (0.6 + lum * 3.0) * wet * (1.0 - 0.8 * bright);
 		scene += window_tint.rgb * c * 0.03 * wet;

@@ -25,7 +25,7 @@ void vertex() {
 	float bend = up * up;
 	VERTEX.xz += lean * bend;
 	// Glowing clumps sink away right in front of the camera, or they would fill the picture.
-	float near = smoothstep(1.4, 3.2, distance(root, CAMERA_POSITION_WORLD));
+	float near = smoothstep(0.9, 2.2, distance(root, CAMERA_POSITION_WORLD));
 	VERTEX *= mix(1.0, near, step(0.001, lit.r + lit.g + lit.b));
 	VERTEX.x += sin(TIME * 0.9 + phase) * bend * sway;
 	VERTEX.z += cos(TIME * 0.7 + phase * 1.3) * bend * sway * 0.6;
