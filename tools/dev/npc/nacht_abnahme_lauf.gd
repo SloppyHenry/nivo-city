@@ -32,7 +32,10 @@ func _inside(v: NightVenues.Venue) -> void:
 	_hud(false)
 	_cam.fov = 70.0
 	await _enter(v)
-	_view(v)
+	if v.model.get_file() in ["techno_club", "grossraumdisco", "livemusik"]:
+		_view(v)
+	else:
+		_from_door(v)
 	await _wait(4.0)
 	var label := v.model.get_file()
 	await _keep(label)
@@ -48,10 +51,19 @@ func _inside(v: NightVenues.Venue) -> void:
 			await _bath(v, 3)
 		"kneipe_ecke":
 			await _near(v, label + "_flaschen", "theke")
-			var sign_at := v.xf * Vector3(2.2, 1.9, 3.7)
-			_look(v.xf * Vector3(1.4, 1.9, 1.9), sign_at)
+			var sign_at := v.xf * Vector3(2.2, 1.95, 3.7)
+			_look(v.xf * Vector3(2.0, 2.3, 2.3), sign_at)
 			await _wait(1.0)
 			await _keep(label + "_neon")
+
+
+## From the front door into the room, below the lamps.
+func _from_door(v: NightVenues.Venue) -> void:
+	var door: Dictionary = InteriorCatalog.load_file().entry(v.model)["tueren"][0]
+	var inward := -(door["richtung"] as Vector3)
+	var eye := (door["pos"] as Vector3) + inward * 0.9
+	eye.y = 1.95
+	_look(v.xf * eye, v.xf * Vector3(eye.x * 0.5, 1.45, eye.z + inward.z * 6.0))
 
 
 ## Looks at the first stand of [param art] from in front of it.

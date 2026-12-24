@@ -125,6 +125,9 @@ func _stairs(h: HOUSE, scene: Node3D) -> void:
 	var runs: Array = JSON.parse_string(str(GlbMeta.extras(scene).get("treppenlaeufe", "[]")))
 	print("TREPPEN %s: %d Läufe" % [h.key, runs.size()])
 	for run: Dictionary in runs:
+		if int(run["nach"]) >= h.model.stair_levels():
+			_roof(h, run)
+			continue
 		var way: Array[Vector3] = []
 		for p: Array in run["weg"]:
 			way.append(Vector3(p[0], p[2], -float(p[1])))
@@ -166,6 +169,19 @@ func _stairs(h: HOUSE, scene: Node3D) -> void:
 				% [run["von"], run["nach"], good, all, pushed.x, pushed.y]
 			)
 		)
+
+
+## The flight to the roof is shut by the lid of [method InteriorModel.floor_data].
+func _roof(h: HOUSE, run: Dictionary) -> void:
+	var at := Vector3(run["ende"][0], run["ende"][2], -float(run["ende"][1]))
+	var up := PhysicsRayQueryParameters3D.create(at + Vector3.DOWN * 1.2, at + Vector3.UP * 0.1)
+	up.hit_back_faces = true
+	var shut := not h.space.intersect_ray(up).is_empty()
+	print(
+		"  Treppe %d-%d zum Dach: %s" % [run["von"], run["nach"], "gesperrt" if shut else "offen"]
+	)
+	if not shut:
+		_fault("%s: Dachtreppe offen" % h.key)
 
 
 func _on_floor(h: HOUSE, p: Vector3) -> Vector3:
