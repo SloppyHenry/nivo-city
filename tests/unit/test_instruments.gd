@@ -47,13 +47,14 @@ static func _go(core: ServerCore, who: String, at: Vector3) -> void:
 
 func test_the_seat_knows_its_instrument_and_citizens_keep_off() -> void:
 	var v := _venue(_core())
-	var piano := _piano(v)
-	assert_eq(piano, v.stands.size() - 1)
+	var last := v.stands.size() - 1
+	assert_eq(_piano(v), last - 1)
+	assert_eq(str(v.stands[last]["instrument"]), "orgel")
 	assert_eq(str(v.stands[0]["instrument"]), "")
 	for t: int in range(0, 6000, 200):
 		var there := v.guests(t, 11.0, 0.0, PackedInt32Array())
 		for k: int in range(0, there.size(), 4):
-			assert_true(int(there[k]) != piano, "nobody plays at random")
+			assert_true(int(there[k]) < last - 1, "nobody plays at random")
 
 
 func test_keys_and_pad() -> void:
