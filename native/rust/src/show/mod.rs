@@ -13,6 +13,7 @@ pub mod lamp;
 pub mod node;
 pub mod rig;
 pub mod scene;
+pub mod screen;
 pub mod space;
 #[cfg(test)]
 mod tests;

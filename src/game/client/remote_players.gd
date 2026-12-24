@@ -40,6 +40,7 @@ func show_players(list: Array) -> void:
 			_figures[id] = figure
 			add_child(figure)
 		_figures[id].mode = entry["mode"]
+		_figures[id].taken = entry["taken"]
 		_figures[id].water.report(entry["posture"], entry["height"])
 		_figures[id].report(now, entry, metro)
 	for id: String in _figures.keys():
@@ -103,7 +104,7 @@ func count() -> int:
 	return _figures.size()
 
 
-## Validated entry {id, name, pos, yaw, mode}; {} if it is unusable.
+## Validated entry {id, name, pos, yaw, mode, taken, …}; {} if it is unusable.
 static func clean(raw: Variant) -> Dictionary:
 	if not raw is Dictionary:
 		return {}
@@ -120,6 +121,7 @@ static func clean(raw: Variant) -> Dictionary:
 		"yaw": spot["yaw"],
 		"mode": spot["modus"],
 		"place": spot.get("ort", {}),
+		"taken": TakenCar.clean(d.get("wagen")),
 		"posture": clampi(int(d.get("haltung", -1)), -1, AvatarSwim.Posture.DIVE),
 		"height": float(d["hoehe"]) if d.get("hoehe") is float or d.get("hoehe") is int else NAN,
 	}

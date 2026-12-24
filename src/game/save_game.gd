@@ -218,6 +218,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 	# Furnished homes and the furniture storage; [method GameHost.restore] validates them.
 	if d.get("wohnungen") is Dictionary:
 		out["wohnungen"] = d["wohnungen"]
+	if d.get("parkanlagen") is Dictionary:
+		out["parkanlagen"] = d["parkanlagen"]
 	return out
 
 

@@ -104,7 +104,8 @@ func _steer(guests: Array[PlayerRecord]) -> void:
 	for p: PlayerRecord in guests:
 		origins.append(Vector3(p.position.x, 0.0, p.position.y))
 		if p.mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]:
-			cars.append(p.position)
+			var taken := p.taken_car if p.mode == PlayerModeSwitch.Mode.AUTO else {}
+			cars.append_array(TakenCar.points(taken, p.position, p.yaw))
 	if life.vehicles != null:
 		life.vehicles.extra_origins = origins
 		life.vehicles.extra_obstacles = cars
@@ -112,11 +113,15 @@ func _steer(guests: Array[PlayerRecord]) -> void:
 		life.citizens.extra_origins = origins
 
 
-## The own cars of all connected players where they stand ([OwnCarDesk]) keep AI cars back.
+## The standing cars of all connected players ([method ProfileBroadcast.standing]) keep AI cars
+## back.
 func _park(players: Array[PlayerRecord]) -> void:
 	if not is_instance_valid(life) or life.vehicles == null:
 		return
 	for p: PlayerRecord in players:
-		var parked := OwnCarRules.parked_spot(p.leben) if p.connected else {}
-		if not parked.is_empty():
-			life.vehicles.extra_obstacles.append(Vector2(float(parked["x"]), float(parked["z"])))
+		var parked := ProfileBroadcast.standing(p)
+		for spot: Dictionary in [parked, parked.get("fremd", {})]:
+			if spot.has("x"):
+				var at := Vector2(float(spot["x"]), float(spot["z"]))
+				var points := TakenCar.points(spot, at, float(spot["yaw"]))
+				life.vehicles.extra_obstacles.append_array(points)
