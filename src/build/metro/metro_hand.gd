@@ -189,7 +189,7 @@ func _place() -> void:
 		said.emit("Hier passt kein Bahnhof")
 		return
 	if bool(trouble.get("error", false)):
-		said.emit("%s. %s" % [trouble["text"], trouble["advice"]])
+		said.emit("%s\n%s" % [trouble["text"], trouble["advice"]])
 		return
 	native.call(&"hall_click")
 	_finished("Bahnhof", state["pos"] as Vector2)
@@ -206,7 +206,7 @@ func _drop() -> void:
 	var station := is_over(STATION)
 	var clicked := screen.distance_to(_press_screen) < CLICK
 	if clicked or bool(trouble.get("error", false)):
-		var why := "" if clicked else "%s. %s" % [trouble["text"], trouble["advice"]]
+		var why := "" if clicked else "%s\n%s" % [trouble["text"], trouble["advice"]]
 		cancel()
 		if not why.is_empty():
 			said.emit(why)

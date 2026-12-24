@@ -55,7 +55,7 @@ static func press_exit(t: BuildMetro) -> void:
 	var j := t.hot_exit * MetroMarks.PLACE
 	var why := MetroMarks.REASONS[int(t.places[j + 6])]
 	if not why.is_empty() and t.places[j + 7] < 0.5:
-		t.say("Hier geht kein Aufgang: liegt %s" % why)
+		t.say("Hier geht kein Aufgang: liegt %s" % why, true)
 		return
 	t.session.native.call(&"exit_toggle", int(t.places[j]), int(t.places[j + 1]))
 	t.hand.pulse(Vector2(t.places[j + 2], t.places[j + 4]), 5.0)
@@ -66,14 +66,14 @@ static func press_stop(t: BuildMetro, id: int) -> void:
 	if t.session.line(t.line).is_empty():
 		t.line = int(t.session.native.call(&"line_new", id))
 		if t.line == 0:
-			t.say("Mehr Linien gehen nicht")
+			t.say("Mehr Linien gehen nicht", true)
 			return
 		t.store("Neue Linie")
 		t.pick_line(t.line)
 		t.say("Jetzt die nächsten Bahnhöfe anklicken")
 		return
 	if not t.session.native.call(&"line_stop", t.line, id):
-		t.say("Der letzte Bahnhof bleibt. Die ganze Linie rechts löschen.")
+		t.say("Der letzte Bahnhof bleibt. Die ganze Linie rechts löschen.", true)
 		return
 	var s: Dictionary = t.session.hall(id)
 	t.hand.pulse(Vector2(float(s["x"]), float(s["z"])), 9.0)

@@ -85,8 +85,14 @@ impl MetroNative {
         let Some(w) = all.min_by_key(|w| !w.error) else {
             return VarDictionary::new();
         };
+        // A station being placed has no name yet.
+        let text = if self.edit.net.station(s.id).is_none() {
+            w.text.replace(&format!("„{}“", hall.name), "Der Bahnhof")
+        } else {
+            w.text
+        };
         let mut out = vdict! {
-            "text" => w.text.as_str(), "advice" => w.advice, "error" => w.error
+            "text" => text.as_str(), "advice" => w.advice, "error" => w.error
         };
         if reach > 0.0
             && let Some(q) = self.edit.site.next_spot(&self.edit.net, &hall, reach)

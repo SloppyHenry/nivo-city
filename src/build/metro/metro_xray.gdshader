@@ -7,6 +7,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 uniform float show : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 tint : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 
+// The veil (`metro_veil`) lies right behind it.
 const float FRONT = 0.15;
 const vec3 SHINE = vec3(0.35, 0.86, 0.37);
 

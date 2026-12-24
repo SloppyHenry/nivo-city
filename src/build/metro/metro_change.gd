@@ -80,16 +80,16 @@ static func reshape(t: BuildMetro, id: int, steps: int, by: float) -> void:
 	if t.session.native.call(&"reshape", id, length, by):
 		t.store("Bahnhof ändern")
 	else:
-		t.say("Dafür ist hier kein Platz")
+		t.say("Dafür ist hier kein Platz", true)
 
 
 static func sink(t: BuildMetro, what: PackedFloat64Array, by: float) -> bool:
 	if what.is_empty() or int(what[0]) == MetroHand.STATION:
-		t.say("Dafür auf eine Strecke zeigen")
+		t.say("Dafür auf eine Strecke zeigen", true)
 		return true
 	var y: float = t.session.native.call(&"sink", what, by)
 	if is_nan(y):
-		t.say("Tiefer oder höher geht es hier nicht")
+		t.say("Tiefer oder höher geht es hier nicht", true)
 	elif t.store("Tiefe"):
 		t.say(MetroText.depth(y, t.session.native.call(&"surface", t.hand.state["pos"])))
 	return true
@@ -101,6 +101,18 @@ static func on_sunk(t: BuildMetro, s: float, by: float) -> void:
 	if not what.is_empty():
 		t.session.native.call(&"sink", what, by)
 	t.wake()
+
+
+static func connect_bar(t: BuildMetro) -> void:
+	var bar := t.bar
+	bar.mode_picked.connect(t.set_mode)
+	bar.pressed.connect(func(what: StringName) -> void: button(t, what))
+	bar.length_changed.connect(func(v: float) -> void: t.hand.length = v)
+	bar.depth_stepped.connect(func(d: int) -> void: t.act(&"size", d))
+	bar.line_picked.connect(t.pick_line)
+	bar.section.chosen.connect(t.m.cam.fly_to)
+	bar.section.sunk.connect(func(s: float, by: float) -> void: on_sunk(t, s, by))
+	bar.section.settled.connect(on_done.bind(t, "Tiefe"))
 
 
 ## Buttons of [MetroBar].

@@ -4,6 +4,7 @@ extends RefCounted
 ## ([MetroKit]) cut open below the ceiling, in one mesh per module.
 
 const SHADER := preload("res://src/build/metro/metro_xray.gdshader")
+const VEIL := preload("res://src/build/metro/metro_veil.gdshader")
 ## Height above the rail top where ceilings begin (m).
 const CUT := 4.75
 
@@ -15,6 +16,22 @@ static func xray(tint := Color(0, 0, 0, 0)) -> ShaderMaterial:
 	var out := ShaderMaterial.new()
 	out.shader = SHADER
 	out.set_shader_parameter(&"tint", tint)
+	return out
+
+
+## Darkens the city behind the subway, `show` says how much.
+static func veil() -> MeshInstance3D:
+	var out := MeshInstance3D.new()
+	out.name = "Schleier"
+	var quad := QuadMesh.new()
+	out.mesh = quad
+	var mat := ShaderMaterial.new()
+	mat.shader = VEIL
+	mat.render_priority = 11
+	mat.set_shader_parameter(&"tint", Color(NeonPalette.NIGHT_SKY, 0.55))
+	out.material_override = mat
+	out.extra_cull_margin = 16384.0
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return out
 
 

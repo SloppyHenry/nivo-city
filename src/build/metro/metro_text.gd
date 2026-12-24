@@ -9,13 +9,10 @@ const STRAIGHT := 2000.0
 const FLAT := 0.0005
 
 
-## Label at the pointer; [param note] is a message of the last action, [param trouble] comes
-## from `MetroNative.trouble`.
-static func figures(state: Dictionary, note: String, trouble: Dictionary) -> String:
+## Label at the pointer; [param trouble] comes from `MetroNative.trouble`.
+static func figures(state: Dictionary, trouble: Dictionary) -> String:
 	var out: Array[String] = []
-	if not note.is_empty():
-		out.append(note)
-	elif not trouble.is_empty():
+	if not trouble.is_empty():
 		out.append(str(trouble["text"]))
 		out.append("Grüner Kreis: hier passt er" if trouble.has("spot") else str(trouble["advice"]))
 	elif bool(state["blocked"]):

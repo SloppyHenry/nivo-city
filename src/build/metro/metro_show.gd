@@ -29,15 +29,19 @@ static func show_texts(t: BuildMetro) -> void:
 	var note := t.note if t.note_left > 0.0 else ""
 	if note.is_empty():
 		t.bar.set_status("")
-	var text := MetroText.figures(t.hand.state, note, t.hand.trouble)
-	if t.mode > BuildMetro.Mode.STRECKE:
-		text = note if not note.is_empty() else MetroPoints.mark_text(t)
+	var text := note
+	if note.is_empty() and t.mode <= BuildMetro.Mode.STRECKE:
+		text = MetroText.figures(t.hand.state, t.hand.trouble)
+	elif note.is_empty():
+		text = MetroPoints.mark_text(t)
 	if text.is_empty():
 		t.m.houses.label.visible = false
 	else:
-		var bad := (
-			MetroText.is_bad(t.hand.state, t.hand.trouble) and t.mode <= BuildMetro.Mode.STRECKE
-		)
+		var bad := t.note_bad
+		if note.is_empty():
+			bad = (
+				t.mode <= BuildMetro.Mode.STRECKE and MetroText.is_bad(t.hand.state, t.hand.trouble)
+			)
 		t.m.houses.label.show_at(t.hand.screen, text, not bad)
 	if t.mode == BuildMetro.Mode.STRECKE:
 		t.bar.section.show_track(t.session.native.call(&"section", t.hand.track()))
@@ -69,4 +73,4 @@ static func next_finding(t: BuildMetro) -> void:
 	var f := t.session.findings[t.finding]
 	t.m.cam.fly_to(f["where"] as Vector2)
 	t.bar.show_findings(t.session.findings, t.finding)
-	t.say("%s %s" % [f["text"], f["advice"]])
+	t.say("%s\n%s" % [f["text"], f["advice"]], true)

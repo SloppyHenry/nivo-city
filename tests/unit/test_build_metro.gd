@@ -39,6 +39,7 @@ func test_section_and_depth() -> void:
 	var s: PackedFloat64Array = n.call(&"section", id)
 	assert_true(s.size() > 20 * MetroSection.ROW, "dichte Stützstellen")
 	assert_eq(s[2], 0.0, "Straße auf Null")
+	assert_true(MetroSection.summary(s).contains("m tief"), MetroSection.summary(s))
 	var what: PackedFloat64Array = n.call(&"place_at", id, 120.0)
 	assert_eq(int(what[0]), MetroHand.TRACK)
 	var y: float = n.call(&"sink", what, -2.0)

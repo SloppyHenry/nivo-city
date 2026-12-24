@@ -32,16 +32,18 @@ var _pieces: Dictionary[int, Node3D] = {}
 var _halls: Dictionary[int, Node3D] = {}
 ## Keys of the saved net; everything else is only shown.
 var _saved: Dictionary[int, bool] = {}
+var _veil := MetroLooks.veil()
 var _solid := MetroLooks.xray()
 var _ghost := MetroLooks.xray()
-var _band := MetroLooks.plate(NeonPalette.NEON_CYAN, 2)
-var _plate := MetroLooks.plate(NeonPalette.NEON_CYAN, 3)
+var _band := MetroLooks.plate(NeonPalette.NEON_CYAN, 12)
+var _plate := MetroLooks.plate(NeonPalette.NEON_CYAN, 13)
 ## Outline of the station being placed: green, yellow or red.
-var _wish := MetroLooks.plate(NeonPalette.NEON_GREEN, 4)
+var _wish := MetroLooks.plate(NeonPalette.NEON_GREEN, 14)
 
 
 func _ready() -> void:
 	name = "UBahnBau"
+	add_child(_veil)
 	add_child(marks)
 	_paint()
 	_fade()
@@ -126,7 +128,8 @@ func _fade() -> void:
 	_band.albedo_color.a = lerpf(BAND_ALPHA, BELOW_ALPHA, t)
 	_plate.albedo_color.a = lerpf(PLATE_ALPHA, BELOW_ALPHA, t)
 	_wish.albedo_color.a = lerpf(0.55, 0.3, t)
-	for m: ShaderMaterial in [_solid, _ghost]:
+	_veil.visible = t > 0.02
+	for m: ShaderMaterial in [_solid, _ghost, _veil.material_override]:
 		m.set_shader_parameter(&"show", t)
 	for n: Node3D in _pieces.values() + _halls.values():
 		(n.get_child(0) as Node3D).visible = t > 0.02

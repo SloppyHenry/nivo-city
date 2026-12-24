@@ -32,7 +32,7 @@ func _init() -> void:
 	_opening.size = MetroLayout.OPENING
 	_spot.visible = false
 	_spot.mesh = _disc
-	_spot.material_override = MetroLooks.plate(Color(NeonPalette.NEON_GREEN, 0.5), 5)
+	_spot.material_override = MetroLooks.plate(Color(NeonPalette.NEON_GREEN, 0.5), 15)
 	add_child(_spot)
 
 
@@ -41,7 +41,7 @@ func _init() -> void:
 func show_points(p: PackedFloat64Array, hot: Vector2i, height: float, base: Callable) -> void:
 	var n := p.size() / ROW
 	while _handles.size() < n:
-		_handles.append(_mark(_disc, 10))
+		_handles.append(_mark(_disc, 20))
 	for i: int in _handles.size():
 		var h := _handles[i]
 		h.visible = i < n
@@ -61,8 +61,8 @@ func show_points(p: PackedFloat64Array, hot: Vector2i, height: float, base: Call
 func show_exits(p: PackedFloat64Array, all: bool, hot: int, color: Color) -> void:
 	var n := p.size() / PLACE
 	while _exits.size() < n:
-		_exits.append(_mark(_opening, 6))
-		_letters.append(_label(10.0))
+		_exits.append(_mark(_opening, 16))
+		_letters.append(_label(20))
 	for i: int in _exits.size():
 		var j := i * PLACE
 		var on := i < n and (all or p[j + 7] > 0.5)
@@ -103,7 +103,7 @@ static func exit_at(places: PackedFloat64Array, p: Vector2) -> int:
 func show_names(s: PackedFloat64Array, name_of: Callable) -> void:
 	var n := s.size() / ROW
 	while _names.size() < n:
-		_names.append(_label(14.0))
+		_names.append(_label(26))
 	for i: int in _names.size():
 		var text := "" if i >= n else str(name_of.call(int(s[i * ROW])))
 		_names[i].visible = not text.is_empty()
@@ -131,18 +131,17 @@ func _mark(shape: Mesh, order: int) -> MeshInstance3D:
 	return out
 
 
-func _label(size: float) -> Label3D:
+func _label(size: int) -> Label3D:
 	var out := Label3D.new()
 	out.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	out.no_depth_test = true
 	out.fixed_size = true
-	out.pixel_size = 0.0016
-	out.font_size = roundi(size)
-	out.outline_size = 4
+	out.pixel_size = 0.0009
+	out.font_size = size
+	out.outline_size = 9
 	out.outline_modulate = NeonPalette.NIGHT_SKY
 	out.modulate = NeonPalette.MOON
-	out.render_priority = 12
-	out.outline_render_priority = 11
-	out.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	out.render_priority = 32
+	out.outline_render_priority = 31
 	add_child(out)
 	return out

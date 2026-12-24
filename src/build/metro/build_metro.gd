@@ -34,6 +34,7 @@ var finding := -1
 ## Message at the pointer and how long it stays (s).
 var note := ""
 var note_left := 0.0
+var note_bad := false
 ## Milliseconds of the last computed frame.
 var frame_ms := 0.0
 
@@ -56,29 +57,18 @@ func setup(p_m: BuildMode) -> void:
 	hand.m = m
 	hand.view = view
 	hand.done.connect(_on_done)
-	hand.said.connect(say)
+	hand.said.connect(say.bind(true))
 	hand.picked.connect(select)
 	view.visible = false
 	m.terrain.view.get_parent().add_child(view)
 	view.ticked.connect(_frame)
 	session.changed.connect(_on_changed)
-	_connect_bar()
+	MetroChange.connect_bar(self)
 	if session.is_ready():
 		session.native.call(&"set_magnet", false)
 		m.dock.set_tool_bar(ID, bar)
 	m.dock.tool_selected.connect(func(id: StringName) -> void: set_active(id == ID))
 	m.mode_changed.connect(_on_build_mode)
-
-
-func _connect_bar() -> void:
-	bar.mode_picked.connect(set_mode)
-	bar.pressed.connect(func(what: StringName) -> void: MetroChange.button(self, what))
-	bar.length_changed.connect(func(v: float) -> void: hand.length = v)
-	bar.depth_stepped.connect(func(d: int) -> void: act(&"size", d))
-	bar.line_picked.connect(pick_line)
-	bar.section.chosen.connect(m.cam.fly_to)
-	bar.section.sunk.connect(func(s: float, by: float) -> void: MetroChange.on_sunk(self, s, by))
-	bar.section.settled.connect(_on_done.bind("Tiefe"))
 
 
 ## Key L: takes the tool.
@@ -106,6 +96,8 @@ func set_active(on: bool) -> void:
 
 func set_mode(i: int) -> void:
 	hand.cancel()
+	if i != mode and props.hall + props.line > 0:
+		m.dock.props.close()
 	mode = i as Mode
 	hand.mode = i
 	hot_exit = -1
@@ -169,11 +161,12 @@ func act(name: StringName, arg: int = 0) -> bool:
 	return used
 
 
-## Shows [param text] at the pointer and in the bar for a moment.
-func say(text: String) -> void:
+## Shows [param text] at the pointer and in the bar for a moment, [param bad] in red.
+func say(text: String, bad := false) -> void:
 	note = text
+	note_bad = bad
 	note_left = NOTE_TIME
-	bar.set_status(text)
+	bar.set_status(text.replace("\n", " "))
 	wake()
 
 
@@ -219,7 +212,7 @@ func remove(what: PackedFloat64Array) -> void:
 
 func start_ride(near: Vector2) -> void:
 	if not ride.start(m, near):
-		say("Für die Testfahrt fehlt ein Bahnhof mit Aufgang")
+		say("Für die Testfahrt fehlt ein Bahnhof mit Aufgang", true)
 
 
 func _frame(delta: float) -> void:

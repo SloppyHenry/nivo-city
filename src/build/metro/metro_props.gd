@@ -152,7 +152,7 @@ static func _delete_hall(t: BuildMetro, id: int) -> void:
 static func _run(t: BuildMetro, id: int, headway: int, cars: int) -> void:
 	t.session.native.call(&"line_run", id, headway, cars)
 	if not t.store("Linie ändern"):
-		t.say("Mehr geht hier nicht")
+		t.say("Mehr geht hier nicht", true)
 
 
 static func _look(t: BuildMetro, id: int, text: String, html: String) -> void:

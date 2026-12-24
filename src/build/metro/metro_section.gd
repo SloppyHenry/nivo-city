@@ -57,6 +57,28 @@ func count() -> int:
 	return _data.size() / ROW
 
 
+## "312 m · 6,0 bis 9,0 m tief · steilste Stelle 1,2 %" of `MetroNative.section`.
+static func summary(data: PackedFloat64Array) -> String:
+	var low := INF
+	var deep := -INF
+	var steep := 0.0
+	for i: int in data.size() / ROW:
+		var j := i * ROW
+		low = minf(low, data[j + 2] - data[j + 1])
+		deep = maxf(deep, data[j + 2] - data[j + 1])
+		var run := data[j] - data[j - ROW] if i > 0 else 0.0
+		if run > 0.5:
+			steep = maxf(steep, absf(data[j + 1] - data[j + 1 - ROW]) / run)
+	var parts: Array[String] = ["%d m" % roundi(data[data.size() - ROW])]
+	if deep - low < 0.1:
+		parts.append(MetroText.depth(0.0, deep))
+	else:
+		parts.append("%s bis %s" % [MetroText.number(low), MetroText.depth(0.0, deep)])
+	if steep > MetroText.FLAT:
+		parts.append("steilste Stelle %s %%" % MetroText.number(steep * 100.0))
+	return " · ".join(parts)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if count() < 2:
 		return
@@ -135,6 +157,9 @@ func _draw() -> void:
 	draw_polyline(rail, NeonPalette.NEON_CYAN, 2.0, true)
 	var mark := _grab if _grab >= 0 else _hover
 	if mark < 0 or mark >= count():
+		var figures := summary(_data)
+		var under := Vector2(EDGE, size.y - 3.0)
+		draw_string(font, under, figures, HORIZONTAL_ALIGNMENT_LEFT, -1, 6, NeonPalette.UI_TEXT_DIM)
 		return
 	draw_line(street[mark], rail[mark], Color(NeonPalette.MOON, 0.6), 1.0)
 	draw_circle(rail[mark], 2.5, NeonPalette.NEON_YELLOW)
