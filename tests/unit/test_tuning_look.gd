@@ -128,3 +128,56 @@ func test_vinyl_list_in_the_workshop() -> void:
 	assert_eq(ui.view_state()["wert"], ui.vinyls.list[1]["wert"])
 	assert_eq(ui.changes().size(), 1)
 	ui.queue_free()
+
+
+## Every version of a rim on new, old and factory wheels; spinner blades go on turning.
+func test_rim_versions_and_spinner() -> void:
+	var car := Node3D.new()
+	var model := PlayerCarModel.new()
+	model.build(car, NeonPalette.NEON_PINK)
+	for id: String in ["", "nc_felge_tiefbett", "nc_felge_mesh"]:
+		for kind: int in WorkshopCatalog.RIM_KINDS.size():
+			model.show_plan({"felge": id, "felge_art": kind, "felge_farbe": "#d6a648"})
+			var rims: CarRims = model.look._rims
+			var list: Dictionary = rims._factory if id.is_empty() else rims._bought
+			assert_true(not list.is_empty(), "materials of " + id)
+			for mat: StandardMaterial3D in list:
+				var shown: Material = list[mat]["mi"].get_surface_override_material(list[mat]["s"])
+				assert_eq(shown is ShaderMaterial, kind == CarRims.CHROME, "%s %d" % [id, kind])
+	model.show_plan({"felge": "nc_felge_spinner"})
+	var blades := model.scene.find_children("Spinner", "MeshInstance3D", true, false)
+	assert_eq(blades.size(), 4, "one set per wheel")
+	for i: int in 60:
+		model.look.turn_rims(20.0, 0.0, 0.05)
+	var before: float = (blades[0] as Node3D).rotation.x
+	model.look.turn_rims(0.0, 0.0, 0.05)
+	assert_true(absf((blades[0] as Node3D).rotation.x - before) > 0.1, "turns on")
+	car.free()
+
+
+## Bigger rims fill the tyre but never reach beyond it; sizes up to 21 inches look as before.
+func test_rim_sizes_stay_inside_the_tyre() -> void:
+	assert_almost_eq(CarRims.wheel_scale(21.0 / 17.0), 1.0 + 4.0 / 17.0 * 0.2, 0.0001)
+	var parts := CarParts.meshes_of(CarRims.DIR + "nc_felge_mesh.glb")
+	var rim: float = parts["felge"].get_aabb().end.y
+	var tyre: float = parts["reifen"].get_aabb().end.y
+	var last := 0.0
+	for inches: int in range(16, 25):
+		var size := inches / 17.0
+		assert_true(rim * CarRims.rim_scale(size) < tyre * 0.96, "%d inches" % inches)
+		var shown := CarRims.rim_scale(size) * CarRims.wheel_scale(size)
+		assert_true(shown > last, "%d is bigger" % inches)
+		last = shown
+
+
+func test_only_sizes_that_fit_are_offered() -> void:
+	if not TuningRules.available():
+		return
+	for entry: Array in TuningRules.cars():
+		var typ := StringName(str(entry[0]))
+		var steps := WorkshopCatalog.choices("zoll", typ).size()
+		assert_true(steps >= 6 and steps <= 9, String(typ))
+		var most := TuningRules.sanitize({"modell": String(typ), "zoll": steps - 1})
+		assert_eq(TuningRules.problem(most), "")
+		if steps < 9:
+			assert_true(TuningRules.problem(most.merged({"zoll": steps}, true)) != "")
