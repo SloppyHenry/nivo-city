@@ -178,7 +178,7 @@ func _stand_in_door(train: Object, hall: Object, door: Vector3) -> void:
 	await _walk(door, 5.0)
 	var fastest := 0.0
 	var before: float = absf((hall.xf.affine_inverse() * _at()).x)
-	var until := Time.get_ticks_msec() + 40000
+	var until := Time.get_ticks_msec() + 180000  # at the end of the line the doors stay open long
 	while train.door > 0.0 and Time.get_ticks_msec() < until:
 		var old := _at()
 		await physics_frame
