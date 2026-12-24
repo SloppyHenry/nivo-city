@@ -7,6 +7,8 @@ extends RefCounted
 ## Refusal of `auto_einsteigen`: the player has to get out again.
 const ERR_GONE := "auto_weg"
 const GONE_TEXT := "Das Auto hat schon jemand"
+## Got in without saying which car: the number is what the server checks.
+const UNKNOWN_TEXT := "Dieses Auto kennt der Server nicht"
 const FAR_TEXT := "Das Auto ist schon weitergefahren"
 const _TAKE := &"take"
 

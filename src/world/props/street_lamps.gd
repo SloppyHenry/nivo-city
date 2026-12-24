@@ -23,20 +23,15 @@ const CONE_SHADER: Shader = preload("res://assets/shaders/light_cone.gdshader")
 ## Cone radius at the ground and right below the head (m).
 const CONE_RADIUS := 2.4
 const CONE_TOP := 0.18
-## Glow of the lamp head: the look reference glows × 3.2, but its values
-## clip to white. Godot's tonemap pushes them down; 7.5 appears white as in the
-## reference and its glow also reaches 260 m as a light point.
-const HEAD_ENERGY: float = 7.5
-## Glow of the lanterns whose glass is seen from all sides (old lantern, box): it is far
-## larger than the glass under an arm and would drown its own frame at [constant HEAD_ENERGY].
-const LANTERN_ENERGY: float = 2.6
-## Radius of the light spot on the ground as in the look reference: r = 3.
-const GROUND_RADIUS: float = 3.0
+## Glow of the lamp glass: just above the glow threshold. Stronger glass turns into a white
+## ball that swallows the lamp and the facade behind it.
+const HEAD_ENERGY: float = 1.4
+## Radius of the light spot on the ground (m); the spot runs out softly.
+const GROUND_RADIUS: float = 6.5
 ## Position of the ground spot: just above the sidewalk (curb height 0.18).
 const GROUND_Y: float = 0.2
-## Opacity of the additive ground spot: the look reference uses 0.42; several spots
-## overlap near the camera, hence 0.22 instead of 0.6.
-const GROUND_OPACITY: float = 0.22
+## Opacity of the additive ground spot; several spots overlap near the camera.
+const GROUND_OPACITY: float = 0.3
 ## Diameter multiple of the ground spot relative to the radius.
 const DIAMETER_FACTOR: float = 2.0
 ## Lamp heads never blink: cycle and on-share stay at zero.
@@ -78,12 +73,11 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 	budget.setup(sources.points, sources.colors, sources.heights)
 
 
-## Glow ShaderMaterial for the glass of lamp type [param kind]; without blinking.
-static func _head_material(kind: int) -> ShaderMaterial:
+## Glow ShaderMaterial for the glass of the lamps; without blinking.
+static func _head_material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = GLOW_SHADER
-	var lantern := kind == LampLayout.Kind.OLD or kind == LampLayout.Kind.BOX
-	mat.set_shader_parameter(&"energy", LANTERN_ENERGY if lantern else HEAD_ENERGY)
+	mat.set_shader_parameter(&"energy", HEAD_ENERGY)
 	mat.set_shader_parameter(&"cycle", HEAD_CYCLE)
 	mat.set_shader_parameter(&"on_time", HEAD_ON_TIME)
 	return mat
@@ -189,7 +183,7 @@ func _build_heads(layout: LampLayout) -> Node3D:
 			transforms,
 			colors,
 			QuarterBatchNode.EMPTY_CUSTOMS,
-			_head_material(kind),
+			_head_material(),
 			_spacing,
 			QuarterBatchNode.ROLE_GLOW
 		)
