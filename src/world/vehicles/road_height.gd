@@ -96,8 +96,13 @@ func terrain() -> GroundHeight:
 
 
 ## Topmost driving surface at (x, z) near [param near]; NAN without a surface. [param near] = INF:
-## the topmost surface at all.
+## the topmost surface at all. The floor of a yard ([YardModels]) counts as well.
 func height_at(x: float, z: float, near: float = INF) -> float:
+	var yard := YardModels.height_at(x, z, near)
+	return _street_at(x, z, near) if is_nan(yard) else yard
+
+
+func _street_at(x: float, z: float, near: float) -> float:
 	var c := RoadStore.cell_of(Vector2(x, z))
 	var grid := _grid(c)
 	if grid.is_empty():

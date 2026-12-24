@@ -27,10 +27,11 @@ static func from(polys: Array[PackedVector2Array], placed: Array[GlbPlacement]) 
 	return g
 
 
-## Adds the footprints including top edge from [param placed].
+## Adds the footprints including top edge from [param placed]; open yards are no walls.
 func add_placed(placed: Array[GlbPlacement]) -> void:
 	for p: GlbPlacement in placed:
-		add(p.footprint, _top_of(p))
+		if not YardModels.has(YardModels.key_of(p)):
+			add(p.footprint, _top_of(p))
 
 
 ## Top edge of [param p] from the near mesh; INF if the model is missing.
