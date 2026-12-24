@@ -50,6 +50,7 @@ PACKAGE_GROUPS = {
     "neonpixel-justiz": "innen/justiz",
     "neonpixel-moebel": "innen/moebel",
     "neonpixel-wohnungsmoebel": "innen/wohnungsmoebel",
+    "neonpixel-haushalt": "innen/haushalt",
     "neonpixel-objektmoebel": "innen/wohnungsmoebel",
     "neonpixel-einsatz-interieur-weich": "innen/wohnungsmoebel",
     "neonpixel-nachtleben-moebel": "innen/nachtleben",

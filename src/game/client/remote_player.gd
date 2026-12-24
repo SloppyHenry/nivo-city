@@ -116,7 +116,7 @@ static func _frame_of(p: Dictionary) -> String:
 ## and tilt.
 ## [param ground]: ground height on foot (indoors the floor, see [member RemotePlayers.ground_y]).
 func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) -> void:
-	var pose := buffer.sample(time)
+	var pose := buffer.follow(time)
 	if pose.is_empty():
 		return
 	var driving := mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]

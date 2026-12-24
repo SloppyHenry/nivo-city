@@ -6,7 +6,10 @@ extends RefCounted
 ## Depth of the figure below the street at which the fade begins and ends (m).
 const FROM := 0.6
 const TO := 4.0
-const AMBIENT := 0.42
+const AMBIENT := 0.26
+## Long rows of lamps close to the camera: less glow than in the city, else it veils the walls.
+const GLOW := 0.5
+const GLOW_FROM := 0.7
 
 var _scene: Node3D
 var _outside: WorldEnvironment
@@ -37,6 +40,8 @@ func update(cam: Camera3D, depth: float, sealed: bool) -> void:
 	var out := _outside.environment
 	_env.ambient_light_color = out.ambient_light_color.lerp(NeonPalette.LAMP_SOFT, f)
 	_env.ambient_light_energy = lerpf(out.ambient_light_energy, AMBIENT, f)
+	_env.glow_intensity = out.glow_intensity * lerpf(1.0, GLOW, f)
+	_env.glow_hdr_threshold = lerpf(out.glow_hdr_threshold, GLOW_FROM, f)
 	_env.fog_density = out.fog_density * (1.0 - f)
 	_env.volumetric_fog_density = out.volumetric_fog_density * (1.0 - f)
 	for l: DirectionalLight3D in _suns:

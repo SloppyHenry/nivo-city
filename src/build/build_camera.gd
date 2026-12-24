@@ -20,6 +20,7 @@ func _ready() -> void:
 	super()
 	near = 1.0
 	set_process_unhandled_input(false)
+	UnderwaterHaze.attach(self)
 
 
 func _process(delta: float) -> void:
