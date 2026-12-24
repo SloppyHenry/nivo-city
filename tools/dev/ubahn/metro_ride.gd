@@ -25,7 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	if Maps.use().is_empty():
+	if _use_map().is_empty():
 		quit(1)
 		return
 	GameContext.play_only = true
@@ -34,6 +34,11 @@ func _run() -> void:
 		await _ride()
 	print("UBAHN ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total and _total > 5 else 1)
+
+
+## Saves the map of this run and makes it the active one; returns its folder.
+func _use_map() -> String:
+	return Maps.use()
 
 
 func _boot() -> bool:
