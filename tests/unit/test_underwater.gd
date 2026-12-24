@@ -243,16 +243,46 @@ func test_terrain_under_a_hill_over_city_water_stays() -> void:
 	WaterQuery.reset()
 
 
-func test_glow_accents_are_few_and_from_the_palette() -> void:
-	# Plants, fish and specks: a small share glows, in neon colours, the rest stays calm.
-	var bed := UnderwaterBed.new()
-	for low: bool in [false, true]:
-		var m := bed._plant_material(low)
-		assert_true(m.get_shader_parameter(&"glow") in NeonPalette.NEON_COLORS, "plant glow neon")
-		assert_true(float(m.get_shader_parameter(&"glow_share")) <= 0.2, "few plants glow")
-	bed.free()
+func test_glowing_groups_fixed_and_from_the_palette() -> void:
+	var groups := 0
+	var simple := 0
+	var colors := {}
+	for z: int in range(-15, 15):
+		for x: int in range(-15, 15):
+			var c := Vector2i(x, z)
+			var list := UnderwaterReef.clumps(c, true)
+			assert_eq(list, UnderwaterReef.clumps(c, true), "same for every player")
+			simple += 0 if UnderwaterReef.clumps(c, false).is_empty() else 1
+			if list.is_empty():
+				continue
+			groups += 1
+			assert_true(list.size() >= 3 and list.size() <= 5, "clumps %d" % list.size())
+			for i: int in list.size():
+				var glow := UnderwaterReef.glow_of(c, i)
+				assert_true(glow in NeonPalette.NEON_COLORS, "neon colour")
+				colors[glow] = true
+	assert_true(groups > 300 and groups < 460, "groups %d of 900" % groups)
+	assert_true(simple < groups, "simple stage has fewer groups")
+	assert_eq(colors.size(), 3, "cyan, magenta and violet")
+
+
+func test_light_patches_fit_the_look() -> void:
+	var look := load("res://src/world/terrain/water/underwater_look.gdshader") as Shader
+	assert_true(look.code.contains("MAX_POOLS = %d;" % UnderwaterReef.MAX_POOLS), "array length")
+	WaterQuery.reset()
+	var lake := [[-60, -60], [60, -60], [60, 60], [-60, 60]]
+	WaterQuery.use_city({"lakes": [{"polygon": lake}]}, 4.0)
+	var reef := UnderwaterReef.new()
+	reef.setup(BoxMesh.new(), BoxMesh.new(), UnderwaterBed.SWAY)
+	reef.rebuild(Vector2.ZERO, UnderwaterBed.RADIUS, true)
+	assert_true(reef.pool_count > 3, "patches %d" % reef.pool_count)
+	assert_eq(reef.pools.size(), UnderwaterReef.MAX_POOLS)
+	assert_eq(reef.pool_colors.size(), UnderwaterReef.MAX_POOLS)
+	reef.free()
+	WaterQuery.reset()
+
+
+func test_few_fish_glow() -> void:
 	var fish := UnderwaterLife._fish_material()
 	assert_eq(fish.get_shader_parameter(&"glow"), NeonPalette.NEON_CYAN, "fish stripe")
 	assert_true(float(fish.get_shader_parameter(&"glow_share")) <= 0.2, "few fish glow")
-	var look := load("res://src/world/terrain/water/underwater_look.gdshader") as Shader
-	assert_true(look.code.contains("near_lift"), "soft light near the eye")

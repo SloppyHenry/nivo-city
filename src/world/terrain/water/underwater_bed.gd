@@ -15,12 +15,13 @@ const SWAY: Shader = preload("res://src/world/terrain/water/underwater_plant.gds
 var _sets := {}
 var _center := Vector2(INF, INF)
 var _full := true
-
-## Share of plant clumps and fish that glow; the rest stays calm so these stand out.
-const GLOW_SHARE := 0.15
+## Glowing groups between the calm plants.
+var reef := UnderwaterReef.new()
 
 
 func _ready() -> void:
+	add_child(reef)
+	reef.setup(_mesh_of(PLANT), _mesh_of(LOW_PLANT), SWAY)
 	_sets[UnderwaterScatter.Kind.STONE] = _make(_mesh_of(STONES[0]), null)
 	_sets[UnderwaterScatter.Kind.PLANT] = _make(_mesh_of(PLANT), _plant_material(false))
 	_sets[UnderwaterScatter.Kind.LOW_PLANT] = _make(_mesh_of(LOW_PLANT), _plant_material(true))
@@ -34,11 +35,12 @@ func _ready() -> void:
 	_sets[UnderwaterScatter.Kind.FIND] = _make(box, null)
 
 
-func follow(cam_pos: Vector3) -> void:
+## True when the things were laid out anew.
+func follow(cam_pos: Vector3) -> bool:
 	var c := Vector2(cam_pos.x, cam_pos.z)
 	var full := UnderwaterHaze.full_quality()
 	if c.distance_to(_center) < REBUILD_STEP and full == _full:
-		return
+		return false
 	_center = c
 	_full = full
 	var placed := UnderwaterScatter.place(c, RADIUS, full)
@@ -48,6 +50,8 @@ func follow(cam_pos: Vector3) -> void:
 		mm.instance_count = list.size()
 		for i: int in list.size():
 			mm.set_instance_transform(i, list[i])
+	reef.rebuild(c, RADIUS, full)
+	return true
 
 
 func _make(mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
@@ -72,8 +76,6 @@ func _plant_material(low: bool) -> ShaderMaterial:
 		&"color", NeonPalette.FOREST.lerp(NeonPalette.WATER_SPARK, 0.45).lightened(0.3)
 	)
 	m.set_shader_parameter(&"tip", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.35))
-	m.set_shader_parameter(&"glow", NeonPalette.NEON_VIOLET if low else NeonPalette.NEON_CYAN)
-	m.set_shader_parameter(&"glow_share", GLOW_SHARE)
 	return m
 
 

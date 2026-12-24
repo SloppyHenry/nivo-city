@@ -20,16 +20,19 @@ uniform vec4 city_neon : source_color = vec4(1.0, 0.5, 0.9, 1.0);
 uniform float level = 0.0;
 // 0 above water, 1 fully below: eased in and out by the script (no hard cut).
 uniform float under = 0.0;
-// Range of sight: about a third lost at 7 m, nearly all gone at 22 m.
-uniform float reach = 11.0;
-uniform float reach_power = 1.8;
+// Range of sight: clear in the first metres, about a third lost at 10 m, nearly all at 22 m.
+uniform float reach = 15.0;
+uniform float reach_power = 2.3;
 // Bend of the water line across the picture, as a share of the near plane's half height.
 uniform float bend = 0.0;
 uniform float near_half = 0.03;
 // 1 at full quality: second caustic layer and light shafts.
 uniform float full = 1.0;
-// Soft moonlight on things in the first metres ahead (0: off).
-uniform float near_lift = 1.0;
+// Glowing groups of plants (middle and radius; linear colour): patches of light around them.
+const int MAX_POOLS = 12;
+uniform vec4 pool_at[MAX_POOLS];
+uniform vec4 pool_color[MAX_POOLS];
+uniform int pool_count = 0;
 // 1: false colours of what each pixel hits (checking the surface test).
 uniform float debug_view = 0.0;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
@@ -62,6 +65,37 @@ float field_height(vec2 xz) {
 	return fade > 0.0 ? textureLod(wave_map, uv, 0.0).r * fade : 0.0;
 }
 
+// Shimmer of the surface seen from below: a wandering light net, coarse and fine, fading out
+// where a flat view would make it flicker.
+float shimmer(vec2 xz, vec2 slope, float away, float t) {
+	vec2 q = xz + slope * 1.5;
+	float net = caustics(q * 0.6, t, full, 0.6) * exp(-away / 9.0);
+	net += caustic_layer(q * 6.0, vec2(t * 0.3, -t * 0.2), 0.3) * 0.5 * exp(-away / 1.5);
+	return net + 0.35 * smoothstep(0.6, 1.3, ripple_height(q * 0.7, t));
+}
+
+// Light of the glowing groups on the point p, more on things that are lit already.
+vec3 pool_light(vec3 p, float lum) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < pool_count; i++) {
+		vec3 v = (p - pool_at[i].xyz) / pool_at[i].w;
+		sum += pool_color[i].rgb * exp(-dot(v, v));
+	}
+	return sum * (0.11 + 0.5 * lum);
+}
+
+// Their halo in the water along the view ray.
+vec3 pool_halo(vec3 cam, vec3 dir, float len) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < pool_count; i++) {
+		vec3 to = pool_at[i].xyz - cam;
+		float along = clamp(dot(to, dir), 0.0, len);
+		vec3 v = (to - dir * along) / (pool_at[i].w * 0.6);
+		sum += pool_color[i].rgb * exp(-dot(v, v) - pow(along / reach, reach_power));
+	}
+	return sum * 0.03;
+}
+
 void fragment() {
 	vec3 cam = INV_VIEW_MATRIX[3].xyz;
 	vec3 near_p = world_at(SCREEN_UV, 1.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
@@ -76,6 +110,9 @@ void fragment() {
 	float d = texture(depth_tex, SCREEN_UV).r;
 	vec3 p = world_at(SCREEN_UV, d, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	vec3 ray = p - cam;
+	// Silt settles on flat ground; figures, stones and stems keep their own colour.
+	vec3 facing = normalize(cross(dFdx(p), dFdy(p)) + vec3(0.0, 1e-9, 0.0));
+	float settled = mix(0.25, 1.0, smoothstep(0.5, 0.9, abs(facing.y)));
 	float dist = length(ray);
 	vec3 dir = ray / max(dist, 0.001);
 	float cam_depth = max(level - cam.y, 0.0);
@@ -98,7 +135,8 @@ void fragment() {
 		float rim = smoothstep(0.55, 0.66, dir.y) * (1.0 - smoothstep(0.66, 0.78, dir.y));
 		float warm = smoothstep(0.4, 0.9, uw_noise(bent * 0.06 + 3.0));
 		float neon = smoothstep(0.55, 0.95, uw_noise(bent * 0.05 - 11.0));
-		vec3 sky = night_tint.rgb * (0.95 + 0.1 * uw_noise(bent * 0.1))
+		float shine = shimmer(hit.xz, slope, to_top, TIME);
+		vec3 sky = night_tint.rgb * (1.2 + 0.1 * uw_noise(bent * 0.1))
 			+ window_tint.rgb * 0.04 * rim + moon_tint.rgb * 0.03 * glint
 			+ city_warm.rgb * 0.008 * warm + city_neon.rgb * 0.01 * neon;
 		// Light comes in through the window: brighter towards its middle, a soft moon spot,
@@ -107,7 +145,10 @@ void fragment() {
 		float moon = exp(-pow(length(dir - moon_dir) / 0.18, 2.0));
 		sky *= 1.0 + 1.2 * smoothstep(0.6, 1.0, dir.y);
 		sky += moon_tint.rgb * 0.06 * moon + city_warm.rgb * 0.012 * rim;
-		vec3 mirror = deep_tint.rgb * 1.6 + tint.rgb * 0.15;
+		sky += window_tint.rgb * 0.08 * shine;
+		// Further out the surface mirrors the lit water below and glitters.
+		vec3 mirror = tint.rgb * (0.7 + 0.5 * uw_noise(bent * 0.5)) + window_tint.rgb * 0.13 * shine
+			+ city_neon.rgb * 0.03 * neon;
 		scene = mix(mirror, sky, window);
 		dist = to_top;
 	} else if (p.y < level) {
@@ -123,14 +164,15 @@ void fragment() {
 		// Glowing tips, stripes and specks keep their colour too.
 		float bright = smoothstep(0.2, 0.5,
 			max(scene.r, max(scene.g, scene.b)) - min(scene.r, min(scene.g, scene.b)));
-		scene = mix(scene, silt.rgb * grain * (0.6 + lum * 2.0), wet * 0.55 * (1.0 - 0.85 * teal) * (1.0 - bright));
+		scene = mix(scene, silt.rgb * grain * (0.6 + lum * 2.0), wet * 0.55 * settled * (1.0 - 0.85 * teal) * (1.0 - bright));
 		// Soft moonlight near the eye: ground and figure in the first metres read, the far
 		// stays deep (the haze below takes over with distance).
-		float near_lit = exp(-dist / 7.0) * near_lift * (1.0 - bright);
-		scene = scene * (1.0 + 0.6 * near_lit)
-			+ mix(moon_tint.rgb, window_tint.rgb, 0.5) * 0.014 * near_lit;
+		float near_lit = exp(-pow(dist / 11.0, 2.0)) * (1.0 - bright);
+		scene = scene * (1.0 + 1.6 * near_lit)
+			+ mix(moon_tint.rgb, window_tint.rgb, 0.5) * 0.012 * near_lit;
+		scene += pool_light(p, lum) * (1.0 - bright);
 		float c = caustics(p.xz, TIME, full, below_top) * exp(-below_top * 0.3);
-		scene *= 1.0 + c * (0.6 + lum * 3.0) * wet;
+		scene *= 1.0 + c * (0.6 + lum * 3.0) * wet * (1.0 - 0.8 * bright);
 		scene += window_tint.rgb * c * 0.03 * wet;
 	}
 	float lost = 1.0 - exp(-pow(dist / reach, reach_power));
@@ -146,6 +188,7 @@ void fragment() {
 	water += shafts(cam, dir, TIME, min(dist, 25.0)) * full * moon_tint.rgb * 0.05
 		* exp(-cam_depth * 0.15);
 	vec3 col = mix(scene * exp(-cam_depth * 0.03), water, lost);
+	col += pool_halo(cam, dir, dist);
 	col += (hash(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) * (2.0 / 255.0);
 	if (debug_view > 0.5) {
 		// False colours: surface blue, solid things green, sky red, rest grey.

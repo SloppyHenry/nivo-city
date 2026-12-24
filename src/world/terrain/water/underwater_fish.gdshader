@@ -21,5 +21,5 @@ void fragment() {
 	METALLIC = 0.6;
 	ROUGHNESS = 0.35;
 	float stripe = (1.0 - smoothstep(0.004, 0.008, abs(local.y))) * step(local.z, 0.05);
-	EMISSION = flank.rgb * 0.2 + glow.rgb * lit * stripe * 0.9;
+	EMISSION = flank.rgb * 0.22 + glow.rgb * lit * stripe * 0.9;
 }
