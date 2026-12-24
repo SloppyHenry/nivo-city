@@ -4,7 +4,8 @@ extends SceneTree
 ##     -- res://tools/tuning/strasse_bilder.gd <jobs.json> <out folder>
 ## Jobs: [{"name", "autos": [plan, …], "auge": [x, y, z], "ziel": [x, y, z], "reihe": 3.0,
 ## "drehung": degrees}]; the cars stand side by side `reihe` m apart, +z of the camera values
-## points to the front of the first car.
+## points to the front of the first car. With "messen": <frames> the job also prints its median
+## time per frame and on the graphics card, without vsync.
 
 const PLACE := Vector2(177.1, 270.1)
 const YAW := 270.0
@@ -17,6 +18,9 @@ var _frame := 0
 var _cam: Camera3D
 var _cars: Node3D
 var _next := WARM
+var _times: Array[float] = []
+var _gpu: Array[float] = []
+var _last := 0
 
 
 func _initialize() -> void:
@@ -43,6 +47,8 @@ func _process(_delta: float) -> bool:
 		return false
 	if _cam == null:
 		_enter()
+	elif int(_jobs[0].get("messen", 0)) > 0 and not _measured():
+		return false
 	elif not _jobs.is_empty():
 		var image := root.get_texture().get_image()
 		image.save_png("%s/%s.png" % [_out, _jobs[0]["name"]])
@@ -97,3 +103,32 @@ func _show(job: Dictionary) -> void:
 	_cam.position = Vector3(eye[0], eye[1], eye[2])
 	_cam.look_at(_cars.to_global(Vector3(aim[0], aim[1], aim[2])))
 	_cam.make_current()
+
+
+## Collects one frame of a measured job; true once all are there and printed.
+func _measured() -> bool:
+	var now := Time.get_ticks_usec()
+	var view := _cam.get_viewport().get_viewport_rid()
+	if _last == 0:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+		RenderingServer.viewport_set_measure_render_time(view, true)
+	else:
+		_times.append((now - _last) / 1000.0)
+		_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+	_last = now
+	if _times.size() < int(_jobs[0]["messen"]):
+		return false
+	_times.sort()
+	_gpu.sort()
+	var middle := _times.size() / 2
+	print(
+		(
+			"MESSUNG %s Bild %.2f ms, p95 %.2f ms, Grafikkarte %.2f ms"
+			% [_jobs[0]["name"], _times[middle], _times[_times.size() * 95 / 100], _gpu[middle]]
+		)
+	)
+	_times.clear()
+	_gpu.clear()
+	_last = 0
+	return true
