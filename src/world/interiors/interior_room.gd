@@ -181,6 +181,8 @@ func contains(world_pos: Vector3) -> bool:
 	if model == null or at_entrance(world_pos):
 		return false
 	var p := to_local(world_pos)
+	if bool(model.entry.get("hof", false)) and InteriorRooms.outdoors(model.rooms(), p):
+		return false
 	var b := model.inside.grow(-0.3)
 	return p.x > b.position.x and p.x < b.end.x and p.z > b.position.z and p.z < b.end.z
 
