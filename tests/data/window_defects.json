@@ -205,7 +205,7 @@
 	"freizeit/fitnessstudio": {"ohne_raum":2,"sprossen":2,"stand":"b124a32c56c64631","zu":1},
 	"freizeit/hallenbad": {"groesse":4,"ohne_raum":2,"sprossen":6,"stand":"68d738acd7d39f44","teils":4},
 	"freizeit/spielhalle": {"ohne_raum":1,"stand":"a9a429735ce697db"},
-	"freizeit/xxl_kino": {"nur_innen":11,"ohne_raum":6,"stand":"c6539e2a8a9b0cf1","tuer_verstellt":6},
+	"freizeit/xxl_kino": {"nur_innen":11,"ohne_raum":6,"stand":"1ed77e005f88c965","tuer_verstellt":6},
 	"haeuser/bungalow_modern": {"groesse":1,"sprossen":1,"stand":"24379ff7fdc54a8f"},
 	"haeuser/flachbau_backstein": {"stand":"bacf69c37d2da308"},
 	"haeuser/flachbau_holz": {"stand":"d93042b4ec395301"},
