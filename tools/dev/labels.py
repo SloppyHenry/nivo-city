@@ -15,6 +15,9 @@ Frames carry an empty material "vx_bild_<motif>" (blender-pipeline/bpipe/bild.py
 assets/materials/pictures/<motif>.tres, which shows assets/textures/bilder/<motif>.png. Neon signs,
 displays and stained glass shine on their own (GLOW).
 
+Walls, floors and ceilings carry an empty material "vx_flaeche_<name>"; surfaces.py links it and copies
+the pictures of the surfaces that models use from the Blender side.
+
 A new GLB needs one Godot import first, so that its .import file exists.
 """
 
@@ -25,6 +28,8 @@ import shutil
 import struct
 import sys
 from pathlib import Path
+
+import surfaces
 
 REPO = Path(__file__).resolve().parent.parent.parent
 DATA = Path("blender-pipeline/bpipe/daten")
@@ -60,6 +65,8 @@ def shared(name: str) -> str | None:
     """The shared material for the GLB material [name], None if it keeps its own."""
     if name in SHARED:
         return SHARED[name]
+    if surfaces.surface(name):
+        return surfaces.MATERIAL % surfaces.surface(name)
     return PICTURES % name.removeprefix(PICTURE) if name.startswith(PICTURE) else None
 
 
@@ -107,6 +114,8 @@ def link(glb: Path, names: list[str], write: bool) -> str | None:
         problem = picture_material(name, write) if name.startswith(PICTURE) else None
         if problem:
             return problem
+        if surfaces.surface(name) and not surfaces.installed(surfaces.surface(name)):
+            return "surface %s is not in the game, run with --blender" % surfaces.surface(name)
     file = glb.with_name(glb.name + ".import")
     if not file.is_file():
         return "no .import yet, run the Godot import first"
@@ -143,11 +152,14 @@ def main() -> int:
                 print("copied:", atlas.relative_to(REPO))
     models = {g: printed(g) for g in sorted((REPO / "assets" / "models").rglob("*.glb"))}
     models = {g: names for g, names in models.items() if names}
+    if args.blender:
+        used = {surfaces.surface(n) for names in models.values() for n in names} - {None}
+        problems += surfaces.sync(used, args.blender / DATA / "flaechen", not args.check)
     for glb, names in models.items():
         problem = link(glb, names, not args.check)
         if problem:
             problems.append(f"{glb.relative_to(REPO)}: {problem}")
-    print("\n".join(problems) if problems else f"all {len(models)} models with labels, books or pictures ok")
+    print("\n".join(problems) if problems else f"all {len(models)} models with labels, books, pictures or surfaces ok")
     return 1 if problems else 0
 
 
