@@ -24,6 +24,9 @@ is there, so higher ground would show above its floors (`arena_probe.gd menue` c
 | `licht_json` at the root | real lights with their section |
 | material `vx_kachel_<name>` | shared surface, linked by `tools/dev/labels.py`; 1 UV = 1 tile |
 
+`ArenaLight` adds a few wide lamps to hall and foyer, so ways and faces can be seen. The hall's part
+is up while people come and go and goes down to `SHOW_LEVEL` while a band plays (`level`).
+
 On the lot the player walks on the collision of the hall (`InteriorBody`), like inside a house.
 Cars and pedestrians are kept out by the outline of the building (`Arena.OUTLINE`), also on the
 server.

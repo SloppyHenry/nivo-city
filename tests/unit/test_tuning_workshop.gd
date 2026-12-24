@@ -253,3 +253,16 @@ func test_other_players_see_the_new_car() -> void:
 	assert_eq(driver.car_model.model.typ, &"car_roadster")
 	assert_true(driver.car_model.scene.find_child("Tuning_nc_heck_ducktail", true, false) != null)
 	driver.free()
+
+
+## Every car shown in the workshop builds a new model: the old one has to go.
+func test_a_car_that_is_gone_leaves_nothing_behind() -> void:
+	var car := Node3D.new()
+	var model := PlayerCarModel.new()
+	model.build(car, Color.RED, &"car_micro_city")
+	model.show_plan({"modell": "car_micro_city", "vinyl": 1, "spoiler": "nc_dach_finnen"})
+	var kept: Array[WeakRef] = [weakref(model), weakref(model.look)]
+	car.free()
+	model = null
+	for ref: WeakRef in kept:
+		assert_true(ref.get_ref() == null, "freed with its car")

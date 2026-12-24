@@ -13,11 +13,11 @@ const BLINK_HZ := 1.5
 const LAMP_Y := 1.6
 const LAMP_RANGE := 7.0
 const LAMP_ENERGY := 2.5
-const HORN_DB := -6.0
+const HORN_DB := -9.0
 
 ## The siren carries further than the horn (m).
 const SIREN_M := 160.0
-const SIREN_DB := -4.0
+const SIREN_DB := -11.0
 
 var _siren: AudioStreamPlayer3D
 var _horns: Array[AudioStreamPlayer3D] = []

@@ -15,6 +15,13 @@ const TEXTS := {
 	"an": "Eingeschaltet",
 	"aus": "Ausgeschaltet",
 	"spiegel": "Spiegel",
+	"duschen": "Du duschst",
+	"baden": "Du badest",
+	"auf": "Geöffnet",
+	"zu": "Geschlossen",
+	"gedrueckt": "Gedrückt",
+	"licht_an": "Licht an",
+	"licht_aus": "Licht aus",
 }
 
 static var _usage: Dictionary = {}
@@ -39,17 +46,24 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	if owner == player.id:
 		_ensure(core, key, str(home["typ"]))
 	_free_stale(core, owner, stand)
-	var res := (
-		HomeRules.set_station(core.homes_state, key, station)
-		if not station.is_empty()
-		else HomeRules.use_piece(core.homes_state, key, str(msg["uid"]), player.id, _now(core))
-	)
+	var res := _use(core, msg, key, player.id)
 	if not str(res.get("fehler", "")).is_empty() or not res.has("wohnungen"):
 		return [GameMessage.error(ERR_USE, str(res.get("fehler", "Geht nicht")), msg)]
 	core.homes_state = res["wohnungen"]
 	core.dirty = true
 	res["schluessel"] = key
 	return _effects(core, msg, player, owner, res)
+
+
+## The station, one control (`teil`) or the piece itself.
+static func _use(core: ServerCore, msg: Dictionary, key: String, who: String) -> Dictionary:
+	var homes := core.homes_state
+	var uid := str(msg["uid"])
+	if not str(msg.get("sender", "")).is_empty():
+		return HomeRules.set_station(homes, key, str(msg["sender"]))
+	if not str(msg.get("teil", "")).is_empty():
+		return HomeRules.use_part(homes, key, uid, str(msg["teil"]))
+	return HomeRules.use_piece(homes, key, uid, who, _now(core))
 
 
 static func _effects(
