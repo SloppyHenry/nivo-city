@@ -3,9 +3,8 @@ extends SceneTree
 ## surface, a dive of the own figure, mode change and pause under water, GPU time above/below.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/unterwasser_test.gd [args]
 ## `editor`: the water works test map (river, basin with quay, dam lake) instead of Neontal.
-## `kurz`: water line, view up, fish and the line series only.
-## `gpu`: also GPU time above/below (slow on llvmpipe).
-## `einfach`: simple graphics stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
+## `kurz`: water line, shore, ground, fish, line series and (Neontal) the dive only.
+## `gpu`: GPU time too. `einfach`: simple stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
 ## Neontal: name -> [eye (x, below surface, z), target (x, y offset to the surface, z)].
@@ -74,7 +73,7 @@ func _run() -> void:
 	if _args.has("kurz"):
 		var few := {}
 		for v: String in [
-			"editor_fluss", "neontal_nach_oben", "neontal_wasserlinie", "neontal_ufer_oben"
+			"editor_fluss", "neontal_wasserlinie", "neontal_ufer_oben", "neontal_grund"
 		]:
 			if views.has(v):
 				few[v] = views[v]
@@ -103,6 +102,8 @@ func _run() -> void:
 		_sv()
 	)
 	if _args.has("kurz"):
+		if not _args.has("editor"):
+			await _dive_and_switch()
 		print("UNTERWASSER FERTIG fehler=%d" % _fails)
 		quit()
 		return

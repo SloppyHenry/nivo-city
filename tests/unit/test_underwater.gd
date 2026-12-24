@@ -194,3 +194,24 @@ func test_map_with_city_and_own_water_draws_both_right() -> void:
 		"own sea where the tile draws it"
 	)
 	WaterQuery.reset()
+
+
+func test_terrain_under_slanted_shore_has_no_plate_in_the_water() -> void:
+	# A shore at 45° to the grid: no point of the terrain stays in the water above the bed.
+	WaterQuery.reset()
+	var lake := [[0, -40], [40, 0], [0, 40], [-40, 0]]
+	WaterQuery.use_city({"lakes": [{"polygon": lake}]}, 4.0)
+	var f := HeightField.create(Rect2(-64, -64, 256, 256))
+	f.heights[0] = 0.5
+	var t := f.cell_of(0, 0) / HeightField.TILE
+	var after: PackedVector3Array = (
+		TerrainCityWater.apply(f, TerrainTileMesher.build(f, t, 1, f))[0]
+	)
+	var wet := 0
+	for v: Vector3 in after:
+		var s := WaterQuery.at(Vector2(v.x, v.z))
+		if s.wet() and absf(s.level - WorldGround.Y_WATER) < 0.001:
+			wet += 1
+			assert_true(v.y <= s.bed - 0.1, "under the bed at (%.0f, %.0f)" % [v.x, v.z])
+	assert_true(wet > 10, "points in the lake: %d" % wet)
+	WaterQuery.reset()
