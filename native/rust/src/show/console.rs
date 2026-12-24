@@ -155,7 +155,9 @@ impl Console {
             None
         };
         if let Some(was) = was {
-            if strobe && m.now_ms < self.strobo_bis + STROBE_REST_MS {
+            let since = m.now_ms - (self.strobo_bis - STROBE_MS);
+            let again = STROBE_MS + STROBE_REST_MS;
+            if strobe && self.strobo_bis > 0 && (0..again).contains(&since) {
                 return Some(Err("Das Strobo braucht eine Pause"));
             }
             if self.too_soon(m) {
@@ -176,7 +178,8 @@ impl Console {
     /// What the lamps follow at `now_ms`.
     pub fn light_at(&self, now_ms: i64) -> Desk {
         let mut d = self.licht.clone();
-        d.strobo = now_ms < self.strobo_bis;
+        // Not longer than it lasts, even if the clock was set back.
+        d.strobo = (1..=STROBE_MS).contains(&(self.strobo_bis - now_ms));
         d
     }
 }

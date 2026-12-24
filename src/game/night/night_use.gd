@@ -12,6 +12,9 @@ const VERBS: Dictionary = {
 	"tanzflaeche": "Tanzen",
 	"billard_stoss": "Billard spielen",
 	"dart": "Dart spielen",
+	"dj": "Auflegen",
+	"lichtpult": "Licht steuern",
+	"tonpult": "Ton mischen",
 }
 
 var venues: NightVenues
@@ -43,6 +46,15 @@ func wants_key() -> bool:
 
 func is_seated() -> bool:
 	return _poses.has(client.state.player_id) and _poses[client.state.player_id].stand >= 0
+
+
+## The stand the player has: {haus, platz, art}; {} without one.
+func own_stand() -> Dictionary:
+	if not is_seated():
+		return {}
+	var pose := _poses[client.state.player_id]
+	var art := str(pose.venue.stands[pose.stand]["art"])
+	return {"haus": pose.venue.id, "platz": pose.stand, "art": art}
 
 
 func _physics_process(_delta: float) -> void:
@@ -124,7 +136,8 @@ func _aim(at: Vector3) -> void:
 		for i: int in v.stands.size():
 			if busy.has(i) or not bool(v.stands[i]["frei"]):
 				continue
-			if shut and str(v.stands[i]["art"]) == NightDesk.DANCE:
+			var art := str(v.stands[i]["art"])
+			if shut and (art == NightDesk.DANCE or StageDesk.reach(art) > 0):
 				continue
 			var p := v.spot(i)
 			var far := Vector2(p.x - at.x, p.z - at.z).length()

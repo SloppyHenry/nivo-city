@@ -26,7 +26,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var house := str(msg["haus"])
 	var stand := int(msg["platz"])
 	if stand < 0 and house.is_empty():
-		return [NightMessage.state(player.id, taken(core))]
+		return [NightMessage.state(player.id, taken(core)), StageDesk.state(core, player.id)]
 	if stand < 0:
 		return leave(core, player.id)
 	var venue: NightVenues.Venue = null
@@ -55,7 +55,8 @@ static func refusal(
 		return "Das ist nichts für Gäste"
 	if not player.has_position or player.position.distance_to(here) > REACH_M:
 		return "Dafür musst du näher heran"
-	if str(venue.stands[i]["art"]) == DANCE and venue.open(core.clock.hours()) <= 0.0:
+	var art := str(venue.stands[i]["art"])
+	if (art == DANCE or StageDesk.reach(art) > 0) and venue.open(core.clock.hours()) <= 0.0:
 		return "Hier ist gerade geschlossen"
 	_free_stale(core, venue)
 	var mine: Dictionary = taken(core).get(venue.id, {})
@@ -118,4 +119,5 @@ static func _tell(core: ServerCore, drinker := "", ware := "") -> Array[Dictiona
 	var out: Array[Dictionary] = []
 	for p: PlayerRecord in core.online():
 		out.append(NightMessage.state(p.id, taken(core).duplicate(true), drinker, ware))
+	out.append_array(StageDesk.prune(core))
 	return out

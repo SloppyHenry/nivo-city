@@ -1,0 +1,145 @@
+class_name StagePlay
+extends Node
+## Working at a desk: as long as the player stands at one ([NightUse]) the card ([StageCard])
+## shows its controls, for mouse, keyboard and pad. Presses go to the server at once, sliders a
+## few times a second.
+
+## Pause between two changes sent (s).
+const SEND_S := 0.15
+const SCENES: Array[String] = ["", "ruhig", "flaechen", "aufbau", "drop"]
+
+var link: StageLink
+var use: NightUse
+var show: LightShow
+var card := StageCard.new()
+var _desk: Dictionary = {}
+## Changes not sent yet.
+var _wish: Dictionary = {}
+var _until := 0.0
+
+
+func _ready() -> void:
+	card.changed.connect(_change)
+	card.automatic.connect(_automatic)
+
+
+func is_open() -> bool:
+	return not _desk.is_empty()
+
+
+func _process(delta: float) -> void:
+	var now := use.own_stand()
+	if now.is_empty() or StageDesk.reach(str(now["art"])) == 0:
+		now = {}
+	if now != _desk:
+		_desk = now
+		_wish = {}
+		if is_open():
+			var lift := show._rig != null and show._rig.can_lower()
+			card.open(StageDesk.reach(str(_desk["art"])), lift)
+		else:
+			card.close()
+	if not is_open():
+		return
+	_until -= delta
+	if _until <= 0.0 and not _wish.is_empty():
+		_send(_wish)
+		_wish = {}
+	card.show_state(link.desk(_desk["haus"], _desk["platz"]))
+	card.show_scene(show.scene)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_open() or get_tree().paused or get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	if _take_key(event as InputEventKey) or _take_button(event as InputEventJoypadButton):
+		get_viewport().set_input_as_handled()
+
+
+func _take_key(key: InputEventKey) -> bool:
+	if key == null or not key.pressed or key.echo:
+		return false
+	if key.ctrl_pressed or key.meta_pressed or key.alt_pressed:
+		return false
+	var number := key.physical_keycode - KEY_1
+	if card.can(StageLink.LIGHT):
+		if number >= 0 and number < SCENES.size():
+			_scene(number)
+			return true
+		match key.physical_keycode:
+			KEY_SPACE:
+				_change("licht", "strobo", true)
+				return true
+			KEY_B:
+				_blackout()
+				return true
+	match key.physical_keycode:
+		KEY_R:
+			_automatic()
+		KEY_F:
+			use.escape_close()
+		_:
+			return false
+	return true
+
+
+func _take_button(button: InputEventJoypadButton) -> bool:
+	if button == null or not button.pressed:
+		return false
+	if button.button_index == JOY_BUTTON_BACK:
+		_automatic()
+		return true
+	if not card.can(StageLink.LIGHT):
+		return false
+	match button.button_index:
+		JOY_BUTTON_X:
+			_change("licht", "strobo", true)
+		JOY_BUTTON_Y:
+			_blackout()
+		JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
+			var step := 1 if button.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
+			_scene(posmod(card.scene_index() + step, SCENES.size()))
+		_:
+			return false
+	return true
+
+
+func _scene(i: int) -> void:
+	_change("licht", "szene", SCENES[i] if i > 0 else null)
+
+
+func _blackout() -> void:
+	_change("licht", "blackout", not card.is_dark())
+
+
+## [param part] is "licht" or "ton".
+func _change(part: String, key: String, value: Variant) -> void:
+	if value is float:
+		if not _wish.has(part):
+			_wish[part] = {}
+		_wish[part][key] = value
+	else:
+		_send({part: {key: value}})
+
+
+func _automatic() -> void:
+	_wish = {}
+	card.forget()
+	_send({"auto": true})
+
+
+func _send(wish: Dictionary) -> void:
+	_until = SEND_S
+	var desk := _desk
+	var heard: int = show.heard.call(show._title)
+	use.client.request(
+		func(id: int, me: String) -> Dictionary:
+			return StageMessage.change(id, me, desk, wish, heard)
+	)
+
+
+## The server's refusal, shown on the card.
+func refuse(code: String, text: String) -> void:
+	if code == StageDesk.ERR_DESK and is_open():
+		card.forget()
+		card.say(text)
