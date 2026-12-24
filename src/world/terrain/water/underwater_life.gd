@@ -137,6 +137,7 @@ static func _fish_material() -> ShaderMaterial:
 	mat.set_shader_parameter(&"color", NeonPalette.WATER.lerp(NeonPalette.MOON, 0.35))
 	mat.set_shader_parameter(&"flank", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.4))
 	mat.set_shader_parameter(&"glow", NeonPalette.NEON_CYAN)
+	mat.set_shader_parameter(&"glow_share", UnderwaterBed.GLOW_SHARE)
 	return mat
 
 

@@ -16,6 +16,9 @@ var _sets := {}
 var _center := Vector2(INF, INF)
 var _full := true
 
+## Share of plant clumps and fish that glow; the rest stays calm so these stand out.
+const GLOW_SHARE := 0.15
+
 
 func _ready() -> void:
 	_sets[UnderwaterScatter.Kind.STONE] = _make(_mesh_of(STONES[0]), null)
@@ -70,6 +73,7 @@ func _plant_material(low: bool) -> ShaderMaterial:
 	)
 	m.set_shader_parameter(&"tip", NeonPalette.WATER.lerp(NeonPalette.WATER_SPARK, 0.35))
 	m.set_shader_parameter(&"glow", NeonPalette.NEON_VIOLET if low else NeonPalette.NEON_CYAN)
+	m.set_shader_parameter(&"glow_share", GLOW_SHARE)
 	return m
 
 
