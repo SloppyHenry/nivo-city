@@ -139,6 +139,11 @@ static func _run(
 	eye.y = WaterQuery.at(p2).level + 0.6
 	await PART.look(t, eye, p2 + fwd * 3.0, 2)
 	await t.call("shot", "boot_%s_flach" % name, false)
+	# At an angle from the front, onto the bow.
+	var bow := p2 + fwd * 3.0
+	bow.y = WaterQuery.at(p2).level
+	await PART.look(t, bow + fwd * 6.0 + side2 * 4.0 + Vector3(0, 3.0, 0), bow, 2)
+	await t.call("shot", "boot_%s_vorn" % name, false)
 
 
 ## Without a picture (`bahn`): the water map around the basin and the curve that fits.
