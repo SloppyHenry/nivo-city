@@ -105,7 +105,36 @@ pub fn plan(modell: &str, art: &Art) -> Option<Plan> {
         f.platz = super::auslage::lagen(f).len();
     }
     plan.faecher.retain(|f| f.platz > 0);
+    ergaenzen(&mut plan, art);
     Some(plan)
+}
+
+/// Goods the furnished house does not name (yet) take over compartments of a ware of the same
+/// group that has several, so the shop shows its whole range.
+fn ergaenzen(plan: &mut Plan, art: &Art) {
+    let zahl = |p: &Plan, id: &str| p.faecher.iter().filter(|f| f.ware == id).count();
+    for neu in &art.sortiment {
+        if neu.gruppe.is_empty() || zahl(plan, &neu.id) > 0 {
+            continue;
+        }
+        let voll = art
+            .sortiment
+            .iter()
+            .filter(|w| w.gruppe == neu.gruppe && zahl(plan, &w.id) > 1)
+            .max_by_key(|w| zahl(plan, &w.id));
+        let Some(voll) = voll else { continue };
+        let mut faecher = plan.faecher.iter_mut().filter(|f| f.ware == voll.id);
+        if let Some(f) = faecher.next_back() {
+            let probe = Fach {
+                ware: neu.id.clone(),
+                ..f.clone()
+            };
+            let platz = super::auslage::lagen(&probe).len();
+            if platz > 0 {
+                *f = Fach { platz, ..probe };
+            }
+        }
+    }
 }
 
 pub fn ware<'a>(art: &'a Art, id: &str) -> Option<&'a Ware> {

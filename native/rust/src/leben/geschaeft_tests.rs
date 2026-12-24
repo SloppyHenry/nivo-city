@@ -424,3 +424,14 @@ fn the_furniture_shop_sells_the_shop_way_at_catalog_price() {
         "furniture is bought through the apartment rules"
     );
 }
+
+/// A house furnished as a bakery stays one: no other kind puts its shelves between the furniture.
+#[test]
+fn furnished_shops_take_no_other_kind() {
+    let g: Vec<Gebaeude> = (0..12)
+        .map(|i| haus("altstadt/haus_baecker", f64::from(i) * 30.0))
+        .collect();
+    for o in verteilen(&g) {
+        assert!([AUTOMAT, "baeckerei"].contains(&o.art.as_str()), "{}", o.id);
+    }
+}
