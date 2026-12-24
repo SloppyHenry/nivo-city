@@ -296,7 +296,7 @@ impl Parking {
 }
 
 /// The gate a car at `spot` stands at; Ok(None) if the site has none that way.
-fn asked(site: &Site, way: Way, spot: Spot) -> Result<Option<usize>, Refusal> {
+pub(super) fn asked(site: &Site, way: Way, spot: Spot) -> Result<Option<usize>, Refusal> {
     if !site.gates.iter().any(|g| g.way == way) {
         let near = site.near(spot.at);
         return if near { Ok(None) } else { Err(Refusal::TooFar) };

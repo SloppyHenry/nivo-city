@@ -75,6 +75,18 @@ func test_seats_near_a_player_are_found_by_square() -> void:
 			assert_true(close.has(i), "stand %d" % i)
 
 
+func test_seats_can_be_taken_unless_the_player_is_in_a_flat() -> void:
+	var venues := NightVenues.new()
+	venues.add(Arena.MODEL, Transform3D.IDENTITY)
+	var use := NightUse.new()
+	var here: Vector3 = venues.list[0].stands[700]["pos"]
+	assert_true(use._in_reach(venues.list[0], here).has(700), "in the hall")
+	use.elsewhere = func() -> bool: return true
+	assert_true(use._in_reach(venues.list[0], here).is_empty(), "in a flat")
+	use.prompt.free()
+	use.free()
+
+
 func test_every_piece_of_the_list_is_there() -> void:
 	var list := ArenaFurnishing.of(_list_of_the_model())
 	var all := list.seats + list.forecourt
