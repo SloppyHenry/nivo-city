@@ -19,6 +19,8 @@ var break_full := WaveField.BREAK_FULL
 var break_loss := WaveField.BREAK_LOSS
 ## Steady pushes fade where the water already stands high (the shader does).
 var limit_push := true
+## Smoothing only where all 12 cells within two steps are water (not at walls).
+var smooth_inner := false
 
 
 func _init(size := 32) -> void:
@@ -59,6 +61,19 @@ func _lap(f: PackedFloat32Array) -> PackedFloat32Array:
 	return out
 
 
+## All cells within two steps (manhattan) of (x, y) are water inside the field.
+func _inner(x: int, y: int) -> bool:
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			if absi(dx) + absi(dy) > 2:
+				continue
+			var a := x + dx
+			var b := y + dy
+			if a < 0 or b < 0 or a >= n or b >= n or wet[b * n + a] == 0:
+				return false
+	return true
+
+
 ## Loss of one step at height [param v]: the damping, more where a wave grows too high.
 func loss(v: float) -> float:
 	return damping * (1.0 - break_loss * smoothstep(break_from, break_full, absf(v)))
@@ -76,6 +91,11 @@ func step(drops: Array[Vector4] = []) -> void:
 		for i: int in n * n:
 			q[i] = h[i] - prev[i]
 		bilap = _lap(_lap(q))
+		if smooth_inner:
+			for y: int in n:
+				for x: int in n:
+					if not _inner(x, y):
+						bilap[y * n + x] = 0.0
 	for y: int in n:
 		for x: int in n:
 			var i := y * n + x
