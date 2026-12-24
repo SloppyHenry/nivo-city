@@ -10,7 +10,11 @@ const SIZE_ROW := 7
 const SIZE_TITLE := 10
 const SIZE_HEADING := 8
 const SIZE_SMALL := 6
-const RADIUS := 5
+## The three corner radii of the whole interface: windows, bars and HUD boxes; buttons, cards,
+## fields and slots; key caps, swatches and chips inside of them. Bars and switches are pills.
+const RADIUS_WINDOW := 10
+const RADIUS := 7
+const RADIUS_SMALL := 4
 
 ## Accent of the selection (violet that leans a little to pink).
 static var accent: Color = NeonPalette.NEON_VIOLET.lerp(NeonPalette.NEON_PINK, 0.18)
@@ -51,7 +55,12 @@ static func box(
 ## the colors of the shader glass ([NeonMenuColors]), so both kinds look alike side by side.
 static func panel(pad: float = 8.0) -> StyleBoxFlat:
 	var b := box(
-		Color(NeonMenuColors.deep, 0.97), Color(NeonMenuColors.violet, 0.9), 7, 7.0, pad, pad
+		Color(NeonMenuColors.deep, 0.97),
+		Color(NeonMenuColors.violet, 0.9),
+		RADIUS_WINDOW,
+		7.0,
+		pad,
+		pad
 	)
 	b.shadow_color = Color(NeonMenuColors.violet, 0.3)
 	return b
@@ -94,7 +103,9 @@ static func entry_disabled() -> StyleBoxFlat:
 ## Input field: like an idle entry, the rim lights up while typing.
 static func field(focused: bool, pad_x := 6.0, pad_y := 3.0) -> StyleBoxFlat:
 	var edge := rim if focused else Color(NeonMenuColors.violet, 0.45)
-	return box(Color(NeonMenuColors.deep, 0.95), edge, 4, 3.0 if focused else 0.0, pad_x, pad_y)
+	return box(
+		Color(NeonMenuColors.deep, 0.95), edge, RADIUS, 3.0 if focused else 0.0, pad_x, pad_y
+	)
 
 
 ## Value box of a stepper row ("‹ Hoch ›").
@@ -177,7 +188,7 @@ static func style_progress_bar(
 
 ## Glass panel behind [param c] (keeps the spacing of its current panel box).
 static func glass_panel(
-	c: Control, kind: NeonMenuBg.Kind = NeonMenuBg.Kind.PANEL, r: float = 7.0
+	c: Control, kind: NeonMenuBg.Kind = NeonMenuBg.Kind.PANEL, r: float = RADIUS_WINDOW
 ) -> void:
 	var src := c.get_theme_stylebox("panel")
 	var sb := StyleBoxFlat.new()
@@ -201,7 +212,7 @@ static func icon_button(icon: StringName, text: String, primary: bool = false) -
 		if sb != null:
 			sb.content_margin_left = 20.0
 			sb.content_margin_right = 9.0
-	var ic := NeonMenuIcon.new(icon, NeonPalette.MOON, 9.0, 1.1)
+	var ic := UiIcon.new(icon, NeonPalette.MOON, 9.0)
 	ic.anchor_top = 0.5
 	ic.anchor_bottom = 0.5
 	ic.offset_left = 7.0
@@ -210,6 +221,14 @@ static func icon_button(icon: StringName, text: String, primary: bool = false) -
 	ic.offset_bottom = 4.5
 	b.add_child(ic)
 	b.custom_minimum_size.y = 17.0
+	return b
+
+
+## The round "×" in the corner of every window.
+static func close_button(tip := "Schließen (Esc)") -> Button:
+	var b := HudParts.icon_button(&"close", NeonPalette.MOON, 16.0, 9.0)
+	b.tooltip_text = tip
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return b
 
 

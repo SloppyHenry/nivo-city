@@ -10,7 +10,7 @@ const WIDTH := 120.0
 static var bottom := 0.0
 
 var _look: HudLook
-var _sun: NeonVectorIcon
+var _sun: UiIcon
 var _clock: Label
 var _date: Label
 var _place: Label
@@ -83,7 +83,7 @@ func _show_sky(id: StringName) -> void:
 
 
 func _clock_card() -> PanelContainer:
-	var clock := HudParts.glass(_look, 6, Vector2(6, 3))
+	var clock := HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 3))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	_sun = HudParts.icon(&"sun", _look.alert, 13.0)
@@ -102,7 +102,7 @@ func _clock_card() -> PanelContainer:
 
 
 func _place_card() -> PanelContainer:
-	var card := HudParts.glass(_look, 6, Vector2(6, 3))
+	var card := HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 3))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	row.add_child(HudParts.icon(&"pin", _look.icon, 10.0))
@@ -121,7 +121,7 @@ func _place_card() -> PanelContainer:
 
 
 func _mission_card() -> PanelContainer:
-	_mission_box = HudParts.glass(_look, 6, Vector2(6, 4))
+	_mission_box = HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 4))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
 	var head := HBoxContainer.new()
@@ -152,7 +152,7 @@ func _mission_card() -> PanelContainer:
 
 ## Route to the navigation goal; only while navigating.
 func _route_card() -> PanelContainer:
-	_navi_card = HudParts.glass(_look, 6, Vector2(6, 3))
+	_navi_card = HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 3))
 	_navi_card.visible = false
 	_navi = _label(_look.text, HudParts.SIZE_SMALL)
 	_navi.clip_text = true

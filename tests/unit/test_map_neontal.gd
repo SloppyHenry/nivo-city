@@ -114,3 +114,13 @@ func test_dom_u_street() -> void:
 		func(e: Dictionary) -> bool: return e["key"] == "koeln_kirchen/koelner_dom"
 	)
 	assert_eq(dom.size(), 1)
+
+
+## The road to Industrie Ost starts at the eastern edge road: one junction with four arms.
+func test_road_to_the_industrial_east_meets_the_edge_road() -> void:
+	var graph := StreetGraph.build(_plan())
+	var degrees: Array[int] = []
+	for n: int in graph.nodes.size():
+		if Vector2(graph.nodes[n].x, graph.nodes[n].z).distance_to(Vector2(451, 0)) < 5.0:
+			degrees.append(graph.degree_of(n))
+	assert_eq(degrees, [4] as Array[int])

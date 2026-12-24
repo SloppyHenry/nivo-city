@@ -7,6 +7,10 @@ const CONCERT := 60.0
 const SUPPORT := 1410.0
 const NOON := 900.0
 ## Where the arena is tried out while the map has none.
+const PARTS: Array[String] = ["alles", "ohne Menge", "ohne Figuren", "ohne Publikum", "ohne Halle"]
+const ROUNDS := 8
+const SETTLE := 6
+const PER_ROUND := 20
 const SPOT := {"typ": Arena.PROP, "x": 551.5, "z": -264.0, "rot": 90.0}
 ## Pictures: name, eye and goal in the hall's space.
 const VIEWS := {
@@ -28,7 +32,8 @@ var _hall: ArenaHall
 
 func start() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	if not await _boot():
+	# A busy computer needs several goes to load the city.
+	if not (await _boot() or await _boot() or await _boot()):
 		print("ARENA ERGEBNIS FEHLER: Welt nicht bereit")
 		return
 	_place()
@@ -90,24 +95,54 @@ func _time(seconds: float) -> void:
 	_host.server_core().clock.seconds = seconds
 
 
-## Frame time with hall and audience, without the audience, and without the hall.
+## Frame time of the hall in turns with everything, without parts of the audience, without all
+## of it and without the hall; medians, so other work on the computer weighs little.
 func _times(label: String) -> void:
 	var show := _hall.get_node("Programm") as ArenaShow
 	var people := show.audience.counts()
-	var full := await _frame_ms()
-	show.set_process(false)
-	show.audience.visible = false
-	var empty := await _frame_ms()
-	show.set_process(true)
-	_hall.visible = false
-	var none := await _frame_ms()
-	_hall.visible = true
-	print(
-		(
-			"  BILDZEIT %-12s %.1f ms, ohne Publikum %.1f, ohne Halle %.1f, Leute %d + %d"
-			% [label, full, empty, none, people.x, people.y]
-		)
-	)
+	var rows := {}
+	for round_no: int in ROUNDS:
+		for part: String in PARTS:
+			_leave_out(show, part)
+			for k: int in SETTLE:
+				await get_tree().process_frame
+			for k: int in PER_ROUND:
+				var t := Time.get_ticks_usec()
+				await get_tree().process_frame
+				_note(rows, part, float(Time.get_ticks_usec() - t) / 1000.0)
+	_leave_out(show, "alles")
+	var text := "  BILDZEIT %-12s Leute %d + %d" % [label, people.x, people.y]
+	for part: String in PARTS:
+		text += " | %s %.1f (Grafik %.1f)" % [part, _median(rows[part]), _median(rows[part + "_g"])]
+	print(text)
+
+
+func _note(rows: Dictionary, part: String, ms: float) -> void:
+	var view := (_hall.get_viewport() as SubViewport).get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
+	for key: String in [part, part + "_g"]:
+		if not rows.has(key):
+			rows[key] = []
+	rows[part].append(ms)
+	rows[part + "_g"].append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+
+
+func _leave_out(show: ArenaShow, part: String) -> void:
+	var audience := show.audience
+	_hall.visible = part != "ohne Halle"
+	var all := part == "alles" or part == "ohne Halle"
+	audience.get_node("Menge").visible = all or part == "ohne Figuren"
+	for n: Node in audience.get_children():
+		if n is NightFigure:
+			var on := all or part == "ohne Menge"
+			(n as Node3D).visible = on
+			n.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	show.set_process(all)
+
+
+static func _median(list: Array) -> float:
+	list.sort()
+	return float(list[list.size() / 2])
 
 
 func _walk_in() -> void:

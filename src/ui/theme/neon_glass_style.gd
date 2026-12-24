@@ -7,7 +7,7 @@ extends RefCounted
 
 static func glass(
 	border: Color = Color(NeonMenuColors.violet, 0.55),
-	radius: int = 7,
+	radius: int = NeonMenuStyle.RADIUS,
 	pad_x: float = 6.0,
 	pad_y: float = 4.0,
 	fill_alpha: float = 0.86,
@@ -40,7 +40,7 @@ static func empty_box(pad_x: float = 4.0, pad_y: float = 2.0) -> StyleBoxEmpty:
 static func attach_sdf(
 	b: Button,
 	active: bool,
-	radius: float = 6.0,
+	radius: float = NeonMenuStyle.RADIUS,
 	accent: Color = NeonPalette.NEON_VIOLET,
 	pill_idle: bool = false,
 	is_card: bool = false
@@ -132,16 +132,14 @@ static func nav_btn(
 ) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	attach_sdf(b, active, 6.0, NeonPalette.NEON_VIOLET, pill_bg, false)
+	attach_sdf(b, active, NeonMenuStyle.RADIUS, NeonPalette.NEON_VIOLET, pill_bg, false)
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 3)
 	b.add_child(h)
-	var ic := NeonVectorIcon.new(
-		icon, NeonPalette.UI_TEXT if active else NeonPalette.UI_TEXT_DIM, 8.0, 1.1
-	)
+	var ic := UiIcon.new(icon, NeonPalette.UI_TEXT if active else NeonPalette.UI_TEXT_DIM, 8.0)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(ic)
 	var tl := lbl(h, text, 6, NeonPalette.UI_TEXT if active else NeonPalette.UI_TEXT_DIM, active)
@@ -166,8 +164,8 @@ static func icon_tool_btn(
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = tip
 	b.custom_minimum_size = side
-	attach_sdf(b, active, 5.0, accent, tile, false)
-	var ic := NeonVectorIcon.new(icon, NeonPalette.UI_TEXT if active else col, 10.0, 1.2)
+	attach_sdf(b, active, NeonMenuStyle.RADIUS, accent, tile, false)
+	var ic := UiIcon.new(icon, NeonPalette.UI_TEXT if active else col, 10.0)
 	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	b.add_child(ic)
 	if cb.is_valid():

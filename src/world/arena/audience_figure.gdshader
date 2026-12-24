@@ -1,5 +1,6 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled;
+// Lit per corner: many lamps hang in the hall, and nobody looks closely at these figures.
+render_mode diffuse_lambert, specular_disabled, vertex_lighting, shadows_disabled;
 // People in the audience of the arena ([AudienceFigure]). COLOR: clothes. INSTANCE_CUSTOM:
 // phase of the moves, 1 = seated, how readily the arms go up, height.
 
