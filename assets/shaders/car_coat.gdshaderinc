@@ -11,7 +11,7 @@ uniform vec4 licht_kalt : source_color = vec4(0.1, 0.9, 1.0, 1.0);
 uniform vec4 licht_pink : source_color = vec4(1.0, 0.2, 0.8, 1.0);
 
 // Edge length of a metal flake (m).
-const float FLOCKE = 0.025;
+const float FLOCKE = 0.04;
 
 struct Coat {
 	vec3 farbe;
@@ -32,7 +32,7 @@ vec3 hue_turned(vec3 c, float turn) {
 // windows in front of it, a dark line and the glow of the street below.
 vec3 stadt(vec3 r) {
 	if (r.y < 0.0) {
-		return mix(vec3(0.012), strasse.rgb * 0.9, smoothstep(0.05, 0.7, -r.y));
+		return mix(vec3(0.05), strasse.rgb * 1.3 + 0.08, smoothstep(0.03, 0.35, -r.y));
 	}
 	vec3 sky = mix(dunst.rgb, himmel.rgb * 0.6, smoothstep(0.05, 0.65, r.y));
 	float um = atan(r.x, r.z) * 5.0;
@@ -45,7 +45,7 @@ vec3 stadt(vec3 r) {
 	float an = step(0.55, coat_zufall(vec3(fenster, 2.0)));
 	float ton = coat_zufall(vec3(block, 5.0, 3.0));
 	vec3 licht = ton < 0.55 ? licht_warm.rgb : (ton < 0.8 ? licht_kalt.rgb : licht_pink.rgb);
-	return mix(himmel.rgb * 0.12, licht, an);
+	return mix(himmel.rgb * 0.3, licht, an);
 }
 
 // Kind of finish: 2 metallic, 3 pearl, 4 high gloss, 5 chrome. p: metres in the car's frame, r: mirrored
@@ -59,20 +59,21 @@ Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 		float korn = coat_zufall(zelle);
 		// Every flake lies a little differently and flashes at its own angle.
 		float blitzt = step(0.86, fract(korn * 7.0 + dot(r, vec3(3.1, 4.3, 2.7))));
-		c.farbe = lack * mix(1.0, 0.65 + 0.7 * korn, nah);
-		c.schein = (lack + 0.12) * mix(0.07, blitzt * 0.5, nah);
+		vec3 silber = mix(lack, vec3(1.0), 0.35);
+		c.farbe = mix(lack, silber, 0.35) * mix(1.0, 0.5 + korn, nah);
+		c.schein = silber * (mix(0.08, blitzt * 0.7, nah) + 0.35 * rand * rand);
 	} else if (art == 3) {
-		float weg = smoothstep(0.08, 0.75, rand);
+		float weg = smoothstep(0.3, 0.85, rand);
 		float bunt = (max(lack.r, max(lack.g, lack.b)) - min(lack.r, min(lack.g, lack.b)));
 		vec3 schimmer = 0.5 + 0.5 * cos(TAU * (rand * 1.3 + r.y * 0.35 + vec3(0.0, 0.33, 0.67)));
-		vec3 gedreht = hue_turned(lack, 0.3 * weg);
+		vec3 gedreht = hue_turned(lack, 0.24 * weg);
 		c.farbe = mix(gedreht, mix(lack, schimmer, 0.45), 1.0 - smoothstep(0.05, 0.3, bunt));
 		c.schein = mix(gedreht, schimmer, 0.35) * (0.05 + 0.3 * weg);
 	} else if (art == 4) {
 		c.schein = stadt(r) * (0.07 + 0.6 * pow(rand, 2.5));
 	} else if (art == 5) {
 		c.farbe = lack * 0.35;
-		c.schein = stadt(r) * mix(lack, vec3(1.0), 0.12 + 0.6 * pow(rand, 4.0)) * 0.75;
+		c.schein = stadt(r) * mix(lack, vec3(1.0), 0.4 + 0.5 * pow(rand, 4.0)) * 0.8;
 	}
 	return c;
 }
