@@ -45,7 +45,19 @@ fn erreicht(p: &Plan) -> Wege {
 
 #[test]
 fn the_data_is_readable_and_every_item_has_a_size() {
-    assert!(raeume().count() > 30);
+    // Shops of the city, those furnished in the model included; offices and agencies in the
+    // towers have no sales room.
+    for m in [
+        "altstadt/haus_baecker",
+        "altstadt/haus_buch",
+        "haeuser/stadthaus_laden",
+        "slums/huette_laden",
+        "stadtbauten/kaufhaus",
+        "stadtbauten/supermarkt",
+    ] {
+        assert!(raeume().any(|(r, _)| r == m), "{m}");
+    }
+    assert!(raeume().count() > 20);
     for def in inventar::GEGENSTAENDE.iter().filter(|g| g.laden > 0) {
         assert!(WAREN.contains_key(&def.id), "{}", def.id);
     }
