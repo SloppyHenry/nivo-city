@@ -82,7 +82,7 @@ func _hand_over(label: String, hall: int, first: bool) -> void:
 	if first:
 		await _go_out()
 		_mark("weg_%d" % hall)
-		_check((_use.client.state.cinema as Dictionary).is_empty(), label + ": Anna ist draußen")
+		_check(not _use.client.state.cinema.has("saal"), label + ": Anna ist draußen")
 	else:
 		await _for("weg_%d" % hall)
 		await _wait(2.0)
@@ -103,7 +103,7 @@ func _go_out() -> void:
 	await _until_true(func() -> bool: return not _taken_by_me())
 	await _wait(1.0)
 	await _set_there(_site * _before_the_door())
-	await _until_true(func() -> bool: return _use.client.state.cinema.is_empty())
+	await _until_true(func() -> bool: return not _use.client.state.cinema.has("saal"))
 
 
 func _before_the_door() -> Vector3:
@@ -135,7 +135,7 @@ func _sit_in(hall: int) -> Array:
 		if await _until_true(func() -> bool: return _use.is_seated(), ANSWER):
 			break
 	_check(_use.is_seated(), "Saal %d: %s sitzt auf Platz %d" % [hall, _me, best])
-	await _until_true(func() -> bool: return not _use.client.state.cinema.is_empty())
+	await _until_true(func() -> bool: return _use.client.state.cinema.has("saal"))
 	return [v, best]
 
 
