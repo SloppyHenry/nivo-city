@@ -37,13 +37,9 @@ static func boats(t: SceneTree) -> void:
 	var m: Node = PART.modes(t)
 	m.call("put", WALL + Vector2(3, 0), -PI / 2, 1)
 	await t.call("frames", 60)
-	# Along the shore wall: standing, slow, fast.
-	_at = _lane(WALL)
-	_yaw = 0.0
-	await _run(t, boat, 0.0, 3.0, 0.0, "stand")
-	await _run(t, boat, 2.0, 5.0, 0.0, "langsam")
-	_at = _lane(WALL) - Vector2(0, 30)
-	await _run(t, boat, 9.0, 4.0, 0.0, "schnell")
+	# Along the shore wall: standing, slow, fast (left out with `kurve`: only the curve again).
+	if not OS.get_cmdline_user_args().has("kurve"):
+		await _straight(t, boat)
 	# Curve in the harbour basin.
 	m.call("put", BASIN + Vector2(0, 6), PI, 1)
 	await t.call("frames", 60)
@@ -94,6 +90,15 @@ static func _lane(p: Vector2) -> Vector2:
 
 ## Drives the boat [param secs] s at [param v] m/s, turning [param turn] rad/s, reporting it to
 ## the water; pictures from above and at water level at the end.
+static func _straight(t: SceneTree, boat: Node3D) -> void:
+	_at = _lane(WALL)
+	_yaw = 0.0
+	await _run(t, boat, 0.0, 3.0, 0.0, "stand")
+	await _run(t, boat, 2.0, 5.0, 0.0, "langsam")
+	_at = _lane(WALL) - Vector2(0, 30)
+	await _run(t, boat, 9.0, 4.0, 0.0, "schnell")
+
+
 static func _run(
 	t: SceneTree, boat: Node3D, v: float, secs: float, turn: float, name: String
 ) -> void:
