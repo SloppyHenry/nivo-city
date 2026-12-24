@@ -5,6 +5,26 @@ for lighting, streets, buildings and signs; where Godot needs different numbers,
 noted. Units are meters and seconds. `tools/dev/messung/lum_report.py` compares screenshots against
 the reference images in `docs/reference/`.
 
+## Night look of the city today
+
+The city no longer follows the mockup in brightness: neon carries the street, everything else
+steps back. The numbers live in the code; this is how they belong together.
+
+- **Order of brightness:** neon (tubes, signs, own neon of the house models) > lamp glass >
+  windows > moon and ambient light. A light source stays below about 1.4, otherwise Godot's glow
+  turns it into a white ball that hides what is behind it.
+- **Neon on houses** (`CityNeon`): the Rust module `neon` finds roof edges, wall edges and free wall
+  on every house model and decides by place which house gets what. Amounts per building group and
+  quarter are in `resources/config/city_neon.json` (`factor` scales a quarter), pictures in
+  `city_neon_signs.json`. Nothing is part of the house models.
+- **Signs shine** through `LightBudget` like the lamps: short range and fast falloff, a halo around
+  the sign instead of a colored wall. Their light on the ground is an additive plane.
+- **Lamps** give little real light with a slow falloff; the spot on the ground has no rim.
+- **Headlights** are weak on purpose, they must not bleach facades, snow or people.
+- **Streets** are always glossy (`WeatherView.MIN_WET`), they mirror the neon in dry weather too.
+- **Slow swelling** of some signs takes seconds and stops with the option `reduce_flashing`.
+- `tools/dev/bilder/licht_orte.gd` takes pictures at fixed places for before/after comparisons.
+
 ## Rendering and camera
 
 - Camera: FOV 48, near 0.5, far 400, orbit target (0, 3, 0), max. polar angle 0.47·π, distance

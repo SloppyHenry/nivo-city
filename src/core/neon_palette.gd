@@ -13,10 +13,10 @@ const AMBIENT := Color("2a2150")
 ## Sky share of the ambient light as in the look reference (hemisphere light from above).
 const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
-## The 3D city's night light: a neutral grey-violet sky share and a grey-brown fill, so
-## facades read beige/cream instead of pink; the sky itself stays violet.
-const CITY_AMBIENT := Color("3c3026")
-const CITY_AMBIENT_SKY := Color("5c4636")
+## The 3D city's night light: a muted mauve sky share and a dark plum fill, low enough that
+## the neon colors the facades; the sky itself stays violet.
+const CITY_AMBIENT := Color("322a38")
+const CITY_AMBIENT_SKY := Color("504048")
 const CITY_FOG := Color("2a1a12")
 const FOG_LIT := Color("2a2520")  # option `fog` above its default
 ## Moonlight in the city: neutral cream instead of the cool UI color MOON.
