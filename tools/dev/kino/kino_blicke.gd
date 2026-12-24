@@ -4,6 +4,7 @@ extends RefCounted
 ## Pictures: name, eye and goal in the model's space.
 const LUMO_VIEWS := {
 	"vorplatz": [Vector3(11, 3, -15), Vector3(0, 8, 0)],
+	"strasse": [Vector3(3, 1.8, -22), Vector3(0, 7, 0)],
 	"eingang": [Vector3(3, 1.7, -6), Vector3(1.5, 1.8, 6)],
 	"seite": [Vector3(-60, 16, -34), Vector3(0, 6, 25)],
 	"foyer": [Vector3(-10, 2.2, 2.2), Vector3(12, 2.5, 12)],

@@ -21,6 +21,8 @@ const GROWTH := 1.6
 ## The dark walls of a hall swallow a lot.
 const HALL_SHARE := 2.4
 const GLOW := &"glow_max"
+## Glow of the lamps of a hall: they are large and close above the upper rows.
+const LAMP_GLOW := 0.4
 ## Seconds from bright to dark.
 const FADE := 2.5
 ## Seconds until the lights of a hall one enters are up.
@@ -81,7 +83,9 @@ static func look(hall: int) -> ShaderMaterial:
 	if hall == 0:
 		return InteriorPiece.material()
 	if not _looks.has(hall):
-		_looks[hall] = InteriorPiece.material().duplicate() as ShaderMaterial
+		var own := InteriorPiece.material().duplicate() as ShaderMaterial
+		own.set_shader_parameter(GLOW, LAMP_GLOW)
+		_looks[hall] = own
 	return _looks[hall]
 
 
@@ -114,12 +118,12 @@ static func follow(tree: SceneTree, hall: int, delta: float) -> void:
 static func level(hall: int) -> float:
 	if hall == 0:
 		return 1.0
-	return float(look(hall).get_shader_parameter(GLOW)) / InteriorLook.NEON_INSIDE
+	return float(look(hall).get_shader_parameter(GLOW)) / LAMP_GLOW
 
 
 ## Sets the light of hall [param hall] to [param share].
 static func dim(tree: SceneTree, hall: int, share: float) -> void:
-	look(hall).set_shader_parameter(GLOW, InteriorLook.NEON_INSIDE * share)
+	look(hall).set_shader_parameter(GLOW, LAMP_GLOW * share)
 	_shine(tree, hall)
 
 

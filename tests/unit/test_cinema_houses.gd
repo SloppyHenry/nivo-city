@@ -93,6 +93,43 @@ func _hall_light(hall: int) -> float:
 	return energy
 
 
+func test_the_forecourt_is_paved_and_keeps_the_entrance_in_view() -> void:
+	var entry := {"key": LUMO, "x": 100.0, "z": 50.0, "rot": 90.0}
+	var house := BuildingOverrides.to_placement(entry, BuildingAssets.rect(LUMO))
+	var courts := Forecourts.of([house] as Array[GlbPlacement])
+	assert_eq(courts.size(), 1)
+	var kit: Array[GlbPlacement] = []
+	for at: Vector3 in [Vector3(20, 0, -4), Vector3(0, 0, -13), Vector3(20, 0, -13)]:
+		var tree := GlbPlacement.new()
+		tree.transform = house.transform * Transform3D(Basis(), at)
+		kit.append(tree)
+	var front := kit[0].transform.origin
+	assert_true(Geometry2D.is_point_in_polygon(Vector2(front.x, front.z), courts[0]))
+	assert_eq(
+		Forecourts.keep_off(kit, [house] as Array[GlbPlacement]), [kit[2]] as Array[GlbPlacement]
+	)
+	assert_eq(Forecourts.keep_off(kit, [] as Array[GlbPlacement]).size(), 3)
+
+
+func test_sign_and_panes_of_the_facade_glow_softly() -> void:
+	var mesh := ArrayMesh.new()
+	var arrays := (BoxMesh.new()).get_mesh_arrays()
+	for label: String in ["vx_neon_ffe6b8", "vx_glaslicht_c79a66", "vx_neon_ff4fa3"]:
+		var mat := StandardMaterial3D.new()
+		mat.resource_name = label
+		mat.emission_enabled = true
+		mat.emission_energy_multiplier = 3.0
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+	BuildingAssets.brighten_windows(mesh, LUMO)
+	var glow := range(3).map(
+		func(i: int) -> float:
+			return (mesh.surface_get_material(i) as StandardMaterial3D).emission_energy_multiplier
+	)
+	assert_true(glow[0] < 1.0 and glow[1] < BuildingAssets.WINDOW_ENERGY, str(glow))
+	assert_eq(glow[2], 3.0)
+
+
 func test_people_recline_where_the_model_says_so() -> void:
 	var kinds := {}
 	for s: Dictionary in BuildingPlaces.seats(LUMO):

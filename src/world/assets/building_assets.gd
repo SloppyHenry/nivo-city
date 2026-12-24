@@ -257,13 +257,17 @@ static func brighten_windows(mesh: ArrayMesh, model: String = "") -> void:
 			if mat != null:
 				mesh.surface_set_material(i, InteriorLook.inside_material(mat))
 		return
-	_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
+	if not FacadeLook.has(model):
+		_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
 	warm_windows(mesh, model)
 
 
 ## Window panes in the mood of [model] ([method NeonPalette.home_window]) instead of
 ## the GLB cyan/pink/green; neon signs and screens keep their color.
 static func warm_windows(mesh: ArrayMesh, model: String = "") -> void:
+	if FacadeLook.has(model):
+		FacadeLook.apply(mesh, model)
+		return
 	for i: int in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i) as StandardMaterial3D
 		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):

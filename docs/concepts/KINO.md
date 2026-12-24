@@ -83,3 +83,9 @@ goes on. It runs only while a film is on in the hall the player is in.
 
 The server setting `kino` (true/false) switches all cinemas off. Single player and hosted games use
 the same code as a dedicated server.
+
+## Facade and forecourt
+
+`FacadeLook` holds the glow of the large cinema's panes and sign board: the common window light
+blows out areas this large. `Forecourts` paves the lot from the entrance facade to the sidewalk
+and keeps plants and furniture out of the view of the entrance. Both are tables by model key.

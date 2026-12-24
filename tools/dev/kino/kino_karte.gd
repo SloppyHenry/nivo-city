@@ -2,7 +2,7 @@ extends RefCounted
 ## A copy of the bundled map with both cinemas on it, only for trying them out.
 
 const DIR := "user://karten_e2e/kino_probe"
-const LUMO := {"key": "freizeit/xxl_kino", "x": 467.4, "z": -396.0, "rot": 90.0}
+const LUMO := {"key": "freizeit/xxl_kino", "x": 467.4, "z": -394.0, "rot": 90.0}
 const YARD := {"key": "freizeit/autokino", "x": 624.8, "z": -426.7, "rot": 3.5}
 
 
