@@ -11,7 +11,7 @@ const PATHS: Dictionary = {
 }
 ## Purring while being petted (cat only).
 const PURR := "res://assets/audio/sfx/pet_purr.wav"
-const VOLUME_DB: float = -6.0
+const VOLUME_DB: float = -12.0
 const RANGE_M: float = 25.0
 
 
