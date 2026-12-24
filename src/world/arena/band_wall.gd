@@ -1,9 +1,9 @@
-class_name LedWall
+class_name BandWall
 extends RefCounted
 ## One LED wall of the arena: a mesh of the hall model with UVs from 0 to 1. Shows the picture
 ## of a band ([method show_band]); a new one loads in the background and fades in from black.
 
-const SHADER := preload("res://src/world/arena/led_wall.gdshader")
+const SHADER := preload("res://src/world/arena/band_wall.gdshader")
 const DIR := "res://assets/textures/konzert/"
 const LAYERS := {
 	"ground": "1_grund", "pattern": "2_muster", "figure": "3_figur", "lettering": "4_schrift"
@@ -24,8 +24,8 @@ var _shown := 0.0
 
 
 ## [param motif]: name of the picture in the model, "led_<band>", "cover_<band>" …
-static func of(mesh: MeshInstance3D, motif: String, brightness: float) -> LedWall:
-	var out := LedWall.new()
+static func of(mesh: MeshInstance3D, motif: String, brightness: float) -> BandWall:
+	var out := BandWall.new()
 	out.node = mesh
 	out.kind = motif.get_slice("_", 0)
 	out._material.shader = SHADER

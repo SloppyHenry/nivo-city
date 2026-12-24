@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 ## Tonight's bands as of now on all walls.
 func refresh() -> void:
 	moment = _rules.call(&"moment", hours.call())
-	for wall: LedWall in hall.walls:
+	for wall: BandWall in hall.walls:
 		var label := String(wall.node.name)
 		var outside := label.begins_with("led_aussen") or label.begins_with("led_platz")
 		wall.show_band(moment["aussen" if outside else "buehne"])

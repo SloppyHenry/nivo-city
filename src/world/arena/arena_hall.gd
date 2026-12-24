@@ -41,7 +41,7 @@ const STANDS := Rect2(-37.0, -37.0, 74.0, 74.0)
 ## Small parts without a section of their own.
 const INDOORS: Array[String] = ["foyer", "foyer_glas", "umgang", "saal", "rang", "vip", "backstage"]
 const PARTS_OF := {"aufzug": "backstage", "tuer": "huelle"}
-var walls: Array[LedWall] = []
+var walls: Array[BandWall] = []
 ## Seats: x, y, z in the hall and degrees about y (0 looks to -z).
 var seats := PackedVector4Array()
 ## Sections by name without prefix: "foyer", "huelle", "huelle_fern" …
@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
 		show_for(local(cam.global_position))
-	for wall: LedWall in walls:
+	for wall: BandWall in walls:
 		if wall.node.visible:
 			wall.advance(delta)
 
@@ -101,8 +101,7 @@ func build(root: Node3D) -> void:
 		motifs[str(w["knoten"])] = str(w["motiv"])
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		_sort_in(n as MeshInstance3D, motifs)
-	var sizes: Variant = GlbMeta.json_extra(root, &"kacheln_json")
-	var missing := TiledSurfaces.dress(root, sizes if sizes is Dictionary else {})
+	var missing := TiledSurfaces.dress(root)
 	if not missing.is_empty():
 		push_warning("Arena: no texture for %s" % ", ".join(missing))
 	for n: Node in root.find_children("*", "CollisionShape3D", true, false):
@@ -111,6 +110,9 @@ func build(root: Node3D) -> void:
 			shape.backface_collision = true
 	for l: Dictionary in _list(extras.get("licht_json", "")):
 		_add_to(str(l["abschnitt"]), _lamp(l))
+	var yard := ArenaYard.create(_list(extras.get("fahrzeuge_json", "")))
+	add_child(yard)
+	_add_to("lieferhof", yard)
 	built.emit()
 
 
@@ -168,6 +170,8 @@ func show_for(eye: Vector3) -> void:
 		_show(part, house)
 	_show("backstage", house or back and gap < RING_M)
 	_show("led_rahmen", close)
+	_show("schilder", close)
+	_show("lieferhof", close)
 	_show("led_innen", house)
 	_show("led_platz", _within("led_platz", gap, PLACE_WALLS_M))
 
@@ -202,7 +206,7 @@ func _sort_in(mesh: MeshInstance3D, motifs: Dictionary) -> void:
 	if motifs.has(label):
 		var outside := label.begins_with("led_aussen") or label.begins_with("led_platz")
 		var bright := OUTSIDE_BRIGHT if outside else INSIDE_BRIGHT
-		walls.append(LedWall.of(mesh, motifs[label], bright))
+		walls.append(BandWall.of(mesh, motifs[label], bright))
 		if label.begins_with("led_platz"):
 			_add_to("led_platz", mesh)
 		elif not outside:

@@ -21,8 +21,7 @@ free of streets and houses. Without the prop or without the model
 | `led_json` at the root | which picture each LED wall shows: `led_`, `cover_` or `plakat_` |
 | `plaetze_json` at the root | seats, Blender axes, z = height of the seat; the audience takes those of stands and boxes |
 | `licht_json` at the root | real lights with their section |
-| material `vx_kachel_<motif>` | tiled texture `assets/textures/konzert/flaechen/<motif>_albedo.png` (and `_normal.png`), no UVs needed |
-| `kacheln_json` at the root | edge of a tile in m by motif, 2 without an entry |
+| material `vx_kachel_<motif>` | tiled texture `assets/textures/konzert/flaechen/<motif>_albedo.png` (and `_normal.png`); 1 UV = 1 tile |
 
 On the lot the player walks on the collision of the hall (`InteriorBody`), like inside a house.
 Cars and pedestrians are kept out by the outline of the building (`Arena.OUTLINE`), also on the
@@ -43,7 +42,7 @@ server.
 
 Every band is the main band once in eight evenings, never twice in a row. The bands are invented and
 never credited for a track that exists. Pictures: `assets/textures/konzert`, four layers per LED
-wall, moved slowly by `led_wall.gdshader`; nothing flashes.
+wall, moved slowly by `band_wall.gdshader`; nothing flashes.
 
 ## Audience
 

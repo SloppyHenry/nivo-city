@@ -130,7 +130,7 @@ func test_every_band_has_all_its_pictures() -> void:
 	assert_eq(bands.size(), 8)
 	for band: String in bands:
 		for kind: String in ["led", "cover", "plakat"]:
-			for path: String in LedWall.files(kind, band).values():
+			for path: String in BandWall.files(kind, band).values():
 				assert_true(ResourceLoader.exists(path), path)
 
 
@@ -141,17 +141,17 @@ func test_walls_show_the_bands_of_the_programme() -> void:
 	show.refresh()
 	assert_eq(str(show.moment["phase"]), "vorband")
 	assert_true(show.moment["buehne"] != show.moment["aussen"], "support act")
-	for wall: LedWall in hall.walls:
+	for wall: BandWall in hall.walls:
 		var inside := wall.node.name == &"led_buehne"
 		assert_eq(wall.band, str(show.moment["buehne" if inside else "aussen"]))
 		assert_eq(wall.kind, "cover" if String(wall.node.name).ends_with("cover") else "led")
 	for k: int in 400:
-		for wall: LedWall in hall.walls:
+		for wall: BandWall in hall.walls:
 			wall.advance(0.1)
-		if hall.walls.all(func(w: LedWall) -> bool: return w._shown >= 1.0):
+		if hall.walls.all(func(w: BandWall) -> bool: return w._shown >= 1.0):
 			break
 		OS.delay_msec(20)
-	assert_true(hall.walls.all(func(w: LedWall) -> bool: return w._shown >= 1.0), "faded in")
+	assert_true(hall.walls.all(func(w: BandWall) -> bool: return w._shown >= 1.0), "faded in")
 	show.free()
 	hall.free()
 
@@ -190,12 +190,10 @@ func test_named_surfaces_get_their_tiles() -> void:
 		var plain := StandardMaterial3D.new()
 		plain.resource_name = TiledSurfaces.SLOT + motif
 		(mesh.mesh as BoxMesh).material = plain
-	var missing := TiledSurfaces.dress(root, {"beton_hell": 4.0}, HomeSurfaceLook.DIR)
+	var missing := TiledSurfaces.dress(root, HomeSurfaceLook.DIR)
 	assert_eq(missing, PackedStringArray(["gibt_es_nicht"]))
 	var tiled := (root.get_child(0) as MeshInstance3D).get_active_material(0) as StandardMaterial3D
 	assert_true(tiled.albedo_texture != null and tiled.normal_enabled, "both pictures")
-	assert_true(tiled.uv1_triplanar)
-	assert_almost_eq(tiled.uv1_scale.x, 0.25)
 	assert_true((root.get_child(1) as MeshInstance3D).get_surface_override_material(0) == null)
 	root.free()
 
@@ -219,3 +217,13 @@ func test_no_grass_grows_on_the_lot() -> void:
 	var lots: Array[PackedVector2Array] = [lot]
 	assert_true(int(ground.field([]).call(&"grass_at", Vector2(40, 40))) > 0, "lawn")
 	assert_eq(int(ground.field([], [], lots).call(&"grass_at", Vector2(40, 40))), 0, "lot")
+
+
+func test_trucks_stand_at_the_ramps() -> void:
+	var truck := {"modell": "trailer_semi_box", "x": -9.0, "y": -64.0, "z": 0.0, "grad": 180.0}
+	var yard := ArenaYard.create([truck, {"modell": "gibt_es_nicht"}])
+	assert_eq(yard.get_child_count(), 1)
+	assert_eq((yard.get_child(0) as Node3D).position, Vector3(-9.0, 0.0, 64.0))
+	var shape := yard.find_children("*", "CollisionShape3D", true, false)[-1] as CollisionShape3D
+	assert_true((shape.shape as BoxShape3D).size.z > 6.0, "as long as a trailer")
+	yard.free()

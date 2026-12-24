@@ -21,6 +21,8 @@ const VIEWS := {
 	"saal_hinten": [Vector3(9, 2.2, -15), Vector3(0, 7, 30)],
 	"rang": [Vector3(-30, 14, -30), Vector3(4, 3, 24)],
 	"buehne": [Vector3(3, 3.6, 24), Vector3(-2, 6, -20)],
+	"umgang": [Vector3(-43, 2.4, -20), Vector3(-43, 2, 10)],
+	"lieferhof": [Vector3(24, 5, 84), Vector3(-4, 3, 55)],
 	"menge": [Vector3(10, 3.4, 14), Vector3(5, 1, 0)],
 }
 ## The way of a player from the forecourt through a tunnel to the floor (x, z).
