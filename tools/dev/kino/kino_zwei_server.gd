@@ -47,5 +47,7 @@ func _set_down(player: Object) -> void:
 		return
 	_asked[file] = text
 	player.set("position", Vector2(spot["x"], spot["z"]))
+	# A message from the old place may still be on its way: back and forth stays allowed.
+	player.set("budget", 1000.0)
 	print("KINO %s steht bei %s" % [player.get("name"), player.get("position")])
 	FileAccess.open(file.replace("_platz.json", "_da"), FileAccess.WRITE).store_string(text)
