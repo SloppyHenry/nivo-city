@@ -1,5 +1,5 @@
 extends SceneTree
-## Walks through the whole concert arena with the player's own steps ([InteriorBody]): spreads
+## Walks through the whole furnished concert arena with the player's own steps ([InteriorBody]): spreads
 ## out from the forecourt over a grid and tells which places can be reached on foot.
 ##   godot --headless --path . --script tools/dev/start.gd -- res://tools/dev/npc/arena_wege.gd
 ## End: "ARENA WEGE ok|FEHLER".
@@ -88,6 +88,10 @@ func _initialize() -> void:
 	var hall := ArenaHall.new()
 	root.add_child(hall)
 	hall.build((load(BuildingAssets.path(Arena.MODEL)) as PackedScene).instantiate() as Node3D)
+	for room: Node in hall.find_children("Moebel*", "HouseFurniture", true, false):
+		while (room as HouseFurniture).waiting() > 0:
+			await process_frame
+		print("ARENA %s: %d Gruppen" % [room.get_parent().name, (room as HouseFurniture).hung])
 	for i: int in 3:
 		await physics_frame
 	var t0 := Time.get_ticks_msec()

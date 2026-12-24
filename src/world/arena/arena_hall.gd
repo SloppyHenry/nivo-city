@@ -43,6 +43,10 @@ const INDOORS: Array[String] = ["foyer", "foyer_glas", "umgang", "saal", "rang",
 const PARTS_OF := {"aufzug": "backstage", "tuer": "huelle"}
 var walls: Array[BandWall] = []
 var light: ArenaLight
+## Seats taken by players (cushions, in the hall), set by [ArenaPlaces].
+var taken: Callable = func() -> PackedVector3Array: return PackedVector3Array()
+## Trusses that come down with their lamps, by row: {"hub" (m), "knoten"}.
+var trusses: Dictionary[String, Dictionary] = {}
 ## Seats: x, y, z in the hall and degrees about y (0 looks to -z).
 var seats := PackedVector4Array()
 ## Sections by name without prefix: "foyer", "huelle", "huelle_fern" …
@@ -117,7 +121,14 @@ func build(root: Node3D) -> void:
 	var yard := ArenaYard.create(_list(extras.get("fahrzeuge_json", "")))
 	add_child(yard)
 	_add_to("lieferhof", yard)
+	_furnish(ArenaFurnishing.of(extras))
 	built.emit()
+
+
+## Lowers the trusses with their chain hoists: [param share] 0 = up, 1 = all the way down.
+func lower_trusses(share: float) -> void:
+	for t: Dictionary in trusses.values():
+		(t["knoten"] as Node3D).position.y = -float(t["hub"]) * clampf(share, 0.0, 1.0)
 
 
 ## [param p] (world) in the hall's space; the hall is a direct child of the scene.
@@ -169,6 +180,8 @@ func show_for(eye: Vector3) -> void:
 	var foyer := _within("foyer", front, FOYER_M)
 	_show("foyer", foyer)
 	_show("foyer_glas", foyer)
+	_show("moebel", house or foyer)
+	_show("sitze", house or foyer)
 	_show("umgang", house or _within("umgang", front, RING_M))
 	for part: String in ["saal", "rang", "vip"]:
 		_show(part, house)
@@ -240,6 +253,31 @@ func _show(section: String, on: bool) -> void:
 	_shown[section] = on
 	for mesh: Node3D in sections.get(section, []):
 		mesh.visible = on
+
+
+## Seats and furniture from the list; what is near stands first ([HouseFurniture]).
+func _furnish(list: ArenaFurnishing) -> void:
+	var stands := ArenaSeats.create(list.seats)
+	add_child(stands)
+	_add_to("sitze", stands)
+	_add_to("vorplatz", _hang("Einlass", list.forecourt))
+	_add_to("moebel", _hang("Einrichtung", list.house))
+	for row: String in list.trusses:
+		var truss := _hang("Traverse_" + row, list.trusses[row]["teile"])
+		_add_to("moebel", truss)
+		trusses[row] = {"hub": list.trusses[row]["hub"], "knoten": truss}
+
+
+func _hang(label: String, groups: Array[Dictionary]) -> Node3D:
+	var node := Node3D.new()
+	node.name = label
+	add_child(node)
+	var lamps := []
+	for lamp: Node in get_children():
+		if lamp is OmniLight3D:
+			lamps.append({"pos": (lamp as OmniLight3D).position})
+	HouseFurniture.hang(groups, node, lamps)
+	return node
 
 
 ## A real light from the list `licht_json` of the model (Blender axes).

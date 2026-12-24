@@ -61,6 +61,7 @@ func start() -> void:
 	_host.server_core().clock.weather["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
 	await _pictures()
 	await _walk_in()
+	await _sit()
 	print("ARENA ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
@@ -214,6 +215,33 @@ func _walk_in() -> void:
 	await _walk_to(_hall.to_global(Vector3(30.0, 0.0, 0.0)))
 	at = _hall.to_local(_modes.avatar.global_position)
 	_check(at.x < 18.2, "Brüstung hält, bei %s" % at)
+
+
+## Sits down on a seat of the stands and gets up again.
+func _sit() -> void:
+	var house := _use.venues.venue(InteriorGame.site_id(Arena.MODEL, _hall.transform))
+	_check(house != null, "Plätze der Halle bekannt")
+	if house == null:
+		return
+	var from := Vector3(-24.0, 4.0, -4.0)
+	var best := 0
+	for i: int in house.stands.size():
+		var gap := (house.stands[i]["pos"] as Vector3).distance_to(from)
+		if gap < (house.stands[best]["pos"] as Vector3).distance_to(from):
+			best = i
+	var seat: Vector3 = house.stands[best]["pos"]
+	_put_down(Vector3(seat.x, seat.y, seat.z))
+	await _wait(1.0)
+	_use.client.request(
+		func(id: int, me: String) -> Dictionary: return NightMessage.use(id, me, house.id, best)
+	)
+	await _wait(2.0)
+	_check(_use.is_seated(), "sitzt auf Platz %d bei %s" % [best, seat])
+	await _save("spieler_sitzt")
+	_use.escape_close()
+	await _wait(1.0)
+	var at := _hall.to_local(_modes.avatar.global_position)
+	_check(not _use.is_seated() and at.distance_to(seat) < 2.0, "steht wieder auf, bei %s" % at)
 
 
 func _put_down(at: Vector3) -> void:
