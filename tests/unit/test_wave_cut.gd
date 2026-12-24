@@ -24,8 +24,9 @@ func _footprint(model: Node3D, line_frac: float) -> Dictionary:
 			p = p.get_parent()
 		for v: Vector3 in mi.mesh.get_faces():
 			faces.append(tf * v)
+	box.position = faces[0]
 	for v: Vector3 in faces:
-		box = box.expand(v) if box.size != Vector3.ZERO else AABB(v, Vector3.ZERO)
+		box = box.expand(v)
 	var turn := box.size.x > box.size.z
 	var line := box.position.y + box.size.y * line_frac
 	var tris: Array[PackedVector2Array] = []
