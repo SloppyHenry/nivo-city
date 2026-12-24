@@ -80,9 +80,10 @@ func set_music(player_id: String, music: Dictionary) -> void:
 func set_street(list: Array) -> void:
 	_street.clear()
 	for raw: Variant in list:
-		var spot := ServerSections.spot(raw)
-		if raw is Dictionary and raw.get("id") is String and not spot.is_empty():
-			_street[str(raw["id"])] = Vector3(spot["x"], 1.0, spot["z"])
+		var spot: Dictionary = raw if raw is Dictionary else {}
+		var at := Vector3(float(spot.get("x", INF)), 1.0, float(spot.get("z", INF)))
+		if at.is_finite():
+			_street[str(spot.get("id", ""))] = at
 
 
 func _process(delta: float) -> void:
