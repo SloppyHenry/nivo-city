@@ -109,7 +109,10 @@ def sales_room(ex: dict) -> dict | None:
     if "einrichtung_json" in ex and "laden_json" not in ex:
         return None
     best = None
-    for room in field(ex, "raeume") or []:
+    rooms = field(ex, "raeume") or []
+    if "laden_json" in ex:
+        rooms = whole_shop(rooms) or rooms
+    for room in rooms:
         if room.get("typ") not in SALES or room.get("etage", 0) != 0:
             continue
         if any(room.get("einheit", "") == n for n in NO_SHOP):
@@ -130,6 +133,15 @@ def sales_room(ex: dict) -> dict | None:
         del best["flaeche"]
         best["ganz"] = "kabine" not in str(ex.get("aufzuege", ""))
     return best
+
+
+def whole_shop(rooms: list) -> list:
+    """All sales rooms of the ground floor as one: a furnished shop reaches around its stairs."""
+    all_ = [q for q in rooms if q.get("typ") in SALES and q.get("etage", 0) == 0]
+    if len(all_) < 2:
+        return []
+    hull = {a: [min(q[a][0] for q in all_), max(q[a][1] for q in all_)] for a in ("x", "y")}
+    return [{"etage": 0, "typ": all_[0]["typ"], "boden_z": all_[0].get("boden_z", 0.25)} | hull]
 
 
 def turned(at: list, lx: float, ly: float) -> tuple[float, float]:
@@ -158,6 +170,8 @@ def furnished(ex: dict, room: dict, slots: dict) -> list[dict]:
         shelves, tills, cabins, baskets = [], [], [], []
         for shelf in shop.get("regale", []):
             at = places[shelf["ort"]]
+            if at[1] != 0 and not room["ganz"]:
+                continue  # the upper floors come and go with the lift
             for i, slot in enumerate(slots.get(parts[at[0]], [])):
                 fill = shelf["faecher"][i] if i < len(shelf["faecher"]) else -1
                 if fill < 0:
@@ -171,8 +185,10 @@ def furnished(ex: dict, room: dict, slots: dict) -> list[dict]:
                 })
         for till in shop.get("kassen", []):
             at = places[till["ort"]]
-            tills.append({"art": till["art"], "x": r(at[2]), "z": r(-at[3]), "grad": r(at[5]),
-                "kunde": point(till["kunde"]), "personal": point(till.get("personal"))})
+            entry = {"art": till["art"], "x": r(at[2]), "z": r(-at[3]), "grad": r(at[5]),
+                "kunde": point(till["kunde"]), "personal": point(till.get("personal"))}
+            if entry not in tills:
+                tills.append(entry)
         for c in shop.get("umkleiden", []):
             cabins.append([r(c["x"]), r(-c["y"]), r(c["grad"])])
         for w in shop.get("wagen", []):
