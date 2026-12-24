@@ -8,8 +8,16 @@ extends RefCounted
 const SHADER: Shader = preload("res://assets/shaders/car_vinyl.gdshader")
 ## Offset of a part in the car's frame, so a pattern runs across doors and hood.
 const OFFSET := &"versatz"
-## The flames pattern: orange unless another colour is chosen.
-const FLAMES := 3
+## All drawn motifs, one brightness per colour (tools/tuning/vinyls.py).
+const ATLAS: Texture2D = preload("res://assets/textures/vinyls/atlas.png")
+## Layer kinds of the shader besides the old patterns 1 to 5.
+const MOTIF := 10
+const LETTERS := 11
+## Lettering: most metres per pixel for words and numbers on the side, and the length of a word
+## between the wheels.
+const WORD_M := 0.03
+const NUMBER_M := 0.04
+const WORD_LENGTH := 2.1
 ## First finish ([constant CarLook.FINISH_ROUGH]) that is drawn here: metallic, pearl, high gloss
 ## and chrome.
 const COATS := 2
@@ -46,20 +54,55 @@ static func place(mi: MeshInstance3D, scene: Node3D) -> void:
 func apply(plan: Dictionary, finish: int, paint: StandardMaterial3D) -> void:
 	if paint == null:
 		return
-	var pattern := 0 if _size.is_empty() else int(plan.get("vinyl", 0))
-	if pattern <= 0 and finish < COATS:
+	var layers := VinylList.layers(plan) if not _size.is_empty() else ([] as Array[Dictionary])
+	if layers.is_empty() and finish < COATS:
 		paint.next_pass = null
 		return
 	var mat := _pass_of(paint)
 	mat.set_shader_parameter(&"finish", finish)
 	mat.set_shader_parameter(&"grund", paint.albedo_color)
-	var wish := str(plan.get("vinyl_farbe", ""))
-	mat.set_shader_parameter(&"muster", pattern)
-	var own := NeonPalette.NEON_ORANGE if pattern == FLAMES else _contrast(paint)
-	mat.set_shader_parameter(&"farbe", Color(wish) if not wish.is_empty() else own)
+	_lay(mat, layers, _contrast(paint))
 	mat.set_shader_parameter(&"rau", paint.roughness)
 	mat.set_shader_parameter(&"metall", paint.metallic)
 	paint.next_pass = mat
+
+
+## Hands [param layers] ([method VinylList.layers]) to the shader; [param own] is the colour of
+## patterns without one.
+func _lay(mat: ShaderMaterial, layers: Array[Dictionary], own: Color) -> void:
+	var kinds := PackedInt32Array([0, 0, 0])
+	var colours := PackedColorArray()
+	var corner := PackedVector4Array()
+	var first := PackedVector4Array()
+	var second := PackedVector4Array()
+	var at := PackedVector4Array()
+	for i: int in kinds.size():
+		var l: Dictionary = layers[i] if i < layers.size() else {}
+		var signs: Array = l.get("zeichen", [])
+		kinds[i] = int(l.get("art", 0))
+		for wish: String in l.get("farben", ["", "", ""]):
+			colours.append(own if wish.is_empty() else Color(wish))
+		corner.append(l.get("ecke", Vector4.ZERO))
+		first.append(signs[0] if signs.size() > 0 else Vector4.ZERO)
+		second.append(signs[1] if signs.size() > 1 else Vector4.ZERO)
+		var place: Vector2 = l.get("an", Vector2.ZERO)
+		var metres := _letter_size(first[i], second[i], bool(l.get("zahl", false)))
+		at.append(Vector4(place.x, place.y, metres.x, metres.y))
+	mat.set_shader_parameter(&"lage_art", kinds)
+	mat.set_shader_parameter(&"farben", colours)
+	mat.set_shader_parameter(&"lage_ecke", corner)
+	mat.set_shader_parameter(&"zeichen_1", first)
+	mat.set_shader_parameter(&"zeichen_2", second)
+	mat.set_shader_parameter(&"zeichen_an", at)
+
+
+## Metres per pixel of lettering on the side (x) and on the hood (y).
+func _letter_size(a: Vector4, b: Vector4, number: bool) -> Vector2:
+	var wide := maxf(1.0, a.z + (b.z + 1.0 if b.z > 0.0 else 0.0))
+	var room: float = float(_size["guertel"]) - float(_size["unten"])
+	var side := NUMBER_M if number else minf(WORD_M, WORD_LENGTH / wide)
+	var hood := minf(NUMBER_M, float(_size["breite"]) * 0.75 / wide)
+	return Vector2(minf(side, room * 0.85 / maxf(1.0, a.w)), hood)
 
 
 ## The second pass of [param paint], made on first use.
@@ -70,7 +113,9 @@ func _pass_of(paint: StandardMaterial3D) -> ShaderMaterial:
 	mat.shader = SHADER
 	for key: StringName in MIRROR:
 		mat.set_shader_parameter(key, MIRROR[key])
+	mat.set_shader_parameter(&"atlas", ATLAS)
 	if not _size.is_empty():
+		mat.set_shader_parameter(&"breite", float(_size["breite"]))
 		var ends := Vector2(-float(_size["vorn"]), -float(_size["hinten"]))
 		mat.set_shader_parameter(&"enden", ends)
 		mat.set_shader_parameter(&"seite", Vector2(_size["unten"], _size["guertel"]))

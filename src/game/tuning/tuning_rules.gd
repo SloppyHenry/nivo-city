@@ -55,6 +55,11 @@ static func cars() -> Array:
 	return _whole(data) if data is Array else none
 
 
+## All vinyl motifs with names, groups, prices and colours ([VinylList]); {} without the library.
+static func vinyls() -> Dictionary:
+	return _parse(ClassDB.class_call_static(NATIVE, &"vinyls")) if available() else {}
+
+
 ## Turns the active plan [param old] into [param wish], maybe another car: `{kosten, garage}`
 ## with the garage afterwards.
 static func swap(old: Dictionary, garage: Dictionary, wish: Dictionary) -> Dictionary:

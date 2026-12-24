@@ -36,7 +36,7 @@ func test_finishes_share_one_pass() -> void:
 	for finish: int in WorkshopCatalog.FINISH.size():
 		model.show_plan({"finish": finish})
 		assert_eq(paint.next_pass != null, finish >= CarVinyl.COATS, "pass of %d" % finish)
-		model.show_plan({"finish": finish, "vinyl": 1})
+		model.show_plan({"finish": finish, "lagen": [{"motiv": "rallye"}]})
 		assert_true(paint.next_pass != null and paint.next_pass.next_pass == null, "only one")
 	model.show_plan({})
 	assert_true(paint.next_pass == null, "a car without tuning costs nothing")
@@ -48,7 +48,7 @@ func test_vinyl_covers_painted_parts() -> void:
 	var car := Node3D.new()
 	var model := PlayerCarModel.new()
 	model.build(car, NeonPalette.NEON_PINK)
-	model.show_plan({"vinyl": 1, "haube": "nc_haube_hutze", "lack": "#e23b4f"})
+	model.show_plan({"lagen": [{"motiv": "drache"}], "haube": "nc_haube_hutze", "lack": "#e23b4f"})
 	var part := model.scene.find_child("Tuning_nc_haube_hutze", true, false) as MeshInstance3D
 	var paint: StandardMaterial3D = null
 	for s: int in part.mesh.get_surface_count():
@@ -61,3 +61,70 @@ func test_vinyl_covers_painted_parts() -> void:
 	assert_true(paint.next_pass == null, "vinyl off")
 	assert_true(model.scene.find_child("Tuning_nc_haube_hutze", true, false) == null)
 	car.free()
+
+
+## Three layers of the build plan as fields of the workshop, and what they cost together.
+func test_layers_are_chosen_one_by_one() -> void:
+	if not TuningRules.available():
+		return
+	assert_eq(WorkshopLayers.fields({}), ["lage_1"] as Array[String])
+	var plan := WorkshopCatalog.with({}, "lage_1", "drache")
+	assert_eq(WorkshopLayers.fields(plan).size(), 5, "motif, its three colours, next layer")
+	plan = WorkshopCatalog.with(plan, "lage_2", "zahl_42")
+	plan = WorkshopCatalog.with(plan, "farbe_1_2", "#112233")
+	assert_eq(plan["lagen"][0]["farben"], ["", "#112233"])
+	assert_eq(TuningRules.problem(TuningRules.sanitize(plan)), "")
+	var build := WorkshopBuild.new()
+	build.start(TuningRules.factory())
+	build.plan = TuningRules.sanitize(plan)
+	assert_eq(build.price("lage_2", "zahl_42"), 250)
+	assert_eq(build.price("farbe_1_1", "#445566"), 0, "the first colours come with the motif")
+	assert_eq(build.changes(), [["Vinyls", 1800 + 250]])
+	build.put("lage_1", "")
+	assert_eq(build.value("lage_2"), "zahl_42", "an emptied layer keeps its place")
+	assert_eq(TuningRules.sanitize(build.plan)["lagen"].size(), 1, "and goes with the purchase")
+	build.put("lage_2", "")
+	assert_eq(build.plan["lagen"], [])
+
+
+## Every motif of the list ends up in the shader, and none reaches beyond the atlas.
+func test_every_vinyl_can_be_drawn() -> void:
+	if not TuningRules.available():
+		return
+	var seen := 0
+	var size := CarVinyl.ATLAS.get_size()
+	for group: Array in VinylList.groups():
+		var ids := VinylList.of_group(group[0])
+		assert_true(ids.size() >= 4, "group %s" % group[0])
+		for id: String in ids:
+			seen += 1
+			assert_false(VinylList.named(VinylList.motif(id)).is_empty(), id)
+			var shown := VinylList.layers({"lagen": [{"motiv": id}]})
+			assert_eq(shown.size(), 1, id)
+			var corner: Vector4 = shown[0].get("ecke", Vector4.ZERO)
+			assert_true(corner.x + 192 <= size.x and corner.y + 104 <= size.y, id)
+			for sign: Vector4 in shown[0].get("zeichen", []):
+				assert_true(sign.x + sign.z <= size.x and sign.y + sign.w <= size.y, id)
+	assert_true(seen >= 82 + 10 + 100 + 5)
+
+
+## The list turns through its groups and opens where the layer's motif is.
+func test_vinyl_list_in_the_workshop() -> void:
+	if not TuningRules.available():
+		return
+	var ui := WorkshopUi.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(ui)
+	ui.open({"lagen": [{"motiv": "koi"}]}, {}, Color.RED, 50000)
+	ui.enter()
+	ui.step_carousel(1)
+	ui.enter()
+	assert_true(ui.vinyls.visible)
+	assert_eq(ui.view_state()["wert"], "koi")
+	assert_true(int(ui.view_state()["gewaehlt"]) > 0, "opened in its group")
+	ui.vinyls.turn(1)
+	assert_eq(ui.view_state()["gewaehlt"], -1)
+	ui.step_choice(1)
+	ui.step_choice(1)
+	assert_eq(ui.view_state()["wert"], ui.vinyls.list[1]["wert"])
+	assert_eq(ui.changes().size(), 1)
+	ui.queue_free()

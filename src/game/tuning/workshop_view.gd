@@ -94,6 +94,26 @@ static func show(ui: WorkshopUi, v: Dictionary, slots: Array[Dictionary], at: in
 	side(ui, v)
 
 
+## Puts what the carousel shows on this level into [param slots]; returns the middle one.
+static func fill_slots(
+	slots: Array[Dictionary], s: Dictionary, cars: WorkshopCars, fields: Array[String]
+) -> int:
+	var build := s["build"] as WorkshopBuild
+	match int(s["phase"]):
+		WorkshopUi.Phase.AUTO:
+			for typ: StringName in cars.types:
+				slots.append({"text": WorkshopCars.name_of(typ), "changed": cars.is_owned(typ)})
+		WorkshopUi.Phase.GRUPPE:
+			for i: int in WorkshopCatalog.GROUPS.size():
+				var g: Array = WorkshopCatalog.GROUPS[i]
+				slots.append({"icon": g[1], "text": g[0], "changed": build.group_changed(i)})
+		WorkshopUi.Phase.UNTER:
+			for f: String in fields:
+				var sub: Array = WorkshopCatalog.SUBS[f]
+				slots.append({"icon": sub[1], "text": sub[0], "changed": build.changed(f)})
+	return int(s["stelle"])
+
+
 ## Refreshes only the driving values and the money panels.
 static func side(ui: WorkshopUi, v: Dictionary) -> void:
 	var s := ui.view_state()
@@ -118,6 +138,11 @@ static func _left(ui: WorkshopUi, v: Dictionary, s: Dictionary) -> void:
 			hb.set_hints(
 				[["F", "Mischen"], ["Pfeile", "Regler"], ["Enter", "Kaufen"], ["Esc", "Zurück"]],
 				[["X", "Mischen"], ["Kreuz", "Regler"], ["A", "Kaufen"], ["B", "Zurück"]]
+			)
+		elif open and (s["feld"] as String).begins_with("lage_"):
+			hb.set_hints(
+				[["←/→", "Lage"], ["↑/↓", "Testen"], ["F", "Gruppe"], ["Enter", "Kaufen"]],
+				[["←/→", "Lage"], ["↑/↓", "Testen"], ["X", "Gruppe"], ["A", "Kaufen"]]
 			)
 		elif open:
 			hb.set_hints(

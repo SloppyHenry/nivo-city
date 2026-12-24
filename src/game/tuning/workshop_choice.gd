@@ -26,6 +26,7 @@ static func build(ui: WorkshopUi, v: Dictionary) -> void:
 	WorkshopView._arrow(col, &"down", ui.step_choice.bind(1))
 	v["leiste"] = strip
 	ui.add_child(ui.mixer)
+	ui.add_child(ui.vinyls)
 	v["punkte"] = dots
 	var line := WorkshopWidgets.panel(ui, LINE)
 	var row := HBoxContainer.new()
@@ -46,20 +47,26 @@ static func show(ui: WorkshopUi, v: Dictionary, s: Dictionary, open: bool) -> vo
 	strip.visible = open
 	line.visible = open
 	if not open:
+		ui.vinyls.show_choice(false, 0, Color.WHITE)
 		return
 	var field := str(s["feld"])
+	if WorkshopCatalog.SUBS[field][3] == "motiv":
+		strip.visible = false
+		_motif(ui, row, s, field)
+		return
+	ui.vinyls.show_choice(false, 0, Color.WHITE)
 	if WorkshopCatalog.SUBS[field][3] == "text":
 		strip.visible = false
 		v["schild"] = WorkshopView._plate_edit(ui, row, str(s["plan"].get("kennzeichen", "")))
 		(v["schild"] as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		WorkshopWidgets.label(row, "kostenlos · max. 8", 6, WorkshopWidgets.DIM)
 		return
-	var owned: Dictionary = s["owned"]
+	var owned: Variant = WorkshopCatalog.value(s["owned"], field)
 	var list: Array[Dictionary] = s["wahl"]
 	var at := int(s["gewaehlt"])
 	var mine := -1
 	for i: int in list.size():
-		if owned.get(field) == (s["wert"] if list[i].has("frei") else list[i]["wert"]):
+		if owned == (s["wert"] if list[i].has("frei") else list[i]["wert"]):
 			mine = i if mine < 0 else mine
 	var dots := v["punkte"] as Control
 	dots.set_meta(&"n", list.size())
@@ -80,13 +87,33 @@ static func show(ui: WorkshopUi, v: Dictionary, s: Dictionary, open: bool) -> vo
 	var name := WorkshopWidgets.label(row, str(choice["name"]), 10, WorkshopWidgets.TEXT, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var price := TuningRules.cost(owned, WorkshopCatalog.with(owned, field, value))
+	_price(row, (s["build"] as WorkshopBuild).price(field, value), at == mine)
+
+
+## The chosen vinyl of a layer: its group as pictures on the left, name and price in the line.
+static func _motif(ui: WorkshopUi, row: BoxContainer, s: Dictionary, field: String) -> void:
+	var build := s["build"] as WorkshopBuild
+	var paint := str(s["plan"].get("lack", ""))
+	var behind := Color(paint) if not paint.is_empty() else NeonPalette.ROOF_PROP
+	ui.vinyls.show_choice(true, int(s["gewaehlt"]), behind)
+	var id := str(s["wert"])
+	var motif := VinylList.motif(id)
+	var text := VinylList.named(motif) if not motif.is_empty() else "Kein Vinyl"
+	var name := WorkshopWidgets.label(row, text, 10, WorkshopWidgets.TEXT, true)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if bool(motif.get("deckt", false)):
+		WorkshopWidgets.label(row, "gut als unterste Lage", 6, WorkshopWidgets.DIM)
+	_price(row, build.price(field, id), not id.is_empty() and not build.changed(field))
+
+
+static func _price(row: BoxContainer, price: int, built_in: bool) -> void:
 	var tag := (
 		"eingebaut"
-		if at == mine
+		if built_in
 		else (WorkshopWidgets.money(price) if price > 0 else UiFormat.free_label())
 	)
-	var colour := WorkshopWidgets.GOOD if at == mine else WorkshopWidgets.MONEY
+	var colour := WorkshopWidgets.GOOD if built_in else WorkshopWidgets.MONEY
 	WorkshopWidgets.label(row, tag, 9, colour, true)
 
 

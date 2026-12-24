@@ -44,6 +44,8 @@ func _ready() -> void:
 		_all_cars()
 	elif args.size() > 1 and args[1] == "lack":
 		_paints()
+	elif args.size() > 1 and args[1] == "vinyl":
+		_vinyls()
 	else:
 		_walk()
 
@@ -57,25 +59,20 @@ func _walk() -> void:
 		[func() -> void: pass, "01_auto"],
 		[func() -> void: _ui.step_carousel(1), "02_garage"],
 		[func() -> void: _ui.step_carousel(6), "03_kaufen"],
-		[_open_group.bind(2), "04_gruppen"],
+		[_open_group.bind(3), "04_gruppen"],
 	]
 	for shot: Array in [
-		[0, "vinyl", 1],
-		[0, "vinyl", 2],
-		[0, "vinyl", 3],
-		[0, "vinyl", 4],
-		[0, "vinyl", 5],
-		[1, "felge", 4],
-		[1, "zoll", 5],
-		[2, "spoiler", 3],
-		[2, "bumper_vorn", 2],
-		[2, "bumper_hinten", 2],
-		[2, "kotfluegel", 3],
-		[2, "haube", 1],
-		[2, "dachhutze", 2],
-		[2, "kofferraum", 3],
-		[3, "ruecklicht", 1],
-		[3, "unterboden", 1],
+		[2, "felge", 4],
+		[2, "zoll", 5],
+		[3, "spoiler", 3],
+		[3, "bumper_vorn", 2],
+		[3, "bumper_hinten", 2],
+		[3, "kotfluegel", 3],
+		[3, "haube", 1],
+		[3, "dachhutze", 2],
+		[3, "kofferraum", 3],
+		[4, "ruecklicht", 1],
+		[4, "unterboden", 1],
 	]:
 		var name := "%02d_%s_%d" % [_steps.size() + 1, shot[1], shot[2]]
 		_steps.append([_choose.bind(shot[0], shot[1], shot[2]), name])
@@ -102,9 +99,34 @@ func _paints() -> void:
 	_steps.append([_choose.bind(0, "lack", WorkshopCatalog.PAINT.size()), "lack_frei"])
 
 
+## The pages of the vinyl list, then a colour of a layer.
+func _vinyls() -> void:
+	var layers := [
+		{"motiv": "rauten", "farben": ["#7a3cff", "#22e7ff"]},
+		{"motiv": "drache"},
+		{"motiv": "zahl_42"}
+	]
+	_steps.append([_open_vinyl.bind(layers, 0), "vinyl_1_unten"])
+	for i: int in VinylList.groups().size():
+		_steps.append([_ui.vinyls.turn.bind(1), "vinyl_gruppe_%02d" % i])
+	_steps.append([_open_vinyl.bind(layers, 3), "vinyl_2_drache"])
+	_steps.append([_open_vinyl.bind(layers, 5), "vinyl_3_farbe"])
+
+
+func _open_vinyl(layers: Array, sub: int) -> void:
+	_open({"lack": "#1a0b33", "finish": 4, "lagen": layers})
+	_ui.enter()
+	_ui.step_carousel(1)
+	_ui.enter()
+	_ui.step_carousel(sub)
+
+
 ## Every car for sale with parts picked by its place in the list, from front and back.
 func _all_cars() -> void:
 	var n := 0
+	var motifs: Array = VinylList.data()["motive"].map(
+		func(m: Dictionary) -> String: return m["id"]
+	)
 	for entry: Array in TuningRules.cars():
 		var typ := StringName(str(entry[0]))
 		var plan := {
@@ -112,7 +134,7 @@ func _all_cars() -> void:
 			"lack": PAINT[n % PAINT.size()],
 			"zoll": 2 + n % 4,
 			"hoehe": 3,
-			"vinyl": n % 6
+			"lagen": [{"motiv": motifs[n * 5 % motifs.size()]}]
 		}
 		for i: int in SLOTS.size():
 			var ids := CarParts.parts_for(typ, [SLOTS[i]] as Array[String])

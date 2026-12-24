@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 pub use super::tuning_fahrwerte::fahrwerte;
 use super::tuning_garage;
+use super::tuning_vinyl::{self, Lage};
 
 /// Longest licence plate text.
 pub const KENNZEICHEN_MAX: usize = 8;
@@ -71,8 +72,13 @@ pub struct Bauplan {
     pub modell: String,
     pub lack: String,
     pub finish: usize,
+    /// Only in plans from before the layers, see [`tuning_vinyl::umgezogen`].
+    #[serde(skip_serializing)]
     pub vinyl: usize,
+    #[serde(skip_serializing)]
     pub vinyl_farbe: String,
+    /// Vinyls from the lowest to the top one.
+    pub lagen: Vec<Lage>,
     pub felge: String,
     pub felge_farbe: String,
     #[serde(default = "werk_zoll")]
@@ -133,9 +139,10 @@ pub enum Ungueltig {
     Teil,
     ZuTiefOhneGewinde,
     Modell,
+    Vinyl,
 }
 
-fn farbe_ok(farbe: &str) -> bool {
+pub(super) fn farbe_ok(farbe: &str) -> bool {
     farbe.is_empty()
         || (farbe.len() == 7
             && farbe.starts_with('#')
@@ -155,7 +162,7 @@ fn teil_ok(id: &str, prefixe: &[&str]) -> bool {
 pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
     let stufen = [
         (p.finish, FINISH.len()),
-        (p.vinyl, 6),
+        (p.vinyl, 1),
         (p.zoll, FELGE_ZOLL.len()),
         (p.toenung, TOENUNG.len()),
         (p.akku, AKKU.len()),
@@ -174,17 +181,14 @@ pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
     if stufen.iter().any(|(wert, anzahl)| wert >= anzahl) {
         return Err(Ungueltig::Wert);
     }
-    if ![
-        &p.lack,
-        &p.vinyl_farbe,
-        &p.felge_farbe,
-        &p.licht,
-        &p.unterboden,
-    ]
-    .iter()
-    .all(|f| farbe_ok(f))
+    if ![&p.lack, &p.felge_farbe, &p.licht, &p.unterboden]
+        .iter()
+        .all(|f| farbe_ok(f))
     {
         return Err(Ungueltig::Farbe);
+    }
+    if !tuning_vinyl::lagen_ok(&p.lagen) {
+        return Err(Ungueltig::Vinyl);
     }
     let schild_ok = p.kennzeichen.chars().count() <= KENNZEICHEN_MAX
         && p.kennzeichen
@@ -243,13 +247,8 @@ pub fn kosten(alt: &Bauplan, neu: &Bauplan) -> i64 {
         + stufe(alt.leichtbau, neu.leichtbau, &LEICHTBAU)
         + stufe(alt.sound, neu.sound, &SOUND)
         + stufe(alt.hupe, neu.hupe, &HUPE)
-        + if alt.vinyl == neu.vinyl {
-            0
-        } else {
-            [0, 600, 900, 1400, 500, 1100][neu.vinyl]
-        }
+        + tuning_vinyl::kosten(&alt.lagen, &neu.lagen)
         + farbe(&alt.lack, &neu.lack, LACK_PREIS)
-        + farbe(&alt.vinyl_farbe, &neu.vinyl_farbe, FARBE_PREIS)
         + farbe(&alt.felge_farbe, &neu.felge_farbe, FARBE_PREIS)
         + farbe(&alt.licht, &neu.licht, LICHT_PREIS)
         + farbe(&alt.unterboden, &neu.unterboden, UNTERBODEN_PREIS)
