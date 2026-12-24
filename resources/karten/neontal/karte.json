@@ -12737,6 +12737,186 @@
 				"x": 429.605,
 				"z": -192.24,
 				"rot": 180.0
+			},
+			{
+				"key": "werkviertel/gasometer",
+				"x": 728.84,
+				"z": -378.35,
+				"rot": 19.89
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 768.22,
+				"z": -389.7,
+				"rot": 19.89
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 798.42,
+				"z": -411.93,
+				"rot": 19.89
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 835.83,
+				"z": -414.44,
+				"rot": 19.89
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 866.03,
+				"z": -436.68,
+				"rot": 19.89
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 903.45,
+				"z": -439.19,
+				"rot": 19.89
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 933.65,
+				"z": -461.42,
+				"rot": 19.89
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 967.93,
+				"z": -422.87,
+				"rot": -89.43
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 979.97,
+				"z": -164.94,
+				"rot": -89.43
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 980.09,
+				"z": -125.75,
+				"rot": -150.61
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 943.53,
+				"z": -117.41,
+				"rot": -150.61
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 917.19,
+				"z": -90.72,
+				"rot": -150.61
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 877.13,
+				"z": -80.43,
+				"rot": -150.61
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 835.67,
+				"z": -50.53,
+				"rot": -170.82
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 798.47,
+				"z": -55.28,
+				"rot": -170.82
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 764.63,
+				"z": -38.79,
+				"rot": -170.82
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 724.26,
+				"z": -37.75,
+				"rot": 90.57
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 737.24,
+				"z": -73.94,
+				"rot": 90.57
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 726.25,
+				"z": -141.79,
+				"rot": 90.57
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 733.72,
+				"z": -177.9,
+				"rot": 90.57
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 719.2,
+				"z": -213.69,
+				"rot": 90.57
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 729.18,
+				"z": -249.84,
+				"rot": 90.57
+			},
+			{
+				"key": "stadtbauten/lagerhalle",
+				"x": 718.15,
+				"z": -285.69,
+				"rot": 90.57
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 728.13,
+				"z": -321.83,
+				"rot": 90.57
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 952.25,
+				"z": -369.5,
+				"rot": -89.43
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 930.57,
+				"z": -316.09,
+				"rot": -89.43
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 878.17,
+				"z": -156.56,
+				"rot": -150.61
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 796.96,
+				"z": -127.95,
+				"rot": 90.57
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 802.97,
+				"z": -332.13,
+				"rot": 19.89
+			},
+			{
+				"key": "industrie/lkw_umschlag",
+				"x": 908.89,
+				"z": -262.68,
+				"rot": -89.43
 			}
 		],
 		"entfernt": [
