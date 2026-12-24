@@ -109,15 +109,17 @@ func test_height_is_part_of_the_map() -> void:
 
 func test_signs_go_with_their_house() -> void:
 	var map := MapData.new()
-	for key: String in [SIGN, "props/parkschild_frei"]:
-		map.greenery_objects.append({"key": key, "x": 10.0, "z": -0.03, "rot": 0.0})
-	map.greenery_objects.append({"key": SIGN, "x": 10.0, "z": -3.0, "rot": 0.0})
-	var house := GlbPlacement.new()
-	house.group = "haeuser"
-	house.model = "x"
-	house.transform = Transform3D(Basis(), Vector3(10, 0, 5))
-	house.footprint = HOUSE
-	var found := {"houses": [house], "kit": [], "props": [], "green": []}
+	for c: Array in [
+		[SIGN, 10.0, -0.03, 0.0],
+		[SIGN, 10.0, -0.9, 0.0],  # on a ledge
+		["props/parkschild_frei", 10.0, -0.03, 0.0],
+		[SIGN, 10.0, -3.0, 0.0],
+		[SIGN, 10.0, -0.9, 180.0],  # on the house across
+	]:
+		map.greenery_objects.append({"key": c[0], "x": c[1], "z": c[2], "rot": c[3]})
+	var found := {"houses": [_house()], "kit": [], "props": [], "green": []}
 	RoadBlockers.remove_from_map(map, found)
-	assert_eq(map.greenery_objects.size(), 2, "nur das Schild an der Wand fällt weg")
+	assert_eq(map.greenery_objects.size(), 3, "nur die Schilder an der Wand fallen weg")
 	assert_eq(str(map.greenery_objects[0]["key"]), "props/parkschild_frei")
+	assert_eq(float(map.greenery_objects[1]["z"]), -3.0)
+	assert_eq(float(map.greenery_objects[2]["rot"]), 180.0)

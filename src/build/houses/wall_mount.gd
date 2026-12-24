@@ -11,8 +11,9 @@ const MIN_HEIGHT := 1.0
 const MAX_HEIGHT := 30.0
 const STEP := 1.0
 const FINE_STEP := 0.25
-## A sign on a house's plot or this close to it belongs to it (m).
-const ON_WALL := 0.3
+## A house up to this far behind a sign carries it (m).
+const BEHIND := 1.5
+const BEHIND_STEPS := 5
 ## So uneven may a wall be behind a sign (m).
 const EVEN := 0.3
 ## Height between two probes for the wall (m).
@@ -83,16 +84,19 @@ static func place(
 	return out
 
 
-## Indices of the wall signs in [param objects] that hang on the house with [param footprint].
+## Indices of the wall signs in [param objects] that hang on the house with [param footprint]:
+## it is right behind them (a ledge may stick out beyond the footprint).
 static func on_house(objects: Array[Dictionary], footprint: PackedVector2Array) -> Array[int]:
 	var out: Array[int] = []
 	for i: int in objects.size():
-		var o := objects[i]
-		if not applies(str(o["key"])):
+		if not applies(str(objects[i]["key"])):
 			continue
-		var p := Vector2(float(o["x"]), float(o["z"]))
-		if Geometry2D.is_point_in_polygon(p, footprint) or _edge_distance(p, footprint) <= ON_WALL:
-			out.append(i)
+		var at := GreeneryGenerator.to_transform(objects[i])
+		for step: int in BEHIND_STEPS + 1:
+			var q := at.origin + at.basis.z.normalized() * BEHIND * step / BEHIND_STEPS
+			if Geometry2D.is_point_in_polygon(Vector2(q.x, q.z), footprint):
+				out.append(i)
+				break
 	return out
 
 
@@ -107,14 +111,6 @@ static func _along(p: Vector2, a: Vector2, b: Vector2, half: float) -> Vector2:
 static func _outward(a: Vector2, b: Vector2, poly: PackedVector2Array) -> Vector2:
 	var n := (b - a).normalized().orthogonal()
 	return -n if Geometry2D.is_point_in_polygon((a + b) * 0.5 + n * 0.05, poly) else n
-
-
-static func _edge_distance(p: Vector2, poly: PackedVector2Array) -> float:
-	var best := INF
-	for i: int in poly.size():
-		var foot := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
-		best = minf(best, foot.distance_to(p))
-	return best
 
 
 ## Width and height of the sign [param key] (m).
