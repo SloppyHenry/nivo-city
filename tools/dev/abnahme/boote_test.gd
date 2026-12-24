@@ -4,6 +4,7 @@ extends SceneTree
 ## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
 ## `ohne`: only 20 s of play, nobody touches a boat. `kurz`: only the pictures in [KURZ].
+## `gast`: only the second player.
 ## The second player comes from boote_gast.gd. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
 
@@ -53,6 +54,8 @@ func _run() -> void:
 	check("Boote da", boats.size() >= 2, "%d" % boats.size())
 	if OS.get_cmdline_user_args().has("ohne"):
 		await _wait(20.0)
+	elif OS.get_cmdline_user_args().has("gast"):
+		await load("res://tools/dev/abnahme/boote_gast.gd").new().run(self, boats[1])
 	elif boats.size() >= 2:
 		await _berth(boats[0])
 		if int(_modes().get("mode")) == BOOT:

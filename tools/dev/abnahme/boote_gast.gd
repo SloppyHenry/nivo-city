@@ -61,6 +61,7 @@ func _drive(test: Object, boat: Node3D) -> Vector2:
 		before = boat.position
 		if gone > 4.0 and moved - TOP * dt > worst.x:
 			worst = Vector3(moved - TOP * dt, moved, dt)
+		dt = minf(dt, 1.0 / 30.0)  # a slow picture must not make him race
 		var step := minf(1.0 + gone, SPEED) * dt
 		at += way * step + (to - at).project(way.orthogonal()) * step * 0.07
 		gone += step
