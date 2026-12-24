@@ -12,6 +12,8 @@ pub struct Level {
     /// Roof levels that get a ring at most (whole number; JSON written by Godot has 1.0).
     pub rings: f32,
     pub corner: f32,
+    /// Tube along the facade above the ground floor.
+    pub strip: f32,
     pub blade: f32,
     pub band: f32,
     pub board: f32,

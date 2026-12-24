@@ -12,6 +12,8 @@ type V = [f32; 3];
 const TUBE: f32 = 0.14;
 const TUBE_GAP: f32 = 0.1;
 /// Edges this close in height (m) belong to one ring; a ring needs this much length.
+/// With this much neon of its own (m²) a front gets no shop sign on top.
+const OWN_SIGN: f32 = 12.0;
 const RING_M: f32 = 0.6;
 const RING_LONG: f32 = 8.0;
 /// Signs: thickness, gap to the wall, sizes (m); band 4:1, blade 1:4, roof 4:1, board 4:3.
@@ -288,6 +290,21 @@ fn tubes(w: &mut Work, level: &Level, share: f32, out: &mut Plan) {
             }
         }
     }
+    if w.dice.next() < level.strip * share
+        && let Some(s) = of(w.model, Kind::Band).first()
+    {
+        let mid = [(s.u[0] + s.u[1]) * 0.5, s.y[0], s.out + TUBE_GAP];
+        let (at, along, face) = w.wall(s.side, mid);
+        out.tubes.push(Item {
+            at,
+            x: times(along, s.u[1] - s.u[0]),
+            y: [0.0, TUBE, 0.0],
+            z: times(face, TUBE),
+            color: w.accent,
+            motif: 0,
+            phase: 0.0,
+        });
+    }
     let top = rings.first().map_or(0.0, |r| r.0);
     for c in spots.iter().filter(|s| {
         upright && s.kind == Kind::Corner && s.side == Side::Front && (s.y[1] - top).abs() < RING_M
@@ -339,7 +356,10 @@ fn signs(w: &mut Work, level: &Level, share: f32, motifs: &[Motif], out: &mut Pl
                 .push(pool(w, [mid[0], 0.0, s.out], 4.0, face, w.accent));
         }
     }
-    if band && let Some(s) = of(w.model, Kind::Band).first() {
+    if band
+        && w.model.lit < OWN_SIGN
+        && let Some(s) = of(w.model, Kind::Band).first()
+    {
         let long = s.u[1] - s.u[0];
         let high = (long * 0.9 / 4.0)
             .min((s.y[1] - s.y[0]) * 0.92)

@@ -108,7 +108,7 @@ fn spots_survive_the_flat_list() {
 fn city(houses: &[House], amount: f32) -> super::plan::Plan {
     let cfg: Config = serde_json::from_str(&format!(
         r#"{{"colors": ["cyan", "violet"],
-        "levels": {{"full": {{"edge": 1, "rings": 2.0, "corner": 1, "blade": 1, "band": 1,
+        "levels": {{"full": {{"edge": 1, "rings": 2.0, "corner": 1, "strip": 1, "blade": 1, "band": 1,
             "board": 1, "roof": 1}}}},
         "houses": {{"": "full", "church": "none"}},
         "quarters": {{"": {{"factor": {amount}, "colors": ["violet", "cyan"]}}}}}}"#

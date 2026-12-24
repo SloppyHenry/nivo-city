@@ -19,7 +19,7 @@ const REAR_WIDTH: float = 2.0
 const REAR_LENGTH: float = 1.5
 const REAR_OPACITY: float = 0.28
 ## Tail light energy when decelerating and in normal operation.
-const BRAKE_FACTOR: float = 2.5
+const BRAKE_FACTOR: float = 1.8
 const PLAIN_ENERGY: float = 1.0
 ## Distance from the car center to the front and rear edge (car 4 m long).
 const HALF_CAR_LENGTH: float = 2.0
