@@ -8,6 +8,9 @@ const HALLS: Array[int] = [2, 3, 4, 5]
 const NAMES: Array[String] = ["Anna", "Ben"]
 const SAMPLES := 30
 const PATIENCE := 150.0
+## So long (s) the server may take to answer a wish for a seat, and seats tried.
+const ANSWER := 8.0
+const TRIES := 6
 
 var _me := ""
 var _other := ""
@@ -96,6 +99,8 @@ func _hand_over(label: String, hall: int, first: bool) -> void:
 func _go_out() -> void:
 	if _use.is_seated():
 		_use._leave()
+	# Until the server says so too, its state would put the figure back on the seat.
+	await _until_true(func() -> bool: return not _taken_by_me())
 	await _wait(1.0)
 	await _set_there(_site * _before_the_door())
 	await _until_true(func() -> bool: return _use.client.state.cinema.is_empty())
@@ -112,11 +117,31 @@ func _sit_in(hall: int) -> Array:
 		if one.model.ends_with("xxl_kino"):
 			v = one
 	var place := _place_of(hall)
-	var goal := place.area.get_center()
-	var busy := _use.life.taken_in(v)
+	var busy: Array[int] = []
+	busy.assign(_use.life.taken_in(v))
 	var guests := _use.life.people(v)
 	for k: int in range(0, guests.size(), 4):
 		busy.append(int(guests[k]))
+	# Like everybody else through the door: inside a house without rooms the figure is pushed out.
+	await _set_there(_site * _before_the_door())
+	await _room_there()
+	var best := -1
+	for i: int in TRIES:  # a guest of the city may be quicker
+		best = _free_seat(v, place, busy)
+		busy.append(best)
+		await _set_there(v.xf * (v.stands[best]["pos"] as Vector3))
+		await _wait(2.0)
+		_use._ask(v.id, best)
+		if await _until_true(func() -> bool: return _use.is_seated(), ANSWER):
+			break
+	_check(_use.is_seated(), "Saal %d: %s sitzt auf Platz %d" % [hall, _me, best])
+	await _until_true(func() -> bool: return not _use.client.state.cinema.is_empty())
+	return [v, best]
+
+
+## The free stand of [param v] closest to the middle of [param place], none of [param busy].
+func _free_seat(v: NightVenues.Venue, place: CinemaPlaces.Hall, busy: Array[int]) -> int:
+	var goal := place.area.get_center()
 	var best := -1
 	var far := INF
 	for i: int in v.stands.size():
@@ -125,16 +150,14 @@ func _sit_in(hall: int) -> Array:
 		if place.area.has_point(p) and v.stands[i]["frei"] and not busy.has(i) and d < far:
 			far = d
 			best = i
-	# Like everybody else through the door: inside a house without rooms the figure is pushed out.
-	await _set_there(_site * _before_the_door())
-	await _room_there()
-	await _set_there(v.xf * (v.stands[best]["pos"] as Vector3))
-	await _wait(2.0)
-	_use._ask(v.id, best)
-	await _until_true(func() -> bool: return _use.is_seated())
-	_check(_use.is_seated(), "Saal %d: %s sitzt auf Platz %d" % [hall, _me, best])
-	await _until_true(func() -> bool: return not _use.client.state.cinema.is_empty())
-	return [v, best]
+	return best
+
+
+func _taken_by_me() -> bool:
+	for house: String in _use.life.taken:
+		if (_use.life.taken[house] as Dictionary).values().has(_use.client.state.player_id):
+			return true
+	return false
 
 
 ## The figure moves to [param at] (world) with the server's consent.
@@ -210,8 +233,8 @@ func _gap() -> float:
 	return NAN if screen == null else float((screen as RefCounted).call(&"get_gap"))
 
 
-func _until_true(what: Callable) -> bool:
-	var end := Time.get_ticks_msec() + int(PATIENCE * 1000.0)
+func _until_true(what: Callable, most := PATIENCE) -> bool:
+	var end := Time.get_ticks_msec() + int(most * 1000.0)
 	while not what.call() and Time.get_ticks_msec() < end:
 		await get_tree().process_frame
 	return what.call()
