@@ -514,18 +514,6 @@
 					"stadtbauten/altbau_eck",
 					"stadtbauten/buero_flach",
 					"stadtbauten/tankstelle",
-					"ubahn/alt_endwagen",
-					"ubahn/alt_mittelwagen",
-					"ubahn/flach_kopf",
-					"ubahn/flach_mittel",
-					"ubahn/kasten_zweigleisig",
-					"ubahn/treppe_fest",
-					"ubahn/wand_beton_flach_kopf",
-					"ubahn/wand_beton_flach_mittel",
-					"ubahn/wand_fliesen_flach_kopf",
-					"ubahn/wand_fliesen_flach_mittel",
-					"ubahn/wand_glas_flach_kopf",
-					"ubahn/wand_glas_flach_mittel",
 					"unterwelt/faelscher_hinterzimmer",
 					"unterwelt/hehlerlager",
 					"unterwelt/versteck_garage",
@@ -3932,114 +3920,6 @@
 					1.38,
 					19.57,
 					7.0
-				]
-			},
-			"ubahn/alt_endwagen": {
-				"height": 10.0,
-				"rect": [
-					-1.36,
-					-7.5,
-					2.73,
-					15.0
-				]
-			},
-			"ubahn/alt_mittelwagen": {
-				"height": 10.0,
-				"rect": [
-					-1.36,
-					-7.5,
-					2.72,
-					15.0
-				]
-			},
-			"ubahn/flach_kopf": {
-				"height": 10.0,
-				"rect": [
-					-3.37,
-					-8.0,
-					6.75,
-					16.0
-				]
-			},
-			"ubahn/flach_mittel": {
-				"height": 10.0,
-				"rect": [
-					-3.37,
-					-8.0,
-					6.75,
-					16.0
-				]
-			},
-			"ubahn/kasten_zweigleisig": {
-				"height": 10.0,
-				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
-				]
-			},
-			"ubahn/treppe_fest": {
-				"height": 10.0,
-				"rect": [
-					-1.2,
-					-3.75,
-					2.4,
-					5.7
-				]
-			},
-			"ubahn/wand_beton_flach_kopf": {
-				"height": 10.0,
-				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
-				]
-			},
-			"ubahn/wand_beton_flach_mittel": {
-				"height": 10.0,
-				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
-				]
-			},
-			"ubahn/wand_fliesen_flach_kopf": {
-				"height": 10.0,
-				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
-				]
-			},
-			"ubahn/wand_fliesen_flach_mittel": {
-				"height": 10.0,
-				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
-				]
-			},
-			"ubahn/wand_glas_flach_kopf": {
-				"height": 10.0,
-				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
-				]
-			},
-			"ubahn/wand_glas_flach_mittel": {
-				"height": 10.0,
-				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
 				]
 			},
 			"unterwelt/faelscher_hinterzimmer": {
