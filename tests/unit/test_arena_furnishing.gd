@@ -84,3 +84,18 @@ func test_every_piece_of_the_list_is_there() -> void:
 		if part == "dusche_kabine":
 			showers += (g["xfs"] as Array).size()
 	assert_eq(showers, 2, "one in each dressing room")
+
+
+## The stages change by the distance to the middle of a block, not to the seat.
+func test_seats_around_the_camera_are_never_coarse() -> void:
+	var blocks := ArenaSeats.blocks(ArenaFurnishing.of(_list_of_the_model()).seats)
+	for part: String in blocks:
+		for xfs: Array in blocks[part]:
+			if xfs.is_empty():
+				continue
+			var box := AABB((xfs[0] as Transform3D).origin, Vector3.ZERO)
+			for xf: Transform3D in xfs:
+				box = box.expand(xf.origin)
+			for xf: Transform3D in xfs:
+				var off := box.get_center().distance_to(xf.origin)
+				assert_true(off + 10.0 < ArenaSeats.NEAR, "%s %.1f m from the middle" % [part, off])
