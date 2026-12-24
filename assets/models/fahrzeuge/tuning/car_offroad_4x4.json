@@ -1188,6 +1188,34 @@
    "kategorie": "bumper_hinten",
    "dreiecke": 796
   },
+  "nc_koffer_anlage_1": {
+   "kategorie": "kofferraum",
+   "dreiecke": 854,
+   "glieder": [
+    {
+     "knoten": "nc_koffer_anlage_1__bass_1",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      -0.1735,
+      0.7995,
+      1.8876
+     ],
+     "achse": [
+      0.0,
+      0.9672,
+      0.2538
+     ],
+     "radius_m": 0.134,
+     "hub_m": 0.0054
+    }
+   ]
+  },
   "nc_koffer_led": {
    "kategorie": "kofferraum",
    "dreiecke": 550

@@ -181,3 +181,16 @@ func test_only_sizes_that_fit_are_offered() -> void:
 		assert_eq(TuningRules.problem(most), "")
 		if steps < 9:
 			assert_true(TuningRules.problem(most.merged({"zoll": steps}, true)) != "")
+
+
+## The tow hook in front of the rear plate hides no letter: the plate stands above it.
+func test_rear_plate_stands_above_the_tow_hook() -> void:
+	for typ: StringName in [&"car_station_wagon", &"util_pickup_truck", &"car_jdm_coupe"]:
+		var car := Node3D.new()
+		var model := PlayerCarModel.new()
+		model.build(car, NeonPalette.NEON_PINK, typ)
+		var hook := model.scene.find_child(CarLook.HOOK, true, false) as MeshInstance3D
+		var plate := model.look._plates[1]
+		var low := plate.position.y - CarLook.PLATE_SIZE.y * 0.5
+		assert_true(low >= hook.mesh.get_aabb().end.y, String(typ))
+		car.free()
