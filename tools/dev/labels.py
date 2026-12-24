@@ -61,7 +61,16 @@ emission_texture = ExtResource("1")
 texture_filter = 5
 """
 CUT_OUT = "transparency = 1\ncull_mode = 2\n"
-GLOW = {"neon_": 2.2, "wartenummer": 0.9, "quoten_": 0.9, "glas_": 0.7}
+GLOW = {
+    "neon_": 2.2,
+    "wartenummer": 0.9,
+    "quoten_": 0.9,
+    "glas_": 0.7,
+    "schirm_": 0.9,
+    "slot_": 0.7,
+    "musikbox_": 0.8,
+    "flipper_kopf": 0.8,
+}
 GLOW |= {"leinwand_": 1.1, "kino_": 0.9, "flug_": 0.9, "radarbild": 0.9, "film_": 0.35}
 BLOCK = re.compile(r"^_subresources=(\{.*?\})$(?=\n\w+/|\n*\Z)", re.M | re.S)
 
