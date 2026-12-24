@@ -87,6 +87,7 @@ pub mod nightlife_node;
 pub mod node;
 pub mod orca;
 pub mod passengers;
+pub mod patience;
 pub mod pet_walk;
 pub mod pet_walk_node;
 pub mod rng;

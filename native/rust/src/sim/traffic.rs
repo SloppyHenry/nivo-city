@@ -74,6 +74,8 @@ pub struct TrafficSim {
     pub taken: Vec<super::traffic_taken::Taken>,
     /// Cars that stand for too long go on elsewhere ([`super::jams`]).
     pub jams: super::jams::Jams,
+    /// Cars that wait for too long at a junction go next ([`super::patience`]).
+    pub patience: super::patience::Patience,
     next_id: i64,
     pub(super) frame: u64,
     pub shifts: i64,
@@ -108,6 +110,7 @@ impl TrafficSim {
             stations: Default::default(),
             taken: Vec::new(),
             jams: Default::default(),
+            patience: Default::default(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -215,6 +218,7 @@ impl TrafficSim {
         super::lane_gaps::apply(&self.drivers, &wreck, &net, &mut gaps);
         super::station_runs::gaps(self, &mut gaps);
         super::knots::step(self, &pos, &head, &gaps);
+        super::patience::step(self, delta);
         let mut w = World {
             net: &net,
             router: &self.router,
