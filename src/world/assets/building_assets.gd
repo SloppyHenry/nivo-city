@@ -73,8 +73,11 @@ static func aabb(key: String) -> AABB:
 	return _entry(key)["aabb"]
 
 
-## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade.
+## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
+## or the fixed one of [PlanRects].
 static func rect(key: String) -> Rect2:
+	if PlanRects.has(key):
+		return PlanRects.of(key)
 	var e := _entry(key)
 	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
 
