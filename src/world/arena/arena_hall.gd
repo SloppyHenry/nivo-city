@@ -261,7 +261,9 @@ func _furnish(list: ArenaFurnishing) -> void:
 	add_child(stands)
 	_add_to("sitze", stands)
 	_add_to("vorplatz", _hang("Einlass", list.forecourt))
-	_add_to("moebel", _hang("Einrichtung", list.house))
+	for area: String in list.house:
+		var section := "backstage" if area == ArenaFurnishing.BACKSTAGE else "moebel"
+		_add_to(section, _hang("Einrichtung_" + area, list.house[area]))
 	for row: String in list.trusses:
 		var truss := _hang("Traverse_" + row, list.trusses[row]["teile"])
 		_add_to("moebel", truss)

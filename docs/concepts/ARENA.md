@@ -40,7 +40,8 @@ The model carries no furniture, only the list (`HouseList`), which `ArenaFurnish
 - **Lanes at the entrance**: shown with the forecourt.
 - **Trusses that come down** with their chain hoists: one node per row of lamps
   (`ArenaHall.trusses`), moved by `lower_trusses(0..1)`.
-- **Everything else**: `HouseFurniture`, as in every house.
+- **Everything else**: `HouseFurniture`, as in every house, but one node per area (backstage, each
+  floor), because it lights only a limited number of lamps at a time.
 
 Players sit down like in other houses (`HouseSeats`); whoever of the audience sits there makes room.
 Server and players read the places from `resources/world/arena_plaetze.json`. After a new model:

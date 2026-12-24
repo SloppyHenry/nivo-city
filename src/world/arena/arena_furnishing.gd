@@ -7,6 +7,9 @@ extends RefCounted
 const SEAT := "arena_sitz"
 ## The lanes at the entrance (Blender y): shown with the forecourt, not with the house.
 const FORECOURT_Y := 70.0
+## Behind the stage (Blender y).
+const BACKSTAGE_Y := -38.5
+const BACKSTAGE := "Backstage"
 ## Parts of a truss that comes down, and how close to its lamps they hang (m).
 const TRUSS: Array[String] = ["technik_traverse_", "technik_kettenzug"]
 const TRUSS_GAP := 0.05
@@ -15,7 +18,9 @@ const LAMPS := "technik_json"
 ## Groups of [method HouseList.read].
 var seats: Array[Dictionary] = []
 var forecourt: Array[Dictionary] = []
-var house: Array[Dictionary] = []
+## Everything else by area: backstage and each floor in front of it. [HouseFurniture] lights a
+## limited number of lamps at a time, too few for the whole arena in one go.
+var house: Dictionary[String, Array] = {}
 ## Trusses that come down, by the name of their row: {"hub" (m), "teile" (groups)}.
 var trusses: Dictionary[String, Dictionary] = {}
 
@@ -25,7 +30,7 @@ static func of(extras: Dictionary) -> ArenaFurnishing:
 	var data := _dict(extras.get(HouseList.EXTRA, ""))
 	var names: Array = data.get("teile", [])
 	var rows := lifts(extras)
-	var sorted := {"sitze": [], "vorplatz": [], "haus": []}
+	var sorted := {"sitze": [], "vorplatz": []}
 	for o: Array in data.get("orte", []):
 		var bin := _bin(str(names[int(o[0])]), o, rows)
 		if not sorted.has(bin):
@@ -33,10 +38,11 @@ static func of(extras: Dictionary) -> ArenaFurnishing:
 		sorted[bin].append(o)
 	out.seats = _groups(names, sorted["sitze"])
 	out.forecourt = _groups(names, sorted["vorplatz"])
-	out.house = _groups(names, sorted["haus"])
-	for row: String in rows:
-		if sorted.has(row):
-			out.trusses[row] = {"hub": rows[row].x, "teile": _groups(names, sorted[row])}
+	for bin: String in sorted:
+		if rows.has(bin):
+			out.trusses[bin] = {"hub": rows[bin].x, "teile": _groups(names, sorted[bin])}
+		elif bin not in ["sitze", "vorplatz"]:
+			out.house[bin] = _groups(names, sorted[bin])
 	return out
 
 
@@ -66,7 +72,7 @@ static func _bin(part: String, o: Array, rows: Dictionary[String, Vector2]) -> S
 		for row: String in rows:
 			if absf(rows[row].y - float(o[3])) < TRUSS_GAP:
 				return row
-	return "haus"
+	return BACKSTAGE if float(o[3]) < BACKSTAGE_Y else "Ebene_%d" % int(o[1])
 
 
 static func _groups(names: Array, places: Array) -> Array[Dictionary]:

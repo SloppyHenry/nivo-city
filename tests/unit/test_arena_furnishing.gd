@@ -32,7 +32,10 @@ func test_the_furniture_list_is_sorted() -> void:
 		assert_eq(_count(hoists), 2, row)
 		hung += _count(parts)
 	var all: Dictionary = JSON.parse_string(extras[HouseList.EXTRA])
-	var sorted := _count(list.seats) + _count(list.forecourt) + _count(list.house) + hung
+	for area: String in list.house:
+		hung += _count(list.house[area])
+	assert_eq(list.house.size(), 4, "backstage and three floors")
+	var sorted := _count(list.seats) + _count(list.forecourt) + hung
 	assert_eq(sorted, all["orte"].size(), "nothing gets lost")
 
 
@@ -74,7 +77,9 @@ func test_seats_near_a_player_are_found_by_square() -> void:
 
 func test_every_piece_of_the_list_is_there() -> void:
 	var list := ArenaFurnishing.of(_list_of_the_model())
-	var all := list.seats + list.forecourt + list.house
+	var all := list.seats + list.forecourt
+	for area: String in list.house:
+		all.append_array(list.house[area])
 	for row: String in list.trusses:
 		all.append_array(list.trusses[row]["teile"])
 	var showers := 0
@@ -99,3 +104,12 @@ func test_seats_around_the_camera_are_never_coarse() -> void:
 			for xf: Transform3D in xfs:
 				var off := box.get_center().distance_to(xf.origin)
 				assert_true(off + 10.0 < ArenaSeats.NEAR, "%s %.1f m from the middle" % [part, off])
+
+
+## Walls whose back shows in a room would be missing there.
+func test_surfaces_of_the_hall_show_from_both_sides() -> void:
+	var folder := "res://assets/materials/surfaces/"
+	for file: String in ResourceLoader.list_directory(folder):
+		if file.begins_with("arena_"):
+			var look: BaseMaterial3D = load(folder + file)
+			assert_eq(look.cull_mode, BaseMaterial3D.CULL_DISABLED, file)

@@ -227,7 +227,9 @@ func _leave_out(show: ArenaShow, part: String) -> void:
 	var audience := show.audience
 	var all := part not in PARTS
 	_hall.get_node("Sitze").visible = part != "ohne Sitze"
-	_hall.get_node("Einrichtung").visible = part != "ohne Möbel"
+	for room: Node in _hall.get_children():
+		if room.name.begins_with("Einrichtung"):
+			(room as Node3D).visible = part != "ohne Möbel"
 	audience.get_node("Menge").visible = all or part == "ohne Figuren"
 	for n: Node in audience.get_children():
 		if n is NightFigure:
