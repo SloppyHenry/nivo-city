@@ -106,4 +106,4 @@ func test_edges_sweep() -> void:
 		for smooth: float in [0.0, 0.0015, 0.002, 0.003]:
 			for inner: bool in [false, true]:
 				var g := growth(kind, smooth, inner)
-				print("WELLEN RAND %s glatt=%.4f innen=%s wachstum=%.3e" % [kind, smooth, inner, g])
+				print("WELLEN RAND %s glatt=%.4f innen=%s wachstum=%s" % [kind, smooth, inner, String.num_scientific(g)])
