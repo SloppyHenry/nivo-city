@@ -159,6 +159,10 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 	}
 
 
+func rooms() -> Array:
+	return _rooms
+
+
 func floor_y(index: int) -> float:
 	return index * floor_height + 0.3
 

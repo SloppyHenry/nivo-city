@@ -24,8 +24,16 @@ const NOT_HOUSES: PackedStringArray = [
 	"werkviertel/umspannwerk",
 ]
 
+## Houses no list of the planner knows: they only stand where a map puts them.
+const BY_MAP: PackedStringArray = [
+	"wachen/bld_feuerwehr",
+	"wachen/bld_klinik",
+	"wachen/bld_polizei",
+	"wachen/bld_rettungswache",
+]
 
-## All house models the city planner can place ("group/model").
+
+## All house models of the city ("group/model").
 static func houses() -> PackedStringArray:
 	var seen := {}
 	var lists: Array = CityModelLists.AREA_MODELS.values()
@@ -34,6 +42,7 @@ static func houses() -> PackedStringArray:
 	lists.append(CityModelLists.FIXED.keys())
 	lists.append(CityQuarters.extra_models())
 	lists.append(NightlifeModels.all())
+	lists.append(BY_MAP)
 	for q: Dictionary in CityQuarters.QUARTERS:
 		lists.append((q.get("weights", {}) as Dictionary).keys())
 	var islands: Array = []
