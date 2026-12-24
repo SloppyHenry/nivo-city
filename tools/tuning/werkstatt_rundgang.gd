@@ -22,6 +22,8 @@ const SLOTS: Array[String] = [
 var _ui: WorkshopUi
 var _out := "user://werkstatt_vorschau"
 var _frame := 0
+## Pictures of the car alone, without the screen around it.
+var _bare := false
 ## [action, picture name] in order.
 var _steps: Array = []
 
@@ -44,6 +46,9 @@ func _ready() -> void:
 		_all_cars()
 	elif args.size() > 1 and args[1] == "lack":
 		_paints()
+	elif args.size() > 1 and args[1] == "felgen":
+		_bare = true
+		_rims()
 	elif args.size() > 1 and args[1] == "vinyl":
 		_vinyls()
 	else:
@@ -97,6 +102,28 @@ func _paints() -> void:
 		var plan := {"lack": "#3a5cff", "finish": i, "felge": "nc_felge_y_bronze"}
 		_steps.append([_open.bind(plan), "lack_%d" % i])
 	_steps.append([_choose.bind(0, "lack", WorkshopCatalog.PAINT.size()), "lack_frei"])
+
+
+## Every new rim in chrome, one in all versions, and the sizes on the car with the most room.
+func _rims() -> void:
+	var car := {"modell": "car_ev_crossover", "lack": "#3a5cff", "finish": 4, "zoll": 6}
+	for part: Dictionary in TuningRules.parts():
+		var id := str(part["id"])
+		if id.begins_with("nc_felge_"):
+			var plan := car.merged({"felge": id, "felge_art": CarRims.CHROME})
+			_steps.append([_show_wheel.bind(plan), id])
+	for kind: int in WorkshopCatalog.RIM_KINDS.size():
+		var look := {"felge": "nc_felge_stern", "felge_art": kind, "felge_farbe": "#d6a648"}
+		look["felge_farbe2"] = "#22e7ff"
+		_steps.append([_show_wheel.bind(car.merged(look)), "art_%d" % kind])
+	for step: int in [1, 5, 8]:
+		var big := {"modell": "util_pickup_truck", "felge": "nc_felge_drift", "zoll": step}
+		_steps.append([_show_wheel.bind(car.merged(big, true)), "zoll_%d" % step])
+
+
+func _show_wheel(plan: Dictionary) -> void:
+	_open(plan)
+	_ui.stage.focus(WorkshopCatalog.View.RAD)
 
 
 ## The pages of the vinyl list, then a colour of a layer.
@@ -155,6 +182,7 @@ func _process(_delta: float) -> void:
 	elif _frame % SETTLE == 1:
 		_ui.stage._process(JUMP_S)
 	elif _frame % SETTLE == SETTLE - 1:
-		var picture := get_tree().root.get_texture().get_image()
+		var from: Viewport = _ui.stage if _bare else get_tree().root as Viewport
+		var picture := from.get_texture().get_image()
 		picture.save_png(_out.path_join(str(_steps[step][1]) + ".png"))
 	_frame += 1
