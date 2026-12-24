@@ -43,7 +43,7 @@ func build(dir: String, clock: Callable) -> void:
 	life.server = true
 	add_child(life)
 	var city := CityPlan.load_or_plan(CityBuildings.PLAN)
-	buildings = city.placements
+	buildings = ParkingGround.lifted(city.placements, CityBuildings.PLAN)
 	kit = city.kit
 	fences = city.fences
 	life.build(streets.graph, streets.plan, buildings, streets.lamp_layout)

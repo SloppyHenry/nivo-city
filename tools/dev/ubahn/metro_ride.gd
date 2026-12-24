@@ -25,7 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	if Maps.use().is_empty():
+	if _use_map().is_empty():
 		quit(1)
 		return
 	GameContext.play_only = true
@@ -34,6 +34,11 @@ func _run() -> void:
 		await _ride()
 	print("UBAHN ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total and _total > 5 else 1)
+
+
+## Saves the map of this run and makes it the active one; returns its folder.
+func _use_map() -> String:
+	return Maps.use()
 
 
 func _boot() -> bool:
@@ -139,12 +144,15 @@ func _travel() -> void:
 func _leave(train: Object) -> void:
 	var car: Transform3D = train.cars[_metro.walk.car]
 	var z: float = _metro.walk.local.z
+	# A pole stands in the middle of the doorway: past it on one side, as a player would.
+	await _walk(car * Vector3(_metro.walk.local.x, 0.95, z + 0.4), 3.0)
+	await _walk(car * Vector3(train.side * 0.8, 0.95, z + 0.4), 3.0)
 	await _walk(car * Vector3(train.side * 3.2, 0.95, z), 5.0)
 	_check("ausgestiegen", _metro.walk.where == MetroWalk.Where.STATION, _metro.walk.where)
 	await _shot("7_ausgestiegen", car.origin)
 	var hall: Object = _metro.layout.hall(train.line.stops[train.stop])
 	var side := signf((hall.xf.affine_inverse() * _at()).x)
-	await _stand_in_door(train, hall, car * Vector3(train.side * 1.5, 0.95, z))
+	await _stand_in_door(train, hall, car * Vector3(train.side * 1.35, 0.95, z))
 	var stairs: Object = null
 	for s: Object in _metro.layout.shafts:
 		if s.station == hall.id and s.used:
@@ -170,7 +178,7 @@ func _stand_in_door(train: Object, hall: Object, door: Vector3) -> void:
 	await _walk(door, 5.0)
 	var fastest := 0.0
 	var before: float = absf((hall.xf.affine_inverse() * _at()).x)
-	var until := Time.get_ticks_msec() + 40000
+	var until := Time.get_ticks_msec() + 180000  # at the end of the line the doors stay open long
 	while train.door > 0.0 and Time.get_ticks_msec() < until:
 		var old := _at()
 		await physics_frame

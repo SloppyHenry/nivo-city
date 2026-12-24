@@ -174,7 +174,11 @@ impl Rig {
     /// Lamps of unknown kinds are left out; None without any lamp.
     pub fn read(list: &str, joints: &str, hall: Hall, seed: u64) -> Option<Rig> {
         let raw: RawList = serde_json::from_str(list).ok()?;
-        let joints: BTreeMap<Kind, Joints> = serde_json::from_str(joints).ok()?;
+        let named: BTreeMap<String, Joints> = serde_json::from_str(joints).ok()?;
+        let joints = Kind::ALL
+            .iter()
+            .filter_map(|(kind, name)| Some((*kind, *named.get(*name)?)))
+            .collect();
         let known: Vec<(Kind, &RawLamp)> = raw
             .lampen
             .iter()

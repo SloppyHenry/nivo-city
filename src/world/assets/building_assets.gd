@@ -2,9 +2,9 @@ class_name BuildingAssets
 extends RefCounted
 ## City building GLBs: footprint, top attachment and LOD meshes per
 ## model ("group/model" under `res://assets/models/`). Near mesh without
-## `_innen`/`_fern` (non-emissive materials merged), far mesh from
-## `_fern` or – if missing (high-rises, civic buildings) – a dark box of the
-## model AABB. Loads every GLB once and caches it.
+## `_innen`/`_fern` (non-emissive materials merged), far mesh from `_fern`
+## or – if missing (high-rises, civic buildings) – a dark box of the model
+## AABB. Loads every GLB once and caches it.
 
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props, subway): no catalog, no far stage and no plan.
@@ -16,12 +16,11 @@ const FIGURE_GROUPS: Array[String] = [
 	"pommesbude",
 	"strassenkehren",
 	"ubahn",
-	"waren",
+	"waren"
 ]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
-## Entrance door leaves: not merged into the near mesh; [EntranceDoors] shows them
-## separately and slides them open when the figure comes close.
+## Entrance door leaves, not in the near mesh: [EntranceDoors] slides them open near the figure.
 const LEAVES: PackedStringArray = [
 	"_tuer_eingang_l",
 	"_tuer_eingang_r",
@@ -34,6 +33,10 @@ const LEAVES: PackedStringArray = [
 	"_tuer_lokal",
 	"_tuer_lokal_l",
 	"_tuer_lokal_r",
+	"_tuer_treppenhaus_l",
+	"_tuer_treppenhaus_r",
+	"_nivo_tuer_laden_l",
+	"_nivo_tuer_laden_r",
 	"_eingang_links_l",
 	"_eingang_links_r",
 	"_eingang_rechts_l",

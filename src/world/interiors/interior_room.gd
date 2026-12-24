@@ -23,6 +23,7 @@ var shell_shown := false
 var _shell_node: Node3D = null
 var _ceiling_node: Node3D = null
 var _floor_node: Node3D = null
+var _picker: InteriorLightPicker = null
 ## Stands in a house of the city that still looks closed from outside.
 var _walk_in := false
 
@@ -75,8 +76,8 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	_add_lift_floors(body)
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)
 	HouseFurniture.hang(data.get("einrichtung", []), _floor_node, data["lichter"])
-	for l: Dictionary in data["lichter"]:
-		_floor_node.add_child(_light(l))
+	var furnished := not (data.get("einrichtung", []) as Array).is_empty()
+	_add_lights(data["lichter"], InteriorLights.FURNISHED if furnished else 1.0)
 	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
 	InteriorLeaves.hang(m, current_floor, _floor_node)
 	add_child(_floor_node)
@@ -180,8 +181,17 @@ func contains(world_pos: Vector3) -> bool:
 	if model == null or at_entrance(world_pos):
 		return false
 	var p := to_local(world_pos)
+	if bool(model.entry.get("hof", false)) and InteriorRooms.outdoors(model.rooms(), p):
+		return false
 	var b := model.inside.grow(-0.3)
 	return p.x > b.position.x and p.x < b.end.x and p.z > b.position.z and p.z < b.end.z
+
+
+## The figure is at [param world_pos] now: the nearest lights go on. Whether it is inside.
+func follow(world_pos: Vector3) -> bool:
+	if is_instance_valid(_picker):
+		_picker.figure = to_local(world_pos)
+	return contains(world_pos)
 
 
 ## Direction of door [door] outward (model local, xz).
@@ -243,6 +253,22 @@ func _add_lift_floors(body: StaticBody3D) -> void:
 		plate.shape = box
 		plate.position = Vector3(l.x, floor_y(current_floor) - 0.1, l.z)
 		body.add_child(plate)
+
+
+## Lights of the floor, those that follow their room with [param share] of their strength; where
+## it has many, only those around the figure are lit.
+func _add_lights(list: Array, share: float) -> void:
+	var chosen: Array[OmniLight3D] = []
+	var boxes: Array[AABB] = []
+	for l: Dictionary in list:
+		var light := _light(l)
+		light.light_energy *= share if l.has(InteriorLights.FITTED) else 1.0
+		_floor_node.add_child(light)
+		if l.has(InteriorLights.ROOM):
+			chosen.append(light)
+			boxes.append(l[InteriorLights.ROOM])
+	var most := InteriorLights.most(list)
+	_picker = InteriorLightPicker.hang(chosen, boxes, most, _floor_node)
 
 
 static func _light(l: Dictionary) -> OmniLight3D:

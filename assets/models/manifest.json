@@ -13774,67 +13774,67 @@
     "nachtleben/billardkneipe.glb": {
       "file": "billardkneipe.glb",
       "group": "nachtleben",
-      "sha256": "1224c9b414afaffdcf3230c9ba7f6143e6e05d07e61b6501ae2b3d1f436a4b9d",
+      "sha256": "463af1f261cf34ecbb5ef1c316a6adc29343aad2668379d89b513c5e08488b1c",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/brauhaus.glb": {
       "file": "brauhaus.glb",
       "group": "nachtleben",
-      "sha256": "95a9b10a51ec72270e2a79a5cff57117d93801ccf21df37a077fb272796011fe",
+      "sha256": "9e8832c9fb4409da539cd8e91e3a1e82102daac701af38639588f538e7e5a21c",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/grossraumdisco.glb": {
       "file": "grossraumdisco.glb",
       "group": "nachtleben",
-      "sha256": "c5f7539b996091283ce35f7657fcca9b998daff646e7df9bdf42ea65727e0cf2",
+      "sha256": "0ce1df0d09b37dccf7df50d63d9a71ea1dfa4b5bfdb909fda9efd53224d8764f",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/irish_pub.glb": {
       "file": "irish_pub.glb",
       "group": "nachtleben",
-      "sha256": "63304226f641c1c24168b9f68c5739b8dc4092186643d94547fac27ecb9e4dc9",
+      "sha256": "af296e670b0d8207a42bdd4a9435cbe46a01ae2001e2bec6e78521595d7a1746",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/kneipe_altstadt.glb": {
       "file": "kneipe_altstadt.glb",
       "group": "nachtleben",
-      "sha256": "d7b049cc14345ecb0e54dcc946452ae14dd2ddcbdb588c1bc36709561144c264",
+      "sha256": "3b2b2feb5059622f5e1c1c28c6015d6150ea9f8edbea2a82d88525d0c477dfb6",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/kneipe_ecke.glb": {
       "file": "kneipe_ecke.glb",
       "group": "nachtleben",
-      "sha256": "202c184db36f29ce45b32ccfac5533e681f106867f39d49590184e6dfb4c2fde",
+      "sha256": "4d0dafc131f78200d2edfbc311f8cc21a28cbc3417a5f1540f89ea3190352178",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/livemusik.glb": {
       "file": "livemusik.glb",
       "group": "nachtleben",
-      "sha256": "4a1e383b103ef93370189de98406034cca1ed842c7f7ed55ac6ace88fd9b1324",
+      "sha256": "9b68db1f05d18e8529cdc5f1075c77644ee0e9070736f0b9777ac4b3f251d07b",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/rooftop_bar.glb": {
       "file": "rooftop_bar.glb",
       "group": "nachtleben",
-      "sha256": "170f65443c159e389e22fa24c39bb26e7257715010c1b9ade989a848e127dc21",
+      "sha256": "a5dd48790af97bf4906743373f74287cd5c10b9aed31363d80e671c609d6fa91",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/shisha_lounge.glb": {
       "file": "shisha_lounge.glb",
       "group": "nachtleben",
-      "sha256": "a83eec34061122010a41a78602d5fb8bc3d36b06cc1dffcbf2fe2c5a899bf07d",
+      "sha256": "2d1bf0a34e628b9c48cd5238f203385f2ccc738c51e79e6d52de5c48d5e29c87",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/strandbar.glb": {
       "file": "strandbar.glb",
       "group": "nachtleben",
-      "sha256": "a3fc726e3eee05324e0e8a85e6ef76d124fdb96e6048a3de20143e5492629785",
+      "sha256": "cabcd3f1f21996e9ca9288aab1bf3c9c09d7881d39d9d62173ac08e5e61b91db",
       "source_package": "neonpixel-nachtleben"
     },
     "nachtleben/techno_club.glb": {
       "file": "techno_club.glb",
       "group": "nachtleben",
-      "sha256": "0b9e67d24e05c8db2188c2afe3ae1c66037cd84fd9011f8322dcb5557d610829",
+      "sha256": "d78ae03f6b9a4f0cce92c3d1339435afd89c043f6bc9d4475381e318c639c79e",
       "source_package": "neonpixel-nachtleben"
     },
     "nivopixelv2/clips/nachtclips.glb": {
@@ -13968,6 +13968,48 @@
       "group": "park",
       "sha256": "58a414ea8a9d4b09c40d758f6aab1a1af53acb8f39bcabfa0109638ad5314df9",
       "source_package": "neonpixel-park"
+    },
+    "parken/park_garage_modern_nivo.glb": {
+      "file": "park_garage_modern_nivo.glb",
+      "group": "parken",
+      "sha256": "1945e2bc526786353e8fdb9d0f6b76195e66ebbbf260a07ab282db92b506ed12",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_garage_multi.glb": {
+      "file": "park_garage_multi.glb",
+      "group": "parken",
+      "sha256": "aeaf58c0e868a327c9ac1cd7752caf4ca9d291c31e5109317137db76881ef595",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_lot_city.glb": {
+      "file": "park_lot_city.glb",
+      "group": "parken",
+      "sha256": "5f00fe6407424f77d912881fac38dbeb9258e3cbed9a63d71687037a660c0ead",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_lot_ev_hub.glb": {
+      "file": "park_lot_ev_hub.glb",
+      "group": "parken",
+      "sha256": "6ef273743cff0dc507a946330fea0c18f1a8234ba69b451583fa299ebc32119d",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_truck_yard.glb": {
+      "file": "park_truck_yard.glb",
+      "group": "parken",
+      "sha256": "a801c8b6a43740c8c6dd28a3d41885a83d1d8e6efeaf5fbb2cdfec89ccf6a7fb",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_underground_entry.glb": {
+      "file": "park_underground_entry.glb",
+      "group": "parken",
+      "sha256": "b7f1fed3a2c398d0278010b018af8a946eaf81276a619dc1c85500fbc9dba30f",
+      "source_package": "nivocity-parken"
+    },
+    "parken/park_underground_interior.glb": {
+      "file": "park_underground_interior.glb",
+      "group": "parken",
+      "sha256": "a9df1501b3dec094e5337d3851e9fa3e198702eae646af7d56ce5415da27253b",
+      "source_package": "nivocity-parken"
     },
     "partyschiff/anleger.glb": {
       "file": "anleger.glb",
@@ -15864,6 +15906,30 @@
       "group": "villen",
       "sha256": "3bcd34d2fed624c984bb2f0bcd21c2d35e76b7dfa34ca459da4f7201fe4c2544",
       "source_package": "neonpixel-villen-cozy"
+    },
+    "wachen/bld_feuerwehr.glb": {
+      "file": "bld_feuerwehr.glb",
+      "group": "wachen",
+      "sha256": "691799788f32ba9bc427ae39b72975f3d7ba21d7851ad76e54cb9993165f593c",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_klinik.glb": {
+      "file": "bld_klinik.glb",
+      "group": "wachen",
+      "sha256": "53afc4f6ddd5e1a0c774a754cddf80b3836c8d1823e39883da75ea43c6d1c161",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_polizei.glb": {
+      "file": "bld_polizei.glb",
+      "group": "wachen",
+      "sha256": "dfd34c1e5c4aa2036cf71398c193414879bf786154a3ca0e34418d1556bf7261",
+      "source_package": "nivocity-wachen"
+    },
+    "wachen/bld_rettungswache.glb": {
+      "file": "bld_rettungswache.glb",
+      "group": "wachen",
+      "sha256": "4d0d28484889bdb2c5796adb15d2c374a0ba5237a885fe24c4d2f6c56f74f5a1",
+      "source_package": "nivocity-wachen"
     },
     "wahrzeichen/bahnsteige.glb": {
       "file": "bahnsteige.glb",
