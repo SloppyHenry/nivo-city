@@ -55,7 +55,7 @@ func _build_shell() -> void:
 	_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pill.add_theme_stylebox_override("panel", NeonMenuStyle.panel(5.0))
 	add_child(_pill)
-	NeonMenuStyle.glass_panel(_pill, NeonMenuBg.Kind.PANEL, 7.0)
+	NeonMenuStyle.glass_panel(_pill, NeonMenuBg.Kind.PANEL, NeonMenuStyle.RADIUS_WINDOW)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 6)
@@ -166,7 +166,10 @@ func _refresh() -> void:
 	var tuned := _shown == _playing and not _track.is_empty()
 	_now.text = ("♪ " + _track) if tuned else "…"
 	_logo_slot.add_theme_stylebox_override(
-		"panel", NeonMenuStyle.box(NeonPalette.NIGHT_SKY.lerp(color, 0.16), color, 5, 3.0, 1.0, 1.0)
+		"panel",
+		NeonMenuStyle.box(
+			NeonPalette.NIGHT_SKY.lerp(color, 0.16), color, NeonMenuStyle.RADIUS, 3.0, 1.0, 1.0
+		)
 	)
 	for child: Node in _logo_slot.get_children():
 		child.queue_free()

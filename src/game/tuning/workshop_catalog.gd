@@ -28,79 +28,79 @@ const GLOW: Array[String] = ["#ff2fd0", "#22e7ff", "#ffe14a", "#7cff4f", "#a05cf
 
 ## field, title, icon, view, kind (`farbe`, `stufe`, `teil`, `text`) and the step names.
 const SUBS: Dictionary = {
-	"lack": ["LACK", "paint", View.SCHRAEG, "farbe", PAINT],
+	"lack": ["Lack", "paint", View.SCHRAEG, "farbe", PAINT],
 	"finish":
-	["FINISH", "finish", View.SCHRAEG, "stufe", ["MATT", "GLANZ", "METALLIC", "PERLMUTT"]],
+	["Finish", "finish", View.SCHRAEG, "stufe", ["Matt", "Glanz", "Metallic", "Perlmutt"]],
 	"vinyl":
 	[
-		"VINYLS",
+		"Vinyls",
 		"vinyl",
 		View.SEITE,
 		"stufe",
-		["KEINE", "RALLYE", "BLITZ", "FLAMMEN", "NIVO-LOGO", "PIXEL-CAMO"]
+		["Keine", "Rallye", "Blitz", "Flammen", "Nivo-Logo", "Pixel-Camo"]
 	],
-	"vinyl_farbe": ["VINYL-FARBE", "paint", View.SEITE, "farbe", ACCENT],
-	"felge": ["FELGEN", "rim", View.RAD, "teil", ["felge"]],
-	"felge_farbe": ["FELGENFARBE", "rim", View.RAD, "farbe", RIM],
-	"zoll": ["FELGENGRÖSSE", "size", View.RAD, "stufe", ["16″", "17″", "18″", "19″", "20″", "21″"]],
-	"reifen": ["REIFENMISCHUNG", "tyre", View.RAD, "stufe", ["ECO", "ALLROUND", "SEMI-SLICK"]],
-	"spoiler": ["SPOILER", "spoiler", View.HINTEN, "teil", ["spoiler"]],
-	"bumper_vorn": ["BUMPER VORN", "skirt", View.VORN, "teil", ["bumper_vorn"]],
-	"bumper_hinten": ["BUMPER HINTEN", "skirt", View.HINTEN, "teil", ["bumper_hinten"]],
-	"schweller": ["SCHWELLER", "skirt", View.SEITE, "teil", ["schweller"]],
-	"dachhutze": ["DACHHUTZE", "spoiler", View.DACH, "teil", ["dachhutze"]],
-	"toenung": ["SCHEIBENTÖNUNG", "tint", View.SEITE, "stufe", ["KLAR", "LEICHT", "DUNKEL"]],
-	"licht": ["SCHEINWERFER", "light", View.VORN, "farbe", LIGHT],
-	"unterboden": ["UNTERBODEN-LICHT", "glow", View.SEITE, "farbe", GLOW],
-	"kennzeichen": ["KENNZEICHEN", "plate", View.HINTEN, "text", []],
-	"akku": ["AKKU", "bat", View.SCHRAEG, "stufe", ["52 kWh", "68 kWh", "85 kWh", "100 kWh"]],
+	"vinyl_farbe": ["Vinyl-Farbe", "paint", View.SEITE, "farbe", ACCENT],
+	"felge": ["Felgen", "rim", View.RAD, "teil", ["felge"]],
+	"felge_farbe": ["Felgenfarbe", "rim", View.RAD, "farbe", RIM],
+	"zoll": ["Felgengröße", "size", View.RAD, "stufe", ["16″", "17″", "18″", "19″", "20″", "21″"]],
+	"reifen": ["Reifenmischung", "tyre", View.RAD, "stufe", ["Eco", "Allround", "Semi-Slick"]],
+	"spoiler": ["Spoiler", "spoiler", View.HINTEN, "teil", ["spoiler"]],
+	"bumper_vorn": ["Bumper vorn", "skirt", View.VORN, "teil", ["bumper_vorn"]],
+	"bumper_hinten": ["Bumper hinten", "skirt", View.HINTEN, "teil", ["bumper_hinten"]],
+	"schweller": ["Schweller", "skirt", View.SEITE, "teil", ["schweller"]],
+	"dachhutze": ["Dachhutze", "spoiler", View.DACH, "teil", ["dachhutze"]],
+	"toenung": ["Scheibentönung", "tint", View.SEITE, "stufe", ["Klar", "Leicht", "Dunkel"]],
+	"licht": ["Scheinwerfer", "light", View.VORN, "farbe", LIGHT],
+	"unterboden": ["Unterboden-Licht", "glow", View.SEITE, "farbe", GLOW],
+	"kennzeichen": ["Kennzeichen", "plate", View.HINTEN, "text", []],
+	"akku": ["Akku", "bat", View.SCHRAEG, "stufe", ["52 kWh", "68 kWh", "85 kWh", "100 kWh"]],
 	"motor":
 	[
-		"MOTOREN",
+		"Motoren",
 		"mot",
 		View.SCHRAEG,
 		"stufe",
 		["1 × 150 kW", "1 × 220 kW", "2 × 180 kW", "3 × 200 kW"]
 	],
-	"antrieb": ["ANTRIEB", "drv", View.SCHRAEG, "stufe", ["FRONT", "HECK", "ALLRAD 4×4"]],
-	"reku": ["REKUPERATION", "reku", View.SCHRAEG, "stufe", ["NORMAL", "ONE-PEDAL"]],
+	"antrieb": ["Antrieb", "drv", View.SCHRAEG, "stufe", ["Front", "Heck", "Allrad 4×4"]],
+	"reku": ["Rekuperation", "reku", View.SCHRAEG, "stufe", ["Normal", "One-Pedal"]],
 	"laden":
-	["LADEANSCHLUSS", "charge", View.HINTEN, "stufe", ["11 kW AC", "150 kW DC", "350 kW DC"]],
-	"fahrwerk": ["FAHRWERK", "susp", View.SEITE, "stufe", ["KOMFORT", "SPORT", "GEWINDE"]],
+	["Ladeanschluss", "charge", View.HINTEN, "stufe", ["11 kW AC", "150 kW DC", "350 kW DC"]],
+	"fahrwerk": ["Fahrwerk", "susp", View.SEITE, "stufe", ["Komfort", "Sport", "Gewinde"]],
 	"hoehe":
 	[
-		"HÖHE",
+		"Höhe",
 		"height",
 		View.SEITE,
 		"stufe",
-		["−40 mm", "−30 mm", "−20 mm", "−10 mm", "SERIE", "+10 mm", "+20 mm", "+30 mm"]
+		["−40 mm", "−30 mm", "−20 mm", "−10 mm", "Serie", "+10 mm", "+20 mm", "+30 mm"]
 	],
-	"bremse": ["BREMSEN", "brake", View.RAD, "stufe", ["SERIE", "SPORT", "KERAMIK"]],
-	"leichtbau": ["LEICHTBAU", "weight", View.SCHRAEG, "stufe", ["SERIE", "STUFE 1", "STUFE 2"]],
+	"bremse": ["Bremsen", "brake", View.RAD, "stufe", ["Serie", "Sport", "Keramik"]],
+	"leichtbau": ["Leichtbau", "weight", View.SCHRAEG, "stufe", ["Serie", "Stufe 1", "Stufe 2"]],
 	"sound":
 	[
-		"SOUND < 30 KM/H",
+		"Sound < 30 km/h",
 		"avas",
 		View.SCHRAEG,
 		"stufe",
-		["SUMMEN", "SCI-FI", "SYNTH", "BRUMMEN", "GLÖCKCHEN"]
+		["Summen", "Sci-Fi", "Synth", "Brummen", "Glöckchen"]
 	],
-	"hupe": ["HUPE", "horn", View.VORN, "stufe", ["SERIE", "DOPPELTON", "MELODIE"]],
+	"hupe": ["Hupe", "horn", View.VORN, "stufe", ["Serie", "Doppelton", "Melodie"]],
 }
 ## Main groups: title, icon, sub-category fields.
 const GROUPS: Array = [
-	["LACK & VINYLS", "paint", ["lack", "finish", "vinyl", "vinyl_farbe"]],
-	["FELGEN & REIFEN", "rim", ["felge", "felge_farbe", "zoll", "reifen"]],
+	["Lack & Vinyls", "paint", ["lack", "finish", "vinyl", "vinyl_farbe"]],
+	["Felgen & Reifen", "rim", ["felge", "felge_farbe", "zoll", "reifen"]],
 	[
-		"KAROSSERIE",
+		"Karosserie",
 		"spoiler",
 		["spoiler", "bumper_vorn", "bumper_hinten", "schweller", "dachhutze"]
 	],
-	["LICHT & SCHEIBEN", "light", ["licht", "unterboden", "toenung"]],
-	["KENNZEICHEN", "plate", ["kennzeichen"]],
-	["ANTRIEB", "mot", ["akku", "motor", "antrieb", "reku", "laden"]],
-	["FAHRWERK & BREMSEN", "susp", ["fahrwerk", "hoehe", "bremse", "reifen", "leichtbau"]],
-	["SOUND", "avas", ["sound", "hupe"]],
+	["Licht & Scheiben", "light", ["licht", "unterboden", "toenung"]],
+	["Kennzeichen", "plate", ["kennzeichen"]],
+	["Antrieb", "mot", ["akku", "motor", "antrieb", "reku", "laden"]],
+	["Fahrwerk & Bremsen", "susp", ["fahrwerk", "hoehe", "bremse", "reifen", "leichtbau"]],
+	["Sound", "avas", ["sound", "hupe"]],
 ]
 
 
@@ -126,7 +126,7 @@ static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 	match kind:
 		"farbe":
 			if field != "lack":
-				out.append({"wert": "", "name": "SERIE" if field != "unterboden" else "AUS"})
+				out.append({"wert": "", "name": "Serie" if field != "unterboden" else "Aus"})
 			for c: String in SUBS[field][4]:
 				out.append({"wert": c, "name": "", "farbe": c})
 		"stufe":
@@ -134,13 +134,13 @@ static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 			for i: int in names.size():
 				out.append({"wert": i, "name": names[i]})
 		"teil":
-			out.append({"wert": "", "name": "SERIE"})
+			out.append({"wert": "", "name": "Serie"})
 			for id: String in CarParts.parts_for(typ, kinds(field)):
 				out.append({"wert": id, "name": part_name(id)})
 	return out
 
 
-## Readable name of part [param id]: `nc_heck_schwanenhals` -> `SCHWANENHALS`.
+## Readable name of part [param id]: `nc_heck_schwanenhals` -> `Schwanenhals`.
 static func part_name(id: String) -> String:
 	var words := id.split("_")
 	var keep: Array[String] = []
@@ -148,7 +148,10 @@ static func part_name(id: String) -> String:
 		if w in ["f", "spoiler", "wheel", "bumper", "sideskirt", "roofscoop"]:
 			continue
 		keep.append(w)
-	return " ".join(keep).to_upper() if not keep.is_empty() else id.to_upper()
+	var shown: PackedStringArray = []
+	for w: String in keep if not keep.is_empty() else id.split("_"):
+		shown.append(w.to_upper() if w.length() < 3 else w.capitalize())
+	return " ".join(shown)
 
 
 ## [param plan] with [param field] set to [param value].

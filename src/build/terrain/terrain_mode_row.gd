@@ -28,6 +28,21 @@ const TIPS: Array[String] = [
 	"Erosion: Wasser gräbt Rinnen, steile Kanten rutschen ab",
 ]
 const SIDE := Vector2(14.0, 14.0)
+## Icons in the order of [enum TerrainBrush.Mode].
+const ICONS: Array[StringName] = [
+	&"ter_raise",
+	&"ter_lower",
+	&"ter_smooth",
+	&"ter_level",
+	&"water",
+	&"ter_dry",
+	&"ter_soil",
+	&"ter_match",
+	&"ter_slope",
+	&"ter_plateau",
+	&"ter_noise",
+	&"ter_erode",
+]
 const NAME_WIDTH := 34.0
 
 var mode := 0
@@ -69,16 +84,8 @@ func _build() -> void:
 	for i: int in TerrainBrush.NAMES.size():
 		var tip := "%s (Umschalt+%s)\n%s" % [TerrainBrush.NAMES[i], KEY_NAMES[i], TIPS[i]]
 		var b := NeonGlassStyle.icon_tool_btn(
-			&"terrain", tip, i == mode, NeonPalette.UI_TEXT_DIM, _pick.bind(i), SIDE
+			ICONS[i], tip, i == mode, NeonMenuStyle.heading_color, _pick.bind(i), SIDE
 		)
-		for c: Node in b.get_children():
-			if c is NeonVectorIcon:
-				b.remove_child(c)
-				c.queue_free()
-		var col := NeonPalette.UI_TEXT if i == mode else NeonMenuStyle.heading_color
-		var ic := TerrainToolIcon.new(i, col)
-		ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		b.add_child(ic)
 		b.name = "Modus%d" % i
 		b.focus_entered.connect(_hint.bind(i))
 		b.mouse_entered.connect(_hint.bind(i))

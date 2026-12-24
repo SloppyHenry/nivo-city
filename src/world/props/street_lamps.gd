@@ -4,7 +4,7 @@ extends Node3D
 ##
 ## The poles are GLB MultiMeshes per lamp type (StreetLampAssets:
 ## strassenlaterne/doppellaterne/laterne_alt), the arm faces the
-## roadway. Lamp heads and ground light spot stay glow batches; the
+## roadway. The glass of the lamps and the ground light spot are glow batches; the
 ## light points sit at the GLB extras (lichthoehe_m/ausleger_m), the
 ## real lights are handled by a [LightBudget] child with its own height per source.
 
@@ -23,12 +23,13 @@ const CONE_SHADER: Shader = preload("res://assets/shaders/light_cone.gdshader")
 ## Cone radius at the ground and right below the head (m).
 const CONE_RADIUS := 2.4
 const CONE_TOP := 0.18
-## Dimensions of the lamp head.
-const HEAD_SIZE := Vector3(0.45, 0.18, 0.45)
 ## Glow of the lamp head: the look reference glows × 3.2, but its values
 ## clip to white. Godot's tonemap pushes them down; 7.5 appears white as in the
 ## reference and its glow also reaches 260 m as a light point.
 const HEAD_ENERGY: float = 7.5
+## Glow of the lanterns whose glass is seen from all sides (old lantern, box): it is far
+## larger than the glass under an arm and would drown its own frame at [constant HEAD_ENERGY].
+const LANTERN_ENERGY: float = 2.6
 ## Radius of the light spot on the ground as in the look reference: r = 3.
 const GROUND_RADIUS: float = 3.0
 ## Position of the ground spot: just above the sidewalk (curb height 0.18).
@@ -67,9 +68,7 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 		batch.call(&"disable_shadows")
 	# A light layer of snow on the lamp heads and arms.
 	SnowCapCover.cover_multimesh(poles)
-	var heads := _build_heads(layout)
-	heads.disable_shadows()
-	add_child(heads)
+	add_child(_build_heads(layout))
 	add_child(_build_ground(layout))
 	add_child(_build_cones(layout))
 	budget = LightBudget.new()
@@ -79,11 +78,12 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 	budget.setup(sources.points, sources.colors, sources.heights)
 
 
-## Glow ShaderMaterial for the lamp heads; without blinking.
-func _head_material() -> ShaderMaterial:
+## Glow ShaderMaterial for the glass of lamp type [param kind]; without blinking.
+static func _head_material(kind: int) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = GLOW_SHADER
-	mat.set_shader_parameter(&"energy", HEAD_ENERGY)
+	var lantern := kind == LampLayout.Kind.OLD or kind == LampLayout.Kind.BOX
+	mat.set_shader_parameter(&"energy", LANTERN_ENERGY if lantern else HEAD_ENERGY)
 	mat.set_shader_parameter(&"cycle", HEAD_CYCLE)
 	mat.set_shader_parameter(&"on_time", HEAD_ON_TIME)
 	return mat
@@ -168,17 +168,34 @@ func _build_poles(layout: LampLayout) -> Node3D:
 	return parent
 
 
-## Lamp heads: one instance per light point (GLB extras per lamp type).
-func _build_heads(layout: LampLayout) -> QuarterBatchNode:
-	var box := BoxMesh.new()
-	box.size = HEAD_SIZE
-	var sources: Dictionary = _light_sources(layout)
-	var points: Array[Vector3] = []
-	for i: int in sources.points.size():
-		points.append(sources.points[i] + Vector3.UP * sources.heights[i])
-	return _quarter(
-		"Heads", box, points, sources.colors, _head_material(), QuarterBatchNode.ROLE_GLOW
-	)
+## Glowing glass of the lamps: one batch per lamp type, one instance per lamp.
+func _build_heads(layout: LampLayout) -> Node3D:
+	var parent := Node3D.new()
+	parent.name = "Heads"
+	for kind: int in StreetLampAssets.GLB_PATHS.size():
+		var transforms: Array[Transform3D] = []
+		var colors: Array[Color] = []
+		for i: int in layout.count():
+			if layout.kinds[i] == kind:
+				transforms.append(
+					StreetLampAssets.glb_placement(layout.positions[i], layout.facings[i])
+				)
+				colors.append(layout.colors[i])
+		if transforms.is_empty():
+			continue
+		var batch := QuarterBatchNode.build(
+			"Heads%d" % kind,
+			StreetLampAssets.glass_mesh(kind),
+			transforms,
+			colors,
+			QuarterBatchNode.EMPTY_CUSTOMS,
+			_head_material(kind),
+			_spacing,
+			QuarterBatchNode.ROLE_GLOW
+		)
+		batch.disable_shadows()
+		parent.add_child(batch)
+	return parent
 
 
 ## Light spot on the ground: one instance per lamp, casts no shadow.

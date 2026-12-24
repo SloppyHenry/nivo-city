@@ -38,7 +38,7 @@ static func heading(text: String) -> Label:
 ## Kleine Zwischenzeile in Akzentfarbe.
 static func caption(text: String, color: Color = NeonMenuStyle.heading_color) -> Label:
 	var l := Label.new()
-	l.text = text.to_upper()
+	l.text = text
 	l.add_theme_color_override("font_color", color)
 	return l
 

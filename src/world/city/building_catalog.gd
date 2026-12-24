@@ -18,6 +18,8 @@ const DECOR_GROUPS: Array[String] = [
 	"busse",
 	"props",
 	"pflanzen",
+	"kleinkram",
+	"garten",
 ]
 const OTHER := "WEITERE"
 

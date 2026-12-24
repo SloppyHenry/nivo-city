@@ -69,7 +69,7 @@ func show_for(ctx: HomeEditorCtx) -> void:
 
 
 func _offer(o: Dictionary) -> void:
-	var rare := " ★" if bool(o.get("selten", false)) else ""
+	var rare := " · selten" if bool(o.get("selten", false)) else ""
 	_label("%s%s" % [o["name"], rare], NeonPalette.MOON)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
