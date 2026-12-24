@@ -53,6 +53,32 @@ pub fn von_innen(haus: &Haus, w: &Fenster) -> Bild {
     seite(haus, w, mal(w.n, -1.0), DAHINTER, HINDURCH)
 }
 
+/// Colour of the bars, else of the frame around the pane ([`Haus::farbe`]).
+pub fn rahmen(haus: &Haus, w: &Fenster) -> usize {
+    let mut zahl = [[0_usize; 3]; 2];
+    let punkte = |k: usize| {
+        let n = ((w.hi[k] - w.lo[k]) / SCHRITT).round() as i32;
+        (-1..=n).map(move |i| (w.lo[k] + (f64::from(i) + 0.5) * SCHRITT, i < 0 || i == n))
+    };
+    for (x, rand_x) in punkte(0) {
+        for (y, rand_y) in punkte(1) {
+            let p = plus(w.punkt(x, y), w.n, DAVOR);
+            // Only what lies about as deep as the pane; a wall further out is no frame.
+            if let Some((t, f)) = haus.farbe(p, mal(w.n, -1.0), DAVOR + 0.01)
+                && t > DAVOR - 0.3
+            {
+                zahl[usize::from(rand_x || rand_y)][usize::from(f).min(2)] += 1;
+            }
+        }
+    }
+    let quelle = if zahl[0].iter().sum::<usize>() >= 4 {
+        zahl[0]
+    } else {
+        zahl[1]
+    };
+    (0..3).rev().max_by_key(|&i| quelle[i]).unwrap_or(0)
+}
+
 /// Reaches down to the floor.
 pub fn bodentief(haus: &Haus, w: &Fenster) -> bool {
     w.lo[1] <= haus.boeden[w.etage] + SCHWELLE
