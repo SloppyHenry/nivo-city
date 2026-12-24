@@ -30,17 +30,22 @@ const WAY: Array[Vector2] = [
 	Vector2(0, -78), Vector2(0, -62), Vector2(6, -50), Vector2(6, -30), Vector2(6, -14)
 ]
 
+## Started like the main menu: with the terrain of the map.
+var menu := false
 var _hall: ArenaHall
 
 
 func start() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	if menu:
+		await _enter_play()
 	# A busy computer needs several goes to load the city.
 	if not (await _boot() or await _boot() or await _boot()):
 		print("ARENA ERGEBNIS FEHLER: Welt nicht bereit")
 		return
-	_place()
-	await _wait(1.0)
+	var world := get_tree().current_scene
+	_hall = (world.get_node("InteriorGame") as InteriorGame).halls[0]
+	_ground(world.get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife)
 	while not _hall.is_built():
 		await _wait(0.2)
 	_cam.fov = 70.0
@@ -55,20 +60,29 @@ func start() -> void:
 	print("ARENA ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
-## The arena of the map, or one at [constant SPOT].
-func _place() -> void:
-	var world := get_tree().current_scene
-	var interiors := world.get_node("InteriorGame") as InteriorGame
-	var life := world.get_node("PixelViewport/SubViewport/Scene3D/CityLife") as CityLife
-	if interiors.halls.is_empty():
-		var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+## Puts an arena at [constant SPOT] on the loaded map (only in memory) if it has none.
+func add_to_map() -> void:
+	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+	if not map.props.any(func(p: Dictionary) -> bool: return str(p["typ"]) == Arena.PROP):
 		map.props.append(SPOT)
-		life.ground.show_ground(life.ground.data)
-		ArenaSetup.attach(world, _use.client, interiors)
-		map.props.pop_back()
-	_hall = interiors.halls[0]
+
+
+## The main menu's world starts in the editor and changes to play once its streets stand.
+func _enter_play() -> void:
+	var build: BuildMode = null
+	while build == null or not build.roads.store.is_ready():
+		await get_tree().process_frame
+		var world := get_tree().current_scene
+		build = world.get_node_or_null("BuildMode") as BuildMode if world != null else null
+	await _wait(3.0)
+	build.enter_play()
+
+
+## Ground under the lot against the floor of the hall: it must lie below everywhere.
+func _ground(life: CityLife) -> void:
 	var ground := Arena.heights(_hall.transform, life.road.ground_at)
 	print("ARENA bei %s, Boden %.2f bis %.2f m" % [_hall.position, ground.x, ground.y])
+	_check(ground.y < _hall.position.y, "Boden unter dem Hallenboden")
 
 
 func _pictures() -> void:
@@ -77,7 +91,8 @@ func _pictures() -> void:
 		_view(label)
 		await _wait(5.0)
 		await _save(label)
-		await _times(label)
+		if not menu:
+			await _times(label)
 	_time(SUPPORT)
 	_view("saal_hinten")
 	await _wait(5.0)
@@ -177,4 +192,6 @@ func _put_down(at: Vector3) -> void:
 
 func _save(label: String) -> void:
 	await get_tree().process_frame
-	get_tree().root.get_texture().get_image().save_png(OUT + label + ".png")
+	get_tree().root.get_texture().get_image().save_png(
+		OUT + ("menue_" if menu else "") + label + ".png"
+	)
