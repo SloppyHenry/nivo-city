@@ -78,6 +78,7 @@ impl CityNeonNative {
     /// spots ([`NeonModelNative::spots`]) and footprints; houses by index of their model.
     /// Result: per kind (tubes, signs, pools) transforms, colors, motifs and phases.
     #[func]
+    #[allow(clippy::too_many_arguments)]
     fn plan(
         config: GString,
         motifs: GString,
