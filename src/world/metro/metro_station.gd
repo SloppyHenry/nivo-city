@@ -4,7 +4,7 @@ extends Node3D
 ## Only the stairs with their railing ([member mouths]) are seen from the street.
 
 const LIGHT_RANGE := 11.0
-const LIGHT_ENERGY := 1.5
+const LIGHT_ENERGY := 1.0
 ## Lights hang this far beside the axis and above the rail (m).
 const LIGHT_AT := Vector2(5.4, 4.2)
 ## Slabs over unused shafts: size, height above the rail, place of the lift in its module (m).

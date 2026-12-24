@@ -15,6 +15,10 @@ const EDGE_MAX := 0.6
 const STEP := 0.02
 const DROP := 0.1
 const KNEES := 0.12
+## No cushion is as low as this (m): such a point belongs on the surface above it, looked for
+## up to [constant REACH_UP] (m).
+const LOW := 0.3
+const REACH_UP := 0.8
 
 static var _edges: Dictionary = {}
 
@@ -22,15 +26,43 @@ static var _edges: Dictionary = {}
 ## Point of [param kind] on [param piece] (catalogue id [param teil]) in the piece's space;
 ## [constant Vector3.INF] if the model has none.
 static func of(piece: Node3D, teil: String, kind: String) -> Vector3:
-	var best := Vector3.INF
+	var node := _middle(piece, teil, kind)
+	if node == null:
+		return Vector3.INF
+	var at := _local(node, piece)
+	return at if at.y > LOW else _on_top(piece, at)
+
+
+## Turn (rad about y) of that point against the front of the piece: beds that stand along a wall
+## have their feet to the side.
+static func turn(piece: Node3D, teil: String, kind: String) -> float:
+	var node := _middle(piece, teil, kind)
+	return _frame(node, piece).basis.get_euler().y if node != null else 0.0
+
+
+static func _middle(piece: Node3D, teil: String, kind: String) -> Node3D:
+	var best: Node3D = null
 	var best_d := INF
 	for node: Node3D in _places(piece, "%s_%s" % [teil, kind]):
 		var at := _local(node, piece)
 		var d := Vector2(at.x, at.z).length()
 		if d < best_d - 0.001:
 			best_d = d
-			best = at
+			best = node
 	return best
+
+
+## The surface over a point that lies on the floor of the piece ([constant LOW]).
+static func _on_top(piece: Node3D, at: Vector3) -> Vector3:
+	var top := at.y
+	for solid: Array in _solids(piece):
+		var to_mesh := solid[1] as Transform3D
+		var hit := (solid[0] as TriangleMesh).intersect_segment(
+			to_mesh * (at + Vector3.UP * REACH_UP), to_mesh * at
+		)
+		if not hit.is_empty():
+			top = maxf(top, (to_mesh.affine_inverse() * (hit["position"] as Vector3)).y)
+	return Vector3(at.x, top, at.z)
 
 
 ## Distance (m) from the seat [param at] to the edge of the cushion towards [param way]
@@ -42,13 +74,19 @@ static func edge(piece: Node3D, teil: String, at: Vector3, way: Vector3) -> floa
 	return float(_edges[key])
 
 
-static func _measure_edge(piece: Node3D, at: Vector3, way: Vector3) -> float:
-	var solids: Array = []
+## The meshes of [param piece] to cast rays at: [[TriangleMesh, piece to mesh], …].
+static func _solids(piece: Node3D) -> Array:
+	var out: Array = []
 	for n: Node in piece.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		var tris := mi.mesh.generate_triangle_mesh() if mi.mesh != null else null
 		if tris != null:
-			solids.append([tris, _frame(mi, piece).affine_inverse()])
+			out.append([tris, _frame(mi, piece).affine_inverse()])
+	return out
+
+
+static func _measure_edge(piece: Node3D, at: Vector3, way: Vector3) -> float:
+	var solids := _solids(piece)
 	var side := way.cross(Vector3.UP) * KNEES
 	var reach := 0.0
 	while reach < EDGE_MAX:

@@ -135,6 +135,12 @@ func set_calm(on: bool) -> void:
 		_apply()
 
 
+## Shows the weather again at once, e.g. when a camera dives or comes up ([UnderwaterWorld]).
+func refresh_view() -> void:
+	if is_inside_tree() and _precip != null:
+		_apply()
+
+
 ## Inside a building or apartment the weather falls silent. Called through the group.
 func set_indoors(on: bool) -> void:
 	_sound.indoors = on
@@ -191,13 +197,15 @@ func _apply() -> void:
 		# Falling snow hazes the distance like light fog.
 		var mist := maxf(float(now["nebel"]), float(now["schnee"]) * SNOW_HAZE)
 		var fog := NightEnvironment.fog_amount(graphics.fog) * lerpf(FOG_CLEAR, FOG_FULL, mist)
-		_env.fog_density = minf(fog, 1.0)
+		_env.fog_density = (
+			minf(fog, 1.0) * (UnderwaterWorld.FOG_SHARE if UnderwaterWorld.active else 1.0)
+		)
 		var reach := lerpf(1.0, FOG_REACH_FULL, mist)
 		_env.fog_depth_end = ViewRanges.camera_far(graphics.view_distance) * reach
 	rain_now = float(now["regen"])
 	snow_now = maxf(float(now["schnee"]), float(now["schneedecke"]))
 	var wind := float(now["wind"])
-	_precip.visible = not _calm  # flakes already in the air vanish too
+	_precip.visible = not _calm and not UnderwaterWorld.active  # flakes in the air vanish too
 	_precip.show_weather(float(now["regen"]), float(now["schnee"]), wind)
 	_sound.show_weather(float(now["regen"]), wind)
 	_drive_plants(wind)

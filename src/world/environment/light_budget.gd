@@ -61,10 +61,16 @@ func setup(sources: Array[Vector3], colors: Array[Color], heights: Array[float] 
 	_refresh()
 
 
-## Additional sources (yard and wind turbine lamps); the pool is rebuilt.
-func add_sources(sources: Array[Vector3], colors: Array[Color]) -> void:
+## Additional sources (park lanterns), all [param height] above their point; the pool is rebuilt.
+func add_sources(
+	sources: Array[Vector3], colors: Array[Color], height: float = LIGHT_HEIGHT
+) -> void:
+	while _heights.size() < _sources.size():
+		_heights.append(LIGHT_HEIGHT)
 	_sources.append_array(sources)
 	_colors.append_array(colors)
+	while _heights.size() < _sources.size():
+		_heights.append(height)
 	_rebuild_pool()
 	_index_buckets()
 	_refresh()

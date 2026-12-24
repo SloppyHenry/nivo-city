@@ -29,7 +29,10 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable
 
 const float HALF_WIDTH = 64.0;
 // Water depth in m at which the bed is out of sight / the edge has faded in.
-const float CLEAR = 1.3;
+#ifndef WATER_CLEAR_M
+#define WATER_CLEAR_M 1.3
+#endif
+const float CLEAR = WATER_CLEAR_M;
 const float EDGE = 0.22;
 // Distance in m over which the waves fade into a rougher, still surface.
 const vec2 CALM = vec2(25.0, 260.0);

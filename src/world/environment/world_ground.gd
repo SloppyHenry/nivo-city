@@ -42,6 +42,7 @@ var _land := {}
 var _tiles := {}
 var _cut_mats: Array[ShaderMaterial] = []
 var _ground_parts: Array[Node] = []
+var _has_pools := false
 
 
 func _ready() -> void:
@@ -168,6 +169,14 @@ func cut_for_map(mask: Dictionary) -> void:
 		_set_map_mask(mat, mask)
 
 
+## Opens the ground over the basins of the houses ([HousePools]). Called through the group.
+func open_pools() -> void:
+	var any := not HousePools.list.is_empty()
+	if any or _has_pools:
+		_has_pools = any
+		_add_ground()
+
+
 ## Base plane and land, split into plain parts and parts with openings.
 func _add_ground() -> void:
 	for n: Node in _ground_parts:
@@ -185,6 +194,8 @@ func _add_ground() -> void:
 
 
 func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshInstance3D:
+	if label != "Wasser":
+		tris = HousePools.cut(tris)
 	tri_counts[label] = tris.size() / 3
 	if tris.is_empty():
 		return null

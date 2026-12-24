@@ -9,6 +9,8 @@ extends RefCounted
 const PLANT_REACH := 2.5
 ## Rivers, lakes and structures are hit this far beyond their edge in m.
 const WATER_REACH := 3.0
+## Tunnels are hit this far beside their middle in m.
+const METRO_REACH := 6.0
 
 var streets := RoadDemolish.new()
 ## Circle of the plant brush in m.
@@ -99,6 +101,23 @@ func _water(p: Vector2) -> Dictionary:
 		return {}
 	var text := "%s entfernen" % str(hit["name"])
 	return _entry(text, false, _ring(p, 6.0), water.remove_at.bind(p, WATER_REACH))
+
+
+## Station or track of the subway below [param p].
+func _metro(p: Vector2) -> Dictionary:
+	var tool := _m.input_handler.metro
+	if not tool.session.is_ready():
+		return {}
+	var hit := tool.pick(p, METRO_REACH)
+	if hit.is_empty():
+		return {}
+	var is_hall := int(hit[0]) == MetroHand.STATION
+	var text := "Strecke entfernen"
+	if is_hall:
+		text = "Bahnhof %s entfernen" % tool.session.hall(int(hit[1])).get("name", "")
+	else:
+		hit[0] = MetroHand.TRACK
+	return _entry(text, false, _ring(p, 8.0), tool.remove.bind(hit))
 
 
 func _stop(p: Vector2) -> Dictionary:
