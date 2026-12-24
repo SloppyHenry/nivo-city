@@ -76,12 +76,15 @@ static func drawn_check(root: Node, at: Vector3) -> void:
 			continue
 		var box: AABB = g.global_transform * g.get_aabb()
 		var inside := box.position.x <= at.x and box.end.x >= at.x
+		var city := absf(box.position.y - WorldGround.Y_WATER) < 0.01
+		if city and not is_equal_approx(s.level, WorldGround.Y_WATER):
+			continue  # the city surface lies under the whole map, it is not this water
 		if inside and box.position.z <= at.z and box.end.z >= at.z and box.size.y < 0.05:
 			seen.append("%s=%.3f" % [g.name, box.position.y])
 	print(
 		(
 			"UNTERWASSER GEZEICHNET pegel=%.3f drawn_at=%.3f flaechen=%s"
-			% [s.level, WaterQuery.drawn_at(s.level), ",".join(seen)]
+			% [s.level, WaterQuery.drawn_at(s.level), ",".join(seen) if seen else "nicht gemessen"]
 		)
 	)
 
