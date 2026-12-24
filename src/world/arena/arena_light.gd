@@ -1,8 +1,9 @@
 class_name ArenaLight
 extends Node3D
 ## The plain light of an [ArenaHall] that lets everybody see the way and each other: a few wide,
-## soft lamps without shadows in hall and foyer. The hall's part ([member level]) is up while
-## people come and go and goes down for the bands; the light show may set it as well.
+## soft lamps without shadows in hall and foyer, small ones in dressing rooms and on stairs. The
+## hall's part ([member level]) is up while people come and go and goes down for the bands; the
+## light show may set it as well.
 
 ## Lamps in the hall's space.
 const HALL: Array[Vector3] = [
@@ -19,6 +20,25 @@ const HALL_REACH := 32.0
 const FOYER_REACH := 20.0
 const HALL_ENERGY := 5.0
 const FOYER_ENERGY := 3.0
+## Dressing rooms and showers on both floors and both sides (x is mirrored): their ceiling lamps
+## hang too high to light the floor.
+const ROOMS: Array[Vector3] = [
+	Vector3(19.25, 3.4, 46.4),
+	Vector3(23.75, 3.4, 46.4),
+	Vector3(28.25, 3.4, 46.4),
+	Vector3(19.25, 8.4, 46.4),
+	Vector3(23.75, 8.4, 46.4),
+	Vector3(28.25, 8.4, 46.4),
+]
+const ROOM_REACH := 6.5
+const ROOM_ENERGY := 0.6
+## Stairs between the floors, on both sides as well.
+const STAIRS: Array[Vector3] = [Vector3(43.0, 5.4, 25.2), Vector3(43.0, 11.0, 25.2)]
+const STAIRS_REACH := 9.0
+const STAIRS_ENERGY := 0.9
+## Lamps of rooms and stairs go out from here on (m).
+const NEAR_M := 25.0
+const NEAR_FADE_M := 8.0
 ## Below 1 the light falls off slowly: even, without bright spots under the lamps.
 const FALL_OFF := 0.5
 ## Level of the hall while a band plays, and how long the way there takes (s).
@@ -33,6 +53,8 @@ var level := 1.0
 var guided := false
 var hall: Array[OmniLight3D] = []
 var foyer: Array[OmniLight3D] = []
+var rooms: Array[OmniLight3D] = []
+var stairs: Array[OmniLight3D] = []
 var _now := 1.0
 
 
@@ -42,6 +64,11 @@ func _init() -> void:
 		hall.append(_lamp(at, HALL_REACH, HALL_ENERGY))
 	for at: Vector3 in FOYER:
 		foyer.append(_lamp(at, FOYER_REACH, FOYER_ENERGY))
+	for side: Vector3 in [Vector3.ONE, Vector3(-1.0, 1.0, 1.0)]:
+		for at: Vector3 in ROOMS:
+			rooms.append(_near(_lamp(at * side, ROOM_REACH, ROOM_ENERGY)))
+		for at: Vector3 in STAIRS:
+			stairs.append(_near(_lamp(at * side, STAIRS_REACH, STAIRS_ENERGY)))
 
 
 func _process(delta: float) -> void:
@@ -62,6 +89,13 @@ func _set_hall(to: float) -> void:
 	_now = to
 	for lamp: OmniLight3D in hall:
 		lamp.light_energy = HALL_ENERGY * to
+
+
+static func _near(lamp: OmniLight3D) -> OmniLight3D:
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = NEAR_M
+	lamp.distance_fade_length = NEAR_FADE_M
+	return lamp
 
 
 func _lamp(at: Vector3, reach: float, energy: float) -> OmniLight3D:

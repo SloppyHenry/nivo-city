@@ -116,6 +116,10 @@ func build(root: Node3D) -> void:
 		_add_to("saal", lamp)
 	for lamp: OmniLight3D in light.foyer:
 		_add_to("foyer", lamp)
+	for lamp: OmniLight3D in light.rooms:
+		_add_to("backstage", lamp)
+	for lamp: OmniLight3D in light.stairs:
+		_add_to("umgang", lamp)
 	for l: Dictionary in _list(extras.get("licht_json", "")):
 		_add_to(str(l["abschnitt"]), _lamp(l))
 	var yard := ArenaYard.create(_list(extras.get("fahrzeuge_json", "")))

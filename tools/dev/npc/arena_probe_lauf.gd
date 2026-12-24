@@ -33,6 +33,7 @@ const VIEWS := {
 	"loge_innen": [Vector3(16.2, 13.6, -37.8), Vector3(17.6, 12.2, -42.0)],
 	"garderobe": [Vector3(21.9, 2.2, 48.2), Vector3(25.4, 0.9, 46.0)],
 	"dusche": [Vector3(29.6, 2.2, 46.4), Vector3(26.9, 1.0, 44.6)],
+	"treppenhaus": [Vector3(42.4, 2.2, 20.6), Vector3(42.6, 2.6, 27.0)],
 	"einlass": [Vector3(-9.0, 3.4, -86.5), Vector3(2.0, 0.6, -76.0)],
 	"umgang": [Vector3(-43, 2.4, -20), Vector3(-43, 2, 10)],
 	"lieferhof": [Vector3(24, 5, 84), Vector3(-4, 3, 55)],
@@ -40,7 +41,15 @@ const VIEWS := {
 }
 ## The pictures of a short run (`moebel`): furniture and seats.
 const FURNISHED: Array[String] = [
-	"foyer", "einlass", "rang", "block_rand", "loge", "loge_innen", "garderobe", "dusche"
+	"foyer",
+	"einlass",
+	"rang",
+	"block_rand",
+	"loge",
+	"loge_innen",
+	"garderobe",
+	"dusche",
+	"treppenhaus"
 ]
 ## The way of a player from the forecourt through a tunnel to the floor (x, z).
 const WAY: Array[Vector2] = [
