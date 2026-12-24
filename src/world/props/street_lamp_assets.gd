@@ -1,9 +1,9 @@
 class_name StreetLampAssets
 extends RefCounted
-## GLB poles and light points of the street lamps: the pole is
-## GlbFlattener.flatten(laterne) without the lampe parts (the lamp heads
-## stay the existing glow boxes); the light points come from the
-## extras `lichthoehe_m` / `ausleger_m` (median: both sides).
+## GLB poles, glowing glass and light points of the street lamps: the pole with its
+## lantern housing is GlbFlattener.flatten(laterne) without the lampe parts, the lampe
+## parts are the glass that glows in the color of each lamp; the light points come from
+## the extras `lichthoehe_m` / `ausleger_m` (median: both sides).
 ## Pure: loads the GLBs once and caches mesh + offsets.
 
 ## GLB per lamp type, same index as LampLayout.Kind.
@@ -27,6 +27,7 @@ const SHAFT_BAND := Vector2(0.5, 1.4)
 const BULB_PART: String = "licht_lampe"
 
 static var _housing: Array[ArrayMesh] = []
+static var _glass: Array[ArrayMesh] = []
 static var _light_offsets: Array[Array] = []
 static var _feet: Array[Rect2] = []
 static var _tops: Array[float] = []
@@ -38,6 +39,13 @@ static var _loaded := false
 static func housing_mesh(kind: int) -> ArrayMesh:
 	_load()
 	return _housing[kind]
+
+
+## The glowing glass of type [param kind] in GLB root space, without vertex colors:
+## the color comes from the instance.
+static func glass_mesh(kind: int) -> ArrayMesh:
+	_load()
+	return _glass[kind]
 
 
 ## The light point offsets of the type relative to the GLB root: y = lichthoehe_m,
@@ -86,6 +94,7 @@ static func _cache(_kind: int, glb: String) -> void:
 	var pole := GlbFlattener.flatten(inst, skip, true)
 	_tops.append(pole.get_aabb().end.y)
 	_housing.append(MeshLods.with_fern(inst, pole))
+	_glass.append(_glass_of(inst))
 	_feet.append(_shaft(inst, skip))
 	var extra := GlbMeta.extras(inst)
 	var height: float = float(extra.get("lichthoehe_m", 0.0))
@@ -103,6 +112,23 @@ static func _cache(_kind: int, glb: String) -> void:
 		offsets.append(Vector3(0.0, height, -arm))
 	_light_offsets.append(offsets)
 	inst.free()
+
+
+## All lampe parts of [param inst] as one surface; the baked shading of the
+## model (vertex colors) would tint the light.
+static func _glass_of(inst: Node3D) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	for part: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		if LAMP_PART in part.name and not String(part.name).ends_with(FERN_SUFFIX):
+			for s: int in part.mesh.get_surface_count():
+				tool.append_from(part.mesh, s, GlbFlattener._relative(part, inst))
+	var arrays := tool.commit_to_arrays()
+	arrays[Mesh.ARRAY_COLOR] = null
+	arrays[Mesh.ARRAY_TEX_UV] = null
+	arrays[Mesh.ARRAY_TANGENT] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 ## Shaft footprint: bottom vertices (below [constant SHAFT_BAND].x) of the kept

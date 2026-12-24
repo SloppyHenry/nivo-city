@@ -4,24 +4,24 @@ extends RefCounted
 ## sale, with name, build and price. Prices and rules come from Rust ([TuningRules]).
 
 const NAMES: Dictionary = {
-	"car_jdm_coupe": "JDM-COUPÉ",
-	"car_micro_city": "MICRO",
-	"car_city_compact": "KLEINWAGEN",
-	"car_hatchback": "HATCHBACK",
-	"car_station_wagon": "KOMBI",
-	"car_minivan": "MINIVAN",
-	"car_retro_classic": "RETRO CLASSIC",
-	"util_pickup_truck": "PICK-UP",
-	"car_city_suv": "CITY-SUV",
-	"car_retro_bulli": "BULLI",
-	"car_ev_sedan": "E-LIMOUSINE",
-	"car_ev_crossover": "E-CROSSOVER",
-	"car_offroad_4x4": "GELÄNDEWAGEN",
-	"car_convertible": "CABRIO",
-	"car_muscle_v8": "MUSCLE V8",
-	"car_roadster": "ROADSTER",
-	"car_luxury_sedan": "LUXUSLIMOUSINE",
-	"car_neon_coupe": "NEON-COUPÉ",
+	"car_jdm_coupe": "JDM-Coupé",
+	"car_micro_city": "Micro",
+	"car_city_compact": "Kleinwagen",
+	"car_hatchback": "Hatchback",
+	"car_station_wagon": "Kombi",
+	"car_minivan": "Minivan",
+	"car_retro_classic": "Retro Classic",
+	"util_pickup_truck": "Pick-up",
+	"car_city_suv": "City-SUV",
+	"car_retro_bulli": "Bulli",
+	"car_ev_sedan": "E-Limousine",
+	"car_ev_crossover": "E-Crossover",
+	"car_offroad_4x4": "Geländewagen",
+	"car_convertible": "Cabrio",
+	"car_muscle_v8": "Muscle V8",
+	"car_roadster": "Roadster",
+	"car_luxury_sedan": "Luxuslimousine",
+	"car_neon_coupe": "Neon-Coupé",
 }
 
 ## Types in carousel order: the driven car, the garage, then the ones for sale by price.
@@ -65,7 +65,7 @@ func plan(typ: StringName) -> Dictionary:
 
 
 static func name_of(typ: StringName) -> String:
-	return str(NAMES.get(String(typ), String(typ).to_upper()))
+	return str(NAMES.get(String(typ), String(typ)))
 
 
 ## What Enter does with [param typ], for the line under the car.

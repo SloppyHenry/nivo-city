@@ -41,7 +41,9 @@ func _process(delta: float) -> void:
 func _rebuild() -> void:
 	if _row != null:
 		_row.queue_free()
-	_row = HudParts.glass(HudLook.of(Settings.data.display.hud_style), 6, Vector2(6, 3))
+	_row = HudParts.glass(
+		HudLook.of(Settings.data.display.hud_style), NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 3)
+	)
 	_row.add_child(KeyCap.row(_text, SIZE))
 	# Zero size: it grows to its content once in the tree (sizes measured before are wrong).
 	_row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)

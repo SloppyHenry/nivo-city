@@ -53,8 +53,7 @@ static func _build_head(parent: Control, ui: ShopUi, v: Dictionary) -> void:
 	(v["tier"] as Button).pressed.connect(ui.adoption_requested.emit)
 	head.add_child(v["tier"])
 	v["geld"] = InventoryHoloView._lbl(head, "", 8, NeonPalette.NEON_YELLOW, true)
-	var close := NeonMenuStyle.icon_button(&"close", "", false)
-	close.custom_minimum_size = Vector2(16.0, 15.0)
+	var close := NeonMenuStyle.close_button()
 	close.pressed.connect(ui.closed.emit)
 	head.add_child(close)
 

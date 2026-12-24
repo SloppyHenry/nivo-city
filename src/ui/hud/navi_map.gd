@@ -10,7 +10,7 @@ extends PanelContainer
 signal requested(build: Callable)
 
 const KEY := KEY_M
-const TITLE := "NAVI  [M]"
+const TITLE := "Navi"
 const HELP := (
 	"Klick: Ziel · A: Auto · B: Auto herholen · H: Zuhause\n"
 	+ "L: Ladesäule · Entf: löschen · Z: zu mir · Rad: Zoom"
@@ -76,7 +76,7 @@ func _ready() -> void:
 
 
 func _restyle() -> void:
-	add_theme_stylebox_override("panel", Minimap.map_box(8, 0.94))
+	add_theme_stylebox_override("panel", MinimapFrame.map_box(NeonMenuStyle.RADIUS_WINDOW, 0.94))
 
 
 ## Takes the parked car from [param state] and redraws the route.

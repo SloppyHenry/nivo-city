@@ -232,7 +232,7 @@ func _group_changed(fields: Array) -> bool:
 ## Data the view needs for the left list, the stats and the titles.
 func view_state() -> Dictionary:
 	var out := {"phase": _phase, "plan": _plan, "owned": _owned, "cash": cash, "typ": _typ}
-	out["titel"] = ["FAHRZEUG WÄHLEN", "WERKSTATT", ""][_phase]
+	out["titel"] = ["Fahrzeug wählen", "Werkstatt", ""][_phase]
 	if _phase == Phase.UNTER:
 		out["feld"] = _field()
 		out["titel"] = WorkshopCatalog.GROUPS[_group][0]

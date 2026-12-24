@@ -28,7 +28,12 @@ func _init() -> void:
 	for i: int in 2:
 		var frame := PanelContainer.new()
 		var box := NeonMenuStyle.box(
-			Color(NeonPalette.NIGHT_SKY, 1.0), NeonMenuStyle.rim, 5, 4.0, 1.0, 1.0
+			Color(NeonPalette.NIGHT_SKY, 1.0),
+			NeonMenuStyle.rim,
+			NeonMenuStyle.RADIUS,
+			4.0,
+			1.0,
+			1.0
 		)
 		frame.add_theme_stylebox_override("panel", box)
 		add_child(frame)
