@@ -26,10 +26,20 @@ const LIGHT_FADE := 9.0
 ## Brightness of a floor lamp in the models; a candle has less than half of it.
 const LAMP_POWER := 1000.0
 const LEAST_LIGHT := 0.25
+## A lamp lights only if no other light is this close (m): about two per room, however many hang.
+const LIGHT_GAP := 4.0
+const LIGHT_GAP_UP := 2.0
 ## Outdoor models with an outline at body height ([SolidShapes]), by folder.
 const OUTLINED: Array[String] = ["props/", "strasse/", "park/", "pflanzen/"]
-## Nobody bumps into these: lamps on walls, wheel stops.
-const PASSABLE: Array[String] = ["wandleuchte_", "radstopper"]
+## Nobody bumps into these: lamps and signs on walls, wheel stops.
+const PASSABLE: Array[String] = [
+	"wandleuchte_",
+	"radstopper",
+	"parkschild_wand",
+	"parkschild_aufsatz",
+	"parkanzeige_wand",
+	"spursignal_",
+]
 ## Of a barrier only box and foot block; the bar is the third piece of its outline.
 const BARRIER := "parkschranke"
 const BARRIER_PIECES := 2
@@ -44,16 +54,22 @@ var _waiting: Array[Dictionary] = []
 var _pieces: Dictionary[String, InteriorPiece] = {}
 var _loading: Dictionary[String, bool] = {}
 var _shapes: Dictionary[String, BoxShape3D] = {}
-var _lights := 0
+## Places of the lights: first those the house has itself ([member _own_lights]).
+var _lights := PackedVector3Array()
+var _own_lights := 0
 var _sort_in := 0.0
 
 
-## New node with the [param groups] under [param parent], null without any.
-static func hang(groups: Array, parent: Node3D) -> HouseFurniture:
+## New node with the [param groups] under [param parent], null without any. [param lights]: what
+## the house lights itself ([InteriorLights]).
+static func hang(groups: Array, parent: Node3D, lights: Array = []) -> HouseFurniture:
 	if groups.is_empty():
 		return null
 	var node := HouseFurniture.new()
 	node.name = "Moebel"
+	for l: Dictionary in lights:
+		node._lights.append(l["pos"])
+	node._own_lights = node._lights.size()
 	for g: Dictionary in groups:
 		if InteriorPiece.exists(str(g["teil"])):
 			node._waiting.append(g)
@@ -220,11 +236,13 @@ static func outline(part: String) -> Array[AABB]:
 
 func _light(piece: InteriorPiece, xf: Transform3D) -> void:
 	for i: int in piece.light_at.size():
-		if _lights >= MAX_LIGHTS:
-			return
-		_lights += 1
+		var at := xf * piece.light_at[i]
+		# A lamp standing in the room lights beside the ceiling light, one on the ceiling does not.
+		if _lights.size() - _own_lights >= MAX_LIGHTS or _is_lit(at, piece.is_mounted()):
+			continue
+		_lights.append(at)
 		var light := OmniLight3D.new()
-		light.position = xf * piece.light_at[i]
+		light.position = at
 		light.light_color = piece.light_color[i]
 		var share := clampf(piece.light_power[i] / LAMP_POWER, LEAST_LIGHT, 1.0)
 		light.light_energy = InteriorModel.SLOT_ENERGY * share
@@ -233,6 +251,14 @@ func _light(piece: InteriorPiece, xf: Transform3D) -> void:
 		light.distance_fade_begin = LIGHT_FADE
 		light.distance_fade_length = LIGHT_FADE * 0.5
 		add_child(light)
+
+
+func _is_lit(at: Vector3, by_the_house: bool) -> bool:
+	for i: int in range(0 if by_the_house else _own_lights, _lights.size()):
+		var way := _lights[i] - at
+		if absf(way.y) < LIGHT_GAP_UP and Vector2(way.x, way.z).length() < LIGHT_GAP:
+			return true
+	return false
 
 
 ## A piece the game lacks: its place stays empty, said once.

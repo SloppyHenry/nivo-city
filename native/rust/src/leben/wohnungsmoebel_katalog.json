@@ -2266,6 +2266,58 @@
     "ordner": "wohnungsmoebel"
   },
   {
+    "id": "orgel_spieltisch",
+    "name": "Orgelspieltisch",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 4200,
+    "breite": 1.62,
+    "tiefe": 1.4,
+    "hoehe": 1.54,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "orgelbank",
+    "name": "Orgelbank",
+    "kategorie": "moebel",
+    "untergruppe": "tisch",
+    "stil": "luxus",
+    "preis": 380,
+    "breite": 1.33,
+    "tiefe": 0.38,
+    "hoehe": 0.52,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "orgelprospekt_klein",
+    "name": "Orgelpfeifen, klein",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "luxus",
+    "preis": 9000,
+    "breite": 2.55,
+    "tiefe": 0.85,
+    "hoehe": 2.67,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
+    "id": "orgelprospekt_klein_modern",
+    "name": "Orgelpfeifen, modern",
+    "kategorie": "deko",
+    "untergruppe": "deko",
+    "stil": "futuristisch",
+    "preis": 9000,
+    "breite": 2.5,
+    "tiefe": 0.85,
+    "hoehe": 2.55,
+    "montage": "boden",
+    "ordner": "wohnungsmoebel"
+  },
+  {
     "id": "papierkorb_rund",
     "name": "Papierkorb rund",
     "kategorie": "moebel",

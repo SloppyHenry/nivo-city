@@ -64,6 +64,56 @@ func test_hangs_pieces_with_collision_and_skips_missing_ones() -> void:
 	parent.free()
 
 
+func test_street_things_block_with_their_outline() -> void:
+	var lamp := HouseFurniture.outline("strassenlaterne")
+	assert_eq(lamp.size(), 1)
+	assert_true(lamp[0].size.x < 0.3, "only the pole, not the arm")
+	var barrier := HouseFurniture.outline("parkschranke")
+	assert_eq(barrier.size(), 2, "box and foot, not the bar")
+	assert_true(barrier[0].merge(barrier[1]).end.x < 1.0)
+	assert_eq(HouseFurniture.outline("stuhl_holz").size(), 0)
+
+
+func test_lamps_on_the_ceiling_do_not_block_and_few_are_lit() -> void:
+	var lamp := load(InteriorPiece.path("deckenleuchte_teller")) as InteriorPiece
+	assert_true(lamp.is_mounted() and not lamp.is_solid())
+	assert_true(lamp.box.end.y < 0.05 and lamp.box.position.y < -0.05, "hangs down")
+	var row := range(6).map(func(i: int) -> Array: return [0, 0, i * 1.0, 0.0, 2.75, 0])
+	var list := {"teile": ["deckenleuchte_teller"], "orte": row}
+	var parent := Node3D.new()
+	var node := _hang_all(HouseList.read({HouseList.EXTRA: JSON.stringify(list)}), parent, [])
+	assert_eq(node.find_children("*", "OmniLight3D", true, false).size(), 2, "one per 4 m")
+	assert_eq(node.find_children("*", "StaticBody3D", true, false).size(), 0)
+	var own := [{"pos": Vector3(2.5, 2.4, 0)}]
+	node = _hang_all(HouseList.read({HouseList.EXTRA: JSON.stringify(list)}), parent, own)
+	assert_eq(node.find_children("*", "OmniLight3D", true, false).size(), 0, "the house has one")
+	parent.free()
+
+
+func test_parts_that_are_off_are_left_out() -> void:
+	var root := Node3D.new()
+	root.name = "herd"
+	root.set_meta(&"extras", {"schaltteile_json": '{"ofen_an": {"standard_an": false}}'})
+	for part: String in ["herd_koerper", "herd_platte_1", "herd_ofen_an"]:
+		var mi := MeshInstance3D.new()
+		mi.name = part
+		mi.mesh = BoxMesh.new()
+		(mi.mesh as BoxMesh).material = StandardMaterial3D.new()
+		root.add_child(mi)
+	root.get_child(1).set_meta(&"extras", {"standard_an": false})
+	assert_eq(PieceMaker.make(root).triangles, 12, "only the body")
+	root.free()
+
+
+func _hang_all(groups: Array, parent: Node3D, lights: Array) -> HouseFurniture:
+	var node := HouseFurniture.hang(groups, parent, lights)
+	var end := Time.get_ticks_msec() + 20000
+	while node.waiting() > 0 and Time.get_ticks_msec() < end:
+		node.step(100000)
+		OS.delay_msec(2)
+	return node
+
+
 func test_nothing_to_hang() -> void:
 	var parent := Node3D.new()
 	assert_true(HouseFurniture.hang([], parent) == null)

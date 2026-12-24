@@ -15,6 +15,11 @@ const FOLDERS: PackedStringArray = [
 	"technik",
 	"waren",
 	"spielgeraete",
+	"leuchten",
+	"arena",
+	"flughafen",
+	"gewerbe",
+	"haushalt",
 ]
 ## Pieces from outdoors that stand in houses, car parks and their yards.
 const OUTDOOR_ROOT := "res://assets/models/"
@@ -30,17 +35,23 @@ const OUTDOOR: PackedStringArray = [
 	"hecke_niedrig",
 	"lkw_terminal",
 	"muelleimer",
+	"parkanzeige_wand",
 	"parkbank_klassisch",
 	"parkscheinautomat",
+	"parkschild_aufsatz",
 	"parkschild_frei",
 	"parkschild_laden",
 	"parkschild_lkw",
+	"parkschild_wand",
+	"parkschild_wand_gross",
 	"parkschranke",
 	"parkschranke_kurz",
 	"parkschranke_lang",
 	"picknicktisch",
 	"poller_metall",
 	"radstopper",
+	"spursignal_frei",
+	"spursignal_gesperrt",
 	"strassenlaterne",
 	"stromkasten",
 	"trafostation",
@@ -53,6 +64,8 @@ const HELD := "hand_"
 static func all() -> Dictionary:
 	var out := {}
 	for folder: String in FOLDERS:
+		if not DirAccess.dir_exists_absolute(ROOT + folder):
+			continue
 		for file: String in DirAccess.get_files_at(ROOT + folder):
 			var part := file.get_basename()
 			if file.ends_with(".glb") and not part.begins_with(HELD) and not out.has(part):

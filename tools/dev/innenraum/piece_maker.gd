@@ -48,13 +48,14 @@ static func make(root: Node3D) -> InteriorPiece:
 ## Whether [param node] belongs to a part that is off by default (glowing hob, running water):
 ## "standard_an" false at the part or in the "schaltteile_json" of the model.
 static func _is_off(root: Node3D, node: Node) -> bool:
-	var raw: Variant = JSON.parse_string(str(_extras(root).get("schaltteile_json", "{}")))
+	var raw: Variant = GlbMeta.json_extra(root, &"schaltteile_json")
 	var parts: Dictionary = raw if raw is Dictionary else {}
 	var at := node
 	while at != null and at != root:
-		var listed: Variant = parts.get(String(at.name), {})
-		if listed is Dictionary and (listed as Dictionary).get("standard_an", true) == false:
-			return true
+		for part: String in parts:
+			var is_part := String(at.name) == part or String(at.name).ends_with("_" + part)
+			if is_part and (parts[part] as Dictionary).get("standard_an", true) == false:
+				return true
 		if _extras(at).get("standard_an", true) == false:
 			return true
 		at = at.get_parent()

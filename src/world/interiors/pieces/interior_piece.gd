@@ -8,12 +8,15 @@ const DIR := "res://resources/interiors/pieces/"
 const SHADER: Shader = preload("res://src/world/interiors/pieces/piece.gdshader")
 ## Name part of the surface that carries the picture of a frame ("vx_bild_<motif>").
 const PICTURE := "vx_bild_"
+const PICTURE_LOOKS := "res://assets/materials/pictures/%s.tres"
 const PICTURES := "res://assets/textures/bilder/%s.png"
 ## Pieces lower or thinner than this are walked over or past (carpets, pictures) (m).
 const SOLID_HEIGHT := 0.1
 const SOLID_WIDTH := 0.12
 ## Smaller things (cups, books) stop nobody (m).
 const SOLID_SIZE := 0.35
+## What stands on the floor reaches no deeper below its origin than this (m).
+const MOUNTED := 0.05
 
 static var _material: ShaderMaterial
 
@@ -65,10 +68,15 @@ func extra_material(i: int, motif: String) -> Material:
 	return InteriorLook.inside_material(std)
 
 
+## Whether it hangs on the ceiling or a wall: its origin is there, not on the floor.
+func is_mounted() -> bool:
+	return box.position.y < -MOUNTED
+
+
 ## Whether the figure walks around it; what hangs from the ceiling (origin on top) does not
 ## block.
 func is_solid() -> bool:
-	if box.end.y <= SOLID_HEIGHT:
+	if box.end.y <= MOUNTED:
 		return false
 	var flat := minf(box.size.x, box.size.z)
 	return (
@@ -78,9 +86,15 @@ func is_solid() -> bool:
 	)
 
 
+## The frame with picture [param motif], without one the picture it was built with. That one is
+## looked up here too, so a picture may join the game after the piece was made.
 static func _picture(frame: StandardMaterial3D, motif: String) -> StandardMaterial3D:
+	if motif.is_empty():
+		motif = frame.resource_name.trim_prefix(PICTURE)
+	if ResourceLoader.exists(PICTURE_LOOKS % motif):
+		return load(PICTURE_LOOKS % motif) as StandardMaterial3D
 	var file := PICTURES % motif
-	if motif.is_empty() or not ResourceLoader.exists(file):
+	if not ResourceLoader.exists(file):
 		return frame
 	var out := frame.duplicate() as StandardMaterial3D
 	out.albedo_color = Color.WHITE

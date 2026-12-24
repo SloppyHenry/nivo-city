@@ -125,6 +125,34 @@
   "stil": "standard",
   "preis": 170
  },
+ "orgel_spieltisch": {
+  "name": "Orgelspieltisch",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 4200
+ },
+ "orgelbank": {
+  "name": "Orgelbank",
+  "kategorie": "moebel",
+  "untergruppe": "tisch",
+  "stil": "luxus",
+  "preis": 380
+ },
+ "orgelprospekt_klein": {
+  "name": "Orgelpfeifen, klein",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 9000
+ },
+ "orgelprospekt_klein_modern": {
+  "name": "Orgelpfeifen, modern",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "futuristisch",
+  "preis": 9000
+ },
  "pissoir": {
   "name": "Pissoir",
   "kategorie": "sonstiges",

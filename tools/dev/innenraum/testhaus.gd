@@ -1,5 +1,5 @@
 extends RefCounted
-## A small house with chairs round a table, a bed, a piano, a swimming basin with steps and a
+## A small house with chairs round a table, a bed, a piano, an organ, a swimming basin with steps and a
 ## whirlpool, built in memory: checks seats (`plaetze_json`) and basins (`wasser_json`) before
 ## the first house brings them. [method put] hands it to the game like a GLB under
 ## [constant KEY], or in place of another house of the city; the door faces -z.
@@ -30,9 +30,20 @@ const PIECES: Array = [
 	["bett_einzel", -2.4, 4.6, 0],
 	["sofa_2sitzer_blau", 3.0, -4.6, 2],
 ]
-## The piano comes from the list of the house (`einrichtung_json`): [piece, x, z, degrees].
-const LISTED: Array = [["klavier", 2.5, 5.3, 0], ["klavierhocker", 2.5, 4.55, 180]]
-const STOOL_TOP := 0.475
+## Piano, organ and lamps come from the list of the house (`einrichtung_json`): [piece, x, z,
+## degrees, height above the floor].
+const LISTED: Array = [
+	["klavier", 2.5, 5.3, 0, 0.0],
+	["klavierhocker", 2.5, 4.55, 180, 0.0],
+	["orgel_spieltisch", 5.6, -4.85, 180, 0.0],
+	["orgelbank", 5.6, -4.1, 0, 0.0],
+	["orgelprospekt_klein", 7.35, 0.4, 90, 0.0],
+	["pendelleuchte_glocke", -5.2, -1.2, 0, WALL - FLOOR],
+	["deckenleuchte_teller", 5.6, -4.3, 0, WALL - FLOOR],
+	["wandleuchte_schirm", 0.4, 5.75, 0, 1.6],
+]
+## Seats at the instruments: [index in LISTED, height, instrument].
+const STOOLS: Array = [[1, 0.475, "klavier"], [3, 0.512, "orgel"]]
 
 
 ## The house as a scene for the game: load() gives it under its path from now on.
@@ -57,7 +68,8 @@ static func build() -> Node3D:
 	var inner := _inner()
 	for p: Array in PIECES:
 		_piece(inner, places, p)
-	places.append(_stool())
+	for stool: Array in STOOLS:
+		places.append(_stool(stool))
 	_part(root, "testhaus_innen", inner)
 	_part(root, "testhaus_aussen", _shell())
 	var water: Array = [
@@ -73,16 +85,17 @@ static func build() -> Node3D:
 static func _list() -> Dictionary:
 	var out := {"teile": [], "orte": []}
 	for p: Array in LISTED:
-		(out["orte"] as Array).append([out["teile"].size(), 0, p[1], -float(p[2]), FLOOR, p[3]])
+		var at := [out["teile"].size(), 0, p[1], -float(p[2]), FLOOR + float(p[4]), p[3]]
+		(out["orte"] as Array).append(at)
 		(out["teile"] as Array).append(p[0])
 	return out
 
 
-## The seat at the piano.
-static func _stool() -> Dictionary:
-	var p: Array = LISTED[1]
-	var rec := {"art": "sitz", "teil": p[0], "e": 0, "grad": p[3], "instrument": "klavier"}
-	rec.merge({"x": p[1], "y": -float(p[2]), "z": FLOOR + STOOL_TOP})
+## The seat at an instrument.
+static func _stool(stool: Array) -> Dictionary:
+	var p: Array = LISTED[int(stool[0])]
+	var rec := {"art": "sitz", "teil": p[0], "e": 0, "grad": p[3], "instrument": stool[2]}
+	rec.merge({"x": p[1], "y": -float(p[2]), "z": FLOOR + float(stool[1])})
 	return rec
 
 
