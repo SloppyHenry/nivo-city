@@ -13,6 +13,8 @@ const MAX_PROFILES := 64
 var ground_y := 0.0
 ## The subway; null without.
 var metro: MetroWorld = null
+## Concert arenas: their floors lie on several levels.
+var halls: Array[ArenaHall] = []
 var _figures: Dictionary[String, RemotePlayer] = {}
 ## Profile per ID, even before the figure is visible.
 var _profiles: Dictionary[String, Dictionary] = {}
@@ -134,7 +136,13 @@ func _process(delta: float) -> void:
 		if metro != null and MetroPlace.is_metro(figure_node.place):
 			figure_node.advance_below(time, delta, metro)
 		else:
-			figure_node.advance(time, delta, road, ground_y)
+			figure_node.advance(time, delta, road, _ground_of(figure_node))
+
+
+func _ground_of(figure: RemotePlayer) -> float:
+	var hall := ArenaHall.at(halls, figure.position)
+	var y := NAN if hall == null else hall.floor_under(figure.position)
+	return ground_y if is_nan(y) else y
 
 
 ## The city's roadway next to this node; null without a city (everything flat).
