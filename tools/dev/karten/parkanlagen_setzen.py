@@ -20,8 +20,8 @@ SITES = [
     ("park_lot_ev_hub", 431.55, -274.02, -90.05, 17.0, 13.0),
     ("park_underground_entry", -271.4, -35.3, 101.0, 26.0, 14.0),
     ("park_garage_multi", -66.0, 310.0, 90.0, 29.25, 14.75),
-    ("park_garage_modern_nivo", 797.59, -51.24, -169.98, 29.25, 14.75),
-    ("park_truck_yard", 739.76, -158.72, 96.97, 36.0, 23.75),
+    ("park_garage_modern_nivo", 777.55, 122.22, -171.66, 29.25, 14.75),
+    ("park_truck_yard", 958.0, -221.47, -83.38, 36.0, 23.75),
 ]
 # Level up to this far from the plot (more than the diagonal of a cell), then blended (m).
 FULL, FADE = 12.0, 32.0
