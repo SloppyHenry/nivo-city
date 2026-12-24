@@ -28,8 +28,12 @@ struct Site {
     felder: Vec<Bay>,
 }
 
+/// The sites with levels; the drive-in is a yard on the ground.
 fn sites() -> HashMap<String, Site> {
-    serde_json::from_str(SITES).unwrap()
+    let mut all: HashMap<String, Site> = serde_json::from_str(SITES).unwrap();
+    all.retain(|model, _| model.starts_with("parken/"));
+    assert_eq!(all.len(), 6);
+    all
 }
 
 fn built(model: &str) -> (Decks, Solids, Place) {
