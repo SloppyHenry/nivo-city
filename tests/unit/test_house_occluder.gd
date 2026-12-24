@@ -7,6 +7,7 @@ var _nodes: Array[Node] = []
 
 
 func before_each() -> void:
+	HouseOccluder._open.clear()  # rooms of other tests were freed outside the tree
 	BuildingAssets._cache[KEY] = {
 		"cores": PackedVector3Array([Vector3(-4, 0, -3), Vector3(4, 9, 3)])
 	}
@@ -55,6 +56,14 @@ func test_house_someone_looks_into_is_left_out() -> void:
 	assert_eq(_corners(_stack()).size(), 8, "a rebuilt stack knows the open house")
 	HouseOccluder.close(room)
 	assert_eq(_corners(node).size(), 16)
+
+
+func test_whoever_is_gone_keeps_no_house_open() -> void:
+	var room := Node3D.new()  # never in the tree, so it does not leave it either
+	HouseOccluder.open(room, AABB(Vector3(-2, 0, -2), Vector3(4, 4, 4)))
+	assert_eq(_corners(_stack()).size(), 8)
+	room.free()
+	assert_eq(_corners(_stack()).size(), 16)
 
 
 func test_all_open_leaves_nothing() -> void:

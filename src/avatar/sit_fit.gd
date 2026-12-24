@@ -32,14 +32,21 @@ static func knee_reach(avatar: Avatar) -> float:
 	return float(_pose(avatar).get("knie", FALLBACK_KNEES))
 
 
-static func _pose(avatar: Avatar) -> Dictionary:
+## What to move the body by (figure-local) so that its hips are in [param clip] where they are
+## in the sit clip: other clips made for a seat start from another height.
+static func shift(avatar: Avatar, clip: StringName) -> Vector3:
+	var there: Vector3 = _pose(avatar, clip).get("hips", Vector3.INF)
+	return Vector3.ZERO if there == Vector3.INF else end_hips(avatar) - there
+
+
+static func _pose(avatar: Avatar, clip := AvatarMotion.SIT) -> Dictionary:
 	if avatar == null or avatar.player == null or avatar.skeleton == null:
 		return {}
-	var clip := AvatarMotion.SIT
 	if not avatar.player.has_animation(clip):
 		return {}
 	var cfg := avatar.config
-	var key := "%s|%s" % [V2Mapping.body_glb(cfg), V2Rig.scale_for(cfg)] if cfg != null else ""
+	var body := "%s|%s" % [V2Mapping.body_glb(cfg), V2Rig.scale_for(cfg)] if cfg != null else ""
+	var key := "%s|%s" % [body, clip]
 	if not _cache.has(key):
 		_cache[key] = _measure(avatar, clip)
 	return _cache[key]

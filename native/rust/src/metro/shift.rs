@@ -2,7 +2,7 @@
 
 use super::curve::{Node, join};
 use super::edit::Edit;
-use super::hall::apart;
+use super::hall::{apart, street};
 use super::lead::Guide;
 use super::line::{Line, bad_part, bad_track};
 use super::net::{Net, Point, Station, Track};
@@ -25,6 +25,8 @@ pub struct Drag {
     pub net: Net,
     /// From the pointer to the center of the part, so nothing moves when it is grabbed.
     pub offset: [f64; 2],
+    /// Heading a dragged station takes over from the street it lies on.
+    pub turn: Option<f64>,
 }
 
 impl Edit {
@@ -71,17 +73,26 @@ impl Edit {
         let offset = [c[0] - p[0], c[1] - p[1]];
         self.guide = Guide::default();
         self.guide.good = Some(c);
-        self.drag = Some(Drag { what, net, offset });
+        self.drag = Some(Drag {
+            what,
+            net,
+            offset,
+            turn: None,
+        });
     }
 
     pub fn drag_to(&mut self, p: [f64; 2], radius: f64, free: bool) {
-        let Some(d) = self.drag.take() else {
+        let Some(mut d) = self.drag.take() else {
             return;
         };
         let want = [p[0] + d.offset[0], p[1] + d.offset[1]];
         let lines = self.street_lines();
         let r = if free { 1e-6 } else { radius };
         self.hit = snap(self.way, want, &lines, r, self.hit.target);
+        d.turn = match d.what {
+            What::Station(id) => d.net.station(id).and_then(|s| street(&lines, want, r, s.h)),
+            _ => None,
+        };
         let bad = |q: [f64; 2]| bad_move(&d, q, &self.site);
         if let Some(q) = self.guide.to(self.hit.pos, &bad) {
             self.hit.pos = q;
@@ -142,6 +153,7 @@ fn moved(d: &Drag, q: [f64; 2], site: &Site) -> Net {
                 let mut s = Station {
                     x: q[0],
                     z: q[1],
+                    h: d.turn.unwrap_or(old.h),
                     ..old
                 };
                 s.y = site.rail(&s);

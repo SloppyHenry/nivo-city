@@ -11,6 +11,7 @@ use godot::prelude::*;
 
 mod alignment;
 mod ambience;
+mod arena;
 mod car_gaps;
 mod cinema;
 mod city_ground;
@@ -26,6 +27,7 @@ mod iroh_link;
 mod iroh_server;
 mod json_check;
 mod junction_gate;
+mod klang;
 mod landscape;
 mod leben;
 mod lizenzen;

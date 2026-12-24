@@ -102,6 +102,12 @@ func hold(clip: StringName, at := 0.0) -> void:
 	_player.seek(at)
 
 
+## Lies still on a bed: the calm standing clip, turned by whoever places the body.
+func rest() -> void:
+	if not _sitting or _player != null and _player.current_animation != String(IDLE):
+		hold(IDLE)
+
+
 ## Whether the figure sits (and may not jump or walk off with a gesture).
 func is_sitting() -> bool:
 	return _sitting

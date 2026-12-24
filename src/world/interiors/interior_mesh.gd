@@ -6,6 +6,8 @@ extends RefCounted
 
 const INNEN := "_innen"
 const AUSSEN := "_aussen"
+## Furniture of the rooms, a mesh of its own (older models have it in [constant INNEN]).
+const MOEBEL := "_moebel"
 const LIFT_PARTS := {
 	"kabine": "_kabine_1",
 	"tuer_l": "_lifttuer_e0_1_l",

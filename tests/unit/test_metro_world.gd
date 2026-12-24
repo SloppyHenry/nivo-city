@@ -127,3 +127,22 @@ func test_server_follows_the_passenger() -> void:
 	assert_false(MetroPlace.is_train(p.place), "Wiederkommen am Bahnsteig")
 	var hall := l.nearest(p.position)
 	assert_almost_eq(MetroPlace.spot(p.place).y, hall.xf.origin.y + MetroLayout.PLATFORM, 0.02)
+
+
+func test_station_walls_and_floors_keep_their_pictures() -> void:
+	for wall: String in ["fliesen", "beton", "glas"]:
+		for kind: String in ["kopf", "mittel"]:
+			var mesh := MetroKit.module(kind, wall, Color.CYAN)
+			var seen := {}
+			for i: int in mesh.get_surface_count():
+				var mat := mesh.surface_get_material(i)
+				if not SurfaceRelief.is_tiled(mat):
+					continue
+				var key := mat.resource_name
+				assert_false(seen.has(key), "%s ist im Modul geteilt" % key)
+				seen[key] = true
+				var arrays := mesh.surface_get_arrays(i)
+				assert_true(arrays[Mesh.ARRAY_TANGENT] != null, key + " ohne Relief")
+				assert_true(arrays[Mesh.ARRAY_TEX_UV] != null, key + " ohne Kachelmaß")
+			assert_true(seen.has("vx_flaeche_ubahn_boden_bahnsteig"), "Bahnsteig ohne Bild")
+			assert_true(seen.size() >= 4, "%s %s: %s" % [kind, wall, seen.keys()])

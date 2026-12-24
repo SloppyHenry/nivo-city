@@ -4,9 +4,10 @@ use super::edit::Edit;
 use super::line::{FLAT, Line, bad_track};
 use super::net::{Net, Track};
 use super::shift::{What, insert, touches};
+use super::site::Site;
 
-/// Deepest rail top in m.
-const DEEPEST: f64 = -40.0;
+/// Deepest rail top below the surface in m.
+const DEEPEST: f64 = 40.0;
 
 impl Edit {
     /// Changes the depth by `by` m, as far as the grade allows. Returns the new rail top.
@@ -17,7 +18,8 @@ impl Edit {
             what = What::Point(id, insert(&mut net, id, piece, s)?);
         }
         let old = depth(&net, what)?;
-        let want = (old + by).clamp(DEEPEST, FLAT);
+        let top = highest(&net, what, &self.site);
+        let want = (old + by).clamp(top - DEEPEST, top);
         let fits = |y: f64| {
             let mut n = net.clone();
             set_depth(&mut n, what, y);
@@ -107,6 +109,19 @@ fn depth(net: &Net, what: What) -> Option<f64> {
             Some(line.profile.at(*s))
         }
         What::Track(..) => None,
+    }
+}
+
+/// Highest rail top at the place of `what`: right below the surface.
+fn highest(net: &Net, what: What, site: &Site) -> f64 {
+    match what {
+        What::Station(id) => net.station(id).map_or(FLAT, |s| site.rail(s)),
+        What::Point(id, i) => {
+            let t = net.tracks.iter().find(|t| t.id == id);
+            let p = t.and_then(|t| t.points.get(i));
+            p.map_or(FLAT, |p| site.surface(p.node.x, p.node.z) + FLAT)
+        }
+        What::Track(..) => FLAT,
     }
 }
 

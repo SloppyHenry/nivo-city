@@ -147,7 +147,8 @@ impl MobilNative {
         GString::from(&json!(belegt).to_string())
     }
 
-    /// The kerb spot closest to (x, z) within `max` m that stays free at `density`: `[x, z, yaw]`, empty if none.
+    /// The kerb spot closest to (x, z) within `max` m that stays free at `density` and
+    /// where none of the cars `taken` stands: `[x, z, yaw]`, empty if none.
     #[func]
     fn free_kerb_spot(
         &mut self,
@@ -156,9 +157,13 @@ impl MobilNative {
         max: f64,
         seed: i64,
         density: f64,
+        taken: PackedVector2Array,
     ) -> PackedFloat64Array {
+        let besetzt: Vec<_> = (taken.as_slice().iter())
+            .map(|v| (f64::from(v.x), f64::from(v.y)))
+            .collect();
         let alle = self.parkplaetze(seed);
-        match parken::freier_bei(alle, (x, z), max, density) {
+        match parken::freier_bei(alle, (x, z), max, density, &besetzt) {
             Some(p) => PackedFloat64Array::from(&[p.x, p.z, p.yaw][..]),
             None => PackedFloat64Array::new(),
         }

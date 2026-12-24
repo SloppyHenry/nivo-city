@@ -71,6 +71,7 @@ func _build_life() -> void:
 	var life: CityLife = scene.get_node("CityLife") as CityLife
 	life.defer_traffic = true
 	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
+	KitLamps.light(life.lamps.budget, buildings.kit)
 	DensityControl.attach(life)
 
 
@@ -100,6 +101,7 @@ func _setup_driving() -> void:
 	drive.name = "DriveController"
 	add_child(drive)
 	camera.walls = city.walls
+	UnderwaterHaze.attach(camera)
 	drive.setup(camera, city, view)
 	var modes := PlayerModeSwitch.new()
 	modes.name = "PlayerModeSwitch"

@@ -15,6 +15,8 @@ const CITY_LAKE_DEPTH := 4.0
 
 ## Bodies in the water (figures, cars, pets report themselves).
 static var bodies := WaterOccupants.new()
+## Counts up whenever the city water changes ([TerrainCityWater] builds its tiles again).
+static var city_version := 0
 ## Feet of the quay stairs of the editor waters ([method WorksModels.stairs_at]).
 static var stairs := PackedVector2Array()
 
@@ -33,6 +35,9 @@ static func available() -> bool:
 
 ## Water at [param pos] (xz of a Vector3, or a Vector2).
 static func at(pos: Variant) -> WaterSample:
+	var pool := HousePools.at(pos)
+	if pool != null:
+		return pool.sample()
 	var p := _xz(pos)
 	var n := _lookup()
 	if n == null:
@@ -44,8 +49,8 @@ static func at(pos: Variant) -> WaterSample:
 static func at_many(points: PackedVector2Array) -> PackedFloat32Array:
 	var n := _lookup()
 	if n == null:
-		return PackedFloat32Array()
-	return n.call(&"sample_many", points)
+		return HousePools.overlay(points, PackedFloat32Array())
+	return HousePools.overlay(points, n.call(&"sample_many", points))
 
 
 ## Mask of the water deeper than [param below] on a grid ([CityBed]); empty without the library.
@@ -98,7 +103,19 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 		for p: Array in lake["polygon"]:
 			poly.append(Vector2(float(p[0]), float(p[1])))
 		_city_lakes.append(poly)
+	city_version += 1
 	_push_city()
+
+
+## Height at which water of [param level] is drawn: map water [constant TerrainMesh.SINK]
+## lower, the city water at its one level. Maps of the editor have both, so each water decides.
+static func drawn_at(level: float) -> float:
+	return level if is_equal_approx(level, WorldGround.Y_WATER) else level - TerrainMesh.SINK
+
+
+## true if the world map brought rivers or lakes ([method use_city]).
+static func has_city_water() -> bool:
+	return not _city_rivers.is_empty() or not _city_lakes.is_empty()
 
 
 ## Runs [param work] with all of the city water, also where the ground of the map lies over it
@@ -120,6 +137,7 @@ static func reset() -> void:
 	_city_widths.clear()
 	_city_lakes.clear()
 	_native = null
+	HousePools.clear()
 	bodies.clear()
 	stairs.clear()
 

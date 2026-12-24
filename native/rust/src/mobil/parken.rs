@@ -250,11 +250,22 @@ fn platz(
     })
 }
 
-/// The free spot (never occupied) closest to `p`, at most `max` m away.
-pub fn freier_bei(plaetze: &[Stellplatz], p: Punkt, max: f64, dichte: f64) -> Option<&Stellplatz> {
+/// A car standing within this distance (m) of a spot's middle takes it.
+const BESETZT_M: f64 = 5.0;
+
+/// The free spot (never occupied by the city, none of `besetzt` stands there) closest to `p`,
+/// at most `max` m away.
+pub fn freier_bei<'a>(
+    plaetze: &'a [Stellplatz],
+    p: Punkt,
+    max: f64,
+    dichte: f64,
+    besetzt: &[Punkt],
+) -> Option<&'a Stellplatz> {
     plaetze
         .iter()
         .filter(|s| nie_belegt(s, dichte))
+        .filter(|s| besetzt.iter().all(|b| abstand(*b, (s.x, s.z)) > BESETZT_M))
         .map(|s| (abstand(p, (s.x, s.z)), s))
         .filter(|(d, _)| *d <= max)
         .min_by(|a, b| a.0.total_cmp(&b.0))

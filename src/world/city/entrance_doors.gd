@@ -1,6 +1,7 @@
 class_name EntranceDoors
 extends Node3D
-## Entrance door leaves of the city buildings ([constant BuildingAssets.LEAVES]).
+## Entrance door leaves of the city buildings: those the entrances of the model name and
+## [constant BuildingAssets.LEAVES]. A gate with `hochfahren_m` goes up instead of aside.
 ## They are not part of the merged near mesh; every building instance gets its own
 ## leaves here. A leaf slides sideways (away from the entrance center) while the
 ## figure is within [constant RADIUS_M] and closes again afterwards, so the
@@ -15,6 +16,9 @@ const SPEED := 2.5
 ## Leaves slide this share of their width.
 const SLIDE_SHARE := 0.95
 const HANDLE := "_griff_"
+const REVOLVING := "_drehtuer"
+## Extra of a gate leaf: opens upwards by this much (m).
+const UP_KEY := "hochfahren_m"
 
 static var _parts: Dictionary = {}
 
@@ -82,9 +86,11 @@ static func _load(key: String) -> Array:
 	var out: Array = []
 	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
 	var entrances := BuildingAssets.entrances(key)
+	var suffixes := BuildingEntrances.door_suffixes(entrances)
+	suffixes.append_array(BuildingAssets.LEAVES)
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
-		if not _is_leaf(mi.name) or mi.mesh == null:
+		if not _is_leaf(mi.name, suffixes) or mi.mesh == null:
 			continue
 		var xf := Transform3D.IDENTITY
 		var n: Node = mi
@@ -94,7 +100,8 @@ static func _load(key: String) -> Array:
 		var box: AABB = xf * mi.mesh.get_aabb()
 		var center := box.get_center()
 		var part := {"mesh": mi.mesh, "xf": xf, "center": center, "name": String(mi.name)}
-		part["slide"] = _slide(box, entrances)
+		var up := float(GlbMeta.extras(mi).get(UP_KEY, 0.0))
+		part["slide"] = Vector3.UP * up if up > 0.0 else _slide(box, entrances)
 		out.append(part)
 	_carry_handles(out)
 	root.free()
@@ -113,9 +120,10 @@ static func _carry_handles(list: Array) -> void:
 				handle["center"] = part["center"]
 
 
-static func _is_leaf(node_name: String) -> bool:
-	for suffix: String in BuildingAssets.LEAVES:
-		if node_name.ends_with(suffix):
+## Revolving doors turn in [RevolvingDoors].
+static func _is_leaf(node_name: String, suffixes: PackedStringArray) -> bool:
+	for suffix: String in suffixes:
+		if suffix != REVOLVING and node_name.ends_with(suffix):
 			return true
 	return false
 

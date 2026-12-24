@@ -9,6 +9,8 @@ extends SceneTree
 const OUT_DIR := "res://assets/textures/building_thumbs/"
 const SIZE := 96
 const APP_SIZE := 320
+## Models whose front does not face -Z: turn (degrees) that brings it there.
+const TURNED := {"freizeit/bowlingcenter": 180.0}
 const UNITS := "res://resources/interiors/einheiten.json"
 
 var _view: SubViewport
@@ -46,7 +48,7 @@ func _setup() -> void:
 	env.environment.ambient_light_energy = 0.6
 	_view.add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, -35, 0)
+	sun.rotation_degrees = Vector3(-50, 215, 0)  # from the street side, as the camera
 	_view.add_child(sun)
 	_cam = Camera3D.new()
 	_cam.fov = 30.0
@@ -91,9 +93,10 @@ func _shoot(key: String, path := "", from := Vector3(0.75, 0.6, -1.0)) -> void:
 		c.free()
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = BuildingAssets.near_mesh(key)
+	mesh.rotation_degrees.y = float(TURNED.get(key, 0.0))
 	_holder.add_child(mesh)
 	_shut_gates(key)
-	var box := mesh.mesh.get_aabb()
+	var box := mesh.transform * mesh.mesh.get_aabb()
 	var center := box.get_center()
 	var dist := box.size.length() * 1.9
 	_cam.position = center + from.normalized() * dist

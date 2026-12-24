@@ -112,6 +112,7 @@ func share_traffic(life: CityLife) -> void:
 func share_homes() -> void:
 	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
 	var placements := CityBuildings.plan_all(MapSource.LEGACY_PLAN)
+	HousePools.use(placements)
 	if _same_map and HomeMove.run(_core, placements, map)["geaendert"]:
 		WorldStore.keep_before_move(_world)
 	_core.homes = ServerHomes.of(placements, map)
