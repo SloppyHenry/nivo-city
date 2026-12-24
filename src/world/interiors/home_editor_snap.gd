@@ -136,7 +136,7 @@ static func pick_piece(ray_o: Vector3, ray_d: Vector3, pieces: Array, defs: Dict
 		var hx := maxf(half.x, 0.18)
 		var hz := maxf(half.y, 0.18)
 		var h := maxf(float(def.get("hoehe", 0.5)), 0.25)
-		var lo := Vector3(float(p["x"]) - hx, float(p["y"]), float(p["z"]) - hz)
+		var lo := Vector3(float(p["x"]) - hx, HomeCeiling.low_end(def, p), float(p["z"]) - hz)
 		var sz := Vector3(hx * 2.0, h, hz * 2.0)
 		var hit: Variant = AABB(lo, sz).intersects_ray(ray_o, ray_d)
 		if hit is Vector3:

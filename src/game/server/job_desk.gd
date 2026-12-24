@@ -5,7 +5,7 @@ extends RefCounted
 
 const ORDER_ACTIONS := ["annehmen", "abgeben", "abbrechen"]
 const GAME_ACTIONS := ["starten", "beenden"]
-const ITEM_ACTIONS := ["wegwerfen", "verkaufen"]
+const ITEM_ACTIONS := ["wegwerfen", "verkaufen", "benutzen"]
 ## Most served orders accepted from a client.
 const MAX_SERVED := 8
 
@@ -35,8 +35,20 @@ static func _item(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Ar
 	if not action in ITEM_ACTIONS or item.length() > LifeDesk.MAX_ID or count < 1:
 		return [GameMessage.error(LifeDesk.ERR_LIFE, "Gegenstand unbrauchbar", msg)]
 	var now: int = core.wall_clock.call()
+	var seen := action == "benutzen" and _is_food(core, player, item)
 	var result := LifeRules.item_action(player.leben, action, item, count, now)
-	return LifeDesk.take_result(core, msg, player, result)
+	var out := LifeDesk.take_result(core, msg, player, result)
+	if seen and not out.is_empty() and out[-1]["typ"] != GameMessage.FEHLER:
+		out.append_array(NightDesk.drinks(core, player, item))
+	return out
+
+
+## Whether everybody sees how [param item] is eaten or drunk.
+static func _is_food(core: ServerCore, player: PlayerRecord, item: String) -> bool:
+	for p: Dictionary in LifeDesk.view(core, player).get("inventar", []):
+		if str(p["id"]) == item:
+			return str(p.get("nutzen", "")) in ["essen", "trinken"]
+	return false
 
 
 static func _play(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:

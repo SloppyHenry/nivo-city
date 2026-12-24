@@ -79,3 +79,21 @@ static func scaled(far: ArrayMesh, gain: Vector3) -> ArrayMesh:
 static func _times(c: Color, gain: Vector3) -> Color:
 	var lin := c.srgb_to_linear()
 	return Color(lin.r * gain.x, lin.g * gain.y, lin.b * gain.z, c.a).linear_to_srgb()
+
+
+## Dark box as the far stage for GLBs without a `_fern` mesh.
+static func box_mesh(box: AABB) -> Mesh:
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.BUILDING_BASE[0]
+	mesh.material = mat
+	var arr := ArrayMesh.new()
+	var arrays := mesh.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in verts.size():
+		verts[i] += box.get_center()
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	arr.surface_set_material(0, mat)
+	return arr

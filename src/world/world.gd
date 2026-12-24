@@ -33,6 +33,12 @@ const PAD_DRIVE_HINT: Array = [
 	["View", "Innen/Außen"],
 	["Y", "aussteigen"]
 ]
+const BOAT_HINT: Array = [
+	["W/S", "Gas"], ["A/D", "lenken"], ["V", "Innen/Außen"], ["E", "aussteigen"]
+]
+const PAD_BOAT_HINT: Array = [
+	["RT/LT", "Gas"], ["L-Stick", "lenken"], ["View", "Innen/Außen"], ["Y", "aussteigen"]
+]
 const TAXI_HINT: Array = [["V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
 const PAD_TAXI_HINT: Array = [["View", "Innen/Außen"], ["Y/B", "aussteigen"]]
 const PAD_WALK_HINT: Array = [
@@ -133,6 +139,8 @@ func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 		texts = [KeyCap.join(DRIVE_HINT), KeyCap.join(PAD_DRIVE_HINT)]
 	elif mode == PlayerModeSwitch.Mode.TAXI:
 		texts = [KeyCap.join(TAXI_HINT), KeyCap.join(PAD_TAXI_HINT)]
+	elif mode == PlayerModeSwitch.Mode.BOOT:
+		texts = [KeyCap.join(BOAT_HINT), KeyCap.join(PAD_BOAT_HINT)]
 	InputHint.attach(_hint, texts[0], texts[1])
 
 

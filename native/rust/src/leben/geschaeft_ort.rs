@@ -1,11 +1,13 @@
 //! Where the shops of `geschaeft.rs` stand: every kind picks buildings whose model name fits
 //! (`modelle`), spread over the city; a kind without a fitting model takes another shop or
-//! building, so every map (also an uploaded or edited one) has every kind. Vending machines
+//! building, so every map (also an uploaded or edited one) has every basic kind; the special
+//! shops (`nur_passend`) need a building of theirs or a free shop room. Vending machines
 //! stand beside the doors of further buildings. Same buildings in any order, same shops.
 
 use serde::{Deserialize, Serialize};
 
 use super::geschaeft::{ARTEN, AUTOMAT, Art, BAR, CLUB};
+use crate::einkauf;
 use crate::sim::crowd_classify::classify;
 use crate::sim::crowd_places::Kind;
 use crate::sim::nightlife;
@@ -24,6 +26,10 @@ const HAEUSER: [Kind; 7] = [
     Kind::Bar,
     Kind::Club,
 ];
+/// Smallest sales room (m²) of a free shop room for kinds without a building of their own.
+const LADENLOKAL_M2: f64 = 14.0;
+/// Rounds in which the special shops pick free shop rooms.
+const MAX_JE_ART: usize = 4;
 /// The counter spot lies this far in front of the door (m).
 const VOR_DER_TUER: f64 = 1.5;
 /// A vending machine stands this far beside the door edge and out from the facade (m).
@@ -187,17 +193,32 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
         alle.extend(&eigene);
         je_art.push(eigene);
     }
-    // ... then a kind without one takes a shop, else a building no kind asks for.
+    let lokal = |i: usize| {
+        einkauf::raum(&g[i].modell).is_some_and(|r| {
+            let [x0, z0, x1, z1] = r.raum;
+            (x1 - x0) * (z1 - z0) >= LADENLOKAL_M2
+        })
+    };
+    // ... then a kind without one takes a free shop room, a shop or a building no kind asks
+    // for ...
     let laden = [Kind::Shop, Kind::Snack, Kind::Food, Kind::Bar];
-    for eigene in je_art.iter_mut().filter(|e| e.is_empty()) {
-        for gruppe in [&laden[..], &[Kind::Building][..]] {
+    let leer = arten.iter().zip(&mut je_art).filter(|(_, e)| e.is_empty());
+    let (mut passend, ueberall): (Vec<_>, Vec<_>) = leer.partition(|(a, _)| a.nur_passend);
+    for (art, eigene) in ueberall {
+        for stufe in 0..3 {
+            let geht = |i: usize| {
+                let von = classify(&g[i].modell);
+                match stufe {
+                    0 => art.begehbar() && lokal(i),
+                    1 => von.is_some_and(|k| laden.contains(&k)),
+                    _ => von == Some(Kind::Building),
+                }
+            };
             let rest: Vec<usize> = reihe
                 .iter()
                 .copied()
                 .filter(|&i| {
-                    frei[i]
-                        && !arten.iter().any(|a| passt(i, a))
-                        && classify(&g[i].modell).is_some_and(|k| gruppe.contains(&k))
+                    frei[i] && geht(i) && (stufe == 0 || !arten.iter().any(|a| passt(i, a)))
                 })
                 .collect();
             if let Some(i) = weitester(g, &rest, &alle) {
@@ -206,6 +227,22 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
                 alle.push(i);
                 break;
             }
+        }
+    }
+    // ... and the special shops share the free shop rooms, spread over the city.
+    let lokale: Vec<usize> = reihe.iter().copied().filter(|&i| lokal(i)).collect();
+    for runde in 0..MAX_JE_ART {
+        for (art, eigene) in &mut passend {
+            let rest: Vec<usize> = lokale.iter().copied().filter(|&i| frei[i]).collect();
+            if runde >= art.anzahl {
+                continue;
+            }
+            let Some(i) = weitester(g, &rest, &alle) else {
+                break;
+            };
+            frei[i] = false;
+            eigene.push(i);
+            alle.push(i);
         }
     }
     for (art, eigene) in arten.iter().zip(&je_art) {

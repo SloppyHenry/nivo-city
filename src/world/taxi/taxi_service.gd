@@ -251,6 +251,14 @@ func _on_map_closed() -> void:
 	_stand_taxi = null
 
 
+## Distance from [param at] to the taxi E would board there; INF without one.
+func distance(at: Vector2) -> float:
+	var car := _waiting_near(at)
+	if car == null:
+		return INF
+	return CarBoxHit.distance_to(at, Vector3(car.position.x, car.position.z, car.rotation.y))
+
+
 ## A waiting taxi (hailed or at a stand) within reach of [param at]; null without one.
 func _waiting_near(at: Vector2) -> Node3D:
 	if state == Phase.WAITING and _trip != null:

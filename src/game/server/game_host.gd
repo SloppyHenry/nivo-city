@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 		ServerProfil.end("f.senden")
 	if _street != null:
 		_hub.deliver(_street.tick(delta, _core))
+	_hub.deliver(StoreDesk.tick(_core, delta))
 	_hub.deliver(ParkingDesk.tick(_core, delta))
 	ServerProfil.end("feed")
 	if service != null:
@@ -102,6 +103,7 @@ func load_world(
 ## The server computes traffic and people from [param life] for all guests.
 func share_traffic(life: CityLife) -> void:
 	_traffic = TrafficFeed.new(life)
+	_core.city = life
 	_core.walls = life.walls
 	_street = StreetDesk.new(life)
 	_kerb = ParkedSpotFilter.points(life)
