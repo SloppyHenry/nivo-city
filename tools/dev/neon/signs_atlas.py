@@ -25,6 +25,15 @@ HOUSES = {
     "hotel": TOWERS + CENTER,
     "buero": TOWERS + ["bahnhofsviertel", "stadtbauten", "industrie", "werkviertel", "hafen"],
 }
+# A picture lit over most of its area would burn out and hide its text, so it glows weaker.
+FULL_SHARE = 0.5
+FULL_LEVEL = 0.5
+
+
+def level(picture: Image.Image) -> float:
+    """Strength of the glow: 1, or FULL_LEVEL for a picture with a bright background."""
+    lit = sum(max(p[:3]) > 128 and p[3] > 128 for p in picture.getdata())
+    return FULL_LEVEL if lit > FULL_SHARE * picture.width * picture.height else 1.0
 
 
 def pack(folder: Path) -> None:
@@ -45,6 +54,7 @@ def pack(folder: Path) -> None:
                 "kind": KINDS[entry["art"]],
                 "houses": [] if entry["art"] == "tafel" else HOUSES.get(entry["fuer"], []),
                 "rect": [x, y, picture.width, picture.height],
+                "level": level(picture),
             }
         )
         x += picture.width + GAP

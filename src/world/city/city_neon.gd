@@ -148,7 +148,7 @@ func _batch(
 	var phases: PackedFloat32Array = items["phases"]
 	for i: int in transforms.size():
 		colors.append(palette[items["colors"][i]])
-		customs.append(Color(motifs[i], phases[i], _rim(motifs[i]), 0.0))
+		customs.append(Color(motifs[i], phases[i], _rim(motifs[i]), _level(motifs[i])))
 	var node := QuarterBatchNode.build(label, mesh, transforms, colors, customs, mat, SPACING, role)
 	node.disable_shadows()
 	add_child(node)
@@ -179,6 +179,11 @@ static func _shine(color: Color) -> Color:
 
 static func _rim(motif: int) -> float:
 	return 0.0 if _motifs()[motif]["kind"] == "roof" else 1.0
+
+
+## Pictures with a bright background glow weaker, otherwise they burn out.
+static func _level(motif: int) -> float:
+	return float(_motifs()[motif].get("level", 1.0))
 
 
 static func _material(shader: Shader) -> ShaderMaterial:

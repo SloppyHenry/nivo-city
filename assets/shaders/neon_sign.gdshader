@@ -1,6 +1,7 @@
 // Neon signs, roof letters and billboards on houses (CityNeon): a unit box per sign, the picture
 // on both large faces (local z). INSTANCE_CUSTOM: r = picture in the atlas, g = 0 steady or phase
-// of a slow swell, b = 1 with a glowing rim. Instance color = rim.
+// of a slow swell, b = 1 with a glowing rim, a = strength of the picture. Instance
+// color = rim.
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
 
@@ -13,6 +14,7 @@ uniform float rim_m = 0.07;
 
 varying flat int picture;
 varying flat float level;
+varying flat float strength;
 varying flat float rim;
 varying flat vec2 size_m;
 varying vec3 at;
@@ -27,6 +29,7 @@ void vertex() {
 	float phase = INSTANCE_CUSTOM.g;
 	level = 1.0 - swell * step(0.001, phase) * 0.35 * (0.5 + 0.5 * sin(TIME * 0.9 + phase * 40.0));
 	rim = INSTANCE_CUSTOM.b;
+	strength = INSTANCE_CUSTOM.a;
 	size_m = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
 	at = VERTEX;
 	face = NORMAL;
@@ -48,6 +51,6 @@ void fragment() {
 		}
 		vec2 edge = min(uv, 1.0 - uv) * size_m;
 		float on_rim = 1.0 - step(rim_m, min(edge.x, edge.y));
-		ALBEDO = mix(c.rgb * energy, rim_light, on_rim * rim) * level;
+		ALBEDO = mix(c.rgb * energy * strength, rim_light, on_rim * rim) * level;
 	}
 }
