@@ -4,12 +4,18 @@ extends RefCounted
 
 const BOOT := 4
 const FUSS := 1
-## Ben's speed, and the most a boat may move in the picture (m/s).
+## Ben's speed, and the most his boat may be shown with (m/s): a gap of 0.3 s is made up for
+## with up to SPEED * 1.4 * 1.25 + 3 ([PoseBuffer]), seen over at least OVER s.
 const SPEED := 9.0
-const TOP := 18.0
+const TOP := 20.0
+const OVER := 0.05
+## He falls silent for this long (s) after these ways (m).
+const SILENT := 0.3
+const SILENT_AT: Array[float] = [9.0, 22.0]
 
 var _guest: Object
 var _guest_id := ""
+var _silent := {}
 var _msg: GDScript = load("res://src/game/net/game_message.gd")
 
 
@@ -42,49 +48,88 @@ func _join(test: Object, boat: Node3D, bank: Vector2) -> void:
 	await test.call("_frames", 20)
 
 
-## 28 m by the real clock. The boat's way is held against the time it is shown for, not against
-## the frame: after a hitch it rightly goes on by the whole time that passed.
+## 28 m by the real clock, twice falling silent for a moment as on a bad line. The boat's speed
+## is taken over the time it is shown for: after a hitch it rightly goes on by all of it.
 func _drive(test: Object, boat: Node3D) -> Vector2:
 	var at: Vector2 = boat.physics.position
 	var yaw: float = boat.physics.yaw
 	var way := Vector2(sin(yaw), cos(yaw))
 	var to: Vector2 = test.call("_middle", boat)
-	var worst := Vector3.ZERO  # beyond the way possible in that time, the way, the time
-	var looked := 0
-	var buffer: Object = boat.get_parent().others.figure(_guest_id).buffer
-	var shown: float = buffer.shown_at
-	var before := boat.position
+	var watch := Watch.new(boat, boat.get_parent().others.figure(_guest_id).buffer)
 	var gone := 0.0
 	var sent := 1.0
-	var clock := Time.get_ticks_usec()
 	while gone < 28.0:
 		await test.process_frame
-		var dt := (Time.get_ticks_usec() - clock) / 1.0e6
-		clock = Time.get_ticks_usec()
-		var moved := boat.position.distance_to(before)
-		before = boat.position
-		var span: float = buffer.shown_at - shown
-		shown = buffer.shown_at
-		if gone > 4.0:
-			looked += 1
-			if moved - TOP * span > worst.x:
-				worst = Vector3(moved - TOP * span, moved, span)
+		var dt := watch.look(gone > 4.0)
 		dt = minf(dt, 1.0 / 30.0)  # a slow picture must not make him race
 		var step := minf(1.0 + gone, SPEED) * dt
-		at += way * step + (to - at).project(way.orthogonal()) * step * 0.07
+		var course := way + (to - at).project(way.orthogonal()) * 0.07
+		at += course.normalized() * step  # never faster than SPEED, however far the middle is
+		var before := gone
 		gone += step
 		sent += dt
 		if sent >= 0.1:
 			_send(at, yaw, BOOT)
 			sent = 0.0
-		if gone >= 18.0 and gone - step < 18.0:
+			for mark: float in SILENT_AT:
+				if gone >= mark and not _silent.has(mark):
+					_silent[mark] = true
+					sent = 0.1 - SILENT
+		if gone >= 18.0 and before < 18.0:
 			await test.call("_side", boat, "zweiter_spieler", Vector3(7, 3.0, 6), false)
-			clock = Time.get_ticks_usec()
-	var info := "%d Bilder; Weg zu viel, Weg (m), Zeit (s): %s" % [looked, worst]
-	test.call("check", "ohne Sprünge", worst.x < 0.3, info)
+	watch.report(test)
 	return at
 
 
 func _send(at: Vector2, yaw: float, mode: int) -> void:
 	_guest.call("send_request", _msg.call("movement", 2, _guest_id, at, yaw, mode))
 	_guest.call("poll")
+
+
+## Looks at the boat once per frame.
+class Watch:
+	extends RefCounted
+	var _boat: Node3D
+	## [PoseBuffer] of the driver; its shown_at is the time the boat is shown for.
+	var _buffer: Object
+	var _clock := Time.get_ticks_usec()
+	## (time shown, x, z) of the last frames.
+	var _seen: Array[Vector3] = []
+	var _from := 0.0
+	var _delay: float = load("res://src/game/client/remote_players.gd").get("DELAY")
+	var _looked := 0
+	var _fastest := 0.0
+	## How far the time shown went back, and how far it lies from the clock beyond one frame.
+	var _back := 0.0
+	var _astray := 0.0
+
+	func _init(boat: Node3D, buffer: Object) -> void:
+		_boat = boat
+		_buffer = buffer
+		_from = float(buffer.shown_at)
+
+	## Returns the seconds since the last look; [param count]: the boat is under way.
+	func look(count: bool) -> float:
+		var now := Time.get_ticks_usec()
+		var dt := (now - _clock) / 1.0e6
+		_clock = now
+		var shown := float(_buffer.shown_at)
+		if count:
+			_looked += 1
+			var late := now / 1.0e6 - _delay - shown
+			_astray = maxf(_astray, maxf(-late, late - dt - 0.005))
+			_back = maxf(_back, 0.0 if _seen.is_empty() else _seen[-1].x + _from - shown - 0.0001)
+		_seen.append(Vector3(shown - _from, _boat.position.x, _boat.position.z))
+		while _seen.size() > 2 and _seen[-1].x - _seen[1].x >= OVER:
+			_seen.pop_front()
+		var span := _seen[-1].x - _seen[0].x
+		if count and span >= OVER:
+			var a := Vector2(_seen[0].y, _seen[0].z)
+			_fastest = maxf(_fastest, a.distance_to(Vector2(_seen[-1].y, _seen[-1].z)) / span)
+		return dt
+
+	func report(test: Object) -> void:
+		var info := "%.1f m/s in %d Bildern" % [_fastest, _looked]
+		test.call("check", "ohne Sprünge", _fastest < TOP, info)
+		info = "zurück %.4f s, neben der Uhr %.4f s" % [_back, _astray]
+		test.call("check", "gezeigte Zeit läuft mit der Uhr", _back <= 0.0 and _astray <= 0.0, info)
