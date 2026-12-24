@@ -14,7 +14,8 @@ class Venue:
 	var model := ""
 	var xf := Transform3D.IDENTITY
 	var at := Vector2.ZERO
-	## {art, innen, pos (model space, feet), rot (degrees), clips, frei (for players)}.
+	## {art, innen, pos (model space, feet), rot (degrees), clips, frei (for players), privat
+	## (in a flat), polster (point on the cushion or mattress, only of [HouseSeats])}.
 	var stands: Array = []
 	## Radius around [member at] that covers all stands (m).
 	var reach := 0.0
@@ -28,8 +29,20 @@ class Venue:
 		return wrapf(xf.basis.get_euler().y + deg_to_rad(float(stands[i]["rot"])) + PI, -PI, PI)
 
 	## How much further off (m) than others stand [param i] can be taken (wide beds).
-	func slack(_i: int) -> float:
-		return 0.0
+	func slack(i: int) -> float:
+		return NightUse.MAX_SLACK if lies(i) else 0.0
+
+	## Whether stand [param i] has a cushion or mattress the figure rests on.
+	func on_cushion(i: int) -> bool:
+		return stands[i].has("polster")
+
+	## Whether stand [param i] is a bed.
+	func lies(i: int) -> bool:
+		return on_cushion(i) and str(stands[i]["art"]) == BuildingPlaces.BED
+
+	## Whether stand [param i] belongs to a flat.
+	func in_flat(i: int) -> bool:
+		return bool(stands[i].get("privat", false))
 
 	## How full it is at [param hours], 0 = closed.
 	func open(hours: float) -> float:
@@ -43,6 +56,10 @@ class Venue:
 
 	## Where the figure [param body] of a player at stand [param i] is, in the world.
 	func place(i: int, body: Avatar) -> Transform3D:
+		if on_cushion(i):
+			var at_rest := Basis(Vector3.UP, yaw(i))
+			var rest := HomeUseLook.lying(body) if lies(i) else HomeUseLook.sitting(body)
+			return Transform3D(at_rest, xf * (stands[i]["polster"] as Vector3)) * rest
 		var turn := Basis(Vector3.UP, yaw(i)).scaled(body.global_basis.get_scale())
 		return Transform3D(turn, spot(i))
 
@@ -118,7 +135,12 @@ static func wet(weather: Dictionary) -> float:
 
 static func stands_of(model: String) -> Array:
 	if not _stands.has(model):
-		_stands[model] = ClassDB.class_call_static(NATIVE, &"stands", model)
+		var list_of: Array = ClassDB.class_call_static(NATIVE, &"stands", model)
+		# Behind them the beds of the flats upstairs, which the rules don't know.
+		for s: Dictionary in HouseSeats.stands_of(model):
+			if str(s["art"]) == BuildingPlaces.BED:
+				list_of.append(s)
+		_stands[model] = list_of
 	return _stands[model]
 
 

@@ -15,7 +15,6 @@ const NOT_HOUSES: PackedStringArray = [
 	"industrie/schrottplatz",
 	"industrie/tanklager",
 	"industrie/werkstor",
-	"nachtleben/strandbar",
 	"slums/marktstand",
 	"wahrzeichen/bahnsteige",
 	"werkviertel/gasometer",

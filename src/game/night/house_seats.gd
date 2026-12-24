@@ -29,6 +29,7 @@ static func stands_of(key: String) -> Array:
 		rec["pos"] = (s["pos"] as Vector3) - turn * hips
 		rec["clips"] = PackedStringArray()
 		rec["frei"] = true
+		rec["privat"] = true
 		rec["instrument"] = str(s.get("instrument", ""))
 		out.append(rec)
 	_stands_of[key] = out
@@ -38,20 +39,6 @@ static func stands_of(key: String) -> Array:
 ## Forgets the stands ([method BuildingPlaces.use] in tests).
 static func clear() -> void:
 	_stands_of.clear()
-
-
-func place(i: int, body: Avatar) -> Transform3D:
-	var at := Transform3D(Basis(Vector3.UP, yaw(i)), xf * (stands[i]["polster"] as Vector3))
-	return at * (HomeUseLook.lying(body) if lies(i) else HomeUseLook.sitting(body))
-
-
-func slack(i: int) -> float:
-	return NightUse.MAX_SLACK if lies(i) else 0.0
-
-
-## Whether stand [param i] is a bed.
-func lies(i: int) -> bool:
-	return str(stands[i]["art"]) == BuildingPlaces.BED
 
 
 ## Chairs may be used at any hour; citizens are there only while the house is open.

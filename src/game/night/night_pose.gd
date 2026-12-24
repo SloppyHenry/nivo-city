@@ -33,7 +33,7 @@ func update(seconds: float) -> void:
 		return
 	var clip := DRINK
 	var since := length_of(DRINK) - (until - seconds)
-	if stand >= 0 and venue is HouseSeats:
+	if stand >= 0 and venue.on_cushion(stand):
 		_rest()
 		return
 	if stand >= 0:

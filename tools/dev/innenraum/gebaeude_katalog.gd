@@ -16,6 +16,7 @@ const FIXED_DOORS := {
 	"bahnhofsviertel/pfandhaus": [[2.0, -4.1]],
 	"stadtbauten/parkhaus": [[2.0, -8.9]],
 	"wahrzeichen/museum": [[-1.37, -23.88]],
+	"nachtleben/strandbar": [[0.0, -3.4]],
 }
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}

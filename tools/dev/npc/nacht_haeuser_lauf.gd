@@ -1,16 +1,5 @@
-extends Node
+extends "res://tools/dev/npc/nacht_basis_lauf.gd"
 ## Sequence for [code]nacht_haeuser.gd[/code].
-
-const SHOTS := "res://.tmp/shots/nacht/"
-## Second of the clock at which it is half past eleven.
-const LATE := 150.0
-const FRAMES := 60
-
-var _fails := 0
-var _modes: PlayerModeSwitch
-var _use: NightUse
-var _cam := Camera3D.new()
-var _host: GameHost
 
 
 func start() -> void:
@@ -74,6 +63,64 @@ func _house(v: NightVenues.Venue, label: String) -> void:
 		await _shot("%s_innen_%d" % [label, k])
 	await _measure(label + " innen")
 	_check(_use.life.figure_count() > 0, label + ": Leute da")
+	for piece: Node in get_tree().root.find_children("Moebel", "HouseFurniture", true, false):
+		print("  %s: Möbelgruppen %d, wartend %d" % [label, piece.hung, piece.waiting()])
+	await _upstairs(v, label)
+
+
+## A look into every upper floor, from one corner of its stands to the middle.
+func _upstairs(v: NightVenues.Venue, label: String) -> void:
+	var model := _use.life.model_of(v)
+	for level: int in range(1, model.stair_levels()):
+		var box := AABB()
+		for s: Dictionary in v.stands:
+			var p: Vector3 = s["pos"]
+			if s["innen"] and InteriorMesh.floor_of(p.y, model.floor_height, 9) == level:
+				box = box.expand(p) if box.position != Vector3.ZERO else AABB(p, Vector3.ZERO)
+		if box.position == Vector3.ZERO:
+			continue
+		var mid := box.get_center()
+		_look(
+			v.xf * (box.position + Vector3(0.0, 2.1, 0.0)),
+			v.xf * Vector3(mid.x, box.position.y + 0.8, mid.z)
+		)
+		await _wait(2.5)
+		await _shot("%s_etage_%d" % [label, level])
+		await _measure("%s Etage %d" % [label, level])
+
+
+## Sits on a chair upstairs and lies down on a bed above the rooftop bar.
+func _rest_upstairs() -> void:
+	for want: Array in [["brauhaus", "sitz"], ["rooftop_bar", "liege"], ["strandbar", "barhocker"]]:
+		_host.server_core().clock.seconds = LATE
+		for v: NightVenues.Venue in _use.venues.list:
+			if v.model.get_file() != want[0]:
+				continue
+			await _enter(v)
+			var i := _highest_free(v, want[1])
+			_put(v.spot(i) + v.xf.basis * Vector3(0.0, 0.1, 0.0), v)
+			await _wait(1.0)
+			_key()
+			await _wait(1.5)
+			_check(_use.is_seated(), "%s in %s, Platz %d" % [want[1], v.model, i])
+			await _shot("spieler_%s_%s" % want)
+			_use.escape_close()
+			await _wait(0.6)
+			break
+
+
+func _highest_free(v: NightVenues.Venue, art: String) -> int:
+	var busy := {}
+	var guests := _use.life.people(v)
+	for k: int in range(0, guests.size(), 4):
+		busy[int(guests[k])] = true
+	var best := -1
+	for i: int in v.stands.size():
+		if str(v.stands[i]["art"]) != art or busy.has(i) or not v.stands[i]["innen"]:
+			continue
+		if best < 0 or v.stands[i]["pos"].y > v.stands[best]["pos"].y:
+			best = i
+	return best
 
 
 ## The ship from the bank, over the pier and on both decks; walks on board on its own feet.
@@ -163,6 +210,7 @@ func _evening() -> void:
 		_check(_use.escape_close(), art + ": Esc steht auf")
 		await _wait(0.6)
 		_check(not _use.is_seated() and _use.life.taken.is_empty(), art + ": wieder frei")
+	await _rest_upstairs()
 	await _order()
 
 
@@ -203,98 +251,3 @@ func _order() -> void:
 		_look(av.position + ahead + Vector3.UP * 1.5, av.position + Vector3.UP * 1.25)
 		await _wait(1.4)
 		await _shot("hand_" + ware)
-
-
-func _free(art: String) -> Array:
-	for v: NightVenues.Venue in _use.venues.list:
-		var busy := {}
-		var guests := _use.life.people(v)
-		for k: int in range(0, guests.size(), 4):
-			busy[int(guests[k])] = true
-		for i: int in v.stands.size():
-			if v.stands[i]["art"] == art and v.stands[i]["innen"] and not busy.has(i):
-				return [v, i]
-	return []
-
-
-func _put(at: Vector3, v: NightVenues.Venue) -> void:
-	_use.client.jump_next = true
-	_modes.avatar.position.y = at.y
-	_modes.avatar.place(Vector2(at.x, at.z), v.xf.basis.get_euler().y)
-
-
-func _key() -> void:
-	var event := InputEventAction.new()
-	event.action = &"interact"
-	event.pressed = true
-	Input.parse_input_event(event)
-
-
-## Frame time with the people and, right after, without them.
-func _measure(label: String) -> void:
-	var full := await _frame_ms()
-	var count := _use.life.figure_count()
-	_use.life.process_mode = Node.PROCESS_MODE_DISABLED
-	for f: Node in _use.life.get_children():
-		if f is NightFigure:
-			(f as Node3D).visible = false
-	var empty := await _frame_ms()
-	for f: Node in _use.life.get_children():
-		if f is NightFigure:
-			(f as Node3D).visible = true
-	_use.life.process_mode = Node.PROCESS_MODE_INHERIT
-	print("  %-32s Figuren %2d, %.1f ms je Bild, ohne %.1f" % [label, count, full, empty])
-
-
-func _frame_ms() -> float:
-	var t := Time.get_ticks_usec()
-	for i: int in FRAMES:
-		await get_tree().process_frame
-	return (Time.get_ticks_usec() - t) / 1000.0 / FRAMES
-
-
-func _look(from: Vector3, to: Vector3) -> void:
-	_cam.global_position = from
-	_cam.look_at(to)
-	_cam.make_current()
-
-
-func _boot() -> bool:
-	var end := Time.get_ticks_msec() + 240000
-	var i := 0
-	while Time.get_ticks_msec() < end:
-		i += 1
-		await get_tree().process_frame
-		var w := get_tree().current_scene
-		if w == null or WorldLoadScreen.is_active() or i < 200:
-			continue
-		_modes = w.get_node_or_null("PlayerModeSwitch") as PlayerModeSwitch
-		_use = w.get_node_or_null("NachtNutzen") as NightUse
-		_host = w.get_node_or_null("GameHost") as GameHost
-		if _modes == null or _use == null or not _use.client.state.welcomed:
-			continue
-		for n: Node in w.find_children("*", "", true, false):
-			if n is FriesGame3D:  # its stand appears in front of the figure
-				n.process_mode = Node.PROCESS_MODE_DISABLED
-		if _modes.avatar == null:
-			_modes.put(_modes.spot(), 0.0, PlayerModeSwitch.Mode.FUSS)
-		return true
-	return false
-
-
-func _hud(on: bool) -> void:
-	(get_tree().current_scene.get_node("Hud") as CanvasLayer).visible = on
-
-
-func _check(ok: bool, what: String) -> void:
-	print(("  OK    " if ok else "  FEHLT ") + what)
-	_fails += int(not ok)
-
-
-func _shot(label: String) -> void:
-	await get_tree().process_frame
-	get_tree().root.get_texture().get_image().save_png(SHOTS + label + ".png")
-
-
-func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
