@@ -124,9 +124,17 @@ func test_a_house_of_the_city() -> void:
 	var scene := load(BuildingAssets.path(HOUSE)) as PackedScene
 	var m := InteriorModel.from_scene(HOUSE, scene, InteriorCatalog.load_file().entry(HOUSE))
 	var lights: Array = m.floor_data(0, false)["lichter"]
+	var boxes: Array[AABB] = []
 	for r: Dictionary in m._rooms:
 		var box := InteriorLights.room_box(r, m.floor_height)
+		boxes.append(box)
 		var own := lights.filter(func(l: Dictionary) -> bool: return box.has_point(l["pos"]))
 		assert_true(own.size() >= 1, "light in every room")
 	assert_true(InteriorLights.most(lights) <= 28)
-	assert_eq(lights.filter(func(l: Dictionary) -> bool: return l["pos"].z < -6.0).size(), 0)
+	# Signs at the front do not shine into the rooms; an oriel out there is a room of its own.
+	var signs := lights.filter(
+		func(l: Dictionary) -> bool:
+			var pos: Vector3 = l["pos"]
+			return pos.z < -5.9 and not boxes.any(func(b: AABB) -> bool: return b.has_point(pos))
+	)
+	assert_eq(signs, [])
