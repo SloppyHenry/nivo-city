@@ -1,4 +1,4 @@
-extends TestCase
+extends "res://tests/test_case.gd"
 ## Other players' figures stay smooth when reports are late, bundled or missing. Fixed time
 ## stamps, no server: figure 5 m/s, boat 9 and 14 m/s, car 30 m/s.
 
@@ -31,8 +31,8 @@ static func _play(speed: float, arrivals: PackedFloat64Array) -> Vector2:
 			continue
 		var z := (pose["pos"] as Vector2).y
 		if not is_nan(last):
-			out.x = maxf(out.x, (z - last) / FRAME)
-			assert(z >= last - 0.001)
+			var speed_now := (z - last) / FRAME
+			out.x = maxf(out.x, speed_now if speed_now > -0.1 else INF)  # never backwards
 		last = z
 		out.y = (buffer.sample(now - DELAY)["pos"] as Vector2).y - z
 	return out
@@ -49,7 +49,8 @@ static func _arrivals(change: Callable) -> PackedFloat64Array:
 func _check(name: String, change: Callable) -> void:
 	for speed: float in SPEEDS:
 		var got := _play(speed, _arrivals(change))
-		var most := speed * 1.6 + PoseBuffer.CATCH_UP_EXTRA + 1.0
+		# After a gap of 0.3 s the last second of reports holds the way of up to 1.4 s.
+		var most := speed * 1.4 * PoseBuffer.CATCH_UP + PoseBuffer.CATCH_UP_EXTRA + 0.1
 		assert_true(got.x <= most, "%s, %.0f m/s: shown with %.1f" % [name, speed, got.x])
 		assert_true(got.y < 0.5, "%s, %.0f m/s: %.2f m behind" % [name, speed, got.y])
 
