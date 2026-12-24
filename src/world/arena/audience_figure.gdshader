@@ -63,7 +63,8 @@ void fragment() {
 	if (part < 0.5) {
 		col = legs;
 	} else if (part > 1.5 && part < 2.5) {
-		col = hair[look % 5];
+		// Hair on top, the casing of the monitor below it.
+		col = at.y > 1.6 ? hair[look % 5] : legs * 1.5;
 		if (own.z < -0.5) {
 			// Monitor heads: the front is a dark screen with two eyes and a mouth.
 			vec2 p = vec2(abs(at.x), at.y - 1.52);
