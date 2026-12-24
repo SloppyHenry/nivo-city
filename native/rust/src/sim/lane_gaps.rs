@@ -12,6 +12,15 @@ use super::lanes::LaneNet;
 /// first). Of two cars at the same spot the one with the higher index waits.
 /// Wrecks (`wreck[j]`) lie off their lane and are seen only by the look-ahead cone.
 pub fn apply(drivers: &[Driver], wreck: &[bool], net: &LaneNet, gaps: &mut [f32]) {
+    for (g, lead) in gaps.iter_mut().zip(leaders(drivers, wreck, net)) {
+        if let Some((gap, _)) = lead {
+            *g = g.min(gap as f32);
+        }
+    }
+}
+
+/// Per car the bumper gap to the next car on its route and which one that is.
+pub fn leaders(drivers: &[Driver], wreck: &[bool], net: &LaneNet) -> Vec<Option<(f64, usize)>> {
     let mut on: HashMap<i32, Vec<(f64, usize)>> = HashMap::new();
     let mut into: HashMap<i32, Vec<(f64, usize)>> = HashMap::new();
     for (j, d) in drivers.iter().enumerate() {
@@ -24,12 +33,18 @@ pub fn apply(drivers: &[Driver], wreck: &[bool], net: &LaneNet, gaps: &mut [f32]
             into.entry(d.next_piece).or_default().push((rest, j));
         }
     }
+    let mut out = Vec::with_capacity(drivers.len());
     for (i, d) in drivers.iter().enumerate() {
-        let mut best = f64::INFINITY;
+        let mut best: Option<(f64, usize)> = None;
         let mut keep = |dist: f64, j: usize| {
             // A siren passes the cars that made way; their bodies are still seen by the cone.
-            if !(d.siren && drivers[j].aside > 0.0) {
-                best = best.min(dist - half_sum(d, &drivers[j]));
+            let o = &drivers[j];
+            if (d.siren && o.aside > 0.0) || d.past.contains(&o.id) {
+                return;
+            }
+            let gap = dist - half_sum(d, o);
+            if best.is_none_or(|b| gap < b.0) {
+                best = Some((gap, j));
             }
         };
         for &(s, j) in on.get(&d.piece).into_iter().flatten() {
@@ -51,10 +66,9 @@ pub fn apply(drivers: &[Driver], wreck: &[bool], net: &LaneNet, gaps: &mut [f32]
                 }
             }
         }
-        if best < f64::INFINITY {
-            gaps[i] = gaps[i].min(best as f32);
-        }
+        out.push(best);
     }
+    out
 }
 
 /// Centre distance at which two bodies touch: half of each length.
@@ -70,8 +84,8 @@ mod tests {
     fn longer_leader_shortens_the_gap() {
         let pos = [[0.0, 0.0], [0.0, 12.0]];
         let head = [[0.0, 1.0], [0.0, 1.0]];
-        let cars = gaps(&pos, &head, &[4.0, 4.0], &[]);
-        let bus = gaps(&pos, &head, &[4.0, 13.0], &[]);
+        let cars = gaps(&pos, &head, &[4.0, 4.0], &[], |_, _| false);
+        let bus = gaps(&pos, &head, &[4.0, 13.0], &[], |_, _| false);
         assert!((cars[0] - 8.0).abs() < 1e-4);
         assert!((bus[0] - 3.5).abs() < 1e-4);
     }
