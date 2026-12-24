@@ -8,6 +8,8 @@ const N := 64
 ## Cells per mask texel (0.63 m / 6 cm).
 const STAIR := 10
 const STEPS := 300
+## Cells next to the field's own edge left out of comparisons.
+const EDGE := 12
 
 
 static func _stair(r: RefCounted) -> void:
@@ -48,8 +50,8 @@ static func fine(r: RefCounted) -> float:
 	var h: PackedFloat32Array = r.get("h")
 	var wet: PackedByteArray = r.get("wet")
 	var top := 0.0
-	for y: int in range(1, N - 1):
-		for x: int in range(1, N - 1):
+	for y: int in range(EDGE, N - EDGE):
+		for x: int in range(EDGE, N - EDGE):
 			var i := y * N + x
 			if wet[i] == 0:
 				continue
@@ -144,7 +146,8 @@ static func wandering(moving: bool, old_reading: bool) -> RefCounted:
 	r.set("h", h)
 	r.set("prev", h.duplicate())
 	var path: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
-	for i: int in 240:
+	# Short enough that nothing comes back from the field's own edge; whole rounds of the path.
+	for i: int in 32:
 		if moving and i % 2 == 0:
 			var s := path[(i / 2) % 4]
 			r.call("move", s, old_reading)
@@ -163,9 +166,12 @@ func test_moving_field_matches_standing_field() -> void:
 	var hs: PackedFloat32Array = still.get("h")
 	var hm: PackedFloat32Array = moved.get("h")
 	var ho: PackedFloat32Array = old.get("h")
-	for i: int in N * N:
-		diff = maxf(diff, absf(hs[i] - hm[i]))
-		diff_old = maxf(diff_old, absf(hs[i] - ho[i]))
+	# Inside only: at the field's own edge the moving field loses what leaves it.
+	for y: int in range(EDGE, N - EDGE):
+		for x: int in range(EDGE, N - EDGE):
+			var i := y * N + x
+			diff = maxf(diff, absf(hs[i] - hm[i]))
+			diff_old = maxf(diff_old, absf(hs[i] - ho[i]))
 	print(
 		(
 			"WELLEN WANDERT fein: fest=%s neu=%s alt=%s  abweichung: neu=%s alt=%s"
@@ -173,4 +179,5 @@ func test_moving_field_matches_standing_field() -> void:
 		)
 	)
 	assert_true(diff < 1e-4, "moving field = standing field: %s" % diff)
+	assert_true(diff_old > 0.01, "the test sees the old reading: %s" % diff_old)
 	assert_true(fine(moved) <= fine(still) * 1.05 + 1e-6, "no extra ripples when moving")
