@@ -77,6 +77,7 @@ func start() -> void:
 			_view(label)
 			await _wait(6.0)
 			await _save(label)
+		await _climb()
 	else:
 		await _pictures()
 		await _walk_in()

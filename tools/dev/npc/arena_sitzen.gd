@@ -8,10 +8,54 @@ const STAND := Vector3(-24.0, 4.0, -4.0)
 ## Somebody sits on a cushion if they are this close to it (m, flat) and not a row above.
 const ON_SEAT := 0.25
 const SAME_ROW := 1.0
+## Stairs the figure itself walks up and down: foot and head on the floor beside them.
+const STAIRS := {
+	"foyer": [Vector3(17.2, 0.0, -61.0), Vector3(17.2, 6.2, -50.4)],
+	"umgang": [Vector3(42.1, 0.0, 22.3), Vector3(42.1, 3.1, 28.2)],
+	"rang": [Vector3(0.0, 1.5, -18.6), Vector3(0.0, 10.7, -34.5)],
+}
+## So long it is pressed against the railing at an angle (pictures at 60 per second).
+const PRESSED := 240
 
 ## Started like the main menu: with the terrain of the map.
 var menu := false
 var _hall: ArenaHall
+
+
+## Up and down some stairs with the figure of the player, then up again at an angle into the
+## railing; it must neither hang nor fall.
+func _climb() -> void:
+	_modes.avatar.camera.make_current()
+	for label: String in STAIRS:
+		var foot: Vector3 = STAIRS[label][0]
+		var head: Vector3 = STAIRS[label][1]
+		_put_down(foot)
+		await _wait(1.0)
+		for goal: Vector3 in [head, foot]:
+			await _walk_to(_hall.to_global(goal))
+			var at := _hall.to_local(_modes.avatar.global_position)
+			var where := "oben" if goal == head else "unten"
+			_check(at.distance_to(goal) < 0.5, "Treppe %s: %s, bei %s" % [label, where, at])
+			await _save("treppe_%s_%s" % [label, where])
+		if label != "rang":  # open to the rows of seats
+			await _press(label, foot, head)
+
+
+func _press(label: String, foot: Vector3, head: Vector3) -> void:
+	var av := _modes.avatar
+	var ahead := (_hall.basis * (head - foot) * Vector3(1, 0, 1)).normalized()
+	for angle: float in [45.0, -45.0]:
+		_put_down(foot)
+		await _wait(0.5)
+		var way := ahead.rotated(Vector3.UP, deg_to_rad(angle))
+		av.set_physics_process(false)
+		for k: int in PRESSED:
+			av.step(1.0 / 60.0, Vector2(way.x, way.z), false)
+			if k % 3 == 0:
+				await get_tree().process_frame
+		av.set_physics_process(true)
+		var at := _hall.to_local(av.global_position)
+		_check(at.y > 1.0, "Treppe %s: %d° ins Geländer, bei %s" % [label, angle, at])
 
 
 func _sit() -> void:
