@@ -32,6 +32,16 @@ pub const AUTOS: [(&str, i64); 18] = [
     ("car_neon_coupe", 65_000),
 ];
 
+/// Biggest rims (inches) that stay inside the wheel arches at full lock and in every ride height,
+/// measured on the models (tools/tuning/radkasten.gd). 21 inches fit every car.
+const ZOLL_MAX: [(&str, i64); 0] = [];
+
+/// Biggest rim size for car type `typ` in inches.
+pub fn zoll_max(typ: &str) -> i64 {
+    let typ = if typ.is_empty() { MODELL } else { typ };
+    ZOLL_MAX.iter().find(|(t, _)| *t == typ).map_or(21, |z| z.1)
+}
+
 /// Owned cars that are not the active one: type -> plan.
 pub type Garage = BTreeMap<String, Bauplan>;
 

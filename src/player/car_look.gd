@@ -78,6 +78,11 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 	_rims.setup(model)
 
 
+## Turns the blades of a spinner rim, see [method CarRims.turn].
+func turn_rims(speed: float, spin: float, delta: float) -> void:
+	_rims.turn(speed, spin, delta)
+
+
 ## Shows [param plan] ([param values] from [method TuningRules.values]).
 func apply(plan: Dictionary, values: Dictionary) -> void:
 	var paint := str(plan.get("lack", ""))

@@ -80,6 +80,7 @@ pub mod tuning;
 mod tuning_fahrwerte;
 pub mod tuning_garage;
 mod tuning_node;
+pub mod tuning_teile;
 pub mod tuning_vinyl;
 pub mod umbau;
 mod umbau_raeume;

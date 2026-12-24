@@ -174,6 +174,8 @@ func animate(physics: CarPhysics, delta: float) -> void:
 		if w.name.contains(VehicleModels.WHEEL_MARK + "v"):
 			steer = -physics.steer_angle
 		w.rotation = Vector3(_spin, steer, 0.0)
+	if look != null:
+		look.turn_rims(-physics.speed / maxf(0.1, model.radius()), _spin, delta)
 	_ground_wheels(physics.springs())
 	if steering != null:
 		# Left lock (negative angle) turns the wheel counter-clockwise for the driver.

@@ -31,6 +31,10 @@ const MIRROR: Dictionary = {
 	&"licht_pink": NeonPalette.NEON_PINK,
 }
 
+## Tint -> chrome material, at most this many while colours are mixed.
+const MAX_CHROME := 32
+static var _chrome: Dictionary = {}
+
 ## Paint -> its second pass.
 var _mats: Dictionary = {}
 var _size: Dictionary = {}
@@ -48,6 +52,23 @@ static func place(mi: MeshInstance3D, scene: Node3D) -> void:
 		at += (node as Node3D).position
 		node = node.get_parent()
 	mi.set_instance_shader_parameter(OFFSET, at)
+
+
+## Chrome in colour [param tint] as the only material of a part (rims), shared by all of them.
+static func chrome(tint: Color) -> ShaderMaterial:
+	if not _chrome.has(tint):
+		if _chrome.size() >= MAX_CHROME:
+			_chrome.clear()  # the parts keep theirs
+		var mat := ShaderMaterial.new()
+		mat.shader = SHADER
+		for key: StringName in MIRROR:
+			mat.set_shader_parameter(key, MIRROR[key])
+		mat.set_shader_parameter(&"finish", CarLook.FINISH_ROUGH.size() - 1)
+		mat.set_shader_parameter(&"grund", tint)
+		mat.set_shader_parameter(&"rau", CarLook.FINISH_ROUGH[-1])
+		mat.set_shader_parameter(&"metall", CarLook.FINISH_METAL[-1])
+		_chrome[tint] = mat
+	return _chrome[tint]
 
 
 ## Lays [param finish] and the vinyl of [param plan] over [param paint] or takes them off.

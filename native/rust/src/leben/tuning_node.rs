@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::tuning::{self, Bauplan, Ungueltig};
 use super::tuning_garage::{self, Garage};
-use super::tuning_vinyl;
+use super::{tuning_teile, tuning_vinyl};
 
 fn plan(raw: &GString) -> Bauplan {
     tuning_vinyl::umgezogen(
@@ -27,6 +27,7 @@ fn text(fehler: Ungueltig) -> &'static str {
         Ungueltig::Kennzeichen => "Nur Großbuchstaben, Ziffern und Leerzeichen, höchstens 8",
         Ungueltig::Teil => "Dieses Teil passt hier nicht",
         Ungueltig::ZuTiefOhneGewinde => "So tief geht es nur mit Gewindefahrwerk",
+        Ungueltig::Felgengroesse => "So große Felgen passen nicht in die Radkästen",
         Ungueltig::Vinyl => "Dieses Vinyl gibt es nicht",
         Ungueltig::Modell => "Dieses Auto gibt es hier nicht",
     }
@@ -80,6 +81,20 @@ impl TuningNative {
     fn sanitize_garage(alt: GString, stored: GString) -> GString {
         let g = tuning_garage::bereinigt(garage(&stored), &plan(&alt));
         GString::from(&json!(g).to_string())
+    }
+
+    /// Parts with their own name and price as JSON `[{id, name_de, name_en, preis}, …]`.
+    #[func]
+    fn parts() -> GString {
+        GString::from(&json!(tuning_teile::teile()).to_string())
+    }
+
+    /// Biggest rim size (index of the plan's `zoll`) for car type `typ`.
+    #[func]
+    fn biggest_rim(typ: GString) -> i64 {
+        let most = tuning_garage::zoll_max(&typ.to_string());
+        let fits = tuning::FELGE_ZOLL.iter().filter(|z| **z <= most);
+        fits.count() as i64 - 1
     }
 
     /// Vinyl motifs with names, groups, prices, colours and their place in the atlas, as JSON.

@@ -21,6 +21,8 @@ const PAINT: Array[String] = [
 	"#2a2a33",
 	"#111116",
 ]
+const INCHES: Array[String] = ["16″", "17″", "18″", "19″", "20″", "21″", "22″", "23″", "24″"]
+const RIM_KINDS: Array[String] = ["Serie", "Matt", "Glanz", "Chrom", "Zweifarbig"]
 const FINISH: Array[String] = ["Matt", "Glanz", "Metallic", "Perlglanz", "Hochglanz", "Chrom"]
 const VINYL: Array[String] = [
 	"#f2efe6",
@@ -56,7 +58,9 @@ const SUBS: Dictionary = {
 	"farbe_3_3": ["3 · Kontur", "paint", View.SEITE, "farbe", VINYL],
 	"felge": ["Felgen", "rim", View.RAD, "teil", ["felge"]],
 	"felge_farbe": ["Felgenfarbe", "rim", View.RAD, "farbe", RIM],
-	"zoll": ["Felgengröße", "size", View.RAD, "stufe", ["16″", "17″", "18″", "19″", "20″", "21″"]],
+	"felge_art": ["Ausführung", "rim", View.RAD, "stufe", RIM_KINDS],
+	"felge_farbe2": ["Zweite Farbe", "rim", View.RAD, "farbe", RIM],
+	"zoll": ["Felgengröße", "size", View.RAD, "stufe", INCHES],
 	"reifen": ["Reifenmischung", "tyre", View.RAD, "stufe", ["Eco", "Allround", "Semi-Slick"]],
 	"spoiler": ["Spoiler", "spoiler", View.HINTEN, "teil", ["spoiler"]],
 	"bumper_vorn": ["Bumper vorn", "skirt", View.VORN, "teil", ["bumper_vorn"]],
@@ -109,7 +113,11 @@ const SUBS: Dictionary = {
 const GROUPS: Array = [
 	["Lack", "paint", ["lack", "finish"]],
 	["Vinyls", "vinyl", []],
-	["Felgen & Reifen", "rim", ["felge", "felge_farbe", "zoll", "reifen"]],
+	[
+		"Felgen & Reifen",
+		"rim",
+		["felge", "felge_art", "felge_farbe", "felge_farbe2", "zoll", "reifen"]
+	],
 	[
 		"Karosserie",
 		"spoiler",
@@ -142,6 +150,9 @@ const PART_NAMES: Dictionary = {
 	"nc_dach_flugel": "Flügel",
 }
 
+## Names of the parts that have their own ([method TuningRules.parts]).
+static var _named: Dictionary = {}
+
 
 ## Sub-category fields of group [param g] that [param typ] offers (parts only if they fit); the
 ## vinyls depend on the layers of [param plan].
@@ -150,6 +161,8 @@ static func subs_of(g: int, typ: StringName, plan: Dictionary = {}) -> Array[Str
 		return WorkshopLayers.fields(plan)
 	var out: Array[String] = []
 	for field: String in GROUPS[g][2]:
+		if field == "felge_farbe2" and int(plan.get("felge_art", 0)) != CarRims.TWO_TONE:
+			continue
 		if SUBS[field][3] != "teil" or not CarParts.parts_for(typ, kinds(field)).is_empty():
 			out.append(field)
 	return out
@@ -175,7 +188,8 @@ static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 			out.append({"wert": null, "name": "Eigene Farbe", "frei": true})
 		"stufe":
 			var names: Array = SUBS[field][4]
-			for i: int in names.size():
+			var most := TuningRules.biggest_rim(typ) + 1 if field == "zoll" else names.size()
+			for i: int in most:
 				out.append({"wert": i, "name": names[i]})
 		"teil":
 			out.append({"wert": "", "name": "Serie"})
@@ -188,6 +202,11 @@ static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 static func part_name(id: String) -> String:
 	if PART_NAMES.has(id):
 		return PART_NAMES[id]
+	if _named.is_empty():
+		for part: Dictionary in TuningRules.parts():
+			_named[str(part["id"])] = VinylList.named(part)
+	if _named.has(id):
+		return _named[id]
 	var words := id.split("_")
 	var keep: Array[String] = []
 	for w: String in words.slice(2 if words[0] == "nc" else 2):

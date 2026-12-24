@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 pub use super::tuning_fahrwerte::fahrwerte;
 use super::tuning_garage;
+use super::tuning_teile;
 use super::tuning_vinyl::{self, Lage};
 
 /// Longest licence plate text.
@@ -17,7 +18,9 @@ pub const HOEHE_MM: [i64; 8] = [-40, -30, -20, -10, 0, 10, 20, 30];
 /// Lowest height without coilover suspension (index into [`HOEHE_MM`]).
 const HOEHE_MIN_OHNE_GEWINDE: usize = 2;
 /// Rim sizes in inches.
-pub const FELGE_ZOLL: [i64; 6] = [16, 17, 18, 19, 20, 21];
+pub const FELGE_ZOLL: [i64; 9] = [16, 17, 18, 19, 20, 21, 22, 23, 24];
+/// Rim versions: factory, matt, gloss, chrome, two colours.
+pub const FELGE_ART: [i64; 5] = [0, 200, 400, 1500, 900];
 
 /// Price lists per option slot; index 0 is the factory part and free.
 pub const AKKU: [i64; 4] = [0, 4500, 9000, 16000];
@@ -81,6 +84,9 @@ pub struct Bauplan {
     pub lagen: Vec<Lage>,
     pub felge: String,
     pub felge_farbe: String,
+    /// Version (index into [`FELGE_ART`]) and the colour of the rim's bed when it has two.
+    pub felge_art: usize,
+    pub felge_farbe2: String,
     #[serde(default = "werk_zoll")]
     pub zoll: usize,
     pub spoiler: String,
@@ -140,6 +146,7 @@ pub enum Ungueltig {
     ZuTiefOhneGewinde,
     Modell,
     Vinyl,
+    Felgengroesse,
 }
 
 pub(super) fn farbe_ok(farbe: &str) -> bool {
@@ -164,6 +171,7 @@ pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
         (p.finish, FINISH.len()),
         (p.vinyl, 1),
         (p.zoll, FELGE_ZOLL.len()),
+        (p.felge_art, FELGE_ART.len()),
         (p.toenung, TOENUNG.len()),
         (p.akku, AKKU.len()),
         (p.motor, MOTOR.len()),
@@ -181,9 +189,15 @@ pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
     if stufen.iter().any(|(wert, anzahl)| wert >= anzahl) {
         return Err(Ungueltig::Wert);
     }
-    if ![&p.lack, &p.felge_farbe, &p.licht, &p.unterboden]
-        .iter()
-        .all(|f| farbe_ok(f))
+    if ![
+        &p.lack,
+        &p.felge_farbe,
+        &p.felge_farbe2,
+        &p.licht,
+        &p.unterboden,
+    ]
+    .iter()
+    .all(|f| farbe_ok(f))
     {
         return Err(Ungueltig::Farbe);
     }
@@ -199,6 +213,9 @@ pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
     }
     if tuning_garage::preis(&p.modell).is_none() {
         return Err(Ungueltig::Modell);
+    }
+    if FELGE_ZOLL[p.zoll] > tuning_garage::zoll_max(&p.modell) {
+        return Err(Ungueltig::Felgengroesse);
     }
     let teile = [
         (&p.felge, &["part_wheel_", "nc_felge_"][..]),
@@ -222,6 +239,9 @@ pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
 }
 
 fn teil_preis(id: &str) -> i64 {
+    if let Some(teil) = tuning_teile::teil(id) {
+        return teil.preis;
+    }
     TEIL_PREISE
         .iter()
         .find(|(p, _)| id.starts_with(p))
@@ -235,6 +255,7 @@ pub fn kosten(alt: &Bauplan, neu: &Bauplan) -> i64 {
     let teil = |a: &str, b: &str| if a == b { 0 } else { teil_preis(b) };
     let schritte = |a: usize, b: usize| (a as i64 - b as i64).abs();
     stufe(alt.finish, neu.finish, &FINISH)
+        + stufe(alt.felge_art, neu.felge_art, &FELGE_ART)
         + stufe(alt.toenung, neu.toenung, &TOENUNG)
         + stufe(alt.akku, neu.akku, &AKKU)
         + stufe(alt.motor, neu.motor, &MOTOR)
@@ -250,6 +271,7 @@ pub fn kosten(alt: &Bauplan, neu: &Bauplan) -> i64 {
         + tuning_vinyl::kosten(&alt.lagen, &neu.lagen)
         + farbe(&alt.lack, &neu.lack, LACK_PREIS)
         + farbe(&alt.felge_farbe, &neu.felge_farbe, FARBE_PREIS)
+        + farbe(&alt.felge_farbe2, &neu.felge_farbe2, FARBE_PREIS)
         + farbe(&alt.licht, &neu.licht, LICHT_PREIS)
         + farbe(&alt.unterboden, &neu.unterboden, UNTERBODEN_PREIS)
         + teil(&alt.felge, &neu.felge)

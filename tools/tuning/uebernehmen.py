@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Copies the tuning parts from the Blender pipeline into the game.
 
-Usage: uebernehmen.py <export/spiel folder of the parts project>
+Usage: uebernehmen.py <export/spiel folder of the parts project> [liste.json]
 Writes to assets/models/fahrzeuge/tuning/, for every car the workshop sells (AUTOS in
 native/rust/src/leben/tuning_garage.rs):
   <vehicle>.glb   all body parts of this car, one mesh per part id, in the car's own frame
   <vehicle>.json  which part belongs to which slot and joint (see CarParts), rim sizes
-and teile/<rim>.glb for the rims, which fit every car.
+and teile/<rim>.glb for the rims, which fit every car. With a list also names and prices of its
+parts to native/rust/src/leben/tuning_teile.json (entries that are there already stay).
 """
 import json
 import pathlib
@@ -17,6 +18,7 @@ import sys
 GAME = pathlib.Path(__file__).resolve().parents[2]
 MODELS = GAME / "assets/models/fahrzeuge"
 OUT = MODELS / "tuning"
+NAMES = GAME / "native/rust/src/leben/tuning_teile.json"
 
 
 def cars():
@@ -25,6 +27,17 @@ def cars():
     table = table[:table.index("];")]
     first = re.search(r'MODELL: &str = "(\w+)"', (GAME / "native/rust/src/leben/eigenes_auto.rs").read_text())
     return [first.group(1), *re.findall(r'\("(\w+)"', table)]
+
+
+def names(path):
+    """Names and prices of the parts in `felgen` and `kofferraum` of the list."""
+    listed = json.loads(pathlib.Path(path).read_text())
+    known = {e["id"]: e for e in json.loads(NAMES.read_text())} if NAMES.exists() else {}
+    for e in listed.get("felgen", []) + listed.get("kofferraum", []):
+        known.setdefault(e["id"], {k: e[k] for k in ("id", "name_de", "name_en", "preis")})
+    rows = ",\n ".join(json.dumps(e, ensure_ascii=False) for e in known.values())
+    NAMES.write_text(f"[\n {rows}\n]\n")
+    print(f"{len(known)} Namen")
 
 
 def main(source):
@@ -47,3 +60,5 @@ def main(source):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    if len(sys.argv) > 2:
+        names(sys.argv[2])
