@@ -25,7 +25,7 @@ func test_free_colour_is_mixed_and_kept() -> void:
 	ui.queue_free()
 
 
-## Matt and gloss are plain paint; the other finishes add one pass, also with a vinyl.
+## Matt is plain paint; the other finishes add one pass, also with a vinyl.
 func test_finishes_share_one_pass() -> void:
 	assert_eq(WorkshopCatalog.FINISH.size(), CarLook.FINISH_ROUGH.size())
 	assert_eq(WorkshopCatalog.FINISH.size(), CarLook.FINISH_METAL.size())

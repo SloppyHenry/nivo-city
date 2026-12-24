@@ -1,0 +1,27 @@
+class_name InteriorRooms
+extends RefCounted
+## Room list of an authored house (root extra `raeume`): {etage, x: [from, to], y: [from, to],
+## boden_z, …} in Blender metres, y pointing to the front (Godot −z).
+
+## Walls and doorways around a room (m).
+const WALL := 0.6
+## Up to this height one stands on the street, above on a floor or a roof of the house (m).
+const STREET := 2.0
+
+
+## Whether [param p] (model local) is on open ground: at street level and in none of
+## [param rooms], their walls included.
+static func outdoors(rooms: Array, p: Vector3) -> bool:
+	if p.y > STREET:
+		return false
+	for v: Variant in rooms:
+		var r := v as Dictionary
+		var x: Array = r.get("x", [0.0, 0.0])
+		var y: Array = r.get("y", [0.0, 0.0])
+		if float(r.get("boden_z", 0.0)) > STREET:
+			continue
+		if p.x < float(x[0]) - WALL or p.x > float(x[1]) + WALL:
+			continue
+		if -p.z >= float(y[0]) - WALL and -p.z <= float(y[1]) + WALL:
+			return false
+	return true

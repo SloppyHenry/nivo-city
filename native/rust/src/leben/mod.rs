@@ -89,6 +89,7 @@ pub mod weltspeicher;
 pub mod wohnen;
 pub mod wohnung_handy;
 pub mod wohnung_raum;
+pub mod wohnung_waende;
 
 use serde::Serialize;
 

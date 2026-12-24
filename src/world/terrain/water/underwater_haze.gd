@@ -67,6 +67,13 @@ func _colors() -> void:
 	_mat.set_shader_parameter(&"city_neon", NeonPalette.WINDOW_MAGENTA)
 
 
+## Soft light of the glowing groups on ground, figures and haze around them.
+func show_pools(reef: UnderwaterReef) -> void:
+	_mat.set_shader_parameter(&"pool_at", reef.pools)
+	_mat.set_shader_parameter(&"pool_color", reef.pool_colors)
+	_mat.set_shader_parameter(&"pool_count", reef.pool_count)
+
+
 func _ready() -> void:
 	world = UnderwaterWorld.new()
 	world.name = "Unterwasserwelt"

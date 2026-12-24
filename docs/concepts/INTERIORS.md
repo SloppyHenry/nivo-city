@@ -93,6 +93,12 @@ for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), an
   openings in the outer shell at 1 m height (gap ≥ 0.9 m without geometry); can be checked and
   corrected by hand.
 - `stock_start`: floor on entering (default 0). `ganz`: do not slice into floors.
+- `hof`: the outline takes in open ground (drive-through of a hospital, ground before a garage).
+  At street level only the rooms of the model's list count as inside. The generator sets it for
+  models that name their doors one by one; those get all their doors, on any side.
+- Houses that no list of the planner knows, because only a map places them, are in
+  `InteriorSites.BY_MAP`. `tools/dev/innenraum/raum_probe.gd` checks on foot that every room of an
+  authored house can be reached, empty and furnished.
 
 ## 5. Collision inside
 
@@ -203,6 +209,10 @@ today's buildings to Rust (`leben/umzug.rs`); without changes nothing happens.
   spot, else the owner's storage; what a full storage does not take and own walls that no longer
   fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
   knows how big it is built, also if just its plan changed.
+- **Inner walls**: furniture keeps clear of them, in bought apartments (from the plan) and in the
+  authored homes (`leben/wohnung_waende.rs`; new numbers there after a change of the model).
+  Doorways and gaps broken into the authored walls are free. What stood in a wall before stays
+  and blocks nothing, but cannot be moved to another spot inside a wall.
 - **No fitting house:** the entry stays, the log says `FEHLER`, and a player who was inside stands
   in front of the nearest building. The next map with room solves it.
 - The player gets one short text at the next login and as mail. The server keeps the world file

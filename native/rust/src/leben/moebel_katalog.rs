@@ -895,7 +895,7 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
     if rz >= 3.0 {
         // Larger rooms get a sofa and a bin in the corner; the middle stays free to walk.
         out.extend([
-            ("sofa_schrott", s * (rx - 0.45), BODEN_Y, 0.2, rot_s, ""),
+            ("sofa_schrott", s * (rx - 0.45), BODEN_Y, 0.0, rot_s, ""),
             (
                 "muelleimer_schrott",
                 -s * (rx - 0.3),
