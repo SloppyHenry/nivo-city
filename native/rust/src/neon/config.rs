@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 #[serde(default)]
 pub struct Level {
     pub edge: f32,
-    /// Roof levels that get a ring at most.
-    pub rings: usize,
+    /// Roof levels that get a ring at most (whole number; JSON written by Godot has 1.0).
+    pub rings: f32,
     pub corner: f32,
     pub blade: f32,
     pub band: f32,

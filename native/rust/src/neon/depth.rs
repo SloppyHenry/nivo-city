@@ -154,6 +154,11 @@ impl Picture {
         self.y0 + (j as f32 + 0.5) * CELL
     }
 
+    /// Column whose middle lies at `u`.
+    pub fn column(&self, u: f32) -> usize {
+        ((u - self.u0) / CELL - 0.5).round().max(0.0) as usize
+    }
+
     /// Row that contains height `y`.
     pub fn row(&self, y: f32) -> usize {
         ((y - self.y0) / CELL).max(0.0) as usize

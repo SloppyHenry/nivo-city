@@ -17,6 +17,8 @@ const LIGHT_RANGE: float = 13.0
 ## stacks several real lights on the same surface, hence 3 – otherwise the
 ## ground in front of the camera blows out to pure white.
 const LIGHT_ENERGY: float = 3.5
+## Range of a neon sign: the wall around it and the sidewalk below.
+const SIGN_RANGE: float = 7.0
 ## Default height of the lamp head above the source point when none is passed
 ## per source (per lamp type from the GLB extras).
 const LIGHT_HEIGHT: float = 4.9
@@ -37,6 +39,8 @@ var _sources: Array[Vector3] = []
 var _colors: Array[Color] = []
 ## Height per source above the source point; empty = [constant LIGHT_HEIGHT] everywhere.
 var _heights: Array[float] = []
+## Sources from this index on are neon signs: they light only what is close to them.
+var _signs_from: int = -1
 ## Active real lights, at most as many as the budget allows.
 var _pool: Array[OmniLight3D] = []
 ## Countdown until the next update.
@@ -68,6 +72,12 @@ func add_sources(sources: Array[Vector3], colors: Array[Color]) -> void:
 	_rebuild_pool()
 	_index_buckets()
 	_refresh()
+
+
+## Sources of neon signs; they come last and reach only [constant SIGN_RANGE].
+func add_signs(sources: Array[Vector3], colors: Array[Color]) -> void:
+	_signs_from = _sources.size()
+	add_sources(sources, colors)
 
 
 ## React to settings changes.
@@ -145,12 +155,36 @@ func _refresh() -> void:
 	var cam: Camera3D = vp.get_camera_3d()
 	if cam == null:
 		return
-	var idx: PackedInt32Array = _pick(_buckets, _sources, cam.global_position, _pool.size())
+	var near: PackedInt32Array = _pick(_buckets, _sources, cam.global_position, _pool.size())
+	var goals: Array[int] = _assigned.duplicate()
+	for i: int in goals.size():
+		goals[i] = _pending[i] if _pending[i] >= 0 else _assigned[i]
+	var idx := kept(near, goals)
 	for i: int in idx.size():
 		if _assigned[i] >= 0 and _assigned[i] != idx[i]:
 			_pending[i] = idx[i]
 		else:
+			_pending[i] = -1
 			_apply(i, idx[i])
+
+
+## [param near] in an order in which every light that already shines on one of these sources
+## keeps it; otherwise lights would change places and fade although nothing new came near.
+static func kept(near: PackedInt32Array, assigned: Array[int]) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(near.size())
+	out.fill(-1)
+	var fresh: Array[int] = []
+	for source: int in near:
+		var at := assigned.find(source)
+		if at >= 0 and at < out.size():
+			out[at] = source
+		else:
+			fresh.append(source)
+	for i: int in out.size():
+		if out[i] < 0:
+			out[i] = fresh.pop_front()
+	return out
 
 
 ## Moves a light to its new source point and remembers the index.
@@ -161,6 +195,8 @@ func _apply(index: int, source_index: int) -> void:
 		height = _heights[source_index]
 	_pool[index].position = _sources[source_index] + Vector3.UP * height
 	_pool[index].light_color = _colors[source_index]
+	var sign_light := _signs_from >= 0 and source_index >= _signs_from
+	_pool[index].omni_range = SIGN_RANGE if sign_light else LIGHT_RANGE
 
 
 ## Sorts the sources into the grid buckets once.

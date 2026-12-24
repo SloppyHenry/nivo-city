@@ -66,6 +66,8 @@ const FLAT_M: f32 = 0.15;
 const LOW_M: f32 = 4.0;
 const BAND_Y: [f32; 2] = [2.75, 5.5];
 const BAND_M: [f32; 2] = [2.5, 0.75];
+/// A shop sign needs no more height than this (m).
+const BAND_MAX: f32 = 1.25;
 const BLADE_M: [f32; 2] = [3.5, 14.0];
 /// Billboards: lowest edge, smallest and largest size (m).
 const BOARD_Y: f32 = 6.0;
@@ -150,8 +152,7 @@ fn corners(p: &Picture, edges: &[Spot]) -> Vec<Spot> {
     let mut out = Vec::new();
     for e in edges {
         let top = p.row(e.y[0] - CELL * 0.5);
-        let column = |u: f32| ((u - p.u(0)) / CELL).round().max(0.0) as usize;
-        for i in [column(e.u[0] + CELL * 0.5), column(e.u[1] - CELL * 0.5)] {
+        for i in [p.column(e.u[0] + CELL * 0.5), p.column(e.u[1] - CELL * 0.5)] {
             let mut deep = e.out;
             let mut low = top;
             while low > p.row(LOW_M) {
@@ -267,7 +268,23 @@ fn band(p: &Picture) -> Option<Spot> {
             last = now;
         }
     }
-    best
+    best.map(|s| taller(p, s))
+}
+
+/// Lets a band grow upward over dark, flat wall, so a sign knows how high it may be.
+fn taller(p: &Picture, mut s: Spot) -> Spot {
+    let (a, b) = (p.column(s.u[0] + CELL * 0.5), p.column(s.u[1] - CELL * 0.5));
+    let mut j = p.row(s.y[1] + CELL * 0.5);
+    while j < p.ny
+        && s.y[1] - s.y[0] < BAND_MAX
+        && (a..=b).all(|i| {
+            p.glow(i, j) == Glow::None && p.depth(i, j).is_some_and(|d| (d - s.out).abs() < WALL_M)
+        })
+    {
+        s.y[1] += CELL;
+        j += 1;
+    }
+    s
 }
 
 /// The largest blank, dark rectangle of a wall.

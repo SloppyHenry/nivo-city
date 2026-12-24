@@ -262,7 +262,12 @@ fn tubes(w: &mut Work, level: &Level, share: f32, out: &mut Plan) {
     }
     rings.retain(|r| r.1 >= RING_LONG);
     rings.sort_by(|a, b| b.0.total_cmp(&a.0));
-    rings.truncate(level.rings.max(1));
+    // The highest edge shapes the skyline, the lowest is the one seen from the street.
+    if rings.len() > 2 {
+        let low = rings.remove(rings.len() - 1);
+        rings.insert(1, low);
+    }
+    rings.truncate(level.rings.max(1.0) as usize);
     if want {
         for (n, ring) in rings.iter().enumerate() {
             let color = if n % 2 == 0 { w.main } else { w.accent };
@@ -336,7 +341,9 @@ fn signs(w: &mut Work, level: &Level, share: f32, motifs: &[Motif], out: &mut Pl
     }
     if band && let Some(s) = of(w.model, Kind::Band).first() {
         let long = s.u[1] - s.u[0];
-        let high = (long * 0.9 / 4.0).clamp(BAND_HIGH[0], BAND_HIGH[1]);
+        let high = (long * 0.9 / 4.0)
+            .min((s.y[1] - s.y[0]) * 0.92)
+            .clamp(BAND_HIGH[0], BAND_HIGH[1]);
         if let Some(motif) = w.motif(motifs, "band") {
             let low = s.y[0] + (s.y[1] - s.y[0]) * 0.5;
             let mid = [(s.u[0] + s.u[1]) * 0.5, low, s.out + GAP];

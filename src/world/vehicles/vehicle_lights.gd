@@ -17,7 +17,7 @@ const LAMP_FRONT: float = 1.9
 ## Tail light spot: width, length, opacity.
 const REAR_WIDTH: float = 2.0
 const REAR_LENGTH: float = 1.5
-const REAR_OPACITY: float = 0.4
+const REAR_OPACITY: float = 0.28
 ## Tail light energy when decelerating and in normal operation.
 const BRAKE_FACTOR: float = 2.5
 const PLAIN_ENERGY: float = 1.0
