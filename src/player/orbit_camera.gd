@@ -32,8 +32,9 @@ const GROW_RATE := 6.0
 const SHOULDER_SIDE := 0.62
 const SHOULDER_DIST := 2.1
 const RIDING_UP := 0.2
-## Closer to the figure than this (m) it would fill the picture ([method crowds]).
-const CROWDED := 1.0
+## Closer to the figure than this (m) it would fill the picture and is not drawn.
+const CROWDED := 0.65
+const CROWDED_RIDING := 1.0
 ## How quickly [method turn_to] gets there, when it has arrived and what stops it (rad).
 const TURN_RATE := 3.5
 const TURNED := 0.003
@@ -103,9 +104,10 @@ func set_first_person(on: bool) -> void:
 	_current = MIN_CLIPPED if on else distance
 
 
-## Whether the figure stands so close in front of the camera that it hides the view.
-func crowds() -> bool:
-	return not first_person and _current < CROWDED
+## Whether the figure around [param pivot] would hide the view.
+func hides_figure(pivot: Vector3) -> bool:
+	var least := CROWDED_RIDING if riding else CROWDED
+	return first_person or global_position.distance_to(pivot) < least
 
 
 func zoom(steps: float) -> void:

@@ -145,7 +145,7 @@ func _to_next(train: Object, section: int) -> bool:
 		old = _at()
 		if not shot and train.stop < 0 and Time.get_ticks_msec() - begun > 22000:
 			shot = true
-			await _shot("fahrt_%d" % section, train.cars[1] * Vector3(0, 1.5, -6.0))
+			await _shot("fahrt_%d" % section, train.cars[1] * Vector3(-0.2, 1.3, 6.0))
 			await _view("tunnel_%d" % section, train, Vector3(0, 2, -24), Vector3(0, 1, -60))
 			old = _at()
 		if train.stop >= 0 and train.stop != from and train.door >= 1.0:
