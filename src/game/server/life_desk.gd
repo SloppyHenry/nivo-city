@@ -35,6 +35,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return ResidentDesk.answer(core, msg, player)
 	if InstrumentDesk.handles(type):
 		return InstrumentDesk.answer(core, msg, player)
+	if ParkingDesk.handles(type):
+		return ParkingDesk.answer(core, msg, player)
 	if NightDesk.handles(type):
 		return NightDesk.answer(core, msg, player)
 	if type == LifeMessage.HANDY_AENDERN:

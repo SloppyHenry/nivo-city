@@ -12,7 +12,7 @@ static var _material: ShaderMaterial
 
 ## Returns [mesh] as a single surface; unchanged if a material doesn't fit
 ## (texture, foreign type) or only one surface exists. Clear glass
-## ([method PropModels.is_clear_glass]) stays a surface of its own.
+## ([method PropModels.is_clear_glass]) and tiled pictures ([SurfaceRelief]) stay surfaces of their own.
 static func merge(mesh: ArrayMesh) -> ArrayMesh:
 	if mesh.get_surface_count() < 2:
 		return mesh
@@ -22,11 +22,11 @@ static func merge(mesh: ArrayMesh) -> ArrayMesh:
 		ArrayMesh.ARRAY_COLOR: PackedColorArray(),
 		ArrayMesh.ARRAY_INDEX: PackedInt32Array(),
 	}
-	var glass: Array[int] = []
+	var own: Array[int] = []
 	for i: int in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i)
-		if PropModels.is_clear_glass(mat):
-			glass.append(i)
+		if PropModels.is_clear_glass(mat) or SurfaceRelief.is_tiled(mat):
+			own.append(i)
 			continue
 		var std := mat as StandardMaterial3D
 		if mat != GlbFlattener.plain_material() and (std == null or std.albedo_texture != null):
@@ -39,7 +39,7 @@ static func merge(mesh: ArrayMesh) -> ArrayMesh:
 	var merged := ArrayMesh.new()
 	merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	merged.surface_set_material(0, material())
-	for i: int in glass:
+	for i: int in own:
 		merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(i))
 		merged.surface_set_material(merged.get_surface_count() - 1, mesh.surface_get_material(i))
 	return merged
