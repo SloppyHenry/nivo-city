@@ -9,12 +9,14 @@ const NOON := 900.0
 ## 19:36, the hall fills.
 const DOORS := 1356.0
 ## What is left out in turns when measuring, how often, frames to settle and frames measured.
-const PARTS: Array[String] = ["ohne Menge", "ohne Figuren", "ohne Publikum", "ohne Halle"]
+const PARTS: Array[String] = ["ohne Menge", "ohne Figuren", "ohne Publikum"]
 const ROUNDS := 25
 const SETTLE := 6
 const PER_ROUND := 20
 ## Where the arena is tried out while the map has none.
 const SPOT := {"typ": Arena.PROP, "x": 551.5, "z": -264.0, "rot": 90.0}
+## Views whose frame time is measured.
+const TIMED: Array[String] = ["saal_hinten", "rang", "buehne", "menge"]
 ## Pictures: name, eye and goal in the hall's space.
 const VIEWS := {
 	"vorplatz": [Vector3(18, 7, -104), Vector3(0, 14, -40)],
@@ -93,7 +95,7 @@ func _pictures() -> void:
 		_view(label)
 		await _wait(5.0)
 		await _save(label)
-		if not menu and not OS.get_cmdline_user_args().has("bilder"):
+		if label in TIMED and not menu and not OS.get_cmdline_user_args().has("bilder"):
 			await _times(label)
 	_time(SUPPORT)
 	_view("saal_hinten")
@@ -179,8 +181,7 @@ static func _load() -> String:
 
 func _leave_out(show: ArenaShow, part: String) -> void:
 	var audience := show.audience
-	_hall.visible = part != "ohne Halle"
-	var all := part == "alles" or part == "ohne Halle"
+	var all := part == "alles"
 	audience.get_node("Menge").visible = all or part == "ohne Figuren"
 	for n: Node in audience.get_children():
 		if n is NightFigure:
