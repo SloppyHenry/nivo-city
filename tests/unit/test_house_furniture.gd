@@ -105,6 +105,14 @@ func test_parts_that_are_off_are_left_out() -> void:
 	root.free()
 
 
+func test_frames_show_the_picture_of_their_place() -> void:
+	var frame := StandardMaterial3D.new()
+	frame.resource_name = InteriorPiece.PICTURE + "gibt_es_nicht"
+	assert_eq(InteriorPiece._picture(frame, ""), frame, "no such picture yet")
+	assert_true(InteriorPiece._picture(frame, "film_neonfalken").albedo_texture != null)
+	assert_true(InteriorPiece._picture(frame, "deckel_acht").albedo_texture != null)
+
+
 func _hang_all(groups: Array, parent: Node3D, lights: Array) -> HouseFurniture:
 	var node := HouseFurniture.hang(groups, parent, lights)
 	var end := Time.get_ticks_msec() + 20000

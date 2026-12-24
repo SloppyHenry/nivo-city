@@ -9,7 +9,9 @@ const SHADER: Shader = preload("res://src/world/interiors/pieces/piece.gdshader"
 ## Name part of the surface that carries the picture of a frame ("vx_bild_<motif>").
 const PICTURE := "vx_bild_"
 const PICTURE_LOOKS := "res://assets/materials/pictures/%s.tres"
-const PICTURES := "res://assets/textures/bilder/%s.png"
+const PICTURES: Array[String] = [
+	"res://assets/textures/bilder/%s.png", "res://assets/textures/bilder/%s.webp"
+]
 ## Pieces lower or thinner than this are walked over or past (carpets, pictures) (m).
 const SOLID_HEIGHT := 0.1
 const SOLID_WIDTH := 0.12
@@ -93,8 +95,11 @@ static func _picture(frame: StandardMaterial3D, motif: String) -> StandardMateri
 		motif = frame.resource_name.trim_prefix(PICTURE)
 	if ResourceLoader.exists(PICTURE_LOOKS % motif):
 		return load(PICTURE_LOOKS % motif) as StandardMaterial3D
-	var file := PICTURES % motif
-	if not ResourceLoader.exists(file):
+	var file := ""
+	for kind: String in PICTURES:
+		if ResourceLoader.exists(kind % motif):
+			file = kind % motif
+	if file.is_empty():
 		return frame
 	var out := frame.duplicate() as StandardMaterial3D
 	out.albedo_color = Color.WHITE
