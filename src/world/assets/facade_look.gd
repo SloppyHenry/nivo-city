@@ -1,7 +1,7 @@
 class_name FacadeLook
 extends RefCounted
 ## Own glow for the facades of single models that the common one ([method
-## BuildingAssets.brighten_windows]) would blow out: large panes keep the shades of the model
+## WindowGlow.brighten]) would blow out: large panes keep the shades of the model
 ## (they hint at the room behind them) and glow softly, bright sign boards stay readable.
 ## Also used for the mid and far stage. Main thread only.
 
@@ -31,7 +31,7 @@ static func _made_for(mat: StandardMaterial3D, look: Dictionary) -> StandardMate
 		return _made[mat]
 	var out := mat
 	var signs: Dictionary = look["signs"]
-	if mat.resource_name.contains(BuildingAssets.WINDOW_LIGHT):
+	if mat.resource_name.contains(WindowGlow.NAME):
 		out = _pane(mat, look)
 	elif signs.has(mat.resource_name):
 		out = mat.duplicate() as StandardMaterial3D

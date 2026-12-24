@@ -110,6 +110,7 @@ PACKAGE_GROUPS = {
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
+    "nivocity-wachen": "wachen",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",

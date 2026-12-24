@@ -146,6 +146,9 @@ fn umzuege(typ: &str, moebel: &[Stueck]) -> Vec<Umzug> {
 /// Pieces of a bought flat that stand in a wall or built-in unit now: the nearest free
 /// spot, else taken out (returned with what stood on them).
 fn ausweichen(stand: &mut WohnungStand) -> Vec<Stueck> {
+    if super::wohnung_waende::ist_heim(&stand.typ) {
+        return Vec::new();
+    }
     let sperren = super::wohnung_raum::sperren(&stand.typ);
     let spec = kat::raum(&stand.typ);
     let mut raus = Vec::new();

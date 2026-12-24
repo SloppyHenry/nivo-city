@@ -121,7 +121,7 @@ pub fn sperren(typ: &str) -> Sperren {
 /// flight of stairs, above which the ceiling is open.
 fn decken_hindernisse(typ: &str) -> Vec<[f64; 4]> {
     let Some(g) = plan(typ) else {
-        return Vec::new();
+        return super::wohnung_waende::feste(typ).decke;
     };
     let (mx, mz) = (g.breite * 0.5, g.tiefe * 0.5);
     let oben = unterseite(&g);
@@ -137,10 +137,10 @@ fn decken_hindernisse(typ: &str) -> Vec<[f64; 4]> {
 }
 
 /// Inner walls and built-in units of a bought apartment as floor rectangles in room
-/// coordinates `[x0, z0, x1, z1]` (none for other models). Furniture must stay clear of them.
+/// coordinates `[x0, z0, x1, z1]`, else the fixed walls. Furniture must stay clear of them.
 pub fn hindernisse(typ: &str) -> Vec<[f64; 4]> {
     let Some(g) = plan(typ) else {
-        return Vec::new();
+        return super::wohnung_waende::feste(typ).boden;
     };
     let (mx, mz) = (g.breite * 0.5, g.tiefe * 0.5);
     let innen = |b: &layout::Block| {
@@ -267,7 +267,7 @@ mod tests {
             !hindernisse(&typ_mit_masse(ADR, 12.0, 11.0)).is_empty(),
             "bath, walls"
         );
-        assert!(hindernisse("innen/wohnen/loft").is_empty());
+        assert!(hindernisse("innen/wohnen/wg_zimmer").is_empty());
         assert!(ohne_masse(&typ_von(ADR), &typ_mit_masse(ADR, 12.0, 11.0)));
         assert!(raum("wohnung:x~1x").is_none());
     }

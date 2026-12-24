@@ -40,7 +40,7 @@ pub struct BayRule {
     pub out: [f32; 2],
     /// Height of the floor.
     pub floor: f32,
-    /// Distance from the centre of the bay to the gate.
+    /// Distance from the centre of the bay to the gate, without one to the front of the plot.
     pub door: f32,
     /// Name ending of the gate node and how far it goes up; without a gate empty.
     #[serde(default)]
