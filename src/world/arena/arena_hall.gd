@@ -106,14 +106,14 @@ func build(root: Node3D) -> void:
 		var shape := (n as CollisionShape3D).shape as ConcavePolygonShape3D
 		if shape != null:
 			shape.backface_collision = true
-	for l: Dictionary in _list(extras.get("licht_json", "")):
-		_add_to(str(l["abschnitt"]), _lamp(l))
 	light = ArenaLight.new()
 	add_child(light)
 	for lamp: OmniLight3D in light.hall:
 		_add_to("saal", lamp)
 	for lamp: OmniLight3D in light.foyer:
 		_add_to("foyer", lamp)
+	for l: Dictionary in _list(extras.get("licht_json", "")):
+		_add_to(str(l["abschnitt"]), _lamp(l))
 	var yard := ArenaYard.create(_list(extras.get("fahrzeuge_json", "")))
 	add_child(yard)
 	_add_to("lieferhof", yard)
