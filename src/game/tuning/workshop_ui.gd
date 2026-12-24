@@ -15,6 +15,7 @@ enum Phase { AUTO, GRUPPE, UNTER }
 const PLATE_MAX := 8
 
 var stage := WorkshopStage.new()
+var mixer := WorkshopMixer.new()
 var cash: int = 0
 var _typ: StringName = VehicleModels.PLAYER_TYPE
 var _cars := WorkshopCars.new()
@@ -28,6 +29,8 @@ var _car := 0
 var _group := 0
 var _sub := 0
 var _view: Dictionary = {}
+## Colour field that is being mixed freely, also while its colour is one of the swatches.
+var _free := ""
 
 
 ## Opens with the stored build [param owned] of the driven car (factory paint [param color])
@@ -79,6 +82,7 @@ func _ready() -> void:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(picture)
 	_view = WorkshopView.build(self)
+	mixer.mixed.connect(_mix)
 	_render()
 
 
@@ -115,9 +119,21 @@ func step_choice(d: int) -> void:
 func pick(i: int) -> void:
 	var list := WorkshopCatalog.choices(_field(), _typ)
 	var value: Variant = list[i]["wert"]
+	_free = _field() if list[i].has("frei") else ""
+	if not _free.is_empty():
+		var now := str(_plan.get(_field(), ""))
+		value = now if not now.is_empty() else WorkshopMixer.START
 	if _field() == "hoehe" and int(value) < 2 and int(_plan.get("fahrwerk", 0)) < 2:
 		value = 2
 	_plan[_field()] = value
+	stage.show_plan(_plan)
+	_render()
+
+
+## The bars show another colour.
+func _mix(color: String) -> void:
+	_free = _field()
+	_plan[_field()] = color
 	stage.show_plan(_plan)
 	_render()
 
@@ -183,10 +199,13 @@ func buy() -> void:
 
 
 func _chosen(list: Array[Dictionary]) -> int:
+	var free := list.size() - 1 if not list.is_empty() and list[-1].has("frei") else -1
+	if free >= 0 and _free == _field():
+		return free
 	for i: int in list.size():
 		if list[i]["wert"] == _plan.get(_field(), list[0]["wert"]):
 			return i
-	return 0
+	return free if free >= 0 and not str(_plan.get(_field(), "")).is_empty() else 0
 
 
 ## Open changes: [[title, price]].
@@ -239,6 +258,8 @@ func view_state() -> Dictionary:
 		var list := WorkshopCatalog.choices(_field(), _typ)
 		out["wahl"] = list
 		out["gewaehlt"] = _chosen(list)
+		out["frei"] = not list.is_empty() and list[out["gewaehlt"]].has("frei")
+		out["wert"] = _plan.get(_field(), "")
 	match _phase:
 		Phase.AUTO:
 			out["name"] = WorkshopCars.name_of(_typ)
@@ -253,6 +274,9 @@ func _input(event: InputEvent) -> void:
 	if not visible or WorkshopView.typing(_view):
 		return
 	var handled := true
+	if mixer.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_left"):
 		step_carousel(-1)
 	elif event.is_action_pressed("ui_right"):

@@ -1,10 +1,13 @@
-// Vinyl over the paint of a tuned car (second pass, CarVinyl): draws only the pattern and
-// leaves the paint elsewhere. Everything is computed in the car's frame (metres, front at -z,
+// Finish and vinyl over the paint of a tuned car (second pass, CarVinyl): draws the pattern
+// and, from metallic up, the finish; other paint is left as it is. Everything is computed in the car's frame (metres, front at -z,
 // left at -x) on a small grid, so it stays blocky and runs across doors and hood.
 shader_type spatial;
 render_mode cull_disabled;
 
-uniform int muster = 1;
+uniform int muster = 0;
+// Finish as in the build plan and the colour of the paint below.
+uniform int finish = 0;
+uniform vec4 grund : source_color = vec4(1.0);
 uniform vec4 farbe : source_color = vec4(1.0);
 uniform float rau = 0.35;
 uniform float metall = 0.1;
@@ -23,6 +26,7 @@ uniform mat4 vom_auto = mat4(1.0);
 instance uniform vec3 versatz = vec3(0.0);
 
 #include "res://assets/shaders/vehicle_dents.gdshaderinc"
+#include "res://assets/shaders/car_coat.gdshaderinc"
 
 const float PIXEL = 0.05;
 // N, I, V, O as 5 x 5 bitmaps, one row per int, highest bit left.
@@ -127,13 +131,23 @@ void fragment() {
 		an = step(0.52, w) + step(0.66, w);
 	}
 	if (an < 0.5) {
-		discard;
+		if (finish < 2) {
+			discard;
+		}
+		vec3 blick = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
+		Coat c = coat(finish, grund.rgb, ort, blick, clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+		ALBEDO = c.farbe * (1.0 - 0.75 * schaden);
+		EMISSION = c.schein * (1.0 - schaden);
+		ROUGHNESS = mix(rau, 0.95, schaden);
+		METALLIC = metall * (1.0 - schaden);
+	} else {
+		vec3 ton = farbe.rgb;
+		if (an > 1.5) {
+			ton = muster == 3 ? mix(ton, vec3(1.0, 0.8, 0.15), 0.75) : ton * 0.45;
+		}
+		// Foil: on chrome it stays a plain colour, so the pattern stands out.
+		ALBEDO = ton * (1.0 - 0.75 * schaden);
+		ROUGHNESS = max(rau, 0.3);
+		METALLIC = min(metall, 0.4);
 	}
-	vec3 ton = farbe.rgb;
-	if (an > 1.5) {
-		ton = muster == 3 ? mix(ton, vec3(1.0, 0.8, 0.15), 0.75) : ton * 0.45;
-	}
-	ALBEDO = ton * (1.0 - 0.75 * schaden);
-	ROUGHNESS = rau;
-	METALLIC = metall;
 }

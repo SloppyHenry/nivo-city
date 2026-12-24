@@ -89,6 +89,22 @@ fn preise_summieren_sich() {
 }
 
 #[test]
+fn die_neuen_lacke_stehen_hinten() {
+    let w = Bauplan::werk();
+    for (finish, preis) in [(1, 300), (2, 900), (3, 1_600), (4, 700), (5, 3_200)] {
+        let n = Bauplan {
+            finish,
+            lack: "#1e90a7".into(),
+            ..w.clone()
+        };
+        assert_eq!(pruefen(&n), Ok(()), "any colour goes with finish {finish}");
+        assert_eq!(kosten(&w, &n), LACK_PREIS + preis);
+    }
+    let fremd = Bauplan { finish: 6, ..w };
+    assert_eq!(pruefen(&fremd), Err(Ungueltig::Wert));
+}
+
+#[test]
 fn mehr_motor_zieht_staerker_und_verbraucht_mehr() {
     let w = Bauplan::werk();
     let stark = fahrwerte(&Bauplan {
