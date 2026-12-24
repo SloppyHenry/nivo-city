@@ -153,9 +153,7 @@ func _to_the_car() -> void:
 	_check("draußen steht der Micro", own != null and own.model.typ == WANTED)
 	if own == null:
 		return
-	# On the kerb side: on the lane the traffic would stop between figure and car.
-	var beside := own.position - own.basis.x.normalized() * 1.9
-	_modes.put(Vector2(beside.x, beside.z), 0.0, 1)
+	_to_the_kerb(own)
 	await _until(func() -> bool: return not _modes.indoors)
 	await _wait(1.5)
 	_look_at(own.position)
@@ -215,6 +213,8 @@ func _reload() -> void:
 	print("SPIELWEG nach dem Laden %.1f m daneben" % own.position.distance_to(stood))
 	_check("Auto am alten Platz", own.position.distance_to(stood) < 1.0)
 	_parts(own, "nach dem Laden")
+	_to_the_kerb(own)
+	await _wait(1.5)
 	_look_at(own.position)
 	await _wait(0.5)
 	await _shot("8_geladen")
@@ -224,6 +224,12 @@ func _reload() -> void:
 	if _drive.car != null:
 		_parts(_drive.car, "gefahren nach dem Laden")
 	_failed.erase("Neuladen abgebrochen")
+
+
+## Beside [param own] on the kerb side: on the lane the traffic would stop between them.
+func _to_the_kerb(own: PlayerCar) -> void:
+	var beside := own.position - own.basis.x.normalized() * 1.9
+	_modes.put(Vector2(beside.x, beside.z), 0.0, 1)
 
 
 func _parts(car: PlayerCar, when: String) -> void:
