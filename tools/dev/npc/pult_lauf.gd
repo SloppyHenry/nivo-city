@@ -58,7 +58,7 @@ func _desk(v: NightVenues.Venue, show: LightShow, play: StagePlay, sound: HallSo
 	await _press(KEY_R)
 	await _wait(3.0)
 	_check(sound._now == HallSound.USUAL, "R: Klang wieder normal")
-	_check(_use.escape_close(), "Esc verlässt das Pult")
+	await _pad_run(show, play)
 	await _wait(1.0)
 	_check(_modes.avatar.camera.current, "Blick wieder bei der Figur")
 	_check(not play.is_open() and play.link.light(v.id).is_empty(), "Automatik nach dem Weggehen")
@@ -80,6 +80,36 @@ func _sound(play: StagePlay, sound: HallSound) -> void:
 	_check(absf(sound._tone.get_band_gain_db(0) - 5.0) < 0.6, "Bass angehoben")
 	_check(absf(AudioServer.get_bus_volume_db(bus) + 6.0) < 0.2, "halbe Lautstärke")
 	_check(AudioServer.is_bus_effect_enabled(bus, 2), "Echo an")
+
+
+## The same with a gamepad; B leaves the desk.
+func _pad_run(show: LightShow, play: StagePlay) -> void:
+	play.card._scenes[0].pressed.emit()
+	await _wait(0.8)
+	await _pad(JOY_BUTTON_LEFT_SHOULDER)
+	_check(play.card.scene_index() == 4, "LB: Szene davor (%d)" % play.card.scene_index())
+	await _pad(JOY_BUTTON_Y)
+	_check(show.scene == "Blackout", "Y: " + show.scene)
+	await _pad(JOY_BUTTON_Y)
+	play.card._sliders["ton/bass"].grab_focus()
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	_check(play.card._sliders["ton/bass"].value == 1.0, "Steuerkreuz: Bass")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	var focus := get_viewport().gui_get_focus_owner()
+	_check(focus == play.card._sliders["ton/mitten"], "Steuerkreuz: nächster Regler")
+	await _pad(JOY_BUTTON_B)
+	await _wait(0.8)
+	_check(not _use.is_seated(), "B verlässt das Pult")
+
+
+func _pad(button: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		Input.parse_input_event(event)
+		await _wait(0.1)
+	await _wait(0.8)
 
 
 func _press(code: Key) -> void:

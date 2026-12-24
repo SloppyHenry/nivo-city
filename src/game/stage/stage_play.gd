@@ -4,8 +4,10 @@ extends Node
 ## shows its controls, for mouse, keyboard and pad. Presses go to the server at once, sliders a
 ## few times a second.
 
-## Pause between two changes sent (s).
-const SEND_S := 0.15
+## Pause between two changes sent (s); [constant StageDesk.MOST_A_SECOND] lets them all through.
+const SEND_S := 0.12
+## Presses waiting at most; more are forgotten.
+const QUEUE := 6
 ## The view over the hall: this far above and in front of the feet at the desk (m), looking
 ## down so that the hall lies above the card (degrees).
 const EYE := Vector2(2.3, 0.9)
@@ -19,8 +21,9 @@ var show: LightShow
 var card := StageCard.new()
 var _view := Camera3D.new()
 var _desk: Dictionary = {}
-## Changes not sent yet.
+## Slider values not sent yet, and presses: [wish, position heard when pressing].
 var _wish: Dictionary = {}
+var _presses: Array[Array] = []
 var _until := 0.0
 
 
@@ -42,6 +45,7 @@ func _process(delta: float) -> void:
 	if now != _desk:
 		_desk = now
 		_wish = {}
+		_presses.clear()
 		if is_open():
 			var lift := show._rig != null and show._rig.can_lower()
 			card.open(StageDesk.reach(str(_desk["art"])), lift)
@@ -52,9 +56,7 @@ func _process(delta: float) -> void:
 	if not is_open():
 		return
 	_until -= delta
-	if _until <= 0.0 and not _wish.is_empty():
-		_send(_wish)
-		_wish = {}
+	_send_next()
 	card.show_state(link.desk(_desk["haus"], _desk["platz"]))
 	card.show_scene(show.scene)
 
@@ -141,19 +143,36 @@ func _change(part: String, key: String, value: Variant) -> void:
 			_wish[part] = {}
 		_wish[part][key] = value
 	else:
-		_send({part: {key: value}})
+		_press({part: {key: value}})
 
 
 func _automatic() -> void:
 	_wish = {}
 	card.forget()
-	_send({"auto": true})
+	_press({"auto": true})
 
 
-func _send(wish: Dictionary) -> void:
+## Presses go out one by one in their order, each with the beat it was meant for.
+func _press(wish: Dictionary) -> void:
+	if _presses.size() < QUEUE:
+		_presses.append([wish, show.heard.call(show._title)])
+	_send_next()
+
+
+func _send_next() -> void:
+	if _until > 0.0:
+		return
+	if not _presses.is_empty():
+		var press: Array = _presses.pop_front()
+		_send(press[0], press[1])
+	elif not _wish.is_empty():
+		_send(_wish, show.heard.call(show._title))
+		_wish = {}
+
+
+func _send(wish: Dictionary, heard: int) -> void:
 	_until = SEND_S
 	var desk := _desk
-	var heard: int = show.heard.call(show._title)
 	use.client.request(
 		func(id: int, me: String) -> Dictionary:
 			return StageMessage.change(id, me, desk, wish, heard)

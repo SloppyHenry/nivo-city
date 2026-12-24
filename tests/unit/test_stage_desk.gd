@@ -49,6 +49,17 @@ func test_the_dj_makes_room_and_only_who_stands_there_sets_anything() -> void:
 	assert_true(_refused(_wish(core, "anna", desk, {"licht": {"flamme": 1}})))
 
 
+func test_quick_presses_count_but_not_without_end() -> void:
+	var core := _core()
+	var desk := _take(core, "anna")
+	var last: Array[Dictionary] = []
+	for i: int in StageDesk.MOST_A_SECOND + 1:
+		var wish := {"licht": {"farbe": i % 3}}
+		last = core.handle(StageMessage.change(9, "anna", desk, wish, -1))
+		assert_eq(_refused(last), i == StageDesk.MOST_A_SECOND, str(i))
+	assert_false(_refused(_wish(core, "anna", desk, {"licht": {"farbe": 1}})), "a second later")
+
+
 func test_strobe_ends_and_leaving_brings_the_automatic_show_back() -> void:
 	var core := _core()
 	var desk := _take(core, "anna")

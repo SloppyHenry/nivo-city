@@ -7,8 +7,8 @@ extends RefCounted
 const NATIVE := &"ConsoleNative"
 const ERR_DESK := "pult"
 const META := &"pulte"
-## Changes of one desk come at most this often (ms).
-const PAUSE_MS := 60
+## Changes of one desk taken within a second; the network may bring several at once.
+const MOST_A_SECOND := 16
 ## Farther (ms) from the programme of the server a heard position isn't believed.
 const HEARD_MS := 2500
 ## A wish is never longer than this (characters).
@@ -39,8 +39,9 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var wish := JSON.stringify(msg["aenderung"])
 	var desk: Dictionary = _all(core).get(house, {}).get(key, {})
 	var now := now_ms(core)
-	var soon := now - int(desk.get("zuletzt", -PAUSE_MS))
-	if wish.length() > MOST or soon >= 0 and soon < PAUSE_MS:
+	var second := floori(now / 1000.0)
+	var count := int(desk.get("anzahl", 0)) + 1 if int(desk.get("sekunde", -1)) == second else 1
+	if wish.length() > MOST or count > MOST_A_SECOND:
 		return [GameMessage.error(ERR_DESK, "Einen Moment", msg)]
 	var art := str(venue.stands[int(key)]["art"])
 	var play := _music(core, house, int(msg["gehoert_ms"]))
@@ -54,7 +55,11 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	if not all.has(house):
 		all[house] = {}
 	all[house][key] = {
-		"wer": player.id, "roh": result["pult"], "offen": result["offen"], "zuletzt": now
+		"wer": player.id,
+		"roh": result["pult"],
+		"offen": result["offen"],
+		"sekunde": second,
+		"anzahl": count,
 	}
 	return _tell(core)
 
