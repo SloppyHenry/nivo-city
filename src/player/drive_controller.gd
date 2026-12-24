@@ -163,13 +163,18 @@ func build_car(color: Color, typ: StringName, pos: Vector2, yaw: float) -> Playe
 	return made
 
 
-## Puts the own car (parked) at [param pos] facing [param yaw]; builds it the first time.
-## Nothing happens while it is driven.
-func park_own(color: Color, pos: Vector2, yaw: float) -> void:
+## Puts the own car (parked) at [param pos] facing [param yaw]; builds it the first time and
+## when the player took another car ([param typ]). Nothing happens while it is driven.
+func park_own(
+	color: Color, pos: Vector2, yaw: float, typ: StringName = VehicleModels.PLAYER_TYPE
+) -> void:
 	if driving_own:
 		return
+	if own != null and own.model.typ != typ:
+		own.queue_free()
+		own = null
 	if own == null:
-		own = build_car(color, VehicleModels.PLAYER_TYPE, pos, yaw)
+		own = build_car(color, typ, pos, yaw)
 		own.name = "OwnCar"
 		own.park()
 	elif Vector2(own.position.x, own.position.z).distance_to(pos) > 0.5:

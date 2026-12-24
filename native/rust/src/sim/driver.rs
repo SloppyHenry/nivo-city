@@ -94,6 +94,10 @@ pub struct Driver {
     /// How much quicker this vehicle pulls away and brakes than an average car
     /// ([`crate::vehicle_dynamics::spec::Spec::accel_scale`]); 1 = average.
     pub perf: [f64; 2],
+    /// Cars (ids) it drives past although they stand in its way ([`super::knots`]).
+    pub past: Vec<i64>,
+    /// The car (id) whose turn it waits for at a junction, and for how long (s).
+    pub yields: (Option<i64>, f64),
 }
 
 /// `Math::move_toward`.
@@ -136,6 +140,8 @@ impl Driver {
             siren: false,
             aside: 0.0,
             perf: [1.0, 1.0],
+            past: Vec::new(),
+            yields: (None, 0.0),
         }
     }
 
@@ -203,7 +209,7 @@ impl Driver {
             self.shift_t = (self.shift_t + delta / SHIFT_TIME).min(1.0);
         }
         let p = &net.pieces[self.piece as usize];
-        let stop = self.must_stop(w) || self.wait_at_junction(w);
+        let stop = self.must_wait(delta, w);
         let yielding = if stop { None } else { self.yield_ahead(w) };
         let halt = if stop {
             Some(self.distance_to_stop(net))
