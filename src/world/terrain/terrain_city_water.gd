@@ -63,10 +63,18 @@ static func _city_beds(f: HeightField, verts: PackedVector3Array, side: int) -> 
 	for i: int in pts.size():
 		var ws := WaterSample.from_packed(s, i * WaterQuery.STRIDE)
 		var city := ws.wet() and absf(ws.level - WorldGround.Y_WATER) < 0.001
-		city = city and not f.is_water_at(pts[i].x, pts[i].y)
+		city = city and not _map_water(f, pts[i])
 		beds[i] = ws.bed if city else NAN
 		any = any or city
 	return beds if any else PackedFloat32Array()
+
+
+## Map water at [param p]; points beside the grid never are (the lake index keys -1).
+static func _map_water(f: HeightField, p: Vector2) -> bool:
+	var c := f.cell_of(p.x, p.y)
+	if c.x < 0 or c.y < 0 or c.x >= f.cols or c.y >= f.rows:
+		return false
+	return f.is_water_at(p.x, p.y)
 
 
 ## Point [param i] and its four grid neighbours all lie in city water (grid [param side] wide).
