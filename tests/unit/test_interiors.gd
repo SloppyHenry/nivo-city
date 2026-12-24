@@ -134,6 +134,15 @@ func test_lift_faces_lobby() -> void:
 	var m := _model(WOHN)
 	assert_eq(m.lift_facing.size(), 2)
 	assert_eq(m.lift_facing[0], Vector3(0, 0, -1), "Kabinentür zeigt in die Lobby.")
+
+
+## The cabin opens where the shaft has its doors, whatever room lies nearest.
+func test_lifts_open_toward_their_shaft_doors() -> void:
+	for key: String in ["hochhaeuser/podium", "hochhaeuser/mt_kasten", "stadtbauten/gruenderzeit"]:
+		var m := _model(key)
+		assert_true(m.lift_facing.size() > 0, key)
+		for side: Vector3 in m.lift_facing:
+			assert_eq(side, Vector3(0, 0, -1), key)
 	assert_true(m.lift_parts.has("kabine"), "Kabine aus dem GLB.")
 	assert_true(m.lift_parts.has_all(["tuer_l", "tuer_r", "anzeige", "ruf"]))
 
