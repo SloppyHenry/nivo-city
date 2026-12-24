@@ -129,4 +129,8 @@ func test_a_house_of_the_city() -> void:
 		var own := lights.filter(func(l: Dictionary) -> bool: return box.has_point(l["pos"]))
 		assert_true(own.size() >= 1, "light in every room")
 	assert_true(InteriorLights.most(lights) <= 28)
-	assert_eq(lights.filter(func(l: Dictionary) -> bool: return l["pos"].z < -6.0).size(), 0)
+	var places := lights.map(func(l: Dictionary) -> Vector3: return l["pos"])
+	var signs := m._lights.filter(func(l: Dictionary) -> bool: return "_neon" in str(l["name"]))
+	assert_true(signs.size() > 0)
+	for l: Dictionary in signs:
+		assert_false(places.has(l["pos"]), "a sign at the front does not shine inside")
