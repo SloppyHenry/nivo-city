@@ -167,13 +167,10 @@ func _to_the_car() -> void:
 	if _drive.car == null:
 		return
 	_parts(_drive.car, "gefahren")
-	var from := _drive.car.position
-	Input.action_press(&"car_forward")
-	await _wait(4.0)
+	var far := await _drive_off(&"car_forward")
 	await _shot("6_fahrt")
-	Input.action_release(&"car_forward")
-	var far := from.distance_to(_drive.car.position)
-	print("SPIELWEG gefahren %.1f m" % far)
+	if far <= 5.0:  # another car right ahead: the way back has to be free
+		far = maxf(far, await _drive_off(&"car_back"))
 	_check("Auto fährt", far > 5.0)
 	Input.action_press(&"car_brake")
 	await _wait(3.0)
@@ -224,6 +221,18 @@ func _reload() -> void:
 	if _drive.car != null:
 		_parts(_drive.car, "gefahren nach dem Laden")
 	_failed.erase("Neuladen abgebrochen")
+
+
+## Holds [param pedal] for four seconds; metres covered, and how close a parked car stood.
+func _drive_off(pedal: StringName) -> float:
+	var from := _drive.car.position
+	var parked: float = _modes.locked_near.call(Vector2(from.x, from.z))
+	Input.action_press(pedal)
+	await _wait(4.0)
+	Input.action_release(pedal)
+	var far := from.distance_to(_drive.car.position)
+	print("SPIELWEG %s %.1f m, geparktes Auto bei %.1f m" % [pedal, far, parked])
+	return far
 
 
 ## Beside [param own] on the kerb side: on the lane the traffic would stop between them.
