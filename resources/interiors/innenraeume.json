@@ -5,6 +5,14 @@
 		"ganz": true,
 		"tueren": [{"name": "bude", "x": 4.1, "z": -3.25, "richtung": [0, -1]}]
 	},
+	"freizeit/xxl_kino": {
+		"art": "lokal",
+		"ganz": true,
+		"tueren": [
+			{"name": "eingang_links", "x": 2.25, "z": 0.0, "richtung": [0, -1]},
+			{"name": "eingang_rechts", "x": -2.25, "z": 0.0, "richtung": [0, -1]}
+		]
+	},
 	"innen/justiz/polizeiwache": {
 		"art": "dienst",
 		"ganz": true,

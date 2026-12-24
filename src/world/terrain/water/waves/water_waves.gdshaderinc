@@ -5,11 +5,16 @@
 global uniform sampler2D wave_map : filter_linear, repeat_disable;
 global uniform vec4 wave_area;
 global uniform vec4 wave_info;
+// Hulls as they are drawn now, one per column ([WaveHull] holes): (x, z, half length, half beam)
+// and (bow x, z, level, length of the point).
+global uniform mat4 wave_hulls;
+global uniform mat4 wave_bows;
 
 // Height of the field turned into slope; slopes are bent softly towards WAVE_TOP so a steep
 // ring never tilts the normal so far that the reflection sits at its limit everywhere.
 const float WAVE_GAIN = 2.5;
 const float WAVE_TOP = 0.42;
+const float HULL_MARGIN = 0.08;
 // Rain: cell size in m, rings per cell and second, ring life, distance where they fade (m).
 const float RAIN_CELL = 0.55;
 const float RAIN_RATE = 0.7;
@@ -52,16 +57,24 @@ vec3 field_wave(vec3 w) {
 	return vec3(s, foam) * fade;
 }
 
-// 0 where a boat's hull holds the water out (no water inside the boat), else 1.
+// 0 where a boat's hull holds the water out (no water inside the boat), else 1. The hole has the
+// hull's pointed waterline, HULL_MARGIN smaller ([WaveHull] cut_in, CUT_MARGIN), and lies where
+// the boat is drawn in this very picture.
 float field_held(vec3 w) {
-	if (wave_info.x < 0.5) {
-		return 1.0;
+	for (int i = 0; i < 4; i++) {
+		vec4 c = wave_hulls[i];
+		vec4 f = wave_bows[i];
+		if (c.z <= 0.0 || abs(w.y - f.z) > 0.6) {
+			continue;
+		}
+		vec2 o = w.xz - c.xy;
+		float a = dot(o, f.xy);
+		float t = clamp((c.z - a) / f.w, 0.0, 1.0);
+		if (abs(a) < c.z - HULL_MARGIN && abs(dot(o, vec2(-f.y, f.x))) < c.w * t - HULL_MARGIN) {
+			return 0.0;
+		}
 	}
-	vec2 uv = (w.xz - wave_area.xy) / wave_area.z;
-	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || abs(w.y - wave_area.w) > 0.6) {
-		return 1.0;
-	}
-	return textureLod(wave_map, uv, 0.0).a;
+	return 1.0;
 }
 
 // One layer of rain rings: world slope at p.

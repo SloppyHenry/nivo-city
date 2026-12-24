@@ -1,7 +1,6 @@
 class_name ServerCore
 extends RefCounted
-## The server part of the game as pure logic: holds players, money and clock and decides.
-## [method handle] answers requests, [method tick] drives time. Only [GameHost] calls it.
+## The server part of the game as pure logic: [method handle] answers, [method tick] drives time.
 
 ## Room for UUID account IDs (36 characters) from the admin service or coordinator.
 const MAX_ID_LENGTH := 40
@@ -16,8 +15,7 @@ const ERR_FULL := "voll"
 const ERR_RATE := "zu_viele"
 const ERR_AVATAR := "avatar"
 const ERR_TOKEN := "token"
-## Maximum number of guests (the local player doesn't count).
-const MAX_GUESTS := 16
+const MAX_GUESTS := 16  # the local player doesn't count
 const MAX_KNOWN := 1000  # players a world remembers at most (names are free)
 
 var clock := GameClock.new()
@@ -45,8 +43,10 @@ var _minute: int = 0
 var _broadcast := PositionBroadcast.new()
 var profiles := ProfileBroadcast.new()
 var phones := PhonePresence.new()
+var city: CityLife = null  # the traffic guests take cars from ([TakenTraffic]); null = none
 var walls: FootprintGrid = null  # footprints of the city's buildings; null = unknown
 var mobil: MobilNet = null  # stations and routes ([MobilDesk]); null without streets
+var boats := BoatDesk.new()
 var taxi := TaxiTariff.new()  # set by the admin ([ServerSettingsFile], [TaxiDesk])
 var market: Dictionary = {}  # order market, section `markt` ([MarketDesk])
 var homes_state: Dictionary = {}  # furnished apartments, section `wohnungen` ([HomeDesk])
@@ -74,7 +74,6 @@ func handle(msg: Dictionary) -> Array[Dictionary]:
 	return _dispatch(msg, player)
 
 
-## Requests before login.
 func _open(msg: Dictionary, player_id: String) -> Array[Dictionary]:
 	match str(msg["typ"]):
 		GameMessage.HALLO:
@@ -112,8 +111,7 @@ func _dispatch(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 			return LifeDesk.answer(self, msg, player)
 
 
-## Advances time; on every new game minute the state goes to all connected players,
-## the other players' positions per [PositionBroadcast].
+## Advances time; on every new game minute the state goes to all connected players.
 func tick(delta: float) -> Array[Dictionary]:
 	_time += maxf(delta, 0.0)
 	clock.advance(delta)
@@ -122,6 +120,7 @@ func tick(delta: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = profiles.take()
 	out.append_array(_broadcast.tick(maxf(delta, 0.0), present))
 	out.append_array(phones.tick(self, present))
+	out.append_array(boats.tick(maxf(delta, 0.0), present))
 	if clock.minute() == _minute:
 		return out
 	_minute = clock.minute()
@@ -137,6 +136,7 @@ func leave(player_id: String) -> void:
 	if player == null or not player.connected:
 		return
 	player.sign_off()
+	boats.leave(player)
 	_broadcast.forget(player_id)
 	profiles.forget(player_id)
 	profiles.changed(player, online())  # their standing cars go
@@ -152,9 +152,8 @@ func restore_clock(section: Dictionary) -> void:
 ## IDs of the connected players.
 func connected_ids() -> Array[String]:
 	var out: Array[String] = []
-	for player: PlayerRecord in _players.values():
-		if player.connected:
-			out.append(player.id)
+	for player: PlayerRecord in online():
+		out.append(player.id)
 	return out
 
 
@@ -182,7 +181,8 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
-	out.merge({SwimRules.FLAG: 1, TakenCar.FLAG: 1})
+	var flags := {TakenCar.NUMBERS: int(city != null), BoatMessage.FLAG: int(boats.count() > 0)}
+	out.merge({SwimRules.FLAG: 1, TakenCar.FLAG: 1}.merged(flags))
 	return MusicDesk.with_view(out, self, player) if with_life else out
 
 
@@ -277,7 +277,7 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var mode := int(msg["modus"])
 	if not MovementRules.is_mode(mode):
 		return [GameMessage.error(ERR_MESSAGE, "Unbekannter Modus", msg)]
-	var no := MetroRules.refusal(player, msg, pos, mode, clock.seconds)
+	var no := boats.refusal(player, msg, pos, mode, clock.seconds)
 	if not no.is_empty():
 		return _reject(msg, player, no)
 	var known := MovementRules.checked(player, msg, free_jumps(player.id))

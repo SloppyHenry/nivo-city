@@ -14,6 +14,8 @@ var kind := "mission"
 var pick := 4.0
 var sel := -1
 var draft := PackedVector2Array()
+## Boat berth next to a point as (x, z, yaw), Vector3.INF without enough water.
+var berth_at: Callable = Callable()
 
 
 func press(p: Vector2) -> void:
@@ -32,6 +34,12 @@ func press(p: Vector2) -> void:
 			changed.emit()
 		return
 	var entry := MapPlaces.point(kind, p)
+	if kind == MapPlaces.BERTH:
+		var pose: Vector3 = berth_at.call(p) if berth_at.is_valid() else Vector3.INF
+		if pose == Vector3.INF:
+			message.emit("Hier ist kein Platz für ein Boot: tieferes Wasser am Ufer wählen")
+			return
+		entry = BoatBerths.mark(pose)
 	if _commit("Ort setzen", func() -> void: map.places.append(entry)):
 		sel = map.places.size() - 1
 		message.emit("%s gesetzt" % MapPlaces.LABELS.get(kind, kind))

@@ -62,6 +62,31 @@ func test_server_builds_no_visual_props_and_rests_without_guests() -> void:
 	city.free()
 
 
+## The way the server takes: every berth of the Neontal map has water, room for the hull and
+## land to step out on.
+func test_neontal_boats_are_ready() -> void:
+	var city := ServerCity.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(city)
+	city.build(MapSource.NEONTAL_DIR, func() -> float: return 12.0)
+	var map := MapStore.load_map(MapSource.NEONTAL_DIR)
+	# The test runner has no running tree: the ground never gets its _ready with the water.
+	WaterQuery.use_city(WorldGround.load_map(WorldGround.MAP), WorldGround.MIN_RIVER)
+	var core := ServerCore.new()
+	BoatDesk.share(core, map, city.life)
+	var berths := MapPlaces.of_kind(map, MapPlaces.BERTH).size()
+	assert_true(berths >= 6)
+	assert_eq(core.boats.count(), berths, "kein Liegeplatz fällt weg")
+	var probe := BoatPhysics.new()
+	probe.use_world(city.life.solids.native())
+	for nr: int in core.boats.count():
+		var at := core.boats.pose(nr)
+		probe.place(Vector2(at.x, at.y), at.z)
+		assert_eq(probe.exit_spot(Vector2(0.35, 0.3)).z, 1.0, "Ausstieg an Land: Boot %d" % nr)
+	MapSource.reset()
+	WaterQuery.reset()
+	city.free()
+
+
 func test_native_pack_matches_gdscript_pack() -> void:
 	if not LaneSim.active():
 		print("    (übersprungen: native Bibliothek nicht gebaut)")

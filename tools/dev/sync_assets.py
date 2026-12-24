@@ -29,6 +29,7 @@ MODELS = REPO / "assets" / "models"
 
 # Package -> target group (from the READMEs of the Blender packages).
 PACKAGE_GROUPS = {
+    "nivocity-kino": "freizeit",
     "neonpixel-altstadt": "altstadt",
     "neonpixel-bahnhofsviertel": "bahnhofsviertel",
     "neonpixel-baeume": "baeume",

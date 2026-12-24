@@ -84,9 +84,21 @@ static func _dogs(buf: StreamPeerBuffer) -> Dictionary:
 	return out
 
 
+## Cars missing from the traffic because players have them (optional section behind the dogs,
+## Rust `pack_taken`).
+static func _taken(buf: StreamPeerBuffer) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var n := buf.get_u16() if buf.get_available_bytes() >= 2 else 0
+	if buf.get_available_bytes() < n * 2:
+		return out
+	for _i: int in n:
+		out.append(buf.get_u16())
+	return out
+
+
 ## Counterpart of [method pack]: {"autos": {id: Vector4(x, y, z, heading)},
 ## "leute": {id: Vector4(x, z, heading, flags)}, "autoflags": {id: flags},
-## "hunde": {id: Vector2}}; {} on broken data
+## "hunde": {id: Vector2}, "weg": [ids]}; {} on broken data
 ## or an unknown version. Version 2 (one byte less each) is read with the extra bytes 0.
 static func unpack(data: PackedByteArray) -> Dictionary:
 	var buf := StreamPeerBuffer.new()
@@ -119,7 +131,9 @@ static func unpack(data: PackedByteArray) -> Dictionary:
 		if extra == 1:
 			flags |= buf.get_u8() << ACT_SHIFT
 		people[id] = Vector4(x, z, yaw, flags)
-	return {"autos": cars, "leute": people, "autoflags": car_flags, "hunde": _dogs(buf)}
+	var out := {"autos": cars, "leute": people, "autoflags": car_flags, "hunde": _dogs(buf)}
+	out["weg"] = _taken(buf)
+	return out
 
 
 static func to_text(data: PackedByteArray) -> String:

@@ -30,6 +30,8 @@ var _built: Dictionary = {}
 var _near := false
 var _blink := 0.0
 var _obstacle_wait := 0.0
+## The car last got into and its number in the traffic, until the server refuses it.
+var _asked: Array = []
 
 
 ## Puts the own car, the parked city cars and the other players' cars into [param world].
@@ -59,6 +61,7 @@ func _connect(hud: Node) -> void:
 	client.taxi_answered.connect(_on_answer)
 	client.parked_received.connect(others.set_spot)
 	client.car_received.connect(others.set_plan)
+	client.rejected.connect(_on_refused)
 	client.players_changed.connect(_on_players)
 	modes.car_entered.connect(_on_entered)
 	modes.car_left.connect(_on_left)
@@ -153,10 +156,32 @@ func _on_players(list: Array) -> void:
 func _on_entered(own: bool) -> void:
 	var taken := {} if own or not client.state.taken_net else TakenCar.of(drive.car)
 	var again := drive.parked == null
+	var number := drive.number if client.state.numbers_net and not own else -1
+	_asked = [drive.car, number]
 	client.request(
 		func(id: int, player: String) -> Dictionary:
-			return MobilMessage.board(id, player, own, taken, again)
+			return MobilMessage.board(id, player, own, taken, again, number)
 	)
+
+
+## Somebody else was faster ([TakenTraffic]): out again, and the car is gone.
+func _on_refused(code: String, text: String) -> void:
+	if code != TakenTraffic.ERR_GONE or _asked.is_empty():
+		return
+	var car: Variant = _asked[0]
+	var number: int = _asked[1]
+	_asked = []
+	if is_instance_valid(car) and car == drive.car:
+		drive.refused = true
+		modes.leave_car()
+	elif is_instance_valid(car) and car == drive.parked:
+		drive.parked.queue_free()
+		drive.parked = null
+	# In the traffic of this guest again; the server says whether and where it is to be seen.
+	TakenTraffic.restore(_life.vehicles, number)
+	var session := get_parent().get_node_or_null("GameSession") as GameSession
+	if session != null:
+		session.show_notice(text)
 
 
 func _on_left(own: bool, at: Vector2, yaw: float) -> void:

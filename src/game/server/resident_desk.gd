@@ -8,6 +8,8 @@ extends RefCounted
 const ERR := "bewohner"
 const REACH := 6.0
 const UNUSABLE := "Dieser Bewohner ist nicht in der Nähe"
+const NO_GIFT := "Das ist kein Geschenk"
+const THANKS := "Für mich? Danke, das ist lieb!"
 const NOT_HERE := "Hier gibt es keine Bewohner"
 
 ## The city whose crowd answers; set by [StreetDesk] (the server core knows no world).
@@ -35,6 +37,9 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	if not card is Dictionary or not _near(card, player):
 		return [GameMessage.error(ERR, UNUSABLE, msg)]
 	var fresh := RelationRules.know(player.beziehungen, key, core.wall_clock.call())
+	var given := gift(core, msg, player, key)
+	if not given.is_empty() and given[-1]["typ"] == GameMessage.FEHLER:
+		return given
 	var state := RelationRules.state(player.beziehungen, key)
 	var wish := str(crowd.call(&"ask_wish", player.id, i))
 	var out: Array[Dictionary] = [
@@ -48,11 +53,33 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			"beziehung": int(state.get("wert", 0)),
 			"wort": str(state.get("wort", "neutral")),
 			"neu": 1 if fresh else 0,
-			"wunsch": wish,
+			"wunsch": wish if given.is_empty() else THANKS,
 		}
 	]
+	out.append_array(given)
 	if fresh:
 		out.append(contact_news(core, player))
+	return out
+
+
+## Takes the present of [param msg] out of the inventory; [param key] likes the giver more by
+## what it is worth as a present. Empty without a present, one error if it does not work.
+static func gift(
+	core: ServerCore, msg: Dictionary, player: PlayerRecord, key: String
+) -> Array[Dictionary]:
+	var item := str(msg.get("geschenk", ""))
+	if item.is_empty():
+		return []
+	var worth := 0
+	for p: Dictionary in LifeDesk.view(core, player).get("inventar", []):
+		if str(p["id"]) == item:
+			worth = int(p.get("geschenk", 0))
+	if worth <= 0:
+		return [GameMessage.error(ERR, NO_GIFT, msg)]
+	var now: int = core.wall_clock.call()
+	var gone := LifeRules.item_action(player.leben, "wegwerfen", item, 1, now)
+	var out := LifeDesk.take(core, player, gone)
+	out.append_array(change(core, player, key, worth))
 	return out
 
 
