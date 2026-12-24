@@ -788,7 +788,7 @@
 				]
 			},
 			"bahnhofsviertel/motel": {
-				"height": 15.0,
+				"height": 15.5,
 				"rect": [
 					-15.38,
 					-3.75,
@@ -2147,7 +2147,7 @@
 				]
 			},
 			"chinatown/pagodenhaus": {
-				"height": 18.25,
+				"height": 12.75,
 				"rect": [
 					-4.37,
 					-5.62,
@@ -3353,7 +3353,7 @@
 				]
 			},
 			"koreatown/pc_bang": {
-				"height": 16.5,
+				"height": 15.25,
 				"rect": [
 					-4.5,
 					-5.5,
@@ -3992,7 +3992,7 @@
 				]
 			},
 			"vergnuegen/cocktailbar": {
-				"height": 12.75,
+				"height": 13.25,
 				"rect": [
 					-4.0,
 					-5.0,
@@ -4037,7 +4037,7 @@
 				]
 			},
 			"villen/villa_artdeco": {
-				"height": 13.0,
+				"height": 14.5,
 				"rect": [
 					-10.0,
 					-6.0,
@@ -4064,7 +4064,7 @@
 				]
 			},
 			"villen/villa_modern": {
-				"height": 9.25,
+				"height": 10.75,
 				"rect": [
 					-10.0,
 					-5.0,
