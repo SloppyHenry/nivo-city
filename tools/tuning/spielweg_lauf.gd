@@ -268,6 +268,8 @@ func _until(cond: Callable) -> void:
 
 
 func _shot(label: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	for i: int in 3:
 		await get_tree().process_frame
 	get_tree().root.get_texture().get_image().save_png(DIR + label + ".png")

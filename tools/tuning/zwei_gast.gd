@@ -177,7 +177,8 @@ func _say(step: String, car: Node3D, plan: Dictionary) -> void:
 	_cam.look_at_from_position(at + Vector3(3.6, 2.6, 5.2), at + Vector3.UP * 0.6)
 	_cam.make_current()
 	await create_timer(1.5).timeout
-	root.get_texture().get_image().save_png("%sBen_%s.png" % [DIR, step])
+	if DisplayServer.get_name() != "headless":
+		root.get_texture().get_image().save_png("%sBen_%s.png" % [DIR, step])
 	_mark("Ben_" + step, 1)
 
 
