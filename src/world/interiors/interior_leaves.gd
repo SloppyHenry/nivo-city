@@ -2,21 +2,25 @@ class_name InteriorLeaves
 extends RefCounted
 ## Inner door leaves of an authored building: stairwell doors (`_tuer_treppe_e<n>`), the
 ## doors along the hallways (`_tuer_e<n>_vorn0`, `_tuer_e<n>_hinten_l0`) and those between
-## the rooms of public buildings and shops (`_tuer_e<n>_saal`, `_laden_lager`, …). They are nodes of
-## their own in the model; [InteriorRoom] hangs those of its floor as [InteriorLeaf], the
-## city's near stage leaves them out.
+## the rooms of public buildings (`_tuer_e<n>_saal`, `_schalter`, …). Newer models name them
+## after any room; there every `_tuer_…` with `oeffnen_grad` that is no entrance counts.
+## They are nodes of their own in the model; [InteriorRoom] hangs those of its floor as
+## [InteriorLeaf], the city's near stage leaves them out.
 
 const PATTERN := (
 	"_tuer_(?:treppe_e(\\d+)|e(\\d+)_(?:vorn\\d+|hinten_[lr]\\d+|haupt|saal|schalter|sortierung"
-	+ "|gericht|wache|halle|ambulanz|notaufnahme"
-	+ "|(?:laden_lager|lobby_lounge|saal_saal|technik_technik)(?:_\\d+)?))$"
+	+ "|gericht|wache|halle|ambulanz|notaufnahme))$"
 )
+## Names of leaves that also need [constant ANGLE] (glazed balcony doors have none).
+const ANY_PATTERN := "(?<!_griff)_tuer_(?:treppe_e(\\d+)|e(\\d+)|(dach$))?"
+const ANGLE := "oeffnen_grad"
 ## Elevator parts ([InteriorLift] shows them); the near stage leaves them out as well.
 const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+_[lr]|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
 const NODE_NAME := "Tueren"
 const DEFAULT_ANGLE := 90.0
 
 static var _pattern := RegEx.create_from_string(PATTERN)
+static var _any_pattern := RegEx.create_from_string(ANY_PATTERN)
 static var _lift_pattern := RegEx.create_from_string(LIFT_PATTERN)
 
 
@@ -24,20 +28,24 @@ static var _lift_pattern := RegEx.create_from_string(LIFT_PATTERN)
 ## {name, etage, treppe, pos (hinge), mitte (from the hinge), winkel, mesh}.
 static func read(root: Node3D) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var outer := BuildingEntrances.door_suffixes(BuildingEntrances.read(root))
+	outer.append_array(BuildingAssets.LEAVES)
+	var extras := GlbMeta.extras(root)
+	var by_angle := extras.has("etagen") or extras.has("raeume")  # a house, no vehicle
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var hit := _pattern.search(node.name)
 		var mi := node as MeshInstance3D
+		var hit := _hit(mi, outer) if by_angle else _pattern.search(mi.name)
 		if hit == null or mi.mesh == null:
 			continue
 		var stairs := not hit.get_string(1).is_empty()
 		var center := mi.mesh.get_aabb().get_center()
-		var angle := float(GlbMeta.extras(mi).get("oeffnen_grad", DEFAULT_ANGLE))
+		var angle := float(GlbMeta.extras(mi).get(ANGLE, DEFAULT_ANGLE))
 		(
 			out
 			. append(
 				{
 					"name": String(mi.name),
-					"etage": int(hit.get_string(1) if stairs else hit.get_string(2)),
+					"etage": _floor(root, mi, hit),
 					"treppe": stairs,
 					"pos": InteriorModel._local_pos(root, mi),
 					"mitte": Vector3(center.x, 0.0, center.z),
@@ -48,6 +56,31 @@ static func read(root: Node3D) -> Array[Dictionary]:
 			)
 		)
 	return out
+
+
+## Match of an inner leaf, null for other parts and for the leaves in [param outer].
+static func _hit(mi: MeshInstance3D, outer: PackedStringArray) -> RegExMatch:
+	var hit := _pattern.search(mi.name)
+	if hit != null or not GlbMeta.extras(mi).has(ANGLE):
+		return hit
+	for suffix: String in outer:
+		if mi.name.ends_with(suffix):
+			return null
+	return _any_pattern.search(mi.name)
+
+
+## Floor index from the name; the roof door belongs to the top floor, others go by height.
+static func _floor(root: Node3D, mi: MeshInstance3D, hit: RegExMatch) -> int:
+	var named := hit.get_string(1) + hit.get_string(2)
+	if not named.is_empty():
+		return int(named)
+	var extras := GlbMeta.extras(root)
+	var top := maxi(int(extras.get("etagen", 1)) - 1, 0)
+	var height := float(extras.get("etagenhoehe_m", 0.0))
+	if top == 0 or height <= 0.0:
+		return 0
+	var y := InteriorModel._local_pos(root, mi).y
+	return clampi(int(floorf((y + 0.5) / height)), 0, top)
 
 
 ## Names of the inner leaves and elevator parts below [param root] (kept out of the near stage).

@@ -99,3 +99,43 @@ func test_doors_of_a_bought_flat_open_for_others_too() -> void:
 	leaf._process(0.0)
 	assert_false(leaf.is_open)
 	RevolvingDoors.focus = before
+
+
+## Newer houses name inner doors after any room: they count if they have an angle, unless an
+## entrance names them. A vehicle keeps its doors.
+func test_inner_doors_of_any_room_are_leaves() -> void:
+	var angle := {"oeffnen_grad": 90}
+	var root := _house(
+		{
+			"h_tuer_e2_labor_1": angle,
+			"h_tuer_dach": angle,
+			"h_tuer_zelle_1": angle,
+			"h_tuer_1": angle,
+			"h_griff_tuer_e2_labor_1": angle,
+			"h_tuer_e1_wohnen_l": {},
+			"h_tuer_eingang_l": angle,
+		}
+	)
+	var floors := {}
+	for leaf: Dictionary in InteriorLeaves.read(root):
+		floors[leaf["name"]] = leaf["etage"]
+	assert_eq(floors, {"h_tuer_e2_labor_1": 2, "h_tuer_dach": 3, "h_tuer_zelle_1": 0})
+	root.set_meta(&"extras", {})
+	assert_eq(InteriorLeaves.read(root).size(), 0, "no house")
+	root.free()
+
+
+## A house of four floors with one entrance (`tuer_1`) and a small box per name in [param parts].
+func _house(parts: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	var door := '[{"x": 0, "y": 5, "z": 0, "richtung": [0, 1, 0], "tueren": ["tuer_1"]}]'
+	var extras := {"etagen": 4, "etagenhoehe_m": 3.0, "eingaenge_json": door}
+	root.set_meta(&"extras", extras)
+	for id: String in parts:
+		var mi := MeshInstance3D.new()
+		mi.name = id
+		mi.mesh = BoxMesh.new()
+		mi.set_meta(&"extras", parts[id])
+		mi.position.y = 12.25 if id == "h_tuer_dach" else 0.25
+		root.add_child(mi)
+	return root
