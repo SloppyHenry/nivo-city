@@ -230,9 +230,8 @@ func _drive_off(pedal: StringName) -> float:
 	Input.action_press(pedal)
 	await _wait(4.0)
 	Input.action_release(pedal)
-	var far := from.distance_to(_drive.car.position)
-	print("SPIELWEG %s %.1f m, geparktes Auto bei %.1f m" % [pedal, far, parked])
-	return far
+	print("SPIELWEG %s, geparktes Auto bei %.1f m" % [pedal, parked])
+	return from.distance_to(_drive.car.position)
 
 
 ## Beside [param own] on the kerb side: on the lane the traffic would stop between them.
