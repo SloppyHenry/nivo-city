@@ -22,24 +22,12 @@ func start() -> void:
 	if _spot._near():
 		await _shop()
 		await _to_the_car()
+		await _reload()
 	print("SPIELWEG ERGEBNIS ", "ok" if _failed.is_empty() else "FEHLER %s" % [_failed])
 
 
 func _boot() -> bool:
-	var t_end := Time.get_ticks_msec() + 240000
-	while Time.get_ticks_msec() < t_end:
-		await get_tree().process_frame
-		_world = get_tree().current_scene
-		if _world == null or not _world.has_node("Werkstatt") or WorldLoadScreen.is_active():
-			continue
-		_modes = _world.get_node("PlayerModeSwitch")
-		_game = _world.get_node("InteriorGame")
-		_drive = _world.get_node("DriveController")
-		_client = _world.get_node("GameClient")
-		_spot = _world.get_node("Werkstatt")
-		if _client.state.welcomed:
-			break
-	if _spot == null or not _client.state.welcomed:
+	if not await _enter_world(null):
 		return false
 	if _modes.avatar == null:
 		var life := _world.find_child("CityLife", true, false) as CityLife
@@ -55,6 +43,28 @@ func _boot() -> bool:
 	await _until(func() -> bool: return _drive.own != null)
 	_check("eigenes Auto geparkt", _drive.own != null)
 	return true
+
+
+## Waits for a world other than [param old] and takes its parts.
+func _enter_world(old: Node) -> bool:
+	var before := old.get_instance_id() if old != null else 0
+	var t_end := Time.get_ticks_msec() + 240000
+	while Time.get_ticks_msec() < t_end:
+		await get_tree().process_frame
+		_world = get_tree().current_scene
+		if _world == null or _world.get_instance_id() == before:
+			continue
+		if not _world.has_node("Werkstatt") or WorldLoadScreen.is_active():
+			continue
+		_client = _world.get_node("GameClient")
+		if not _client.state.welcomed:
+			continue
+		_modes = _world.get_node("PlayerModeSwitch")
+		_game = _world.get_node("InteriorGame")
+		_drive = _world.get_node("DriveController")
+		_spot = _world.get_node("Werkstatt")
+		return true
+	return false
 
 
 ## Into the apartment if the game did not start there, then in front of the picture.
@@ -173,6 +183,40 @@ func _to_the_car() -> void:
 		_look_at(_drive.own.position)
 	await _wait(0.5)
 	await _shot("7_ausgestiegen")
+
+
+## Saves, loads the save into a new world and drives on with the same car.
+func _reload() -> void:
+	var plan := _client.state.car_plan.duplicate(true)
+	var garage := _client.state.garage.duplicate(true)
+	var cash := _client.state.cash
+	var stood := _drive.own.position
+	var game: GameSession = _world.get_node("GameSession")
+	_check("gespeichert", game.quick_save())
+	_check("Laden begonnen", game.quick_load())
+	if not await _enter_world(_world):
+		_check("Welt nach dem Laden", false)
+		return
+	await _until(func() -> bool: return _drive.own != null and _drive.own.shown_plan == plan)
+	await _wait(3.0)
+	_check("Bauplan nach dem Laden", _client.state.car_plan == plan)
+	_check("Garage nach dem Laden", _client.state.garage == garage)
+	_check("Bargeld nach dem Laden", _client.state.cash == cash)
+	var own := _drive.own
+	_check("Micro nach dem Laden", own != null and own.model.typ == WANTED)
+	if own == null:
+		return
+	print("SPIELWEG nach dem Laden %.1f m daneben" % own.position.distance_to(stood))
+	_check("Auto am alten Platz", own.position.distance_to(stood) < 1.0)
+	_parts(own, "nach dem Laden")
+	_look_at(own.position)
+	await _wait(0.5)
+	await _shot("8_geladen")
+	await _press(&"enter_car")
+	await _wait(1.0)
+	_check("sitzt nach dem Laden im eigenen Auto", _drive.car != null and _drive.driving_own)
+	if _drive.car != null:
+		_parts(_drive.car, "gefahren nach dem Laden")
 
 
 func _parts(car: PlayerCar, when: String) -> void:
