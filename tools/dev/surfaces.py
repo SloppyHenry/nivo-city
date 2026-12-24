@@ -28,6 +28,9 @@ normal_enabled = true
 normal_texture = ExtResource("2")
 texture_filter = 5
 """
+# Thin walls and floors of the arena are seen from both sides.
+BOTH_SIDES = ("arena_",)
+BOTH_SIDES_TEXT = "cull_mode = 2\n"
 # Godot adds what is missing here at its next import.
 IMPORT_TEXT = """[remap]
 
@@ -86,4 +89,6 @@ def _install(name: str, entry: dict, source: Path) -> None:
             text = IMPORT_TEXT.format("false" if relief else "true", 1 if relief else 0)
             settings.write_text(text, encoding="utf-8")
     text = MATERIAL_TEXT.format(name, entry["rauheit"])
+    if name.startswith(BOTH_SIDES):
+        text += BOTH_SIDES_TEXT
     (MATERIALS / (name + ".tres")).write_text(text, encoding="utf-8")

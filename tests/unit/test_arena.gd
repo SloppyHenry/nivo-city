@@ -125,6 +125,17 @@ func test_seats_come_from_the_list() -> void:
 	hall.free()
 
 
+## Railing closes the gap at the outer stairs of the foyer, on both sides and with the foyer.
+func test_gap_beside_the_stairs_is_closed() -> void:
+	var hall := _hall()
+	var rails := hall.get_node("Gelaender") as Node3D
+	assert_true(rails in hall.sections["foyer"])
+	assert_eq(rails.find_children("*", "CollisionShape3D", true, false).size(), 2)
+	var ends := rails.get_children().map(func(n: Node3D) -> float: return n.position.x)
+	assert_almost_eq(ends[0], -ends[1], 0.001, "mirrored")
+	hall.free()
+
+
 func test_every_band_has_all_its_pictures() -> void:
 	var bands: PackedStringArray = ClassDB.class_call_static(ArenaShow.NATIVE, &"bands")
 	assert_eq(bands.size(), 8)
