@@ -31,6 +31,10 @@ const GROW_RATE := 6.0
 ## Over the shoulder: sideways offset (m) and longest distance while [member shoulder] is on.
 const SHOULDER_SIDE := 0.62
 const SHOULDER_DIST := 2.1
+## How quickly [method turn_to] gets there, when it has arrived and what stops it (rad).
+const TURN_RATE := 3.5
+const TURNED := 0.003
+const OWN_LOOK := 0.002
 
 ## Yaw around y; 0 = toward +z.
 var yaw: float = 0.0
@@ -52,12 +56,32 @@ var enclosed := false
 ## never rises above [member ceiling_y] (below the surface while diving).
 var floor_y := 0.0
 var ceiling_y := INF
+## Where [method turn_to] turns the view: (yaw, pitch); INF = nowhere.
+var _goal := Vector2.INF
 
 
 ## Turns by [param turn] (right positive) and raises the view by [param up].
 func look(turn: float, up: float) -> void:
+	if absf(turn) + absf(up) > OWN_LOOK:
+		_goal = Vector2.INF
 	yaw = wrapf(yaw - turn, -PI, PI)
 	pitch = clamp_pitch(pitch + up)
+
+
+## Turns the view smoothly to [param to] as seen from [param from], until the player looks around.
+func turn_to(from: Vector3, to: Vector3) -> void:
+	var way := to - from
+	_goal = Vector2(atan2(way.x, way.z), clamp_pitch(atan2(way.y, Vector2(way.x, way.z).length())))
+
+
+func _turn(delta: float) -> void:
+	if not _goal.is_finite():
+		return
+	var share := 1.0 - exp(-TURN_RATE * delta)
+	yaw = wrapf(lerp_angle(yaw, _goal.x, share), -PI, PI)
+	pitch = lerpf(pitch, _goal.y, share)
+	if absf(angle_difference(yaw, _goal.x)) + absf(pitch - _goal.y) < TURNED:
+		_goal = Vector2.INF
 
 
 ## [param p] within the limits of the current perspective.
@@ -80,6 +104,7 @@ func zoom(steps: float) -> void:
 
 ## Places it behind the figure facing [param p_yaw].
 func reset_behind(p_yaw: float) -> void:
+	_goal = Vector2.INF
 	yaw = p_yaw
 	pitch = 0.0 if first_person else PITCH_START
 	_current = distance
@@ -93,6 +118,7 @@ func view_direction() -> Vector3:
 ## Positions the camera around [param pivot]; [param delta] 0 sets it immediately.
 ## Optional [param clip] (`func(pivot: Vector3, at: Vector3) -> Vector3`) pulls in smoothly indoors.
 func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = Callable()) -> void:
+	_turn(delta)
 	if first_person:
 		_follow_eyes(pivot)
 		return
