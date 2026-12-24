@@ -28,7 +28,7 @@ func _init(tools: Array) -> void:
 
 
 ## Key of a tool beyond the ten digits.
-const EXTRA_KEYS := {&"demolish": "X"}
+const EXTRA_KEYS := {&"metro": "L", &"demolish": "X"}
 
 
 ## Digit shown for the [param index]-th tool: 1…9, then 0; "" beyond ten.
