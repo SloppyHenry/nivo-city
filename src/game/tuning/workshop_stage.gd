@@ -9,6 +9,9 @@ const PIXELS := Vector2i(640, 360)
 ## Camera speed toward a new view (per second, exponential).
 const CAM_SPEED := 4.0
 const TURNTABLE_RADIUS := 3.3
+## Distance of the back and side walls: behind every camera position, also for big cars.
+const BACK := 11.5
+const SIDE := 14.0
 ## Joints of the boot lid in the car models; it opens while the boot is being changed.
 const LIDS: Array[String] = ["trunk", "tailgate"]
 const LID_SPEED := 1.6
@@ -130,15 +133,25 @@ func _build_room() -> void:
 	e.glow_enabled = true
 	env.environment = e
 	add_child(env)
-	_box(Vector3(26, 0.1, 26), Vector3(0, -0.05, 0), NeonPalette.SIDEWALK, 0.3)
-	_box(Vector3(26, 7, 0.4), Vector3(0, 3.5, -8), NeonPalette.FOG, 0.9)
-	_box(Vector3(0.4, 7, 26), Vector3(-9, 3.5, 0), NeonPalette.FOG, 0.9)
-	_box(Vector3(0.4, 7, 26), Vector3(9, 3.5, 0), NeonPalette.FOG, 0.9)
+	_box(Vector3(30, 0.1, 30), Vector3(0, -0.05, 0), NeonPalette.SIDEWALK, 0.3)
+	_box(Vector3(30, 9, 0.4), Vector3(0, 4.5, -BACK), NeonPalette.FOG, 0.9)
+	_box(Vector3(0.4, 9, 30), Vector3(-SIDE, 4.5, 0), NeonPalette.FOG, 0.9)
+	_box(Vector3(0.4, 9, 30), Vector3(SIDE, 4.5, 0), NeonPalette.FOG, 0.9)
 	for i: int in 15:
-		_box(Vector3(5, 0.22, 0.1), Vector3(-5.5, 0.3 + i * 0.3, -7.75), NeonPalette.AMBIENT, 0.8)
-		_box(Vector3(5, 0.22, 0.1), Vector3(5.5, 0.3 + i * 0.3, -7.75), NeonPalette.AMBIENT, 0.8)
-	_box(Vector3(10, 0.06, 0.06), Vector3(0, 0.05, -7.7), NeonPalette.NEON_CYAN, 0.5, 3.0)
-	_box(Vector3(3, 0.08, 0.08), Vector3(0, 4.6, -7.7), NeonPalette.NEON_PINK, 0.5, 4.0)
+		_box(
+			Vector3(5, 0.22, 0.1),
+			Vector3(-5.5, 0.3 + i * 0.3, 0.25 - BACK),
+			NeonPalette.AMBIENT,
+			0.8
+		)
+		_box(
+			Vector3(5, 0.22, 0.1),
+			Vector3(5.5, 0.3 + i * 0.3, 0.25 - BACK),
+			NeonPalette.AMBIENT,
+			0.8
+		)
+	_box(Vector3(10, 0.06, 0.06), Vector3(0, 0.05, 0.3 - BACK), NeonPalette.NEON_CYAN, 0.5, 3.0)
+	_box(Vector3(3, 0.08, 0.08), Vector3(0, 4.6, 0.3 - BACK), NeonPalette.NEON_PINK, 0.5, 4.0)
 	var disc := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = TURNTABLE_RADIUS
