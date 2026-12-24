@@ -115,10 +115,11 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 	_glow.show_color(str(plan.get("unterboden", "")))
 	_parts.apply(plan)
 	_rims.apply(plan, size)
+	var coat := finish if plan.has("finish") else 0  # nothing extra on a car without a build
 	for mat: StandardMaterial3D in _paint:
-		_vinyl.apply(plan, finish, mat)
+		_vinyl.apply(plan, coat, mat)
 	for mat: StandardMaterial3D in _shades:
-		_vinyl.apply({}, finish, mat)
+		_vinyl.apply({}, coat, mat)
 
 
 ## Which second paint colours are shades of the paint and how bright.

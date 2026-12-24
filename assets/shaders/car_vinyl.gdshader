@@ -243,7 +243,7 @@ void fragment() {
 		ROUGHNESS = max(rau, 0.3);
 		METALLIC = min(metall, 0.4);
 	} else {
-		if (finish < 2) {
+		if (finish < 1) {
 			discard;
 		}
 		vec3 blick = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;

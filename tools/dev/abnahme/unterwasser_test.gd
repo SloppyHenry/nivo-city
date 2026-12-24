@@ -2,8 +2,9 @@ extends SceneTree
 ## Acceptance under water (night, play mode): fixed cameras, dive, mode change, pause, GPU time.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/unterwasser_test.gd [args]
 ## `editor`: the water works test map (river, basin with quay, dam lake) instead of Neontal.
-## `kurz`: shore, ground, Vela from above, dive (Neontal); line series only (editor).
-## `gpu`: GPU time too. `einfach`: simple stage. Pictures: .tmp/shots/unterwasser/. Untyped (--script).
+## `kurz`: ground, fish, line series, dive (Neontal); line series only (editor).
+## `gpu`: frame times too. `einfach`: simple stage. `vorher`: pictures of an older state (_aus).
+## Pictures: .tmp/shots/unterwasser/. Untyped (--script).
 
 const SHOTS := "res://.tmp/shots/unterwasser/%s.png"
 ## Neontal: name -> [eye (x, below surface, z), target (x, y offset to the surface, z)].
@@ -15,7 +16,6 @@ const CITY := {
 	"neontal_ufermauer": [Vector3(-30, -1.2, -482), Vector3(-30, -1.0, -466)],
 	"neontal_pfeiler": [Vector3(222, -1.2, -506), Vector3(231, -1.0, -515)],
 	"neontal_ufer_oben": [Vector3(-30, 30.0, -520), Vector3(-30, 0.0, -478)],
-	"neontal_vela_oben": [Vector3(-985, 60.0, -200), Vector3(-985, 0.0, -160)],  # land: no water
 }
 const EDITOR := {
 	"editor_fluss": [Vector3(-250, -1.0, 0), Vector3(-240, -1.4, 12)],
@@ -33,7 +33,7 @@ var _tag := ""
 
 func _initialize() -> void:
 	_args = OS.get_cmdline_user_args()
-	_tag = "_einfach" if _args.has("einfach") else ""
+	_tag = ("_einfach" if _args.has("einfach") else "") + ("_aus" if _args.has("vorher") else "")
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path("res://.tmp/shots/unterwasser")
 	)
@@ -71,11 +71,7 @@ func _run() -> void:
 	await _frames(60)
 	var views: Dictionary = EDITOR if _args.has("editor") else CITY
 	if _args.has("kurz"):
-		var few := {}
-		for v: String in ["neontal_ufer_oben", "neontal_grund", "neontal_vela_oben"]:
-			if views.has(v):
-				few[v] = views[v]
-		views = few
+		views = {} if _args.has("editor") else {"neontal_grund": CITY["neontal_grund"]}
 	for v: String in views:
 		await _shot(views[v], v + _tag)
 		if _args.has("editor") and not _args.has("kurz"):
@@ -87,9 +83,10 @@ func _run() -> void:
 			var on := Vector3(0, -eye.y, 0)
 			await _shot([eye + on, to + on + Vector3(0, -0.3, 0)], v + "_linie" + _tag)
 	if _args.has("kurz"):  # full stage proof of the line on the map, the dive in Neontal
-		if _args.has("editor"):
-			await _line_series(Vector3(-250, 0, 0))
-		else:
+		if not _args.has("editor"):
+			await _debug_and_fish({})
+		await _line_series(Vector3(-250, 0, 0) if _args.has("editor") else Vector3(0, 0, -515))
+		if not _args.has("editor"):
 			await _dive_and_switch()
 		print("UNTERWASSER FERTIG fehler=%d" % _fails)
 		quit()
@@ -226,22 +223,24 @@ func _probe_above(at: Vector3) -> void:
 
 ## GPU time at the same spot, eye 1 m above and 1.4 m below the surface.
 func _gpu_above_below() -> void:
-	var rid := _sv().get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var view: Array = CITY["neontal_blick_stadt"]
 	for dy: float in [2.4, 0.0]:
 		_place([view[0] + Vector3(0, dy, 0), view[1] + Vector3(0, dy, 0)])
-		await _frames(60)
-		var sum := 0.0
-		for i: int in 120:
-			await process_frame
-			sum += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-		print(
-			(
-				"UNTERWASSER GPU %s ms=%.3f last=%s"
-				% ["ueber" if dy > 0.0 else "unter", sum / 120.0, _load()]
-			)
-		)
+		await _measure("ueber" if dy > 0.0 else "unter")
+
+
+## Mean GPU time and frame time over 240 frames at the current camera.
+func _measure(what: String) -> void:
+	var rid := _sv().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	await _frames(60)
+	var gpu := 0.0
+	var start := Time.get_ticks_usec()
+	for i: int in 240:
+		await process_frame
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+	var frame := (Time.get_ticks_usec() - start) / 240000.0
+	print("UNTERWASSER GPU %s ms=%.3f bild=%.2f last=%s" % [what, gpu / 240.0, frame, _load()])
 
 
 ## The own figure dives in Neontal; pause and mode change under water must clear the sound.
@@ -258,8 +257,11 @@ func _dive_and_switch() -> void:
 	await _frames(30)
 	await RenderingServer.frame_post_draw
 	_sv().get_texture().get_image().save_png(SHOTS % ("tauchen_spiel" + _tag))
+	if _args.has("gpu"):
+		await _measure("tauchen")
 	part.call("press", "ab", false, false)
-	var snd := _sound(cam)
+	var hz := cam.get_node_or_null("Unterwasser") as UnderwaterHaze
+	var snd: UnderwaterSound = hz.world.sound if hz != null and hz.world != null else null
 	check("klang gedämpft unter wasser", snd != null and snd.muffled, "")
 	paused = true
 	await _frames(5)
@@ -273,11 +275,6 @@ func _dive_and_switch() -> void:
 		"moduswechsel: klang frei", snd == null or not is_instance_valid(snd) or not snd.muffled, ""
 	)
 	check("moduswechsel: welt aus", not UnderwaterWorld.active, "")
-
-
-func _sound(cam: Camera3D) -> UnderwaterSound:
-	var h := cam.get_node_or_null("Unterwasser") as UnderwaterHaze
-	return h.world.sound if h != null and h.world != null else null
 
 
 func _load() -> String:

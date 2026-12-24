@@ -21,6 +21,7 @@ var _houses: Dictionary[String, Dictionary] = {}
 static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 	var map := ShopMap.new()
 	map.venues = NightVenues.of(buildings)
+	ArenaPlaces.add_to(map.venues)
 	var models := PackedStringArray()
 	var data := PackedFloat32Array()
 	var heights := PackedFloat32Array()

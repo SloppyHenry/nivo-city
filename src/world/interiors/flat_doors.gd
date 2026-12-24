@@ -76,6 +76,11 @@ static func house_levels(model_key: String) -> int:
 	return 0
 
 
+## Whether [param flat_address] is a whole house (`<house>#0.<storeys>`, [HouseDoors]).
+static func is_whole(flat_address: String) -> bool:
+	return flat_address.get_slice("#", 1).begins_with("0.")
+
+
 static func address(house_id: String, floor_index: int, nr: int) -> String:
 	return "%s#%d.%d" % [house_id, floor_index, nr]
 

@@ -8,8 +8,8 @@ extends Node
 const SAMPLE_INTERVAL := 0.25
 ## Values follow the samples this fast (per second), so steps never show.
 const FOLLOW := 0.8
-## Streets never dry out completely: the wet night look stays (dew, puddles).
-const MIN_WET := 0.35
+## Streets never dry out: puddles and gloss carry the neon onto the ground, rain adds a little.
+const MIN_WET := 0.85
 ## Cloud threshold of the sky shader for no clouds and full cover.
 const CLOUD_CLEAR := 0.72
 const CLOUD_FULL := 0.18
@@ -232,5 +232,7 @@ func _grade_for_snow(cover: float) -> void:
 	_env.adjustment_color_correction = WarmGrade.correction_curve(cool)
 	_env.glow_map = WarmGrade.glow_tint(cool)
 	var closed := smoothstep(0.35, 0.65, cover)
-	_env.ambient_light_energy = NightEnvironment.AMBIENT_ENERGY * lerpf(1.0, SNOW_AMBIENT, closed)
-	_env.tonemap_exposure = NightEnvironment.EXPOSURE * lerpf(1.0, SNOW_EXPOSURE, closed)
+	var night := get_parent() as NightEnvironment
+	var look: NightLookConfig = night.look if night != null else NightEnvironment.DEFAULT_LOOK
+	_env.ambient_light_energy = look.ambient_energy * lerpf(1.0, SNOW_AMBIENT, closed)
+	_env.tonemap_exposure = look.tonemap_exposure * lerpf(1.0, SNOW_EXPOSURE, closed)

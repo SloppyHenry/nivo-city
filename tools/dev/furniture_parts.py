@@ -235,7 +235,9 @@ class Piece:
         if "waesche_haengt" in show:
             self.add("waesche", "Wäsche", show=show)
         elif show or turn or move:
-            name = next((v for k, v in DEVICES.items() if self.id.startswith(k)), "Gerät")
+            lamp = any(k in self.id for k in ("leuchte", "lampe"))
+            name = next((v for k, v in DEVICES.items() if self.id.startswith(k)), "")
+            name = name or ("Licht" if lamp else "Gerät")
             self.add("geraet", name, move, show, turn=turn, at=[*show, *turn, *move][0], ident="geraet")
 
     def clock(self) -> list:
