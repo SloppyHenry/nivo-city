@@ -1,7 +1,6 @@
-extends "res://tools/dev/npc/nacht_haeuser_lauf.gd"
+extends "res://tools/dev/npc/arena_sitzen.gd"
 ## Sequence for [code]arena_probe.gd[/code].
 
-const OUT := "res://.tmp/shots/arena/"
 ## Seconds of the clock that are 22:00, 20:30 and noon (a day starts at 21:00, 1 h = 60 s).
 const CONCERT := 60.0
 const SUPPORT := 1410.0
@@ -30,18 +29,24 @@ const VIEWS := {
 	"buehne": [Vector3(3, 3.6, 24), Vector3(-2, 6, -20)],
 	# Where two blocks of [ArenaSeats] meet, as far from their middles as it gets.
 	"block_rand": [Vector3(4.0, 12.4, -31.5), Vector3(-1.5, 11.0, -34.7)],
+	"loge": [Vector3(17.6, 13.7, -41.0), Vector3(13.5, 11.6, -31.0)],
+	"loge_innen": [Vector3(16.2, 13.6, -37.8), Vector3(17.6, 12.2, -42.0)],
+	"garderobe": [Vector3(21.9, 2.2, 48.2), Vector3(25.4, 0.9, 46.0)],
+	"dusche": [Vector3(29.6, 2.2, 46.4), Vector3(26.9, 1.0, 44.6)],
+	"einlass": [Vector3(-9.0, 3.4, -86.5), Vector3(2.0, 0.6, -76.0)],
 	"umgang": [Vector3(-43, 2.4, -20), Vector3(-43, 2, 10)],
 	"lieferhof": [Vector3(24, 5, 84), Vector3(-4, 3, 55)],
 	"menge": [Vector3(10, 3.4, 14), Vector3(5, 1, 0)],
 }
+## The pictures of a short run (`moebel`): furniture and seats.
+const FURNISHED: Array[String] = [
+	"foyer", "einlass", "rang", "block_rand", "loge", "loge_innen", "garderobe", "dusche"
+]
 ## The way of a player from the forecourt through a tunnel to the floor (x, z).
 const WAY: Array[Vector2] = [
 	Vector2(0, -78), Vector2(0, -62), Vector2(6, -50), Vector2(6, -30), Vector2(6, -14)
 ]
 
-## Started like the main menu: with the terrain of the map.
-var menu := false
-var _hall: ArenaHall
 ## Lamps left out one by one in this view.
 var _lamps: Array[OmniLight3D] = []
 
@@ -66,8 +71,16 @@ func start() -> void:
 	_hall.add_child(_cam)
 	_hud(false)
 	_host.server_core().clock.weather["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
-	await _pictures()
-	await _walk_in()
+	if OS.get_cmdline_user_args().has("moebel"):
+		for label: String in FURNISHED:
+			_time(CONCERT if label in ["rang", "block_rand"] else DOORS)
+			_view(label)
+			await _wait(6.0)
+			await _save(label)
+	else:
+		await _pictures()
+		await _walk_in()
+	_time(CONCERT)
 	await _sit()
 	print("ARENA ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
@@ -247,45 +260,3 @@ func _walk_in() -> void:
 	await _walk_to(_hall.to_global(Vector3(30.0, 0.0, 0.0)))
 	at = _hall.to_local(_modes.avatar.global_position)
 	_check(at.x < 18.2, "Brüstung hält, bei %s" % at)
-
-
-## Sits down on a seat of the stands and gets up again.
-func _sit() -> void:
-	var house := _use.venues.venue(InteriorGame.site_id(Arena.MODEL, _hall.transform))
-	_check(house != null, "Plätze der Halle bekannt")
-	if house == null:
-		return
-	var from := Vector3(-24.0, 4.0, -4.0)
-	var best := 0
-	for i: int in house.stands.size():
-		var gap := (house.stands[i]["pos"] as Vector3).distance_to(from)
-		if gap < (house.stands[best]["pos"] as Vector3).distance_to(from):
-			best = i
-	var seat: Vector3 = house.stands[best]["pos"]
-	_put_down(Vector3(seat.x, seat.y, seat.z))
-	await _wait(1.0)
-	_use.client.request(
-		func(id: int, me: String) -> Dictionary: return NightMessage.use(id, me, house.id, best)
-	)
-	await _wait(2.0)
-	_check(_use.is_seated(), "sitzt auf Platz %d bei %s" % [best, seat])
-	await _save("spieler_sitzt")
-	_use.escape_close()
-	await _wait(1.0)
-	var at := _hall.to_local(_modes.avatar.global_position)
-	_check(not _use.is_seated() and at.distance_to(seat) < 2.0, "steht wieder auf, bei %s" % at)
-
-
-func _put_down(at: Vector3) -> void:
-	var p := _hall.to_global(at)
-	_use.client.jump_next = true
-	_modes.avatar.position.y = p.y
-	_modes.avatar.place(Vector2(p.x, p.z), _hall.rotation.y)
-	_modes.avatar.position.y = p.y
-
-
-func _save(label: String) -> void:
-	await get_tree().process_frame
-	get_tree().root.get_texture().get_image().save_png(
-		OUT + ("menue_" if menu else "") + label + ".png"
-	)
