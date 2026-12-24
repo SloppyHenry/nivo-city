@@ -16,9 +16,7 @@ impl Doc {
     pub fn merged(&self, net: &Net, site: &Site) -> Self {
         let halls = net.stations.iter().map(|s| {
             let old = self.halls.iter().find(|h| h.station.id == s.id);
-            let mut hall = old.cloned().unwrap_or_else(|| new_hall(s, site));
-            hall.station = s.clone();
-            hall
+            old.map_or_else(|| new_hall(s, site), |h| h.moved(s, site))
         });
         let stretches = net.tracks.iter().map(|t| Stretch {
             track: t.clone(),
@@ -113,7 +111,7 @@ impl Doc {
     }
 }
 
-fn new_hall(s: &Station, site: &Site) -> Hall {
+pub fn new_hall(s: &Station, site: &Site) -> Hall {
     let mut hall = Hall {
         station: s.clone(),
         name: format!("Bahnhof {}", s.id),
@@ -123,6 +121,18 @@ fn new_hall(s: &Station, site: &Site) -> Hall {
     };
     hall.exits = site.exits(&hall);
     hall
+}
+
+impl Hall {
+    /// This hall with the shape of `s`. Stairs nobody chose by hand are chosen anew.
+    pub fn moved(&self, s: &Station, site: &Site) -> Self {
+        let mut out = self.clone();
+        out.station = s.clone();
+        if self.station != *s && self.exits == site.exits(self) {
+            out.exits = site.exits(&out);
+        }
+        out
+    }
 }
 
 fn ends(t: &Track) -> Option<(u32, u32)> {

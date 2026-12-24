@@ -3,11 +3,14 @@
 
 use super::edit::Edit;
 use super::line::{Line, STEP, Section};
-use super::net::{Net, STATION_HALF};
+use super::net::{Net, STATION_HALF, Station};
+use super::shift::What;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 /// Height between the rail tops of two tunnels that cross in m.
 const CLEAR: f64 = 7.0;
+/// A track is hit at least this far beside its axis in m.
+const TUNNEL_REACH: f64 = 4.5;
 
 pub struct Strip {
     pub key: i64,
@@ -73,6 +76,58 @@ impl View {
         }
         out.clash = out.track != 0 && out.hits_another();
         out
+    }
+
+    /// What lies under a view ray, and its height. `at` gives the point where the ray passes a
+    /// height: every part is looked for at its own depth, so one hits what one sees.
+    pub fn pick(
+        &self,
+        halls: &[Station],
+        at: &dyn Fn(f64) -> [f64; 2],
+        radius: f64,
+    ) -> Option<(What, f64)> {
+        let gap = |p: [f64; 2], y: f64| {
+            let q = at(y);
+            (p[0] - q[0]).hypot(p[1] - q[1])
+        };
+        let point = self
+            .points
+            .iter()
+            .map(|p| (gap([p[2], p[3]], p[4]), p))
+            .filter(|(d, _)| *d < radius)
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        if let Some((_, p)) = point {
+            return Some((What::Point(p[0] as u32, p[1] as usize), p[4]));
+        }
+        if let Some(s) = halls.iter().find(|s| s.contains(at(s.y), 0.0)) {
+            return Some((What::Station(s.id), s.y));
+        }
+        let reach = radius.max(TUNNEL_REACH);
+        let mut best: Option<(f64, What, f64)> = None;
+        for (i, strip) in self.strips.iter().enumerate() {
+            let near = strip.sections.iter().map(|q| (gap([q.x, q.z], q.y), q));
+            let Some((d, q)) = near.min_by(|a, b| a.0.total_cmp(&b.0)) else {
+                continue;
+            };
+            if d < reach && best.as_ref().is_none_or(|b| d < b.0) {
+                best = Some((d, What::Track(strip.track, self.piece(i), q.s), q.y));
+            }
+        }
+        best.map(|b| (b.1, b.2))
+    }
+
+    /// Number of strip `i` within its track.
+    fn piece(&self, i: usize) -> usize {
+        let own = |s: &&Strip| s.track == self.strips[i].track;
+        self.strips[..i].iter().filter(own).count()
+    }
+
+    /// Place on track `id` at distance `s`.
+    pub fn place(&self, id: u32, s: f64) -> Option<What> {
+        let last = |s: &Strip| s.sections.last().map_or(0.0, |q| q.s);
+        let mut own = self.strips.iter().filter(|t| t.track == id).enumerate();
+        own.find(|(_, t)| s <= last(t))
+            .map(|(i, _)| What::Track(id, i, s))
     }
 
     fn hits_another(&self) -> bool {

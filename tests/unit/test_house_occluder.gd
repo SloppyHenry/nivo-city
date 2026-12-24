@@ -57,6 +57,14 @@ func test_house_someone_looks_into_is_left_out() -> void:
 	assert_eq(_corners(node).size(), 16)
 
 
+func test_whoever_is_gone_keeps_no_house_open() -> void:
+	var room := Node3D.new()  # never in the tree, so it does not leave it either
+	HouseOccluder.open(room, AABB(Vector3(-2, 0, -2), Vector3(4, 4, 4)))
+	assert_eq(_corners(_stack()).size(), 8)
+	room.free()
+	assert_eq(_corners(_stack()).size(), 16)
+
+
 func test_all_open_leaves_nothing() -> void:
 	var node := _stack()
 	var who := RefCounted.new()

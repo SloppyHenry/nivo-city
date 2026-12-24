@@ -10,6 +10,20 @@ use super::words::words;
 use crate::underground::UndergroundNative;
 use godot::prelude::*;
 
+/// A finding for GDScript.
+pub(super) fn told(doc: &Doc, f: &Finding) -> VarDictionary {
+    let w = words(doc, f);
+    vdict! {
+        "kind" => f.kind as i32,
+        "id" => w.id,
+        "error" => w.error,
+        "text" => w.text.as_str(),
+        "advice" => w.advice,
+        "where" => Vector2::new(f.x as f32, f.z as f32),
+        "owner" => f.id,
+    }
+}
+
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
 pub struct MetroMapNative {
@@ -54,19 +68,8 @@ impl MetroMapNative {
         if let Some(o) = others {
             site.others.all.extend(o.bind().rooms.all.iter().cloned());
         }
-        let one = |f: &Finding| {
-            let w = words(&self.doc, f);
-            vdict! {
-                "kind" => f.kind as i32,
-                "id" => w.id,
-                "error" => w.error,
-                "text" => w.text.as_str(),
-                "advice" => w.advice,
-                "where" => Vector2::new(f.x as f32, f.z as f32),
-                "owner" => f.id,
-            }
-        };
-        check(&self.doc, &site).iter().map(one).collect()
+        let all = check(&self.doc, &site);
+        all.iter().map(|f| told(&self.doc, f)).collect()
     }
 
     /// Prepares the timetable of line `id`; false if its trains cannot run.
