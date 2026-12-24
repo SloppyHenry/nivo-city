@@ -60,7 +60,7 @@ func _boot() -> bool:
 		_client = _world.get_node("GameClient")
 		_spot = _world.get_node("Werkstatt")
 		if _client.state.welcomed:
-			_stand_outside()
+			await _stand_outside()
 			await _wait(5.0)
 			var host: Node = _world.find_children("*", "GameHost", true, false)[0]
 			var core: ServerCore = host.server_core()
@@ -73,6 +73,8 @@ func _boot() -> bool:
 func _stand_outside() -> void:
 	var modes: PlayerModeSwitch = _world.get_node("PlayerModeSwitch")
 	var life := _world.find_child("CityLife", true, false) as CityLife
+	while life.vehicles == null or life.vehicles.vehicles.is_empty():
+		await _wait(0.5)
 	var car: Node3D = life.vehicles.vehicles[0]
 	var at := car.position + car.basis.x.normalized() * 5.0
 	modes.put(Vector2(at.x, at.z), 0.0, 1)

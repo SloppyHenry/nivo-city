@@ -265,4 +265,4 @@ func test_a_car_that_is_gone_leaves_nothing_behind() -> void:
 	car.free()
 	model = null
 	for ref: WeakRef in kept:
-		assert_null(ref.get_ref())
+		assert_true(ref.get_ref() == null, "freed with its car")
