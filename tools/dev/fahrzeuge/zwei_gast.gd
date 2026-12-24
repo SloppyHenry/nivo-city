@@ -1,7 +1,7 @@
 extends "res://tools/dev/npc/nacht_gast.gd"
 ## One of the two games of `zwei.sh`: notes type, colour, length and place of the cars around
 ## the building with bays and how far its gates are open while the fire engine leaves; then
-## Anna drives off in a car and Ben takes a picture of it.
+## Anna drives off in a car and leaves it standing, and Ben takes pictures of it.
 
 const SECONDS := 24.0
 
@@ -53,10 +53,27 @@ func _ride(traffic: Node) -> void:
 			continue
 		var car: Node3D = p.get("car")
 		var size := _length(car) if car != null else 0.0
-		print("NACHT Ben sieht Modus %d, Auto %.1f m lang" % [p.get("mode"), size])
+		var look := [p.get("mode"), p.get("taken"), size]
+		print("NACHT Ben sieht Modus %d, fährt %s, %.1f m lang" % look)
 		_cam.look_at_from_position(p.position + Vector3(5.0, 3.5, 7.0), p.position + Vector3.UP)
 		await create_timer(1.0).timeout
 		root.get_texture().get_image().save_png(DIR + "Ben_sieht.png")
+	await _look_at_standing()
+
+
+## Ben looks at the car Anna got out of.
+func _look_at_standing() -> void:
+	while not FileAccess.file_exists(DIR + "steht"):
+		await create_timer(0.1).timeout
+	await create_timer(2.0).timeout
+	var cars := root.find_child("RemoteParkedCars", true, false)
+	for car: Node3D in cars.get_children():
+		print("NACHT Ben sieht stehen: %s, %.1f m lang" % [car.get_meta(&"look"), _length(car)])
+		if (car.get_meta(&"look") as Dictionary).is_empty():
+			continue
+		_cam.look_at_from_position(car.position + Vector3(5.0, 3.5, 7.0), car.position + Vector3.UP)
+		await create_timer(1.0).timeout
+		root.get_texture().get_image().save_png(DIR + "Ben_sieht_stehen.png")
 
 
 func _drive_off(traffic: Node) -> void:
@@ -91,7 +108,11 @@ func _drive_off(traffic: Node) -> void:
 		await create_timer(1.0).timeout
 		root.get_texture().get_image().save_png(DIR + "Anna_faehrt.png")
 	_mark("faehrt", 1)
-	await create_timer(12.0).timeout
+	await create_timer(8.0).timeout
+	root.find_child("PlayerModeSwitch", true, false).call("leave_car")
+	await create_timer(1.0).timeout
+	_mark("steht", 1)
+	await create_timer(8.0).timeout
 
 
 func _length(car: Node3D) -> float:
