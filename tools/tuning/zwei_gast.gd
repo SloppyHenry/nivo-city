@@ -187,20 +187,13 @@ func _hear(loud: bool) -> void:
 	var voices: Array = stereo.get("_slots").filter(
 		func(v: Node) -> bool: return not str(v.get("player_id")).is_empty()
 	)
-	var ok := voices.size() == int(loud)
-	print(
-		(
-			"NACHT %s hört %d Anlagen, spielt %s"
-			% [
-				"Ben" if ok else "FEHLER Ben",
-				voices.size(),
-				voices.map(
-					func(v: Node) -> Array:
-						return [v.get("playing"), v.get("volume_db"), v.get("_url")]
-				)
-			]
-		)
-	)
+	print("NACHT %s hört %d Anlagen" % [_right(voices.size() == int(loud)), voices.size()])
+	for v: Node in voices:
+		print("NACHT Ben: spielt %s, %.1f dB" % [v.get("playing"), v.get("volume_db")])
+
+
+func _right(ok: bool) -> String:
+	return "ok Ben" if ok else "FEHLER Ben"
 
 
 ## Buys [param plan] like the workshop does and waits until the server agreed.
