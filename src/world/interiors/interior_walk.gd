@@ -19,7 +19,7 @@ const TIGHT: Array[float] = [0.297, 0.29, 0.25, 0.2, 0.1, 0.03]
 const SNUG := 0.295
 const PUSH := 0.02
 ## No step leads from more room to less than this (radius, m): bars let smaller spheres pass.
-const ROOM := 0.26
+const ROOM := 0.2
 ## Edges up to this much above [const InteriorBody.STEP] still count as a step (m).
 const STEP_EPS := 0.03
 ## A step needs a floor this far behind its edge; rails and low walls have none (m).
