@@ -8,6 +8,7 @@ const REACH := 1.0
 const MAX_DY := 1.3
 ## Most that [method NightVenues.Venue.slack] gives (m).
 const MAX_SLACK := 0.6
+const SOFA_SLACK := 0.4
 const WALK_OFF := 0.25
 const VERBS: Dictionary = {
 	"liege": "Hinlegen",
@@ -184,10 +185,11 @@ func _aim(at: Vector3) -> void:
 ## The stands of [param v] for guests within [constant REACH] of [param at]: {stand: distance}.
 func _in_reach(v: NightVenues.Venue, at: Vector3) -> Dictionary[int, float]:
 	var out: Dictionary[int, float] = {}
-	if v is HouseSeats and bool(elsewhere.call()):
-		return out
+	var away := bool(elsewhere.call())
 	var here := v.xf.affine_inverse() * at
 	for i: int in v.around(here):
+		if away and v.in_flat(i):
+			continue
 		var p: Vector3 = v.stands[i]["pos"]
 		var far := Vector2(p.x - here.x, p.z - here.z).length() - v.slack(i)
 		if far < REACH and absf(p.y - here.y) < MAX_DY and bool(v.stands[i]["frei"]):
