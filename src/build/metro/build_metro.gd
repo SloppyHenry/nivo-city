@@ -125,6 +125,7 @@ func input(event: InputEvent) -> bool:
 		return false
 	hand.screen = mb.position
 	session.sync()
+	note_left = 0.0
 	if not mb.pressed:
 		hand.release()
 	elif mode <= Mode.STRECKE:
@@ -161,12 +162,11 @@ func act(name: StringName, arg: int = 0) -> bool:
 	return used
 
 
-## Shows [param text] at the pointer and in the bar for a moment, [param bad] in red.
+## Shows [param text] at the pointer for a moment, [param bad] in red.
 func say(text: String, bad := false) -> void:
 	note = text
 	note_bad = bad
 	note_left = NOTE_TIME
-	bar.set_status(text.replace("\n", " "))
 	wake()
 
 
@@ -268,6 +268,7 @@ func _on_changed() -> void:
 	wake()
 	if session.fresh_map:
 		ride.stale = true
+		view.traffic.use(m.map.metro)
 	if line > 0 and session.line(line).is_empty():
 		line = 0
 	if line == 0 and not session.lines().is_empty():
@@ -277,8 +278,8 @@ func _on_changed() -> void:
 		_look = look
 		view.repaint()
 	finding = -1
-	show_lines()
 	bar.show_findings(session.findings, finding)
+	show_lines()
 	props.refresh(self)
 
 

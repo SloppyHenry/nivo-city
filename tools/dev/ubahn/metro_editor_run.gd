@@ -104,15 +104,21 @@ func _tracks() -> void:
 	await _frames(4)
 	_check("Tiefe zurück", _lowest() > -6.2, str(_lowest()))
 	var n := _list("strecken").size()
+	_bm.cam.jump_to(Vector2(360, 40), 260.0)
+	await _frames(6)
 	await _click(_screen(HALLS[2], -5.95))
 	_check("Strecke begonnen", _tool.hand.is_drawing())
-	await _click(_screen(Vector2(250, -40), -5.95))
-	_move(_screen(Vector2(200, -130), -5.95))
+	await _click(_screen(Vector2(440, 60), -5.95))
+	_move(_screen(Vector2(450, -30), -5.95))
 	await _frames(20)
 	await _shot("7_zeichnen")
 	await _key(KEY_ESCAPE)
 	_check("Esc bricht ab", not _tool.hand.is_drawing() and _list("strecken").size() == n)
 	_check("Werkzeug bleibt", _tool.active)
+	_bm.cam.jump_to(Vector2(-60, 10), 110.0)
+	await _frames(20)
+	_check("Züge fahren unten", _tool.view.traffic.visible and _tool.view.traffic.count() > 0)
+	await _shot("7b_zuege")
 
 
 func _exits() -> void:
@@ -149,17 +155,14 @@ func _speed() -> void:
 		_move(_screen(Vector2(-420.0 + i * 5.0, sin(i * 0.2) * 60.0 + 20.0)))
 		await process_frame
 		all.append(_tool.frame_ms)
+		if _tool.frame_ms > 3.0:
+			print("UBAHN langsam: Bild %d, %.1f ms" % [i, _tool.frame_ms])
 	all.sort()
 	var last := all.size() - 1
-	print(
-		(
-			"UBAHN Vorschau ms: Mitte %.2f, 95 %% %.2f, max %.2f"
-			% [all[last / 2], all[int(last * 0.95)], all[last]]
-		)
-	)
-	print(
-		"UBAHN Schritt %.1f ms, Umgebung %.1f ms" % [_tool.session.step_ms, _tool.session.ground_ms]
-	)
+	var few := [all[last / 2], all[int(last * 0.95)], all[last]]
+	print("UBAHN Vorschau ms: Mitte %.2f, 95 %% %.2f, max %.2f" % few)
+	var once := [_tool.session.step_ms, _tool.session.ground_ms]
+	print("UBAHN Schritt %.1f ms, Umgebung %.1f ms" % once)
 
 
 func _demolish() -> void:
@@ -187,6 +190,7 @@ func _ride() -> void:
 	if world != null and modes.avatar != null:
 		var near := world._stairs_distance(modes.avatar.position)
 		_check("vor der Treppe", near < 8.0, str(near))
+	await _frames(500)
 	await _shot("10_testfahrt")
 	_bm.enter_build()
 	await _frames(10)

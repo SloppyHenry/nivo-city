@@ -122,3 +122,23 @@ func test_texts() -> void:
 	assert_eq(MetroText.headway(120.0), "2 min")
 	assert_eq(MetroText.depth(-7.5, 0.0), "7,5 m tief")
 	assert_eq(MetroText.findings([] as Array[Dictionary]), "Alles in Ordnung")
+
+
+func test_trains_run_in_the_view() -> void:
+	var traffic := MetroTraffic.new()
+	traffic.use(Metro.metro())
+	assert_true(traffic.count() > 0, "Züge")
+	var paint: Array[Color] = []
+	var first := traffic.cars(10.0, paint)
+	assert_true(first.size() >= traffic.count() * 2, "Wagen: %d" % first.size())
+	assert_eq(paint.size(), first.size(), "Farbe je Wagen")
+	assert_true(first[0].origin.y < -1.0, "unter der Straße")
+	var gone := false
+	for t: int in 30:
+		var at := traffic.cars(10.0 + t * 5.0, paint)[0].origin
+		gone = gone or at.distance_to(first[0].origin) > 50.0
+	assert_true(gone, "Zug fährt")
+	traffic.show_at(10.0)
+	traffic.use({})
+	assert_eq(traffic.count(), 0)
+	traffic.free()

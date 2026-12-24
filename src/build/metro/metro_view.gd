@@ -19,12 +19,19 @@ const GLIDE := 0.45
 const BAND_ALPHA := 0.9
 const PLATE_ALPHA := 0.6
 const BELOW_ALPHA := 0.12
+## Camera heights between which the glow grows, and its full strength.
+const GLOW_FROM := 120.0
+const GLOW_TO := 380.0
+const GLOW := 0.75
 
 var native: RefCounted
 var marks := MetroMarks.new()
+var traffic := MetroTraffic.new()
 ## 0 = street, 1 = below.
 var depth := 0.0
 var goal := 0.0
+## Height of the camera (m): from far away the subway glows in the color of its line.
+var height := 0.0
 ## `func(station: int) -> Color`: color of the line there, 0 = any track.
 var color_of: Callable
 ## `func(station: int) -> String`: its walls.
@@ -49,6 +56,8 @@ func _ready() -> void:
 	name = "UBahnBau"
 	add_child(_veil)
 	add_child(marks)
+	traffic.material_override = _solid
+	add_child(traffic)
 	_paint()
 	_fade()
 
@@ -93,11 +102,18 @@ func update(state: Dictionary, built: bool, verdict: Color) -> void:
 		if not _pieces.has(keys[i]):
 			_pieces[keys[i]] = _piece(i)
 		var tunnel := _pieces[keys[i]].get_child(0) as MeshInstance3D
+		if tunnel.mesh == null and soft() > 0.02:
+			tunnel.mesh = MetroLooks.mesh(
+				native.call(&"tunnel", i, MetroLooks.tunnel_colors(_color))
+			)
 		tunnel.material_override = _solid if _saved.has(keys[i]) else _ghost
 	for k: int in _pieces.keys():
 		if not seen.has(k):
 			_pieces[k].queue_free()
 			_pieces.erase(k)
+	var glow := GLOW * smoothstep(GLOW_FROM, GLOW_TO, height)
+	_solid.set_shader_parameter(&"tint", Color(_color, glow))
+	traffic.visible = built and soft() > 0.02
 	_wish.albedo_color = Color(verdict, _wish.albedo_color.a)
 	_update_halls(state["stations"] as PackedFloat64Array, built)
 
@@ -140,11 +156,11 @@ func _fade() -> void:
 		(n.get_child(0) as Node3D).visible = t > 0.02
 
 
+## Bands on the street; the tunnel (first child) gets its mesh once it can be seen.
 func _piece(i: int) -> Node3D:
 	var root := Node3D.new()
 	var colors := MetroLooks.tunnel_colors(_color)
 	var tunnel := MeshInstance3D.new()
-	tunnel.mesh = MetroLooks.mesh(native.call(&"tunnel", i, colors))
 	tunnel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tunnel.visible = soft() > 0.02
 	root.add_child(tunnel)

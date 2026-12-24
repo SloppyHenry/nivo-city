@@ -117,5 +117,7 @@ func show_findings(list: Array[Dictionary], shown: int) -> void:
 
 
 func set_status(text: String) -> void:
+	if text == _status.text:
+		return
 	_status.text = text
 	_status.visible = not text.is_empty()

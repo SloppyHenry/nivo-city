@@ -53,6 +53,16 @@ func show_track(data: PackedFloat64Array) -> void:
 	queue_redraw()
 
 
+## The pointer on the map stands above distance [param s] of the track; NAN: beside it.
+func point_at(s: float) -> void:
+	if _grab >= 0 or get_global_rect().has_point(get_global_mouse_position()):
+		return
+	var next := -1 if is_nan(s) or count() < 2 else _nearest(s)
+	if next != _hover:
+		_hover = next
+		queue_redraw()
+
+
 func count() -> int:
 	return _data.size() / ROW
 
@@ -121,7 +131,10 @@ func _pixels(metres: float) -> float:
 
 
 func _index_at(x: float) -> int:
-	var s := (x - EDGE) / maxf(1.0, size.x - 2.0 * EDGE) * _far()
+	return _nearest((x - EDGE) / maxf(1.0, size.x - 2.0 * EDGE) * _far())
+
+
+func _nearest(s: float) -> int:
 	var best := 0
 	for i: int in count():
 		if absf(_data[i * ROW] - s) < absf(_data[best * ROW] - s):

@@ -28,7 +28,7 @@ static func veil() -> MeshInstance3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = VEIL
 	mat.render_priority = 11
-	mat.set_shader_parameter(&"tint", Color(NeonPalette.NIGHT_SKY, 0.55))
+	mat.set_shader_parameter(&"tint", Color(NeonPalette.NIGHT_SKY, 0.72))
 	out.material_override = mat
 	out.extra_cull_margin = 16384.0
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

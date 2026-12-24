@@ -2,10 +2,13 @@ class_name MetroShow
 extends RefCounted
 ## Brings the picture, the marks and the texts of the subway tool up to date.
 
+const FIRST := "Auf eine breite Straße klicken, um den ersten Bahnhof zu setzen."
+
 
 static func show(t: BuildMetro) -> void:
 	var state := t.hand.state
 	var idle := not t.active or t.mode > BuildMetro.Mode.STRECKE or t.hand.is_idle()
+	t.view.height = t.m.cam.height
 	t.view.update(state, idle, verdict(t))
 	var marks := t.view.marks
 	var points: PackedFloat64Array = state["points"]
@@ -27,8 +30,7 @@ static func show(t: BuildMetro) -> void:
 
 static func show_texts(t: BuildMetro) -> void:
 	var note := t.note if t.note_left > 0.0 else ""
-	if note.is_empty():
-		t.bar.set_status("")
+	t.bar.set_status(status(t))
 	var text := note
 	if note.is_empty() and t.mode <= BuildMetro.Mode.STRECKE:
 		text = MetroText.figures(t.hand.state, t.hand.trouble)
@@ -45,6 +47,16 @@ static func show_texts(t: BuildMetro) -> void:
 		t.m.houses.label.show_at(t.hand.screen, text, not bad)
 	if t.mode == BuildMetro.Mode.STRECKE:
 		t.bar.section.show_track(t.session.native.call(&"section", t.hand.track()))
+		t.bar.section.point_at(t.hand.hot[3] if t.hand.is_over(MetroHand.TRACK) else NAN)
+
+
+## Second row of the bar: the finding shown last or the hint for the first station.
+static func status(t: BuildMetro) -> String:
+	if t.finding >= 0 and t.finding < t.session.findings.size():
+		var f := t.session.findings[t.finding]
+		return "%s %s" % [f["text"], f["advice"]]
+	var first := t.mode == BuildMetro.Mode.BAHNHOF and t.session.halls().is_empty()
+	return FIRST if first else ""
 
 
 static func verdict(t: BuildMetro) -> Color:
@@ -73,4 +85,4 @@ static func next_finding(t: BuildMetro) -> void:
 	var f := t.session.findings[t.finding]
 	t.m.cam.fly_to(f["where"] as Vector2)
 	t.bar.show_findings(t.session.findings, t.finding)
-	t.say("%s\n%s" % [f["text"], f["advice"]], true)
+	t.wake()
