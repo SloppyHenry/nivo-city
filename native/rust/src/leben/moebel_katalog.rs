@@ -30,7 +30,8 @@ pub struct MoebelDef {
     #[serde(default)]
     pub aufstellbar: bool,
     /// Height of the top surface of tables, chests and shelves that carry small pieces
-    /// (`0.0` = carries nothing). Derived in [`katalog`].
+    /// (`0.0` = carries nothing). Derived in [`katalog`] unless the entry names it, as the
+    /// model is higher than its top (a lamp or books on it).
     #[serde(default)]
     pub ablage: f64,
 }
@@ -744,7 +745,9 @@ pub fn katalog() -> &'static [MoebelDef] {
         }
         for m in &mut out {
             m.aufstellbar = ist_aufstellbar(m);
-            m.ablage = if m.aufstellbar { 0.0 } else { ablage_von(m) };
+            if m.ablage == 0.0 && !m.aufstellbar {
+                m.ablage = ablage_von(m);
+            }
         }
         out
     })
@@ -823,7 +826,7 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
             s * (rx - 0.35),
             BODEN_Y,
             rz - 0.31,
-            2,
+            0,
             "",
         ),
         (
@@ -862,7 +865,7 @@ pub fn start_spilunke(typ: &str) -> Vec<(&'static str, f64, f64, f64, i64, &'sta
             "",
         ),
         ("tisch_schrott", -s * (rx - 1.6), BODEN_Y, rz - 0.6, 0, ""),
-        ("stuhl_schrott", -s * (rx - 1.6), BODEN_Y, rz - 1.4, 0, ""),
+        ("stuhl_schrott", -s * (rx - 1.6), BODEN_Y, rz - 1.05, 2, ""),
         (
             "bild_poster_schrott",
             -s * (rx - 0.03),

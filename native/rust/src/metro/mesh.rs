@@ -88,9 +88,9 @@ pub fn track(at: &[Section]) -> Mesh {
     m
 }
 
-/// Flat band of half width `half` at height `y`.
-pub fn ribbon(at: &[Section], half: f64, y: f64) -> Mesh {
-    let flat: Vec<Section> = at.iter().map(|s| Section { y, ..*s }).collect();
+/// Band of half width `half` at the height `y` gives.
+pub fn ribbon(at: &[Section], half: f64, y: impl Fn(&Section) -> f64) -> Mesh {
+    let flat: Vec<Section> = at.iter().map(|s| Section { y: y(s), ..*s }).collect();
     let mut m = Mesh::default();
     m.strip(&flat, [-half, 0.0, half, 0.0], Paint::Band);
     m

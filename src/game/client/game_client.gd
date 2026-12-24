@@ -281,8 +281,7 @@ func _apply(msg: Dictionary) -> void:
 
 
 func _on_closed(reason: String) -> void:
-	var generic := reason == NetLink.LOST and not _last_error.is_empty()
-	_end(_last_error if generic else reason)
+	_end(_last_error if reason == NetLink.LOST and not _last_error.is_empty() else reason)
 
 
 ## The connection is lost or unusable.

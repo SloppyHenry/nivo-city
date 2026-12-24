@@ -1,0 +1,289 @@
+{
+ "anzeigetafel": {
+  "name": "Anzeigetafel",
+  "kategorie": "wand",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 150
+ },
+ "bankschalter": {
+  "name": "Bankschalter",
+  "kategorie": "moebel",
+  "untergruppe": "buero",
+  "stil": "standard",
+  "preis": 720
+ },
+ "boxring": {
+  "name": "Boxring",
+  "kategorie": "sonstiges",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 6800
+ },
+ "boxsack": {
+  "name": "Boxsack",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 260
+ },
+ "buntglas": {
+  "name": "Buntglasfenster",
+  "kategorie": "wand",
+  "untergruppe": "kunst",
+  "stil": "standard",
+  "preis": 220
+ },
+ "duschsaeule": {
+  "name": "Duschsäule",
+  "kategorie": "sonstiges",
+  "untergruppe": "bad",
+  "stil": "standard",
+  "preis": 380
+ },
+ "goldbarren": {
+  "name": "Goldbarren",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 9000
+ },
+ "gymnastikmatte": {
+  "name": "Gymnastikmatte mit Ball",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 90
+ },
+ "hantelbank": {
+  "name": "Hantelbank",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 520
+ },
+ "hantelregal": {
+  "name": "Hantelregal",
+  "kategorie": "moebel",
+  "untergruppe": "regal",
+  "stil": "standard",
+  "preis": 780
+ },
+ "heimtrainer": {
+  "name": "Heimtrainer",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 640
+ },
+ "hoersaalbank": {
+  "name": "Hörsaalbank",
+  "kategorie": "moebel",
+  "untergruppe": "sofa",
+  "stil": "standard",
+  "preis": 340
+ },
+ "keyboard": {
+  "name": "Keyboard mit Ständer",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 480
+ },
+ "kinderrutsche": {
+  "name": "Kinderrutsche",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 180
+ },
+ "kraftstation": {
+  "name": "Kraftstation",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 2400
+ },
+ "laufband": {
+  "name": "Laufband",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 1900
+ },
+ "lehrtafel": {
+  "name": "Lehrtafel",
+  "kategorie": "wand",
+  "untergruppe": "kunst",
+  "stil": "standard",
+  "preis": 170
+ },
+ "lehrtafel_hoch": {
+  "name": "Lehrtafel hoch",
+  "kategorie": "wand",
+  "untergruppe": "kunst",
+  "stil": "standard",
+  "preis": 170
+ },
+ "orgel_spieltisch": {
+  "name": "Orgelspieltisch",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 4200
+ },
+ "orgelbank": {
+  "name": "Orgelbank",
+  "kategorie": "moebel",
+  "untergruppe": "tisch",
+  "stil": "luxus",
+  "preis": 380
+ },
+ "orgelprospekt_klein": {
+  "name": "Orgelpfeifen, klein",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 9000
+ },
+ "orgelprospekt_klein_modern": {
+  "name": "Orgelpfeifen, modern",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "futuristisch",
+  "preis": 9000
+ },
+ "pissoir": {
+  "name": "Pissoir",
+  "kategorie": "sonstiges",
+  "untergruppe": "bad",
+  "stil": "standard",
+  "preis": 190
+ },
+ "plakat_rahmen": {
+  "name": "Plakat im Rahmen",
+  "kategorie": "wand",
+  "untergruppe": "kunst",
+  "stil": "standard",
+  "preis": 110
+ },
+ "saalsitze_gruen": {
+  "name": "Saalsitze grün",
+  "kategorie": "moebel",
+  "untergruppe": "sofa",
+  "stil": "standard",
+  "preis": 620
+ },
+ "saalsitze_rot": {
+  "name": "Saalsitze rot",
+  "kategorie": "moebel",
+  "untergruppe": "sofa",
+  "stil": "standard",
+  "preis": 620
+ },
+ "saurierskelett": {
+  "name": "Saurierskelett",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 18000
+ },
+ "skulptur_figur": {
+  "name": "Skulptur Figur",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 960
+ },
+ "skulptur_kugeln": {
+  "name": "Skulptur Kugeln",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 640
+ },
+ "skulptur_ringe": {
+  "name": "Skulptur Ringe",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "luxus",
+  "preis": 780
+ },
+ "sonnenliege": {
+  "name": "Sonnenliege",
+  "kategorie": "moebel",
+  "untergruppe": "bett",
+  "stil": "standard",
+  "preis": 140
+ },
+ "spielautomat_1": {
+  "name": "Spielautomat Klassiker",
+  "kategorie": "sonstiges",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 1600
+ },
+ "spielautomat_2": {
+  "name": "Spielautomat Kompakt",
+  "kategorie": "sonstiges",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 1400
+ },
+ "spielautomat_3": {
+  "name": "Spielautomat Rennsitz",
+  "kategorie": "sonstiges",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 2600
+ },
+ "sprechplatz": {
+  "name": "Sprechplatz mit Mikrofon",
+  "kategorie": "moebel",
+  "untergruppe": "buero",
+  "stil": "standard",
+  "preis": 160
+ },
+ "teppich_rauten": {
+  "name": "Rautenteppich",
+  "kategorie": "boden",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 190
+ },
+ "teppich_rund": {
+  "name": "Runder Teppich",
+  "kategorie": "boden",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 140
+ },
+ "teppich_streifen": {
+  "name": "Streifenteppich",
+  "kategorie": "boden",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 190
+ },
+ "trommel": {
+  "name": "Trommel",
+  "kategorie": "deko",
+  "untergruppe": "deko",
+  "stil": "standard",
+  "preis": 320
+ },
+ "wandteppich": {
+  "name": "Wandteppich",
+  "kategorie": "wand",
+  "untergruppe": "kunst",
+  "stil": "standard",
+  "preis": 170
+ },
+ "wc_kabine": {
+  "name": "WC-Kabine",
+  "kategorie": "sonstiges",
+  "untergruppe": "bad",
+  "stil": "standard",
+  "preis": 260
+ }
+}
