@@ -1,0 +1,40 @@
+[package]
+name = "nivo_cinema_browser"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.94"
+description = "Browser of the Nivo City cinema: plays YouTube and hands picture and sound to the game"
+publish = false
+default-run = "nivo-cinema"
+
+[[bin]]
+name = "nivo-cinema"
+path = "src/main.rs"
+
+# Chromium's own processes on macOS (GPU, page, network).
+[[bin]]
+name = "nivo-cinema-helper"
+path = "src/bin/helper.rs"
+
+[package.metadata.cef.bundle]
+helper_name = "nivo-cinema-helper"
+
+[features]
+# Only for tests: the input line `probe <script>` runs a script in the page.
+probe = []
+
+[dependencies]
+cef = { version = "=156.7.0", default-features = false, features = ["sandbox"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.3"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSApplication", "NSEvent", "NSResponder", "NSRunningApplication"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

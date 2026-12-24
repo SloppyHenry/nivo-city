@@ -208,7 +208,10 @@ fn setzen(
             }
         }
     };
-    if e::in_wand(&super::wohnung_raum::hindernisse(&stand.typ), m) {
+    let raum = &stand.typ;
+    if e::in_wand(&super::wohnung_raum::hindernisse(raum), m)
+        || super::einrichtung_fenster::verdeckt(&super::wohnung_raum::fenster(raum), m)
+    {
         r.passt_nicht.push(m.teil.clone());
         return 0;
     }

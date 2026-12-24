@@ -90,6 +90,7 @@ static func attach(world: Node) -> void:
 	fries.setup(scene, modes, world.get_node("Hud"))
 	client.state_changed.connect(fries.show_state)
 	NightSetup.attach(world, client, ShopSetup.attach(world, client))
+	CinemaVisit.attach(world, client)
 	var talk := ResidentTalk.new()
 	talk.name = "Ansprechen"
 	world.add_child(talk)

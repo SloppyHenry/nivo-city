@@ -2,7 +2,8 @@ extends SceneTree
 ## Window check of all house models, inside against outside (Rust `interior/fassade/`). Fails
 ## if a house has more defects than the list of known ones ([constant KNOWN]) says, or if the
 ## table of facade windows ([constant TABLE]) does not match the models. Only new and changed
-## models are measured, the list holds a checksum of each file.
+## models are measured, the list holds a checksum of each file. The table is built into the Rust
+## library (`interior/ausblick.rs`): rebuild it after writing.
 ##   godot --headless --path . -s res://tools/dev/innenraum/fenster_pruefen.gd
 ## After changes to house models, look at the reported lines and take over the new state:
 ##   godot --headless --path . -s res://tools/dev/innenraum/fenster_pruefen.gd -- schreiben
@@ -12,6 +13,7 @@ const MODELS := "res://assets/models"
 const KNOWN := "res://tests/data/window_defects.json"
 const TABLE := "res://resources/interiors/fenster.json"
 const UNITS := "res://resources/interiors/einheiten.json"
+const HOUSES := "res://resources/interiors/gebaeude.json"
 ## Folders without houses.
 const NO_HOUSES: Array[String] = [
 	"baeume",
@@ -40,13 +42,12 @@ func _initialize() -> void:
 		return
 	var start := Time.get_ticks_msec()
 	var models := _models()
-	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UNITS))
 	var res: Dictionary = ClassDB.class_call_static(
 		NATIVE,
 		&"check",
 		ProjectSettings.globalize_path(MODELS),
 		models,
-		PackedStringArray(units.keys()),
+		_homes(),
 		_text(KNOWN),
 		_text(TABLE)
 	)
@@ -70,6 +71,16 @@ func _initialize() -> void:
 	var seconds := (Time.get_ticks_msec() - start) / 1000.0
 	print("Windows: %d houses, %d new defects, %.1f s" % [models.size(), errors.size(), seconds])
 	quit(mini(errors.size(), 1))
+
+
+## The houses with homes and their entries in the catalog, as JSON.
+static func _homes() -> String:
+	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UNITS))
+	var houses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HOUSES))
+	var out := {}
+	for model: String in units:
+		out[model] = houses[model]
+	return JSON.stringify(out, "", true)
 
 
 static func _text(path: String) -> String:

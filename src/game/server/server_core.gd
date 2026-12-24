@@ -135,11 +135,11 @@ func leave(player_id: String) -> void:
 	var player := record(player_id)
 	if player == null or not player.connected:
 		return
-	player.connected = false
-	player.has_position = false
+	player.sign_off()
 	boats.leave(player)
 	_broadcast.forget(player_id)
 	profiles.forget(player_id)
+	profiles.changed(player, online())  # their standing cars go
 	dirty = true
 
 
@@ -181,8 +181,8 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 	if with_life and not player.leben.is_empty():
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
-	out[SwimRules.FLAG] = 1
-	out[BoatMessage.FLAG] = int(boats.count() > 0)
+	var boat_flag := int(boats.count() > 0)
+	out.merge({SwimRules.FLAG: 1, TakenCar.FLAG: 1, BoatMessage.FLAG: boat_flag})
 	return MusicDesk.with_view(out, self, player) if with_life else out
 
 

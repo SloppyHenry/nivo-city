@@ -343,6 +343,8 @@
 "props/parklaterne_neon": [1.5, 0.0, 0.0, 0.139, 0.0],
 "props/parkscheinautomat": [1.5, 0.0, -0.012, 0.18, 0.0],
 "props/parkscheinautomat_neon": [1.5, 0.0, -0.012, 0.18, 0.0],
+"props/parkschild_aufsatz": [1.5, 0.0, -0.017, 0.95, 0.188, -0.012, 0.188, 0.938, 0.02],
+"props/parkschild_aufsatz_neon": [1.5, 0.0, -0.017, 0.95, 0.188, -0.012, 0.188, 0.938, 0.02],
 "props/parkschild_frei": [1.5, 0.0, 0.0, 0.09, 0.0],
 "props/parkschild_frei_neon": [1.5, 0.0, 0.0, 0.103, 0.0],
 "props/parkschild_laden": [1.5, 0.0, 0.0, 0.09, 0.0],

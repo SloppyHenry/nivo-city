@@ -8,6 +8,8 @@ const LAYER := 1 << 16
 const MIST := "WasserNebel"
 ## Bow and stern of the keel (m from the middle of the boat).
 const END := 3.2
+## Off the keel (m): from here on it is the side of the hull.
+const SIDE := 0.6
 
 
 ## Prints and checks the draught: at rest the hull's own, at speed the stern stays in.
@@ -22,6 +24,45 @@ static func measure(test: Object, boat: Node3D, name: String) -> void:
 		test.call("check", "Heck im Wasser, " + name, stern >= 0.2, info)
 	else:
 		print("BOOTE TIEFGANG %s %s" % [name, info])
+
+
+## Bow, middle and stern in a curve at full speed, each on the port and starboard side: how deep the
+## hull's lowest point (from [constant SIDE] m off the keel) lies below the drawn water.
+static func measure_sides(test: Object, boat: Node3D, name: String) -> void:
+	var stays := true
+	for part: Array in [["Bug", 2.6], ["Mitte", 0.0], ["Heck", -2.8]]:
+		var deep: Array[float] = []
+		for side: float in [1.0, 0.0, -1.0]:
+			var p := _lowest(boat, part[1], side)
+			deep.append(_surface(test.call("_scene"), p) - p.y)
+		print("BOOTE RUMPF %s %s links %.2f Kiel %.2f rechts %.2f m" % ([name, part[0]] + deep))
+		stays = stays and (part[0] == "Bug" or deep.max() > 0.15)
+	var tilt := boat.rotation_degrees
+	var info := "Bug hoch %.1f, Schräglage %.1f Grad, %.1f m/s"
+	test.call(
+		"check", "Rumpf im Wasser, " + name, stays, info % [-tilt.x, tilt.z, boat.physics.ahead]
+	)
+
+
+## Lowest point (world) of the cut through the hull [param z] m ahead of the middle, on
+## [param side] (1 port, -1 starboard, 0 = anywhere).
+static func _lowest(boat: Node3D, z: float, side: float) -> Vector3:
+	var best := Vector3(0.0, INF, z)
+	for node: Node in boat.find_children("*", "MeshInstance3D", true, false):
+		var inst := node as MeshInstance3D
+		if inst.mesh == null or not inst.is_visible_in_tree():
+			continue
+		var to_boat := boat.global_transform.affine_inverse() * inst.global_transform
+		var tris := to_boat * inst.mesh.get_faces()
+		for i: int in tris.size():
+			var a := tris[i]
+			var b := tris[i + 1 if i % 3 < 2 else i - 2]
+			if (a.z - z) * (b.z - z) > 0.0 or is_equal_approx(a.z, b.z):
+				continue
+			var at := a.lerp(b, (z - a.z) / (b.z - a.z))
+			if (side == 0.0 or at.x * side >= SIDE) and at.y < best.y:
+				best = at
+	return boat.global_transform * best
 
 
 ## The camera of picture [param name] must not be below the drawn ground.

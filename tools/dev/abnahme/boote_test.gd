@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/boote_test.gd <args>
 ## With --headless the same run without pictures (rules only).
 ## Args: `editor` (test map boote_map.gd with bridge and quay wall) or `neontal`.
-## `ohne`: only 20 s of play, nobody touches a boat. `kurz`: only the pictures in [KURZ].
+## `ohne`: only 20 s of play, nobody touches a boat. `kurz`: only the pictures in [KURZ], no banks.
 ## `gast`: only the second player.
 ## The second player comes from boote_gast.gd. Pictures:
 ## .tmp/shots/boote/. Untyped (--script).
@@ -12,7 +12,14 @@ const SHOTS := "res://.tmp/shots/boote/%s.png"
 const DT := 1.0 / 60.0
 const BOOT := 4
 const FUSS := 1
-const KURZ := ["liegeplatz", "schnelle_fahrt_seite", "kaimauer", "kaimauer_ausgestiegen"]
+const KURZ := [
+	"schnelle_fahrt_seite",
+	"kurve_seite",
+	"kurve_flach",
+	"kurve_flach_innen",
+	"zweiter_spieler",
+	"zweiter_spieler_nah",
+]
 
 var _bm: Node = null
 var _cam := Camera3D.new()
@@ -55,18 +62,22 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("ohne"):
 		await _wait(20.0)
 	elif OS.get_cmdline_user_args().has("gast"):
-		await load("res://tools/dev/abnahme/boote_gast.gd").new().run(self, boats[1])
+		await _second_player(boats[1])
 	elif boats.size() >= 2:
 		await _berth(boats[0])
 		if int(_modes().get("mode")) == BOOT:
 			await _drive(boats[0])
-		var headless := DisplayServer.get_name() == "headless"
-		var banks := boats.slice(1) if headless else boats.slice(4, 5)
-		await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, banks)
 		if not _short:
-			await load("res://tools/dev/abnahme/boote_gast.gd").new().run(self, boats[1])
+			var headless := DisplayServer.get_name() == "headless"
+			var banks := boats.slice(1) if headless else boats.slice(4, 5)
+			await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, banks)
+		await _second_player(boats[1])
 	print("BOOTE FERTIG fehler=%d" % _fails)
 	quit()
+
+
+func _second_player(boat: Node3D) -> void:
+	await load("res://tools/dev/abnahme/boote_gast.gd").new().run(self, boat)
 
 
 ## The boat at rest, then in from the bank with E.
@@ -116,6 +127,8 @@ func _drive(boat: Node3D) -> void:
 	await _wait(0.7)
 	await _save("kurve")
 	await _side(boat, "kurve_seite", Vector3(8, 3.0, 8), false)
+	await _side(boat, "kurve_flach", Vector3(6.5, 0.9, 0.0), false)
+	await _side(boat, "kurve_flach_innen", Vector3(-6.5, 0.9, 0.0), false)
 	_key(KEY_D, false)
 	_key(KEY_W, false)
 	await _wait(3.0)
@@ -191,6 +204,8 @@ func _save(name: String) -> void:
 		var boat: Node3D = _fleet().get("boats")[0]
 		water.call("measure", self, boat, name)
 		water.call("open_sky", self, boat)
+	if name.begins_with("kurve"):
+		water.call("measure_sides", self, _fleet().get("boats")[0], name)
 	if DisplayServer.get_name() == "headless":
 		return
 	if _short and name not in KURZ:
