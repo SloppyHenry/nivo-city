@@ -61,7 +61,7 @@ func _run() -> void:
 		if int(_modes().get("mode")) == BOOT:
 			await _drive(boats[0])
 		var headless := DisplayServer.get_name() == "headless"
-		var banks := boats.slice(1) if headless else boats.slice(4, 5) if _short else []
+		var banks := boats.slice(1) if headless else boats.slice(4, 5)
 		await load("res://tools/dev/abnahme/boote_ufer.gd").call("run", self, banks)
 		if not _short:
 			await _second_player(boats[1])
