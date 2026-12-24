@@ -220,7 +220,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang, FacadeTiles.of(key))
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	WindowGlow.brighten(out.near, key)
-	out.near = MeshLods.auto(SurfaceMerger.merge(out.near, FacadeTiles.has(key)))
+	var plain := SurfaceMerger.merge(out.near, FacadeTiles.has(key))
+	out.near = MeshLods.auto(plain)
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.near.get_aabb())
@@ -235,6 +236,9 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
 	out.cores = HouseOccluder.bake(out.near, shut, out.far)
 	out.neon = CityNeon.bake(out.near)
+	# Last, so that all measures above come from the model alone.
+	if not CornerStones.of(key).is_empty():
+		out.near = MeshLods.auto(CornerStones.added(plain, root, key))
 	root.free()
 	BuildingMeshCache.write(path(key), out, lang)
 	return out
