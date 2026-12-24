@@ -6,6 +6,8 @@ const OUT := "res://.tmp/shots/arena/"
 const CONCERT := 60.0
 const SUPPORT := 1410.0
 const NOON := 900.0
+## 19:36, the hall fills.
+const DOORS := 1356.0
 ## What is left out in turns when measuring, how often, frames to settle and frames measured.
 const PARTS: Array[String] = ["alles", "ohne Menge", "ohne Figuren", "ohne Publikum", "ohne Halle"]
 const ROUNDS := 8
@@ -91,12 +93,17 @@ func _pictures() -> void:
 		_view(label)
 		await _wait(5.0)
 		await _save(label)
-		if not menu:
+		if not menu and not OS.get_cmdline_user_args().has("bilder"):
 			await _times(label)
 	_time(SUPPORT)
 	_view("saal_hinten")
 	await _wait(5.0)
 	await _save("vorband")
+	_time(DOORS)
+	for label: String in ["saal_hinten", "menge", "rang"]:
+		_view(label)
+		await _wait(8.0)
+		await _save("einlass_" + label)
 	_time(NOON)
 	_view("vorplatz")
 	await _wait(5.0)

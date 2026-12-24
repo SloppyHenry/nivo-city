@@ -42,6 +42,7 @@ const STANDS := Rect2(-37.0, -37.0, 74.0, 74.0)
 const INDOORS: Array[String] = ["foyer", "foyer_glas", "umgang", "saal", "rang", "vip", "backstage"]
 const PARTS_OF := {"aufzug": "backstage", "tuer": "huelle"}
 var walls: Array[BandWall] = []
+var light: ArenaLight
 ## Seats: x, y, z in the hall and degrees about y (0 looks to -z).
 var seats := PackedVector4Array()
 ## Sections by name without prefix: "foyer", "huelle", "huelle_fern" …
@@ -107,6 +108,12 @@ func build(root: Node3D) -> void:
 			shape.backface_collision = true
 	for l: Dictionary in _list(extras.get("licht_json", "")):
 		_add_to(str(l["abschnitt"]), _lamp(l))
+	light = ArenaLight.new()
+	add_child(light)
+	for lamp: OmniLight3D in light.hall:
+		_add_to("saal", lamp)
+	for lamp: OmniLight3D in light.foyer:
+		_add_to("foyer", lamp)
 	var yard := ArenaYard.create(_list(extras.get("fahrzeuge_json", "")))
 	add_child(yard)
 	_add_to("lieferhof", yard)
