@@ -91,6 +91,10 @@ static func from_scene(
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
 	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
+	if m._inner != null:
+		var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL)
+		if furniture != null:
+			m._extra.append(furniture)
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
 	m.lift_parts = InteriorMesh.lift_parts(root)

@@ -11,7 +11,7 @@ const FORMAT := 1
 const DIR := "user://cache"
 const MAGIC := "NPC1"
 ## Bump on every change to planners, street mesher, graph or lamp layout.
-const CACHE_VERSION := 77
+const CACHE_VERSION := 78
 const MODELS := "res://assets/models"
 
 static var _models := ""
@@ -32,6 +32,7 @@ static func key_for(plan_path: String) -> String:
 	parts.append(_models_part())
 	# The dedicated server plans from this file instead of the (missing) GLBs.
 	parts.append(FileAccess.get_sha256(BuildingMeta.FILE))
+	parts.append(FileAccess.get_sha256(PlanRects.FILE))
 	return "\n".join(parts).sha256_text()
 
 

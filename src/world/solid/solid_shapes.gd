@@ -24,7 +24,7 @@ const PIER_PATH := BridgePierModel.DIR + "fuss.glb"
 const BAND := Vector2(0.35, 1.5)
 const TRUNK := Vector2(0.3, 0.7)
 ## Parts that are not the thing itself (far stage, glow, seasonal and inner parts).
-const SKIP: PackedStringArray = ["_fern", "_lichter", "_innen", "_schnee"]
+const SKIP: PackedStringArray = ["_fern", "_lichter", "_innen", "_moebel", "_schnee"]
 const CROWN := "_krone"
 ## The steam above a manhole cover.
 const STEAM := "strasse/kanaldeckel_dampf"
