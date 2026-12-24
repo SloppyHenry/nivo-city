@@ -37,6 +37,8 @@ var sources := WaveSources.new()
 var running := false
 ## Steps done since the start (tests).
 var steps := 0
+## What the water shaders got for this picture ([method WaveHull.holes]).
+var holes: Array[Projection] = []
 ## Camera stand-in for tests; else the viewport's camera.
 var focus_override: Variant = null
 ## Tests: Callable(points: PackedVector2Array) -> samples instead of [method WaterQuery.at_many].
@@ -227,9 +229,7 @@ func _focus() -> Variant:
 ## Hands the hulls to the water shaders, every frame and not only with a step.
 func _publish_holes() -> void:
 	var focus: Variant = _focus()
-	var holes := WaveHull.holes(
-		WaterQuery.bodies.entries(), focus if focus != null else Vector2.ZERO
-	)
+	holes = WaveHull.holes(WaterQuery.bodies.entries(), focus if focus != null else Vector2.ZERO)
 	RenderingServer.global_shader_parameter_set(&"wave_hulls", holes[0])
 	RenderingServer.global_shader_parameter_set(&"wave_bows", holes[1])
 

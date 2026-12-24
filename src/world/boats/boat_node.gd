@@ -4,9 +4,11 @@ extends Node3D
 ## makes. The owner ([BoatFleet]) either lets it lie, drives it ([method drive]) or shows
 ## where another player steers it ([method follow]).
 
+## Hole in the water over the cockpit floor behind the helm, which sinks below it when the bow
+## rises ([constant WaveHull.HOLE_META]).
+const HOLE := Vector3(-2.4, 0.0, 0.87)
 const TYPE := &"boat_smuggler"
 const COLOR := NeonPalette.NEON_CYAN
-## Length, width and draught (m) for whoever draws the waves around the hull.
 ## Anchor of the driver's seat in the model, and the seat of a model without one (surface of
 ## the cushion in the boat frame, +z bow).
 const SEAT_ANCHOR := "seat_captain"
@@ -37,6 +39,7 @@ func setup(p_nr: int, solids: RefCounted) -> void:
 	name = "Boot%d" % nr
 	physics.use_world(solids)
 	set_meta(WaveHull.META, BoatPhysics.HULL)
+	set_meta(WaveHull.HOLE_META, HOLE)
 	set_meta(WaveHull.BOW_META, Vector3.BACK)  # yaw 0 = +z, the model is turned round
 	_model = PlayerCarModel.new()
 	_model.build(self, COLOR, TYPE)
@@ -103,18 +106,10 @@ func show_pose(delta: float) -> void:
 	var water := WaterQuery.at(at)
 	if water.wet():
 		level = water.level
-	surface = drawn_at(level)
+	surface = WaterQuery.drawn_at(level)
 	var look := physics.attitude(_time, nr * SEED_STEP)
 	position = Vector3(at.x, surface - BoatPhysics.HULL.z + look.x, at.y)
 	rotation = Vector3(-look.y, physics.yaw, -look.z)
-
-
-## Height at which water of [param at_level] is drawn: map water [constant TerrainMesh.SINK]
-## lower, the city water at its one level. Maps of the editor have both, so each water decides.
-static func drawn_at(at_level: float) -> float:
-	return (
-		at_level if is_equal_approx(at_level, WorldGround.Y_WATER) else at_level - TerrainMesh.SINK
-	)
 
 
 ## Tells the water that the hull is in it (every physics step).

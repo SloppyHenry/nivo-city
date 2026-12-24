@@ -7,6 +7,8 @@ const BOOT := 4
 const PASS := 8.5
 const RUN_UP := 34.0
 
+var _hull: GDScript = load("res://src/world/terrain/water/waves/wave_hull.gd")
+
 
 func run(test: Object, boat: Node3D) -> void:
 	# One step of the wave field per picture, however slow the pictures are.
@@ -14,8 +16,11 @@ func run(test: Object, boat: Node3D) -> void:
 	var goal: Vector2 = test.call("_middle", boat)
 	test.call("_modes").call("put", goal, test.call("_along", goal), BOOT)
 	test.call("_key", KEY_W, true)
-	await test.call("_wait", 6.0)
+	for i: int in 24:
+		await test.call("_wait", 0.25)
+		_measure(test, boat)
 	print("BOOTE TEMPO %.1f m/s" % boat.physics.ahead)
+	await _one_hull(test, boat, 90)
 	await test.call("_side", boat, "welle_oben", Vector3(0.0, 17.0, -7.0), false)
 	await test.call("_side", boat, "welle_innen", Vector3(0.0, 7.0, -1.5), false)
 	await _dry_inside(test, boat)
@@ -26,23 +31,92 @@ func run(test: Object, boat: Node3D) -> void:
 	await _past_the_ship(test, boat)
 
 
-## The same frozen picture with and without the water: whatever changes in the boat is water.
-## Prints how far the hole in the surface lies ahead of the boat.
-func _dry_inside(test: Object, boat: Node3D) -> void:
-	var fields: Array = test.root.find_children("*", "WaveField", true, false)
+## Prints at which height the water stands over the floor in front of the back seat, and how far
+## the hole lies ahead of the boat: by the last step of each wave field, and as drawn.
+func _measure(test: Object, boat: Node3D) -> void:
+	var spot: Vector3 = boat.global_transform * Vector3(0.0, 0.5, -2.0)
+	var drawn := Vector2(boat.global_position.x, boat.global_position.z)
 	var way := Vector2(sin(boat.rotation.y), cos(boat.rotation.y))
+	var info := "BOOTE LOCH %.1f m/s, Bild %.3f s, Bug hoch %.1f Grad, Wasser über Boden %.2f m"
+	info = (
+		info
+		% [
+			boat.physics.ahead,
+			test.root.get_process_delta_time(),
+			-boat.rotation_degrees.x,
+			boat.surface - spot.y
+		]
+	)
+	for mesh: String in _waters(test, spot):
+		info += ", " + mesh
+	for field: Object in test.root.find_children("*", "WaveField", true, false):
+		var hulls: Array = field.sources.hulls
+		info += ", Feld läuft %s" % field.running
+		info += " leer" if hulls.is_empty() else " %.2f m" % _ahead(hulls[0], drawn, way)
+	var entries: Array = test.get("_query").get("bodies").call("entries")
+	var now: Array = _hull.call("holes", entries, drawn)
+	print(info + ", gezeichnet %.2f m" % _ahead(now[0][0], drawn, way))
+
+
+static func _ahead(hole: Vector4, at: Vector2, way: Vector2) -> float:
+	return (Vector2(hole.x, hole.y) - at).dot(way)
+
+
+## Every water surface at [param p] with its height over that point.
+static func _waters(test: Object, p: Vector3) -> Array[String]:
+	var tool: GDScript = load("res://tools/dev/abnahme/boote_wasser.gd")
+	var out: Array[String] = []
+	for node: Node in test.root.find_children("*", "MeshInstance3D", true, false):
+		var inst := node as MeshInstance3D
+		if inst.mesh == null or inst.mesh.get_surface_count() == 0 or not inst.is_visible_in_tree():
+			continue
+		var mat := inst.material_override as ShaderMaterial
+		if mat == null:
+			mat = inst.mesh.surface_get_material(0) as ShaderMaterial
+		if mat == null or mat.shader == null or not mat.shader.resource_path.contains("/water/"):
+			continue
+		var at := inst.global_transform.affine_inverse() * p
+		var tris := inst.mesh.get_faces()
+		for i: int in range(0, tris.size(), 3):
+			var y: float = tool.call("_height", tris[i], tris[i + 1], tris[i + 2], at)
+			if not is_nan(y):
+				var file := mat.shader.resource_path.get_file()
+				out.append("%s/%s %.2f" % [inst.name, file, y - at.y])
+				break
+	return out
+
+
+## In every one of [param frames] pictures the water shader gets exactly one hull at the boat, also
+## when a picture takes over half a second. The other hulls (berths, party ship) lie elsewhere.
+func _one_hull(test: Object, boat: Node3D, frames: int) -> void:
+	var bodies: Object = test.get("_query").get("bodies")
+	var fields: Array = test.root.find_children("*", "WaveField", true, false)
+	var bad := 0
+	for i: int in frames:
+		await test.process_frame
+		if i % 30 == 10:
+			OS.delay_msec(700)
+		var now: Array = _hull.call(
+			"holes", bodies.call("entries"), Vector2(boat.global_position.x, boat.global_position.z)
+		)
+		var here := 0
+		for k: int in 4:
+			var at := Vector2(now[0][k].x, now[0][k].y)
+			var off := at.distance_to(Vector2(boat.global_position.x, boat.global_position.z))
+			here += int(now[0][k].z > 0.0 and off < 2.0)
+		bad += int(here != 1 or (fields[0].holes[0] as Projection)[0].z <= 0.0)
+	var info := (
+		"%d Bilder, %d ohne, %.1f m/s, %d Wellenfeld"
+		% [frames, bad, boat.physics.ahead, fields.size()]
+	)
+	test.call("check", "in jedem Bild ein Loch am Boot", bad == 0 and fields.size() == 1, info)
+
+
+## The same frozen picture with and without the water: whatever changes in the boat is water.
+func _dry_inside(test: Object, boat: Node3D) -> void:
 	for i: int in 6:
 		await test.process_frame
-		var floor_y: float = (boat.global_transform * Vector3(0.0, 0.73, -1.9)).y
-		var info := "BOOTE LOCH Bild %.3f s, Boden hinten %.2f m über dem Wasser, Felder:"
-		info = info % [test.root.get_process_delta_time(), floor_y - boat.surface]
-		for field: Object in fields:
-			var hulls: Array = field.sources.hulls
-			info += " %s" % field.running
-			if not hulls.is_empty():
-				var drawn := Vector2(boat.global_position.x, boat.global_position.z)
-				info += " %.2f m vor dem Boot" % (Vector2(hulls[0].x, hulls[0].y) - drawn).dot(way)
-		print(info)
+		_measure(test, boat)
 	test.paused = true
 	await test.call("_side", boat, "innen_mit_wasser", Vector3(0.0, 7.0, -1.5), false)
 	var hidden: Array[GeometryInstance3D] = []

@@ -11,6 +11,10 @@ const META := &"wave_hull"
 const BOW_META := &"wave_bow"
 ## The boat this player steers (true): it is always among the hulls the field knows.
 const OWN_META := &"wave_own"
+## The hole a boat wants instead of its whole waterline (Vector3: from, to in m towards the bow
+## from the middle, half width): only where its floor can sink below the water. A planing or
+## leaning hull is far narrower at the water further ahead, there the water must stay.
+const HOLE_META := &"wave_hole"
 ## Most hulls the field knows at once (the step shader has as many slots).
 const MOST := 4
 ## Disturbance points along the keel at most, and the speed (m/s) where push stops growing.
@@ -134,23 +138,46 @@ static func holes(entries: Array[WaterOccupants.Entry], focus: Vector2) -> Array
 	ships = in_order(ships, focus)
 	for i: int in mini(ships.size(), MOST):
 		var e: WaterOccupants.Entry = ships[i]
-		var hull := of(e.body)
-		var at := drawn_at(e)
 		var face := facing(e.body, heading(e.body, e.velocity))
-		hulls[i] = Vector4(at.x, at.y, hull.x * 0.5 * WATERLINE.x, hull.y * 0.5 * WATERLINE.y)
-		bows[i] = Vector4(face.x, face.y, e.level, BOW_TAPER * hull.x)
+		var hole := _hole(e.body, drawn_at(e), face)
+		hulls[i] = hole[0]
+		bows[i] = Vector4(face.x, face.y, e.level, hole[1].w)
 	return [hulls, bows]
 
 
-## True where the surface is cut away at offset [param o] (m, xz) from the hull's centre,
-## facing [param face]; same shape as field_held() in water_waves.gdshaderinc.
-static func cut_in(o: Vector2, face: Vector2, hull: Vector3, margin := CUT_MARGIN) -> bool:
-	var half := hull.x * 0.5 * WATERLINE.x
-	var a := o.dot(face)
-	var side := absf(o.dot(Vector2(-face.y, face.x)))
-	var t := clampf((half - a) / (BOW_TAPER * hull.x), 0.0, 1.0)
-	var beam := hull.y * 0.5 * WATERLINE.y * t
-	return a > -half + margin and a < half - margin and side < beam - margin
+## Columns of [method holes] for [param body] at [param at] whose bow points to [param face]
+## (level 0): the box it names itself, else the waterline of its hull.
+static func _hole(body: Object, at: Vector2, face: Vector2) -> Array[Vector4]:
+	if body is Node and (body as Node).has_meta(HOLE_META):
+		var box := (body as Node).get_meta(HOLE_META) as Vector3
+		var c := at + face * (box.x + box.y) * 0.5
+		var half := (box.y - box.x) * 0.5 + CUT_MARGIN
+		return [Vector4(c.x, c.y, half, box.z + CUT_MARGIN), Vector4(face.x, face.y, 0.0, 0.001)]
+	return _waterline(of(body), at, face)
+
+
+static func _waterline(hull: Vector3, at: Vector2, face: Vector2) -> Array[Vector4]:
+	var half := Vector2(hull.x * WATERLINE.x, hull.y * WATERLINE.y) * 0.5
+	return [
+		Vector4(at.x, at.y, half.x, half.y),
+		Vector4(face.x, face.y, 0.0, BOW_TAPER * hull.x),
+	]
+
+
+## True where the hole [param hull], [param bow] (columns of [method holes]) cuts the surface
+## away at [param p] (xz); same as field_held() in water_waves.gdshaderinc.
+static func in_hole(p: Vector2, hull: Vector4, bow: Vector4) -> bool:
+	var o := p - Vector2(hull.x, hull.y)
+	var a := o.dot(Vector2(bow.x, bow.y))
+	var side := absf(o.dot(Vector2(-bow.y, bow.x)))
+	var t := clampf((hull.z - a) / bow.w, 0.0, 1.0)
+	return absf(a) < hull.z - CUT_MARGIN and side < hull.w * t - CUT_MARGIN
+
+
+## The same at offset [param o] (m) from the middle of a ship without a box of its own.
+static func cut_in(o: Vector2, face: Vector2, hull: Vector3) -> bool:
+	var hole := _waterline(hull, Vector2.ZERO, face)
+	return in_hole(o, hole[0], hole[1])
 
 
 ## Light pitch and roll (rad) for a lying boat's picture only, never its collision.
