@@ -56,11 +56,23 @@ impl Jams {
             (true, true) => NEAR,
         };
         self.eye.is_some_and(|e| dist(e, p) < least)
-            || self.others.iter().any(|&o| dist(o, p) < NEAR)
+            || self.others.iter().any(|&o| dist(o, p) < least.max(NEAR))
+    }
+
+    /// Whether a player whose camera nobody knows is near enough to see a car at `p`.
+    pub fn beside(&self, p: [f32; 2]) -> bool {
+        self.others.iter().any(|&o| dist(o, p) < SIGHT)
     }
 
     fn far(&self, p: [f32; 2]) -> bool {
         (self.eye.iter().chain(&self.others)).all(|&o| dist(o, p) >= AWAY)
+    }
+}
+
+/// On a server, where there is no camera: cars near a player count as seen.
+pub fn watch_beside(sim: &mut TrafficSim) {
+    for d in &mut sim.drivers {
+        d.watched = sim.jams.beside(d.position(&sim.net));
     }
 }
 

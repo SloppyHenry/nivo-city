@@ -101,3 +101,14 @@ fn cars_on_duty_stay() {
     wait(&mut sim, 200.0);
     assert_eq!(sim.jams.moved, 0);
 }
+
+#[test]
+fn a_server_counts_cars_near_any_player_as_seen() {
+    for (z, seen) in [(30.0, true), (100.0, true), (300.0, false)] {
+        let mut sim = town(1);
+        let p = sim.drivers[0].position(&sim.net);
+        sim.jams.others = vec![[p[0] + 900.0, p[1]], [p[0], p[1] + z]];
+        watch_beside(&mut sim);
+        assert_eq!(sim.drivers[0].watched, seen, "{z}");
+    }
+}
