@@ -31,13 +31,10 @@ const MIRROR: Dictionary = {
 	&"licht_pink": NeonPalette.NEON_PINK,
 }
 
-<<<<<<< HEAD
 ## Tint -> chrome material, at most this many while colours are mixed.
 const MAX_CHROME := 32
 static var _chrome: Dictionary = {}
-=======
 static var _atlas: Texture2D = null
->>>>>>> task/tuning-vinyl
 
 ## Paint -> its second pass.
 var _mats: Dictionary = {}
