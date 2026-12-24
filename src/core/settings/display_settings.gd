@@ -12,6 +12,7 @@ const DEFAULT_MAX_FPS: int = -1
 const DEFAULT_SHOW_FPS: bool = false
 const DEFAULT_HUD_STYLE: int = SettingsOptions.HudStyle.GEDAEMPFT
 const DEFAULT_SHOW_ROUTE_BAND: bool = true
+const DEFAULT_REDUCE_FLASHING: bool = false
 const DEFAULT_LANGUAGE: String = SettingsOptions.DEFAULT_LANGUAGE
 const DEFAULT_BRIGHTNESS: float = 1.0
 const DEFAULT_CONTRAST: float = 1.0
@@ -25,6 +26,7 @@ var _max_fps: int = DEFAULT_MAX_FPS
 var _show_fps: bool = DEFAULT_SHOW_FPS
 var _hud_style: int = DEFAULT_HUD_STYLE
 var _show_route_band: bool = DEFAULT_SHOW_ROUTE_BAND
+var _reduce_flashing: bool = DEFAULT_REDUCE_FLASHING
 var _language: String = DEFAULT_LANGUAGE
 var _brightness: float = DEFAULT_BRIGHTNESS
 var _contrast: float = DEFAULT_CONTRAST
@@ -95,6 +97,13 @@ var show_route_band: bool:
 	set(value):
 		_show_route_band = value
 
+## No flashing light: strobes and beats of a light show become a slow swell ([LightShow]).
+var reduce_flashing: bool:
+	get:
+		return _reduce_flashing
+	set(value):
+		_reduce_flashing = value
+
 ## Language code for building lettering and neon signs (takes effect on restart).
 var language: String:
 	get:
@@ -137,6 +146,7 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value(SECTION, "show_fps", show_fps)
 	cfg.set_value(SECTION, "hud_style", hud_style)
 	cfg.set_value(SECTION, "show_route_band", show_route_band)
+	cfg.set_value(SECTION, "reduce_flashing", reduce_flashing)
 	cfg.set_value(SECTION, "language", language)
 	cfg.set_value(SECTION, "brightness", brightness)
 	cfg.set_value(SECTION, "contrast", contrast)
@@ -165,6 +175,9 @@ func read_from(cfg: ConfigFile) -> void:
 	show_route_band = ConfigReader.read_bool(
 		cfg, SECTION, "show_route_band", DEFAULT_SHOW_ROUTE_BAND
 	)
+	reduce_flashing = ConfigReader.read_bool(
+		cfg, SECTION, "reduce_flashing", DEFAULT_REDUCE_FLASHING
+	)
 	language = ConfigReader.read_string(
 		cfg, SECTION, "language", DEFAULT_LANGUAGE, SettingsOptions.LANGUAGES
 	)
@@ -183,6 +196,7 @@ func reset() -> void:
 	show_fps = DEFAULT_SHOW_FPS
 	hud_style = DEFAULT_HUD_STYLE
 	show_route_band = DEFAULT_SHOW_ROUTE_BAND
+	reduce_flashing = DEFAULT_REDUCE_FLASHING
 	language = DEFAULT_LANGUAGE
 	brightness = DEFAULT_BRIGHTNESS
 	contrast = DEFAULT_CONTRAST
@@ -200,6 +214,7 @@ func duplicate_settings() -> DisplaySettings:
 	copy.show_fps = show_fps
 	copy.hud_style = hud_style
 	copy.show_route_band = show_route_band
+	copy.reduce_flashing = reduce_flashing
 	copy.language = language
 	copy.brightness = brightness
 	copy.contrast = contrast

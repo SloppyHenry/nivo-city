@@ -216,6 +216,26 @@ func test_light_offsets_match_extras() -> void:
 	assert_almost_eq(absf(double[0].z), 1.6, EPS, "Doppellaterne ausleger_m 1.6")
 
 
+## Every light point sits at the glowing glass of its lantern, and the glass at the housing:
+## nothing glows in the air beside the arm.
+func test_light_points_sit_at_the_glass() -> void:
+	for kind: int in StreetLampAssets.GLB_PATHS.size():
+		var glass := StreetLampAssets.glass_mesh(kind)
+		assert_eq(glass.get_surface_count(), 1, "Glas da für Art %d" % kind)
+		var faces := glass.get_faces()
+		for offset: Vector3 in StreetLampAssets.light_offsets(kind):
+			var gap := INF
+			for v: Vector3 in faces:
+				gap = minf(gap, v.distance_to(offset))
+			assert_true(gap < 0.45, "Art %d: Licht %.2f m neben dem Glas" % [kind, gap])
+		var housing := StreetLampAssets.housing_mesh(kind).get_aabb().grow(0.02)
+		var out := glass.get_aabb()
+		assert_true(
+			housing.position.z <= out.position.z and housing.end.z >= out.end.z,
+			"Art %d: Glas ragt aus dem Gehäuse" % kind
+		)
+
+
 ## Placement turns the arm (local -Z) toward [facing].
 func test_placement_points_arm_at_facing() -> void:
 	var facing := Vector3(1.0, 0.0, 0.0)

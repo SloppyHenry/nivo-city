@@ -149,10 +149,13 @@ func _make_dropdown(parent: Node, items: Array, width: float) -> OptionButton:
 	ob.custom_minimum_size = Vector2(width, 16.0)
 	ob.add_theme_font_size_override("font_size", 5)
 	ob.add_theme_color_override("font_color", NeonPalette.UI_TEXT)
-	var sb := NeonGlassStyle.glass(Color(NeonPalette.NEON_VIOLET, 0.45), 5, 5.0, 2.0, 0.85)
+	var sb := NeonGlassStyle.glass(
+		Color(NeonPalette.NEON_VIOLET, 0.45), NeonMenuStyle.RADIUS, 5.0, 2.0, 0.85
+	)
 	ob.add_theme_stylebox_override("normal", sb)
 	ob.add_theme_stylebox_override(
-		"hover", NeonGlassStyle.glass(Color(NeonMenuStyle.rim, 0.9), 5, 5.0, 2.0, 0.9)
+		"hover",
+		NeonGlassStyle.glass(Color(NeonMenuStyle.rim, 0.9), NeonMenuStyle.RADIUS, 5.0, 2.0, 0.9)
 	)
 	ob.add_theme_stylebox_override("pressed", sb)
 	for it: Variant in items:

@@ -11,12 +11,12 @@ const RIGHT := Rect2(494, 112, 130, 120)
 const MONEY := Rect2(16, 314, 110, 38)
 const CART := Rect2(132, 314, 300, 38)
 const STATS: Array = [
-	["BESCHLEUNIGUNG", "beschleunigung"],
-	["HÖCHSTGESCHW.", "hoechst"],
-	["REICHWEITE", "reichweite"],
-	["HANDLING", "lenkung"],
-	["BREMSEN", "bremse"],
-	["LADEN", "ladeleistung"],
+	["Beschleunigung", "beschleunigung"],
+	["Höchstgeschw.", "hoechst"],
+	["Reichweite", "reichweite"],
+	["Handling", "lenkung"],
+	["Bremsen", "bremse"],
+	["Laden", "ladeleistung"],
 ]
 
 
@@ -29,7 +29,7 @@ static func build(ui: WorkshopUi) -> Dictionary:
 	top.add_child(col)
 	var head := HBoxContainer.new()
 	col.add_child(head)
-	var brand := WorkshopWidgets.label(head, "NIVO CITY", 8, WorkshopWidgets.TEXT, true)
+	var brand := WorkshopWidgets.label(head, "Nivo City", 8, WorkshopWidgets.TEXT, true)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v["titel"] = WorkshopWidgets.label(head, "", 10, WorkshopWidgets.MONEY, true)
 	v["spur"] = _track(col)
@@ -58,9 +58,9 @@ static func build(ui: WorkshopUi) -> Dictionary:
 	buttons.add_theme_constant_override("h_separation", 4)
 	buttons.add_theme_constant_override("v_separation", 3)
 	ui.add_child(buttons)
-	WorkshopWidgets.button(buttons, "ZURÜCK", false, ui.back).custom_minimum_size = Vector2(90, 16)
-	WorkshopWidgets.button(buttons, "KAUFEN", true, ui.buy).custom_minimum_size = Vector2(90, 16)
-	WorkshopWidgets.button(buttons, "VERLASSEN", false, func() -> void: ui.closed.emit())
+	WorkshopWidgets.button(buttons, "Zurück", false, ui.back).custom_minimum_size = Vector2(90, 16)
+	WorkshopWidgets.button(buttons, "Kaufen", true, ui.buy).custom_minimum_size = Vector2(90, 16)
+	WorkshopWidgets.button(buttons, "Verlassen", false, func() -> void: ui.closed.emit())
 	v["hinweis"] = WorkshopWidgets.label(ui, "", 6, WorkshopWidgets.DIM)
 	(v["hinweis"] as Label).name = "Hinweis"
 	(v["hinweis"] as Label).position = Vector2(170, 288)
@@ -131,7 +131,7 @@ static func _values(v: Dictionary, s: Dictionary) -> void:
 	var col := v["werte"] as VBoxContainer
 	for c: Node in col.get_children():
 		c.queue_free()
-	WorkshopWidgets.label(col, "FAHRWERTE", 6, WorkshopWidgets.DIM)
+	WorkshopWidgets.label(col, "Fahrwerte", 6, WorkshopWidgets.DIM)
 	var old := _with_range(TuningRules.values(s["owned"]))
 	var now := _with_range(TuningRules.values(s["plan"]))
 	for st: Array in STATS:
@@ -220,9 +220,9 @@ static func _track(parent: Control) -> Control:
 	track.draw.connect(
 		func() -> void:
 			var w := track.size.x
-			track.draw_rect(Rect2(0, 2, w, 1), Color(WorkshopWidgets.TEXT, 0.2))
-			var x := float(track.get_meta(&"t", 0.0)) * (w - 5.0)
-			track.draw_rect(Rect2(x, 0, 5, 5), WorkshopWidgets.TEXT)
+			track.draw_rect(Rect2(0, 2, w, 1), Color(NeonMenuColors.violet, 0.3))
+			var x := float(track.get_meta(&"t", 0.0)) * (w - 5.0) + 2.5
+			track.draw_circle(Vector2(x, 2.5), 2.5, WorkshopWidgets.TEXT, true, -1.0, true)
 	)
 	return track
 
@@ -232,7 +232,7 @@ static func _arrow(parent: Control, glyph: StringName, pressed: Callable) -> voi
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(22, 22)
-	b.add_child(WorkshopIcon.new(glyph, 22.0))
+	b.add_child(UiIcon.new(glyph, NeonPalette.UI_TEXT, 22.0))
 	b.pressed.connect(pressed)
 	parent.add_child(b)
 

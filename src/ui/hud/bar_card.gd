@@ -89,7 +89,7 @@ func _process(delta: float) -> void:
 
 
 func _tile(i: int, ware: Dictionary) -> PanelContainer:
-	var tile := HudParts.glass(_look, 5, Vector2.ZERO)
+	var tile := HudParts.glass(_look, NeonMenuStyle.RADIUS, Vector2.ZERO)
 	tile.custom_minimum_size = TILE
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
