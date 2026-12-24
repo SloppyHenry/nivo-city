@@ -25,6 +25,10 @@ static func of(key: String) -> Dictionary:
 	return out
 
 
+static func has(key: String) -> bool:
+	return not of(key).is_empty()
+
+
 ## Tile names in the order of the layers.
 static func names() -> Array:
 	if _layers.is_empty():
