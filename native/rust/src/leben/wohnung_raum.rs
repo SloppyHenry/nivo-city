@@ -7,9 +7,10 @@
 use serde_json::Value;
 
 use super::eigentum;
+use super::einrichtung_fenster::Loch;
 use super::moebel_katalog::RaumSpec;
 use crate::interior::masse::{ALTE_MASSE, MASSE, Masse};
-use crate::interior::{grundriss, layout, wohnung};
+use crate::interior::{ausblick, grundriss, layout, wohnung};
 
 /// Room model prefix of a bought apartment.
 pub const PREFIX: &str = "wohnung:";
@@ -111,6 +112,41 @@ pub fn hindernisse(typ: &str) -> Vec<[f64; 4]> {
         .filter(|b| b.min[1] < 1.0 && b.max[1] > 0.4 && innen(b))
         .map(|b| [b.min[0] - mx, b.min[2] - mz, b.max[0] - mx, b.max[2] - mz])
         .collect()
+}
+
+/// Windows of a bought apartment on the storey that can be furnished, in room coordinates.
+/// Curtains are the only wall pieces in front of them (`einrichtung_fenster.rs`).
+pub fn fenster(typ: &str) -> Vec<Loch> {
+    let Some(g) = plan(typ) else {
+        return Vec::new();
+    };
+    let unten = g.fenster.iter().filter(|p| p.hoehe[0] < g.hoehe);
+    unten
+        .map(|p| {
+            let (wand, lang) = match p.wand {
+                ausblick::VORN => ("-z", g.breite),
+                ausblick::HINTEN => ("+z", g.breite),
+                ausblick::LINKS => ("-x", g.tiefe),
+                _ => ("+x", g.tiefe),
+            };
+            Loch {
+                wand,
+                lage: p.lage.map(|v| v - lang * 0.5),
+                hoehe: p.hoehe,
+            }
+        })
+        .collect()
+}
+
+/// Opening of the entrance door of a bought apartment, like [`fenster`].
+pub fn eingang(typ: &str) -> Option<Loch> {
+    let g = plan(typ)?;
+    let mitte = g.tuer_x - g.breite * 0.5;
+    Some(Loch {
+        wand: "-z",
+        lage: [mitte - g.m.tuer * 0.5, mitte + g.m.tuer * 0.5],
+        hoehe: [0.0, layout::SLAB + g.m.tuer_h],
+    })
 }
 
 /// Whether stored model `alt` is the same bought apartment as `neu` but without its size.

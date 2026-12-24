@@ -31,6 +31,8 @@ const SPOTS: Array[Vector2] = [
 ## Floats per instance in the buffer; the height stands at [constant Y_AT].
 const ROW := 12
 const Y_AT := 7
+## Group of the field for [method keep_out].
+const GROUP := &"grass_field"
 
 var road: RoadHeight = null
 var _field: RefCounted = null
@@ -45,6 +47,9 @@ var _middle := Vector2.INF
 var _ground_y := 0.0
 var _last_center := Vector2(INF, INF)
 var _ready_mesh := false
+## Home someone is in: no grass within its box.
+var _home := Transform3D.IDENTITY
+var _home_box := AABB()
 
 
 static func attach(parent: Node, p_road: RoadHeight) -> GrassField:
@@ -61,6 +66,15 @@ func use_field(field: RefCounted) -> void:
 	_middle = Vector2.INF
 
 
+## No grass inside [param box] of the home at [param home]; without a box it grows everywhere.
+static func keep_out(tree: SceneTree, home := Transform3D.IDENTITY, box := AABB()) -> void:
+	for n: Node in tree.get_nodes_in_group(GROUP):
+		var g := n as GrassField
+		g._home = home.affine_inverse()
+		g._home_box = box
+		g.use_field(g._field)
+
+
 ## Does grass grow at [param p] (xz)?
 func grows_at(p: Vector2) -> bool:
 	return _field == null or int(_field.call(&"grass_at", p)) > 0
@@ -68,6 +82,7 @@ func grows_at(p: Vector2) -> bool:
 
 func _ready() -> void:
 	name = "GrassField"
+	add_to_group(GROUP)
 	if DisplayServer.get_name() == "headless" or not ClassDB.class_exists(CityGround.NATIVE):
 		visible = false
 		return
@@ -146,6 +161,8 @@ func _advance() -> void:
 
 ## Fills both MultiMeshes with [param rows] around [param center].
 func _show(rows: PackedFloat32Array, center: Vector2) -> void:
+	if _home_box.has_volume():
+		rows = outside(rows, _home, _home_box)
 	# The visibility range counts from the middle of this box, so it moves along.
 	var y := road.ground_at(center.x, center.y)
 	_ground_y = 0.0 if is_nan(y) else y
@@ -159,6 +176,16 @@ func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 		part.resize(MAX_INSTANCES * ROW)
 		node.multimesh.buffer = part
 		node.custom_aabb = box
+
+
+## [param rows] without the patches that reach into [param box]; [param into]: world to box.
+static func outside(rows: PackedFloat32Array, into: Transform3D, box: AABB) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var wide := box.grow(LawnMesh.REACH)
+	for i: int in range(0, rows.size(), ROW):
+		if not wide.has_point(into * Vector3(rows[i + 3], rows[i + Y_AT], rows[i + 11])):
+			out.append_array(rows.slice(i, i + ROW))
+	return out
 
 
 ## [param rows] lifted onto the terrain, without the tufts in water or reaching into it. On an

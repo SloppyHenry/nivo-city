@@ -50,6 +50,7 @@ var sim: RefCounted = null
 ## State of all cars from Rust after the last step ([NativeDriver] reads from it).
 var native_state := PackedFloat32Array()
 var native_stride: int = 24
+var driven_ms := 0.0  # Time the Rust traffic has driven (its clock).
 ## Articulated buses among [member vehicles] of the Rust traffic.
 var articulated: Array[Vehicle] = []
 ## Hands the streets of the build mode to [member sim].
@@ -282,8 +283,7 @@ func _lane_drivers() -> Array[LaneDriver]:
 	return out
 
 
-## Free bumper distance to the next car or obstacle ahead of this car ([constant NO_GAP]
-## if there is none), from freshly collected values.
+## Free bumper distance to what is ahead of this car now ([constant NO_GAP] if nothing is).
 func lead_gap_of(vehicle: Vehicle) -> float:
 	var index: int = vehicles.find(vehicle)
 	return NO_GAP if index < 0 else _gap_with(index, _frame_positions(), _frame_headings())

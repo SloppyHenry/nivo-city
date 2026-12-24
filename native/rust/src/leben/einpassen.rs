@@ -2,14 +2,15 @@
 //! (`umzug.rs`) or a bought apartment whose plan changed (new address or rebuilt house).
 //!
 //! Every piece keeps its place between the walls: what stood at a wall stands at the same
-//! wall again. If that spot is taken or inside an inner wall, the nearest free one is used,
+//! wall again. If that spot is taken, inside an inner wall or in front of a window, the
+//! nearest free one is used,
 //! else the piece goes into the owner's storage. Own walls that no longer fit are taken down
 //! and paid back, as is a piece the full storage does not take. Nothing gets lost.
 
 use serde_json::json;
 
 use super::einrichtung::{self as e, Stueck, WohnungStand, Wohnungen};
-use super::einrichtung_ort as ort;
+use super::einrichtung_fenster as fenster;
 use super::moebel_katalog::{self as kat, MoebelDef, RaumSpec};
 use super::moebel_lager::{self as lager, Lager};
 use super::{umbau, wohnung_raum};
@@ -29,15 +30,29 @@ pub fn neues_modell(w: &mut Wohnungen, spieler: &str, typ: &str) -> i64 {
 /// into storage and the money back; None if nothing changed.
 pub fn beim_betreten(w: &mut Wohnungen, schluessel: &str, typ: &str) -> Option<(usize, i64)> {
     let stand = w.eintraege.get(schluessel)?;
-    let gekauft = wohnung_raum::mit_groesse(typ) && wohnung_raum::ist_wohnung(&stand.typ);
-    (gekauft && stand.typ != typ).then(|| einpassen(w, schluessel, typ))
+    if !wohnung_raum::mit_groesse(typ) || !wohnung_raum::ist_wohnung(&stand.typ) {
+        return None;
+    }
+    if stand.typ != typ {
+        return Some(einpassen(w, schluessel, typ));
+    }
+    mit_lager(w, schluessel, fenster::freihaengen)
 }
 
 fn einpassen(w: &mut Wohnungen, schluessel: &str, typ: &str) -> (usize, i64) {
+    mit_lager(w, schluessel, |stand, l| stand_einpassen(stand, l, typ))
+}
+
+/// Changes the furnishing under `schluessel` together with its owner's storage.
+fn mit_lager<T>(
+    w: &mut Wohnungen,
+    schluessel: &str,
+    tun: impl FnOnce(&mut WohnungStand, &mut Lager) -> T,
+) -> T {
     let spieler = wohnung_raum::spieler_von(schluessel).to_string();
     let mut l = w.lager.remove(&spieler).unwrap_or_default();
     let stand = w.eintraege.get_mut(schluessel).expect("stored home");
-    let out = stand_einpassen(stand, &mut l, typ);
+    let out = tun(stand, &mut l);
     if !l.is_empty() {
         w.lager.insert(spieler, l);
     }
@@ -47,7 +62,7 @@ fn einpassen(w: &mut Wohnungen, schluessel: &str, typ: &str) -> (usize, i64) {
 /// Fits `stand` into room model `typ`; what does not fit goes into `l`.
 fn stand_einpassen(stand: &mut WohnungStand, l: &mut Lager, typ: &str) -> (usize, i64) {
     let (alt, neu) = (kat::raum(&stand.typ), kat::raum(typ));
-    let rects = wohnung_raum::hindernisse(typ);
+    let raum = fenster::Raum::von(typ);
     let moebel = std::mem::take(&mut stand.moebel);
     stand.typ = typ.to_string();
     let mut raus = Vec::new();
@@ -57,8 +72,7 @@ fn stand_einpassen(stand: &mut WohnungStand, l: &mut Lager, typ: &str) -> (usize
     reihe.sort_by(|a, b| flaeche(b).total_cmp(&flaeche(a)));
     for m in reihe {
         let reiter: Vec<&Stueck> = moebel.iter().filter(|r| r.auf == m.uid).collect();
-        let platz =
-            kat::moebel_by_id(&m.teil).and_then(|d| platz(m, d, (alt, neu), &rects, &stand.moebel));
+        let platz = kat::moebel_by_id(&m.teil).and_then(|d| platz(m, d, alt, &raum, &stand.moebel));
         let Some(p) = platz else {
             raus.push(m.clone());
             raus.extend(reiter.into_iter().cloned());
@@ -111,27 +125,24 @@ fn anteilig(v: f64, halb: f64, alt: f64, neu: f64) -> f64 {
 fn platz(
     m: &Stueck,
     def: &MoebelDef,
-    (alt, neu): (RaumSpec, RaumSpec),
-    rects: &[[f64; 4]],
+    alt: RaumSpec,
+    raum: &fenster::Raum,
     alle: &[Stueck],
 ) -> Option<Stueck> {
+    let neu = raum.spec;
     let (hx, hz) = e::half_size(def, m.rot);
     let mut p = m.clone();
     p.x = anteilig(m.x, hx, alt.breite, neu.breite);
     p.z = anteilig(m.z, hz, alt.tiefe, neu.tiefe);
-    let passt = |s: &Stueck| !e::in_wand(rects, s) && e::pruefen(s, def, neu, alle, None).is_ok();
+    if def.montage == "wand" {
+        return raum.haengen(&p, def, alle);
+    }
+    let passt =
+        |s: &Stueck| !e::in_wand(&raum.rects, s) && e::pruefen(s, def, neu, alle, None).is_ok();
     umbau::ringe().find_map(|(dx, dz)| {
         let mut s = p.clone();
         s.x = rund(p.x + dx);
         s.z = rund(p.z + dz);
-        if def.montage == "wand" {
-            // Along the wall only.
-            let quer = if s.wand.ends_with('x') { dx } else { dz };
-            if quer != 0.0 {
-                return None;
-            }
-            (s.x, s.z) = ort::an_der_wand(def, neu, &s.wand, s.x, s.z);
-        }
         passt(&s).then_some(s)
     })
 }

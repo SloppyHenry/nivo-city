@@ -157,30 +157,35 @@ func test_interior_and_factory_paint() -> void:
 	car.free()
 
 
-## Every fitting part of every tunable car mounts at its socket in the game model.
+## Every part of every car for sale mounts with all its pieces, at the place it was made for,
+## and leaves nothing behind.
 func test_every_tuning_part_mounts() -> void:
-	var cars := 0
-	for typ: StringName in VehicleTypes.AI_TRAFFIC + VehicleTypes.LATER + [&"car_jdm_coupe"]:
+	for entry: Array in TuningRules.cars():
+		var typ := StringName(str(entry[0]))
 		var teile: Dictionary = CarParts.fit_of(typ).get("teile", {})
-		if teile.is_empty():
-			continue
-		cars += 1
+		assert_true(teile.size() > 30, "parts for %s" % typ)
+		var car := Node3D.new()
 		var model := PlayerCarModel.new()
-		model.model = VehicleModels.model(typ)
-		model.scene = VehicleModels.instantiate(typ)
+		model.build(car, NeonPalette.NEON_PINK, typ)
 		var parts := CarParts.new()
 		parts.setup(model)
+		var before := model.scene.find_children("*", "", true, false).size()
 		for id: String in teile:
-			var slot := str((teile[id] as Dictionary).get("kategorie", ""))
-			if slot not in CarParts.SLOTS:
+			var fit: Dictionary = teile[id]
+			var slot := str(fit["kategorie"])
+			if slot == "felge":
 				continue
 			parts.apply({slot: id})
-			assert_true(
-				not (parts._nodes.get(slot, []) as Array).is_empty(), "%s on %s" % [id, typ]
-			)
+			var nodes: Array = parts._nodes.get(slot, [])
+			var pieces := 1 + (fit.get("glieder", []) as Array).size()
+			assert_eq(nodes.size(), pieces, "%s on %s" % [id, typ])
+			for node: Node3D in nodes:
+				var at := GlbFlattener._relative(node, model.scene).origin
+				assert_true(at.length() < 0.002, "%s of %s sits right" % [node.name, typ])
 			parts.apply({})
-		model.scene.free()
-	assert_eq(cars, 24, "tunable cars")
+		var after := model.scene.find_children("*", "", true, false).size()
+		assert_eq(after, before, "clean %s" % typ)
+		car.free()
 
 
 ## On the player car rims replace the wheel meshes and the ducktail hides the factory

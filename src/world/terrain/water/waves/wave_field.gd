@@ -24,6 +24,8 @@ const DAMPING := 0.985
 ## Smoothing of the velocity (biharmonic, removes the finest ripples; stable while
 ## 8 * c² + 128 * SMOOTH - 3 <= 1 / DAMPING) and breaking: from BREAK_FROM m height the loss
 ## grows softly, at BREAK_FULL m a step keeps only 1 - BREAK_LOSS.
+## SMOOTH lies only about 0.7 % inside that limit (the step turns unstable from a Laplace
+## eigenvalue of about 8.06, the grid has 8): change it only with the edge and circle tests.
 const SMOOTH := 0.003
 const BREAK_FROM := 0.8
 const BREAK_FULL := 1.5

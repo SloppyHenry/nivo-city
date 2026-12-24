@@ -88,6 +88,15 @@ const SIDEWALK: Array[String] = [
 	"stromkasten",
 ]
 
+## Models without a foot for house walls -> usual height of their lower edge (m).
+const WALL: Dictionary[String, float] = {
+	"parkanzeige_wand": 2.75,
+	"parkschild_wand": 3.75,
+	"parkschild_wand_gross": 4.5,
+	"spursignal_frei": 3.25,
+	"spursignal_gesperrt": 3.25,
+}
+
 
 ## Key ("group/model") of the furniture [param prop] standing at [param at].
 static func street_key(prop: String, at: Vector3) -> String:
@@ -101,6 +110,13 @@ static func street_key(prop: String, at: Vector3) -> String:
 ## Whether [param key] is one of the [constant SIDEWALK] models (either look).
 static func on_sidewalk(key: String) -> bool:
 	return key.begins_with(PROPS + "/") and SIDEWALK.has(key.get_slice("/", 1).trim_suffix("_neon"))
+
+
+## Usual height of the wall sign [param key] (either look), 0 for everything that stands.
+static func wall_height(key: String) -> float:
+	if not key.begins_with(PROPS + "/"):
+		return 0.0
+	return WALL.get(key.get_slice("/", 1).trim_suffix("_neon"), 0.0)
 
 
 static func is_clear_glass(material: Material) -> bool:

@@ -46,6 +46,11 @@ func _convert(car: PlayerCar) -> void:
 			var mat := _material(src, rel)
 			mi.set_surface_override_material(s, mat)
 			_materials.append(mat)
+			var vinyl := src.next_pass as ShaderMaterial
+			if vinyl != null:  # its dents must follow the paint below
+				mat.next_pass = vinyl.duplicate() as ShaderMaterial
+				_place(mat.next_pass as ShaderMaterial, rel)
+				_materials.append(mat.next_pass as ShaderMaterial)
 
 
 static func _material(src: StandardMaterial3D, rel: Transform3D) -> ShaderMaterial:
@@ -58,6 +63,11 @@ static func _material(src: StandardMaterial3D, rel: Transform3D) -> ShaderMateri
 	if src.emission_enabled:
 		glow = (src.emission.srgb_to_linear() * src.emission_energy_multiplier).linear_to_srgb()
 	mat.set_shader_parameter(&"leuchten", glow)
+	_place(mat, rel)
+	return mat
+
+
+## Dents are computed in the car's frame; [param rel] leads from the part to the car.
+static func _place(mat: ShaderMaterial, rel: Transform3D) -> void:
 	mat.set_shader_parameter(&"zum_auto", Projection(rel))
 	mat.set_shader_parameter(&"vom_auto", Projection(rel.affine_inverse()))
-	return mat

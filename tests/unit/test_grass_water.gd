@@ -91,3 +91,14 @@ func test_neontal_grass_stays_out_of_the_river() -> void:
 			assert_eq(_wet(rows), 0, "Fluss bei %s" % at)
 			kept += rows.size() / GrassField.ROW
 	assert_true(kept > 100, "am Ufer wächst Gras: %d" % kept)
+
+
+func test_no_grass_in_the_rooms_of_a_house() -> void:
+	var rows := _settle(Rect2(-6.0, -6.0, 12.0, 12.0))
+	var home := Transform3D(Basis(Vector3.UP, 0.6), Vector3(1.0, -0.19, 0.5))
+	var box := AABB(Vector3(-2.0, 0.0, -1.5), Vector3(4.0, 3.0, 3.0))
+	var left := GrassField.outside(rows, home.affine_inverse(), box)
+	assert_true(left.size() > 0 and left.size() < rows.size(), "some stays, some goes")
+	for i: int in range(0, left.size(), GrassField.ROW):
+		var at := home.affine_inverse() * Vector3(left[i + 3], left[i + 7], left[i + 11])
+		assert_false(box.grow(0.5).has_point(at), "grass in the house at %s" % at)

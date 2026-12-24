@@ -4,9 +4,14 @@ use godot::prelude::*;
 use serde_json::json;
 
 use super::tuning::{self, Bauplan, Ungueltig};
+use super::tuning_garage::{self, Garage};
 
 fn plan(raw: &GString) -> Bauplan {
     serde_json::from_str(&raw.to_string()).unwrap_or_else(|_| Bauplan::werk())
+}
+
+fn garage(raw: &GString) -> Garage {
+    serde_json::from_str(&raw.to_string()).unwrap_or_default()
 }
 
 fn text(fehler: Ungueltig) -> &'static str {
@@ -16,6 +21,7 @@ fn text(fehler: Ungueltig) -> &'static str {
         Ungueltig::Kennzeichen => "Nur Großbuchstaben, Ziffern und Leerzeichen, höchstens 8",
         Ungueltig::Teil => "Dieses Teil passt hier nicht",
         Ungueltig::ZuTiefOhneGewinde => "So tief geht es nur mit Gewindefahrwerk",
+        Ungueltig::Modell => "Dieses Auto gibt es hier nicht",
     }
 }
 
@@ -47,6 +53,26 @@ impl TuningNative {
     #[func]
     fn cost(alt: GString, neu: GString) -> i64 {
         tuning::kosten(&plan(&alt), &plan(&neu))
+    }
+
+    /// Cars for sale as JSON `[[type, price], …]`; the first belongs to everybody.
+    #[func]
+    fn cars() -> GString {
+        GString::from(&json!(tuning_garage::AUTOS).to_string())
+    }
+
+    /// Turns the active plan `alt` into `neu`, which may be another car: `{kosten, garage}`.
+    #[func]
+    fn swap(alt: GString, stored: GString, neu: GString) -> GString {
+        let w = tuning_garage::wechseln(&plan(&alt), &garage(&stored), &plan(&neu));
+        GString::from(&json!(w).to_string())
+    }
+
+    /// The stored garage without unknown cars and without the active car `alt`, as JSON.
+    #[func]
+    fn sanitize_garage(alt: GString, stored: GString) -> GString {
+        let g = tuning_garage::bereinigt(garage(&stored), &plan(&alt));
+        GString::from(&json!(g).to_string())
     }
 
     /// Driving factors of a plan as JSON (`Fahrwerte`).

@@ -48,6 +48,8 @@ if [ $PARSE_EXIT -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error|Compile Error" "$
 fi
 grep "Geprüft" "$LOG"
 echo "    ok"
+# The GitHub workflow caches the import results from here on, even if a later test fails.
+if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "imported=true" >>"$GITHUB_OUTPUT"; fi
 
 echo "==> Windows of the houses, inside against outside"
 if ! limited "$GODOT" --headless --path . -s res://tools/dev/innenraum/fenster_pruefen.gd >"$LOG" 2>&1; then

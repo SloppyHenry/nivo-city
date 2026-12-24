@@ -212,7 +212,9 @@ func enter(d: Dictionary, body: Node3D) -> void:
 	var basis := Basis(Vector3.UP, atan2(rein.x, rein.z))
 	_from["welt"] = at
 	_from["welt_rein"] = rein
-	var xf := Transform3D(basis, at - basis * (door_local + Vector3(0, 0.3, 0)))
+	# The floor of a house lies above paving, lawn and paths, else they show in its rooms.
+	var sunk := 0.19 if d.has("welt") else 0.3
+	var xf := Transform3D(basis, at - basis * (door_local + Vector3(0, sunk, 0)))
 	_streamer.hide_building(int(d["site"]), true)
 	for i: int in _streamer.loaded().duplicate():
 		_streamer.close(i)  # their lift shafts and lamps run through all storeys
@@ -224,6 +226,7 @@ func enter(d: Dictionary, body: Node3D) -> void:
 	if flat != null:
 		_neighbours = InteriorCityShell.reaching_into(city, xf, flat.model.bounds.grow(-TOUCH))
 		_neighbours.set_shown(false)
+		GrassField.keep_out(get_tree(), xf, flat.model.bounds)
 		flat.add_child(FlatDoors.home_leaf(door_local + Vector3(0, 0.25, 0.1), Vector3.BACK))
 		FlatRoomDoors.hang(flat)
 		body.global_position = flat.to_global(flat.arrival() + Vector3(0, 0, STEP_IN))
@@ -242,6 +245,7 @@ func leave(body: Node3D) -> void:
 	_streamer.close(site)
 	if _neighbours != null:
 		_neighbours.set_shown(true)
+		GrassField.keep_out(get_tree())
 		_neighbours = null
 	site = -1
 	flat_changed.emit("", Vector2.ZERO)
