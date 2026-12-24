@@ -42,10 +42,160 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"vx_etiketten": {
+"vx_kachel_alt_wand_putz": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/labels.tres",
-"use_external/path": "res://assets/materials/labels.tres"
+"use_external/fallback_path": "res://assets/materials/surfaces/alt_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/alt_wand_putz.tres"
+},
+"vx_kachel_bad_boden_schach": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_schach.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_schach.tres"
+},
+"vx_kachel_bad_boden_sechseck": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_sechseck.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_sechseck.tres"
+},
+"vx_kachel_bad_boden_terrazzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_terrazzo.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_terrazzo.tres"
+},
+"vx_kachel_bad_wand_mint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_mint.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_mint.tres"
+},
+"vx_kachel_bad_wand_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_petrol.tres"
+},
+"vx_kachel_bad_wand_rose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_rose.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_rose.tres"
+},
+"vx_kachel_boden_dielen_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_dielen_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_dielen_eiche.tres"
+},
+"vx_kachel_boden_fischgraet_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres"
+},
+"vx_kachel_boden_parkett_hell": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_parkett_hell.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_parkett_hell.tres"
+},
+"vx_kachel_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_kachel_flur_boden_altbau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/flur_boden_altbau.tres",
+"use_external/path": "res://assets/materials/surfaces/flur_boden_altbau.tres"
+},
+"vx_kachel_kueche_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres"
+},
+"vx_kachel_kueche_boden_terrakotta": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_boden_terrakotta.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_boden_terrakotta.tres"
+},
+"vx_kachel_kueche_boden_zement": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_boden_zement.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_boden_zement.tres"
+},
+"vx_kachel_kueche_wand_creme": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_wand_creme.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_wand_creme.tres"
+},
+"vx_kachel_kueche_wand_gruen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_wand_gruen.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_wand_gruen.tres"
+},
+"vx_kachel_kueche_wand_muster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_wand_muster.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_wand_muster.tres"
+},
+"vx_kachel_nacht_decke_balken": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_decke_balken.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_decke_balken.tres"
+},
+"vx_kachel_nacht_fischgraet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_fischgraet.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_fischgraet.tres"
+},
+"vx_kachel_nacht_personal_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_personal_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_personal_boden.tres"
+},
+"vx_kachel_nacht_personal_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_personal_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_personal_wand.tres"
+},
+"vx_kachel_nacht_rooftop_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_rooftop_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_rooftop_wand.tres"
+},
+"vx_kachel_schlaf_tapete_salbei": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/schlaf_tapete_salbei.tres",
+"use_external/path": "res://assets/materials/surfaces/schlaf_tapete_salbei.tres"
+},
+"vx_kachel_schlaf_tapete_streifen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/schlaf_tapete_streifen.tres",
+"use_external/path": "res://assets/materials/surfaces/schlaf_tapete_streifen.tres"
+},
+"vx_kachel_schlaf_tapete_wolken": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/schlaf_tapete_wolken.tres",
+"use_external/path": "res://assets/materials/surfaces/schlaf_tapete_wolken.tres"
+},
+"vx_kachel_schlaf_teppich_graublau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/schlaf_teppich_graublau.tres",
+"use_external/path": "res://assets/materials/surfaces/schlaf_teppich_graublau.tres"
+},
+"vx_kachel_schlaf_teppich_sand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/schlaf_teppich_sand.tres",
+"use_external/path": "res://assets/materials/surfaces/schlaf_teppich_sand.tres"
+},
+"vx_kachel_wohn_tapete_blatt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_tapete_blatt.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_tapete_blatt.tres"
+},
+"vx_kachel_wohn_tapete_kreise": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_tapete_kreise.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_tapete_kreise.tres"
+},
+"vx_kachel_wohn_tapete_streifen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_tapete_streifen.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_tapete_streifen.tres"
 }
 }
 }

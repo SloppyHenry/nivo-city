@@ -20,6 +20,8 @@ const DOOR_HALF := 0.42
 const IN := 1.55
 const OUT := 1.72
 const CLEAR := 0.72
+## A closing door pushes this far in one physics step (m).
+const PUSH := 0.03
 
 var where := Where.STREET
 var layout: MetroLayout
@@ -183,9 +185,14 @@ func _clear_doors() -> void:
 	if train.door >= OPEN or absf(local.x) <= CLEAR:
 		return
 	if absf(local.x) < MetroChamber.DOOR_X + 0.1 or train.stop < 0:
-		local.x = signf(local.x) * CLEAR
+		_push_to(signf(local.x) * CLEAR)
 	else:
-		local.x = signf(local.x) * (OUT + 0.1)
+		_push_to(signf(local.x) * (OUT + 0.1))
+
+
+## Sideways a little; at once only when the train has left with somebody in the door.
+func _push_to(x: float) -> void:
+	local.x = x if train.stop < 0 else move_toward(local.x, x, PUSH)
 
 
 func _room() -> MetroChamber:

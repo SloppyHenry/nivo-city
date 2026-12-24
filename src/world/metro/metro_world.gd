@@ -10,6 +10,9 @@ const STAIRS_NEAR := 40.0
 const SEALED := 11.0
 ## The own clock follows the server's smoothly up to this difference (s).
 const SNAP := 0.7
+## Nothing closer to the camera than this (m) is drawn, in a car more: its poles and walls.
+const NEAR := 0.05
+const NEAR_RIDING := 0.35
 
 var layout: MetroLayout
 var walk: MetroWalk
@@ -93,11 +96,20 @@ func _physics_process(delta: float) -> void:
 		_carry()
 		_avatar.swim.off = walk.below()
 		_avatar.camera.enclosed = walk.below()
+		_look_in_train(walk.where == MetroWalk.Where.TRAIN)
 		var street := layout.nearest(Vector2(eye.x, eye.z)).xf.origin.y + MetroLayout.STREET
 		var depth := street - _avatar.position.y if walk.below() else 0.0
 		light.update(_avatar.camera, depth, near > SEALED)
 	else:
 		light.clear()
+
+
+## In a car the camera looks past the shoulder, and the figure is not in its way.
+func _look_in_train(riding: bool) -> void:
+	var camera := _avatar.camera
+	if riding != camera.riding:
+		camera.near = NEAR_RIDING if riding else NEAR
+	camera.riding = riding
 
 
 ## Replaces a step of the figure; null on the street ([member AvatarController.blocker]).

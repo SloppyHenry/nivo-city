@@ -33,11 +33,15 @@ func _process(_delta: float) -> bool:
 func _house(key: String) -> Dictionary:
 	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate()
 	var raw: Dictionary = GlbMeta.json_extra(root, &"nachtleben_json")
+	var rooms: Variant = GlbMeta.json_extra(root, &"raeume")
 	root.free()
 	var points: Array = []
 	for where: String in ["innen", "aussen"]:
 		for d: Dictionary in raw.get(where, []):
-			points.append(_point(d, where == "innen"))
+			var point := _point(d, where == "innen")
+			if where == "innen" and rooms is Array and _in_flat(d, rooms):
+				point["privat"] = true
+			points.append(point)
 	var out := {"punkte": points}
 	if key != SHIP:
 		var home := GlbPlacement.new()
@@ -52,6 +56,14 @@ func _house(key: String) -> Dictionary:
 		out["vorn"] = [_r(front.x), _r(front.y)]
 		out["tuer"] = [_r(at.x), _r(at.z)]
 	return out
+
+
+## Whether point [param d] is in a flat above the bar: a floor with a bedroom has no guests.
+static func _in_flat(d: Dictionary, rooms: Array) -> bool:
+	return rooms.any(
+		func(r: Dictionary) -> bool:
+			return str(r["typ"]) == "schlafen" and int(r["etage"]) == int(d.get("etage", 0))
+	)
 
 
 ## Blender (x, y to the street, z up) to Godot (x, z up, −y).
