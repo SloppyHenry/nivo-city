@@ -14,10 +14,12 @@ const SOFT_SPEED := 6.0
 const PUSH := 0.003
 const BOW := 0.35
 const STERN := 0.2
-## Hole in the water surface (no water inside the boat): the waterline outline, tapering to a
-## point over the front BOW_TAPER of the length and CUT_MARGIN m smaller all round than the
-## hull, so the water rather reaches under the hull than leaves a gap beside it.
-const BOW_TAPER := 0.4
+## Hole in the water surface (no water inside the boat): the waterline outline, WATERLINE of
+## the hull's length and beam (its box also holds rails and outboard motors), narrowing evenly
+## to a point over the front BOW_TAPER of the length and CUT_MARGIN m smaller all round, so the
+## water rather reaches under the hull than leaves a gap beside it.
+const WATERLINE := Vector2(0.8, 0.88)
+const BOW_TAPER := 0.35
 const CUT_MARGIN := 0.08
 
 
@@ -95,11 +97,12 @@ static func facing(body: Object, fallback: Vector2) -> Vector2:
 ## True where the surface is cut away at offset [param o] (m, xz) from the hull's centre,
 ## facing [param face]; same shape as cut_in() in wave_step.gdshader.
 static func cut_in(o: Vector2, face: Vector2, hull: Vector3, margin := CUT_MARGIN) -> bool:
-	var half := hull.x * 0.5
+	var half := hull.x * 0.5 * WATERLINE.x
 	var a := o.dot(face)
 	var side := absf(o.dot(Vector2(-face.y, face.x)))
 	var t := clampf((half - a) / (BOW_TAPER * hull.x), 0.0, 1.0)
-	return a > -half + margin and a < half - margin and side < hull.y * 0.5 * sqrt(t) - margin
+	var beam := hull.y * 0.5 * WATERLINE.y * t
+	return a > -half + margin and a < half - margin and side < beam - margin
 
 
 ## Light pitch and roll (rad) for a lying boat's picture only, never its collision.

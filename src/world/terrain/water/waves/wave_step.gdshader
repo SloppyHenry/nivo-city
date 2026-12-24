@@ -28,7 +28,8 @@ uniform vec4 drops[24];
 uniform vec4 hulls[8];
 uniform int hull_count = 0;
 uniform float cut_margin = 0.0025;
-uniform float bow_taper = 0.4;
+uniform float bow_taper = 0.35;
+uniform vec2 waterline = vec2(0.8, 0.88);
 uniform int drop_count = 0;
 
 const float EDGE_FADE = 0.06;
@@ -61,9 +62,10 @@ float cut_in(vec2 uv) {
 		vec2 f = hulls[i * 2 + 1].zw;
 		vec2 o = uv - c.xy;
 		float a = dot(o, f);
-		float t = clamp((c.z - a) / (bow_taper * 2.0 * c.z), 0.0, 1.0);
-		if (a > -c.z + cut_margin && a < c.z - cut_margin
-				&& abs(dot(o, vec2(-f.y, f.x))) < c.w * sqrt(t) - cut_margin) {
+		float half_len = c.z * waterline.x;
+		float t = clamp((half_len - a) / (bow_taper * 2.0 * c.z), 0.0, 1.0);
+		if (a > -half_len + cut_margin && a < half_len - cut_margin
+				&& abs(dot(o, vec2(-f.y, f.x))) < c.w * waterline.y * t - cut_margin) {
 			return 1.0;
 		}
 	}

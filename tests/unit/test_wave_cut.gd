@@ -6,6 +6,8 @@ extends "res://tests/test_case.gd"
 const BOAT := "res://assets/models/fahrzeuge/boat_smuggler.glb"
 ## Sample spacing (m), as fine as the field.
 const STEP := 0.0625
+## Slices (m) along the boat for its waterline width.
+const SLICE := 0.1
 
 
 ## Triangles of the model (xz, the ones reaching below [param line]) in the model's frame,
@@ -29,25 +31,39 @@ func _footprint(model: Node3D, line_frac: float) -> Dictionary:
 		box = box.expand(v)
 	var turn := box.size.x > box.size.z
 	var line := box.position.y + box.size.y * line_frac
-	var tris: Array[PackedVector2Array] = []
+	# Half width per SLICE of the outline where the hull's triangles cross the waterline.
+	var half := {}
+	var c0 := box.get_center()
 	for i: int in range(0, faces.size(), 3):
-		var t := PackedVector2Array()
-		var low := INF
+		var cut: Array[Vector3] = []
 		for k: int in 3:
-			var v := faces[i + k] - box.get_center()
-			t.append(Vector2(-v.z, v.x) if turn else Vector2(v.x, v.z))
-			low = minf(low, faces[i + k].y)
-		if low <= line:
-			tris.append(t)
+			var u := faces[i + k]
+			var w := faces[i + (k + 1) % 3]
+			if (u.y - line) * (w.y - line) < 0.0:
+				cut.append(u.lerp(w, (line - u.y) / (w.y - u.y)))
+		if cut.size() < 2:
+			continue
+		var steps := maxi(1, ceili(cut[0].distance_to(cut[1]) / 0.02))
+		for n: int in steps + 1:
+			var c := cut[0].lerp(cut[1], float(n) / float(steps)) - c0
+			var q := Vector2(-c.z, c.x) if turn else Vector2(c.x, c.z)
+			var key := int(floor(q.y / SLICE))
+			half[key] = maxf(half.get(key, 0.0), absf(q.x))
 	var size := Vector2(box.size.z, box.size.x) if turn else Vector2(box.size.x, box.size.z)
-	return {"tris": tris, "hull": Vector3(size.y, size.x, 0.6)}
+	var keys := half.keys()
+	keys.sort()
+	var row := ""
+	for k: int in keys:
+		row += " %d:%.2f" % [k, half[k]]
+	print("WELLEN LOCH halbbreite%s" % row)
+	return {"half": half, "hull": Vector3(size.y, size.x, 0.6)}
 
 
-func _covered(tris: Array[PackedVector2Array], p: Vector2) -> bool:
-	for t: PackedVector2Array in tris:
-		if Geometry2D.point_is_inside_triangle(p, t[0], t[1], t[2]):
-			return true
-	return false
+## Inside the hull: within the slice's half width (and its neighbours', the narrower).
+func _covered(half: Dictionary, p: Vector2) -> bool:
+	var k := int(floor(p.y / SLICE))
+	var w := minf(half.get(k, 0.0), maxf(half.get(k - 1, 0.0), half.get(k + 1, 0.0)))
+	return absf(p.x) <= w
 
 
 ## Cut points of a boat facing [param face] whose waves head [param dir]; returns those
@@ -68,7 +84,7 @@ func _check(fp: Dictionary, face: Vector2, dir: Vector2) -> Vector2i:
 			# Back into the boat's own frame: forward is -Z (x, z) = (0, -1).
 			var a := o.dot(f)
 			var s := o.dot(Vector2(-f.y, f.x))
-			if not _covered(fp["tris"], Vector2(-s, -a)):
+			if not _covered(fp["half"], Vector2(-s, -a)):
 				outside += 1
 	return Vector2i(outside, inside)
 
@@ -77,8 +93,8 @@ func test_hole_stays_inside_the_hull() -> void:
 	var model := (load(BOAT) as PackedScene).instantiate() as Node3D
 	var fp := _footprint(model, 0.3)
 	model.free()
-	var tris: Array = fp["tris"]
-	assert_true(tris.size() > 10, "hull triangles found")
+	var half: Dictionary = fp["half"]
+	assert_true(half.size() > 20, "hull slices found")
 	var face := Vector2(0.6, 0.8)
 	var cases := {
 		"stand": face,
@@ -96,7 +112,7 @@ func test_hole_is_pointed_and_smaller_than_the_hull() -> void:
 	var hull := Vector3(8.0, 2.4, 0.6)
 	var f := Vector2(0, 1)
 	assert_true(WaveHull.cut_in(Vector2.ZERO, f, hull), "middle is cut")
-	assert_false(WaveHull.cut_in(Vector2(1.15, 0), f, hull), "not up to the side")
-	assert_false(WaveHull.cut_in(Vector2(0.9, 3.5), f, hull), "pointed at the bow")
-	assert_true(WaveHull.cut_in(Vector2(0.9, -3.5), f, hull), "full width at the stern")
-	assert_false(WaveHull.cut_in(Vector2(0, 3.95), f, hull), "short of the bow tip")
+	assert_false(WaveHull.cut_in(Vector2(1.05, 0), f, hull), "not up to the side")
+	assert_false(WaveHull.cut_in(Vector2(0.5, 2.8), f, hull), "pointed at the bow")
+	assert_true(WaveHull.cut_in(Vector2(0.9, -3.0), f, hull), "full width at the stern")
+	assert_false(WaveHull.cut_in(Vector2(0, 3.3), f, hull), "short of the bow tip")

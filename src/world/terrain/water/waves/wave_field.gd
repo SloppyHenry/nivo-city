@@ -160,6 +160,7 @@ func step(focus: Vector2, drops: Array[Vector4]) -> void:
 	m.set_shader_parameter(&"hulls", grid.pack_hulls(sources.hulls))
 	m.set_shader_parameter(&"cut_margin", WaveHull.CUT_MARGIN / grid.meters)
 	m.set_shader_parameter(&"bow_taper", WaveHull.BOW_TAPER)
+	m.set_shader_parameter(&"waterline", WaveHull.WATERLINE)
 	m.set_shader_parameter(&"hull_count", mini(sources.hulls.size() / 2, WaveHull.MOST))
 	_views[_turn].render_target_update_mode = SubViewport.UPDATE_ONCE
 	RenderingServer.global_shader_parameter_set(&"wave_map", _views[_turn].get_texture())
