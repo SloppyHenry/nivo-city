@@ -289,6 +289,10 @@ func test_seats_near_a_player_are_found_by_square() -> void:
 	var house := venues.list[0]
 	var here: Vector3 = house.stands[700]["pos"]
 	var close := house.around(here)
+	assert_true(HouseSeats.SQUARE_M > NightUse.REACH + NightUse.MAX_SLACK, "squares too small")
+	assert_eq(house.open(12.0), 1.0)
+	var guests := house.guests(0.0, 12.0, 0.0, PackedInt32Array())
+	assert_true(guests.is_empty(), "the hall has an audience of its own")
 	assert_true(close.size() < 200, "%d" % close.size())
 	for i: int in house.stands.size():
 		var p: Vector3 = house.stands[i]["pos"]

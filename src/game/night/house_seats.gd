@@ -11,6 +11,8 @@ extends NightVenues.Venue
 const HIPS := Vector3(0.0, 0.52, -0.06)
 
 ## With more stands than this they are looked up by squares of this size (m).
+## A square has to be wider than [constant NightUse.REACH] + [constant NightUse.MAX_SLACK],
+## because only the squares next to it are searched.
 const MANY := 200
 const SQUARE_M := 2.0
 
