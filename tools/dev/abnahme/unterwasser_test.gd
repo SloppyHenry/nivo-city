@@ -174,6 +174,7 @@ func _line_series(at: Vector3) -> void:
 	var s: WaterSample = WaterQuery.at(at)
 	var surf := WaterQuery.drawn_at(s.level)
 	var h := _cam.get_node("Unterwasser") as UnderwaterHaze
+	_cam.make_current()  # the short run takes no view picture before, which would switch it
 	for dy: float in [0.05, 0.01, 0.0, -0.01, -0.05, -0.3]:
 		var eye := Vector3(at.x, surf + dy, at.z)
 		_cam.look_at_from_position(eye, eye + Vector3(0, -0.15, -1), Vector3.UP)
@@ -184,12 +185,11 @@ func _line_series(at: Vector3) -> void:
 			% [roundi(dy * 100.0), "_editor" if _args.has("editor") else "", _tag]
 		)
 		_sv().get_texture().get_image().save_png(SHOTS % name)
-		print(
-			(
-				"UNTERWASSER LINIE %s pegel=%.3f gezeichnet=%.3f kamera=%.3f under=%.2f"
-				% [name, s.level, surf, eye.y, h.under]
-			)
-		)
+		var info := "pegel=%.3f gezeichnet=%.3f kamera=%.3f" % [s.level, surf, eye.y]
+		print("UNTERWASSER LINIE %s %s under=%.2f" % [name, info, h.under])
+		check("testkamera aktiv " + name, _sv().get_camera_3d() == _cam, "")
+	# under: the look is on (the near plane reaches the line), not "below"; at -30 cm it must be 1.
+	check("unter wasser bei -30 cm", h.under > 0.99, "under=%.2f" % h.under)
 
 
 ## Which flat mesh lies above the eye at +5 cm over the drawn surface: lists them and takes a
