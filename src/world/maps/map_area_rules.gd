@@ -71,6 +71,8 @@ static func _place(p: Dictionary) -> Array[String]:
 		err.append("x: keine Zahl im erlaubten Bereich")
 	elif not _num_in(p.get("z"), -MapData.LIMIT, MapData.LIMIT):
 		err.append("z: keine Zahl im erlaubten Bereich")
+	elif kind == MapPlaces.BERTH and not _num_in(p.get("richtung"), -360.0, 360.0):
+		err.append("richtung: keine Zahl")
 	return err
 
 

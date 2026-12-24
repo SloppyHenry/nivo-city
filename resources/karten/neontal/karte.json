@@ -12832,6 +12832,48 @@
 	},
 	"orte": [
 		{
+			"art": "liegeplatz",
+			"name": "Strandweg",
+			"x": -110.0,
+			"z": -487.5,
+			"richtung": 86.3
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Uferstraße West",
+			"x": -320.7,
+			"z": -484.4,
+			"richtung": 86.3
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Hafenstraße",
+			"x": -531.4,
+			"z": -473.3,
+			"richtung": 93.8
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Broadway-Brücke",
+			"x": 269.3,
+			"z": -482.9,
+			"richtung": 90.0
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Uferstraße Mitte",
+			"x": 0.7,
+			"z": -483.9,
+			"richtung": 82.5
+		},
+		{
+			"art": "liegeplatz",
+			"name": "Uferstraße Ost",
+			"x": 447.8,
+			"z": -514.5,
+			"richtung": 105.0
+		},
+		{
 			"art": "laden",
 			"name": "Pommesbude",
 			"x": 0.0,
@@ -12839,6 +12881,7 @@
 		}
 	],
 	"braucht": [
+		"liegeplatz",
 		"orte"
 	]
 }

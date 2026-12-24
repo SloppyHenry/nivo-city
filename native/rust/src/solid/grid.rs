@@ -363,6 +363,11 @@ impl Solids {
 
     /// A car box in the way of something: how it gets out and what it hit; None if free.
     pub fn bump(&self, at: V2, yaw: f32, half: V2, y: f32) -> Option<Bump> {
+        self.bump_tall(at, yaw, half, y, CAR)
+    }
+
+    /// [`Self::bump`] for a body `tall` m high.
+    pub fn bump_tall(&self, at: V2, yaw: f32, half: V2, y: f32, tall: f32) -> Option<Bump> {
         let (mut p, mut first) = (at, None::<(V2, f32, V2)>);
         for _ in 0..4 {
             let deep = self
@@ -370,7 +375,7 @@ impl Solids {
                 .filter(|s| {
                     let d = sub(s.at, p);
                     let r = s.reach() + half[0].hypot(half[1]);
-                    dot(d, d) < r * r && s.level(p, y, CAR)
+                    dot(d, d) < r * r && s.level(p, y, tall)
                 })
                 .filter_map(|s| s.bump(p, yaw, half))
                 .max_by(|a, b| a.1.total_cmp(&b.1));

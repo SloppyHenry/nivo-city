@@ -4,7 +4,7 @@
 //! `bed_height_at`) and the flat city water of the world map ([`city`]).
 
 pub(crate) mod city;
-mod native;
+pub(crate) mod native;
 #[cfg(test)]
 mod tests;
 

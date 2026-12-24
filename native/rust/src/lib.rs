@@ -12,6 +12,7 @@ use godot::prelude::*;
 mod alignment;
 mod ambience;
 mod arena;
+mod boats;
 mod car_gaps;
 mod cinema;
 mod city_ground;
