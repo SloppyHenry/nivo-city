@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## surroundings, names, marks, models and the findings in the map check.
 
 const Metro := preload("res://tests/unit/test_map_metro.gd")
+const Town := preload("res://tools/dev/ubahn/metro_map.gd")
 
 
 func _native() -> RefCounted:
@@ -104,10 +105,14 @@ func test_surroundings_match_the_map() -> void:
 func test_map_check_names_the_subway() -> void:
 	var map := MapTemplates.create(MapTemplates.KIND_EMPTY, 1, 7, "Probe")
 	map.metro = Metro.metro()
+	# A street that runs over the stairs of one side.
+	for x: float in [-480.0, 480.0]:
+		map.nodes.append({"id": map.nodes.size(), "x": x, "z": 13.0, "y": 0.0})
+	Town._street(map, 0, 1, "MAIN")
 	var ids := MapCheck.run(map).map(func(f: Dictionary) -> String: return str(f["text"]))
 	assert_true(
 		ids.any(func(t: String) -> bool: return t.contains("Aufgang") or t.contains("Aufgäng")),
-		"ohne Straße: %s" % [ids]
+		"Straße über den Treppen: %s" % [ids]
 	)
 
 
