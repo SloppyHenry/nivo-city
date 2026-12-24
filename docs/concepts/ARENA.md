@@ -6,8 +6,9 @@ screen. Every evening there is a concert; all players see the same bands and the
 ## Place
 
 A map prop `{"typ": "konzertarena", "x", "z", "rot"}` marks the middle of the hall's floor; with
-`rot` 0 the forecourt lies towards -z. The lot is 132 × 170 m (`Arena.LOT`) and has to be level and
-free of streets and houses. Without the prop or without the model
+`rot` 0 the forecourt lies towards -z. The lot is 132 × 170 m (`Arena.LOT`) and has to be free of
+streets and houses and level at height 0: the hall is put up before the terrain of an editor map
+is there, so higher ground would show above its floors (`arena_probe.gd menue` checks this). Without the prop or without the model
 `assets/models/arena/konzertarena.glb` there is no arena.
 
 ## What the model carries
