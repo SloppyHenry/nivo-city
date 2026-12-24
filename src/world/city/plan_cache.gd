@@ -32,6 +32,7 @@ static func key_for(plan_path: String) -> String:
 	parts.append(_models_part())
 	# The dedicated server plans from this file instead of the (missing) GLBs.
 	parts.append(FileAccess.get_sha256(BuildingMeta.FILE))
+	parts.append(FileAccess.get_sha256(PlanRects.FILE))
 	return "\n".join(parts).sha256_text()
 
 

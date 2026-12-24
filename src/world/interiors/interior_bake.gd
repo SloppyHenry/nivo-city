@@ -22,7 +22,8 @@ static func needed(root: Node) -> Array:
 	var meshes: Array[ArrayMesh] = []
 	var inner := InteriorMesh.part(root, InteriorMesh.INNEN)
 	var shell := InteriorMesh.part(root, InteriorMesh.AUSSEN)
-	for mesh: ArrayMesh in [inner, shell]:
+	var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL) if inner != null else null
+	for mesh: ArrayMesh in [inner, shell, furniture]:
 		if mesh != null:
 			meshes.append(mesh)
 	if inner == null:
