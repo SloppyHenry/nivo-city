@@ -28,7 +28,7 @@ const SCENE_KEYS: Array[String] = ["", "ruhig", "flaechen", "aufbau", "drop"]
 const COLUMN := 196.0
 const SWATCH := Vector2(22.0, 12.0)
 ## Bottom edge above the bottom of the screen (640 × 360 grid).
-const ABOVE := 10.0
+const ABOVE := 3.0
 const SAY_S := 1.6
 ## So long (ms) an own change wins against the state of the server.
 const OWN_MS := 700
@@ -73,6 +73,7 @@ func _init() -> void:
 	_columns.add_theme_constant_override("separation", 14)
 	box.add_child(_columns)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.visible = false
 	box.add_child(_note)
 	box.add_child(_hints)
 
@@ -116,6 +117,7 @@ func forget() -> void:
 
 func say(text: String) -> void:
 	_note.text = text
+	_note.visible = true
 	_said = SAY_S
 
 
@@ -123,7 +125,7 @@ func _process(delta: float) -> void:
 	if _said > 0.0:
 		_said -= delta
 		if _said <= 0.0:
-			_note.text = ""
+			_note.visible = false
 
 
 ## Shows the settings [param desk] {licht, ton} of the server.
@@ -170,7 +172,7 @@ func _clear() -> void:
 	_colors.clear()
 	_strobe = null
 	_dark = null
-	_note.text = ""
+	_note.visible = false
 
 
 func _add_sound() -> void:

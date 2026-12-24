@@ -15,7 +15,7 @@ static func _take(core: ServerCore, who: String) -> Dictionary:
 	return {"haus": _venue(core).id, "platz": i}
 
 
-static func _set(
+static func _wish(
 	core: ServerCore, who: String, desk: Dictionary, wish: Dictionary
 ) -> Array[Dictionary]:
 	core.clock.seconds += 1.0
@@ -34,26 +34,28 @@ static func _link(core: ServerCore, out: Array[Dictionary]) -> StageLink:
 func test_the_dj_makes_room_and_only_who_stands_there_sets_anything() -> void:
 	var core := _core()
 	var desk := {"haus": _venue(core).id, "platz": _dj(core)}
-	assert_true(_refused(_set(core, "anna", desk, {"ton": {"bass": 3}})), "nobody at the desk")
+	assert_true(_refused(_wish(core, "anna", desk, {"ton": {"bass": 3}})), "nobody at the desk")
 	_take(core, "anna")
 	_go(core, "ben", _dj(core))
-	assert_true(_refused(_set(core, "ben", desk, {"ton": {"bass": 3}})), "ben only watches")
-	var out := _set(core, "anna", desk, {"ton": {"bass": 99.0}, "licht": {"farbe": 2, "hell": 0.5}})
+	assert_true(_refused(_wish(core, "ben", desk, {"ton": {"bass": 3}})), "ben only watches")
+	var out := _wish(
+		core, "anna", desk, {"ton": {"bass": 99.0}, "licht": {"farbe": 2, "hell": 0.5}}
+	)
 	assert_eq(out.size(), 2, "everybody is told")
 	var link := _link(core, out)
 	assert_eq(link.sound(desk["haus"])["bass"], 6.0, "limited")
 	var light: Dictionary = JSON.parse_string(link.light(desk["haus"]))
 	assert_eq([int(light["farbe"]), light["hell"]], [2, 0.5])
-	assert_true(_refused(_set(core, "anna", desk, {"licht": {"flamme": 1}})))
+	assert_true(_refused(_wish(core, "anna", desk, {"licht": {"flamme": 1}})))
 
 
 func test_strobe_ends_and_leaving_brings_the_automatic_show_back() -> void:
 	var core := _core()
 	var desk := _take(core, "anna")
-	var link := _link(core, _set(core, "anna", desk, {"licht": {"strobo": true}}))
+	var link := _link(core, _wish(core, "anna", desk, {"licht": {"strobo": true}}))
 	assert_true('"strobo":true' in link.light(desk["haus"]))
 	assert_eq(StageDesk.presses(core, desk["haus"], desk["platz"]).size(), 1)
-	assert_true(_refused(_set(core, "anna", desk, {"licht": {"strobo": true}})), "needs a pause")
+	assert_true(_refused(_wish(core, "anna", desk, {"licht": {"strobo": true}})), "needs a pause")
 	core.clock.seconds += 4.0
 	assert_true('"strobo":false' in link.light(desk["haus"]))
 	link = _link(core, HomeUseDesk.stand_up(core, "anna"))
@@ -64,7 +66,7 @@ func test_strobe_ends_and_leaving_brings_the_automatic_show_back() -> void:
 func test_who_comes_later_learns_what_is_set() -> void:
 	var core := _core()
 	var desk := _take(core, "anna")
-	_set(core, "anna", desk, {"ton": {"laut": 0.3}})
+	_wish(core, "anna", desk, {"ton": {"laut": 0.3}})
 	var out := core.handle(NightMessage.use(3, "ben", "", -1))
 	assert_true(absf(float(_link(core, out).sound(desk["haus"])["laut"]) - 0.3) < 1e-4)
 

@@ -53,13 +53,14 @@ func _desk(v: NightVenues.Venue, show: LightShow, play: StagePlay, sound: HallSo
 	await _picture("saal_blackout")
 	await _press(KEY_B)
 	await _sound(play, sound)
-	_modes.avatar.camera.make_current()
+	play._view.make_current()
 	await _picture("ton")
 	await _press(KEY_R)
 	await _wait(3.0)
 	_check(sound._now == HallSound.USUAL, "R: Klang wieder normal")
 	_check(_use.escape_close(), "Esc verlässt das Pult")
 	await _wait(1.0)
+	_check(_modes.avatar.camera.current, "Blick wieder bei der Figur")
 	_check(not play.is_open() and play.link.light(v.id).is_empty(), "Automatik nach dem Weggehen")
 
 

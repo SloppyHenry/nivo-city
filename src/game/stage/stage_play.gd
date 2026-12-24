@@ -6,12 +6,18 @@ extends Node
 
 ## Pause between two changes sent (s).
 const SEND_S := 0.15
+## The view over the hall: this far above and in front of the feet at the desk (m), looking
+## down so that the hall lies above the card (degrees).
+const EYE := Vector2(2.3, 0.9)
+const DOWN := 13.0
+const FOV := 78.0
 const SCENES: Array[String] = ["", "ruhig", "flaechen", "aufbau", "drop"]
 
 var link: StageLink
 var use: NightUse
 var show: LightShow
 var card := StageCard.new()
+var _view := Camera3D.new()
 var _desk: Dictionary = {}
 ## Changes not sent yet.
 var _wish: Dictionary = {}
@@ -19,6 +25,8 @@ var _until := 0.0
 
 
 func _ready() -> void:
+	_view.fov = FOV
+	use.life.add_child(_view)
 	card.changed.connect(_change)
 	card.automatic.connect(_automatic)
 
@@ -37,8 +45,10 @@ func _process(delta: float) -> void:
 		if is_open():
 			var lift := show._rig != null and show._rig.can_lower()
 			card.open(StageDesk.reach(str(_desk["art"])), lift)
+			_look()
 		else:
 			card.close()
+			_look_back()
 	if not is_open():
 		return
 	_until -= delta
@@ -47,6 +57,23 @@ func _process(delta: float) -> void:
 		_wish = {}
 	card.show_state(link.desk(_desk["haus"], _desk["platz"]))
 	card.show_scene(show.scene)
+
+
+## From the desk into the hall.
+func _look() -> void:
+	var venue := use.venues.venue(_desk["haus"])
+	var i: int = _desk["platz"]
+	var turn := Basis(Vector3.UP, venue.yaw(i))
+	_view.global_transform = Transform3D(
+		turn * Basis(Vector3.RIGHT, -deg_to_rad(DOWN)),
+		venue.spot(i) + Vector3.UP * EYE.x + turn * Vector3.FORWARD * EYE.y
+	)
+	_view.make_current()
+
+
+func _look_back() -> void:
+	if _view.current and use.modes != null and use.modes.avatar != null:
+		use.modes.avatar.camera.make_current()
 
 
 func _input(event: InputEvent) -> void:

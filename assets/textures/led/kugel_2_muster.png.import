@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6ik6vw8qd01f"
-path="res://.godot/imported/kugel_2_muster.png-616697b79732c7685eb99b4b40b63eff.ctex"
+path.s3tc="res://.godot/imported/kugel_2_muster.png-616697b79732c7685eb99b4b40b63eff.s3tc.ctex"
+path.etc2="res://.godot/imported/kugel_2_muster.png-616697b79732c7685eb99b4b40b63eff.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/led/kugel_2_muster.png"
-dest_files=["res://.godot/imported/kugel_2_muster.png-616697b79732c7685eb99b4b40b63eff.ctex"]
+dest_files=["res://.godot/imported/kugel_2_muster.png-616697b79732c7685eb99b4b40b63eff.s3tc.ctex", "res://.godot/imported/kugel_2_muster.png-616697b79732c7685eb99b4b40b63eff.etc2.ctex"]
 
 [params]
 
