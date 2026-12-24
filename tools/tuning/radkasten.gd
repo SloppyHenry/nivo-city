@@ -1,15 +1,19 @@
 extends SceneTree
-## Which rim sizes fit under the wheel arches: how far the tyre stands out through the fender at
-## 21 to 24 inches, straight and at full lock, in every ride height that is allowed.
+## Which rim sizes fit under the wheel arches: how far the tyre reaches into the fender's outer
+## skin, straight and at full lock, in every ride height that is allowed.
 ##   godot --headless --path . --script tools/dev/start.gd -- res://tools/tuning/radkasten.gd
-## Prints per car the biggest depth in mm per size and the largest size that is no worse than
-## 21 inches (always on sale) by more than [constant SLACK]. The result stands in
+## At full lock the blocky fenders touch even the factory wheel, so a size fits if it goes no
+## deeper than that when straight ([constant SLACK]) and only a little at lock
+## ([constant LOCK_SLACK]). 21 inches were always on sale. The result stands in
 ## `tuning_garage.rs` (ZOLL_MAX).
 
-const LOCK := 0.7
+const LOCK := 0.55
 const HEIGHTS: Array[float] = [-0.04, 0.0, 0.03]
-const SIZES: Array[int] = [21, 22, 23, 24]
-const SLACK := 0.004
+const FACTORY := 17
+const ALWAYS := 21
+const SIZES: Array[int] = [17, 21, 22, 23, 24]
+const SLACK := 0.005
+const LOCK_SLACK := 0.045
 const STEP := 0.02
 ## Only the outer skin counts: this far (m) inwards from the outermost point at the wheel.
 const SKIN := 0.05
@@ -34,7 +38,8 @@ func _measure(typ: StringName) -> void:
 		parts.call("meshes_of", parts.get("DIR") + "teile/nc_felge_mesh.glb")["reifen"].get_aabb()
 	)
 	var grow: Vector3 = parts.call("vec", fit["skalierung"])
-	var depth := {}
+	var straight := {}
+	var locked := {}
 	for wheel: Node3D in wheels:
 		var right := String(wheel.name).ends_with("r")
 		var shift: float = parts.call("vec", fit["position_rechts" if right else "position"]).x
@@ -49,18 +54,21 @@ func _measure(typ: StringName) -> void:
 				for lift: float in HEIGHTS:
 					var down := lift + (scale - 1.0) * radius
 					var d := _depth(points, steer, down, tyre.end.y * grow.y * scale, x, scale)
+					var depth := straight if is_zero_approx(steer) else locked
 					depth[size] = maxf(depth.get(size, 0.0), d)
-	var best := 21
+	var best := ALWAYS
 	for size: int in SIZES:
-		if depth[size] <= depth[21] + SLACK:
-			best = size
-	print(
-		(
-			"RADKASTEN %s %s max %d"
-			% [typ, SIZES.map(func(s: int) -> int: return roundi(depth[s] * 1000.0)), best]
+		var fits: bool = (
+			straight[size] <= straight[FACTORY] + SLACK
+			and locked[size] <= locked[FACTORY] + LOCK_SLACK
 		)
-	)
+		best = maxi(best, size) if fits else best
+	print("RADKASTEN %s gerade %s Anschlag %s max %d" % [typ, _mm(straight), _mm(locked), best])
 	scene.free()
+
+
+static func _mm(depth: Dictionary) -> Array:
+	return SIZES.map(func(size: int) -> int: return roundi(float(depth[size]) * 1000.0))
 
 
 ## Points on the body near [param wheel], in its unturned frame.
