@@ -193,10 +193,11 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
         alle.extend(&eigene);
         je_art.push(eigene);
     }
+    // A house furnished as a shop of its own kind (bakery) is no free shop room.
     let lokal = |i: usize| {
         einkauf::raum(&g[i].modell).is_some_and(|r| {
             let [x0, z0, x1, z1] = r.raum;
-            (x1 - x0) * (z1 - z0) >= LADENLOKAL_M2
+            r.plaene.is_empty() && (x1 - x0) * (z1 - z0) >= LADENLOKAL_M2
         })
     };
     // ... then a kind without one takes a free shop room, a shop or a building no kind asks

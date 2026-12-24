@@ -39,11 +39,14 @@ func native() -> RefCounted:
 	return _grid
 
 
-## Buildings block with their footprint, street models with their outline ([SolidShapes]).
+## Buildings block with their footprint, street models with their outline ([SolidShapes]); car
+## parks have walls of their own ([ParkingDecks]).
 func add_placed(placed: Array[GlbPlacement]) -> void:
 	var by_key: Dictionary[String, Array] = {}
 	for p: GlbPlacement in placed:
 		var key := p.group + "/" + p.model
+		if ParkingModels.is_site(p):
+			continue
 		if SolidShapes.wanted(key):
 			if not by_key.has(key):
 				by_key[key] = [] as Array[Transform3D]
@@ -59,11 +62,13 @@ func add_outline(outline: PackedVector2Array) -> void:
 	_grid.call(&"add_building", outline)
 
 
-## Copies of the street model [param key] at [param at].
-func add_models(key: String, at: Array[Transform3D]) -> void:
+## Copies of the street model [param key] at [param at]; [param pieces]: only the first ones of
+## its outline.
+func add_models(key: String, at: Array[Transform3D], pieces: int = -1) -> void:
 	var shape := SolidShapes.of(key)
 	if not shape.is_empty() and not at.is_empty():
-		_grid.call(&"add_models", shape.slice(1), shape[0], at)
+		var end := shape.size() if pieces < 0 else mini(1 + pieces * 4, shape.size())
+		_grid.call(&"add_models", shape.slice(1, end), shape[0], at)
 
 
 func add_lamps(layout: LampLayout) -> void:
@@ -129,6 +134,17 @@ func add_fences(lines: Array[PackedVector2Array], ground: GroundHeight) -> void:
 ## Fence, railing or wall along [param pts], [param top] m high.
 func add_line(pts: PackedVector3Array, top: float, half: float = THIN) -> void:
 	_grid.call(&"add_line", pts, half, top)
+
+
+## The walls of the car parks, after everything else (they are left out of [method points]):
+## [param walls] = [two ends each, height above them each].
+func add_walls(walls: Array, half: float) -> void:
+	_grid.call(&"add_walls", walls[0], walls[1], half)
+
+
+## The booms that are down right now (two ends each, at their height); only cars run into them.
+func set_booms(ends: PackedVector3Array, half: float, top: float) -> void:
+	_grid.call(&"set_booms", ends, half, top)
 
 
 ## Way of a figure from [param from] to [param to] with its feet at [param y]; [param boxes]:

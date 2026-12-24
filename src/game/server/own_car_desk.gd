@@ -49,6 +49,9 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			var at := Vector2(float(msg["x"]), float(msg["z"]))
 			var yaw := float(msg["yaw"])
 			result = OwnCarRules.park_at(player.leben, at, yaw, player.position, now)
+			var sites := ParkingSites.of(core)
+			if sites != null:
+				OwnCarRules.set_level(result, sites.height_of(ParkingSites.OWN + player.id))
 		MobilMessage.AUTO_HOLEN:
 			return _tow(core, msg, player, now)
 		MobilMessage.AUTO_ORTEN:

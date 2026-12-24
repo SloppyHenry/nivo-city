@@ -98,16 +98,98 @@ pub fn plan(modell: &str, art: &Art) -> Option<Plan> {
         Some(p) => p.clone(),
         None => moeblierung::einrichten(raum, art),
     };
-    // A house may name goods this shop does not sell (yet).
+    ersetzen(&mut plan, art);
     plan.faecher
         .retain(|f| ware(art, &f.ware).is_some() && f.breite > 0.0);
     for f in &mut plan.faecher {
         f.platz = super::auslage::lagen(f).len();
     }
     plan.faecher.retain(|f| f.platz > 0);
+    ergaenzen(&mut plan, art);
     Some(plan)
+}
+
+/// A house may name goods this shop does not sell (yet): their compartments show what lies
+/// nearest, so no shelf stays empty.
+fn ersetzen(plan: &mut Plan, art: &Art) {
+    let (da, fremd): (Vec<&mut Fach>, Vec<&mut Fach>) = plan
+        .faecher
+        .iter_mut()
+        .partition(|f| ware(art, &f.ware).is_some());
+    for f in fremd {
+        let weit = |a: &Fach| (a.x - f.x).powi(2) + (a.y - f.y).powi(2) + (a.z - f.z).powi(2);
+        let nah = da
+            .iter()
+            .filter(|a| a.art == f.art)
+            .min_by(|a, b| weit(a).total_cmp(&weit(b)));
+        if let Some(n) = nah {
+            f.ware.clone_from(&n.ware);
+        }
+    }
+}
+
+/// Goods the furnished house does not name (yet) take over compartments of a ware of the same
+/// group that has several, so the shop shows its whole range.
+fn ergaenzen(plan: &mut Plan, art: &Art) {
+    let zahl = |p: &Plan, id: &str| p.faecher.iter().filter(|f| f.ware == id).count();
+    for neu in &art.sortiment {
+        if neu.gruppe.is_empty() || zahl(plan, &neu.id) > 0 {
+            continue;
+        }
+        let voll = art
+            .sortiment
+            .iter()
+            .filter(|w| w.gruppe == neu.gruppe && zahl(plan, &w.id) > 1)
+            .max_by_key(|w| zahl(plan, &w.id));
+        let Some(voll) = voll else { continue };
+        let mut faecher = plan.faecher.iter_mut().filter(|f| f.ware == voll.id);
+        if let Some(f) = faecher.next_back() {
+            let probe = Fach {
+                ware: neu.id.clone(),
+                ..f.clone()
+            };
+            let platz = super::auslage::lagen(&probe).len();
+            if platz > 0 {
+                *f = Fach { platz, ..probe };
+            }
+        }
+    }
 }
 
 pub fn ware<'a>(art: &'a Art, id: &str) -> Option<&'a Ware> {
     art.sortiment.iter().find(|w| w.id == id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::leben::geschaeft::{AUTOMAT, art};
+    use crate::leben::geschaeft_ort::{Gebaeude, verteilen};
+
+    const HAUS: &str = "altstadt/haus_baecker";
+
+    /// The model of the bakery names more goods than the game has: no shelf stays empty.
+    #[test]
+    fn furnished_shelves_are_full() {
+        let p = plan(HAUS, art("baeckerei").unwrap()).unwrap();
+        let im_modell = &raum(HAUS).unwrap().plaene[0].faecher;
+        assert_eq!(p.faecher.len(), im_modell.len());
+    }
+
+    /// A house furnished as a bakery stays one: no other kind puts shelves between its furniture.
+    #[test]
+    fn furnished_shops_take_no_other_kind() {
+        let haus = |i: u32| Gebaeude {
+            modell: HAUS.into(),
+            x: f64::from(i) * 30.0,
+            z: 0.0,
+            ox: 0.0,
+            oz: 1.0,
+            breite: 1.2,
+        };
+        let g: Vec<Gebaeude> = (0..12).map(haus).collect();
+        for o in verteilen(&g) {
+            assert!([AUTOMAT, "baeckerei"].contains(&o.art.as_str()), "{}", o.id);
+        }
+    }
 }

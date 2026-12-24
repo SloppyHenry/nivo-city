@@ -139,7 +139,8 @@ func _lift(p: GlbPlacement, house: bool) -> bool:
 	if ground == null or p.group == IslandPlanner.GROUP:
 		return false
 	var o := Vector2(p.transform.origin.x, p.transform.origin.z)
-	var y := TerrainFollow.house_height(ground, o, p.footprint if house else PackedVector2Array())
+	var foot := p.footprint if house else PackedVector2Array()
+	var y := ParkingGround.of_building(p.group, ground, o, foot)
 	var old: float = p.get_meta(&"ty", 0.0)
 	if is_equal_approx(old, y):
 		return false

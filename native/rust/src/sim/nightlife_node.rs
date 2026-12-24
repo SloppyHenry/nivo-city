@@ -49,7 +49,7 @@ impl NightlifeNative {
         nightlife::clip(&clip.to_string()).is_some_and(|c| c.sitzt)
     }
 
-    /// The stands of `model` in order: `{art, innen, pos, rot, clips}`.
+    /// The stands of `model` in order: `{art, innen, pos, rot, clips, frei, privat}`.
     #[func]
     fn stands(model: GString) -> Array<VarDictionary> {
         let one = |s: &night_stands::Stand| {
@@ -61,6 +61,7 @@ impl NightlifeNative {
                 "rot" => s.rot,
                 "clips" => &clips,
                 "frei" => night_guests::for_players(s),
+                "privat" => s.private,
             }
         };
         night_stands::of(&model.to_string())

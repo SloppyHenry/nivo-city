@@ -8,6 +8,8 @@ const OUTSIDE_M := 42.0
 ## Inside a house seen through door and windows, and from inside.
 const INSIDE_M := 24.0
 const TICK_S := 0.5
+## People on another floor count as this much further away (m).
+const OTHER_FLOOR_M := 10.0
 ## At most this many figures; the nearest ones win.
 const MOST := 36
 ## Somebody shown keeps the place against others this much nearer (m).
@@ -114,6 +116,8 @@ func _one(
 	var i := int(list[k])
 	var room := bool(v.stands[i]["innen"]) and v.model != PartyShip.MODEL
 	var far := v.spot(i).distance_to(eye)
+	if room and _floor(v, v.stands[i]["pos"]) != _floor(v, v.xf.affine_inverse() * eye):
+		far += OTHER_FLOOR_M
 	if far > (INSIDE_M if room else OUTSIDE_M) or room and not rooms.has(v.id):
 		return {}
 	var key := "%s#%d" % [v.id, i]
@@ -126,6 +130,14 @@ func _one(
 		"clip": NightVenues.clip_name(int(list[k + 2])),
 		"since": list[k + 3],
 	}
+
+
+## Floor of [param v] on which the point [param at] (model space) is.
+func _floor(v: NightVenues.Venue, at: Vector3) -> int:
+	var m := model_of(v)
+	if m == null or m.stair_levels() < 2:
+		return 0
+	return InteriorMesh.floor_of(at.y, m.floor_height, m.stair_levels())
 
 
 func _build(w: Dictionary) -> void:

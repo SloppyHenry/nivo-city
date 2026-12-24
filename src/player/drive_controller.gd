@@ -174,9 +174,14 @@ func build_car(color: Color, typ: StringName, pos: Vector2, yaw: float) -> Playe
 
 
 ## Puts the own car (parked) at [param pos] facing [param yaw]; builds it the first time and
-## when the player took another car ([param typ]). Nothing happens while it is driven.
+## when the player took another car ([param typ]). [param near]: its level in a car park.
+## Nothing happens while it is driven.
 func park_own(
-	color: Color, pos: Vector2, yaw: float, typ: StringName = VehicleModels.PLAYER_TYPE
+	color: Color,
+	pos: Vector2,
+	yaw: float,
+	typ: StringName = VehicleModels.PLAYER_TYPE,
+	near: float = INF
 ) -> void:
 	if driving_own:
 		return
@@ -186,9 +191,10 @@ func park_own(
 	if own == null:
 		own = build_car(color, typ, pos, yaw)
 		own.name = "OwnCar"
+		own.place(pos, yaw, near)
 		own.park()
 	elif Vector2(own.position.x, own.position.z).distance_to(pos) > 0.5:
-		own.place(pos, yaw)
+		own.place(pos, yaw, near)
 
 
 ## Gets into the own parked car; false if there is none.
