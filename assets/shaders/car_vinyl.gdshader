@@ -131,7 +131,7 @@ void fragment() {
 		an = step(0.52, w) + step(0.66, w);
 	}
 	if (an < 0.5) {
-		if (finish < 2) {
+		if (finish < 1) {
 			discard;
 		}
 		vec3 blick = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;

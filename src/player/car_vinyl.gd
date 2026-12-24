@@ -2,7 +2,7 @@ class_name CarVinyl
 extends RefCounted
 ## Second pass over the paint (body and painted parts) of a tuned car: the finishes a plain
 ## material can't show ([constant COATS]) and the vinyls, drawn in the car's frame in the same
-## small blocks on every car. Sizes come from the car's fit data ([CarParts]). Matt or glossy
+## small blocks on every car. Sizes come from the car's fit data ([CarParts]). Matt
 ## paint without a vinyl has no second pass.
 
 const SHADER: Shader = preload("res://assets/shaders/car_vinyl.gdshader")
@@ -10,9 +10,8 @@ const SHADER: Shader = preload("res://assets/shaders/car_vinyl.gdshader")
 const OFFSET := &"versatz"
 ## The flames pattern: orange unless another colour is chosen.
 const FLAMES := 3
-## First finish ([constant CarLook.FINISH_ROUGH]) that is drawn here: metallic, pearl, high gloss
-## and chrome.
-const COATS := 2
+## First finish ([constant CarLook.FINISH_ROUGH]) that is drawn here: all but matt.
+const COATS := 1
 ## What shiny paint reflects at any time: night sky, city lights, street.
 const MIRROR: Dictionary = {
 	&"himmel": NeonPalette.AMBIENT_SKY,

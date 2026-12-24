@@ -49,14 +49,17 @@ vec3 stadt(vec3 r, vec3 p) {
 	return mix(himmel.rgb * 0.3, licht, an);
 }
 
-// Kind of finish: 2 metallic, 3 pearl, 4 high gloss, 5 chrome. p: metres in the car's frame, r: mirrored
+// Kind of finish: 1 gloss, 2 metallic, 3 pearl, 4 high gloss, 5 chrome. p: metres in the car's frame, r: mirrored
 // view (world), auge: 1 = looked at straight, 0 = along the surface.
 Coat coat(int art, vec3 lack, vec3 p, vec3 r, float auge) {
 	// The panels are flat and would mirror a single tone: bent a little, the skyline runs along them.
 	r = normalize(r + vec3(0.0, (p.y - 0.62) * 1.5 - 0.25 * p.z, 0.0));
 	Coat c = Coat(lack, vec3(0.0));
 	float rand = 1.0 - auge;
-	if (art == 2) {
+	if (art == 1) {
+		// A soft sheen without a picture, so it differs from matt in the dark too.
+		c.schein = dunst.rgb * (0.015 + 0.3 * smoothstep(0.35, 1.0, rand));
+	} else if (art == 2) {
 		vec3 zelle = floor(p / FLOCKE);
 		float nah = 1.0 - smoothstep(0.4, 1.2, length(fwidth(p)) / FLOCKE);
 		float korn = coat_zufall(zelle);
