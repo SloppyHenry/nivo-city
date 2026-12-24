@@ -129,6 +129,9 @@ pub fn for_players(s: &Stand) -> bool {
 
 /// Number of the visit somebody pays to stand `s` right now, `None` while it is free.
 fn visit(s: &Stand, key: u64, now: Now, full: f32) -> Option<u64> {
+    if s.private {
+        return None;
+    }
     match s.role {
         Role::Staff => return Some(0),
         Role::Band => return (full >= BAND_FROM).then_some(0),
@@ -231,11 +234,28 @@ mod tests {
         }
     }
 
+    /// The flats above the rooftop bar belong to their owners, players may sit there.
+    #[test]
+    fn no_guests_in_flats() {
+        let m = "nachtleben/rooftop_bar";
+        let list = night_stands::of(m);
+        let flat = |s: &Stand| s.private;
+        assert!(list.iter().filter(|s| flat(s) && for_players(s)).count() >= 12);
+        for k in 0..40 {
+            for g in guests(m, 5, at(f64::from(k) * 30.0), &[]) {
+                assert!(!flat(&list[g.stand]), "{}", g.stand);
+            }
+        }
+        for m in nightlife::models().filter(|&o| o != m) {
+            assert!(!night_stands::of(m).iter().any(flat), "{m}");
+        }
+    }
+
     #[test]
     fn full_at_night_empty_by_day() {
         for m in nightlife::models() {
             let night = guests(m, 5, at(180.0), &[]);
-            let all = night_stands::of(m).len();
+            let all = night_stands::of(m).iter().filter(|s| !s.private).count();
             assert!(night.len() * 5 > all * 2, "{m}: {} of {all}", night.len());
             let mut noon = at(180.0);
             noon.hours = 8.0;

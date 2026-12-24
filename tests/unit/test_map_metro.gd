@@ -47,6 +47,7 @@ func _read(d: Dictionary) -> RefCounted:
 
 func test_maps_without_subway_stay_the_same() -> void:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	m.metro = {}
 	var before := JSON.stringify(MapCodec.to_dict(m))
 	assert_false(before.contains('"ubahn"'))
 	m.metro = {"linien": [], "bahnhoefe": [], "strecken": []}
@@ -57,6 +58,7 @@ func test_codec_and_undo_keep_the_subway() -> void:
 	if not ClassDB.class_exists(MapMetro.NATIVE):
 		return
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	m.metro = {}
 	var empty := MapState.capture(m)
 	m.metro = metro()
 	assert_eq((m.metro["strecken"] as Array).size(), 2, "Bahnhöfe verbinden sich selbst")

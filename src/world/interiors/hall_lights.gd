@@ -62,7 +62,7 @@ static func plan(ex: Dictionary, lights: Array[Dictionary], rooms: Array) -> Arr
 static func _reach(pos: Vector3, rooms: Array) -> float:
 	var side := INF
 	for r: Dictionary in rooms:
-		var box := _box(r)
+		var box := InteriorLights.room_box(r, 0.0)
 		if box.has_point(pos):
 			side = minf(side, maxf(box.size.x, box.size.z))
 	return REACH_MIN if is_inf(side) else clampf(side * REACH_SHARE, REACH_MIN, REACH_MAX)
@@ -133,15 +133,6 @@ static func _shine(tree: SceneTree, hall: int) -> void:
 		var own: Array = node.get_meta(GROUP)
 		if int(own[0]) == hall:
 			(node as Light3D).light_energy = float(own[1]) * share
-
-
-## Box of a room of the model data (Blender axes) in Godot.
-static func _box(room: Dictionary) -> AABB:
-	var xs: Array = room["x"]
-	var ys: Array = room["y"]
-	var from := Vector3(float(xs[0]), float(room["boden_z"]), -float(ys[1]))
-	var size := Vector3(float(xs[1]) - from.x, float(room["hoehe_m"]), -float(ys[0]) - from.z)
-	return AABB(from, size)
 
 
 static func _table(ex: Dictionary) -> Dictionary:

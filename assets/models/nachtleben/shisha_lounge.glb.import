@@ -42,10 +42,40 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"vx_etiketten": {
+"vx_kachel_nacht_decke_balken": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/labels.tres",
-"use_external/path": "res://assets/materials/labels.tres"
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_decke_balken.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_decke_balken.tres"
+},
+"vx_kachel_nacht_personal_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_personal_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_personal_boden.tres"
+},
+"vx_kachel_nacht_personal_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_personal_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_personal_wand.tres"
+},
+"vx_kachel_nacht_shisha_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_shisha_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_shisha_boden.tres"
+},
+"vx_kachel_nacht_shisha_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_shisha_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_shisha_wand.tres"
+},
+"vx_kachel_nacht_wc_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_wc_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_wc_boden.tres"
+},
+"vx_kachel_nacht_wc_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_wc_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_wc_wand.tres"
 }
 }
 }

@@ -123,6 +123,8 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var driving := mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]
 	# After getting in or appearing there is no reference height: topmost surface.
 	var near := position.y if visible and car != null and car.visible else INF
+	if driving and not is_nan(water.reported_y):
+		near = water.reported_y  # the level of a car park
 	_show_car(driving)
 	body.phone.show_phone({} if driving else phone)
 	if car != null:

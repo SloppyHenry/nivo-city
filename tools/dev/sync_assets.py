@@ -110,11 +110,14 @@ PACKAGE_GROUPS = {
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
+    "nivocity-wachen": "wachen",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",
     "neonpixel-ubahn-tunnel-v3": "ubahn",
     "neonpixel-ubahnzug-v3": "ubahn",
+    # Car parks, garages and the truck yard, drivable (docs/concepts/PARKING.md)
+    "nivocity-parken": "parken",
     "nivocity-props-park": "props",
     "nivocity-props-strasse": "props",
     "nivocity-props-parken": "props",

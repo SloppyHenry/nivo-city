@@ -52,6 +52,9 @@ pub struct Spot {
     pub breite: f32,
     #[serde(default)]
     pub tiefe: f32,
+    /// In a flat of the house: no guests there.
+    #[serde(default)]
+    pub privat: bool,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]

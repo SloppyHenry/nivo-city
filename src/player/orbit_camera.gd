@@ -31,6 +31,10 @@ const GROW_RATE := 6.0
 ## Over the shoulder: sideways offset (m) and longest distance while [member shoulder] is on.
 const SHOULDER_SIDE := 0.62
 const SHOULDER_DIST := 2.1
+const RIDING_UP := 0.2
+## Closer to the figure than this (m) it would fill the picture and is not drawn.
+const CROWDED := 0.65
+const CROWDED_RIDING := 1.0
 ## How quickly [method turn_to] gets there, when it has arrived and what stops it (rad).
 const TURN_RATE := 3.5
 const TURNED := 0.003
@@ -49,6 +53,8 @@ var walls: FootprintGrid = null
 var first_person: bool = false
 ## Look past the figure's right shoulder, so it does not cover what one looks at (shops).
 var shoulder: bool = false
+## In a car of the subway: past the shoulder as well, a little higher ([MetroWorld]).
+var riding: bool = false
 var _side: float = 0.0
 ## Below the ground: only the rooms' own walls count ([method follow], `clip`).
 var enclosed := false
@@ -98,6 +104,12 @@ func set_first_person(on: bool) -> void:
 	_current = MIN_CLIPPED if on else distance
 
 
+## Whether the figure around [param pivot] would hide the view.
+func hides_figure(pivot: Vector3) -> bool:
+	var least := CROWDED_RIDING if riding else CROWDED
+	return first_person or global_position.distance_to(pivot) < least
+
+
 func zoom(steps: float) -> void:
 	distance = clampf(distance + steps * ZOOM_STEP, DIST_MIN, DIST_MAX)
 
@@ -122,13 +134,15 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	if first_person:
 		_follow_eyes(pivot)
 		return
+	if riding:
+		pivot.y += RIDING_UP
 	pivot += _shoulder_offset(pivot, delta, clip if is_inside_tree() else Callable())
 	var back := -view_direction()
 	# Apartments lie below the map: the houses above them are no walls there.
 	var below := enclosed or pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
 	var indoors := below or (walls != null and walls.blocks(pivot))
 	var wanted := minf(distance, INDOOR_DIST_MAX) if indoors else distance
-	if shoulder:
+	if shoulder or riding:
 		wanted = minf(wanted, SHOULDER_DIST)
 	var free := wanted if indoors else free_distance(pivot, back, wanted, lots, floor_y)
 	if not indoors:
@@ -152,7 +166,8 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 ## Step to the right of [param pivot] for [member shoulder], as far as walls allow.
 func _shoulder_offset(pivot: Vector3, delta: float, clip: Callable) -> Vector3:
 	# In a tight spot the camera is close to the figure: straight behind, not inside an arm.
-	var goal := SHOULDER_SIDE * clampf(_current / SHOULDER_DIST, 0.0, 1.0) if shoulder else 0.0
+	var goal := SHOULDER_SIDE * clampf(_current / SHOULDER_DIST, 0.0, 1.0)
+	goal = goal if shoulder or riding else 0.0
 	_side = goal if delta <= 0.0 else lerpf(_side, goal, 1.0 - exp(-GROW_RATE * delta))
 	if _side < 0.01:
 		return Vector3.ZERO
@@ -212,12 +227,16 @@ static func entry_share(from: Vector2, to: Vector2, box: Rect2) -> float:
 
 
 ## Fraction of the way from [param from] to [param to] that stays outside the buildings
-## of [param grid] (with [constant WALL_GAP] before the wall); 1 if the way is free.
+## of [param grid] and the walls and floors of the car parks (with [constant WALL_GAP] before
+## them); 1 if the way is free.
 static func grid_share(grid: FootprintGrid, from: Vector3, to: Vector3) -> float:
-	if grid == null or grid.blocks(from):
-		return 1.0
 	var length := from.distance_to(to)
 	if length < 1e-4:
+		return 1.0
+	var parking := ParkingDecks.free_share(from, to)
+	if parking < 1.0:
+		return maxf(parking - WALL_GAP / length, 0.0)
+	if grid == null or grid.blocks(from):
 		return 1.0
 	var steps := ceili(length / 0.2)
 	for i: int in range(1, steps + 1):

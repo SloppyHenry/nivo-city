@@ -105,7 +105,8 @@ the same scenes.
 - Scenes change with phrases of eight bars: calm, washes of color, build-up, one dark beat, a
   short strobe, drop.
 - Lamps are a list, not part of the house: `technik_json` at the root of the house model, or
-  `resources/lichtshow/<house>.json`. The models are in `assets/models/innen/technik`.
+  `resources/lichtshow/<house>.json`, which also names the LED walls. Mirror balls in the list
+  turn slowly (`DiscoBall`). The models are in `assets/models/innen/technik`.
 - Never more than three flashes a second, whatever runs; "Blitzlicht reduzieren" turns them into
   a slow swell. Rust tests check both for every track of the clubs.
 - A lighting desk can override scene, color, speed, width and brightness (`desk.rs`,

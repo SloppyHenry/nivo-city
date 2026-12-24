@@ -75,6 +75,7 @@ static func known_lists() -> Array[Dictionary]:
 		fixed,
 		anchors,
 		NightlifeModels.AREAS,
+		ParkingModels.area(),
 	]
 
 
@@ -94,7 +95,7 @@ static func scan_keys(dir: String = MODELS_DIR) -> Array[String]:
 			var name := file.trim_suffix(".import")
 			if name.ends_with(".glb"):
 				var key := group + "/" + name.get_basename()
-				if not out.has(key):
+				if not out.has(key) and not ParkingModels.is_part(key):
 					out.append(key)
 	out.sort()
 	return out
@@ -102,7 +103,14 @@ static func scan_keys(dir: String = MODELS_DIR) -> Array[String]:
 
 ## Catalog categories in display order.
 const CATEGORIES: Array[String] = [
-	"Wohnen", "Gewerbe", "Hochhaus", "Industrie", "Öffentlich", "Wahrzeichen", "Sonstiges"
+	"Wohnen",
+	"Gewerbe",
+	"Hochhaus",
+	"Industrie",
+	"Öffentlich",
+	"Wahrzeichen",
+	ParkingModels.CATEGORY,
+	"Sonstiges",
 ]
 ## Group (folder) -> category; special cases are in [constant CATEGORY_OF_KEY].
 const CATEGORY_OF_GROUP := {
@@ -143,8 +151,10 @@ const CATEGORY_OF_GROUP := {
 	"weltwahrzeichen": "Wahrzeichen",
 	"bruecke": "Wahrzeichen",
 	"justiz": "Öffentlich",
+	"wachen": "Öffentlich",
 	"fahrzeughandel": "Gewerbe",
 	"nachtleben": "Gewerbe",
+	ParkingModels.GROUP: ParkingModels.CATEGORY,
 }
 const CATEGORY_OF_KEY := {
 	"haeuser/stadthaus_laden": "Gewerbe",
@@ -202,13 +212,13 @@ static func is_corner(key: String) -> bool:
 
 ## Display name: "altstadt/haus_erker" -> "Haus Erker", "stadtbauten/buero_mittel" -> "Büro Mittel".
 static func label_of(key: String) -> String:
-	return display_words(key.get_slice("/", 1))
+	return ParkingModels.NAMES.get(key, display_words(key.get_slice("/", 1)))
 
 
 ## "buero_mittel" -> "Büro Mittel".
 static func display_words(raw: String) -> String:
 	var words: Array[String] = []
-	for w: String in raw.to_lower().split("_"):
+	for w: String in raw.to_lower().trim_prefix("bld_").split("_"):
 		words.append(str(UMLAUTS[w]) if UMLAUTS.has(w) else w.capitalize())
 	return " ".join(words)
 

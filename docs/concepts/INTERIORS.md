@@ -93,6 +93,12 @@ for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), an
   openings in the outer shell at 1 m height (gap ≥ 0.9 m without geometry); can be checked and
   corrected by hand.
 - `stock_start`: floor on entering (default 0). `ganz`: do not slice into floors.
+- `hof`: the outline takes in open ground (drive-through of a hospital, ground before a garage).
+  At street level only the rooms of the model's list count as inside. The generator sets it for
+  models that name their doors one by one; those get all their doors, on any side.
+- Houses that no list of the planner knows, because only a map places them, are in
+  `InteriorSites.BY_MAP`. `tools/dev/innenraum/raum_probe.gd` checks on foot that every room of an
+  authored house can be reached, empty and furnished.
 
 ## 5. Collision inside
 
@@ -100,6 +106,10 @@ A `ConcavePolygonShape3D` in a `StaticBody3D` (layer 1, like the world) built fr
 of the current floor, inside **and** outer shell, so outer walls and windows hold. Door leaves are
 treated as open. Elevator shafts get a floor plate on the current floor. Budget: at most 20 ms to
 build per floor.
+
+Furniture from the list of a house (`HouseFurniture`) blocks with its own boxes. Whether every
+room can still be walked to, and every place taken, is checked by
+`tools/dev/innenraum/moebel_wege.gd` (headless, all pubs and clubs or the given houses).
 
 ## 6. Light inside (always night)
 
