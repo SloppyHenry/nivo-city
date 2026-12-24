@@ -61,6 +61,21 @@ impl Wirkung {
     }
 }
 
+/// Parts of the names of everything to sit on.
+const SITZE: &[&str] = &[
+    "sofa",
+    "sessel",
+    "stuhl",
+    "hocker",
+    "bank",
+    "saalsitz",
+    "kinositz",
+    "luxussitz",
+    "paerchensitz",
+    "sitznische",
+    "biergarnitur",
+];
+
 /// How a catalog piece is used, `""` for nothing.
 pub fn nutzung(def: &MoebelDef) -> &'static str {
     let id = def.id.as_str();
@@ -76,11 +91,12 @@ pub fn nutzung(def: &MoebelDef) -> &'static str {
     ]) {
         return "";
     }
-    if def.untergruppe == "bett" || id.starts_with("bett") || id.contains("hochbett") {
+    // Lamps over mirrors and beside beds are lamps.
+    if def.untergruppe == "lampe" {
+        LAMPE
+    } else if def.untergruppe == "bett" || id.starts_with("bett") || id.contains("hochbett") {
         SCHLAFEN
-    } else if hat(&["sofa", "sessel", "stuhl", "hocker", "bank", "saalsitz"])
-        && !hat(&["tisch", "schulbank"])
-    {
+    } else if hat(SITZE) && !hat(&["tisch", "schulbank"]) {
         SITZEN
     } else if hat(&["kuehlschrank"]) {
         KUEHLSCHRANK
@@ -94,9 +110,15 @@ pub fn nutzung(def: &MoebelDef) -> &'static str {
         SPIEGEL
     } else if hat(&["fernseher"]) {
         FERNSEHER
-    } else if hat(&["radio", "plattenspieler", "lautsprecher", "anlage"]) {
+    } else if hat(&[
+        "radio",
+        "plattenspieler",
+        "lautsprecher",
+        "anlage",
+        "musikbox",
+    ]) {
         RADIO
-    } else if def.untergruppe == "lampe" || hat(&["lampe", "leuchte"]) {
+    } else if hat(&["lampe", "leuchte"]) {
         LAMPE
     } else {
         ""

@@ -431,11 +431,13 @@
 					"fahrzeughandel/gebrauchtwagenplatz",
 					"fahrzeughandel/schrottplatz",
 					"fahrzeughandel/werkstatt",
+					"freizeit/autokino",
 					"freizeit/bowlingcenter",
 					"freizeit/boxhalle",
 					"freizeit/fitnessstudio",
 					"freizeit/hallenbad",
 					"freizeit/spielhalle",
+					"freizeit/xxl_kino",
 					"haeuser/bungalow_modern",
 					"haeuser/flachbau_backstein",
 					"haeuser/flachbau_holz",
@@ -2225,6 +2227,15 @@
 					12.63
 				]
 			},
+			"freizeit/autokino": {
+				"height": 18.48,
+				"rect": [
+					-29.0,
+					-34.5,
+					58.0,
+					69.0
+				]
+			},
 			"freizeit/bowlingcenter": {
 				"height": 14.2,
 				"rect": [
@@ -2268,6 +2279,15 @@
 					-6.0,
 					14.0,
 					12.5
+				]
+			},
+			"freizeit/xxl_kino": {
+				"height": 22.39,
+				"rect": [
+					-28.37,
+					0.0,
+					57.29,
+					56.5
 				]
 			},
 			"haeuser/bungalow_modern": {

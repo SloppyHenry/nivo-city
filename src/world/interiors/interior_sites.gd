@@ -5,6 +5,7 @@ extends RefCounted
 ## houses.
 
 const NOT_HOUSES: PackedStringArray = [
+	"freizeit/autokino",
 	"hinterhoefe/hof",
 	"hinterhoefe/werkhof",
 	"industrie/chemiewerk",

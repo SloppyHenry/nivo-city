@@ -51,6 +51,8 @@ var pieces: Array[Dictionary] = []
 ## Lights and neon tubes of a pub or club ([VenueLights]).
 var _venue: Array[Dictionary] = []
 var _tubes: Array[Dictionary] = []
+## Lights of a cinema ([HallLights]), instead of the model's own as they are.
+var _halls: Array[Dictionary] = []
 ## Apartment extras (zellen, hoehe_raum_m, lichtrollen, wand_slots).
 var room_meta: Dictionary = {}
 
@@ -67,7 +69,8 @@ static func from_scene(
 	var root := scene.instantiate() as Node3D
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
-	m._read_meta(GlbMeta.extras(root))
+	var extras := GlbMeta.extras(root)
+	m._read_meta(extras)
 	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
 	m.bounds = InteriorMesh.bounds_in(root, m._inner != null)
@@ -100,7 +103,9 @@ static func from_scene(
 		m.leaves = InteriorLeaves.read(root)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
-		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
+		var at := _local_pos(root, light)
+		m._lights.append({"pos": at, "farbe": light.light_color, "name": String(light.name)})
+	m._halls = HallLights.plan(extras, m._lights, m._rooms)
 	root.free()
 	if m.pieces.is_empty():
 		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
@@ -222,6 +227,8 @@ func _face_lifts() -> void:
 
 ## Light list of the floor: GLB lights in the band, a fill light per room, those of a venue.
 func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
+	if not _halls.is_empty():
+		return _halls
 	var fill := InteriorLights.fill(_rooms, index if floors > 1 else -1)
 	return InteriorLights.own(_lights, y0, y1) + fill + _venue
 

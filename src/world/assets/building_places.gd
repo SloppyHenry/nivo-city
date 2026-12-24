@@ -9,6 +9,10 @@ const SEATS := "plaetze_json"
 const WATER := "wasser_json"
 const SEAT := "sitz"
 const BED := "liege"
+## Reclined with the legs up (cinema): `pos` is where the figure of [constant RECLINE_CLIP] is.
+const RECLINED := "liegesitz"
+const RECLINE_CLIP := "sonnenliege-loop"
+const ARTS: PackedStringArray = [SEAT, BED, RECLINED]
 ## What a seat can be played at (`instrument`), stored by number; 0 = a seat like any other.
 const INSTRUMENTS: PackedStringArray = ["", "orgel", "klavier"]
 
@@ -52,9 +56,13 @@ static func encode(extras: Dictionary) -> Dictionary:
 	var places: Array = []
 	for v: Variant in _list(extras.get(SEATS)):
 		var d: Dictionary = v
-		var lies := int(str(d.get("art", SEAT)) == BED)
-		var at := [_cm(d["x"]), _cm(d["z"]), _cm(-float(d["y"]))]
-		var rec := [lies] + at + [_cm(d.get("grad", 0.0)), int(d.get("e", 0))]
+		var art := maxi(ARTS.find(str(d.get("art", SEAT))), 0)
+		var up := float(d["z"])
+		if str(d.get("clip", "")) == RECLINE_CLIP:
+			art = ARTS.find(RECLINED)
+			up = float(d["figur_z"])
+		var at := [_cm(d["x"]), _cm(up), _cm(-float(d["y"]))]
+		var rec := [art] + at + [_cm(d.get("grad", 0.0)), int(d.get("e", 0))]
 		var plays := INSTRUMENTS.find(str(d.get("instrument", "")))
 		if plays > 0:
 			rec.append(plays)
@@ -77,7 +85,7 @@ static func encode(extras: Dictionary) -> Dictionary:
 static func decode_seats(text: String) -> Array:
 	var out: Array = []
 	for p: Array in _list(text):
-		var rec := {"art": BED if int(p[0]) == 1 else SEAT, "etage": int(p[5])}
+		var rec := {"art": ARTS[clampi(int(p[0]), 0, ARTS.size() - 1)], "etage": int(p[5])}
 		rec["pos"] = Vector3(float(p[1]), float(p[2]), float(p[3]))
 		rec["rot"] = float(p[4])
 		if p.size() > 6:

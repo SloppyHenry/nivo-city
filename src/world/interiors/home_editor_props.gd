@@ -105,6 +105,8 @@ static func _place(ctx: HomeEditorCtx, p: Dictionary) -> String:
 	if not auf.is_empty():
 		var carrier := ctx.def_of(str(ctx.piece(auf).get("teil", "")))
 		return "auf %s" % str(carrier.get("name", "Möbel"))
+	if HomeCeiling.is_hung(str(p.get("teil", ""))):
+		return "Decke"
 	return "an der Wand" if not str(p.get("wand", "")).is_empty() else "Boden"
 
 

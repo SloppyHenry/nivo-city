@@ -205,8 +205,10 @@ fn verkauf_zurueck(
         if neu.iter().any(|m| m.uid == st.uid) {
             return Err("Das lässt sich nicht mehr zurücknehmen");
         }
-        pruefen(st, def, spec, &neu, None)?;
-        neu.push(st.clone());
+        let mut st = st.clone();
+        super::einrichtung_decke::hoehe(&mut st, def, spec);
+        pruefen(&st, def, spec, &neu, None)?;
+        neu.push(st);
     }
     stand.moebel = neu;
     stand.waende.extend(b.waende.iter().cloned());
