@@ -4,6 +4,7 @@ extends "res://tools/dev/npc/nacht_gast.gd"
 
 ## PlayerModeSwitch.OWN_CAR; the class itself would load before the autoloads.
 const OWN_CAR := -3
+## The first one still in the way older games send it: one vinyl by number.
 const FIRST := {
 	"modell": "car_roadster",
 	"lack": "#22c7e8",
@@ -15,7 +16,15 @@ const FIRST := {
 const SECOND := {
 	"modell": "car_micro_city",
 	"lack": "#ffe14a",
-	"vinyl": 1,
+	"finish": 5,
+	"felge": "nc_felge_spinner",
+	"felge_art": 3,
+	"lagen":
+	[
+		{"motiv": "rauten", "farben": ["#2a1450", "#ff2fd0"]},
+		{"motiv": "drache"},
+		{"motiv": "zahl_42", "farben": ["#22e7ff"]}
+	],
 	"bumper_vorn": "part_bumper_f_widebody",
 	"zoll": 4,
 }
@@ -190,6 +199,17 @@ func _say(step: String, car: Node3D, plan: Dictionary) -> void:
 			missing.append(slot)
 	if plan.has("felge") and car.find_child("Felge", true, false) == null:
 		missing.append("felge")
+	if int(plan.get("felge_art", 0)) == 3:
+		var rim := car.find_child("Felge", true, false).get_child(0) as MeshInstance3D
+		if rim.get_surface_override_material(0) is not ShaderMaterial:
+			missing.append("Chromfelge")
+	var film: ShaderMaterial = model.get("look").get("_paint")[0].next_pass
+	var layers: int = (plan.get("lagen", [1]) as Array).size()
+	var kinds: PackedInt32Array = (
+		film.get_shader_parameter(&"lage_art") if film != null else PackedInt32Array()
+	)
+	if kinds.size() - kinds.count(0) != layers:
+		missing.append("Vinyls %s" % [kinds])
 	var ok: bool = typ == plan["modell"] and missing.is_empty()
 	print("NACHT %s Ben %s: %s, fehlt %s" % ["ok" if ok else "FEHLER", step, typ, missing])
 	var at := car.global_position

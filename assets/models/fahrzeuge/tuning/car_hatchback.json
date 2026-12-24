@@ -92,7 +92,710 @@
    "kategorie": "dachhutze",
    "dreiecke": 120
   },
+  "nc_felge_bluete": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_doppelspeiche": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_dreistern": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_drift": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_feinspeiche": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_fuenfspeiche": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_gelaende": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_mesh": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_neonring": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_pixel": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_radkappe": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_rundloch": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_saegeblatt": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_schaufel": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_scheibe": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_schuessel": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_sechsspeiche": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_spinner": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
   "nc_felge_stahl": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_stern": {
    "kategorie": "felge",
    "socket": "SOCKET_Wheel_FL",
    "sockets": [
@@ -203,6 +906,43 @@
     0.9314
    ]
   },
+  "nc_felge_v_speiche": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
   "nc_felge_vielspeiche": {
    "kategorie": "felge",
    "socket": "SOCKET_Wheel_FL",
@@ -240,7 +980,118 @@
     0.9314
    ]
   },
+  "nc_felge_waben": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_wirbel": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
   "nc_felge_y_bronze": {
+   "kategorie": "felge",
+   "socket": "SOCKET_Wheel_FL",
+   "sockets": [
+    "SOCKET_Wheel_FL",
+    "SOCKET_Wheel_FR",
+    "SOCKET_Wheel_RL",
+    "SOCKET_Wheel_RR"
+   ],
+   "position": [
+    -0.074,
+    0,
+    0
+   ],
+   "position_rechts": [
+    0.074,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "rotation_rechts": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "skalierung": [
+    0.9167,
+    0.9314,
+    0.9314
+   ]
+  },
+  "nc_felge_zehnspeiche": {
    "kategorie": "felge",
    "socket": "SOCKET_Wheel_FL",
    "sockets": [

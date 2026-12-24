@@ -104,7 +104,10 @@ def r(v: float) -> float:
 
 
 def sales_room(ex: dict) -> dict | None:
-    """The largest ground-floor sales room behind a shop door on the front."""
+    """The largest ground-floor sales room behind a shop door on the front. None in a house whose
+    own furniture is no shop: shelves on top of its desks and tables would not fit."""
+    if "einrichtung_json" in ex and "laden_json" not in ex:
+        return None
     best = None
     for room in field(ex, "raeume") or []:
         if room.get("typ") not in SALES or room.get("etage", 0) != 0:

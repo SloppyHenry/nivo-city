@@ -22,6 +22,8 @@ const SLOTS: Array[String] = [
 var _ui: WorkshopUi
 var _out := "user://werkstatt_vorschau"
 var _frame := 0
+## Pictures of the car alone, without the screen around it.
+var _bare := false
 ## [action, picture name] in order.
 var _steps: Array = []
 
@@ -42,6 +44,16 @@ func _ready() -> void:
 	_open({"lack": "#e23b4f", "kennzeichen": "NEO 42"})
 	if args.size() > 1 and args[1] == "autos":
 		_all_cars()
+	elif args.size() > 1 and args[1] == "lack":
+		_paints()
+	elif args.size() > 1 and args[1] == "felgen":
+		_bare = true
+		_rims()
+	elif args.size() > 1 and args[1] == "lagen":
+		_bare = true
+		_layers()
+	elif args.size() > 1 and args[1] == "vinyl":
+		_vinyls()
 	else:
 		_walk()
 
@@ -55,25 +67,20 @@ func _walk() -> void:
 		[func() -> void: pass, "01_auto"],
 		[func() -> void: _ui.step_carousel(1), "02_garage"],
 		[func() -> void: _ui.step_carousel(6), "03_kaufen"],
-		[_open_group.bind(2), "04_gruppen"],
+		[_open_group.bind(3), "04_gruppen"],
 	]
 	for shot: Array in [
-		[0, "vinyl", 1],
-		[0, "vinyl", 2],
-		[0, "vinyl", 3],
-		[0, "vinyl", 4],
-		[0, "vinyl", 5],
-		[1, "felge", 4],
-		[1, "zoll", 5],
-		[2, "spoiler", 3],
-		[2, "bumper_vorn", 2],
-		[2, "bumper_hinten", 2],
-		[2, "kotfluegel", 3],
-		[2, "haube", 1],
-		[2, "dachhutze", 2],
-		[2, "kofferraum", 3],
-		[3, "ruecklicht", 1],
-		[3, "unterboden", 1],
+		[2, "felge", 4],
+		[2, "zoll", 5],
+		[3, "spoiler", 3],
+		[3, "bumper_vorn", 2],
+		[3, "bumper_hinten", 2],
+		[3, "kotfluegel", 3],
+		[3, "haube", 1],
+		[3, "dachhutze", 2],
+		[3, "kofferraum", 3],
+		[4, "ruecklicht", 1],
+		[4, "unterboden", 1],
 	]:
 		var name := "%02d_%s_%d" % [_steps.size() + 1, shot[1], shot[2]]
 		_steps.append([_choose.bind(shot[0], shot[1], shot[2]), name])
@@ -92,9 +99,98 @@ func _choose(group: int, field: String, choice: int) -> void:
 	_ui.pick(choice)
 
 
+## One car in every finish, then the bars for a free colour.
+func _paints() -> void:
+	for i: int in WorkshopCatalog.FINISH.size():
+		var plan := {"lack": "#3a5cff", "finish": i, "felge": "nc_felge_y_bronze"}
+		_steps.append([_open.bind(plan), "lack_%d" % i])
+	_steps.append([_choose.bind(0, "lack", WorkshopCatalog.PAINT.size()), "lack_frei"])
+
+
+## Every new rim in chrome, one in all versions, and the sizes on the car with the most room.
+func _rims() -> void:
+	var car := {"modell": "car_ev_crossover", "lack": "#3a5cff", "finish": 4, "zoll": 6}
+	for part: Dictionary in TuningRules.parts():
+		var id := str(part["id"])
+		if id.begins_with("nc_felge_"):
+			var plan := car.merged({"felge": id, "felge_art": CarRims.CHROME})
+			_steps.append([_show_wheel.bind(plan), id])
+	for kind: int in WorkshopCatalog.RIM_KINDS.size():
+		var look := {"felge": "nc_felge_stern", "felge_art": kind, "felge_farbe": "#d6a648"}
+		look["felge_farbe2"] = "#22e7ff"
+		_steps.append([_show_wheel.bind(car.merged(look)), "art_%d" % kind])
+	for step: int in [1, 5, 8]:
+		var big := {"modell": "util_pickup_truck", "felge": "nc_felge_drift", "zoll": step}
+		_steps.append([_show_wheel.bind(car.merged(big, true)), "zoll_%d" % step])
+
+
+func _show_wheel(plan: Dictionary) -> void:
+	_open(plan)
+	_ui.stage._goal = [Vector3(3.1, 0.75, 2.7), Vector3(0.9, 0.42, 1.45)]
+
+
+## A short, a normal and a tall car with layers, from the right, the front, the left and above.
+func _layers() -> void:
+	var cars := {
+		"car_micro_city":
+		[
+			{"motiv": "rennfeld"},
+			{"motiv": "startnummer"},
+			{"motiv": "schrift_turbotoast", "farben": ["#ffe14a", "#ff2fd0"]}
+		],
+		"car_ev_sedan":
+		[{"motiv": "rauten", "farben": ["#2a1450", "#3e2070"]}, {"motiv": "drache"}],
+		"car_retro_bulli":
+		[
+			{"motiv": "streifen_retro"},
+			{"motiv": "kirschbluete"},
+			{"motiv": "schrift_vollmond", "farben": ["#7a3cff", "#ff2fd0"]}
+		],
+	}
+	var paint := {"car_micro_city": "#1e90a7", "car_ev_sedan": "#111116"}
+	for typ: String in cars:
+		var plan := {"modell": typ, "finish": 4, "lagen": cars[typ]}
+		plan["lack"] = paint.get(typ, "#f2efe6")
+		_steps.append([_view_from.bind(plan, Vector3(1.0, 0.12, 0.0)), typ + "_1"])
+		_steps.append([_view_from.bind(plan, Vector3(0.45, 0.3, 0.8)), typ + "_2"])
+		_steps.append([_view_from.bind(plan, Vector3(-1.0, 0.12, 0.0)), typ + "_3"])
+		_steps.append([_view_from.bind(plan, Vector3(0.05, 0.9, 0.45)), typ + "_4"])
+
+
+func _view_from(plan: Dictionary, side: Vector3) -> void:
+	_open(plan)
+	var aim := Vector3(0.0, 0.75, 0.0)
+	_ui.stage._goal = [aim + side.normalized() * 7.6, aim]
+
+
+## The pages of the vinyl list, then a colour of a layer.
+func _vinyls() -> void:
+	var layers := [
+		{"motiv": "rauten", "farben": ["#7a3cff", "#22e7ff"]},
+		{"motiv": "drache"},
+		{"motiv": "zahl_42"}
+	]
+	_steps.append([_open_vinyl.bind(layers, 0), "vinyl_1_unten"])
+	for i: int in VinylList.groups().size():
+		_steps.append([_ui.vinyls.turn.bind(1), "vinyl_gruppe_%02d" % i])
+	_steps.append([_open_vinyl.bind(layers, 3), "vinyl_2_drache"])
+	_steps.append([_open_vinyl.bind(layers, 5), "vinyl_3_farbe"])
+
+
+func _open_vinyl(layers: Array, sub: int) -> void:
+	_open({"lack": "#1a0b33", "finish": 4, "lagen": layers})
+	_ui.enter()
+	_ui.step_carousel(1)
+	_ui.enter()
+	_ui.step_carousel(sub)
+
+
 ## Every car for sale with parts picked by its place in the list, from front and back.
 func _all_cars() -> void:
 	var n := 0
+	var motifs: Array = VinylList.data()["motive"].map(
+		func(m: Dictionary) -> String: return m["id"]
+	)
 	for entry: Array in TuningRules.cars():
 		var typ := StringName(str(entry[0]))
 		var plan := {
@@ -102,7 +198,7 @@ func _all_cars() -> void:
 			"lack": PAINT[n % PAINT.size()],
 			"zoll": 2 + n % 4,
 			"hoehe": 3,
-			"vinyl": n % 6
+			"lagen": [{"motiv": motifs[n * 5 % motifs.size()]}]
 		}
 		for i: int in SLOTS.size():
 			var ids := CarParts.parts_for(typ, [SLOTS[i]] as Array[String])
@@ -123,6 +219,7 @@ func _process(_delta: float) -> void:
 	elif _frame % SETTLE == 1:
 		_ui.stage._process(JUMP_S)
 	elif _frame % SETTLE == SETTLE - 1:
-		var picture := get_tree().root.get_texture().get_image()
+		var from: Viewport = _ui.stage if _bare else get_tree().root as Viewport
+		var picture := from.get_texture().get_image()
 		picture.save_png(_out.path_join(str(_steps[step][1]) + ".png"))
 	_frame += 1
