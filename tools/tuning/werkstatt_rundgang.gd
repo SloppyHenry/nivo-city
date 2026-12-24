@@ -126,7 +126,7 @@ func _rims() -> void:
 
 func _show_wheel(plan: Dictionary) -> void:
 	_open(plan)
-	_ui.stage.focus(WorkshopCatalog.View.RAD)
+	_ui.stage._goal = [Vector3(3.1, 0.75, 2.7), Vector3(0.9, 0.42, 1.45)]
 
 
 ## A short, a normal and a tall car with layers, from the right, the front, the left and above.
