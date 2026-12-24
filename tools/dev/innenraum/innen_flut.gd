@@ -2,7 +2,6 @@ extends RefCounted
 ## Flood fill with the real indoor movement ([InteriorBody] or another script with the same
 ## `move`): which spots of an interior can be reached on foot from the entrances.
 
-const LIMIT := 60000
 const DIRS: Array[Vector3] = [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]
 ## Height bands per metre that tell cells apart.
 const BANDS := 4.0
@@ -11,6 +10,8 @@ const BANDS := 4.0
 var cells: Dictionary = {}
 ## Key -> key of the cell it was reached from.
 var parents: Dictionary = {}
+## Give up after so many cells.
+var limit := 60000
 var full := false
 var grid := 0.125
 var _body: Object = null
@@ -29,7 +30,7 @@ func fill(space: PhysicsDirectSpaceState3D, starts: Array[Vector3], box: Callabl
 		open.append(s)
 	var head := 0
 	while head < open.size():
-		if open.size() >= LIMIT:
+		if open.size() >= limit:
 			full = true
 			return
 		var p := open[head]

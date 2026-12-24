@@ -33,9 +33,11 @@ func start() -> void:
 		await _wait(4.0)
 		_check(show._venue == v and not show.scene.is_empty(), v.model + ": Show läuft")
 		await _hear(show, v)
-		await _compare(show, v.model.get_file())
+		await _compare(show, v.model.get_file(), [show])
 		await _film(show, v.model.get_file())
-		await _close(show, v)
+		if not show._rig._walls.is_empty():
+			await _close(show, v)
+			await _compare(show, "LED-Wand nah " + v.model.get_file(), show._rig._walls)
 	print("LICHTSHOW ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
@@ -63,7 +65,10 @@ func _hear(show: LightShow, v: NightVenues.Venue) -> void:
 
 
 func _has_lamps(model: String) -> bool:
-	return FileAccess.file_exists(LightRig.LIST % model.get_file())
+	return (
+		model in ["nachtleben/livemusik"]
+		or FileAccess.file_exists(LightRig.LIST % model.get_file())
+	)
 
 
 ## From the street side over the dance floor to the stage.
@@ -75,23 +80,25 @@ func _view(v: NightVenues.Venue) -> void:
 	_look(v.xf * eye, v.xf * goal)
 
 
-## Frame time with and without the show in turns, at the same place.
-func _compare(show: LightShow, label: String) -> void:
+## Frame time with and without [param parts] of the show in turns, at the same place.
+func _compare(show: LightShow, label: String, parts: Array) -> void:
 	var on: Array[float] = []
 	var off: Array[float] = []
 	for k: int in ROUNDS * 2:
 		var active := k % 2 == 0
-		show.visible = active
-		show.set_process(active)
+		for part: Node3D in parts:
+			part.visible = active
+		show.set_process(active or not show in parts)
 		await _frame_ms()
 		(on if active else off).append(await _frame_ms())
-	show.visible = true
+	for part: Node3D in parts:
+		part.visible = true
 	show.set_process(true)
 	on.sort()
 	off.sort()
 	print(
 		(
-			"  BILDZEIT %-16s mit %.1f ms, ohne %.1f ms (Median), beste %.1f / %.1f"
+			"  BILDZEIT %-30s mit %.1f ms, ohne %.1f ms (Median), beste %.1f / %.1f"
 			% [label, on[ROUNDS / 2], off[ROUNDS / 2], on[0], off[0]]
 		)
 	)
@@ -118,7 +125,8 @@ func _film(show: LightShow, label: String) -> void:
 ## Stills of the LED walls from the dance floor, one per picture.
 func _close(show: LightShow, v: NightVenues.Venue) -> void:
 	var wall := show._rig._walls[0].global_position
-	var room := v.xf * Vector3(0.0, 2.2, 0.0)
+	var front := show._rig._walls[0].global_basis.z * 4.0
+	var room := Vector3(wall.x, v.xf.origin.y + 2.6, wall.z) + front
 	_look(room, Vector3(wall.x, wall.y - 0.8, wall.z))
 	show.set_process(false)
 	for k: int in 4:

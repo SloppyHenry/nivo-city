@@ -17,6 +17,7 @@ static var _roofs: Dictionary[String, TriangleMesh] = {}
 ## ones before); opens the ground of the world over them.
 static func attach(parent: Node, houses: Array[GlbPlacement]) -> void:
 	HousePools.use(houses)
+	GroundOpenings.use_buildings(houses)
 	var old := parent.get_node_or_null(NODE)
 	if old != null:
 		old.name = NODE + "Alt"
