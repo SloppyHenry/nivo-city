@@ -70,7 +70,9 @@ func _enter() -> void:
 	_cars.position = modes.get("avatar").global_position
 	_cars.rotation.y = -deg_to_rad(YAW)
 	modes.get("avatar").visible = false
-	current_scene.find_child("Vehicles", true, false).process_mode = Node.PROCESS_MODE_DISABLED
+	var traffic: Node3D = current_scene.find_child("Vehicles", true, false)
+	traffic.process_mode = Node.PROCESS_MODE_DISABLED
+	traffic.visible = false
 	_cam = Camera3D.new()
 	_cam.fov = 40.0
 	_cars.add_child(_cam)
