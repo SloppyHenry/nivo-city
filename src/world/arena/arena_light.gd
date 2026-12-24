@@ -31,7 +31,7 @@ const ROOMS: Array[Vector3] = [
 	Vector3(28.25, 8.4, 46.4),
 ]
 const ROOM_REACH := 6.5
-const ROOM_ENERGY := 0.6
+const ROOM_ENERGY := 0.7
 ## Stairs between the floors, on both sides as well.
 const STAIRS: Array[Vector3] = [Vector3(43.0, 5.4, 25.2), Vector3(43.0, 11.0, 25.2)]
 const STAIRS_REACH := 9.0
@@ -74,6 +74,11 @@ func _init() -> void:
 func _process(delta: float) -> void:
 	if _now != level:
 		_set_hall(move_toward(_now, level, delta / FADE_S))
+
+
+## Lamps by the section of the model they belong to.
+func by_section() -> Dictionary[String, Array]:
+	return {"saal": hall, "foyer": foyer, "backstage": rooms, "umgang": stairs}
 
 
 ## Level for an audience that moves this much; [param at_once] without fading.

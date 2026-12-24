@@ -48,6 +48,9 @@ Players sit down like in other houses (`HouseSeats`); whoever of the audience si
 Server and players read the places from `resources/world/arena_plaetze.json`. After a new model:
 `tools/dev/arena_plaetze.gd`.
 
+`ArenaFinish` adds what the model lacks: railing at the top of the outer stairs in the foyer, and a
+plain wall in the dressing rooms.
+
 ## Programme
 
 `native/rust/src/arena/programme.rs`, worked out from the clock and the place alone:

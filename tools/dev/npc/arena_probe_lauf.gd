@@ -33,6 +33,7 @@ const VIEWS := {
 	"loge_innen": [Vector3(16.2, 13.6, -37.8), Vector3(17.6, 12.2, -42.0)],
 	"garderobe": [Vector3(21.9, 2.2, 48.2), Vector3(25.4, 0.9, 46.0)],
 	"dusche": [Vector3(29.6, 2.2, 46.4), Vector3(26.9, 1.0, 44.6)],
+	"foyer_oben": [Vector3(16.4, 8.3, -47.6), Vector3(18.8, 6.3, -51.2)],
 	"treppenhaus": [Vector3(42.4, 2.2, 20.6), Vector3(42.6, 2.6, 27.0)],
 	"einlass": [Vector3(-9.0, 3.4, -86.5), Vector3(2.0, 0.6, -76.0)],
 	"umgang": [Vector3(-43, 2.4, -20), Vector3(-43, 2, 10)],
@@ -49,6 +50,7 @@ const FURNISHED: Array[String] = [
 	"loge_innen",
 	"garderobe",
 	"dusche",
+	"foyer_oben",
 	"treppenhaus"
 ]
 ## The way of a player from the forecourt through a tunnel to the floor (x, z).

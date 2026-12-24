@@ -112,14 +112,13 @@ func build(root: Node3D) -> void:
 			shape.backface_collision = true
 	light = ArenaLight.new()
 	add_child(light)
-	for lamp: OmniLight3D in light.hall:
-		_add_to("saal", lamp)
-	for lamp: OmniLight3D in light.foyer:
-		_add_to("foyer", lamp)
-	for lamp: OmniLight3D in light.rooms:
-		_add_to("backstage", lamp)
-	for lamp: OmniLight3D in light.stairs:
-		_add_to("umgang", lamp)
+	var lamps := light.by_section()
+	for section: String in lamps:
+		for lamp: OmniLight3D in lamps[section]:
+			_add_to(section, lamp)
+	var rails := ArenaFinish.railing(sections.get("foyer", []))
+	add_child(rails)
+	_add_to("foyer", rails)
 	for l: Dictionary in _list(extras.get("licht_json", "")):
 		_add_to(str(l["abschnitt"]), _lamp(l))
 	var yard := ArenaYard.create(_list(extras.get("fahrzeuge_json", "")))
@@ -238,6 +237,7 @@ func _sort_in(mesh: MeshInstance3D, motifs: Dictionary) -> void:
 		_add_to(section, mesh)
 		if section in INDOORS:
 			InteriorLook.apply(mesh)
+			ArenaFinish.calm_walls(mesh)
 
 
 func _add_to(section: String, mesh: Node3D) -> void:
