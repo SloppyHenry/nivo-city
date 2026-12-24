@@ -215,3 +215,29 @@ func test_terrain_under_slanted_shore_has_no_plate_in_the_water() -> void:
 			assert_true(v.y <= s.bed - 0.1, "under the bed at (%.0f, %.0f)" % [v.x, v.z])
 	assert_true(wet > 10, "points in the lake: %d" % wet)
 	WaterQuery.reset()
+
+
+func test_terrain_under_a_hill_over_city_water_stays() -> void:
+	# The city lake runs on below a hill of the map: land there, so no gorge; open shore goes down.
+	WaterQuery.reset()
+	var lake := [[-30, -30], [30, -30], [30, 30], [-30, 30]]
+	WaterQuery.use_city({"lakes": [{"polygon": lake}]}, 4.0)
+	var f := HeightField.create(Rect2(-64, -64, 256, 256))
+	var x0 := f.cell_of(0, 0).x
+	for i: int in f.heights.size():
+		f.heights[i] = 6.0 if i % f.cols > x0 else 0.0
+	WaterQuery.use_field(f)
+	var t := f.cell_of(0, 0) / HeightField.TILE
+	var raw := TerrainTileMesher.build(f, t, 1, f)
+	var after: PackedVector3Array = TerrainCityWater.apply(f, raw)[0]
+	var before: PackedVector3Array = raw[0]
+	var open := 0
+	for i: int in before.size():
+		var p := Vector2(before[i].x, before[i].z)
+		if p.x > 8.0 and p.x < 26.0 and absf(p.y) < 26.0:
+			assert_eq(after[i], before[i], "under the hill unchanged at (%.0f, %.0f)" % [p.x, p.y])
+		elif p.x < -8.0 and p.x > -26.0 and absf(p.y) < 26.0:
+			open += 1
+			assert_true(after[i].y < before[i].y, "open shore lowered at (%.0f, %.0f)" % [p.x, p.y])
+	assert_true(open > 4, "open points: %d" % open)
+	WaterQuery.reset()
