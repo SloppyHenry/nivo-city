@@ -128,9 +128,13 @@ static func _point_in(pt: Vector2, area: Array[PackedVector2Array], boxes: Array
 
 
 ## Removes the found things from the map data: generator houses go into
-## `buildings_removed`, placed houses drop out of `buildings_placed`, props and plants are removed.
+## `buildings_removed`, placed houses drop out of `buildings_placed`, props and plants are
+## removed, signs on a wall go with their house.
 static func remove_from_map(map: MapData, found: Dictionary) -> void:
 	for p: GlbPlacement in found["houses"]:
+		for i: int in WallMount.on_house(map.greenery_objects, p.footprint):
+			if not found["green"].has(i):
+				found["green"].append(i)
 		var o := Vector2(p.transform.origin.x, p.transform.origin.z)
 		var own := _placed_index(map, o)
 		if own >= 0:

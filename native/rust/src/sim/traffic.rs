@@ -181,7 +181,10 @@ impl TrafficSim {
             self.shifts += self.lane_shift(&net);
         }
         let lens: Vec<f32> = self.drivers.iter().map(|d| d.length as f32).collect();
-        let mut gaps = gaps(&pos, &head, &lens, extra);
+        let mut gaps = gaps(&pos, &head, &lens, extra, |i, j| {
+            let past = &self.drivers[i].past;
+            !past.is_empty() && past.contains(&self.drivers[j].id)
+        });
         let scene = Scene {
             pos: &pos,
             head: &head,
@@ -201,6 +204,7 @@ impl TrafficSim {
         );
         super::lane_gaps::apply(&self.drivers, &wreck, &net, &mut gaps);
         super::station_runs::gaps(self, &mut gaps);
+        super::knots::step(self, &pos, &head, &gaps);
         let mut w = World {
             net: &net,
             router: &self.router,

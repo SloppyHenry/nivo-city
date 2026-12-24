@@ -21908,6 +21908,34 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"props/parkanzeige_wand": {
+			"aabb": [
+				-1.2000000476837158,
+				0.0,
+				-0.12999999523162842,
+				2.4000000953674316,
+				0.7699999809265137,
+				0.12999999523162842
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/parkanzeige_wand_neon": {
+			"aabb": [
+				-1.2000000476837158,
+				-0.04103086516261101,
+				-0.12999999523162842,
+				2.4000000953674316,
+				0.8110308647155762,
+				0.12999999523162842
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"props/parkbank_klassisch": {
 			"aabb": [
 				-0.8500000238418579,
@@ -22048,6 +22076,34 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"props/parkschild_aufsatz": {
+			"aabb": [
+				-0.949999988079071,
+				0.0,
+				-0.20499999821186066,
+				1.899999976158142,
+				2.1659998893737793,
+				0.4099999964237213
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
+		"props/parkschild_aufsatz_neon": {
+			"aabb": [
+				-0.949999988079071,
+				0.0,
+				-0.20499999821186066,
+				1.899999976158142,
+				2.1659998893737793,
+				0.4099999964237213
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
 		"props/parkschild_frei": {
 			"aabb": [
 				-0.800000011920929,
@@ -22126,6 +22182,62 @@
 				2.5999999046325684,
 				6.815000057220459,
 				0.41999998688697815
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
+		"props/parkschild_wand": {
+			"aabb": [
+				-1.125,
+				0.0,
+				-0.125,
+				2.25,
+				2.565000057220459,
+				0.125
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
+		"props/parkschild_wand_gross": {
+			"aabb": [
+				-1.5,
+				0.0,
+				-0.125,
+				3.0,
+				3.4200000762939453,
+				0.125
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
+		"props/parkschild_wand_gross_neon": {
+			"aabb": [
+				-1.5,
+				-0.05103086680173874,
+				-0.125,
+				3.0,
+				3.512061834335327,
+				0.125
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": true
+		},
+		"props/parkschild_wand_neon": {
+			"aabb": [
+				-1.125,
+				-0.05103086680173874,
+				-0.125,
+				2.25,
+				2.657061815261841,
+				0.125
 			],
 			"foot": [],
 			"anchor": null,
@@ -22546,6 +22658,62 @@
 				3.1076290607452393,
 				2.3499999046325684,
 				3.1076290607452393
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/spursignal_frei": {
+			"aabb": [
+				-0.800000011920929,
+				0.0,
+				-0.20999999344348907,
+				1.600000023841858,
+				1.3600000143051147,
+				0.20999999344348907
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/spursignal_frei_neon": {
+			"aabb": [
+				-0.800000011920929,
+				0.0,
+				-0.20999999344348907,
+				1.600000023841858,
+				1.3600000143051147,
+				0.20999999344348907
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/spursignal_gesperrt": {
+			"aabb": [
+				-0.800000011920929,
+				0.0,
+				-0.20999999344348907,
+				1.600000023841858,
+				1.3600000143051147,
+				0.20999999344348907
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/spursignal_gesperrt_neon": {
+			"aabb": [
+				-0.800000011920929,
+				0.0,
+				-0.20999999344348907,
+				1.600000023841858,
+				1.3600000143051147,
+				0.20999999344348907
 			],
 			"foot": [],
 			"anchor": null,

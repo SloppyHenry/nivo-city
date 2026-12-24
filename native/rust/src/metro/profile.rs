@@ -1,16 +1,14 @@
-//! Height of the rail top along a track: smooth, level at both ends, no overshoot. Water
-//! and other obstacles push it down on their own.
+//! Height of the rail top along a track: smooth, level at both ends, no overshoot. The
+//! ground and water above push it down on their own.
 
 /// Steepest grade.
 pub const MAX_GRADE: f64 = 0.04;
-
-/// Stretch of the track where the rail top must not be higher than `top`.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Under {
-    pub from: f64,
-    pub to: f64,
-    pub top: f64,
-}
+/// The ground presses on a track only this far from its ends (m): the stations lie there.
+const NEAR: f64 = 8.0;
+/// How far a track may stick out before it is pushed down (m).
+const OVER: f64 = 0.02;
+/// Most rounds of pushing it down.
+const ROUNDS: usize = 12;
 
 /// Heights over distance: supports with their slopes, cubic in between.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -21,21 +19,57 @@ pub struct Profile {
 }
 
 impl Profile {
-    /// Through the `supports` (distance, height; rising distance), below all of `under`.
-    pub fn new(supports: &[(f64, f64)], under: &[Under]) -> Self {
+    /// Through the `supports` (distance, height; rising distance).
+    pub fn new(supports: &[(f64, f64)]) -> Self {
+        Self::through(supports)
+    }
+
+    /// Through the `supports`, but below all `ceilings` (distance, height). An end that is
+    /// `held` (a station) stays. Wherever the track sticks out, its worst place is pushed down.
+    pub fn below(supports: &[(f64, f64)], ceilings: &[(f64, f64)], held: [bool; 2]) -> Self {
         let mut all = supports.to_vec();
-        let mut p = Self::through(&all);
-        for u in under {
-            if p.highest(u.from, u.to) <= u.top + 1e-6 {
-                continue;
-            }
-            all.retain(|q| q.0 < u.from - 1.0 || q.0 > u.to + 1.0);
-            all.push((u.from, u.top));
-            all.push((u.to, u.top));
-            all.sort_by(|a, b| a.0.total_cmp(&b.0));
-            p = Self::through(&all);
+        let [first, last] = held.map(usize::from);
+        let end = all.len().saturating_sub(last).max(first);
+        for q in &mut all[first..end] {
+            let near = ceilings.iter().min_by(|a, b| {
+                let far = |c: &(f64, f64)| (c.0 - q.0).abs();
+                far(a).total_cmp(&far(b))
+            });
+            q.1 = near.map_or(q.1, |c| q.1.min(c.1));
         }
-        p
+        let ends = [supports[0].0, supports[supports.len() - 1].0];
+        let [a, b] = held.map(|h| if h { NEAR } else { -1.0 });
+        let free = |s: f64| s > ends[0] + a && s < ends[1] - b;
+        let open: Vec<_> = ceilings.iter().filter(|c| free(c.0)).collect();
+        for _ in 0..ROUNDS {
+            let p = Self::through(&all);
+            let mut worst: Vec<(f64, f64, f64)> = Vec::new();
+            let mut out = false;
+            for c in &open {
+                let over = p.at(c.0) - c.1;
+                if over <= OVER {
+                    out = false;
+                    continue;
+                }
+                match worst.last_mut().filter(|_| out) {
+                    Some(w) if w.2 >= over => {}
+                    Some(w) => *w = (c.0, c.1, over),
+                    None => worst.push((c.0, c.1, over)),
+                }
+                out = true;
+            }
+            if worst.is_empty() {
+                return p;
+            }
+            for w in worst {
+                match all.iter_mut().find(|q| (q.0 - w.0).abs() < 1.0) {
+                    Some(q) => q.1 = q.1.min(w.1),
+                    None => all.push((w.0, w.1)),
+                }
+            }
+            all.sort_by(|a, b| a.0.total_cmp(&b.0));
+        }
+        Self::through(&all)
     }
 
     fn through(q: &[(f64, f64)]) -> Self {
@@ -80,12 +114,6 @@ impl Profile {
             + self.m[i] * w * (t3 - 2.0 * t2 + t)
             + self.y[i + 1] * (3.0 * t2 - 2.0 * t3)
             + self.m[i + 1] * w * (t3 - t2)
-    }
-
-    fn highest(&self, from: f64, to: f64) -> f64 {
-        (0..=16).fold(f64::MIN, |m, i| {
-            m.max(self.at(from + (to - from) * f64::from(i) / 16.0))
-        })
     }
 
     /// Steepest grade anywhere (exact: ends and turning point of every cubic).

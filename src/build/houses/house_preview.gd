@@ -28,8 +28,8 @@ func _ready() -> void:
 	_ghost.visible = false
 
 
-## Ghost house [key] at [pos] with rotation [rot] (degrees).
-func show_ghost(key: String, pos: Vector2, rot: float, ok: bool) -> void:
+## Ghost house [key] at [pos] with rotation [rot] (degrees), [param lift] m above the ground.
+func show_ghost(key: String, pos: Vector2, rot: float, ok: bool, lift: float = 0.0) -> void:
 	if key != _ghost_key:
 		_ghost.mesh = BuildingAssets.near_mesh(key)
 		_ghost_key = key
@@ -37,6 +37,7 @@ func show_ghost(key: String, pos: Vector2, rot: float, ok: bool) -> void:
 	if _ground() != null:
 		var foot := BuildingOverrides.footprint_of(xf, BuildingAssets.rect(key))
 		xf.origin.y = TerrainFollow.house_height(_ground(), pos, foot)
+	xf.origin.y += lift
 	_ghost.transform = xf
 	_ghost.material_override = _valid_mat if ok else _invalid_mat
 	_ghost.visible = _ghost.mesh != null

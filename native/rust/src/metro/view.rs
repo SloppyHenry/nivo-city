@@ -48,7 +48,7 @@ impl View {
             ..Self::default()
         };
         for t in &edit.shown.tracks {
-            let line = Line::new(&edit.shown, t, &edit.obstacles);
+            let line = Line::new(&edit.shown, t, Some(&edit.site));
             for i in 0..line.pieces.len() {
                 let sections = line.sections(i, STEP);
                 out.strips.push(Strip {

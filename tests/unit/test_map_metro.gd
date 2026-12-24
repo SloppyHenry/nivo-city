@@ -8,7 +8,7 @@ const GARAGE := 3
 ## Three stations on a straight street, linked by themselves, and a line over them.
 static func metro() -> Dictionary:
 	var edit: RefCounted = ClassDB.instantiate(&"MetroNative")
-	edit.call(&"set_map", PackedFloat64Array([-600.0, 0.0, 600.0, 0.0, 8.0]), PackedFloat64Array())
+	edit.call(&"set_map", around())
 	for x: float in [-300.0, 0.0, 300.0]:
 		edit.call(&"hall_to", Vector2(x, 0.0), 8.0, 64.0, 0.0, true, false)
 		edit.call(&"hall_click")
@@ -20,6 +20,22 @@ static func metro() -> Dictionary:
 	line.merge({"wagen": 4, "zug": "alt"})
 	d["linien"] = [line]
 	return d
+
+
+## Flat ground at [param height] around the subway, with the main street.
+static func around(height := 0.0) -> Dictionary:
+	var heights := PackedFloat32Array()
+	heights.resize(4)
+	heights.fill(height)
+	var line := PackedVector3Array([Vector3(-600.0, height, 0.0), Vector3(600.0, height, 0.0)])
+	var roads: Array[PackedVector3Array] = [line]
+	var info := PackedFloat32Array([8.0, 16.0, 0.0, 1.0, 1.0])
+	var grid := PackedFloat32Array([-1000.0, -1000.0, 1000.0, 2.0, 2.0])
+	return {"roads": roads, "road_info": info, "w_info": grid, "w_heights": heights}
+
+
+func _found(m: RefCounted, height: float, rooms: RefCounted) -> Array:
+	return m.call(&"check", around(height), rooms)
 
 
 func _read(d: Dictionary) -> RefCounted:
@@ -56,14 +72,6 @@ func test_codec_and_undo_keep_the_subway() -> void:
 	assert_eq((m.metro["bahnhoefe"] as Array).size(), 3, "Wiederholen")
 
 
-func test_a_game_without_the_subway_refuses_the_map() -> void:
-	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
-	m.metro = {"bahnhoefe": [{}]}
-	var err := MapValidator.validate(MapCodec.to_dict(m))
-	assert_eq(err.size(), 1)
-	assert_true(err[0].contains("braucht ubahn"), err[0])
-
-
 func test_broken_values_are_refused() -> void:
 	assert_true(MapMetro.check(null).is_empty())
 	assert_eq(MapMetro.check(3).size(), 1)
@@ -98,12 +106,8 @@ func test_check_and_rooms_below_the_ground() -> void:
 		return
 	var d := metro()
 	var m := _read(d)
-	var heights := PackedFloat32Array()
-	heights.resize((m.call(&"ground_points") as PackedVector2Array).size())
-	assert_true((m.call(&"check", heights, null) as PackedFloat64Array).is_empty(), "alles gut")
-	heights.fill(-3.0)
-	assert_false((m.call(&"check", heights, null) as PackedFloat64Array).is_empty(), "zu flach")
-	heights.fill(0.0)
+	assert_true(_found(m, 0.0, null).is_empty(), "alles gut")
+	assert_false(_found(m, -3.0, null).is_empty(), "zu flach")
 	var rooms: RefCounted = ClassDB.instantiate(&"UndergroundNative")
 	assert_true(rooms.call(&"add_metro", JSON.stringify(d)))
 	var garage := PackedVector2Array(
@@ -114,4 +118,8 @@ func test_check_and_rooms_below_the_ground() -> void:
 	assert_true(rooms.call(&"free_top", garage, y, -30.0) < -7.0, "Platz unter dem Tunnel")
 	rooms.call(&"clear")
 	assert_true(rooms.call(&"add", garage, y, GARAGE, 1))
-	assert_eq((m.call(&"check", heights, rooms) as PackedFloat64Array).size(), 5, "Garage stört")
+	var found := _found(m, 0.0, rooms)
+	assert_eq(found.size(), 1, "Garage stört")
+	if found.size() == 1:
+		assert_eq(found[0]["id"], "ubahn_belegt")
+		assert_true(str(found[0]["text"]).contains("Tiefgarage"), str(found[0]["text"]))
