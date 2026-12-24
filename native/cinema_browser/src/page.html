@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://www.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; img-src data:">
+<link rel="icon" href="data:,">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden } #player { width: 100%; height: 100% }</style>
+</head>
+<body>
+<div id="player"></div>
+<script>
+"use strict";
+var player = null, ready = false;
+// The browser program reads these lines from the console of this page only.
+function send(event) { console.log("nivo:" + JSON.stringify(event)); }
+function onYouTubeIframeAPIReady() {
+	player = new YT.Player("player", {
+		host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
+		playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, origin: location.origin },
+		events: {
+			onReady: function () { ready = true; send({ e: "ready" }); },
+			onStateChange: function (s) { send({ e: "state", s: s.data }); },
+			onError: function (s) { send({ e: "error", c: s.data }); }
+		}
+	});
+}
+var nivo = {
+	load: function (id, at) { player.loadVideoById(id, at); },
+	play: function () { player.playVideo(); },
+	pause: function () { player.pauseVideo(); },
+	seek: function (at) { player.seekTo(at, true); },
+	rate: function (r) { player.setPlaybackRate(r); }
+};
+setInterval(function () {
+	if (!ready || !player.getCurrentTime) return;
+	var data = player.getVideoData ? player.getVideoData() : null;
+	send({ e: "t", t: player.getCurrentTime() || 0, w: Date.now() / 1000, s: player.getPlayerState(),
+		r: player.getPlaybackRate(), d: player.getDuration() || 0, v: data ? data.video_id : null, n: data ? data.title : null });
+}, 100);
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

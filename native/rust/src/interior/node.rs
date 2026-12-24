@@ -7,6 +7,7 @@ use super::grid::Grid;
 use super::grundriss;
 use super::layout::Plan;
 use super::nutzung;
+use super::wandfenster;
 use super::wohnung;
 
 fn rect4(rect: Rect2) -> [f64; 4] {
@@ -41,6 +42,20 @@ fn offer(a: &wohnung::Adresse) -> VarDictionary {
         "mieter" => &GString::from(e.mieter.as_str()),
         "zu_verkaufen" => e.zu_verkaufen(),
         "stil" => &GString::from(z.stil.name()),
+    }
+}
+
+/// {wall (0 entrance, 1 x = width, 2 back, 3 x = 0), along: Vector2 (from, to on the plan's x or
+/// z), heights: Vector2, bars: Vector2i, door, arch}
+fn window(p: &wandfenster::Platz) -> VarDictionary {
+    let v2 = |v: [f64; 2]| Vector2::new(v[0] as f32, v[1] as f32);
+    vdict! {
+        "wall" => p.wand as i64,
+        "along" => v2(p.lage),
+        "heights" => v2(p.hoehe),
+        "bars" => Vector2i::new(p.sprossen[0] as i32, p.sprossen[1] as i32),
+        "door" => p.tuer,
+        "arch" => p.bogen,
     }
 }
 
@@ -145,7 +160,8 @@ impl InteriorPlanNative {
 
     /// Plan of apartment `address`, at least `min_size` (width, depth):
     /// {blocks, roles, lights, rooms: Array of {name, rect: Rect2}, size: Vector3, door_x,
-    /// stil, openings: Array of {pos: Vector3, breite, wand}} (doorways between the rooms).
+    /// stil, openings: Array of {pos: Vector3, breite, wand} (doorways between the rooms),
+    /// windows: Array of [`window`]}.
     #[func]
     fn flat(address: GString, min_size: Vector2) -> VarDictionary {
         let Some(a) = wohnung::adresse(&address.to_string()) else {
@@ -190,8 +206,10 @@ impl InteriorPlanNative {
                 vdict! { "pos" => v3(o.pos), "breite" => o.breite, "wand" => o.wand }.to_variant()
             })
             .collect();
+        let windows: VarArray = g.fenster.iter().map(|p| window(p).to_variant()).collect();
         let zuschnitt = wohnung::zuschnitt(&a);
         vdict! {
+            "windows" => &windows,
             "blocks" => &blocks,
             "roles" => &roles,
             "lights" => &lights,

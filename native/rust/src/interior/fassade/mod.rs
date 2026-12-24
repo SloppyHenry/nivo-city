@@ -3,6 +3,7 @@
 //! Used by the window check (`liste.rs`) and by the table of facade windows (`tabelle.rs`)
 //! the apartments take their windows from.
 
+mod einheiten;
 mod fenster;
 mod form;
 mod glb;
@@ -48,9 +49,4 @@ fn mal(a: V3, k: f64) -> V3 {
 fn norm(a: V3) -> V3 {
     let l = dot(a, a).sqrt();
     if l > 1e-12 { mal(a, 1.0 / l) } else { [0.0; 3] }
-}
-
-/// Rounded for the files.
-fn rund(v: f64) -> f64 {
-    (v * 100.0).round() / 100.0 + 0.0
 }

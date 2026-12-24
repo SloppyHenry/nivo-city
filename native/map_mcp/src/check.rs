@@ -195,7 +195,8 @@ fn plants(map: &Map) -> Vec<Finding> {
         let hit = bands
             .iter()
             .any(|(a, b, _, road)| geo::dist(geo::closest(p, *a, *b).0, p) < *road);
-        if hit && on_street < 50 {
+        let hangs = o.get("y").and_then(Value::as_f64).unwrap_or(0.0) > 0.0;
+        if hit && !hangs && on_street < 50 {
             on_street += 1;
             out.push(extra(
                 "pflanze_auf_strasse",

@@ -15,6 +15,8 @@ pub const ZELLE: f64 = 0.125;
 pub const AUSSEN: u8 = 0;
 pub const INNEN: u8 = 1;
 pub const MOEBEL: u8 = 2;
+/// The colour of a face is stored above its part.
+const FARBE: u8 = 4;
 /// Far stages, snow, lettering, lamps and moving leaves are no part of a wall.
 const OHNE: [&str; 17] = [
     "_fern",
@@ -95,6 +97,7 @@ impl Haus {
             if t.material.contains("glas") {
                 glas.extend_from_slice(&t.dreiecke);
             } else {
+                let teil = teil + FARBE * farbe(&t.material);
                 fest.extend(t.dreiecke.iter().map(|d| (*d, teil)));
             }
         }
@@ -117,7 +120,13 @@ impl Haus {
     pub fn wand(&self, von: V3, weg: V3, weit: f64) -> (f64, u8) {
         self.fest
             .treffer(von, weg, weit)
-            .unwrap_or((f64::INFINITY, AUSSEN))
+            .map_or((f64::INFINITY, AUSSEN), |(t, teil)| (t, teil % FARBE))
+    }
+
+    /// Nearest face like [`Haus::wand`], with its colour: 0 light, 1 dark, 2 wood.
+    pub fn farbe(&self, von: V3, weg: V3, weit: f64) -> Option<(f64, u8)> {
+        let (t, teil) = self.fest.treffer(von, weg, weit)?;
+        Some((t, teil / FARBE))
     }
 
     pub fn scheibe(&self, von: V3, weg: V3, weit: f64) -> f64 {
@@ -203,6 +212,21 @@ impl Haus {
             let etagen = etagen.clamp(1.0, 300.0) as usize;
             self.boeden = (0..etagen).map(|i| 0.25 + i as f64 * hoehe).collect();
         }
+    }
+}
+
+/// Sorts a material into light, dark and wood by the colour in its name (`vx_5a3a24`).
+fn farbe(material: &str) -> u8 {
+    let hex = material.rsplit('_').next().unwrap_or("");
+    let Ok(rgb) = u32::from_str_radix(hex, 16) else {
+        return 0;
+    };
+    let [r, g, b] = [16, 8, 0].map(|s| f64::from(rgb >> s & 255) / 255.0);
+    let (hell, satt) = (r.max(g).max(b), r - b);
+    if satt > 0.35 * hell && r >= g {
+        2
+    } else {
+        u8::from(hell < 0.6)
     }
 }
 

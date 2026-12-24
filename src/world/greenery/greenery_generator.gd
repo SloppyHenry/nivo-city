@@ -205,4 +205,4 @@ static func to_transform(obj: Dictionary) -> Transform3D:
 	basis = basis.rotated(Vector3.UP, deg_to_rad(rot))
 	basis = basis.scaled(Vector3(sc, sc, sc))
 	var y := -ROCK_SINK * sc if str(obj.get("key", "")).begins_with(ROCK) else 0.0
-	return Transform3D(basis, Vector3(x, y, z))
+	return Transform3D(basis, Vector3(x, y + float(obj.get("y", 0.0)), z))

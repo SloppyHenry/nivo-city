@@ -5,6 +5,8 @@
 
 pub use crate::namen::Wurf;
 
+use super::ausblick::Ausblick;
+
 /// Building style; it shapes ceilings, windows and the kind of cuts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stil {
@@ -134,6 +136,8 @@ pub struct Zuschnitt {
     pub offen: bool,
     /// Widths of the back rooms as shares (sum 1); first is the living room.
     pub teilung: Vec<f64>,
+    /// Its windows on the facade; none: windows by style.
+    pub ausblick: Option<Ausblick>,
 }
 
 /// Nominal depth of the cross hall (built: `masse.rs`).
@@ -176,6 +180,7 @@ pub fn zuschnitt(a: &Adresse) -> Zuschnitt {
         bad_links: w.zahl().is_multiple_of(2),
         offen: stil == Stil::Glas || w.zahl().is_multiple_of(3),
         teilung,
+        ausblick: Ausblick::von(a),
     }
 }
 
@@ -194,6 +199,7 @@ fn haus(a: &Adresse, stil: Stil, w: &mut Wurf) -> Zuschnitt {
         bad_links: w.zahl().is_multiple_of(2),
         offen: true,
         teilung: vec![1.0],
+        ausblick: Ausblick::von(a),
     }
 }
 
