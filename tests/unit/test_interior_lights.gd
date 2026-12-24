@@ -92,6 +92,16 @@ func test_apartments_and_venues_keep_their_strength() -> void:
 	assert_eq(venue.size(), 3)
 
 
+func test_homes_are_marked_for_softer_light() -> void:
+	var rooms := [_room(0, 0.0), _room(0, 5.0)]
+	rooms[0]["typ"] = "wohnen"
+	var lights := InteriorLights.plan([], rooms, -1, HIGH)
+	assert_eq(InteriorLights.share(lights[0], true), InteriorLights.HOMELY)
+	assert_eq(InteriorLights.share(lights[1], true), InteriorLights.FURNISHED)
+	assert_eq(InteriorLights.share(lights[0], false), InteriorLights.EMPTY)
+	assert_eq(InteriorLights.share({}, true), 1.0, "lights without a room stay")
+
+
 func test_lights_fade_and_never_more_than_allowed() -> void:
 	var parent := Node3D.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(parent)
@@ -124,8 +134,10 @@ func test_a_house_of_the_city() -> void:
 	var scene := load(BuildingAssets.path(HOUSE)) as PackedScene
 	var m := InteriorModel.from_scene(HOUSE, scene, InteriorCatalog.load_file().entry(HOUSE))
 	var lights: Array = m.floor_data(0, false)["lichter"]
+	var boxes: Array[AABB] = []
 	for r: Dictionary in m._rooms:
 		var box := InteriorLights.room_box(r, m.floor_height)
+		boxes.append(box)
 		var own := lights.filter(func(l: Dictionary) -> bool: return box.has_point(l["pos"]))
 		assert_true(own.size() >= 1, "light in every room")
 	assert_true(InteriorLights.most(lights) <= 28)
