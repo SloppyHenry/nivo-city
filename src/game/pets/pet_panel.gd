@@ -168,7 +168,7 @@ func _adoption_rows() -> void:
 	var kind: Dictionary = kinds[_kind]
 	var furs: Array = kind.get("felle", [])
 	_fur = posmod(_fur, maxi(furs.size(), 1))
-	NeonGlassStyle.lbl(_list, "ADOPTIEREN", 8, NeonPalette.NEON_YELLOW, true)
+	NeonGlassStyle.lbl(_list, "Adoptieren", 8, NeonPalette.NEON_YELLOW, true)
 	var row := HBoxContainer.new()
 	_list.add_child(row)
 	_button(row, "‹ %s ›" % PetTexts.kind_line(kind), "art", func() -> void: _cycle(1, 0))

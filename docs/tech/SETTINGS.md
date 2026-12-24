@@ -15,6 +15,7 @@ All options, stored in `user://settings.cfg` (`ConfigFile`, sections `display`, 
 | `show_fps` | FPS anzeigen | bool | `false` | Small overlay in the top right (`FpsOverlay`) |
 | `hud_style` | HUD-Stil | `NEON`, `GEDAEMPFT`, `SCHLICHT` | `GEDAEMPFT` | Look of the in-game HUD (`HudView`), see `docs/concepts/HUD.md` |
 | `show_route_band` | Navi-Linie auf der Straße | bool | `true` | Navigation route as a glowing line on the road (`MobilView`) |
+| `reduce_flashing` | Blitzlicht reduzieren | bool | `false` | Light shows in clubs swell slowly instead of flashing (`LightShow`); without it they never flash more than three times a second |
 | `language` | Sprache (Neustart) | `de`, `en` | `de` | Language for GLB building lettering and procedural neon signs (takes effect on restart) |
 | `brightness` | Helligkeit | float 0.5–1.5, step 0.05 | `1.0` | `Environment.adjustment_brightness` |
 | `contrast` | Kontrast | float 0.5–1.5 | `1.0` | `Environment.adjustment_contrast` |

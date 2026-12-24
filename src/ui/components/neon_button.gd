@@ -9,7 +9,7 @@ const PULSE_TIME: float = 0.12
 ## Left inner spacing when an icon is shown.
 const ICON_INDENT: float = 30.0
 
-## Line icon on the left ([NeonMenuIcon] id); empty = text only.
+## Line icon on the left ([UiIcon] id); empty = text only.
 @export var icon_id: StringName = &""
 
 var _normal_box: StyleBox = null
@@ -55,7 +55,7 @@ func _add_icon() -> void:
 		var sb := get_theme_stylebox(state).duplicate() as StyleBox
 		sb.content_margin_left = ICON_INDENT
 		add_theme_stylebox_override(state, sb)
-	var ic := NeonMenuIcon.new(icon_id, NeonPalette.UI_TEXT, 11.0, 1.2)
+	var ic := UiIcon.new(icon_id, NeonPalette.UI_TEXT, 11.0)
 	ic.anchor_top = 0.5
 	ic.anchor_bottom = 0.5
 	ic.offset_left = 10.0

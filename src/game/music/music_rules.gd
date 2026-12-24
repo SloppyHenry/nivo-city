@@ -46,6 +46,14 @@ static func view(music: Dictionary, now_ms: int, place: String) -> Dictionary:
 	return _parse(ClassDB.class_call_static(NATIVE, &"view", text, now_ms, place))
 
 
+## Server time (Unix ms) now, from the music state [param music] of the client; the own clock
+## before the first one arrived.
+static func server_ms(music: Dictionary) -> int:
+	if music.has("jetzt_ms") and music.has("empfangen_ms"):
+		return int(music["jetzt_ms"]) + Time.get_ticks_msec() - int(music["empfangen_ms"])
+	return int(Time.get_unix_time_from_system() * 1000.0)
+
+
 ## Id of the station [param step] places after [param station] (wraps around).
 static func station_step(station: String, step: int) -> String:
 	if not available():

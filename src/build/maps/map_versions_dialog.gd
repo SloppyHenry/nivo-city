@@ -30,7 +30,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.name = "Inhalt"
 	add_child(box)
-	_label(box, "Titel", "ÄLTERE STÄNDE")
+	_label(box, "Titel", "Ältere Stände")
 	var main := HBoxContainer.new()
 	box.add_child(main)
 	var scroll := ScrollContainer.new()

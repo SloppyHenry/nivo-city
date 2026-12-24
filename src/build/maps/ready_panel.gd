@@ -52,7 +52,7 @@ func _ready() -> void:
 	head.name = "Kopf"
 	head.add_theme_constant_override(&"separation", 6)
 	box.add_child(head)
-	head.add_child(NeonMenuIcon.new(&"check", NeonMenuStyle.heading_color, 11.0))
+	head.add_child(UiIcon.new(&"check", NeonMenuStyle.heading_color, 11.0))
 	var titel := _label(head, "Titel", "Karte prüfen")
 	titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titel.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_TITLE)
@@ -186,15 +186,14 @@ func _add_issue(i: int, e: Dictionary) -> void:
 	var fehler: bool = e.get("severity") == &"fehler"
 	var where: Vector2 = e.get("where", Vector2.INF)
 	var parts: Array[String] = [
-		"✖" if fehler else "▲",
-		MapCheckText.severity_name(e.get("severity", &"hinweis")),
-		"·",
-		str(e.get("text", ""))
+		MapCheckText.severity_name(e.get("severity", &"hinweis")), "·", str(e.get("text", ""))
 	]
 	var place := MapCheckText.place(where)
 	if not place.is_empty():
 		parts.append("(%s)" % place)
 	var b := _button(_liste, "EintragMangel_%d" % i, " ".join(parts), select.bind(i))
+	b.icon = UiIcon.texture(&"close" if fehler else &"alert")
+	b.add_theme_constant_override("icon_max_width", 8)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size = Vector2(LIST_SIZE.x - 12.0, 0.0)

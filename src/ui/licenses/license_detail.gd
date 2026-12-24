@@ -17,7 +17,7 @@ var _text: Button
 func _init() -> void:
 	custom_minimum_size.x = WIDTH
 	add_theme_stylebox_override("panel", NeonMenuStyle.card(6.0))
-	NeonMenuStyle.glass_panel(self, NeonMenuBg.Kind.CARD, 5.0)
+	NeonMenuStyle.glass_panel(self, NeonMenuBg.Kind.CARD, NeonMenuStyle.RADIUS)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	add_child(col)

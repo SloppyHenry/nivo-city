@@ -7,6 +7,8 @@ extends HomeTool
 ## Catalog piece in hand ("" = choose a card first).
 var teil := ""
 var farbe := "standard"
+## Picture of a frame taken with the pipette ("" = the rules choose one).
+var motiv := ""
 var rot := 0
 var wall_y := 1.2
 var _at: Dictionary = {}
@@ -30,6 +32,7 @@ func choose(key: String) -> void:
 	if teil != key:
 		rot = 0
 		farbe = "standard"
+		motiv = ""
 	teil = key
 	_check_key = ""
 	ctx.dock.mark_item(key)
@@ -48,6 +51,7 @@ func take(key: String, p_farbe: String, p_rot: int) -> void:
 ## Takes a placed piece (state entry) to set more of it.
 func take_piece(p: Dictionary) -> void:
 	take(str(p["teil"]), str(p.get("farbe", "standard")), int(p.get("rot", 0)))
+	motiv = str(p.get("motiv", ""))
 	ctx.dock.toast("%s übernommen" % str(ctx.def_of(teil).get("name", "Teil")))
 
 
@@ -106,7 +110,9 @@ func press(screen: Vector2, _shift: bool, _alt: bool) -> void:
 	if not valid():
 		ctx.visuals.deny()
 		return
-	ctx.send(HomeEditorLocate.place_action(teil, _at, farbe), {"art": "zuruecknehmen", "ziel": "?"})
+	var act := HomeEditorLocate.place_action(teil, _at, farbe)
+	act["motiv"] = motiv
+	ctx.send(act, {"art": "zuruecknehmen", "ziel": "?"})
 	ctx.visuals.pulse(_at["pos"] as Vector3)
 	_check_key = ""
 

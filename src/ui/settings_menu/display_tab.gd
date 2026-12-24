@@ -20,6 +20,7 @@ var _fps_row: OptionRow
 var _show_fps_row: ToggleRow
 var _hud_style_row: OptionRow
 var _route_band_row: ToggleRow
+var _flashing_row: ToggleRow
 var _language_row: OptionRow
 var _brightness_row: SliderRow
 var _contrast_row: SliderRow
@@ -55,6 +56,8 @@ func _build_rows() -> void:
 	_hud_style_row.value_changed.connect(_on_hud_style)
 	_route_band_row = _add_toggle("Navi-Linie auf der Straße")
 	_route_band_row.toggled.connect(_on_route_band)
+	_flashing_row = _add_toggle("Blitzlicht reduzieren")
+	_flashing_row.toggled.connect(_on_reduce_flashing)
 	_language_row = _add_option("Sprache (Neustart)")
 	_language_row.value_changed.connect(_on_language)
 	_brightness_row = _add_slider("Helligkeit")
@@ -130,6 +133,7 @@ func _refresh_options() -> void:
 	_show_fps_row.set_pressed_silently(d.show_fps)
 	_hud_style_row.set_items(SettingsOptions.HUD_STYLE_LABELS, d.hud_style)
 	_route_band_row.set_pressed_silently(d.show_route_band)
+	_flashing_row.set_pressed_silently(d.reduce_flashing)
 	_language_row.set_items(
 		SettingsOptions.LANGUAGE_LABELS, SettingsOptions.LANGUAGES.find(d.language)
 	)
@@ -210,6 +214,12 @@ func _on_hud_style(index: int) -> void:
 
 func _on_route_band(value: bool) -> void:
 	Settings.data.display.show_route_band = value
+	Settings.commit(&"display")
+
+
+## Safe: the light show reads it every frame.
+func _on_reduce_flashing(value: bool) -> void:
+	Settings.data.display.reduce_flashing = value
 	Settings.commit(&"display")
 
 

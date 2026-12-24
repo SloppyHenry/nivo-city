@@ -67,7 +67,7 @@ func _cell(entry: Array, centre: bool) -> Control:
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		gap.custom_minimum_size = CELL
 		return gap
-	var chip := HudParts.glass(_look, 5, Vector2(4, 1))
+	var chip := HudParts.glass(_look, NeonMenuStyle.RADIUS, Vector2(4, 1))
 	chip.custom_minimum_size = CELL
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
