@@ -114,10 +114,13 @@ fn quiet_streets_fill_at_night_main_roads_by_day() {
 #[test]
 fn the_free_spot_is_never_taken() {
     let s = plaetze(&gitter(), &[], SEED);
-    let p = freier_bei(&s, (100.0, 100.0), 80.0, STANDARD_DICHTE).unwrap();
+    let p = freier_bei(&s, (100.0, 100.0), 80.0, STANDARD_DICHTE, &[]).unwrap();
     assert!(nie_belegt(p, STANDARD_DICHTE));
     assert!((0..24).all(|h| !belegt(p, f64::from(h), STANDARD_DICHTE)));
-    assert!(freier_bei(&s, (5_000.0, 0.0), 80.0, STANDARD_DICHTE).is_none());
+    let da = [(p.x, p.z)];
+    let q = freier_bei(&s, (100.0, 100.0), 80.0, STANDARD_DICHTE, &da).unwrap();
+    assert!(abstand((p.x, p.z), (q.x, q.z)) > 5.0, "a car stands there");
+    assert!(freier_bei(&s, (5_000.0, 0.0), 80.0, STANDARD_DICHTE, &[]).is_none());
 }
 
 #[test]
@@ -129,7 +132,7 @@ fn the_server_density_scales_the_shares() {
     assert_eq!(anteil_bei(3, 2.0, 100.0), 1.0, "at most every spot");
     assert_eq!(anteil_bei(3, 2.0, f64::NAN), anteil(3, 2.0));
     assert!(
-        freier_bei(&s, (100.0, 100.0), 500.0, 100.0).is_none(),
+        freier_bei(&s, (100.0, 100.0), 500.0, 100.0, &[]).is_none(),
         "none free at 100 %"
     );
 }

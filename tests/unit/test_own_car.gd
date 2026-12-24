@@ -57,6 +57,17 @@ func test_a_new_car_gets_a_kerb_spot() -> void:
 	assert_true(_at(spot).distance_to(Vector2(100, 0)) < OwnCarRules.TOW_RANGE, "nearby")
 
 
+func test_two_new_cars_do_not_share_a_spot() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	core.handle(GameMessage.hello(3, GUEST))
+	_go(core, Vector2(100, 0), M.FUSS, GUEST)
+	var other := OwnCarRules.parked_spot(core.record(GUEST).leben)
+	assert_false(other.is_empty())
+	assert_true(_at(other).distance_to(_at(_spot(core))) > 5.0, "one behind the other")
+
+
 func test_only_close_by_the_owner_gets_in() -> void:
 	if not OwnCarRules.available() or not MobilNet.available():
 		return

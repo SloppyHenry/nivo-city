@@ -61,7 +61,8 @@ func _physics_process(_delta: float) -> void:
 			_verb = "Aufstehen"
 			return
 	home.use_aimed = false
-	var t := {} if home.at_door(av.position) else nearest(av.global_position, av.yaw)
+	var other := home.at_door(av.position) or home.garage_aimed
+	var t := {} if other else nearest(av.global_position, av.yaw)
 	if not t.is_empty() and home.at_editor_trigger(av.position, av.yaw):
 		# The editor trigger only wins when it is nearer than the piece (the wall TV itself).
 		var trg := home.room().to_global(home.furnishing.trigger_local_pos(home.room()))

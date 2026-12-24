@@ -165,7 +165,22 @@ static func _free_spot(core: ServerCore, player: PlayerRecord, now: int) -> Vect
 		return Vector3.INF
 	var near := OwnCarRules.tow_reference(player.leben, player.position, now)
 	var density := ParkingSetting.server.density if ParkingSetting.server.enabled else 0.0
-	return core.mobil.free_kerb_spot(near, OwnCarRules.TOW_RANGE, OwnCarRules.PARK_SEED, density)
+	var reach := OwnCarRules.TOW_RANGE
+	var taken := _others(core, player)
+	var spot := core.mobil.free_kerb_spot(near, reach, OwnCarRules.PARK_SEED, density, taken)
+	if spot == Vector3.INF and not taken.is_empty():
+		spot = core.mobil.free_kerb_spot(near, reach, OwnCarRules.PARK_SEED, density)
+	return spot
+
+
+## Where the own cars of the other players stand, also of those who are away.
+static func _others(core: ServerCore, player: PlayerRecord) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for other: PlayerRecord in core.records():
+		var spot := OwnCarRules.parked_spot(other.leben) if other != player else {}
+		if not spot.is_empty():
+			out.append(Vector2(float(spot["x"]), float(spot["z"])))
+	return out
 
 
 ## Takes over [param result] and tells the others where the car stands now.
