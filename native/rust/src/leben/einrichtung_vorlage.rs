@@ -209,7 +209,7 @@ fn setzen(
         }
     };
     let raum = &stand.typ;
-    if e::in_wand(&super::wohnung_raum::sperren(raum), m)
+    if e::in_wand(&super::wohnung_waende::sperren(stand), m)
         || super::einrichtung_fenster::verdeckt(&super::wohnung_raum::fenster(raum), m)
     {
         r.passt_nicht.push(m.teil.clone());
