@@ -21,6 +21,9 @@ var break_loss := WaveField.BREAK_LOSS
 var limit_push := true
 ## Smoothing only where all 12 cells within two steps are water (not at walls).
 var smooth_inner := false
+## Water as a neighbour sees it; empty = [member wet]. [method move] with the old reading
+## fills it shifted, as the step shader did when the field moved.
+var seen := PackedByteArray()
 
 
 func _init(size := 32) -> void:
@@ -38,7 +41,7 @@ func at(x: int, y: int) -> float:
 func _side(x: int, y: int, own: float) -> float:
 	if x < 0 or y < 0 or x >= n or y >= n:
 		return 0.0
-	return h[y * n + x] if wet[y * n + x] == 1 else own
+	return h[y * n + x] if _seen(x, y) else own
 
 
 ## Laplace of [param f] at each wet cell; a dry or outside neighbour mirrors the own value.
@@ -55,7 +58,7 @@ func _lap(f: PackedFloat32Array) -> PackedFloat32Array:
 			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var a := x + o.x
 				var b := y + o.y
-				var inside := a >= 0 and b >= 0 and a < n and b < n and wet[b * n + a] == 1
+				var inside := a >= 0 and b >= 0 and a < n and b < n and _seen(a, b)
 				sum += f[b * n + a] if inside else c
 			out[i] = sum - 4.0 * c
 	return out
@@ -74,6 +77,49 @@ func _inner(x: int, y: int) -> bool:
 	return true
 
 
+func _seen(x: int, y: int) -> bool:
+	return (seen[y * n + x] if not seen.is_empty() else wet[y * n + x]) == 1
+
+
+## The field moves by [param s] whole cells (state follows, as the shader reads it at
+## UV + shift); call before setting [member wet] for the new place. [param old_reading]: the
+## neighbours' water test still at the state's place, as before the fix.
+func move(s: Vector2i, old_reading := false) -> void:
+	h = _shifted(h, s)
+	prev = _shifted(prev, s)
+	_old_shift = s if old_reading else Vector2i.ZERO
+
+
+## Shift of the neighbours' water test in the next step (only with the old reading).
+var _old_shift := Vector2i.ZERO
+
+
+func _old_seen() -> void:
+	seen = PackedByteArray()
+	if _old_shift == Vector2i.ZERO:
+		return
+	seen.resize(n * n)
+	for y: int in n:
+		for x: int in n:
+			var a := x + _old_shift.x
+			var b := y + _old_shift.y
+			var inside := a >= 0 and b >= 0 and a < n and b < n
+			seen[y * n + x] = wet[b * n + a] if inside else 0
+	_old_shift = Vector2i.ZERO
+
+
+func _shifted(f: PackedFloat32Array, s: Vector2i) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(n * n)
+	for y: int in n:
+		for x: int in n:
+			var a := x + s.x
+			var b := y + s.y
+			if a >= 0 and b >= 0 and a < n and b < n:
+				out[y * n + x] = f[b * n + a]
+	return out
+
+
 ## Loss of one step at height [param v]: the damping, more where a wave grows too high.
 func loss(v: float) -> float:
 	return damping * (1.0 - break_loss * smoothstep(break_from, break_full, absf(v)))
@@ -81,6 +127,7 @@ func loss(v: float) -> float:
 
 ## One step; [param drops] Vector4(x, y in cells, radius in cells (negative: a burst), strength).
 func step(drops: Array[Vector4] = []) -> void:
+	_old_seen()
 	var next := PackedFloat32Array()
 	next.resize(n * n)
 	var bilap := PackedFloat32Array()

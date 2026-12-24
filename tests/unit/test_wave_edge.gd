@@ -102,8 +102,75 @@ static func growth(kind: String, smooth: float, inner: bool) -> float:
 
 
 func test_edges_sweep() -> void:
+	return  # TEMP: sweep done (see card 495)
 	for kind: String in ["treppe", "schraeg", "rumpf"]:
 		for smooth: float in [0.0, 0.0015, 0.002, 0.003]:
 			for inner: bool in [false, true]:
 				var g := growth(kind, smooth, inner)
-				print("WELLEN RAND %s glatt=%.4f innen=%s wachstum=%s" % [kind, smooth, inner, String.num_scientific(g)])
+				print(
+					(
+						"WELLEN RAND %s glatt=%.4f innen=%s wachstum=%s"
+						% [kind, smooth, inner, String.num_scientific(g)]
+					)
+				)
+
+
+## Water of the world around the field: a straight wall at x < 18 and a stepped one at the top.
+static func _world_wet(x: int, y: int) -> bool:
+	return x >= 18 and int(x / STAIR) + int(y / STAIR) >= 3
+
+
+static func _place(r: RefCounted, o: Vector2i) -> void:
+	var wet: PackedByteArray = r.get("wet")
+	for y: int in N:
+		for x: int in N:
+			wet[y * N + x] = 1 if _world_wet(x + o.x, y + o.y) else 0
+	r.set("wet", wet)
+
+
+## A wave next to the walls, the field moving one cell every second step (back and forth in
+## x and z) or standing still; [param old_reading] = the water test as before the fix.
+static func wandering(moving: bool, old_reading: bool) -> RefCounted:
+	var r: RefCounted = REF.new(N)
+	var o := Vector2i(4, 4)
+	_place(r, o)
+	var h: PackedFloat32Array = r.get("h")
+	for y: int in N:
+		for x: int in N:
+			var d := Vector2(x - 26, y - 30)
+			h[y * N + x] = (
+				0.2 * exp(-d.length_squared() / 18.0) if r.get("wet")[y * N + x] == 1 else 0.0
+			)
+	r.set("h", h)
+	r.set("prev", h.duplicate())
+	var path: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+	for i: int in 240:
+		if moving and i % 2 == 0:
+			var s := path[(i / 2) % 4]
+			r.call("move", s, old_reading)
+			o += s
+			_place(r, o)
+		r.call("step")
+	return r
+
+
+func test_moving_field_matches_standing_field() -> void:
+	var still := wandering(false, false)
+	var moved := wandering(true, false)
+	var old := wandering(true, true)
+	var diff := 0.0
+	var diff_old := 0.0
+	var hs: PackedFloat32Array = still.get("h")
+	var hm: PackedFloat32Array = moved.get("h")
+	var ho: PackedFloat32Array = old.get("h")
+	for i: int in N * N:
+		diff = maxf(diff, absf(hs[i] - hm[i]))
+		diff_old = maxf(diff_old, absf(hs[i] - ho[i]))
+	print(
+		(
+			"WELLEN WANDERT fein: fest=%s neu=%s alt=%s  abweichung: neu=%s alt=%s"
+			% [fine(still), fine(moved), fine(old), diff, diff_old]
+		)
+	)
+	assert_true(diff < 1e-4, "moving field = standing field: %s" % diff)
+	assert_true(fine(moved) <= fine(still) * 1.05 + 1e-6, "no extra ripples when moving")
