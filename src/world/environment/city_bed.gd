@@ -18,13 +18,16 @@ const CUT_BELOW := -0.58
 
 
 ## Mesh arrays of all beds of [param data] near the city; empty if there is no water there.
-static func build(data: Dictionary, min_width: float) -> Array:
+## [param cut]: outlines of the harbour basins, dredged with a ground of their own.
+static func build(data: Dictionary, min_width: float, cut: Array[PackedVector2Array] = []) -> Array:
 	var verts := PackedVector3Array()
 	for r: Dictionary in data.get("rivers", []):
 		var half := maxf(float(r.get("width", min_width)), min_width) * 0.5
 		verts.append_array(_river(r["points"], half))
 	for lake: Dictionary in data.get("lakes", []):
 		verts.append_array(_lake(lake["polygon"]))
+	if not cut.is_empty():
+		verts = HarbourMesh.cut_triangles(verts, cut)
 	if verts.is_empty():
 		return []
 	var arrays: Array = []

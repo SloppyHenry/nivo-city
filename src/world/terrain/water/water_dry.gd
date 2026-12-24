@@ -3,7 +3,7 @@ extends RefCounted
 ## Dry land for the city ([code]WaterNative[/code], Rust): houses, plants and furniture planned
 ## for a map stay out of its rivers, lakes, harbour basins and dam lakes, and players spawn on
 ## a street at ground level (no tunnel, no bridge, no water). Maps without water of their own
-## (`gelaende.gewaesser`, `gelaende.wasserbau`) stay untouched.
+## (`gelaende.gewaesser`, `gelaende.wasserbau`, `gelaende.hafenbecken`) stay untouched.
 
 ## Room between a footprint and the water edge in m.
 const MARGIN := 1.0
@@ -114,15 +114,20 @@ static func lake_cells(f: HeightField) -> PackedInt32Array:
 
 static func _has_water(map: MapData) -> bool:
 	var w: Variant = map.terrain.get("gewaesser")
+	if map.terrain.has(HarbourBasins.KEY):
+		return true
 	return map.terrain.has("wasserbau") or (w is Array and not (w as Array).is_empty())
 
 
-## Outlines of the harbour basins of [param f], [constant MARGIN] wider.
+## Outlines of the harbour basins of [param f] (built ones and those in the city water),
+## [constant MARGIN] wider.
 static func _basins(f: HeightField) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for w: Dictionary in f.waters.works.list:
 		if str(w["art"]) == "becken":
 			out.append_array(Geometry2D.offset_polygon(w["punkte"], MARGIN))
+	for outline: PackedVector2Array in f.waters.harbours.outlines():
+		out.append_array(Geometry2D.offset_polygon(outline, MARGIN))
 	return out
 
 

@@ -28,9 +28,18 @@ var _since: Dictionary[String, float] = {}
 static func share(core: ServerCore, map: MapData, life: CityLife) -> void:
 	if life == null:
 		return
-	WaterQuery.use_field(life.road.terrain() as HeightField)
+	WaterQuery.use_field(ground_of(map, life.road.terrain()))
 	var solids: RefCounted = null if life.solids == null else life.solids.native()
 	core.boats.moor(BoatBerths.of(map, solids))
+
+
+## Ground for the water of [param map]: [param drawn], or decoded from the map where the streets
+## are flat (dedicated server), so that it knows the same water as the players.
+static func ground_of(map: MapData, drawn: GroundHeight) -> HeightField:
+	var f := drawn as HeightField
+	if f != null or map == null or map.terrain.is_empty():
+		return f
+	return TerrainCodec.decode(map.terrain)
 
 
 ## Boats at [param berths] (x, z, yaw); everyone aboard is on foot afterwards.

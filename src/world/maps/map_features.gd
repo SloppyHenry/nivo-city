@@ -13,6 +13,8 @@ const BUILT_KIND := "bauart"
 const WATER := "gewaesser"
 ## Shore walls, quays, basins and dams (`gelaende.wasserbau`).
 const WATER_WORKS := "wasserbau"
+## Harbour basins in the city water (`gelaende.hafenbecken`).
+const HARBOUR := HarbourBasins.KEY
 ## Zones as areas (`zonen`).
 const ZONES := "zonen"
 ## Special places: missions, shops, parking, no-go areas (`orte`).
@@ -47,6 +49,7 @@ const KNOWN: Array[String] = [
 	EDGE,
 	SegmentTrasse.FEATURE,
 	WATER_WORKS,
+	HARBOUR,
 	SEED,
 	GAME_STATE,
 	METRO,
@@ -70,6 +73,8 @@ static func used(d: Dictionary) -> Array[String]:
 		out.append(BUILT_KIND)
 	if _has_water(d.get("gelaende")):
 		out.append(WATER)
+	if d.get("gelaende") is Dictionary and _filled(d["gelaende"].get(HarbourBasins.KEY)):
+		out.append(HARBOUR)
 	if _has_berths(d.get("orte")):
 		out.append(BERTHS)
 	if _filled(d.get("orte")):

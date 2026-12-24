@@ -27,7 +27,7 @@ without zones stay byte for byte the same.
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `liegeplatz`, `orte`, `profil`, `rand`, `starts`, `startwert`, `trasse`, `ubahn`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `hafenbecken`, `liegeplatz`, `orte`, `profil`, `rand`, `starts`, `startwert`, `trasse`, `ubahn`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -170,6 +170,15 @@ it) and `tiefe` (depth below the level):
 Like river beds, structures are height layers of the fine terrain mesh, not written into `hoehe`.
 `HeightField.is_water_at`/`water_height_at` include basins and dam lakes. Waterfalls set by hand
 are stored in the river levels themselves (the level drops at once; it still never rises).
+
+### Harbour basins (`gelaende.hafenbecken`)
+
+Optional, feature `hafenbecken` (`HarbourBasins` in `src/world/terrain/water/`): a list of at most
+64 basins `{"punkte": [[x, z], …], "tiefe": m}` in the flat city water of the world map (level
+−0.20 m). Each has an even depth (up to 20 m) and upright edges; where it overlaps a city river it
+dredges the river bed, elsewhere the river stays as it is. Where basins overlap, the deeper one
+counts. The ground (`hoehe`) must be 0 m there and a few metres around: under higher ground city
+water is land. Unlike `wasserbau` basins they join the city rivers at one level.
 
 **Version rule:** the writer stores `version: 2` if `gelaende` is present and nothing from
 "Versions and features" is used, otherwise 1 (or 3 with features). `MapValidator` checks dimensions, cell size, cell count and
@@ -341,6 +350,7 @@ What lies below the ground (stations, tunnels, garages, water beds) is a compute
 | `startwert` | `startwert` or `gebaeude.startwert` beyond ±20000 | nothing: it refused the map with "startwert: keine Zahl im erlaubten Bereich" |
 | `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
 | `ubahn` | `ubahn` | no subway |
+| `hafenbecken` | `gelaende.hafenbecken` | no harbour basins, land or a shallow river bank in their place |
 | `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the

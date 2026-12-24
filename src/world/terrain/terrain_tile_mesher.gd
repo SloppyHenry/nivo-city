@@ -25,7 +25,7 @@ static var _index_cache := {}
 
 ## true if tile [t] including its margin contains nothing painted (no mesh needed).
 static func is_flat(f: HeightField, t: Vector2i) -> bool:
-	if f.waters.touches(f.tile_rect(t)):
+	if f.waters.touches(f.tile_rect(t)) or f.waters.harbours.touches(f.tile_rect(t)):
 		return false
 	var x0 := t.x * HeightField.TILE
 	var z0 := t.y * HeightField.TILE
@@ -100,7 +100,7 @@ static func _arrays(
 
 
 ## Kind of every mesh point: 0 = as the height says, [constant SEA] = flat sea surface,
-## [constant DEEP] = bed of map water below the layers of [WorldGround].
+## [constant DEEP] = bed of map water or a harbour basin below the layers of [WorldGround].
 static func _kinds(
 	f: HeightField,
 	hs: PackedFloat32Array,
@@ -111,6 +111,7 @@ static func _kinds(
 ) -> PackedByteArray:
 	var n := HeightField.TILE * sub
 	var bodies := f.waters.touches(Rect2(start, Vector2.ONE * step * n))
+	var port := f.waters.harbours.touches(Rect2(start, Vector2.ONE * step * n))
 	var cell0 := f.cell_of(start.x, start.y)
 	var out := PackedByteArray()
 	out.resize((n + 1) * (n + 1))
@@ -119,6 +120,9 @@ static func _kinds(
 		var k := i / (n + 1)
 		var c := (k + 1) * (n + 3) + j + 1
 		var ci := f.idx(cell0.x + roundi(float(j) / sub), cell0.y + roundi(float(k) / sub))
+		if port and f.waters.harbours.holds(start + Vector2(j, k) * step):
+			out[i] = DEEP
+			continue
 		var painted := f.water[ci] != 0
 		var low := hs[c] < CUT_BELOW
 		if not painted and not low:
