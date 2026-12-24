@@ -56,8 +56,11 @@ func build() -> void:
 		return
 	if not Engine.is_editor_hint():
 		WaterQuery.use_city(data, MIN_RIVER)
-		_holes = CityBed.mask()
-		_add_bed(data)
+		WaterQuery.with_covered(
+			func() -> void:
+				_holes = CityBed.mask()
+				_add_bed(data)
+		)
 	for lu: Dictionary in data.get("land_use", []):
 		var kind: String = lu.get("kind", "")
 		if LAND_COLORS.has(kind):

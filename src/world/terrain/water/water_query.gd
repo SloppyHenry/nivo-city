@@ -104,6 +104,18 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 	_push_city()
 
 
+## Runs [param work] with all of the city water, also where the ground of the map lies over it
+## (that is land for everybody else). For what draws the city water itself: it must not depend
+## on which map is in use at that moment.
+static func with_covered(work: Callable) -> void:
+	var n := _lookup()
+	if n != null:
+		n.call(&"set_covered", true)
+	work.call()
+	if n != null:
+		n.call(&"set_covered", false)
+
+
 ## Forgets map and city water (world closed).
 static func reset() -> void:
 	_field = null
