@@ -21,6 +21,10 @@ shops) and `gegenstaende.json` (goods with `gruppe` and shop price `laden`).
   delivered into the furniture storage.
 - Bought things are of use: eat, drink, read, care (Enter / A in the inventory, others see it),
   put on, furnish, or give to a resident close by (G / D-pad left; they like the player more).
+- In a shop the camera looks past the right shoulder from close by, so the figure does not cover
+  the goods (`OrbitCamera.shoulder`); corner marks show which compartment is meant. With goods in
+  hand the till wins over a counter right behind it.
+- In the fitting room the figure turns to the open curtain; the mirror shows its back.
 - All signs are text; colour never says anything alone.
 - An order card with number keys is left where nobody walks through: pubs, clubs, noodle bars,
   vending machines, the hairdresser and shops in houses without a sales room
@@ -59,9 +63,14 @@ changes travel over the network.
 - Goods are drawn as one `MultiMesh` per ware (`StoreGoods`), furniture as one mesh.
 - Shelves baked into an older house model are cut out when its ground floor is loaded
   (`InteriorModel`, `StoreRooms.cleared`).
+- Warm lamps hang over the sales area; the house's own coloured lights are toned down there
+  (`StoreLight`).
+- Pictures for inventory and hotbar are rendered from what stands on the shelf:
+  `tools/dev/bilder/item_thumbs.gd`. After new models of goods delete the old pictures of these
+  goods first, existing ones stay.
 
 ## 4. Checks
 
 - Rules: `cargo test einkauf`, desk and view: `tests/unit/test_store_desk.gd`.
-- One player, four kinds of shop, keyboard and pad: `tools/dev/laden/einkauf.gd`.
+- One player, four kinds of shop, keyboard and pad, with frame times: `tools/dev/laden/einkauf.gd`.
 - Two games on a dedicated server: `tools/dev/laden/laden_zwei.sh`.

@@ -76,18 +76,21 @@ func test_houses_above_an_apartment_are_no_walls_for_the_camera() -> void:
 
 func test_over_the_shoulder_the_camera_moves_aside_and_closer() -> void:
 	var cam := OrbitCamera.new()
-	(Engine.get_main_loop() as SceneTree).root.add_child(cam)
 	cam.pitch = 0.0
 	cam.shoulder = true
 	var none: Array[Rect2] = []
-	cam.follow(Vector3(0, 1.4, 0), none, 0.0)
-	assert_almost_eq(cam.position.x, -OrbitCamera.SHOULDER_SIDE, 0.001, "to the right of +z")
-	assert_almost_eq(cam.position.z, -OrbitCamera.SHOULDER_DIST, 0.001)
-	var wall := func(pivot: Vector3, at: Vector3) -> Vector3:
-		return Vector3(maxf(at.x, -0.4), at.y, at.z) if at.x < pivot.x else at
-	cam.follow(Vector3(0, 1.4, 0), none, 0.0, wall)
-	assert_true(cam.position.x > -0.4 and cam.position.x < 0.0, "a wall beside holds it")
+	var pivot := Vector3(0, 1.4, 0)
+	cam.follow(pivot, none, 0.0)
+	assert_almost_eq(cam._current, OrbitCamera.SHOULDER_DIST, 0.001)
+	var aside := cam._shoulder_offset(pivot, 0.0, Callable())
+	assert_almost_eq(aside.x, -OrbitCamera.SHOULDER_SIDE, 0.001, "to the right of +z")
+	var wall := func(_from: Vector3, at: Vector3) -> Vector3:
+		return Vector3(maxf(at.x, -0.5), at.y, at.z)
+	aside = cam._shoulder_offset(pivot, 0.0, wall)
+	assert_almost_eq(aside.x, -0.5 + OrbitCamera.WALL_GAP, 0.001, "a wall beside holds it")
+	cam._current = 0.3
+	aside = cam._shoulder_offset(pivot, 0.0, Callable())
+	assert_true(absf(aside.x) < 0.1, "close to the figure it stays behind")
 	cam.shoulder = false
-	cam.follow(Vector3(0, 1.4, 0), none, 0.0)
-	assert_almost_eq(cam.position.x, 0.0, 0.001, "outside it is behind again")
+	assert_eq(cam._shoulder_offset(pivot, 0.0, Callable()), Vector3.ZERO, "outside a shop")
 	cam.free()

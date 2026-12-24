@@ -94,7 +94,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	if first_person:
 		_follow_eyes(pivot)
 		return
-	pivot += _shoulder_offset(pivot, delta, clip)
+	pivot += _shoulder_offset(pivot, delta, clip if is_inside_tree() else Callable())
 	var back := -view_direction()
 	# Apartments lie below the map: the houses above them are no walls there.
 	var below := pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
@@ -129,7 +129,7 @@ func _shoulder_offset(pivot: Vector3, delta: float, clip: Callable) -> Vector3:
 	if _side < 0.01:
 		return Vector3.ZERO
 	var right := Vector3(-cos(yaw), 0.0, sin(yaw))
-	if clip.is_valid() and is_inside_tree():
+	if clip.is_valid():
 		var end: Vector3 = clip.call(pivot, pivot + right * (_side + WALL_GAP))
 		return right * clampf(pivot.distance_to(end) - WALL_GAP, 0.0, _side)
 	return right * _side

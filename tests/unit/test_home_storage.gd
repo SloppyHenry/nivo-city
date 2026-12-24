@@ -82,9 +82,14 @@ func test_the_furniture_store_delivers_into_the_storage() -> void:
 	anna.move_to(Vector2(float(site["x"]), float(site["z"])), 0.0, anna.mode, 0.0)
 	var map := ShopDesk.shops_of(core)
 	var plan := StoreRules.plan(map.model_of(str(site["id"])), ShopRules.FURNITURE)
-	var at: Array = (plan["faecher"] as Array).map(func(c: Dictionary) -> String: return c["ware"])
-	var i := at.find(CHAIR)
-	assert_true(i >= 0, "the chair is on show")
+	var on_show: Array = (plan["faecher"] as Array).map(
+		func(c: Dictionary) -> String: return c["ware"]
+	)
+	var piece: String = on_show.reduce(
+		func(a: String, b: String) -> String: return a if _price(a) <= _price(b) else b
+	)
+	var i := on_show.find(piece)
+	assert_true(_price(piece) > 0 and _price(piece) * 3 <= anna.wallet.cash, piece)
 	var act := func(what: String, target: int, x: float, z: float) -> Array[Dictionary]:
 		var spot := map.frame_of(str(site["id"])) * Vector3(x, 0, z)
 		anna.move_to(Vector2(spot.x, spot.z), 0.0, anna.mode, 0.0)
@@ -106,8 +111,8 @@ func test_the_furniture_store_delivers_into_the_storage() -> void:
 		if str(m["typ"]) == HomeMessage.WOHNUNG_STAND:
 			last = m
 	assert_false(last.is_empty(), "the purchase went through")
-	assert_eq(_stock(last, CHAIR), 3, "three chairs delivered")
-	assert_eq(anna.wallet.cash, cash - 3 * _price(CHAIR), "at catalog price")
+	assert_eq(_stock(last, piece), 3, "three pieces delivered")
+	assert_eq(anna.wallet.cash, cash - 3 * _price(piece), "at catalog price")
 
 
 func test_the_phone_gets_catalog_flats_and_a_dry_run() -> void:
