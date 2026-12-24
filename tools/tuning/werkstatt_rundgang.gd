@@ -42,6 +42,8 @@ func _ready() -> void:
 	_open({"lack": "#e23b4f", "kennzeichen": "NEO 42"})
 	if args.size() > 1 and args[1] == "autos":
 		_all_cars()
+	elif args.size() > 1 and args[1] == "lack":
+		_paints()
 	else:
 		_walk()
 
@@ -90,6 +92,14 @@ func _choose(group: int, field: String, choice: int) -> void:
 	_ui.enter()
 	_ui.step_carousel(WorkshopCatalog.subs_of(group, VehicleModels.PLAYER_TYPE).find(field))
 	_ui.pick(choice)
+
+
+## One car in every finish, then the bars for a free colour.
+func _paints() -> void:
+	for i: int in WorkshopCatalog.FINISH.size():
+		var plan := {"lack": "#3a5cff", "finish": i, "felge": "nc_felge_y_bronze"}
+		_steps.append([_open.bind(plan), "lack_%d" % i])
+	_steps.append([_choose.bind(0, "lack", WorkshopCatalog.PAINT.size()), "lack_frei"])
 
 
 ## Every car for sale with parts picked by its place in the list, from front and back.

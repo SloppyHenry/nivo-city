@@ -114,7 +114,12 @@ static func _left(ui: WorkshopUi, v: Dictionary, s: Dictionary) -> void:
 	(v["hinweis"] as Label).text = ""
 	var hb := v.get("hint_bar") as HintBar
 	if hb != null:
-		if open:
+		if open and bool(s.get("frei", false)):
+			hb.set_hints(
+				[["F", "Mischen"], ["Pfeile", "Regler"], ["Enter", "Kaufen"], ["Esc", "Zurück"]],
+				[["X", "Mischen"], ["Kreuz", "Regler"], ["A", "Kaufen"], ["B", "Zurück"]]
+			)
+		elif open:
 			hb.set_hints(
 				[["←/→", "Wählen"], ["↑/↓", "Testen"], ["Enter", "Kaufen"], ["Esc", "Zurück"]],
 				[["←/→", "Wählen"], ["↑/↓", "Testen"], ["A", "Kaufen"], ["B", "Zurück"]]
