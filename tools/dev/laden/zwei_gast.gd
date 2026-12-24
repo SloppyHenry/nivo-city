@@ -2,6 +2,9 @@ extends "res://tools/dev/npc/lokal_gast.gd"
 ## One of the two games of `laden_zwei.sh`: both empty the same shelf, see each other's
 ## baskets, Ben pays, Anna walks out without paying.
 
+## So long (ms) the shop may take to load on a busy machine.
+const LOADING := 120000
+
 var _shop: Node
 
 
@@ -10,6 +13,8 @@ func _watch(mirror: Node) -> void:
 	_use = root.find_child("Einkaufen", true, false)
 	await _together("da")
 	await _go_in()
+	if _shop == null:
+		return
 	await _together("drin")
 	var i := await _empty_the_shelf()
 	await _together("leer")
@@ -42,18 +47,36 @@ func _watch(mirror: Node) -> void:
 
 
 func _go_in() -> void:
-	for k: int in 100:
+	if DisplayServer.get_name() == "headless":
+		_announce_houses()
+	var from := Time.get_ticks_msec()
+	while _shop == null and Time.get_ticks_msec() - from < LOADING:
 		var views: Dictionary = _use.get("rooms").get("_views")
 		if not views.is_empty():
 			_shop = views.values()[0]
-			break
 		await create_timer(0.3).timeout
+	if _shop == null:
+		var at: Vector3 = _modes.get("avatar").global_position
+		var rooms: Array = Array(_use.get("rooms").get("streamer").call("loaded"))
+		print("LOKAL FEHLER %s: kein Laden geladen, steht bei %s, Häuser %s" % [_name, at, rooms])
+		return
+	print("LOKAL %s: Laden nach %d ms" % [_name, Time.get_ticks_msec() - from])
 	var door: Array = _shop.get("plan")["tuer"]
 	var aside := 0.4 if _name == "Anna" else -0.4
 	await _to(float(door[0]) + aside, float(door[1]) - 1.5)
 	await _to(float(door[0]) + aside, float(door[1]) + 1.0)
 	await create_timer(1.0).timeout
 	_check(_use.get("shop") == _shop, "im Laden")
+
+
+## Without a window the places of the houses cannot be read back from their MultiMeshes
+## ([InteriorCityScan]); the map of the shops knows those that matter here.
+func _announce_houses() -> void:
+	var map: Object = _use.get("rooms").get("map")
+	var interiors := root.find_child("InteriorGame", true, false)
+	for site: Dictionary in map.get("sites"):
+		var id := str(site["id"])
+		interiors.call("add_building", map.call("model_of", id), map.call("frame_of", id))
 
 
 ## Both take a basket and reach for the same compartment at the same time: the closest one to
