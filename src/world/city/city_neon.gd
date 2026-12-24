@@ -18,7 +18,7 @@ const SPACING := 40.0
 const POOL_Y := 0.22
 const POOL_END := 90.0
 ## Real lights for the [LightBudget]: a sign lights the wall and street from here (m).
-const LIGHT_OUT := 1.6
+const LIGHT_OUT := 1.2
 const LIGHT_DOWN := 0.6
 ## Share of the light of yellow and green signs.
 const WEAK_SHINE := 0.45

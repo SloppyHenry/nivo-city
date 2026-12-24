@@ -19,6 +19,9 @@ const LIGHT_RANGE: float = 13.0
 const LIGHT_ENERGY: float = 3.5
 ## Range of a neon sign: the wall around it and the sidewalk below.
 const SIGN_RANGE: float = 7.0
+## The light of a sign falls off faster than lamp light (1.0): a halo around the sign, the
+## rest of the facade keeps its own color.
+const SIGN_FALLOFF: float = 1.8
 ## Default height of the lamp head above the source point when none is passed
 ## per source (per lamp type from the GLB extras).
 const LIGHT_HEIGHT: float = 4.9
@@ -197,6 +200,7 @@ func _apply(index: int, source_index: int) -> void:
 	_pool[index].light_color = _colors[source_index]
 	var sign_light := _signs_from >= 0 and source_index >= _signs_from
 	_pool[index].omni_range = SIGN_RANGE if sign_light else LIGHT_RANGE
+	_pool[index].omni_attenuation = SIGN_FALLOFF if sign_light else 1.0
 
 
 ## Sorts the sources into the grid buckets once.
