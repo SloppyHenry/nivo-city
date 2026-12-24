@@ -78,6 +78,11 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 	_rims.setup(model)
 
 
+## The stereo in the boot on the beat, see [method CarParts.pulse].
+func pulse(out: float) -> void:
+	_parts.pulse(out, Settings.data.display.reduce_flashing)
+
+
 ## Turns the blades of a spinner rim, see [method CarRims.turn].
 func turn_rims(speed: float, spin: float, delta: float) -> void:
 	_rims.turn(speed, spin, delta)

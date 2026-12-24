@@ -43,6 +43,7 @@ pub mod einrichtung_wert;
 pub mod einrichtung_ziele;
 mod einrichtung_zuschnitt;
 // Handing out devices and cases is only used by tests until shops exist.
+pub mod auto_musik;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod geschaeft;

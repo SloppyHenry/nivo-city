@@ -93,6 +93,8 @@ pub struct Musik {
     /// The character wears headphones: music sounds on foot too. Put on when the phone starts
     /// the music, taken off when the phone pauses it. In a vehicle the car radio plays anyway.
     pub kopfhoerer: bool,
+    /// The stereo of the tuned car is turned up: others hear it too (`auto_musik.rs`).
+    pub laut: bool,
     pub favoriten: Vec<String>,
     /// Seed of the shuffled order in list mode.
     pub mischung: u64,
@@ -114,6 +116,7 @@ impl Default for Musik {
             lautstaerke: 80,
             zufall: false,
             kopfhoerer: false,
+            laut: false,
             favoriten: Vec::new(),
             mischung: 1,
         }
@@ -385,6 +388,7 @@ pub fn aendern(m: &mut Musik, k: &Katalog, a: &Value, jetzt_ms: i64) -> Result<(
             }
         }
         "kopfhoerer" => neu.kopfhoerer = a["an"].as_bool().ok_or(FEHLER_UNGUELTIG)?,
+        "laut" => neu.laut = a["an"].as_bool().ok_or(FEHLER_UNGUELTIG)?,
         "weiter" => schritt(&mut neu, k, true, jetzt_ms)?,
         "zurueck" => schritt(&mut neu, k, false, jetzt_ms)?,
         "springen" => {

@@ -10,6 +10,8 @@ const BUS_NAMES: Dictionary = {
 	&"SFX": "sfx",
 	&"Ambience": "ambience",
 }
+## Music from other cars: the bus only exists in a running game ([CarStereoVoice]).
+const CARS_BUS := &"AutoMusik"
 
 
 ## Sets the volumes of the four buses; missing buses are reported.
@@ -21,9 +23,16 @@ static func apply(settings: AudioSettings) -> void:
 			continue
 		var field: String = String(BUS_NAMES[bus_name])
 		var volume: float = float(settings.get(field))
-		AudioServer.set_bus_mute(index, volume <= 0.0)
-		if volume > 0.0:
-			AudioServer.set_bus_volume_db(index, linear_to_db(volume))
+		_set_bus(index, volume)
+	var cars: int = AudioServer.get_bus_index(CARS_BUS)
+	if cars >= 0:
+		_set_bus(cars, settings.other_cars)
+
+
+static func _set_bus(index: int, volume: float) -> void:
+	AudioServer.set_bus_mute(index, volume <= 0.0)
+	if volume > 0.0:
+		AudioServer.set_bus_volume_db(index, linear_to_db(volume))
 
 
 ## Master mute for focus loss. Unmuting only happens if the

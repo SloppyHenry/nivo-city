@@ -8,13 +8,14 @@ const INTERVAL := 0.1
 const REFRESH := 1.0
 
 var _wait: float = 0.0
+var _stereos := StereoBroadcast.new()
 ## Per receiver: {liste: Array, age: float} of the last send.
 var _sent: Dictionary[String, Dictionary] = {}
 
 
 ## Due messages to the players in [param players] after [param delta] seconds.
 func tick(delta: float, players: Array[PlayerRecord]) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+	var out := _stereos.tick(delta, players)
 	for entry: Dictionary in _sent.values():
 		entry["age"] += delta
 	_wait -= delta
@@ -39,6 +40,7 @@ func tick(delta: float, players: Array[PlayerRecord]) -> Array[Dictionary]:
 ## Vergisst, was an [param player_id] ging (Verlassen).
 func forget(player_id: String) -> void:
 	_sent.erase(player_id)
+	_stereos.forget(player_id)
 
 
 static func _visible(players: Array[PlayerRecord]) -> Array:
