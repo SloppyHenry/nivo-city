@@ -83,7 +83,8 @@ func _process(delta: float) -> void:
 	_level = WaterQuery.drawn_at(s.level)
 	var half := cam.near * tan(deg_to_rad(cam.fov * 0.5))
 	var low := p.y - half * 1.2
-	var seen := cam.current and cam.is_visible_in_tree()
+	var orbit := cam as OrbitCamera  # enclosed: in a tunnel or station, no water look there
+	var seen := cam.current and cam.is_visible_in_tree() and not (orbit != null and orbit.enclosed)
 	var target := 1.0 if seen and UnderwaterLine.needed(p.y, low, _level) else 0.0
 	under = UnderwaterLine.ease(under, target, delta)
 	visible = under > 0.0

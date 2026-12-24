@@ -6,7 +6,7 @@ use crate::check::{self, Finding};
 use crate::geo::{self, P};
 use crate::map::Map;
 use crate::streets::num;
-use crate::{preview_ground, preview_streets};
+use crate::{preview_ground, preview_streets, preview_subway};
 use serde_json::Value;
 
 pub type Rgb = [u8; 3];
@@ -110,7 +110,7 @@ impl Image {
         }
     }
 
-    fn dot(&mut self, p: P, radius_px: f32, c: Rgb) {
+    pub fn dot(&mut self, p: P, radius_px: f32, c: Rgb) {
         let (cx, cy) = self.to_px(p);
         let r = radius_px.max(0.6);
         for y in (cy - r).floor() as i64..=(cy + r).ceil() as i64 {
@@ -210,6 +210,7 @@ pub fn render(
             .collect();
         img.poly(&inner, HOUSE, 1.0);
     }
+    preview_subway::draw(map, &mut img);
     let r = (1.2 / img.mpp).max(0.7);
     for o in map.sub("gruen", "objekte") {
         img.dot([num(o, "x"), num(o, "z")], r, PLANT);

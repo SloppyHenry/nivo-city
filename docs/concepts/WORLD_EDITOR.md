@@ -80,6 +80,8 @@ shows the real model.
 
 **Greenery:**
 - **Single** (`1`): place one plant like a house; the ghost turns red when there is no room.
+  Signs without a foot (`PropModels.WALL`) snap to the nearest house wall instead: `R` changes
+  their height (`Shift+R` in small steps), `Alt` places freely. They go when the house goes.
 - **Brush** (`2`): fills up to the set **density** (0.1–4 plants per 100 m²), never denser;
   painting over an area again does not make it fuller.
 - **Variety** (0–100): 0 = only the main species at the same size; 100 = all chosen species equally

@@ -1,0 +1,128 @@
+extends Node
+## The tour of [code]werkstatt_vorschau.gd[/code]: opens the workshop, walks through a few choices
+## and saves a picture of each; with `autos` every car for sale with a build of its own instead.
+
+## Frames per picture, and the seconds the camera and the boot lid get at once in the second one
+## (a window on a screen that is off draws only one frame per second).
+const SETTLE := 4
+const JUMP_S := 5.0
+const PAINT: Array[String] = ["#22c7e8", "#ff2fd0", "#ffb43a", "#f2efe6", "#7a3cff", "#3fbf6a"]
+const SLOTS: Array[String] = [
+	"spoiler",
+	"bumper_vorn",
+	"bumper_hinten",
+	"schweller",
+	"kotfluegel",
+	"haube",
+	"dachhutze",
+	"ruecklicht",
+	"felge"
+]
+
+var _ui: WorkshopUi
+var _out := "user://werkstatt_vorschau"
+var _frame := 0
+## [action, picture name] in order.
+var _steps: Array = []
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if not args.is_empty():
+		_out = args[0]
+	DirAccess.make_dir_recursive_absolute(_out)
+	var root := get_tree().root
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = Vector2i(640, 360)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_ui = WorkshopUi.new()
+	layer.add_child(_ui)
+	_open({"lack": "#e23b4f", "kennzeichen": "NEO 42"})
+	if args.size() > 1 and args[1] == "autos":
+		_all_cars()
+	else:
+		_walk()
+
+
+func _open(plan: Dictionary) -> void:
+	_ui.open(plan, {"car_roadster": {"lack": "#7cff4f"}}, Color.RED, 48500)
+
+
+func _walk() -> void:
+	_steps = [
+		[func() -> void: pass, "01_auto"],
+		[func() -> void: _ui.step_carousel(1), "02_garage"],
+		[func() -> void: _ui.step_carousel(6), "03_kaufen"],
+		[_open_group.bind(2), "04_gruppen"],
+	]
+	for shot: Array in [
+		[0, "vinyl", 1],
+		[0, "vinyl", 2],
+		[0, "vinyl", 3],
+		[0, "vinyl", 4],
+		[0, "vinyl", 5],
+		[1, "felge", 4],
+		[1, "zoll", 5],
+		[2, "spoiler", 3],
+		[2, "bumper_vorn", 2],
+		[2, "bumper_hinten", 2],
+		[2, "kotfluegel", 3],
+		[2, "haube", 1],
+		[2, "dachhutze", 2],
+		[2, "kofferraum", 3],
+		[3, "ruecklicht", 1],
+		[3, "unterboden", 1],
+	]:
+		var name := "%02d_%s_%d" % [_steps.size() + 1, shot[1], shot[2]]
+		_steps.append([_choose.bind(shot[0], shot[1], shot[2]), name])
+
+
+func _open_group(group: int) -> void:
+	_open({"lack": "#e23b4f", "kennzeichen": "NEO 42"})
+	_ui.enter()
+	_ui.step_carousel(group)
+
+
+func _choose(group: int, field: String, choice: int) -> void:
+	_open_group(group)
+	_ui.enter()
+	_ui.step_carousel(WorkshopCatalog.subs_of(group, VehicleModels.PLAYER_TYPE).find(field))
+	_ui.pick(choice)
+
+
+## Every car for sale with parts picked by its place in the list, from front and back.
+func _all_cars() -> void:
+	var n := 0
+	for entry: Array in TuningRules.cars():
+		var typ := StringName(str(entry[0]))
+		var plan := {
+			"modell": String(typ),
+			"lack": PAINT[n % PAINT.size()],
+			"zoll": 2 + n % 4,
+			"hoehe": 3,
+			"vinyl": n % 6
+		}
+		for i: int in SLOTS.size():
+			var ids := CarParts.parts_for(typ, [SLOTS[i]] as Array[String])
+			if not ids.is_empty() and (SLOTS[i] != "dachhutze" or n % 3 == 0):
+				plan[SLOTS[i]] = ids[(n * 3 + i) % ids.size()]
+		_steps.append([_open.bind(plan), "%s_vorn" % typ])
+		_steps.append([_ui.stage.focus.bind(WorkshopCatalog.View.HINTEN), "%s_hinten" % typ])
+		n += 1
+
+
+func _process(_delta: float) -> void:
+	var step := _frame / SETTLE
+	if step >= _steps.size():
+		get_tree().quit()
+		return
+	if _frame % SETTLE == 0:
+		(_steps[step][0] as Callable).call()
+	elif _frame % SETTLE == 1:
+		_ui.stage._process(JUMP_S)
+	elif _frame % SETTLE == SETTLE - 1:
+		var picture := get_tree().root.get_texture().get_image()
+		picture.save_png(_out.path_join(str(_steps[step][1]) + ".png"))
+	_frame += 1

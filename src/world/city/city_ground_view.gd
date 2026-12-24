@@ -51,7 +51,7 @@ func show_ground(ground: CityGround) -> void:
 	for c: Node in get_children():
 		if c is MeshInstance3D:
 			c.queue_free()
-	grass.use_field(data.field(_houses, _drawn))
+	grass.use_field(data.field(_houses, _drawn, Arena.lots()))
 	var soup: Array[PackedVector3Array] = []
 	soup.resize(CityGround.Kind.size())
 	var largest := 1.0
@@ -144,7 +144,7 @@ func _add_mesh(kind: int, verts: PackedVector3Array) -> void:
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_NORMAL] = TerrainMesh.normals(verts, index)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(arrays))
 	var node := MeshInstance3D.new()
 	node.name = LABELS[kind]
 	node.mesh = mesh
