@@ -9,6 +9,8 @@ extends "res://tools/dev/ubahn/metro_ride.gd"
 const DIR := "ubahn_stadtprobe"
 ## The city needs a moment around a new place (s).
 const SETTLE := 3.0
+## So long outside (s) and the flat is left for good.
+const OUTSIDE := 8.0
 
 
 func _use_map() -> String:
@@ -35,10 +37,28 @@ func _file() -> String:
 
 
 func _ride() -> void:
+	await _leave_home()
 	if not OS.get_cmdline_user_args().has("fahrt"):
 		for hall: Object in _metro.layout.halls:
 			await _station(hall)
 	await _whole_line()
+
+
+## A new game in this city begins in the player's flat; the game takes the figure there some
+## time after the world is ready. Goes on once it has stayed outside for [constant OUTSIDE].
+func _leave_home() -> void:
+	var home: Object = current_scene.get_node("InteriorGame").get("home")
+	var calm := 0.0
+	for i: int in 60:
+		if home.is_inside():
+			home.leave(_modes.avatar, home.entrance_door(_modes.avatar.global_position))
+			calm = 0.0
+			await _seconds(SETTLE)
+		if calm >= OUTSIDE:
+			break
+		await _seconds(1.0)
+		calm += 1.0
+	_check("vor dem Haus", not home.is_inside(), _at())
 
 
 func _station(hall: Object) -> void:
