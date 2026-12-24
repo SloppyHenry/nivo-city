@@ -87,6 +87,12 @@ pub struct WohnungStand {
     pub buchungen: Vec<Buchung>,
     /// Uids of lamps, TVs and radios switched on (`einrichtung_nutzung`).
     pub an: Vec<String>,
+    /// Piece uid → controls moved away from how the model stands (`einrichtung_teile.rs`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub teile: BTreeMap<String, Vec<String>>,
+    /// Numbers of the rooms whose light is switched off (`einrichtung_teile.rs`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dunkel: Vec<usize>,
     /// Seat or bed uid → player sitting or lying there (cleared when the server starts).
     pub belegt: BTreeMap<String, String>,
     /// `player|uid` → game second from which the fridge has a snack again.
@@ -186,6 +192,8 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
         abriss: Vec::new(),
         buchungen: Vec::new(),
         an: Vec::new(),
+        teile: BTreeMap::new(),
+        dunkel: Vec::new(),
         belegt: BTreeMap::new(),
         pausen: BTreeMap::new(),
         sender: String::new(),
@@ -216,6 +224,8 @@ fn leerer_stand(typ: &str) -> WohnungStand {
         abriss: Vec::new(),
         buchungen: Vec::new(),
         an: Vec::new(),
+        teile: BTreeMap::new(),
+        dunkel: Vec::new(),
         belegt: BTreeMap::new(),
         pausen: BTreeMap::new(),
         sender: String::new(),
@@ -277,6 +287,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
         }
     }
     super::umbau::umrechnen(&mut out);
+    super::einrichtung_richtung::richten(&mut out);
     out
 }
 
@@ -354,6 +365,8 @@ fn lesen_stand(v: &Value) -> Option<WohnungStand> {
         abriss,
         buchungen: buchung::lesen(obj.get("buchungen")),
         an: super::einrichtung_nutzung::lesen_an(obj.get("an")),
+        teile: super::einrichtung_teile::lesen(obj.get("teile")),
+        dunkel: super::einrichtung_teile::lesen_dunkel(obj.get("dunkel")),
         belegt: lesen_karte(obj.get("belegt"), |v| v.as_str().map(str::to_string)),
         pausen: lesen_karte(obj.get("pausen"), |v| as_i64(Some(v))),
         sender: super::einrichtung_nutzung::sender_id(obj.get("sender").and_then(Value::as_str))
@@ -590,7 +603,7 @@ fn anwenden_mit(
         }
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
-    if let Some(e) = hindernis(stand) {
+    if let Some(e) = hindernis(stand, &vorher) {
         *stand = vorher;
         return Err(e);
     }
@@ -604,16 +617,20 @@ fn anwenden_mit(
         aus_lager,
     );
     super::einrichtung_nutzung::aufraeumen(stand);
+    super::einrichtung_teile::aufraeumen(stand);
     super::einrichtung_licht::aufraeumen(stand);
     stand.rev += 1;
     Ok((stand.clone(), kosten, erstattung))
 }
 
-/// Floor pieces must stay clear of inner walls and built-in units (bought apartments).
-fn hindernis(stand: &WohnungStand) -> Option<&'static str> {
+/// Pieces must stay clear of inner walls, built-in units and windows (bought apartments).
+fn hindernis(stand: &WohnungStand, vorher: &WohnungStand) -> Option<&'static str> {
     let rects = super::wohnung_raum::hindernisse(&stand.typ);
     let im_weg = !rects.is_empty() && stand.moebel.iter().any(|m| in_wand(&rects, m));
-    im_weg.then_some("Dort steht eine Wand")
+    if im_weg {
+        return Some("Dort steht eine Wand");
+    }
+    super::einrichtung_fenster::neu_verdeckt(vorher, stand).then_some("Dort ist ein Fenster")
 }
 
 /// Whether floor piece `m` overlaps one of the floor rectangles `rects`.
@@ -955,7 +972,10 @@ pub fn pruefen(
         let (ohx, ohz) = half_size(odef, o.rot);
         let overlap_x = (st.x - o.x).abs() < hx + ohx - EPS;
         let overlap_z = (st.z - o.z).abs() < hz + ohz - EPS;
-        if overlap_x && overlap_z {
+        if overlap_x
+            && overlap_z
+            && !super::einrichtung_richtung::untergeschoben((st, def), (o, odef))
+        {
             return Err("Dort steht schon etwas");
         }
     }

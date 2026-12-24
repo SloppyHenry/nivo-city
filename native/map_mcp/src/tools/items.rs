@@ -46,7 +46,7 @@ pub fn specs() -> Vec<Value> {
             "plants_place",
             "Place single plants or decoration objects (catalog plants).",
             json!({"map": p_map(), "plants": {"type": "array", "items": {"type": "object", "properties": {
-                "key": p_str("Model key."), "x": p_num("x"), "z": p_num("z"), "rot": p_num("Degrees."), "scale": p_num("Default 1.")},
+                "key": p_str("Model key."), "x": p_num("x"), "z": p_num("z"), "rot": p_num("Degrees."), "y": p_num("Height above ground for signs on walls (props/parkschild_wand, props/spursignal_...); default 0."), "scale": p_num("Default 1.")},
                 "required": ["key", "x", "z"]}}}),
             &["map", "plants"],
         ),
@@ -200,8 +200,12 @@ fn plants_place(m: &mut Map, a: &Value) -> Result<Value, String> {
         if !valid_key(key) || !cat.has_plant(key) {
             return Err(format!("unknown plant {key}; see catalog plants"));
         }
-        let o = json!({"key": key, "x": r2(f(p, "x")?), "z": r2(f(p, "z")?),
+        let mut o = json!({"key": key, "x": r2(f(p, "x")?), "z": r2(f(p, "z")?),
             "rot": r2(f_or(p, "rot", 0.0)?.rem_euclid(360.0)), "scale": f_or(p, "scale", 1.0)?.clamp(0.2, 4.0)});
+        let y = f_or(p, "y", 0.0)?.clamp(0.0, 60.0);
+        if y > 0.0 {
+            o["y"] = json!(r2(y));
+        }
         m.sub_mut("gruen", "objekte").push(o);
     }
     Ok(json!({"placed": list.len()}))

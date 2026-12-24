@@ -11,7 +11,9 @@ use godot::prelude::*;
 
 mod alignment;
 mod ambience;
+mod arena;
 mod car_gaps;
+mod cinema;
 mod city_ground;
 mod editor_fast;
 mod fern;
@@ -25,15 +27,18 @@ mod iroh_link;
 mod iroh_server;
 mod json_check;
 mod junction_gate;
+mod klang;
 mod landscape;
 mod leben;
 mod lizenzen;
 mod map_check;
 mod map_edge;
+mod mesh_cut;
 mod metro;
 mod mobil;
 mod namen;
 mod neon;
+mod parking;
 #[allow(dead_code)] // the map server uses the rest
 mod plan_geo;
 mod qr_code;

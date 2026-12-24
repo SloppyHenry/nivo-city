@@ -42,6 +42,7 @@ var _land := {}
 var _tiles := {}
 var _cut_mats: Array[ShaderMaterial] = []
 var _ground_parts: Array[Node] = []
+var _has_pools := false
 
 
 func _ready() -> void:
@@ -55,8 +56,11 @@ func build() -> void:
 		return
 	if not Engine.is_editor_hint():
 		WaterQuery.use_city(data, MIN_RIVER)
-		_holes = CityBed.mask()
-		_add_bed(data)
+		WaterQuery.with_covered(
+			func() -> void:
+				_holes = CityBed.mask()
+				_add_bed(data)
+		)
 	for lu: Dictionary in data.get("land_use", []):
 		var kind: String = lu.get("kind", "")
 		if LAND_COLORS.has(kind):
@@ -165,6 +169,14 @@ func cut_for_map(mask: Dictionary) -> void:
 		_set_map_mask(mat, mask)
 
 
+## Opens the ground over the basins of the houses ([HousePools]). Called through the group.
+func open_pools() -> void:
+	var any := not HousePools.list.is_empty()
+	if any or _has_pools:
+		_has_pools = any
+		_add_ground()
+
+
 ## Base plane and land, split into plain parts and parts with openings.
 func _add_ground() -> void:
 	for n: Node in _ground_parts:
@@ -182,6 +194,8 @@ func _add_ground() -> void:
 
 
 func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshInstance3D:
+	if label != "Wasser":
+		tris = HousePools.cut(tris)
 	tri_counts[label] = tris.size() / 3
 	if tris.is_empty():
 		return null
@@ -192,6 +206,8 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshIns
 	normals.resize(tris.size())
 	normals.fill(Vector3.UP)
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	if label != "Wasser":
+		arrays = GroundOpenings.cut(arrays)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()

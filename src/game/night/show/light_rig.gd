@@ -35,6 +35,11 @@ var _show: RefCounted
 var _moving: Array[Array] = []
 var _lights: Array[OmniLight3D] = []
 var _spots: MultiMeshInstance3D
+var _walls: Array[LedWall] = []
+var _last_ms := 0
+## Parts that don't turn: [kind, MultiMesh]; how far their trusses are lowered.
+var _fixed: Array[Array] = []
+var _lowered := 0.0
 
 
 ## The lamp list of the house [param model]; "" if it has none.
@@ -44,6 +49,20 @@ static func list_of(model: String, root: Node) -> String:
 		return own
 	var path := LIST % model.get_file()
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+## LED walls of the house: from its own list [param list] or, where that names none, from the
+## file for it.
+static func walls_of(model: String, list: String) -> Array:
+	var own: Dictionary = JSON.parse_string(list)
+	if own.has("flaechen"):
+		return own["flaechen"]
+	var path := LIST % model.get_file()
+	if not FileAccess.file_exists(path):
+		return []
+	return (JSON.parse_string(FileAccess.get_file_as_string(path)) as Dictionary).get(
+		"flaechen", []
+	)
 
 
 ## The rig of the house [param model]; null without lamps or library.
@@ -59,7 +78,14 @@ static func of(model: String, seed_value: int) -> LightRig:
 	var rooms: Variant = ex.get("raeume", [])
 	var hall := VenueLights.hall_box(ex, JSON.parse_string(rooms) if rooms is String else rooms)
 	var rig := LightRig.new()
-	return rig if rig._build(list, hall, seed_value) else null
+	if not rig._build(list, hall, seed_value):
+		rig.free()
+		return null
+	for entry: Dictionary in walls_of(model, list):
+		var wall := LedWall.of(entry)
+		rig._walls.append(wall)
+		rig.add_child(wall)
+	return rig
 
 
 func _build(list: String, hall: AABB, seed_value: int) -> bool:
@@ -115,6 +141,7 @@ func _add_kind(kind: String, root: Node3D) -> void:
 			mat.set_shader_parameter(&"fields", FIELDS.get(kind, 1))
 			instance.material_override = mat
 		if part == "fuss":
+			_fixed.append([kind, instance.multimesh])
 			_fill(instance.multimesh, _show.call(&"bases", kind))
 		else:
 			_moving.append([parts[part], kind, instance.multimesh])
@@ -174,18 +201,45 @@ static func _fill(mm: MultiMesh, buffer: PackedFloat32Array) -> void:
 func show_moment(title: String, pos_ms: int, gentle: bool, quality: int) -> String:
 	var scene := str(_show.call(&"tick", title, pos_ms, gentle))
 	_spots.visible = quality > 0
+	if _show.call(&"lowered") != _lowered:
+		_lowered = _show.call(&"lowered")
+		for f: Array in _fixed:
+			_fill(f[1], _show.call(&"bases", f[0]))
 	for m: Array in _moving:
 		if m[0] == &"spots" and quality == 0:
 			continue
 		var kind: String = m[1]
 		_fill(m[2], _show.call(m[0]) if kind.is_empty() else _show.call(m[0], kind))
 	_show_lights(LIGHTS[clampi(quality, 0, LIGHTS.size() - 1)])
+	_show_walls(title, pos_ms, gentle)
 	return scene
 
 
 ## Overrides the automatic show (JSON, native/rust/src/show/desk.rs); "" ends that.
 func set_desk(wish: String) -> void:
 	_show.call(&"set_desk", wish)
+
+
+## How far the trusses are lowered (0..1); [method can_lower]: whether they can be.
+func lowered() -> float:
+	return _lowered
+
+
+func can_lower() -> bool:
+	return _show.call(&"can_lower")
+
+
+func _show_walls(title: String, pos_ms: int, gentle: bool) -> void:
+	var now := Time.get_ticks_msec()
+	var delta := (now - _last_ms) / 1000.0 if _last_ms > 0 else 1.0
+	_last_ms = now
+	if _walls.is_empty():
+		return
+	var numbers: PackedFloat32Array = _show.call(
+		&"screen", title, pos_ms, gentle, LedWall.PICTURES.size()
+	)
+	for wall: LedWall in _walls:
+		wall.show_now(numbers, minf(delta, 0.1))
 
 
 func _show_lights(most: int) -> void:

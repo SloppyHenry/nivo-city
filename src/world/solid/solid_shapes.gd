@@ -24,7 +24,7 @@ const PIER_PATH := BridgePierModel.DIR + "fuss.glb"
 const BAND := Vector2(0.35, 1.5)
 const TRUNK := Vector2(0.3, 0.7)
 ## Parts that are not the thing itself (far stage, glow, seasonal and inner parts).
-const SKIP: PackedStringArray = ["_fern", "_lichter", "_innen", "_schnee"]
+const SKIP: PackedStringArray = ["_fern", "_lichter", "_innen", "_moebel", "_schnee"]
 const CROWN := "_krone"
 ## The steam above a manhole cover.
 const STEAM := "strasse/kanaldeckel_dampf"
@@ -34,7 +34,7 @@ static var _all: Dictionary = {}
 
 ## Whether [param key] ("group/model") is one of the models that get an outline.
 static func wanted(key: String) -> bool:
-	if key == STEAM:
+	if key == STEAM or PropModels.wall_height(key) > 0.0:  # signs on walls hang above everyone
 		return false
 	if GROUPS.has(key.get_slice("/", 0)) or key == PIER:
 		return true

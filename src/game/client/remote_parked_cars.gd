@@ -1,28 +1,40 @@
 class_name RemoteParkedCars
 extends Node3D
-## The own cars of the other players where they stand (`geparkt` in their `profil`,
-## [OwnCarDesk]): their colour and build, lights off, locked. Gone while they drive it or once
-## they leave.
+## The cars of the other players where they stand (`geparkt` in their `profil`, [OwnCarDesk]):
+## the own one in their colour and build and the last one taken over from the traffic (`fremd`,
+## [TakenCar]), lights off, locked. Gone while they drive it or once they leave.
 
 ## Lookups for prompt and collision search this far, in m.
 const LOOKUP := 12.0
+## Added to the player id for the car taken over.
+const OTHER := "\nfremd"
 
 ## Drawn roadway; without it the cars stand at y = 0.
 var road: RoadHeight = null
-## Player id -> car node.
+## Player id (for a car taken over with [constant OTHER]) -> car node.
 var _cars: Dictionary[String, Node3D] = {}
 ## Player id -> build plan ([TuningRules]).
 var _plans: Dictionary[String, Dictionary] = {}
 
 
-## Where the car of [param player_id] stands ({x, z, yaw}); {} = not parked.
+## Where the cars of [param player_id] stand ({x, z, yaw, fremd}); {} = none does.
 func set_spot(player_id: String, spot: Dictionary) -> void:
-	if spot.is_empty() or not spot.has("x") or not spot.has("z"):
-		_drop(player_id)
+	_stand(player_id, player_id, spot, {})
+	var other: Variant = spot.get("fremd")
+	var look := TakenCar.clean(other)
+	_stand(player_id + OTHER, player_id, {} if look.is_empty() else other, look)
+
+
+## Puts the car [param key] of [param player_id] at [param spot]; [param look] {} = the own one.
+func _stand(key: String, player_id: String, spot: Dictionary, look: Dictionary) -> void:
+	var car: Node3D = _cars.get(key)
+	if not spot.has("x") or not spot.has("z") or car != null and car.get_meta(&"look") != look:
+		_drop(key)
+		car = null
+	if not spot.has("x") or not spot.has("z"):
 		return
-	var car: Node3D = _cars.get(player_id)
 	if car == null:
-		car = _build(player_id)
+		car = _build(key, player_id, look)
 	var at := Vector2(float(spot["x"]), float(spot["z"]))
 	var yaw := float(spot.get("yaw", 0.0))
 	TaxiLook.place(car, road, at, yaw)
@@ -33,7 +45,11 @@ func set_spot(player_id: String, spot: Dictionary) -> void:
 func set_plan(player_id: String, plan: Dictionary) -> void:
 	_plans[player_id] = plan
 	var car: Node3D = _cars.get(player_id)
-	if car != null:
+	if car != null and _type_of(car) != TuningRules.car_type(plan):
+		var at := {"x": car.position.x, "z": car.position.z, "yaw": car.get_meta(&"yaw", 0.0)}
+		_drop(player_id)
+		_stand(player_id, player_id, at, {})
+	elif car != null:
 		(car.get_meta(&"model") as PlayerCarModel).show_plan(plan)
 
 
@@ -44,7 +60,7 @@ func keep_only(list: Array) -> void:
 		if raw is Dictionary and (raw as Dictionary).has("id"):
 			seen[str(raw["id"])] = true
 	for id: String in _cars.keys():
-		if not seen.has(id):
+		if not seen.has(id.trim_suffix(OTHER)):
 			_drop(id)
 
 
@@ -60,9 +76,9 @@ func nearest(at: Vector2) -> float:
 func boxes_near(at: Vector2) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for car: Node3D in _cars.values():
-		var p := Vector2(car.position.x, car.position.z)
-		if p.distance_to(at) <= LOOKUP:
-			out.append(Vector3(p.x, p.y, float(car.get_meta(&"yaw", 0.0))))
+		for box: Vector3 in _boxes(car):
+			if Vector2(box.x, box.y).distance_to(at) <= LOOKUP:
+				out.append(box)
 	return out
 
 
@@ -70,29 +86,45 @@ func boxes_near(at: Vector2) -> Array[Vector3]:
 func points() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for car: Node3D in _cars.values():
-		out.append(Vector2(car.position.x, car.position.z))
+		for box: Vector3 in _boxes(car):
+			out.append(Vector2(box.x, box.y))
 	return out
 
 
-## The car in the colour everyone sees for [param player_id] ([RemotePlayer]).
-func _build(player_id: String) -> Node3D:
+static func _boxes(car: Node3D) -> Array[Vector3]:
+	var at := Vector2(car.position.x, car.position.z)
+	return TakenCar.boxes(car.get_meta(&"look"), at, float(car.get_meta(&"yaw", 0.0)))
+
+
+## The car in the colour everyone sees for [param player_id] ([RemotePlayer]), or [param look].
+func _build(key: String, player_id: String, look: Dictionary) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = player_id.hash()
 	var car := Node3D.new()
-	car.name = "Geparkt_%s" % player_id.validate_node_name()
+	car.name = "Geparkt_%s" % key.validate_node_name()
 	var parts := PlayerCarModel.new()
-	parts.build(car, VehicleParts.random_color(rng))
+	if look.is_empty():
+		var typ := TuningRules.car_type(_plans.get(player_id, {}))
+		parts.build(car, VehicleParts.random_color(rng), typ)
+	else:
+		parts.build(car, Color.html(look["farbe"]), StringName(look["typ"]))
 	for light: Light3D in car.find_children("*", "Light3D", true, false):
 		light.visible = false
 	car.set_meta(&"model", parts)
-	parts.show_plan(_plans.get(player_id, {}))
+	car.set_meta(&"look", look)
+	if look.is_empty():
+		parts.show_plan(_plans.get(player_id, {}))
 	add_child(car)
-	_cars[player_id] = car
+	_cars[key] = car
 	return car
 
 
-func _drop(player_id: String) -> void:
-	var car: Node3D = _cars.get(player_id)
+static func _type_of(car: Node3D) -> StringName:
+	return (car.get_meta(&"model") as PlayerCarModel).model.typ
+
+
+func _drop(key: String) -> void:
+	var car: Node3D = _cars.get(key)
 	if car != null:
 		car.queue_free()
-	_cars.erase(player_id)
+	_cars.erase(key)

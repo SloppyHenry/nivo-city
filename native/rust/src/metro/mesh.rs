@@ -74,9 +74,23 @@ pub fn tunnel(at: &[Section]) -> Mesh {
     m
 }
 
-/// Flat band of half width `half` at height `y`.
-pub fn ribbon(at: &[Section], half: f64, y: f64) -> Mesh {
-    let flat: Vec<Section> = at.iter().map(|s| Section { y, ..*s }).collect();
+/// Rails and sleepers of a single track whose axis runs along `at`.
+pub fn track(at: &[Section]) -> Mesh {
+    let mut m = Mesh::default();
+    for x in [-GAUGE, GAUGE] {
+        m.strip(at, [x - 0.04, 0.0, x + 0.04, 0.0], Paint::Rail);
+        m.strip(at, [x - 0.04, BED, x - 0.04, 0.0], Paint::Rail);
+        m.strip(at, [x + 0.04, BED, x + 0.04, 0.0], Paint::Rail);
+    }
+    each(at, 0.8, |s| {
+        m.plate(s, [-1.25, 1.25], BED + 0.13, 0.13, Paint::Sleeper);
+    });
+    m
+}
+
+/// Band of half width `half` at the height `y` gives.
+pub fn ribbon(at: &[Section], half: f64, y: impl Fn(&Section) -> f64) -> Mesh {
+    let flat: Vec<Section> = at.iter().map(|s| Section { y: y(s), ..*s }).collect();
     let mut m = Mesh::default();
     m.strip(&flat, [-half, 0.0, half, 0.0], Paint::Band);
     m

@@ -79,5 +79,5 @@ static func mesh(list: Array[GlbPlacement]) -> ArrayMesh:
 	arrays[Mesh.ARRAY_INDEX] = surf.indices
 	arrays[Mesh.ARRAY_NORMAL] = TerrainMesh.normals(surf.verts, surf.indices)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(arrays))
 	return mesh

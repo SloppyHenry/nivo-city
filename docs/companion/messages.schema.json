@@ -44,10 +44,85 @@
     {"$ref": "#/$defs/moebel_genutzt"},
     {"$ref": "#/$defs/besuch"},
     {"$ref": "#/$defs/besuch_stand"},
+    {"$ref": "#/$defs/kino_holen"},
+    {"$ref": "#/$defs/kino_aendern"},
+    {"$ref": "#/$defs/kino_stand"},
     {"$ref": "#/$defs/fehler"}
   ],
   "$defs": {
     "anfrage_id": {"type": "integer"},
+    "kino_holen": {
+      "type": "object",
+      "required": ["typ", "anfrage_id"],
+      "properties": {
+        "typ": {"const": "kino_holen"},
+        "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "kino_aendern": {
+      "type": "object",
+      "required": ["typ", "anfrage_id", "aenderung"],
+      "properties": {
+        "typ": {"const": "kino_aendern"},
+        "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
+        "spieler_id": {"type": "string"},
+        "aenderung": {
+          "type": "object",
+          "required": ["aktion"],
+          "properties": {
+            "aktion": {"enum": ["teilen", "spielen", "pause", "weiter", "springen", "liste_entfernen", "liste_verschieben", "liste_leeren", "rechte", "privat", "einlassen", "gastgeber"]},
+            "link": {"type": "string", "description": "teilen: a YouTube address"},
+            "titel": {"type": "string"},
+            "jetzt": {"type": "boolean", "description": "teilen: show at once instead of adding to the list"},
+            "position_ms": {"type": "integer", "minimum": 0},
+            "nummer": {"type": "integer"},
+            "nach": {"type": "integer", "minimum": 0},
+            "alle": {"type": "boolean"},
+            "an": {"type": "boolean"},
+            "spieler": {"type": "string"}
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "kino_film": {
+      "type": "object",
+      "required": ["nummer", "video", "titel", "dauer_ms", "von"],
+      "properties": {
+        "nummer": {"type": "integer"},
+        "video": {"type": "string", "pattern": "^[A-Za-z0-9_-]{11}$"},
+        "titel": {"type": "string", "description": "empty until a game has played it"},
+        "dauer_ms": {"type": "integer", "description": "0 = not known yet"},
+        "von": {"type": "string", "description": "name of the player who shared it"}
+      }
+    },
+    "kino_stand": {
+      "type": "object",
+      "required": ["typ", "spieler_id", "kino"],
+      "properties": {
+        "typ": {"const": "kino_stand"},
+        "spieler_id": {"type": "string"},
+        "kino": {
+          "type": "object",
+          "description": "{} outside of a hall",
+          "properties": {
+            "gebaeude": {"type": "string"},
+            "saal": {"type": "string"},
+            "film": {"anyOf": [{"$ref": "#/$defs/kino_film"}, {"type": "object", "maxProperties": 0}]},
+            "position_ms": {"type": "integer", "description": "when the message was sent"},
+            "laeuft": {"type": "boolean"},
+            "liste": {"type": "array", "items": {"$ref": "#/$defs/kino_film"}},
+            "leute": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "name": {"type": "string"}}}},
+            "gastgeber": {"type": "string"},
+            "alle_steuern": {"type": "boolean"},
+            "privat": {"type": "boolean"},
+            "darf_steuern": {"type": "boolean"}
+          }
+        }
+      }
+    },
     "haustier_holen": {
       "type": "object", "required": ["typ", "anfrage_id"],
       "properties": {"typ": {"const": "haustier_holen"}, "anfrage_id": {"$ref": "#/$defs/anfrage_id"},
@@ -150,7 +225,7 @@
       "katalog": {"type": "object", "required": ["angebote", "max_menge", "farben", "lager"], "properties": {"angebote": {"type": "array"}, "max_menge": {"type": "integer"}, "farben": {"type": "array"}, "lager": {"type": "array"}}}}},
     "wohnungen_holen": {"type": "object", "required": ["typ"], "properties": {"typ": {"const": "wohnungen_holen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}}},
     "wohnungen_liste": {"type": "object", "required": ["typ", "liste"], "properties": {"typ": {"const": "wohnungen_liste"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "liste": {"type": "array"}}},
-    "moebel_nutzen": {"type": "object", "required": ["typ", "besitzer", "uid"], "properties": {"typ": {"const": "moebel_nutzen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "besitzer": {"type": "string"}, "uid": {"type": "string"}, "adresse": {"type": "string"}, "sender": {"type": "string"}}},
+    "moebel_nutzen": {"type": "object", "required": ["typ", "besitzer", "uid"], "properties": {"typ": {"const": "moebel_nutzen"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "besitzer": {"type": "string"}, "uid": {"type": "string"}, "adresse": {"type": "string"}, "sender": {"type": "string"}, "teil": {"type": "string"}}},
     "moebel_genutzt": {"type": "object", "required": ["typ", "besitzer", "uid", "wirkung", "text"], "properties": {"typ": {"const": "moebel_genutzt"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "besitzer": {"type": "string"}, "uid": {"type": "string"}, "wirkung": {"type": "string"}, "text": {"type": "string"}}},
     "besuch": {"type": "object", "required": ["typ", "aktion"], "properties": {"typ": {"const": "besuch"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "aktion": {"enum": ["klingeln", "einlassen", "recht", "bewerten"]}, "besitzer": {"type": "string"}, "besucher": {"type": "string"}, "wert": {"type": "string"}}},
     "besuch_stand": {"type": "object", "required": ["typ", "besuch"], "properties": {"typ": {"const": "besuch_stand"}, "anfrage_id": {"type": "integer"}, "spieler_id": {"type": "string"}, "besuch": {"type": "object"}}},

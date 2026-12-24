@@ -3,8 +3,10 @@
 //! z = depth, facing the street like the real facade. The plan may be larger than the
 //! real unit (the game places it at the real door and hides the building around it).
 
+use super::ausblick::HINTEN;
 use super::layout::{Block, CEILING, FLOOR, GLASS, PARTITION, SLAB, WALL};
 use super::masse::{MASSE, Masse};
+use super::wandfenster::{self, Platz};
 use super::wohnung::{Stil, Zuschnitt};
 
 pub const MOEBEL: i64 = 6;
@@ -40,6 +42,8 @@ pub struct Grundriss {
     pub lights: Vec<[f64; 3]>,
     pub raeume: Vec<Raum>,
     pub oeffnungen: Vec<Oeffnung>,
+    /// Windows in the outer walls.
+    pub fenster: Vec<Platz>,
     pub breite: f64,
     pub tiefe: f64,
     pub hoehe: f64,
@@ -66,6 +70,12 @@ impl Grundriss {
         self.oy + self.hoehe - 0.1
     }
 
+    /// Top of the walls: under a further level they reach its floor.
+    pub(super) fn oben(&self) -> f64 {
+        let weiter = self.oy + self.hoehe * 1.5 < self.hoehe * self.etagen as f64;
+        self.y1() + if weiter { 0.1 } else { 0.0 }
+    }
+
     /// Wall along x at depth z from x0 to x1 with doorways [(centre, width)].
     pub(super) fn wand_x(
         &mut self,
@@ -76,7 +86,7 @@ impl Grundriss {
         tueren: &[(f64, f64)],
         role: i64,
     ) {
-        let (y0, y1) = (self.y0(), self.y1());
+        let (y0, y1) = (self.y0(), self.oben());
         let mut at = x0;
         let mut sorted = tueren.to_vec();
         sorted.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -102,7 +112,7 @@ impl Grundriss {
 
     /// Wall along z at x from z0 to z1 (no doorways).
     pub(super) fn wand_z(&mut self, x: f64, z0: f64, z1: f64, t: f64, role: i64) {
-        let (y0, y1) = (self.y0(), self.y1());
+        let (y0, y1) = (self.y0(), self.oben());
         self.b([x - t * 0.5, y0, z0], [x + t * 0.5, y1, z1], role);
     }
 
@@ -137,7 +147,8 @@ impl Grundriss {
     }
 }
 
-/// Window wall at z = depth: windows per room span, by style.
+/// Window wall at z = depth for buildings without panes on the facade: windows per room span,
+/// by style.
 fn fensterwand(g: &mut Grundriss, stil: Stil, spans: &[[f64; 2]]) {
     let (y0, y1) = (g.y0(), g.y1());
     let z0 = g.tiefe - T;
@@ -170,6 +181,7 @@ fn fensterwand(g: &mut Grundriss, stil: Stil, spans: &[[f64; 2]]) {
             g.b([l, y0, z0], [r, sill, z1], WALL);
             g.b([l, sill, z0], [r, head, z1], GLASS);
             g.b([l, head, z0], [r, y1, z1], WALL);
+            g.fenster.push(Platz::glatt(HINTEN, [l, r], [sill, head]));
             at = r;
         }
         g.b([at, y0, z0], [c, y1, z1], WALL);
@@ -201,19 +213,29 @@ pub fn plan_mit(z: &Zuschnitt, min_b: f64, min_t: f64, m: &Masse) -> Grundriss {
     g.b([0.0, 0.0, 0.0], [w, SLAB, d], FLOOR);
     g.b([0.0, g.hoehe - 0.1, 0.0], [w, g.hoehe, d], CEILING);
     let tx = g.tuer_x;
-    g.wand_x(T * 0.5, 0.0, w, T, &[(tx, m.tuer)], WALL);
-    g.wand_z(T * 0.5, T, d - T, T, WALL);
-    g.wand_z(w - T * 0.5, T, d - T, T, WALL);
-    if z.zimmer <= 1 {
-        einraum(&mut g, z);
+    if z.ausblick.is_none() {
+        g.wand_x(T * 0.5, 0.0, w, T, &[(tx, m.tuer)], WALL);
+        g.wand_z(T * 0.5, T, d - T, T, WALL);
+        g.wand_z(w - T * 0.5, T, d - T, T, WALL);
+    }
+    let spans = if z.zimmer <= 1 {
+        einraum(&mut g, z)
     } else {
-        mehrraum(&mut g, z);
+        mehrraum(&mut g, z)
+    };
+    match z.ausblick {
+        Some(a) => {
+            let tuer = [tx - m.tuer * 0.5, tx + m.tuer * 0.5];
+            wandfenster::waende(&mut g, a.fenster(0), Some(tuer), &[]);
+        }
+        None => fensterwand(&mut g, z.stil, &spans),
     }
     g
 }
 
-/// One room: bath box in a front corner, kitchen along a side wall.
-fn einraum(g: &mut Grundriss, z: &Zuschnitt) {
+/// One room: bath box in a front corner, kitchen along a side wall. Returns the stretches of
+/// the back wall between the inner walls, as [`mehrraum`].
+fn einraum(g: &mut Grundriss, z: &Zuschnitt) -> Vec<[f64; 2]> {
     let (w, d) = (g.breite, g.tiefe);
     let links = g.tuer_x >= w * 0.5;
     let neben = g.m.tuer * 0.5 + 0.3;
@@ -264,11 +286,11 @@ fn einraum(g: &mut Grundriss, z: &Zuschnitt) {
         0.45,
         MOEBEL,
     );
-    fensterwand(g, z.stil, &[[T, w - T]]);
+    vec![[T, w - T]]
 }
 
 /// Front band (bath, kitchen, entrance), a cross hall, rooms along the windows.
-fn mehrraum(g: &mut Grundriss, z: &Zuschnitt) {
+fn mehrraum(g: &mut Grundriss, z: &Zuschnitt) -> Vec<[f64; 2]> {
     let (w, d, tx) = (g.breite, g.tiefe, g.tuer_x);
     let m = g.m;
     let front = T + z.vorne * m.vorne;
@@ -373,7 +395,7 @@ fn mehrraum(g: &mut Grundriss, z: &Zuschnitt) {
     }
     g.wand_x(hall, T, w - T, P, &doors, PARTITION);
     g.raum("Flur", [T, front, w - T, hall]);
-    fensterwand(g, z.stil, &spans);
+    spans
 }
 
 #[cfg(test)]

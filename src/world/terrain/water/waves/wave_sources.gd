@@ -4,6 +4,8 @@ extends RefCounted
 ## by its speed and size, bursts when something goes in, under or comes up, and the feet of
 ## waterfalls. Fast bodies push a bow wave ahead; the wake grows behind them by itself.
 ## A drop is Vector4(x, z, radius m, strength); positive strength pushes the water down.
+## A burst (going in, under, coming up) has a negative radius: the step never weakens it,
+## while the steady push of a body fades where the water already stands high.
 
 ## Feet of waterfalls: Vector4(x, z, half width, level), filled by [FallsMesh].
 static var falls := PackedVector4Array()
@@ -33,6 +35,8 @@ const FALL_STRENGTH := 0.07
 var full := true
 ## Bursts waiting for the next step.
 var _bursts: Array[Vector4] = []
+## Hull slots of the last gather ([method WaveHull.slot] pairs), for the step shader.
+var hulls: Array[Vector4] = []
 ## Body id -> seconds until the next fine ring.
 var _fine := {}
 var _rng := RandomNumberGenerator.new()
@@ -77,10 +81,17 @@ func burst(pos: Vector3, velocity: Vector3, size: float) -> void:
 
 ## The drops of one step of [param dt] s for the field [param grid].
 func gather(dt: float, grid: WaveGrid) -> Array[Vector4]:
-	var out: Array[Vector4] = _bursts.duplicate()
+	var out: Array[Vector4] = []
+	for b: Vector4 in _bursts:
+		out.append(Vector4(b.x, b.y, -b.z, b.w))
 	_bursts.clear()
+	hulls.clear()
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
-		if grid.contains(Vector2(e.pos.x, e.pos.z)):
+		if not grid.contains(Vector2(e.pos.x, e.pos.z), -WaveHull.of(e.body).x):
+			continue
+		if WaveHull.of(e.body) != Vector3.ZERO:
+			_hull(out, e, dt)
+		else:
 			moving(out, e, dt)
 	_falls(out, grid)
 	return out
@@ -110,6 +121,21 @@ func moving(out: Array[Vector4], e: WaterOccupants.Entry, dt: float) -> void:
 		var ahead := flat.normalized() * r * 1.6
 		var bow := -(v - BOW_FROM) * PER_SPEED * 0.6 * size * calm
 		out.append(Vector4(pos.x + ahead.x, pos.z + ahead.y, r * 0.8, bow))
+
+
+## Drops and shader slot of a boat or ship: along its hull, fine rings at bow and stern at rest.
+func _hull(out: Array[Vector4], e: WaterOccupants.Entry, dt: float) -> void:
+	var hull := WaveHull.of(e.body)
+	var dir := WaveHull.heading(e.body, e.velocity)
+	var v := Vector2(e.velocity.x, e.velocity.z).length()
+	if hulls.size() < WaveHull.MOST * 2:
+		hulls.append_array(WaveHull.slot(e.pos, dir, hull, WaveHull.facing(e.body, dir)))
+	if v < 0.25:
+		var k := _rng.randf_range(-0.5, 0.5)
+		var p := e.pos + Vector3(dir.x, 0, dir.y) * hull.x * k
+		_standing(out, e.body, p, hull.y * 0.4, hull.y * 0.5, dt)
+		return
+	out.append_array(WaveHull.drops(e.pos, dir, hull, v))
 
 
 func _standing(

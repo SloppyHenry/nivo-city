@@ -6,10 +6,13 @@ extends SceneTree
 
 const OUT_DIR := "res://assets/textures/greenery_thumbs/"
 const SIZE := 96
+## Groups with a front (kiosk, bus stop, bench …), which faces -Z: seen and lit from there.
+const WITH_FRONT: Array[String] = ["park", "plaetze", "strasse"]
 
 var _view: SubViewport
 var _cam: Camera3D
 var _holder: Node3D
+var _sun: DirectionalLight3D
 var _assets: GDScript
 var _started := false
 
@@ -41,9 +44,8 @@ func _setup() -> void:
 	env.environment.ambient_light_color = NeonPalette.MOON
 	env.environment.ambient_light_energy = 0.6
 	_view.add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, -35, 0)
-	_view.add_child(sun)
+	_sun = DirectionalLight3D.new()
+	_view.add_child(_sun)
 	_cam = Camera3D.new()
 	_cam.fov = 30.0
 	_view.add_child(_cam)
@@ -79,7 +81,9 @@ func _shoot(key: String) -> void:
 	var box := mesh.mesh.get_aabb()
 	var center := box.get_center()
 	var dist := box.size.length() * 1.9
-	_cam.position = center + Vector3(0.75, 0.6, 1.0).normalized() * dist
+	var front := WITH_FRONT.has(key.get_slice("/", 0))
+	_sun.rotation_degrees = Vector3(-50, 215 if front else -35, 0)
+	_cam.position = center + Vector3(0.75, 0.6, -1.0 if front else 1.0).normalized() * dist
 	_cam.look_at(center)
 	_cam.far = dist * 4.0
 	await process_frame

@@ -2,20 +2,30 @@ class_name InteriorLeaves
 extends RefCounted
 ## Inner door leaves of an authored building: stairwell doors (`_tuer_treppe_e<n>`), the
 ## doors along the hallways (`_tuer_e<n>_vorn0`, `_tuer_e<n>_hinten_l0`) and those between
-## the rooms of public buildings (`_tuer_e<n>_saal`, `_schalter`, …). They are nodes of
-## their own in the model; [InteriorRoom] hangs those of its floor as [InteriorLeaf], the
-## city's near stage leaves them out.
+## the rooms of public buildings (`_tuer_e<n>_saal`, `_schalter`, …). Newer models name them
+## after any room; there every `_tuer_…` with `oeffnen_grad` that is no entrance counts, as long as
+## the model lists its entrances: without them an outer portal looks the same.
+## They are nodes of their own in the model; [InteriorRoom] hangs those of its floor as
+## [InteriorLeaf], the city's near stage leaves them out.
 
 const PATTERN := (
 	"_tuer_(?:treppe_e(\\d+)|e(\\d+)_(?:vorn\\d+|hinten_[lr]\\d+|haupt|saal|schalter|sortierung"
 	+ "|gericht|wache|halle|ambulanz|notaufnahme))$"
 )
+## Names of leaves that also need [constant ANGLE] (glazed balcony doors have none).
+const ANY_PATTERN := "(?<!_griff)_tuer_(?:treppe_e(\\d+)|e(\\d+)|(dach$))?"
+const ANGLE := "oeffnen_grad"
 ## Elevator parts ([InteriorLift] shows them); the near stage leaves them out as well.
 const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+_[lr]|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
+## A leaf this close (m) to the facade of an entrance and parallel to it is an outer door.
+const FACADE := 0.6
+## The hinge sits at most this far (m) from an edge of the leaf.
+const HINGE := 0.3
 const NODE_NAME := "Tueren"
 const DEFAULT_ANGLE := 90.0
 
 static var _pattern := RegEx.create_from_string(PATTERN)
+static var _any_pattern := RegEx.create_from_string(ANY_PATTERN)
 static var _lift_pattern := RegEx.create_from_string(LIFT_PATTERN)
 
 
@@ -23,20 +33,29 @@ static var _lift_pattern := RegEx.create_from_string(LIFT_PATTERN)
 ## {name, etage, treppe, pos (hinge), mitte (from the hinge), winkel, mesh}.
 static func read(root: Node3D) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var entrances := BuildingEntrances.read(root)
+	var outer := BuildingEntrances.door_suffixes(entrances)
+	outer.append_array(BuildingAssets.LEAVES)
+	var extras := GlbMeta.extras(root)
+	var house := extras.has("etagen") or extras.has("raeume")  # no vehicle
+	var by_angle := house and not entrances.is_empty()
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var hit := _pattern.search(node.name)
 		var mi := node as MeshInstance3D
+		var hit := _hit(mi, outer) if by_angle else _pattern.search(mi.name)
 		if hit == null or mi.mesh == null:
 			continue
+		if _pattern.search(mi.name) == null:
+			if _on_facade(root, mi, entrances) or not _hinged(mi.mesh.get_aabb()):
+				continue
 		var stairs := not hit.get_string(1).is_empty()
 		var center := mi.mesh.get_aabb().get_center()
-		var angle := float(GlbMeta.extras(mi).get("oeffnen_grad", DEFAULT_ANGLE))
+		var angle := float(GlbMeta.extras(mi).get(ANGLE, DEFAULT_ANGLE))
 		(
 			out
 			. append(
 				{
 					"name": String(mi.name),
-					"etage": int(hit.get_string(1) if stairs else hit.get_string(2)),
+					"etage": _floor(root, mi, hit),
 					"treppe": stairs,
 					"pos": InteriorModel._local_pos(root, mi),
 					"mitte": Vector3(center.x, 0.0, center.z),
@@ -47,6 +66,52 @@ static func read(root: Node3D) -> Array[Dictionary]:
 			)
 		)
 	return out
+
+
+## Match of an inner leaf, null for other parts and for the leaves in [param outer].
+static func _hit(mi: MeshInstance3D, outer: PackedStringArray) -> RegExMatch:
+	var hit := _pattern.search(mi.name)
+	if hit != null or not GlbMeta.extras(mi).has(ANGLE):
+		return hit
+	for suffix: String in outer:
+		if mi.name.ends_with(suffix):
+			return null
+	return _any_pattern.search(mi.name)
+
+
+## Whether the leaf hangs in the facade of one of [param entrances], on any floor.
+static func _on_facade(root: Node3D, mi: MeshInstance3D, entrances: Array[Dictionary]) -> bool:
+	var box := mi.mesh.get_aabb()
+	var center := InteriorModel._local_pos(root, mi) + box.get_center()
+	var along_x := box.size.x >= box.size.z
+	for e: Dictionary in entrances:
+		var dir: Vector2 = e["dir"]
+		var pos: Vector3 = e["pos"]
+		if along_x and absf(dir.y) > 0.5 and absf(center.z - pos.z) < FACADE:
+			return true
+		if not along_x and absf(dir.x) > 0.5 and absf(center.x - pos.x) < FACADE:
+			return true
+	return false
+
+
+## Whether the leaf turns on one of its edges; a wall panel turning on its middle is no door.
+static func _hinged(box: AABB) -> bool:
+	var axis := 0 if box.size.x >= box.size.z else 2
+	return minf(absf(box.position[axis]), absf(box.end[axis])) < HINGE
+
+
+## Floor index from the name; the roof door belongs to the top floor, others go by height.
+static func _floor(root: Node3D, mi: MeshInstance3D, hit: RegExMatch) -> int:
+	var named := hit.get_string(1) + hit.get_string(2)
+	if not named.is_empty():
+		return int(named)
+	var extras := GlbMeta.extras(root)
+	var top := maxi(int(extras.get("etagen", 1)) - 1, 0)
+	var height := float(extras.get("etagenhoehe_m", 0.0))
+	if top == 0 or height <= 0.0:
+		return 0
+	var y := InteriorModel._local_pos(root, mi).y
+	return clampi(int(floorf((y + 0.5) / height)), 0, top)
 
 
 ## Names of the inner leaves and elevator parts below [param root] (kept out of the near stage).

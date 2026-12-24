@@ -55,7 +55,9 @@ static func _path(glb: String, language: String = "") -> String:
 	var table := FileAccess.get_file_as_string(FarMatch.TABLE).md5_text()
 	var key := glb.trim_prefix(BuildingAssets.MODELS_DIR).trim_suffix(".glb")
 	var far := FileAccess.get_md5(FarMatch.generated(key))
-	var leaves := ",".join(BuildingAssets.LEAVES) + InteriorLeaves.PATTERN
+	var leaves := (
+		",".join(BuildingAssets.LEAVES) + InteriorLeaves.PATTERN + InteriorLeaves.ANY_PATTERN
+	)
 	leaves += ",".join(StationCars.gate_names(key))
 	var lang: String = language if not language.is_empty() else AssetLanguage.active()
 	var id := (

@@ -25,6 +25,14 @@ static func car(life: Dictionary) -> Dictionary:
 	return {}
 
 
+## The player took another car: the one in [param life] is now a [param typ] and keeps its
+## place and charge.
+static func change_type(life: Dictionary, typ: StringName) -> void:
+	var own := car(life)
+	if not own.is_empty():
+		own["modell"] = String(typ)
+
+
 ## Where the own car stands {x, z, yaw}; {} while it is driven or without one.
 static func parked_spot(life: Dictionary) -> Dictionary:
 	var f := car(life)

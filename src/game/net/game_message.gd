@@ -1,9 +1,8 @@
 class_name GameMessage
 extends RefCounted
 ## Messages between client and server: types, build and validation helpers.
-## A message is a dictionary of JSON base types with the required field `typ`;
-## requests also carry `anfrage_id`. [method encode] and [method decode] are the
-## way over the wire: anything that doesn't fit gives "" or {}.
+## A message is a dictionary of JSON base types with the required field `typ`; requests also carry
+## `anfrage_id`. [method encode] and [method decode]: anything that doesn't fit gives "" or {}.
 
 const HALLO := "hallo"
 const WILLKOMMEN := "willkommen"
@@ -23,8 +22,7 @@ const KARTE_HOLEN := "karte_holen"
 const KARTE_STUECK := "karte_stueck"
 ## Cars and people from the server (TrafficCodec in `daten`).
 const VERKEHR := "verkehr"
-## Player ID in single player.
-const LOCAL_PLAYER := "lokal"
+const LOCAL_PLAYER := "lokal"  # player ID in single player
 
 ## Feldarten: Text, Ganzzahl, Kommazahl, Dictionary, Array.
 enum Kind { TEXT, WHOLE, NUMBER, MAP, LIST }
@@ -217,16 +215,7 @@ static func error(code: String, text: String, request: Dictionary = {}) -> Dicti
 ## Required fields of [param type], including account, chat and life messages.
 static func required_of(type: String) -> Dictionary:
 	var own: Dictionary = FIELDS.get(type, AccountMessage.FIELDS.get(type, {}))
-	return own if not own.is_empty() else _extra_of(type)
-
-
-static func _extra_of(type: String) -> Dictionary:
-	var shop: Dictionary = ShopMessage.FIELDS.get(type, NightMessage.FIELDS.get(type, {}))
-	var music: Dictionary = MusicMessage.FIELDS.get(type, WeatherMessage.FIELDS.get(type, shop))
-	var home: Dictionary = HomeMessage.FIELDS.get(type, music)
-	var life: Dictionary = LifeMessage.FIELDS.get(type, MobilMessage.FIELDS.get(type, home))
-	var pet: Dictionary = PetMessage.FIELDS.get(type, ResidentMessage.FIELDS.get(type, life))
-	return ChatMessage.FIELDS.get(type, TuningMessage.FIELDS.get(type, pet))
+	return own if not own.is_empty() else MessageFields.of(type)
 
 
 ## Optional fields of [param type] from all message classes.
@@ -239,6 +228,7 @@ static func optional_of(type: String) -> Dictionary:
 	out.merge(WeatherMessage.OPTIONAL.get(type, {}))
 	out.merge(PetMessage.OPTIONAL.get(type, {}))
 	out.merge(ResidentMessage.OPTIONAL.get(type, {}))
+	out.merge(ParkingMessage.OPTIONAL.get(type, {}))
 	return out
 
 

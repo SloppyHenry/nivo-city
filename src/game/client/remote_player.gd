@@ -20,11 +20,18 @@ var car: Node3D
 var car_model: PlayerCarModel
 ## Their phone while out; {} = put away.
 var phone: Dictionary = {}
+## Their place ([ServerPlace]); {} outdoors.
+var place: Dictionary = {}
 
 var _profile: Dictionary = {}
 var _color: Color
-## Whether [member car] is built as a taxi.
+## Last place below the ground, in the car or in the world.
+var _below := Vector3.ZERO
+## The car taken over from the traffic they drive ([TakenCar]); {} = their own.
+var taken: Dictionary = {}
+## Whether [member car] is built as a taxi, and as which car taken over.
 var _taxi := false
+var _built: Dictionary = {}
 ## Build plan of this player's car ([TuningRules]); shown while driving.
 var car_plan: Dictionary = {}
 var _shown_plan: Dictionary = {}
@@ -64,11 +71,52 @@ func show_profile(profile: Dictionary) -> void:
 	body.headphones.wear(int(profile.get("kopfhoerer", 0)) == 1, had and visible)
 
 
+## Takes over the report [param entry] ([method RemotePlayers.clean]) at [param time]. In a train
+## the place in the car is smoothed, not the one in the world.
+func report(time: float, entry: Dictionary, metro: MetroWorld) -> void:
+	var now: Dictionary = entry["place"]
+	var pos: Vector2 = entry["pos"]
+	var yaw: float = entry["yaw"]
+	if metro != null and MetroPlace.is_train(now):
+		var p := MetroPlace.spot(now)
+		pos = Vector2(p.x, p.z)
+		yaw -= metro.yaw_at(now)
+	if _frame_of(now) != _frame_of(place):
+		buffer = PoseBuffer.new()
+	place = now
+	buffer.add(time, pos, yaw)
+
+
+## Below the ground: on the stairs, the platform or in the moving car.
+func advance_below(time: float, delta: float, metro: MetroWorld) -> void:
+	var pose := buffer.sample(time)
+	if pose.is_empty():
+		return
+	_show_car(false)
+	body.phone.show_phone(phone)
+	var at: Vector2 = pose["pos"]
+	var y := MetroPlace.spot(place).y
+	if visible and absf(_below.y - y) < 1.0:
+		y = lerpf(_below.y, y, 1.0 - exp(-12.0 * delta))
+	var moved := Vector2(_below.x, _below.z).distance_to(at) if visible else 0.0
+	_below = Vector3(at.x, y, at.y)
+	var world := metro.pose_of(place, at, y, pose["yaw"])
+	position = world["at"]
+	rotation = Vector3(0.0, world["yaw"], 0.0)
+	visible = true
+	body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 and moved < 1.0 else 0.0)
+
+
+## Reports with the same frame can be smoothed into each other.
+static func _frame_of(p: Dictionary) -> String:
+	return str(p["gebaeude"], p["stock"]) if MetroPlace.is_train(p) else ""
+
+
 ## Places the figure at the smoothed position for time [param time]; [param road] gives the car height
 ## and tilt.
 ## [param ground]: ground height on foot (indoors the floor, see [member RemotePlayers.ground_y]).
 func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) -> void:
-	var pose := buffer.sample(time)
+	var pose := buffer.follow(time)
 	if pose.is_empty():
 		return
 	var driving := mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]
@@ -98,14 +146,15 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 
 func _show_car(driving: bool) -> void:
 	var taxi := mode == PlayerModeSwitch.Mode.TAXI
-	if driving and car != null and taxi != _taxi:
+	var wanted := {} if taxi else taken
+	if driving and car != null and (taxi != _taxi or wanted != _built or _changed_type()):
 		remove_child(car)
 		car.queue_free()
 		car = null
 	if driving and car == null:
-		_build_car(taxi)
+		_build_car(taxi, wanted)
 		_shown_plan = {}
-	if car_model != null and not _taxi and _shown_plan != car_plan:
+	if car_model != null and not _taxi and _built.is_empty() and _shown_plan != car_plan:
 		_shown_plan = car_plan.duplicate(true)
 		car_model.show_plan(car_plan)
 	body.visible = not driving
@@ -113,9 +162,16 @@ func _show_car(driving: bool) -> void:
 		car.visible = driving
 
 
-## Their own car in their color, or the taxi they ride in.
-func _build_car(taxi: bool) -> void:
+## Their own car is another one now ([TuningDesk]).
+func _changed_type() -> bool:
+	var own := not _taxi and _built.is_empty()
+	return own and car_model.model.typ != TuningRules.car_type(car_plan)
+
+
+## Their own car in their color, the one taken over [param other], or the taxi they ride in.
+func _build_car(taxi: bool, other: Dictionary) -> void:
 	_taxi = taxi
+	_built = other
 	car = Node3D.new()
 	car.name = "Auto"
 	car.visible = false
@@ -125,5 +181,7 @@ func _build_car(taxi: bool) -> void:
 	if taxi:
 		car_model.build(car, TaxiLook.COLOR, TaxiLook.TYPE)
 		TaxiLook.dress(car, car_model.model)
+	elif not other.is_empty():
+		car_model.build(car, Color.html(other["farbe"]), StringName(other["typ"]))
 	else:
-		car_model.build(car, _color)
+		car_model.build(car, _color, TuningRules.car_type(car_plan))

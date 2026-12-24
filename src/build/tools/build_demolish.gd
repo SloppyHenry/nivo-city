@@ -5,8 +5,8 @@ extends RefCounted
 ## only look at one sort. Dragging removes more of the same sort (houses, plants) as one undo
 ## step. What is hit, and how it goes, comes from [DemolishTargets].
 
-enum Mode { ALLES, GEBAEUDE, STRASSEN, GRUEN, WASSER, MARKEN }
-const NAMES: Array[String] = ["Alles", "Gebäude", "Straßen", "Grün", "Wasser", "Marken"]
+enum Mode { ALLES, GEBAEUDE, STRASSEN, GRUEN, WASSER, MARKEN, UBAHN }
+const NAMES: Array[String] = ["Alles", "Gebäude", "Straßen", "Grün", "Wasser", "Marken", "U-Bahn"]
 const TIPS: Array[String] = [
 	"Was unter dem Zeiger liegt; freie Stelle im Block: Block leeren",
 	"Nur Häuser; freie Stelle im Block: Block leeren",
@@ -14,6 +14,7 @@ const TIPS: Array[String] = [
 	"Pflanzen, Möbel und Deko im Kreis; Größe mit +/−",
 	"Flüsse, Seen und Bauwerke am Wasser",
 	"Haltepunkte, Starts, Orte und Zonen",
+	"Bahnhöfe und Strecken der U-Bahn",
 ]
 ## Finder names of [DemolishTargets] per mode, first hit wins.
 const FINDERS: Array = [
@@ -23,6 +24,7 @@ const FINDERS: Array = [
 	[&"plants"],
 	[&"water"],
 	[&"stop", &"start", &"place", &"zone"],
+	[&"metro"],
 ]
 
 var active := false
@@ -65,6 +67,7 @@ func set_active(on: bool) -> void:
 	active = on
 	bar.visible = on
 	_m.houses.keep_blocks = on
+	_show_metro()
 
 
 ## Tool actions of [ToolKeys].
@@ -108,9 +111,14 @@ func input(event: InputEvent) -> bool:
 
 func _on_mode(_mode: int) -> void:
 	radius.visible = modes.mode == Mode.GRUEN
+	_show_metro()
 	_m.dock.hints.refresh()
 	_m.dock.context.refit()
 	_refresh()
+
+
+func _show_metro() -> void:
+	_m.input_handler.metro.show_for_others(active and modes.mode == Mode.UBAHN)
 
 
 func _press() -> void:

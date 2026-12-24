@@ -109,4 +109,29 @@ the same scenes.
 - Never more than three flashes a second, whatever runs; "Blitzlicht reduzieren" turns them into
   a slow swell. Rust tests check both for every track of the clubs.
 - A lighting desk can override scene, color, speed, width and brightness (`desk.rs`,
-  `LightRig.set_desk`); all values are limited there. The desk itself does not exist yet.
+  `LightRig.set_desk`); all values are limited there. See below.
+- LED walls (`flaechen` next to the lamps: place, `rot`, `breite`, `hoehe`) show pictures from
+  `assets/textures/led` in three layers. `screen.rs` moves them: they glide, turn and grow a
+  little on the beat, but brightness changes by at most a tenth and never quickly.
+
+## Desks for light and sound
+
+Stands of the kinds `dj` (both), `lichtpult` (light) and `tonpult` (sound) in `nachtleben_json`
+are desks. Whoever takes the stand gets the controls (`StagePlay`, `StageCard`) and looks into
+the hall; without anybody there the show runs by itself.
+
+- The server decides (`StageDesk`, rules in `native/rust/src/show/console.rs`): only the player
+  at the stand may change it, the house must be open, every value is limited, at most 16 changes
+  a second. Leaving the place, the game or the house resets the desk.
+- Light: scene, color, brightness, movement, speed, haze, trusses (only with `hub_m` at the
+  lamps), strobe, blackout. Strobe lasts four seconds and needs a pause of four. The limits of
+  the light show for flashes stay in force, also with "Blitzlicht reduzieren".
+- Sound: loudness, bass, mids, highs, reverb, echo, filter. `HallSound` puts the music of the
+  house on the bus `Saal`; a limiter keeps it from getting louder than the music setting.
+  Players hear it only while they hear the music of the house.
+- Keys: 1-5 scene, space strobe, B blackout, R automatic, Esc or F leave. Pad: LB/RB scene,
+  X strobe, Y blackout, View automatic, B leave.
+- For games at a desk the server keeps the last 32 presses with their distance to the beat and
+  a rating (`StageDesk.presses`).
+- Checks: `tests/unit/test_stage_desk.gd`, `tools/dev/npc/pult.gd` (window) and
+  `tools/dev/npc/pult_zwei.sh` (two players).

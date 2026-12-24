@@ -128,6 +128,30 @@ A special place with a fade, from `innen/wohnen/<type>` with a furniture grid fr
 `zellen_json`. Furniture is stored in the save as a list `{teil, zelle, drehung}`. A furniture
 editor will follow (same idea as the build mode).
 
+**Controls of the furniture.** Doors swing, drawers slide, taps run, hob plates and ovens glow,
+devices turn, toilets flush. Which controls a piece has is read from its model by
+`tools/dev/furniture_parts.py` (`native/rust/src/leben/moebel_teile.json`; run it after changing
+models, `--check` reports a stale list). The server keeps in `teile` of the home state only the
+controls that stand differently from the model, so everyone in the home sees the same. Looking at
+a control chooses it (small dot, prompt with its name); R (R3 on the pad) goes on to the next one,
+for controls lying close together. A mirror beside the piece is one of the choices. A fridge gives
+its snack only while its door is open. Showers and tubs hold one player each; stepping out turns
+the shower off, a tub stays full until it is drained. F is for what the figure stands before and
+looks at: beside the door that may be the light switch, the car picture or the pet notice
+(`HomeUseAim.waits`).
+
+**Light switches.** Beside the entrance of the own apartment hangs a switch (uid `eingang`), five
+more kinds can be put up in the furnishing editor. A switch works for its room (the areas between
+own walls): all lamps in it and the room's own light. Dark rooms are listed in `dunkel`; the
+switch then shows a small orientation light.
+
+**Things in and on furniture.** Dishes, food, tools and laundry (`assets/models/innen/haushalt`,
+names `zb_*`) belong to a piece and never appear in the furnishing editor. Their places come from
+the models too (`resources/interiors/moebel_zubehoer.json`). What lies behind a door or in a drawer
+is drawn only while it is open, things beside a piece only where the floor is free.
+
+These controls work in the own apartment, not yet in apartments bought in other buildings.
+
 ## 8a. Apartments in every building
 
 Every door off the corridor of an upper floor is an apartment with a number plate (`floor.nr`).
@@ -135,9 +159,9 @@ Its address is `<house>#<floor>.<nr>` (house = `group/model@x,z`); everything el
 the address in Rust (`native/rust/src/interior/wohnung.rs`, `grundriss.rs`), so server and
 client always agree:
 
-- **Style by building group:** slums give small rooms with small windows (Kammer), old town and
-  courtyards high ceilings and tall narrow windows (Altbau), towers compact cuts with window bands,
-  houses generous rooms, skyscrapers open plans with glass from floor to ceiling.
+- **Style by building group:** slums give small rooms (Kammer), old town and courtyards high
+  ceilings (Altbau), towers compact cuts, houses generous rooms, skyscrapers open plans. The
+  windows are those of the facade (section 8c).
 - **Cut:** 1 to 4 rooms; a front band with bath, kitchen (sometimes open) and entrance, a cross
   hall, rooms along the windows. Door side, bath side and room widths vary per address. A test
   checks that every room of many cuts can be walked to.
@@ -200,10 +224,21 @@ so bars in front of the pane are visible from both sides and are built only once
 - **After changing a house model** run the tool, repair what it reports, then take over the new
   state with `-- schreiben`. This also writes the table below. Never raise the known counts just
   to pass the check.
-- **Table** `resources/interiors/fenster.json`: the facade windows of all houses with apartments,
-  per storey and unit of the model: direction, place, sill, size, bars, door, arch.
-  `FacadeNative.unit_windows` returns those of one unit from left to right as seen from inside,
-  the source for the plans of the apartments (not used by them yet).
+- **Table** `resources/interiors/fenster.json`: the facade windows of all houses with homes, per
+  storey and number of the home, already in the axes of its plan: wall (0 entrance, 1 x = width,
+  2 back, 3 x = 0), from where to where as shares of the wall, sill, width and height in clear
+  storey heights, bars, door, arch, frame (0 light, 1 dark, 2 wood). A window band that runs past
+  several homes is divided among them. The table is built into the Rust library
+  (`interior/ausblick.rs`), so **rebuild the library after writing it**.
+- **Plans of the apartments** (`interior/wandfenster.rs`): a home keeps its size and rooms and
+  gets the windows of its part of the facade: same wall, number, order, shape, bars and frame,
+  all enlarged by the ratio of the clear heights. A window that would sit on an inner wall moves
+  beside it, windows that would touch move apart, a band runs on behind inner walls. In front of
+  a balcony there is a door; it stays shut. Buildings without any pane on the facade (container
+  houses) keep the windows by style.
+- **Furniture in front of windows** (`leben/einrichtung_fenster.rs`): only curtains may hang in
+  front of a window. Pieces that covered a new window when the owner walks in move aside on their
+  wall, else to another wall, else into the storage. What stands on the floor stays.
 
 ## 9. Code
 
@@ -230,6 +265,9 @@ so bars in front of the pane are visible from both sides and are built only once
 | `interior_body.gd` | The figure inside (sphere sliding along walls, ground by ray), camera in front of walls |
 | `interior_city_shell.gd` | Switches one MultiMesh instance of the city shell off and back on |
 | `interior_home.gd`, `home_place.gd` | Own apartment with a fade (data in `wohnungen.json`), its place in the city |
+| `home_use.gd`, `home_use_pick.gd`, `home_use_choice.gd`, `home_use_aim.gd`, `home_use_look.gd` | Using furniture: nearest piece, its controls, the one in view or chosen with R / R3, prompt, poses |
+| `home_parts.gd`, `home_lights.gd` | Moving and switched parts of a piece; light switches and dark rooms |
+| `home_goods.gd`, `home_bath.gd` | Things in and on furniture; shower, tub and steam |
 | `home_window.gd` | View out of the windows of the own apartment |
 | `interior_flats.gd`, `flat_doors.gd`, `flat_info.gd`, `interior_flat_model.gd` | Apartments of all buildings: doors, plates, offer, entering at the real place |
 | `src/game/server/flat_desk.gd` | Buying, own use, renting out, selling; who owns what in a house |

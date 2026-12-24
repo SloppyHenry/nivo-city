@@ -82,11 +82,18 @@ pub struct Lamp {
     /// Place in its row and lamps of that kind in the row.
     pub index: usize,
     pub count: usize,
+    /// How far down the truss can bring it (m).
+    pub lift: f32,
     /// Sign of the tilt that leads to the middle of the room.
     pub inward: f32,
 }
 
 impl Lamp {
+    /// Where it hangs with the trusses lowered by `rig` (0..1).
+    pub fn at(&self, rig: f32) -> Vec3 {
+        [self.pos[0], self.pos[1] - self.lift * rig, self.pos[2]]
+    }
+
     /// -0.5..0.5 along the row.
     pub fn spread(&self) -> f64 {
         (self.index as f64 + 0.5) / self.count.max(1) as f64 - 0.5
@@ -130,6 +137,8 @@ struct RawLamp {
     reihe: String,
     #[serde(default)]
     folge: i64,
+    #[serde(default)]
+    hub_m: f32,
 }
 
 #[derive(Deserialize)]
@@ -190,6 +199,7 @@ impl Rig {
                 },
                 index: row.clone().filter(|(_, o)| o.folge < l.folge).count(),
                 count: row.count(),
+                lift: l.hub_m.clamp(0.0, 30.0),
                 inward: if dot(basis[2], way) < 0.0 { -1.0 } else { 1.0 },
             });
         }

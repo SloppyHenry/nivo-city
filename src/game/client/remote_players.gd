@@ -11,6 +11,10 @@ const MAX_PROFILES := 64
 ## Ground height of figures on foot: indoors the own floor (other players only exist
 ## in the same place), set by [InteriorGame].
 var ground_y := 0.0
+## The subway; null without.
+var metro: MetroWorld = null
+## Concert arenas: their floors lie on several levels.
+var halls: Array[ArenaHall] = []
 var _figures: Dictionary[String, RemotePlayer] = {}
 ## Profile per ID, even before the figure is visible.
 var _profiles: Dictionary[String, Dictionary] = {}
@@ -37,9 +41,12 @@ func show_players(list: Array) -> void:
 			figure.phone = _phones.get(id, {})
 			_figures[id] = figure
 			add_child(figure)
+		if _figures[id].mode != int(entry["mode"]):
+			_figures[id].buffer.clear()
 		_figures[id].mode = entry["mode"]
+		_figures[id].taken = entry["taken"]
 		_figures[id].water.report(entry["posture"], entry["height"])
-		_figures[id].buffer.add(now, entry["pos"], entry["yaw"])
+		_figures[id].report(now, entry, metro)
 	for id: String in _figures.keys():
 		if not seen.has(id):
 			_figures[id].queue_free()
@@ -101,7 +108,7 @@ func count() -> int:
 	return _figures.size()
 
 
-## Validated entry {id, name, pos, yaw, mode}; {} if it is unusable.
+## Validated entry {id, name, pos, yaw, mode, taken, …}; {} if it is unusable.
 static func clean(raw: Variant) -> Dictionary:
 	if not raw is Dictionary:
 		return {}
@@ -117,6 +124,8 @@ static func clean(raw: Variant) -> Dictionary:
 		"pos": Vector2(spot["x"], spot["z"]),
 		"yaw": spot["yaw"],
 		"mode": spot["modus"],
+		"place": spot.get("ort", {}),
+		"taken": TakenCar.clean(d.get("wagen")),
 		"posture": clampi(int(d.get("haltung", -1)), -1, AvatarSwim.Posture.DIVE),
 		"height": float(d["hoehe"]) if d.get("hoehe") is float or d.get("hoehe") is int else NAN,
 	}
@@ -126,7 +135,16 @@ func _process(delta: float) -> void:
 	var time := _now() - DELAY
 	var road := _road()
 	for figure_node: RemotePlayer in _figures.values():
-		figure_node.advance(time, delta, road, ground_y)
+		if metro != null and MetroPlace.is_metro(figure_node.place):
+			figure_node.advance_below(time, delta, metro)
+		else:
+			figure_node.advance(time, delta, road, _ground_of(figure_node))
+
+
+func _ground_of(figure: RemotePlayer) -> float:
+	var hall := ArenaHall.at(halls, figure.position)
+	var y := NAN if hall == null else hall.floor_under(figure.position)
+	return ground_y if is_nan(y) else y
 
 
 ## The city's roadway next to this node; null without a city (everything flat).

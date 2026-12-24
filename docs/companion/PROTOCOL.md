@@ -72,6 +72,7 @@ The server sends `zustand` with `profil`, `geld`, `uhr`, `leben`, `handy`, `musi
 | `handy_geaendert` | Phone settings changed |
 | `zustand` | Full snapshot again, e.g. when the player joins with the PC |
 | `musik_stand` | The music player changed or the next track started (`musik`, see docs/concepts/MUSIK.md) |
+| `kino_stand` | The cinema hall the character sits in changed (`kino`, `{}` outside, see docs/concepts/KINO.md) |
 | `haustier_stand` | A pet was adopted, fed, renamed, taken along, left at home or given away (also in the game) |
 
 Events reach all devices of the account. Replace the whole section you receive. `anfrage_id` in
@@ -113,10 +114,12 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 | `wohnung_pruefen` | `aktion`, `adresse?` as for `wohnung_aendern`; nothing changes (answered with `wohnung_pruefung` `{ergebnis: {fehler, kosten, erstattung}}`, `fehler` `""` = fine, only to this app) |
 | `moebel_katalog_holen` | – (answered with `moebel_katalog` `{katalog: {angebote, max_menge, farben, lager}}`, only to this app; see below) |
 | `wohnungen_holen` | – (answered with `wohnungen_liste` `{liste: [{adresse, name, typ, stand, einrichtbar}]}`, only to this app; bought apartments in state `selbst`/`leer` are `einrichtbar`) |
-| `moebel_nutzen` | `besitzer` (`""` = own), `uid`, `adresse?`; or `sender` (station id of the home's radios, `uid` `""`). From the phone the owner only switches lamps, TVs and radios; sitting, sleeping and the fridge need the player inside. Answered with `moebel_genutzt` `{besitzer, uid, wirkung, text}` (`wirkung`: `sitzen`, `schlafen`, `aufstehen`, `an`, `aus`, `snack`, `spiegel`, `sender`) and `wohnung_stand` |
+| `moebel_nutzen` | `besitzer` (`""` = own), `uid`, `adresse?`; `teil?` presses one control of the piece (door, tap, plate, light switch) and needs the player inside, `uid` `eingang` is the switch beside the entrance; or `sender` (station id of the home's radios, `uid` `""`). From the phone the owner only switches lamps, TVs and radios; sitting, sleeping and the fridge need the player inside. Answered with `moebel_genutzt` `{besitzer, uid, wirkung, text}` (`wirkung`: `sitzen`, `schlafen`, `aufstehen`, `an`, `aus`, `snack`, `spiegel`, `sender`, `duschen`, `baden`, `auf`, `zu`, `gedrueckt`, `licht_an`, `licht_aus`) and `wohnung_stand` |
 | `besuch` | `aktion`: `klingeln` `{besitzer}`, `einlassen` `{besucher}` (door opener and invitation, 30 min), `recht` `{wert: nur_ich / kontakte / alle}`, `bewerten` `{besitzer, wert: "1"…"5"}` (after a visit). News `besuch_stand` `{besuch: {besitzer, besitzer_name, haus, ergebnis, besucher, besucher_name, recht}}` (`ergebnis`: `wartet`, `klingelt`, `herein`, `eingelassen`, `recht`, `bewertet`) goes to visitor and owner, also to the app |
 | `musik_aendern` | `aenderung` `{aktion, …}` (docs/concepts/MUSIK.md); answered with `musik_stand`, also sent to the PC |
 | `musik_katalog_holen` | – (answered with `musik_katalog` `{katalog: {basis_url, sender, titel}}`, only to this app) |
+| `kino_holen` | – (answered with `kino_stand`) |
+| `kino_aendern` | `aenderung` `{aktion, …}` (docs/concepts/KINO.md); answered with `kino_stand` to everybody in the hall. The phone cannot enter or leave: `betreten`, `verlassen`, `gemeldet` and `fehler` are refused |
 | `haustier_holen` | – (answered with `haustier_stand`) |
 | `haustier_aendern` | `tier` (id), `aktion` (`fuettern`, `umbenennen`, `aufenthalt`), `wert?`: the item for `fuettern` (`tierfutter` default, `leckerli`), the new name, or `daheim`/`dabei`; answered with `zustand` and `haustier_stand` |
 | `laeden_holen` | – (answered with `laeden`, only to this app; see below) |
@@ -125,7 +128,7 @@ All carry `anfrage_id` (integer). `spieler_id` is set by the server and may be o
 `wohnung_aendern` also carries the round-2 actions (no new request types; the game checks every one): `vorlage_speichern` `{name}`, `vorlage_anwenden` `{name | paket, kaufen?, probe?}` (takes from the storage, lists what is missing with its price, buys on `kaufen`), `vorlage_loeschen` `{name}`, `vorlage_teilen` `{name, an}` (contacts only), `paket_kaufen` `{paket}`; mood: `licht` `{uid, farbe, hell}` (colours `warm kalt pink cyan violett gruen gelb`, brightness 10–100), `schild` `{uid, text, farbe}` (1–16 characters, block list checked in the game), `szene` `{name}` (`abend`, `party`, `aus` or an own one), `szene_speichern` `{name}`; collecting: `tageskauf` `{teil}` (a piece of today's offer at 75 %, once per day; the game sets the day). `stand` then also holds `licht`, `schilder`, `szenen`, `szene`, `vorlagen`, `bericht`, `wohnwert` (with the part `haustier`) and `sammlung` `{tagesangebot, stile, besessen, gesamt, trophaeen}`. Reaching a furnishing goal may deliver a reward piece into the storage (`ziele[].stueck`).
 
 Errors: `{"typ":"fehler","code","text","anfrage_id"?}` with codes `ungueltig`, `verboten`,
-`zu_viele`, `leben`, `voll`, `markt`, `tier`, `laden`.
+`zu_viele`, `leben`, `voll`, `markt`, `tier`, `laden`, `kino`.
 
 Limits per connection: 5 requests/s (bursts of 15), 4096 bytes, 4 connections per account.
 

@@ -42,6 +42,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="SubViewport" type="SubViewport" parent="."]
+audio_listener_enable_3d = true
 unique_name_in_owner = true
 msaa_3d = 0
 use_occlusion_culling = true

@@ -1,153 +1,154 @@
-//! Table of the facade windows of all houses with apartments
-//! (`resources/interiors/fenster.json`), so the plan of an apartment can take its windows
-//! from the facade without loading the model. One line per model: a list of storeys, each a
-//! list of windows or the number of an earlier storey that looks the same.
+//! Table of the facade windows of all houses with homes (`resources/interiors/fenster.json`),
+//! so the plan of a home can take its windows from the facade without loading the model
+//! (`interior/ausblick.rs` reads it). One line per model: a list of storeys, each {number of
+//! the home: windows} or the number of an earlier storey that looks the same.
+
+use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
+use super::einheiten::{self, Art, Einheit};
 use super::fenster::{Fenster, Status};
-use super::haus::{Haus, quer};
-use super::{V3, dot, form, plus, rund};
+use super::haus::Haus;
+use super::{V3, form, plus};
+use crate::interior::ausblick::{Fassadenfenster, HINTEN, LINKS, RECHTS, VORN};
 
-/// A window without a room behind it belongs to an apartment this close (m).
-const NAH: f64 = 3.0;
+/// Distance of the samples along a window that may belong to several homes, and the least
+/// width of the part a home gets.
+const SCHRITT: f64 = 0.25;
+const TEIL: f64 = 0.4;
+/// Floor slab with ceiling: the storey height less the clear height.
+const DECKE: f64 = 0.35;
 
-/// A facade window of one storey, Godot axes of the model.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Eintrag {
-    /// Unit of the model it belongs to (extra `raeume`), "" = hallway, shop or none.
-    pub einheit: String,
-    /// Outward direction in x and z.
-    pub n: [f64; 2],
-    /// Middle on the facade in x and z.
-    pub ort: [f64; 2],
-    /// Lower edge above the floor of the storey.
-    pub bruestung: f64,
-    pub breite: f64,
-    pub hoehe: f64,
-    /// Upright and lying bars.
-    pub sprossen: [usize; 2],
-    /// Balcony door.
-    pub tuer: bool,
-    /// Arched or stepped top.
-    pub bogen: bool,
-}
-
-impl Eintrag {
-    fn neu(haus: &Haus, w: &Fenster) -> Eintrag {
-        let b = form::von_aussen(haus, w);
-        let m = w.mitte();
-        Eintrag {
-            einheit: einheit(haus, w),
-            n: [rund(w.n[0]), rund(w.n[2])],
-            ort: [rund(m[0]), rund(m[2])],
-            bruestung: rund(w.lo[1] - haus.boeden[w.etage]),
-            breite: rund(w.hi[0] - w.lo[0]),
-            hoehe: rund(w.hi[1] - w.lo[1]),
-            sprossen: b.sprossen,
-            tuer: form::bodentief(haus, w) && form::am_balkon(haus, w),
-            bogen: b.bogen(),
-        }
-    }
-
-    fn json(&self) -> Value {
-        json!([
-            self.einheit,
-            self.n[0],
-            self.n[1],
-            self.ort[0],
-            self.ort[1],
-            self.bruestung,
-            self.breite,
-            self.hoehe,
-            self.sprossen[0],
-            self.sprossen[1],
-            u8::from(self.tuer),
-            u8::from(self.bogen)
-        ])
-    }
-
-    fn lesen(v: &Value) -> Option<Eintrag> {
-        let z = |i: usize| v[i].as_f64();
-        Some(Eintrag {
-            einheit: v[0].as_str()?.to_string(),
-            n: [z(1)?, z(2)?],
-            ort: [z(3)?, z(4)?],
-            bruestung: z(5)?,
-            breite: z(6)?,
-            hoehe: z(7)?,
-            sprossen: [z(8)? as usize, z(9)? as usize],
-            tuer: z(10)? > 0.0,
-            bogen: z(11)? > 0.0,
-        })
-    }
-
-    /// Sorted as seen from inside: side by side, on every side from left to right.
-    fn folge(&self) -> [i64; 3] {
-        let n: V3 = [self.n[0], 0.0, self.n[1]];
-        // From inside, right is the other way round.
-        let x = -dot(quer(n), [self.ort[0], 0.0, self.ort[1]]);
-        let winkel = n[0].atan2(-n[2]).to_degrees().rem_euclid(360.0);
-        let ganz = |v: f64| (v * 100.0).round() as i64;
-        [ganz(winkel), ganz(x), ganz(self.bruestung)]
-    }
-}
-
-/// The unit whose room lies behind `w`, else the closest one on the storey.
-fn einheit(haus: &Haus, w: &Fenster) -> String {
-    let p = plus(w.mitte(), w.n, -0.6);
-    if let Some(r) = haus.raum(p, 0.15) {
-        return r.einheit.clone();
-    }
-    haus.raeume
-        .iter()
-        .filter(|r| r.etage == w.etage)
-        .map(|r| {
-            let [x0, z0, x1, z1] = r.rect;
-            let dx = (x0 - p[0]).max(p[0] - x1).max(0.0);
-            let dz = (z0 - p[2]).max(p[2] - z1).max(0.0);
-            (dx.hypot(dz), r)
-        })
-        .filter(|(d, _)| *d <= NAH)
-        .min_by(|a, b| a.0.total_cmp(&b.0))
-        .map(|(_, r)| r.einheit.clone())
-        .unwrap_or_default()
+fn rund(v: f64) -> f64 {
+    (v * 1000.0).round() / 1000.0 + 0.0
 }
 
 /// The table line of a house: every window of its facade that is not closed on purpose.
-pub fn zeile(haus: &Haus, liste: &[Fenster]) -> Value {
-    let mut etagen: Vec<Vec<Eintrag>> = vec![Vec::new(); haus.boeden.len()];
-    for w in liste {
-        if !matches!(w.status, Status::NurInnen | Status::Blind) {
-            etagen[w.etage].push(Eintrag::neu(haus, w));
-        }
-    }
-    for e in &mut etagen {
-        e.sort_by_key(|e| (e.folge(), e.einheit.clone()));
-    }
+pub fn zeile(haus: &Haus, art: &Art, liste: &[Fenster]) -> Value {
+    let etagen: Vec<BTreeMap<String, Value>> = (0..haus.boeden.len())
+        .map(|i| {
+            let homes = einheiten::einheiten(haus, art, i, umriss(liste, i));
+            let mut je: BTreeMap<i64, Vec<Fassadenfenster>> =
+                homes.iter().map(|e| (e.nr, Vec::new())).collect();
+            let hier = liste.iter().filter(|w| w.etage == i);
+            for w in hier.filter(|w| !matches!(w.status, Status::NurInnen | Status::Blind)) {
+                for (e, strecke) in teile(haus, art, &homes, w) {
+                    je.entry(e.nr)
+                        .or_default()
+                        .push(eintrag(haus, e, w, strecke));
+                }
+            }
+            je.into_iter()
+                .map(|(nr, mut f)| {
+                    f.sort_by(|a, b| {
+                        let folge = |f: &Fassadenfenster| [f.wand as f64, f.anteil[0], f.unten];
+                        folge(a).partial_cmp(&folge(b)).expect("numbers")
+                    });
+                    (
+                        nr.to_string(),
+                        f.iter().map(Fassadenfenster::json).collect(),
+                    )
+                })
+                .collect()
+        })
+        .collect();
     let zeilen =
         etagen
             .iter()
             .enumerate()
             .map(|(i, e)| match etagen[..i].iter().position(|f| f == e) {
                 Some(gleich) => json!(gleich),
-                None => e.iter().map(Eintrag::json).collect(),
+                None => json!(e),
             });
     zeilen.collect()
 }
 
-/// Windows of `einheit` on storey `etage` from the table line `zeile`, from left to right as
-/// seen from inside. Units of the model are named per storey, so equal storeys may be shared.
-pub fn fenster(zeile: &Value, etage: usize, einheit: &str) -> Vec<Eintrag> {
-    let mut e = &zeile[etage];
-    // Numbers may come back from Godot's JSON as floats.
-    if let Some(gleich) = e.as_f64() {
-        e = &zeile[gleich as usize];
+/// Outline of storey `etage` by its windows; none unless they look in all four directions.
+fn umriss(liste: &[Fenster], etage: usize) -> Option<[f64; 4]> {
+    let mut r = [
+        f64::INFINITY,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    for w in liste.iter().filter(|w| w.etage == etage) {
+        for (k, n) in [w.n[0], w.n[2]].into_iter().enumerate() {
+            if n < -0.99 {
+                r[k] = r[k].min(-w.ab);
+            } else if n > 0.99 {
+                r[k + 2] = r[k + 2].max(w.ab);
+            }
+        }
     }
-    e.as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Eintrag::lesen)
-        .filter(|w| w.einheit == einheit)
-        .collect()
+    r.iter().all(|v| v.is_finite()).then_some(r)
+}
+
+/// The homes behind a window with the stretch each one has (along `quer(n)`): a window band
+/// may run past several of them.
+fn teile<'a>(
+    haus: &Haus,
+    art: &Art,
+    homes: &'a [Einheit],
+    w: &Fenster,
+) -> Vec<(&'a Einheit, [f64; 2])> {
+    let (lo, hi) = (w.lo[0], w.hi[0]);
+    let n = ((hi - lo) / SCHRITT).ceil().max(1.0) as usize;
+    let breit = (hi - lo) / n as f64;
+    let mitte = (w.lo[1] + w.hi[1]) * 0.5;
+    let mut out: Vec<(&Einheit, [f64; 2])> = Vec::new();
+    for i in 0..n {
+        let a = lo + breit * i as f64;
+        let p = plus(w.punkt(a + breit * 0.5, mitte), w.n, -0.6);
+        let Some(e) = einheiten::dahinter(haus, art, homes, p) else {
+            continue;
+        };
+        match out.last_mut() {
+            Some((f, s)) if f.nr == e.nr && a - s[1] < breit * 0.5 => s[1] = a + breit,
+            _ => out.push((e, [a, a + breit])),
+        }
+    }
+    out.retain(|(_, s)| s[1] - s[0] >= TEIL.min(hi - lo) - 1e-6);
+    out
+}
+
+/// The part `strecke` of window `w` as home `e` sees it.
+fn eintrag(haus: &Haus, e: &Einheit, w: &Fenster, strecke: [f64; 2]) -> Fassadenfenster {
+    let flach = |v: V3| [v[0], v[2]];
+    let mal = |a: [f64; 2], b: [f64; 2]| a[0] * b[0] + a[1] * b[1];
+    let (n, [quer_a, tief_a]) = (flach(w.n), e.achsen());
+    let (nx, nz) = (mal(n, quer_a), mal(n, tief_a));
+    let (wand, achse) = if nz.abs() >= nx.abs() - 1e-6 {
+        (if nz > 0.0 { HINTEN } else { VORN }, quer_a)
+    } else {
+        (if nx > 0.0 { RECHTS } else { LINKS }, tief_a)
+    };
+    let [a, c] = e.strecke(achse);
+    let lage = strecke.map(|x| {
+        let p = mal(flach(w.punkt(x, 0.0)), achse);
+        ((p - a) / (c - a).max(0.1)).clamp(0.0, 1.0)
+    });
+    let bild = form::von_aussen(haus, w);
+    let ganz = (strecke[1] - strecke[0]) / (w.hi[0] - w.lo[0]);
+    let felder = (bild.sprossen[0] + 1) as f64 * ganz;
+    let hoch = lichte(haus, w.etage);
+    Fassadenfenster {
+        wand,
+        anteil: [lage[0].min(lage[1]), lage[0].max(lage[1])].map(rund),
+        unten: rund((w.lo[1] - haus.boeden[w.etage]) / hoch),
+        breite: rund((strecke[1] - strecke[0]) / hoch),
+        hoehe: rund((w.hi[1] - w.lo[1]) / hoch),
+        sprossen: [felder.round().max(1.0) as usize - 1, bild.sprossen[1]],
+        tuer: form::bodentief(haus, w) && form::am_balkon(haus, w),
+        bogen: bild.bogen(),
+        rahmen: form::rahmen(haus, w),
+    }
+}
+
+/// Clear height of a storey; the topmost one counts like the one below.
+fn lichte(haus: &Haus, etage: usize) -> f64 {
+    let b = &haus.boeden;
+    let i = etage.min(b.len().saturating_sub(2));
+    let hoch = if b.len() < 2 { 3.0 } else { b[i + 1] - b[i] };
+    (hoch - DECKE).max(1.5)
 }

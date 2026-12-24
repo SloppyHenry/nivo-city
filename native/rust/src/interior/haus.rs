@@ -4,9 +4,11 @@
 //! directions: the even ones start in the front band and arrive at the back, the odd
 //! ones the other way round, so one never stands in the stairwell of the other.
 
+use super::ausblick::{self, LINKS, RECHTS};
 use super::grundriss::{Grundriss, KUECHE, MOEBEL, P, T};
-use super::layout::{CEILING, FLOOR, GLASS, PARTITION, SLAB, WALL};
+use super::layout::{CEILING, FLOOR, PARTITION, SLAB};
 use super::masse::Masse;
+use super::wandfenster;
 use super::wohnung::{Stil, Zuschnitt};
 
 /// Depth of a tread, highest riser.
@@ -90,11 +92,6 @@ fn ebene(g: &mut Grundriss, z: &Zuschnitt, t: &Treppe, lv: usize) {
     if !hoch {
         g.b([0.0, oy + h - 0.1, 0.0], [w, oy + h, d], CEILING);
     }
-    g.wand_z(T * 0.5, T, d - T, T, WALL);
-    g.wand_z(w - T * 0.5, T, d - T, T, WALL);
-    let tuer = (lv == 0).then_some(g.tuer_x);
-    fenster(g, z.stil, 0.0, tuer);
-    fenster(g, z.stil, d - T, None);
     if hoch {
         lauf(g, t, lv);
     }
@@ -102,8 +99,33 @@ fn ebene(g: &mut Grundriss, z: &Zuschnitt, t: &Treppe, lv: usize) {
     g.raum("Flur", [mx.0, t.s0, mx.1, t.s1]);
     if lv == 0 {
         erdgeschoss(g, z, t);
-        return;
+    } else {
+        obergeschoss(g, t, lv, mx);
     }
+    aussen(g, z, t, lv);
+}
+
+/// Outer walls of level [lv]: windows of the facade, else by style.
+fn aussen(g: &mut Grundriss, z: &Zuschnitt, t: &Treppe, lv: usize) {
+    let erfunden;
+    let liste = match z.ausblick {
+        Some(a) => a.fenster(lv),
+        None => {
+            erfunden = ausblick::nach_stil(z.stil, g.breite - 2.0 * T, g.y1() - g.y0());
+            &erfunden
+        }
+    };
+    // No window behind the flight going up from here.
+    let seite = if lv.is_multiple_of(2) { LINKS } else { RECHTS };
+    let lauf = [(seite, [t.s0, t.s1])];
+    let versperrt = if lv + 1 < z.etagen { &lauf[..] } else { &[] };
+    let halb = g.m.tuer * 0.5;
+    let tuer = (lv == 0).then_some([g.tuer_x - halb, g.tuer_x + halb]);
+    wandfenster::waende(g, liste, tuer, versperrt);
+}
+
+fn obergeschoss(g: &mut Grundriss, t: &Treppe, lv: usize, mx: (f64, f64)) {
+    let (w, d) = (g.breite, g.tiefe);
     // A band is a landing if a flight arrives or leaves there, else it holds two rooms.
     let vorne_frei = !lv.is_multiple_of(2);
     let (vorne, hinten) = if vorne_frei {
@@ -211,47 +233,9 @@ fn gelaender(g: &mut Grundriss, t: &Treppe, lv: usize, h0: f64, h1: f64) {
     );
 }
 
-/// Outer wall along x at z..z+T with windows per style and the front door if given.
-fn fenster(g: &mut Grundriss, stil: Stil, z: f64, tuer: Option<f64>) {
-    let (y0, y1) = (g.y0(), g.y1());
-    let (bruestung, sturz, breit, abstand): (f64, f64, f64, f64) = match stil {
-        Stil::Kammer => (1.1, 2.4, 1.1, 3.0),
-        Stil::Altbau => (0.8, 3.0, 1.3, 2.3),
-        Stil::Glas => (0.1, 3.0, 2.9, 3.4),
-        _ => (0.8, 2.6, 1.6, 2.8),
-    };
-    let (sill, head) = (y0 + bruestung, (y0 + sturz).min(y1 - 0.1));
-    let (a, c) = (T, g.breite - T);
-    let k = ((c - a) / abstand).floor().max(1.0) as usize;
-    let mut cuts: Vec<(f64, f64, bool)> = (0..k)
-        .map(|i| {
-            let m = a + (c - a) * (i as f64 + 0.5) / k as f64;
-            (m - breit * 0.5, m + breit * 0.5, false)
-        })
-        .collect();
-    if let Some(tx) = tuer {
-        let (l, r) = (tx - g.m.tuer * 0.5, tx + g.m.tuer * 0.5);
-        cuts.retain(|c| c.1 < l - 0.3 || c.0 > r + 0.3);
-        cuts.push((l, r, true));
-        cuts.sort_by(|p, q| p.0.total_cmp(&q.0));
-    }
-    let mut at = a;
-    for (l, r, door) in cuts {
-        g.b([at, y0, z], [l, y1, z + T], WALL);
-        if door {
-            g.b([l, y0 + g.m.tuer_h, z], [r, y1, z + T], WALL);
-        } else {
-            g.b([l, y0, z], [r, sill, z + T], WALL);
-            g.b([l, sill, z], [r, head, z + T], GLASS);
-            g.b([l, head, z], [r, y1, z + T], WALL);
-        }
-        at = r;
-    }
-    g.b([at, y0, z], [c, y1, z + T], WALL);
-}
-
 #[cfg(test)]
 mod tests {
+    use super::super::layout::GLASS;
     use super::super::masse::MASSE;
     use super::super::wohnung::{adresse, zuschnitt};
     use super::*;

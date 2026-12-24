@@ -25,6 +25,24 @@ func test_the_notice_opens_the_pet_screen() -> void:
 	assert_true(_taken(Vector3(1.2, 0, 1.0), pet, pet), "a faced pet nearer than the door")
 
 
+## The picture of the garage hangs 0.8 m beside the notice: F belongs to what is looked at.
+func test_the_garage_picture_only_counts_when_faced() -> void:
+	var picture := Vector3(WorkshopSpot.beside(4.0, 1.0), 1.5, 0.0)
+	assert_eq(picture.x, WorkshopSpot.SIDE_M)
+	assert_eq(WorkshopSpot.beside(1.0, 4.0), -WorkshopSpot.SIDE_M, "no wall on the right")
+	assert_eq(WorkshopSpot.beside(1.6, 1.4), 1.6, "narrow room")
+	for x: float in [1.2, 1.6, 2.0]:
+		var at := Vector3(x, 0, 1.0)
+		var reach := WorkshopSpot.REACH
+		var facing := WorkshopSpot.FACING
+		for look: Vector3 in [NOTICE, picture]:
+			var yaw := atan2(look.x - at.x, look.z - at.z)
+			var to := Vector2(picture.x - at.x, picture.z - at.z).normalized()
+			var aimed := Vector2(sin(yaw), cos(yaw)).dot(to) >= facing
+			assert_true(at.distance_to(Vector3(picture.x, 0, 0)) <= reach)
+			assert_eq(aimed, look == picture, "from x %.1f" % x)
+
+
 func test_away_from_the_door_a_pet_need_not_be_faced() -> void:
 	var at := Vector3(3.0, 0, 3.0)
 	assert_true(_taken(at, at + Vector3.BACK, at + Vector3.FORWARD), "behind the figure")

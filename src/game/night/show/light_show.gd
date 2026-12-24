@@ -15,6 +15,8 @@ var client: GameClient
 ## Position (ms) at which this PC hears a track, -1 if it doesn't ([method RadioPlayer.heard_ms]):
 ## players start the same programme some 100 ms apart, but the light must hit the beat.
 var heard: Callable = func(_title: String) -> int: return -1
+## What a desk sets in the house (JSON for [method LightRig.set_desk]), "" = automatic.
+var desk: Callable = func(_house: String) -> String: return ""
 ## Scene shown now, "" without a show.
 var scene := ""
 var _rig: LightRig
@@ -23,6 +25,7 @@ var _venue: NightVenues.Venue
 var _bare: Dictionary[String, bool] = {}
 var _idle: Dictionary = {}
 var _title := ""
+var _wish := ""
 ## Position in the track (ms) minus the local clock.
 var _offset := 0
 var _until := 0.0
@@ -39,6 +42,10 @@ func _process(delta: float) -> void:
 		_choose()
 	if _rig == null:
 		return
+	var wish: String = desk.call(_venue.id)
+	if wish != _wish:
+		_wish = wish
+		_rig.set_desk(wish)
 	var gentle := Settings.data.display.reduce_flashing
 	var quality := Settings.data.graphics.light_quality
 	scene = _rig.show_moment(_title, Time.get_ticks_msec() + _offset, gentle, quality)
@@ -95,4 +102,5 @@ func _drop() -> void:
 		_rig.queue_free()
 	_rig = null
 	_venue = null
+	_wish = ""
 	scene = ""

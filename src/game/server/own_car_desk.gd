@@ -33,7 +33,10 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		MobilMessage.AUTO_EINSTEIGEN:
 			# A borrowed car (or a refused own one) leaves the own car where it stands.
 			player.borrowed_car = true
+			player.boarding = 0
+			_take_over(core, msg, player)
 			if int(msg["eigen"]) == 0:
+				player.boarding = MovementThrottle.MAX_WAITING
 				return []
 			result = OwnCarRules.board(player.leben, player.position, now)
 		MobilMessage.AUTO_ABSTELLEN:
@@ -48,12 +51,22 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [GameMessage.error(ERR_CAR, LifeDesk.UNAVAILABLE_TEXT, msg)]
 	if str(result.get("fehler", "")).is_empty() and str(msg["typ"]) == MobilMessage.AUTO_EINSTEIGEN:
 		player.borrowed_car = false
+		player.boarding = MovementThrottle.MAX_WAITING
+		player.taken_car = {}
 	return _taken(core, msg, player, result)
 
 
 ## After an accepted position: a car that is neither driven nor parked (join, lost connection)
 ## is parked where it was last seen, a brand-new one at a free kerb spot.
+## Reports on foot that were still waiting when the player got in ([MovementThrottle]) do not
+## count as having got out again.
 static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
+	if _in_car(player):
+		player.boarding = 0
+	elif player.boarding > 0:
+		player.boarding -= 1
+		return []
+	_leave_standing(core, player)
 	if player.borrowed_car and not _in_car(player) and player.last_mode != _AUTO:
 		player.borrowed_car = false
 	var own := OwnCarRules.car(player.leben)
@@ -67,6 +80,25 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 	core.profiles.add(LifeDesk.take(core, player, result))
 	core.profiles.changed(player, core.online())
 	return []
+
+
+## Notes the car taken over from the traffic that [param msg] names ([TakenCar]).
+static func _take_over(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> void:
+	player.taken_car = TakenCar.clean(msg.get("wagen")) if int(msg["eigen"]) == 0 else {}
+	if int(msg.get("wieder", 0)) == 1 and not player.left_car.is_empty():
+		player.left_car = {}
+		core.profiles.changed(player, core.online())
+
+
+## Out of a car taken over: it stands where it was last driven; one left before is gone.
+static func _leave_standing(core: ServerCore, player: PlayerRecord) -> void:
+	if player.taken_car.is_empty() or _in_car(player) or player.last_mode != _AUTO:
+		return
+	player.left_car = player.taken_car
+	player.taken_car = {}
+	var at := {"x": player.last_position.x, "z": player.last_position.y, "yaw": player.last_yaw}
+	player.left_car.merge(at)
+	core.profiles.changed(player, core.online())
 
 
 ## Without a kerb spot (a map without streets): beside the player, not on top of them and
@@ -143,7 +175,22 @@ static func _free_spot(core: ServerCore, player: PlayerRecord, now: int) -> Vect
 		return Vector3.INF
 	var near := OwnCarRules.tow_reference(player.leben, player.position, now)
 	var density := ParkingSetting.server.density if ParkingSetting.server.enabled else 0.0
-	return core.mobil.free_kerb_spot(near, OwnCarRules.TOW_RANGE, OwnCarRules.PARK_SEED, density)
+	var reach := OwnCarRules.TOW_RANGE
+	var taken := _others(core, player)
+	var spot := core.mobil.free_kerb_spot(near, reach, OwnCarRules.PARK_SEED, density, taken)
+	if spot == Vector3.INF and not taken.is_empty():
+		spot = core.mobil.free_kerb_spot(near, reach, OwnCarRules.PARK_SEED, density)
+	return spot
+
+
+## Where the own cars of the other players stand, also of those who are away.
+static func _others(core: ServerCore, player: PlayerRecord) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for other: PlayerRecord in core.records():
+		var spot := OwnCarRules.parked_spot(other.leben) if other != player else {}
+		if not spot.is_empty():
+			out.append(Vector2(float(spot["x"]), float(spot["z"])))
+	return out
 
 
 ## Takes over [param result] and tells the others where the car stands now.

@@ -6,6 +6,8 @@ extends RefCounted
 
 const INNEN := "_innen"
 const AUSSEN := "_aussen"
+## Furniture of the rooms, a mesh of its own (older models have it in [constant INNEN]).
+const MOEBEL := "_moebel"
 const LIFT_PARTS := {
 	"kabine": "_kabine_1",
 	"tuer_l": "_lifttuer_e0_1_l",
@@ -144,7 +146,8 @@ static func _place_in(root: Node3D, node: Node3D) -> Transform3D:
 static func to_mesh(surfs: Array) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for surf: Array in surfs:
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf[0])
+		var arrays := SurfaceRelief.with_tangents(surf[0], surf[1])
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		out.surface_set_material(out.get_surface_count() - 1, surf[1])
 	return out
 

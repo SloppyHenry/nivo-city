@@ -1,31 +1,58 @@
 class_name CarParts
 extends RefCounted
-## Mounts body parts of a build plan (spoiler, bumpers, side skirts, roof scoop, rims) on a
-## loaded [PlayerCarModel]. The game model carries the `SOCKET_*` nodes; the fits come
-## precomputed from the Blender pipeline in `assets/models/fahrzeuge/tuning/<vehicle>.json`
-## (tools/tuning/uebernehmen.py), so the game only hangs the part GLB at its socket and applies
-## the stored transform. Rims hang under the wheel nodes and roll and steer with them.
+## Mounts body parts of a build plan (spoiler, bumpers, hood, fenders, lamps, boot …) on a
+## loaded [PlayerCarModel]. Every tunable car has its own set, made in the Blender pipeline from
+## the same shape as its body: `assets/models/fahrzeuge/tuning/<vehicle>.glb` holds one mesh per
+## part id in the car's frame, `<vehicle>.json` says which slot and which joint (hood, boot lid,
+## door) it belongs to (tools/tuning/uebernehmen.py). Rims are [CarRims].
 
 const DIR := "res://assets/models/fahrzeuge/tuning/"
-const PART_DIR := DIR + "teile/"
-## Plan fields that hold a part id.
+## Plan fields that hold a body part id.
 const SLOTS: Array[String] = [
-	"spoiler", "bumper_vorn", "bumper_hinten", "schweller", "dachhutze", "felge"
+	"spoiler",
+	"bumper_vorn",
+	"bumper_hinten",
+	"schweller",
+	"dachhutze",
+	"haube",
+	"kotfluegel",
+	"ruecklicht",
+	"kofferraum",
 ]
-## Paint materials of a part take the car's paint colour.
-const PAINT_PREFIX := "MAT_CarPaint"
+## Materials of the parts that follow the plan: paint and underglow colour.
+const PAINT := "MAT_CarPaint"
+const GLOW := "MAT_Glow"
+## Neon strips of the parts glow in this strength and keep little own colour, so they stay
+## cyan or pink instead of white.
+const NEON: Array[String] = [GLOW, "vx_neon_22e7ff", "vx_neon_ff2fd0"]
+const NEON_ENERGY := 0.95
+const NEON_ALBEDO := 0.35
 
-## Vehicle type -> fit data (loaded on first use).
+## Vehicle type -> fit data and -> part meshes by node name (loaded on first use).
 static var _fits: Dictionary = {}
+static var _sets: Dictionary = {}
+## Imported neon material -> its calmer copy.
+static var _neon: Dictionary = {}
 
-var _model: PlayerCarModel
+## Paint of the body, shared by the painted parts (set by [CarLook]); null = own colour.
+var paint: StandardMaterial3D = null
+## Called with every newly mounted mesh.
+var mounted: Callable = Callable()
+
+## Weak, see [CarLook].
+var _model: PlayerCarModel:
+	get:
+		return _model_ref.get_ref() as PlayerCarModel
+	set(value):
+		_model_ref = weakref(value)
+var _model_ref: WeakRef = weakref(null)
 var _fit: Dictionary = {}
-## Slot -> part id and the mounted nodes.
+var _glow: StandardMaterial3D = null
+var _glow_base := Color.WHITE
+## Slot -> part id, the mounted nodes and the factory nodes hidden by them.
 var _shown: Dictionary = {}
 var _nodes: Dictionary = {}
-## Slot -> factory nodes hidden by its part; wheel -> its own mesh while a rim is on.
 var _hidden: Dictionary = {}
-var _wheel_meshes: Dictionary = {}
 
 
 ## The fit data of vehicle [param typ]; {} if it can't be tuned.
@@ -52,6 +79,20 @@ static func parts_for(typ: StringName, kinds: Array[String]) -> Array[String]:
 	return out
 
 
+## The meshes in scene [param path] by node name; {} without the file.
+static func meshes_of(path: String) -> Dictionary:
+	if not _sets.has(path):
+		var found := {}
+		var packed := load(path) as PackedScene if ResourceLoader.exists(path) else null
+		if packed != null:
+			var root := packed.instantiate()
+			for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+				found[String(mi.name)] = mi.mesh
+			root.free()
+		_sets[path] = found
+	return _sets[path]
+
+
 func setup(model: PlayerCarModel) -> void:
 	_model = model
 	_fit = fit_of(model.model.typ)
@@ -59,119 +100,100 @@ func setup(model: PlayerCarModel) -> void:
 
 ## Mounts what [param plan] asks for and removes what it no longer does.
 func apply(plan: Dictionary) -> void:
-	var paint := str(plan.get("lack", ""))
 	for slot: String in SLOTS:
 		var id := str(plan.get(slot, ""))
 		if _shown.get(slot, "") != id:
 			_unmount(slot)
-			if not id.is_empty() and _fit.get("teile", {}).has(id):
+			if (_fit.get("teile", {}) as Dictionary).has(id):
 				_mount(slot, id)
 			_shown[slot] = id
-		_tint(slot, paint)
+	if _glow != null:
+		var wish := str(plan.get("unterboden", ""))
+		_glow.emission = Color(wish) if not wish.is_empty() else _glow_base
+		_glow.albedo_color = _glow.emission.darkened(1.0 - NEON_ALBEDO)
 
 
 ## Frees the parts of [param slot] and shows what they covered again.
 func _unmount(slot: String) -> void:
 	for node: Node3D in _nodes.get(slot, []):
+		node.get_parent().remove_child(node)
 		node.queue_free()
 	_nodes.erase(slot)
 	for node: Node3D in _hidden.get(slot, []):
 		node.visible = true
 	_hidden.erase(slot)
-	if slot == "felge":
-		for wheel: MeshInstance3D in _wheel_meshes:
-			wheel.mesh = _wheel_meshes[wheel]
-		_wheel_meshes.clear()
 
 
 func _mount(slot: String, id: String) -> void:
 	var fit: Dictionary = _fit["teile"][id]
 	var nodes: Array[Node3D] = []
-	if slot == "felge":
-		for s: Variant in fit.get("sockets", [fit.get("socket", "")]):
-			var wheel := _factory(str(s).replace("SOCKET_Wheel_", "Wheel_Mesh_"))
-			var rot: Variant = fit.get("rotation_rechts" if str(s).ends_with("R") else "rotation")
-			var part := _instance(id, fit, rot) if wheel != null else null
-			if part == null:
-				continue
-			wheel.add_child(part)
-			nodes.append(part)
-			if wheel is MeshInstance3D:  # only the own mesh: the rim is a child
-				_wheel_meshes[wheel] = (wheel as MeshInstance3D).mesh
-				(wheel as MeshInstance3D).mesh = null
-	else:
-		var socket := _model.scene.find_child(str(fit.get("socket", "")), true, false) as Node3D
-		var part := _instance(id, fit, fit.get("rotation")) if socket != null else null
-		if part == null:
-			return
-		socket.add_child(part)
-		nodes.append(part)
+	var pieces: Array = [{"knoten": id, "an": fit.get("an", ""), "gelenk": fit.get("gelenk")}]
+	pieces.append_array(fit.get("glieder", []))
+	for piece: Dictionary in pieces:
+		var node := _piece(piece)
+		if node != null:
+			nodes.append(node)
 	_nodes[slot] = nodes
 	var hidden: Array[Node3D] = []
 	for name: Variant in fit.get("ausblenden", []):
-		var node := _factory(str(name))
+		var node := _model.scene.find_child(str(name), true, false) as Node3D
 		if node != null and node.visible:
 			node.visible = false
 			hidden.append(node)
 	_hidden[slot] = hidden
 
 
-## A factory node of the game model by its Blender name (`Wheel_Mesh_FL`, `Spoiler_Rear`),
-## mapped by the root extra `tuning_knoten_json`.
-func _factory(blender_name: String) -> Node3D:
-	var names: Variant = GlbMeta.json_extra(_model.scene, &"tuning_knoten_json")
-	var game := blender_name
-	if names is Dictionary:
-		game = str((names as Dictionary).get(blender_name, blender_name))
-	return _model.scene.find_child(game, true, false) as Node3D
-
-
-## The part scene with the stored fit and rotation [param rot]; child nodes such as
-## `Wing_Blade` get their own transform from `kinder`.
-func _instance(id: String, fit: Dictionary, rot: Variant) -> Node3D:
-	var res := load(PART_DIR + id + ".glb") as PackedScene
-	if res == null:
+## One mesh of the set at its joint `an` (its pivot is `gelenk`), or fixed to the body.
+func _piece(piece: Dictionary) -> MeshInstance3D:
+	var name := str(piece["knoten"])
+	var mesh: Mesh = meshes_of(DIR + str(_fit.get("satz", ""))).get(name)
+	if mesh == null:
 		return null
-	var part := res.instantiate() as Node3D
-	part.transform = _transform(fit, rot)
-	var kids: Dictionary = fit.get("kinder", {})
-	for child: Node in part.find_children("*", "Node3D", true, false):
-		for key: String in kids:
-			if child.name.begins_with(key):
-				var kid: Dictionary = kids[key]
-				(child as Node3D).transform = _transform(kid, kid.get("rotation"))
-	return part
+	var joint := _model.scene
+	var pivot := Vector3.ZERO
+	if not str(piece.get("an", "")).is_empty():
+		joint = _model.scene.find_child(str(piece["an"]), true, false) as Node3D
+		pivot = vec(piece.get("gelenk"))
+	if joint == null:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.name = "Tuning_" + name
+	mi.mesh = mesh
+	mi.position = -pivot
+	for s: int in mesh.get_surface_count():
+		_dress(mi, s)
+	joint.add_child(mi)
+	if mounted.is_valid():
+		mounted.call(mi)
+	return mi
 
 
-## Transform from `position`, quaternion [param rot] (x, y, z, w) and `skalierung`.
-static func _transform(fit: Dictionary, rot: Variant) -> Transform3D:
-	var basis := Basis(_quat(rot).normalized())
-	basis = basis * Basis.from_scale(_vec(fit.get("skalierung", [1, 1, 1])))
-	return Transform3D(basis, _vec(fit.get("position", [0, 0, 0])))
-
-
-## Paint-coloured surfaces of the part in [param slot] take [param paint].
-func _tint(slot: String, paint: String) -> void:
-	if paint.is_empty():
+## Painted surfaces share the body's paint, glowing ones the underglow colour.
+func _dress(mi: MeshInstance3D, s: int) -> void:
+	var mat := mi.mesh.surface_get_material(s) as StandardMaterial3D
+	if mat == null:
 		return
-	for node: Node3D in _nodes.get(slot, []):
-		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-			for s: int in mi.mesh.get_surface_count():
-				var mat := mi.mesh.surface_get_material(s) as StandardMaterial3D
-				if mat == null or not mat.resource_name.begins_with(PAINT_PREFIX):
-					continue
-				var own := mi.get_surface_override_material(s) as StandardMaterial3D
-				if own == null:
-					own = mat.duplicate() as StandardMaterial3D
-					mi.set_surface_override_material(s, own)
-				own.albedo_color = Color(paint)
+	if mat.resource_name.begins_with(PAINT) and paint != null:
+		mi.set_surface_override_material(s, paint)
+	elif mat.resource_name.begins_with(GLOW):
+		if _glow == null:
+			_glow = _calm(mat).duplicate() as StandardMaterial3D
+			_glow_base = mat.albedo_color
+		mi.set_surface_override_material(s, _glow)
+	elif mat.resource_name in NEON:
+		mi.set_surface_override_material(s, _calm(mat))
 
 
-static func _vec(a: Variant) -> Vector3:
+static func _calm(mat: StandardMaterial3D) -> StandardMaterial3D:
+	if not _neon.has(mat):
+		var copy := mat.duplicate() as StandardMaterial3D
+		copy.emission = mat.albedo_color
+		copy.emission_energy_multiplier = NEON_ENERGY
+		copy.albedo_color = mat.albedo_color.darkened(1.0 - NEON_ALBEDO)
+		_neon[mat] = copy
+	return _neon[mat]
+
+
+static func vec(a: Variant) -> Vector3:
 	var v: Array = a if a is Array else [0, 0, 0]
 	return Vector3(float(v[0]), float(v[1]), float(v[2]))
-
-
-static func _quat(a: Variant) -> Quaternion:
-	var v: Array = a if a is Array else [0, 0, 0, 1]
-	return Quaternion(float(v[0]), float(v[1]), float(v[2]), float(v[3]))

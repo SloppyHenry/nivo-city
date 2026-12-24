@@ -7,12 +7,19 @@
 //! [`frame::Frame`], the finished instance buffers.
 
 pub mod beat;
+pub mod console;
+pub mod console_node;
+#[cfg(test)]
+mod console_tests;
 pub mod desk;
 pub mod frame;
 pub mod lamp;
 pub mod node;
 pub mod rig;
 pub mod scene;
+pub mod screen;
+pub mod slew;
+pub mod sound;
 pub mod space;
 #[cfg(test)]
 mod tests;
