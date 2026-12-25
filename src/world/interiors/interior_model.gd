@@ -87,7 +87,7 @@ static func from_scene(
 				m._ceiling = mesh
 			else:
 				m._extra.append(mesh)
-	m.inside = m._inner.get_aabb() if m._inner != null else m.bounds
+	m.inside = InteriorRooms.around(m._rooms, m._inner.get_aabb()) if m._inner else m.bounds
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
 	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)

@@ -11,11 +11,18 @@ const WHEEL_UP := 0.5
 const STEP_DOWN := 2.0
 ## Half thickness of a wall (m).
 const HALF := 0.02
+## Ramps, pillars and fences reach this far beyond the outline of an airport building (m).
+const AROUND := 50.0
 const BARRIER := HouseFurniture.BARRIER
 
 static var _field: RefCounted = null
 ## Around all sites (xz); nothing is asked outside.
 static var _bounds: Array[Rect2] = []
+
+
+## Whether [param p] brings floors or walls along: a car park or a part of an airport.
+static func has(p: GlbPlacement) -> bool:
+	return ParkingModels.is_site(p) or AirportModels.has_decks(p.group + "/" + p.model)
 
 
 ## Takes over the car parks among [param placed] and makes their walls solid.
@@ -25,18 +32,32 @@ static func raise(solids: SolidWorld, placed: Array[GlbPlacement]) -> void:
 	if not ClassDB.class_exists(NATIVE):
 		return
 	for p: GlbPlacement in placed:
-		if not ParkingModels.is_site(p):
+		if not has(p):
 			continue
 		if _field == null:
 			_field = ClassDB.instantiate(NATIVE) as RefCounted
 		if _field.call(&"add", "%s/%s" % [p.group, p.model], p.transform):
-			_bounds.append(GlbPlacement.bounds(p.footprint).grow(1.0))
+			_add_bounds(p)
 	if _field == null or solids == null:
 		return
 	solids.add_walls(_field.call(&"walls") as Array, HALF)
 	for p: GlbPlacement in placed:
 		if ParkingModels.is_site(p):
 			_add_things(solids, "%s/%s" % [p.group, p.model], p.transform)
+
+
+## An airport is one plot, whatever it is put together from.
+static func _add_bounds(p: GlbPlacement) -> void:
+	var box := GlbPlacement.bounds(p.footprint).grow(1.0)
+	if ParkingModels.is_site(p):
+		_bounds.append(box)
+		return
+	box = box.grow(AROUND)
+	for i: int in _bounds.size():
+		if _bounds[i].intersects(box):
+			_bounds[i] = _bounds[i].merge(box)
+			return
+	_bounds.append(box)
 
 
 ## Hedges, lamps, machines and the like of the site [param model] at [param xf].

@@ -14,6 +14,7 @@ const NAMES: Dictionary[String, String] = {
 	"parken/park_garage_multi": "Parkhaus",
 	"parken/park_garage_modern_nivo": "Parkhaus mit Laden",
 	"parken/park_truck_yard": "LKW-Hof",
+	"parken/xxl_parking_transit_hub": "Flughafen-Parkhaus",
 }
 ## Rooms below the ground that come along with a model at the same place.
 const BELOW: Dictionary[String, String] = {

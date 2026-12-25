@@ -25,3 +25,17 @@ static func outdoors(rooms: Array, p: Vector3) -> bool:
 		if -p.z >= float(y[0]) - WALL and -p.z <= float(y[1]) + WALL:
 			return false
 	return true
+
+
+## [param inner] (model local) and the closed rooms that reach beyond it, such as the bridges of a
+## pier to its aircraft.
+static func around(rooms: Array, inner: AABB) -> AABB:
+	var out := inner
+	for v: Variant in rooms:
+		var r := v as Dictionary
+		if bool(r.get("offen", false)) or not r.has("x") or not r.has("y"):
+			continue
+		for i: int in 2:
+			var y := float(r.get("boden_z", 0.0))
+			out = out.expand(Vector3(float(r["x"][i]), y, -float(r["y"][i])))
+	return out

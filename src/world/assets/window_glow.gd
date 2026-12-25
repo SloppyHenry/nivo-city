@@ -16,7 +16,7 @@ static var _homely: Dictionary = {}
 ## Window light bright and opaque: otherwise near is much darker than the far texture
 ## and the windows seemed to go out when getting closer. Opaque saves the prepass.
 static func brighten(mesh: ArrayMesh, model: String = "") -> void:
-	if YardModels.has(model):  # its rooms show ([YardView])
+	if YardModels.YARDS.has(model):  # its rooms show ([YardView])
 		for i: int in mesh.get_surface_count():
 			var mat := mesh.surface_get_material(i) as StandardMaterial3D
 			if mat != null:

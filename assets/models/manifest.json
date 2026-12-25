@@ -2118,6 +2118,102 @@
       "sha256": "a786ea38415e58bc067256198621c1c38b3439e12ff675b20afe4b0c3654958f",
       "source_package": "neonpixel-fahrzeughandel-cozy"
     },
+    "flughafen/xxl_cargo_logistics_hub.glb": {
+      "file": "xxl_cargo_logistics_hub.glb",
+      "group": "flughafen",
+      "sha256": "b9a9c6592cdd233c7a5bff42c0d41e4ea157ede2de1d615840b0f93c3817b114",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_concourse_gates.glb": {
+      "file": "xxl_concourse_gates.glb",
+      "group": "flughafen",
+      "sha256": "6db5796f3b3bd809fecb07a5c5fae372f197747ae0daa3cd9d8a950982fae7a2",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_control_tower_hq.glb": {
+      "file": "xxl_control_tower_hq.glb",
+      "group": "flughafen",
+      "sha256": "082512a5d3caa59258dd5f7b16b954fabd5ea95a819b03466827273d64134f01",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_maintenance_hangar.glb": {
+      "file": "xxl_maintenance_hangar.glb",
+      "group": "flughafen",
+      "sha256": "6386aa2c0ab85fbb2c13a55fd7e256fe7ddcca51e925b9d3dc0092fb6ba83e09",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_hochstrasse_12m.glb": {
+      "file": "xxl_mod_hochstrasse_12m.glb",
+      "group": "flughafen",
+      "sha256": "c8baeded7845ef8e2ce363e8b1aa654e23270a2a889db04784ff1c52fc4e5a56",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_hochstrasse_auffahrt.glb": {
+      "file": "xxl_mod_hochstrasse_auffahrt.glb",
+      "group": "flughafen",
+      "sha256": "2235fe173d00feb9071d1e052758e873b5d7e63bd16ec4f89b42a2b8ad6eb13d",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_landebahn_48m.glb": {
+      "file": "xxl_mod_landebahn_48m.glb",
+      "group": "flughafen",
+      "sha256": "1502f59e748fce32a4393d27e77d647353f0a9b39121d1b3e1af1fc05bd74109",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_landebahn_schwelle.glb": {
+      "file": "xxl_mod_landebahn_schwelle.glb",
+      "group": "flughafen",
+      "sha256": "399c7c64af91603f4b69cbda6c4c3d749e4cef7682490b98069a168a69c6ad9c",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_rollweg_24m.glb": {
+      "file": "xxl_mod_rollweg_24m.glb",
+      "group": "flughafen",
+      "sha256": "ba3afd41cd93914ba1a0e9402dc5a7871e564c2c07b75a0f5c292b5698002b2a",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_rollweg_kreuzung.glb": {
+      "file": "xxl_mod_rollweg_kreuzung.glb",
+      "group": "flughafen",
+      "sha256": "65e33494298f4bcabafb98ebf30b8e547c9a59291ed13bd4c286c79969f8d620",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_vorfeld_24m.glb": {
+      "file": "xxl_mod_vorfeld_24m.glb",
+      "group": "flughafen",
+      "sha256": "65f3402f682659370d0d528a23a0d4138bda719295380f2b78a5e429c5367921",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_vorfeld_gate.glb": {
+      "file": "xxl_mod_vorfeld_gate.glb",
+      "group": "flughafen",
+      "sha256": "944e46494c83991e5df4cf305c6e1a4dcac550794748960d76a600b03eec31dd",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_vorfeldmast.glb": {
+      "file": "xxl_mod_vorfeldmast.glb",
+      "group": "flughafen",
+      "sha256": "66aa9477a854ca0b6209ea3d525a2f8d99d437d030dd6cf1291af434dd6d859c",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_wartedach.glb": {
+      "file": "xxl_mod_wartedach.glb",
+      "group": "flughafen",
+      "sha256": "3d373d8a6ab9778f7c78d8d0b6f402fd6e577b7e8e848557d45cf863671c86c3",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_mod_zaun_12m.glb": {
+      "file": "xxl_mod_zaun_12m.glb",
+      "group": "flughafen",
+      "sha256": "21c3849d00b2fd5aff7404e1cbd83f3cbbba4323c35b1b61201f94dbeeaa979f",
+      "source_package": "nivocity-flughafen"
+    },
+    "flughafen/xxl_terminal_main.glb": {
+      "file": "xxl_terminal_main.glb",
+      "group": "flughafen",
+      "sha256": "216fa0d6d494273985b4be84ca9891514000d893b4270328ca8cadf1ee21bc85",
+      "source_package": "nivocity-flughafen"
+    },
     "freizeit/autokino.glb": {
       "file": "autokino.glb",
       "group": "freizeit",
@@ -2836,6 +2932,12 @@
       "file": "checkin_schalter.glb",
       "group": "innen/flughafen",
       "sha256": "28dd62a4f5f1c17f7bc413301a313748000b2fe5337557127494389a8d4a6250",
+      "source_package": "nivocity-flughafenmoebel"
+    },
+    "innen/flughafen/flugtafel_gross.glb": {
+      "file": "flugtafel_gross.glb",
+      "group": "innen/flughafen",
+      "sha256": "5017fa9dbd70baa0f08104246a739d42de156361fb4361d01e58e4e3f160c958",
       "source_package": "nivocity-flughafenmoebel"
     },
     "innen/flughafen/gepaeckband.glb": {
@@ -14011,6 +14113,12 @@
       "sha256": "a9df1501b3dec094e5337d3851e9fa3e198702eae646af7d56ce5415da27253b",
       "source_package": "nivocity-parken"
     },
+    "parken/xxl_parking_transit_hub.glb": {
+      "file": "xxl_parking_transit_hub.glb",
+      "group": "parken",
+      "sha256": "ad7633cd2643c99187a5ddf91faafe6de066cc81e8c311261c45662ec005312c",
+      "source_package": "nivocity-flughafen"
+    },
     "partyschiff/anleger.glb": {
       "file": "anleger.glb",
       "group": "partyschiff",
@@ -15930,6 +16038,12 @@
       "group": "wachen",
       "sha256": "efe50663a767e20aac09c0522e0f58c2e70d29a8a4f279d1d244a36424ee2d1e",
       "source_package": "nivocity-wachen"
+    },
+    "wachen/xxl_airfield_fire_station.glb": {
+      "file": "xxl_airfield_fire_station.glb",
+      "group": "wachen",
+      "sha256": "3368027485aa8ccd4ecb79486405cdeb25dd1741d387643859a994413c72c347",
+      "source_package": "nivocity-wachen-spezial"
     },
     "wahrzeichen/bahnsteige.glb": {
       "file": "bahnsteige.glb",

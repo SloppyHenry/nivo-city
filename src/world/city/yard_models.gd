@@ -25,8 +25,9 @@ const ABOVE := 1.2
 static var _placed: Array[Array] = []
 
 
+## No wall as a whole: a yard, the paving of an airport.
 static func has(key: String) -> bool:
-	return YARDS.has(key)
+	return YARDS.has(key) or AirportModels.is_open(key)
 
 
 static func key_of(p: GlbPlacement) -> String:
@@ -34,7 +35,7 @@ static func key_of(p: GlbPlacement) -> String:
 
 
 static func lift(key: String) -> float:
-	return LIFT if has(key) else 0.0
+	return LIFT if YARDS.has(key) else AirportModels.lift(key)
 
 
 ## Takes over the yards among [param placed]; their floors count from now on.
@@ -42,7 +43,7 @@ static func use(placed: Array[GlbPlacement]) -> void:
 	_placed.clear()
 	for p: GlbPlacement in placed:
 		var key := key_of(p)
-		if has(key):
+		if YARDS.has(key):
 			var foot := BuildingOverrides.footprint_of(p.transform, YARDS[key]["lot"])
 			var row := [key, p.transform, p.transform.affine_inverse(), GlbPlacement.bounds(foot)]
 			_placed.append(row)

@@ -34,7 +34,7 @@ def layout(e: dict) -> dict:
     return {
         "felder": loads(e["parkfelder_json"]),
         "anlage": {
-            "zugelassene_hoehe_m": site.get("zugelassene_hoehe_m"),
+            "zugelassene_hoehe_m": site.get("zugelassene_hoehe_m", e.get("max_hoehe_m")),
             "schranken": barriers,
             "fahrspuren": lanes,
         },
