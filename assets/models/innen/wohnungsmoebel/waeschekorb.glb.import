@@ -51,11 +51,6 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/furniture/vx_b8583e__moebel_stoff_fein.tres",
 "use_external/path": "res://assets/materials/furniture/vx_b8583e__moebel_stoff_fein.tres"
-},
-"vx_b8966e__moebel_geflecht": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/furniture/vx_b8966e__moebel_geflecht.tres",
-"use_external/path": "res://assets/materials/furniture/vx_b8966e__moebel_geflecht.tres"
 }
 }
 }

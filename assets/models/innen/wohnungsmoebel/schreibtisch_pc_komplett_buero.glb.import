@@ -67,10 +67,10 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/furniture/vx_b8966e__moebel_holz_ruhig.tres",
 "use_external/path": "res://assets/materials/furniture/vx_b8966e__moebel_holz_ruhig.tres"
 },
-"vx_bild_schirm_pc_2": {
+"vx_bild_schirm_pc_1": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/pictures/schirm_pc_2.tres",
-"use_external/path": "res://assets/materials/pictures/schirm_pc_2.tres"
+"use_external/fallback_path": "res://assets/materials/pictures/schirm_pc_1.tres",
+"use_external/path": "res://assets/materials/pictures/schirm_pc_1.tres"
 }
 }
 }

@@ -9303,7 +9303,7 @@
     "innen/wohnungsmoebel/papierkorb_rund.glb": {
       "file": "export/wohnungsmoebel/papierkorb_rund.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "fd5de2ae65d0a586551c4a7c732ddf8b37c1377e01f7c042a56e540d78bd6645",
+      "sha256": "e0f554ca43612f6606e1faf45a83a37a3e725c34764fefa71873d9f9db84a6b0",
       "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/pc_monitor_crt_schrott.glb": {
@@ -9321,7 +9321,7 @@
     "innen/wohnungsmoebel/pc_monitor_standard.glb": {
       "file": "export/wohnungsmoebel/pc_monitor_standard.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "566eef9196de60eff48be184bdaca5ba0686a3b5fee36eb30ca2c171a3884eca",
+      "sha256": "52f193d6073e86d66b7ac9644ff130a6ff5cdcfb691980b10f63a00b0b1ad2b5",
       "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/pc_monitor_ultrawide.glb": {
@@ -9711,7 +9711,7 @@
     "innen/wohnungsmoebel/schreibtisch_pc_komplett_buero.glb": {
       "file": "export/wohnungsmoebel/schreibtisch_pc_komplett_buero.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "fd8a0305242ff70d5292afe12467138654cc8edbe074e89dc9aba72e3f286345",
+      "sha256": "3fa7c9f63c7d877915eb944ea015407470b1363c2417c93c5c1f2416965b3940",
       "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/schreibtisch_pc_komplett_gaming.glb": {
@@ -9861,7 +9861,7 @@
     "innen/wohnungsmoebel/spielautomat_1.glb": {
       "file": "export/wohnungsmoebel/spielautomat_1.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "e7426739c4c3cf7066b9833b3ea822dcf737d4ba079ff92fc0a616941466630d",
+      "sha256": "603cd80145743108355d155a1fac028e3337eea992d5a10478e83857b75a09ba",
       "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/spielautomat_2.glb": {
@@ -9873,7 +9873,7 @@
     "innen/wohnungsmoebel/spielautomat_3.glb": {
       "file": "export/wohnungsmoebel/spielautomat_3.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "527878e232987b54a58ef4735239d58282974b52bdce42104630634bcaa12248",
+      "sha256": "594413a17fa561dbcea004196b2a846bf00f8705ce509ec06792934057a5cf50",
       "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/spielkonsole_retro.glb": {
@@ -10203,7 +10203,7 @@
     "innen/wohnungsmoebel/waeschekorb.glb": {
       "file": "export/wohnungsmoebel/waeschekorb.glb",
       "group": "innen/wohnungsmoebel",
-      "sha256": "370ff2c9562a1ea81740640930bef2e89b819dd085d834f5bc7f4a8dc75ddcb1",
+      "sha256": "161cb598646d5af29858fec703dc0c931f8ee47065052ee9509adfa9b306a10d",
       "source_package": "neonpixel-moebel-texturen"
     },
     "innen/wohnungsmoebel/waeschestaender.glb": {

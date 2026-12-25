@@ -67,7 +67,7 @@ GLOW = {
     "quoten_": 0.9,
     "glas_": 0.7,
     "schirm_": 0.9,
-    "slot_": 0.7,
+    "slot_": 0.45,
     "musikbox_": 0.8,
     "flipper_kopf": 0.8,
 }

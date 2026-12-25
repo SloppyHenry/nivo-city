@@ -42,15 +42,10 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"vx_bild_slot_gewinnplan": {
+"vx_bild_schirm_arcade_2": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/pictures/slot_gewinnplan.tres",
-"use_external/path": "res://assets/materials/pictures/slot_gewinnplan.tres"
-},
-"vx_bild_slot_walzen": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/pictures/slot_walzen.tres",
-"use_external/path": "res://assets/materials/pictures/slot_walzen.tres"
+"use_external/fallback_path": "res://assets/materials/pictures/schirm_arcade_2.tres",
+"use_external/path": "res://assets/materials/pictures/schirm_arcade_2.tres"
 }
 }
 }

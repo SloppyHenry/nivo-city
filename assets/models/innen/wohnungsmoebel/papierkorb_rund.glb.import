@@ -46,11 +46,6 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/furniture/vx_967450__moebel_holz_ruhig.tres",
 "use_external/path": "res://assets/materials/furniture/vx_967450__moebel_holz_ruhig.tres"
-},
-"vx_c98a4a__moebel_lochblech": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/furniture/vx_c98a4a__moebel_lochblech.tres",
-"use_external/path": "res://assets/materials/furniture/vx_c98a4a__moebel_lochblech.tres"
 }
 }
 }
