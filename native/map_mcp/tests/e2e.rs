@@ -291,3 +291,54 @@ fn the_editor_has_words_for_every_tool() {
         assert!(known, "{name} is missing in map_live_words.gd");
     }
 }
+
+#[test]
+fn five_km_map_takes_terrain_and_a_ring_road() {
+    let dir = temp("five_km");
+    let mut c = Client::start(&dir);
+    let made = c.ok("map_create", json!({"name": "G", "map": "g", "size_km": 5}));
+    assert_eq!(
+        made["info"]["bounds"],
+        json!([-2500.0, -2500.0, 2500.0, 2500.0])
+    );
+    let hills = c.ok(
+        "terrain_generate",
+        json!({"map": "g", "template": 3, "seed": 7}),
+    );
+    assert!(
+        hills["max_height"].as_f64().expect("height") > 5.0,
+        "{hills}"
+    );
+    c.ok(
+        "street_add",
+        json!({"map": "g", "points": [[-2300, 2300], [2300, 2300]]}),
+    );
+    c.ok("map_save", json!({"map": "g"}));
+    assert!(dir.join("g/karte.json").is_file());
+    c.err("map_create", json!({"name": "H", "map": "h", "size_km": 4}));
+}
+
+#[test]
+fn terrain_comes_from_a_height_file_of_the_map() {
+    let dir = temp("height_file");
+    let mut c = Client::start(&dir);
+    c.ok("map_create", json!({"name": "H", "map": "h"}));
+    std::fs::create_dir_all(dir.join("h")).expect("folder");
+    // West below the sea, east at 40 m.
+    let rows = [-6.0_f32, 0.0, 40.0].repeat(3);
+    let bytes: Vec<u8> = rows.iter().flat_map(|h| h.to_le_bytes()).collect();
+    std::fs::write(dir.join("h/field.f32"), bytes).expect("file");
+    let call = |file: &str, cols: i32| json!({"map": "h", "file": file, "x0": -100, "z0": -100, "step": 100, "cols": cols, "rows": 3});
+    let done = c.ok("terrain_from_file", call("field.f32", 3));
+    assert_eq!(done["max_height"], json!(40.0), "{done}");
+    assert_eq!(done["min_height"], json!(-6.0), "{done}");
+    assert!(done["sea_cells"].as_i64().expect("cells") > 100, "{done}");
+    c.ok("map_save", json!({"map": "h"}));
+    c.ok("map_undo", json!({"map": "h"}));
+    assert!(
+        c.err("terrain_from_file", call("field.f32", 4))
+            .contains("expected")
+    );
+    c.err("terrain_from_file", call("../field.f32", 3));
+    c.err("terrain_from_file", call("missing.f32", 3));
+}

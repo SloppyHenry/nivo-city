@@ -48,7 +48,7 @@ func _write(path: String, text: String) -> void:
 
 func test_every_template_and_size_saves_and_lists() -> void:
 	for kind: StringName in KINDS:
-		for size_km: int in [1, 2, 3]:
+		for size_km: int in MapTemplates.SIZES:
 			var s := _session()
 			var label := "Teststadt %s %d" % [kind, size_km]
 			var id := s.new_map(kind, size_km, 4, label, false)
@@ -62,7 +62,7 @@ func test_every_template_and_size_saves_and_lists() -> void:
 			var back := MapStore.load_map(dir)
 			assert_true(back != null and back.map_name == label, what)
 	var ok := MapLibrary.list().filter(func(e: Dictionary) -> bool: return bool(e["ok"]))
-	assert_eq(ok.size(), KINDS.size() * 3)
+	assert_eq(ok.size(), KINDS.size() * MapTemplates.SIZES.size())
 
 
 ## Seeds from "Würfeln" (up to 999999) were taken for coordinates and refused.
@@ -171,7 +171,7 @@ func test_dialog_reports_its_choice() -> void:
 	(d.find_child("FeldSeed", true, false) as SpinBox).value = 42.0
 	d._on_create()
 	assert_eq(got.size(), 1)
-	assert_eq(got[0], [MapTemplates.KIND_CROSS, 3, 42, "Teststadt"])
+	assert_eq(got[0], [MapTemplates.KIND_CROSS, 5, 42, "Teststadt"])
 	d.show_error("Platte voll")
 	assert_true((d.find_child("Fehler", true, false) as Label).visible)
 	d.free()
