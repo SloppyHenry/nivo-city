@@ -7,6 +7,9 @@
 //! `wohnung:<house>+<storey>`. Sizes and what is in the way come from
 //! `resources/interiors/hausraeume.json` (written by `tools/dev/innenraum/haus_raeume.gd`).
 //!
+//! Only the houses of [`FREIGEGEBEN`] are opened like this. The table may hold more of them: every
+//! other house keeps its generated plan and the furniture in it.
+//!
 //! [`umstellen`] turns furnishings of the generated plan into these: all pieces go into the
 //! owner's storage, own walls, gaps and wallpapers are paid back. Afterwards the room model names
 //! the new rooms, so it happens once.
@@ -23,6 +26,18 @@ use super::moebel_lager as lager;
 use super::wohnung_raum::{self, PREFIX, Sperren, TYP_MARKE};
 use crate::interior::ausblick::{self, Ausblick};
 use crate::interior::wohnung::{self, Adresse};
+
+/// Houses whose rooms are open. Opening one sends the furniture of its owners into their storage,
+/// so no tool adds to this list and no new model gets in by itself: every house is a decision.
+pub const FREIGEGEBEN: [&str; 7] = [
+    "altstadt/eckhaus_90",
+    "altstadt/haus_durchfahrt",
+    "altstadt/haus_erker",
+    "altstadt/haus_fachwerk",
+    "altstadt/haus_hoch",
+    "altstadt/haus_mansard",
+    "altstadt/haus_schmal",
+];
 
 /// Stands between the address of a house and the storey.
 pub const EBENE: char = '+';
@@ -74,14 +89,19 @@ fn haeuser() -> &'static BTreeMap<String, Vec<Etage>> {
     static ALLE: OnceLock<BTreeMap<String, Vec<Etage>>> = OnceLock::new();
     ALLE.get_or_init(|| {
         let text = include_str!("../../../../resources/interiors/hausraeume.json");
-        serde_json::from_str(text).expect("hausraeume.json is checked by the tests")
+        let alle = serde_json::from_str(text).expect("hausraeume.json is checked by the tests");
+        #[cfg(test)]
+        let alle = tests::mit_fremdem(alle);
+        alle
     })
 }
 
 fn etagen(a: &Adresse) -> Option<&'static [Etage]> {
     let modell = a.haus.split('@').next()?;
-    let alle = haeuser().get(modell)?;
-    a.ganz().then_some(alle.as_slice())
+    if !a.ganz() || !FREIGEGEBEN.contains(&modell) {
+        return None;
+    }
+    haeuser().get(modell).map(Vec::as_slice)
 }
 
 /// Address of the house and storey: `a#0.5+2` -> (`a#0.5`, 2).

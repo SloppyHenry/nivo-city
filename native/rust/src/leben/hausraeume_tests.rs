@@ -4,6 +4,18 @@ use serde_json::{Value, json};
 
 const HAUS: &str = "altstadt/haus_fachwerk@10,20#0.3";
 
+/// Rooms and furniture of its own, but nobody opened it.
+const ZU: &str = "hinterhoefe/hinterhaus";
+
+/// The table with a house in it that is not on the list.
+pub(super) fn mit_fremdem(mut alle: BTreeMap<String, Vec<Etage>>) -> BTreeMap<String, Vec<Etage>> {
+    let text = include_str!("../../../../resources/interiors/hausraeume.json");
+    let mut noch: BTreeMap<String, Vec<Etage>> = serde_json::from_str(text).unwrap();
+    let raeume = noch.remove(FREIGEGEBEN[3]).unwrap();
+    alle.insert(ZU.to_string(), raeume);
+    alle
+}
+
 fn schluessel(adresse: &str) -> String {
     wohnung_raum::schluessel("anna", adresse)
 }
@@ -46,8 +58,8 @@ fn menge(v: &Value) -> usize {
 
 #[test]
 fn every_storey_is_a_room_with_floor_to_stand_on() {
-    assert!(!haeuser().is_empty());
-    for (modell, etagen) in haeuser() {
+    for modell in FREIGEGEBEN {
+        let etagen = &haeuser()[modell];
         let adresse = format!("{modell}@1,2#0.{}", etagen.len());
         assert_eq!(anzahl(&adresse), etagen.len(), "{modell}");
         assert_eq!(ebenen(&adresse).len(), etagen.len());
@@ -160,7 +172,8 @@ fn the_house_itself_stays_as_it_is() {
 fn pictures_hang_beside_the_windows() {
     use super::super::einrichtung_fenster::{Raum, verdeckt};
     let def = kat::moebel_by_id("wandbild_billig").unwrap();
-    for (modell, etagen) in haeuser() {
+    for modell in FREIGEGEBEN {
+        let etagen = &haeuser()[modell];
         for n in 0..etagen.len() {
             let typ = typ_von(&format!("{modell}@1,2#0.{}+{n}", etagen.len())).unwrap();
             let r = Raum::von(&typ);
@@ -176,4 +189,31 @@ fn pictures_hang_beside_the_windows() {
             assert!(!verdeckt(&r.loecher, &p));
         }
     }
+}
+
+/// Rooms and furniture in the model do not open a house: without a place on the list it keeps its
+/// plan and everything in it, on loading and after being furnished.
+#[test]
+fn a_house_that_is_not_on_the_list_keeps_plan_and_furniture() {
+    assert!(haeuser().contains_key(ZU) && !FREIGEGEBEN.contains(&ZU));
+    let adresse = format!("{ZU}@10,20#0.3");
+    assert_eq!(anzahl(&adresse), 0);
+    assert!(typ_von(&adresse).is_none() && ebenen(&adresse).is_empty());
+    let mut alt = alter_stand();
+    let mut stand = alt["eintraege"][schluessel(HAUS)].clone();
+    let typ = format!("wohnung:{adresse}~8.0x12.0");
+    stand["typ"] = json!(typ);
+    alt["eintraege"] = json!({ schluessel(&adresse): stand });
+    let w = lesen(&alt);
+    let da = &w.eintraege[&schluessel(&adresse)];
+    assert_eq!(da.typ, typ);
+    assert_eq!(da.moebel.len(), 4);
+    assert_eq!((da.waende.len(), da.wand.as_str()), (1, "wand_edel"));
+    assert_eq!(stueckzahl(&w, "anna"), 1, "nothing new in the storage");
+    assert!(w.umstellung.is_empty());
+    assert_eq!(lesen(&json!(w)), w);
+    let leben = json!({"eigentum": [{"adresse": adresse, "stand": "leer"}]});
+    let erlaubt = wohnung_raum::einrichtbar(&leben, &adresse).unwrap();
+    assert_eq!(erlaubt, format!("wohnung:{adresse}"), "the generated plan");
+    assert!(wohnung_raum::einrichtbar(&leben, &format!("{adresse}+1")).is_err());
 }

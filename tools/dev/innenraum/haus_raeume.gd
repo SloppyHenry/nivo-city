@@ -7,6 +7,9 @@ extends SceneTree
 ##     res://tools/dev/innenraum/haus_raeume.gd [pruefen]
 ## `pruefen` writes nothing and ends with 1 if the file is out of date.
 ##
+## The table only holds sizes. Which of these houses are open is a list of its own
+## (`FREIGEGEBEN` in `hausraeume.rs`), which no tool changes.
+##
 ## Per storey, in metres of the model (x, z): `rect` the box of the rooms, `kasten` with niches
 ## and passages (the facade table counts from there), `boden` its floor, `tuer` x of the street
 ## door or null, `zu` what is no floor or taken by furniture, `decke` the same for lamps, `wand`

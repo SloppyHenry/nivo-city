@@ -4,6 +4,17 @@ extends "res://tests/test_case.gd"
 
 const TABLE := preload("res://tools/dev/innenraum/haus_raeume.gd")
 const KEY := "altstadt/haus_fachwerk"
+## Opening a house sends the furniture of its owners into the storage: every one is a decision
+## (`FREIGEGEBEN` in `hausraeume.rs`), a new model or furniture list opens none.
+const OPEN: Array[String] = [
+	"altstadt/eckhaus_90",
+	"altstadt/haus_durchfahrt",
+	"altstadt/haus_erker",
+	"altstadt/haus_fachwerk",
+	"altstadt/haus_hoch",
+	"altstadt/haus_mansard",
+	"altstadt/haus_schmal",
+]
 
 
 func _extras(key: String) -> Dictionary:
@@ -28,6 +39,34 @@ func test_the_table_matches_the_models() -> void:
 		if own:
 			var fresh: Variant = JSON.parse_string(JSON.stringify(TABLE._house(extras, levels)))
 			assert_true(fresh == table[key], key + ": run tools/dev/innenraum/haus_raeume.gd")
+
+
+func test_only_the_houses_on_the_list_are_open() -> void:
+	if not HomeRules.available():
+		return
+	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FlatDoors.UNITS))
+	var open: Array[String] = []
+	for key: String in units:
+		var levels := FlatDoors.house_levels(key)
+		if levels > 0 and not HomeRules.house_storeys("%s@0,0#0.%d" % [key, levels]).is_empty():
+			open.append(key)
+	open.sort()
+	assert_eq(open, OPEN)
+
+
+func test_the_pets_at_home_sit_in_the_house() -> void:
+	if not HomeRules.available():
+		return
+	var storey: Dictionary = HomeRules.house_storeys(KEY + "@0,0#0.3")[0]
+	var frame := Node3D.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(frame)
+	var pets := [
+		{"id": "t1", "art": "katze", "ort": "daheim"}, {"id": "t2", "art": "hund", "ort": "dabei"}
+	]
+	for k: int in 2:  # a second state puts up no second cat
+		HomePets.show(frame, {"typ": storey["typ"], "moebel": []}, pets)
+		assert_eq(frame.get_child_count(), 1)
+	frame.free()
 
 
 func test_one_walks_into_these_houses_and_not_into_the_others() -> void:

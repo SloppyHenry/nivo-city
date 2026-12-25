@@ -20,6 +20,8 @@ const BESIDE := 9.0
 var interiors: InteriorGame
 var hud: CanvasLayer
 var cash_source: Callable = func() -> int: return 0
+## The own pets (`state.pets.liste`); those at home live on the ground floor.
+var pets_source: Callable = func() -> Array: return []
 ## House shown at the moment, "" without one.
 var address := ""
 ## Address of a storey -> the server's state.
@@ -56,6 +58,7 @@ static func wire(game: InteriorGame, client: GameClient, on: Node) -> HouseHome:
 	h.interiors = game
 	h.hud = on as CanvasLayer
 	h.cash_source = func() -> int: return client.state.cash
+	h.pets_source = func() -> Array: return client.state.pets.get("liste", [])
 	game.add_child(h)
 	(on if on != null else game).add_child(h.hint)
 	client.taxi_answered.connect(h.take)
@@ -210,15 +213,16 @@ func _hang(storey: String) -> void:
 		_shown[storey] = HomeFurnishing.new()
 		_shown[storey].pieces_only = true
 	_shown[storey].apply(room, states[storey], _frame(room, storey))
+	if storey == address and _owner == interiors.flats.my_id:
+		HomePets.show(_frame(room, storey), states[storey], pets_source.call())
 
 
 ## Node at the middle of the rooms of [param storey], the origin of its furnishing.
 func _frame(room: InteriorRoom, storey: String) -> Node3D:
-	var i := _index(storey)
-	var label := "Stockwerk%d" % i
+	var label := "Stockwerk%d" % _index(storey)
 	var node := room.floor_node().get_node_or_null(label) as Node3D
 	if node == null:
-		var at: Array = _storeys[i]["ort"]
+		var at: Array = _storeys[_index(storey)]["ort"]
 		node = Node3D.new()
 		node.name = label
 		node.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
@@ -282,8 +286,6 @@ func _show_stage() -> void:
 func close() -> void:
 	if not editing():
 		return
-	var storey := edited
-	edited = ""
 	_stage_look.clear()
 	_stage.queue_free()
 	_stage = null
@@ -293,4 +295,5 @@ func close() -> void:
 	var room := interiors.streamer.room_of(_site) if _site >= 0 else null
 	if room != null:
 		room.visible = true
-		_hang(storey)
+		_hang(edited)
+	edited = ""
