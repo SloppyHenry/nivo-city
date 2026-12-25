@@ -14528,6 +14528,34 @@
 					"rot": 270.0
 				},
 				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						0.5,
+						0.25,
+						-1.82
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "sofa",
+					"clips": [
+						"sofa_sitzen-loop"
+					],
+					"hoehe": 0.67,
+					"innen": true,
+					"pos": [
+						0.5,
+						0.25,
+						-3.58
+					],
+					"rot": 180.0
+				},
+				{
 					"art": "theke",
 					"clips": [
 						"zapfen-loop",
@@ -16469,6 +16497,66 @@
 						-1.58
 					],
 					"rot": 270.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.2,
+						0.25,
+						-0.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						-2.2,
+						0.25,
+						-2.05
+					],
+					"rot": 180.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.2,
+						0.25,
+						-0.95
+					],
+					"rot": 0.0
+				},
+				{
+					"art": "steh",
+					"clips": [
+						"stehen_trinken-loop",
+						"trinken",
+						"reden-loop"
+					],
+					"innen": true,
+					"pos": [
+						2.2,
+						0.25,
+						-2.05
+					],
+					"rot": 180.0
 				},
 				{
 					"art": "sitz",
