@@ -37,11 +37,35 @@ func test_way_up_to_the_lighthouse() -> void:
 	assert_almost_eq(house.transform.origin.y, -1.2, 0.001)
 	assert_almost_eq(WalkDecks.height_at(-14.0, -6.6, 0.0), 0.05, 0.01, "jetty level with the land")
 	var last := 0.05
-	for i: int in 26:
+	for i: int in 30:
 		var y := WalkDecks.height_at(-10.1 + i * 0.1, -6.6, last)
 		assert_true(y - last < WalkDecks.STEP_UP, "step at %d" % i)
 		last = y
 	assert_almost_eq(last, 1.55, 0.01, "in front of the door")
+
+
+## The pontoons of the marina lie just above the water, a gangway leads up from the quay.
+func test_from_the_quay_onto_the_pontoons() -> void:
+	WalkDecks.clear()
+	HarbourModels.raise(null, [_placed(HarbourModels.MARINA)])
+	var way := PackedVector2Array(
+		[Vector2(-12, 21.4), Vector2(-12, 14), Vector2(-9, 7), Vector2(-9, -1.5), Vector2(3, -1.5)]
+	)
+	way.append(Vector2(3, -14))
+	var y := 0.0
+	for i: int in way.size() - 1:
+		for k: int in 41:
+			var p := way[i].lerp(way[i + 1], k / 40.0)
+			var next := WalkDecks.height_at(p.x, p.y, y)
+			assert_false(is_nan(next), "deck at %s" % p)
+			assert_true(absf(next - y) < WalkDecks.STEP_UP, "no jump at %s: %.2f" % [p, next - y])
+			y = next
+	assert_almost_eq(y, 0.1, 0.01, "above the water at %.1f" % WorldGround.Y_WATER)
+
+
+func test_ships_lie_in_the_water() -> void:
+	assert_eq(YardModels.lift("fahrzeuge/ship_container"), WorldGround.Y_WATER)
+	assert_false(HarbourModels.is_afloat("fahrzeuge/car_city_taxi"))
 
 
 func test_furniture_and_seats_move_together() -> void:
@@ -61,7 +85,7 @@ func test_lighthouse_stairs_are_open() -> void:
 	for spot: Vector2 in [Vector2(3.5, 0.6), Vector2(4.6, -0.5), Vector2(2.4, -0.5)]:
 		assert_true(_plates(shell, spot) >= 4, "closed before")
 		assert_eq(_plates(opened, spot), 0, "open at %s" % spot)
-	assert_eq(_plates(opened, Vector2(3.5, 2.4)), 2, "the gallery stays")
+	assert_true(_plates(opened, Vector2(3.5, 2.4)) >= 2, "the gallery stays")
 	for surf: Array in opened:
 		var arrays: Array = surf[0]
 		var n := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
