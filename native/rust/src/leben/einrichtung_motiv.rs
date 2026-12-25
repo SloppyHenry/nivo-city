@@ -30,6 +30,10 @@ const RAHMEN: &[(&str, &str, &str)] = &[
     ("gemaelde_luxus_triptychon", "gross", "birken"),
 ];
 
+/// Group of pictures that are only hung by hand: no frame gets one by itself, so the pictures in
+/// existing homes stay what they are.
+const FUND: &str = "fund";
+
 /// All motifs in the order the editor leafs through them.
 pub fn motive() -> &'static [Motiv] {
     static ALLE: OnceLock<Vec<Motiv>> = OnceLock::new();
@@ -84,7 +88,7 @@ pub(super) fn fuellen(moebel: &mut [Stueck]) {
         };
         let liste: Vec<&str> = motive()
             .iter()
-            .filter(|m| m.format == format)
+            .filter(|m| m.format == format && m.gruppe != FUND)
             .map(|m| m.id.as_str())
             .collect();
         let ab = liste.iter().position(|id| *id == start).unwrap_or(0);

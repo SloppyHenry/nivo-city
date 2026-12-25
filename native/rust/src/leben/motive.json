@@ -38,5 +38,13 @@
   {"id": "sturm", "name": "Schweres Wetter", "format": "gross", "gruppe": "gross"},
   {"id": "neonfluss", "name": "Neon am Fluss", "format": "gross", "gruppe": "gross"},
   {"id": "birken", "name": "Birken im Oktober", "format": "gross", "gruppe": "gross"},
-  {"id": "polarlicht", "name": "Nordlicht", "format": "gross", "gruppe": "gross"}
+  {"id": "polarlicht", "name": "Nordlicht", "format": "gross", "gruppe": "gross"},
+  {"id": "fund_renaissance", "name": "Das Lächeln hinter der Brille", "format": "hoch", "gruppe": "fund"},
+  {"id": "fund_fresko", "name": "Canis, mit Fassung", "format": "hoch", "gruppe": "fund"},
+  {"id": "fund_helldunkel", "name": "Wer hat das Licht ausgemacht?", "format": "hoch", "gruppe": "fund"},
+  {"id": "fund_kubismus", "name": "Sitz! Platz! Ecke!", "format": "hoch", "gruppe": "fund"},
+  {"id": "fund_seerosen", "name": "Das Stöckchen schwamm eben noch", "format": "quer", "gruppe": "fund"},
+  {"id": "fund_seerosen_gross", "name": "Das Stöckchen schwamm eben noch", "format": "gross", "gruppe": "fund"},
+  {"id": "fund_sternennacht", "name": "Gassi, kurz nach Mitternacht", "format": "quer", "gruppe": "fund"},
+  {"id": "fund_sternennacht_gross", "name": "Gassi, kurz nach Mitternacht", "format": "gross", "gruppe": "fund"}
 ]

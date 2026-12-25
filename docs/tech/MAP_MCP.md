@@ -36,7 +36,7 @@ Register it in the client, for example in a `.mcp.json`; use absolute paths:
 
 "Build a small harbour town with a bridge" becomes calls like these:
 
-1. `map_create` `{"name": "Testhafen", "map": "testhafen", "size_km": 1, "seed": 7}`
+1. `map_create` `{"name": "Testhafen", "map": "testhafen", "size_km": 1, "seed": 7}` (`size_km`: 1, 2, 3 or 5; 5 is 5 × 5 km)
 2. `terrain_generate` `{"map": "testhafen", "template": 3, "stadt": 380}`
 3. `street_grid` `{"map": "testhafen", "area": {"x0": -200, "z0": -150, "x1": 200, "z1": 150}, "spacing": 100, "border_class": "MAIN"}`
 4. `street_add` `{"map": "testhafen", "points": [[-60, 240], [70, 240], [130, 240], [260, 240]], "heights": [0, 8, 8, 0]}`
@@ -51,7 +51,7 @@ Register it in the client, for example in a `.mcp.json`; use absolute paths:
 |---|---|
 | Maps | `map_list`, `map_create`, `map_copy`, `map_open`, `map_save`, `map_undo` (also redo), `map_set` |
 | Look | `catalog`, `map_overview`, `map_region`, `terrain_profile`, `street_network`, `map_check`, `map_preview` (PNG) |
-| Terrain, water | `terrain_generate`, `terrain_brush`, `water_sea`, `water_river`, `water_lake`, `shore_wall`, `harbour_basin`, `dam`, `waterfall`, `water_remove` |
+| Terrain, water | `terrain_generate`, `terrain_from_file`, `terrain_brush`, `water_sea`, `water_river`, `water_lake`, `shore_wall`, `harbour_basin`, `dam`, `waterfall`, `water_remove` |
 | Streets | `street_add`, `street_curve`, `street_grid`, `street_change`, `street_node_move`, `street_remove`, `roundabout_add`, `roundabout_remove` |
 | Things | `houses_place`, `houses_along_street`, `zone_fill`, `plants_place`, `plants_scatter`, `plants_grow`, `green_area_add`, `furniture_place`, `furniture_along_street` |
 | Places | `stop_add`, `player_start_set`, `player_start_choose`, `zone_add`, `place_add`, `party_ship_moor` |
@@ -96,6 +96,7 @@ open. Stairs come up 9.4 m beside the axis, which fits the sidewalk of a `MAIN` 
 | Name, seed, size | `map_create`, `map_set` | not on `@editor`: they belong to the file |
 | Map settings (time, weather, season, border) | `map_options` | same values and rules |
 | Terrain generator | `terrain_generate` | same Rust code |
+| (none) | `terrain_from_file` | only here: raw height field from a file in the folder of the map, for landscapes made with other programs |
 | All terrain brushes, ground types | `terrain_brush` | same kernels; a stroke is a list of points |
 | Sea, river, lake | `water_sea`, `water_river`, `water_lake` | same |
 | Shore wall, quay, basin, dam, waterfall | `shore_wall`, `harbour_basin`, `dam`, `waterfall` | same rules |
