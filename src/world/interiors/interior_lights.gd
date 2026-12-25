@@ -11,6 +11,7 @@ const ROOM := "raum"
 const FILL := "fuell"
 ## Lights whose strength follows their room.
 const FITTED := "passend"
+const HOME := "wohnlich"
 const FRONT: Array[String] = ["_licht_neon", "_licht_blau"]
 ## GLB lights carry Blender watts (energy ~3000, range 4096 m): color stays, strength is
 ## normalized. These hold where the size of the room is unknown or [VenueLights] do the work.
@@ -45,7 +46,12 @@ const LEAST_WAY := 0.8
 ## Share of warm light in the color of a lamp, so cool ones do not make a room cold.
 const WARM := 0.4
 ## Houses with a furniture list have light walls and lamps of their own: less from the ceiling.
+## The others stand in dark colors and have nothing but these.
 const FURNISHED := 0.62
+const EMPTY := 1.8
+## Rooms of a home and shops have the lightest walls and floors: softer still.
+const HOMELY := 0.37
+const HOME_KINDS: Array[String] = ["laden", "wohnen", "schlafen", "bad", "kueche", "ankleide"]
 ## Height of a fill light: this share of the room, but at least so far above the floor (m).
 const FILL_SHARE := 0.7
 const FILL_HEIGHT := 2.0
@@ -103,8 +109,20 @@ static func plan(
 		fill[ROOM] = boxes[i]
 		fill[FILL] = true
 		out.append(fill)
+	for l: Dictionary in out:
+		var room := boxes.find(l[ROOM])
+		l[HOME] = room >= 0 and HOME_KINDS.has(str(here[room].get(KIND, "")))
 	_even_out(out)
 	return out
+
+
+## Share of its strength that [param light] gets in a house with or without furniture.
+static func share(light: Dictionary, furnished: bool) -> float:
+	if not light.has(FITTED):
+		return 1.0
+	if not furnished:
+		return EMPTY
+	return HOMELY if light.get(HOME, false) else FURNISHED
 
 
 ## How many of the [param lights] of a [method plan] are lit at once.

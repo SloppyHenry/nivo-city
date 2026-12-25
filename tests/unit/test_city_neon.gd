@@ -132,3 +132,13 @@ func test_houses_with_a_name_of_their_own_get_no_other() -> void:
 		for kind: String in ["band", "board", "roof"]:
 			assert_eq(config["levels"][level][kind], 0.0, "%s: %s" % [key, kind])
 	assert_true(named >= 6)
+
+
+func test_a_smaller_pool_still_starts_at_the_wall() -> void:
+	var turned := Basis(Vector3.UP, 0.7) * Basis.from_scale(Vector3(4, 1, 5))
+	var pool := Transform3D(turned, Vector3(3, 0, 8))
+	var small := CityNeon._smaller(pool, 0.5)
+	assert_true((small * Vector3(0, 0, -0.5)).is_equal_approx(pool * Vector3(0, 0, -0.5)))
+	assert_almost_eq(small.basis.z.length(), 2.5, 0.001)
+	var green := CityNeon._shine(NeonPalette.NEON_GREEN)
+	assert_true(green.g < NeonPalette.NEON_GREEN.g * 0.6, "green shines weaker")
