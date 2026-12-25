@@ -6,6 +6,7 @@ extends RefCounted
 
 ## [param hud]: where the mirror's look editor opens.
 static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) -> void:
+	var house := HouseHome.wire(interiors, client, hud)
 	interiors.look_wanted.connect(
 		func() -> void:
 			interiors.look_open = true
@@ -31,7 +32,9 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 	)
 	client.state_changed.connect(
 		func(s: ClientState) -> void:
-			if interiors.editor.active and not interiors.flats.is_inside():
+			if house.editing():
+				interiors.editor.update_state(house.states.get(house.edited, {}), s.cash)
+			elif interiors.editor.active and not interiors.flats.is_inside():
 				interiors.editor.update_state(interiors.home.furnishing.state(), s.cash)
 	)
 	client.rejected.connect(
@@ -44,6 +47,9 @@ static func wire(interiors: InteriorGame, client: GameClient, hud: Node = null) 
 		func(action: Dictionary) -> void:
 			var key := flat.typ if flat.editing else interiors.home.model_key
 			var where := flat.address if flat.editing else ""
+			if house.editing():
+				key = house.edited_type()
+				where = house.edited
 			client.request(
 				func(id: int, me: String) -> Dictionary:
 					var msg := HomeMessage.change(id, me, action, key)

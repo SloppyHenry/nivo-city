@@ -79,39 +79,9 @@ func take(msg: Dictionary) -> void:
 	_ensure_frame(room)
 	furnishing.apply(room, msg["stand"], _frame)
 	if mine:
-		_show_pets(msg["stand"])
+		HomePets.show(_frame, msg["stand"], pets_source.call())
 	if editing:
 		editor.update_state(msg["stand"], int(cash_source.call()))
-
-
-## The pets at home sit on free spots of the furnished room, clear of furniture and walls
-## (the spots come from the rules, `einrichtung_haustier.rs`).
-func _show_pets(stand: Dictionary) -> void:
-	var living: Array = []
-	for raw: Variant in pets_source.call():
-		var pet := raw as Dictionary
-		var kind := PetRules.kind(str(pet.get("art", "")))
-		if str(pet.get("ort", "")) == "daheim" and bool(kind.get("wohnung", true)):
-			living.append(pet)
-	if living.is_empty() or _frame == null:
-		return
-	var spots := HomeRules.pet_spots(stand, living.size())
-	for i: int in mini(living.size(), spots.size()):
-		var pet: Dictionary = living[i]
-		var furs: Array = PetRules.kind(str(pet["art"])).get("felle", [])
-		var fur := int(pet.get("fell", 0))
-		var body := PetBody.new()
-		body.name = "Tier_%s" % str(pet["id"])
-		_frame.add_child(body)
-		body.setup(
-			str(pet["art"]),
-			str(furs[fur]) if fur < furs.size() else "",
-			false,
-			str(PetRules.kind(str(pet["art"])).get("laut", ""))
-		)
-		var at: Vector3 = _frame.global_position + Vector3(spots[i][0], 0.0, spots[i][1])
-		body.show_at(Vector2(at.x, at.z), at.y, PetBody.Act.SIT, 0.0)
-		body.face(PI * 0.5 * float(i))
 
 
 func _ensure_frame(room: InteriorRoom) -> void:

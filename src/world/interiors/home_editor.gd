@@ -55,7 +55,7 @@ func _build_scene(hud: CanvasLayer) -> void:
 	ctx.cam.make_current()
 	ctx.visuals = HomeEditorVisuals.new()
 	ctx.frame.add_child(ctx.visuals)
-	ctx.visuals.configure_grid(ctx.room_size, HomeEditorSnap.FLOOR_Y)
+	ctx.visuals.configure_grid(ctx.room_size, HomeEditorSnap.FLOOR_Y + (0.03 if ctx.house else 0.0))
 	ctx.dock = HomeEditorDock.new()
 	hud.add_child(ctx.dock)
 	ctx.dock.set_title(HomeEditorItems.room_label(str(ctx.state.get("typ", ""))))
@@ -159,7 +159,7 @@ func update_state(state: Dictionary, cash: int) -> void:
 
 
 func set_tool(id: StringName) -> void:
-	if not tools.has(id):
+	if not tools.has(id) or HomeEditorFx.keeps_off(ctx, id, tool_id):
 		return
 	if tool != null:
 		tool.exit()
