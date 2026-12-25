@@ -31,7 +31,8 @@ static func open(key: String, shell: Array) -> Array:
 
 ## [param arrays] with a round hole in the plates of the gallery.
 static func _pierced(arrays: Array) -> Array:
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var verts := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var count := verts.size()
 	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var keep := PackedInt32Array()
 	var more := {}
@@ -44,7 +45,7 @@ static func _pierced(arrays: Array) -> Array:
 	if more.is_empty():
 		return arrays
 	var out := arrays.duplicate()
-	var at := verts.size()
+	var at := count
 	var from := PackedInt32Array()
 	for first: int in more:
 		for p: Vector3 in more[first] as PackedVector3Array:
@@ -56,7 +57,7 @@ static func _pierced(arrays: Array) -> Array:
 	out[Mesh.ARRAY_INDEX] = keep
 	for kind: int in out.size():
 		if kind not in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_INDEX] and out[kind] != null:
-			out[kind] = _copied(out[kind], arrays[Mesh.ARRAY_VERTEX].size(), from)
+			out[kind] = _copied(out[kind], count, from)
 	return out
 
 
