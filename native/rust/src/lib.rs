@@ -21,6 +21,7 @@ mod editor_fast;
 mod einkauf;
 mod fern;
 mod greenery;
+mod ground_mix;
 mod house_core;
 mod house_snap;
 pub(crate) mod interior;
