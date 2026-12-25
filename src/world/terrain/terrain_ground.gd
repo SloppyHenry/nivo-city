@@ -26,6 +26,7 @@ const TINTS: PackedVector3Array = [
 ]
 ## Slope of the noise (per texture pixel) that fills its color channel.
 const NOISE_SLOPE := 0.08
+const MIX := &"GroundMixNative"
 ## Nearness map: street, nothing, water.
 const WAY := 0
 const NOTHING := 128
@@ -37,6 +38,8 @@ const SHORE_M := 5.0
 static var _mats: Array[WeakRef] = []
 static var _map := {}
 static var _noise: ImageTexture
+## The rule of the shader on the CPU (Rust); null without the library.
+static var _mix: RefCounted
 
 
 ## Gives the terrain material [param mat] everything but the map; [param plain] = mean colors
@@ -78,6 +81,27 @@ static func publish(f: HeightField, near: Image) -> void:
 	for r: WeakRef in _mats:
 		if r.get_ref() != null:
 			_show_map(r.get_ref())
+	var rule := mix()
+	if rule != null:
+		rule.call(
+			&"set_map",
+			f.soil,
+			Vector2i(f.cols, f.rows),
+			near.get_data(),
+			near.get_size(),
+			_map["rect"]
+		)
+
+
+## `GroundMixNative`: tells where the terrain shows meadow, as the shader does; null without
+## the library.
+static func mix() -> RefCounted:
+	if _mix == null and ClassDB.class_exists(MIX):
+		_mix = ClassDB.instantiate(MIX) as RefCounted
+		var noise := RoadTextures.puddle_texture().get_image()
+		noise.convert(Image.FORMAT_R8)
+		_mix.call(&"set_noise", noise.get_data(), noise.get_width())
+	return _mix
 
 
 ## Streets of [param plan] (may be null) and water of [param f] as brightness, half as fine as
