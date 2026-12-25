@@ -91,12 +91,12 @@ static func from_scene(
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
 	m._shell_s = InteriorMesh.surfaces(m._shell, read)
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
-	if m._inner != null:
-		var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL)
-		if furniture != null:
-			m._extra.append(furniture)
+	var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL) if m._inner != null else null
+	if furniture != null:
+		m._extra.append(furniture)
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
+	m._extra_s.append_array(InteriorStill.surfaces(root, m.key, read))
 	m.lift_parts = InteriorMesh.lift_parts(root)
 	m._face_lifts()
 	if not m._unsplit:
@@ -136,7 +136,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
 	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
-		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
+		faces.append_array(InteriorRooms.lid(bounds, _rooms, (_levels - 1) * floor_height))
 	# Shell of this floor for drawing while the figure is inside (the city shell
 	# is off then). Not in instances, there it is already in [visual].
 	var shell_parts: Array[ArrayMesh] = []

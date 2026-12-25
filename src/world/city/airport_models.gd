@@ -35,6 +35,8 @@ const NAMES: Dictionary[String, String] = {
 	MODULE + "wartedach": "Wartedach",
 	MODULE + "zaun_12m": "Flugfeldzaun 12 m",
 }
+## Modules that are flat ground.
+const PAVING: Array[String] = ["landebahn_", "rollweg_", "vorfeld_"]
 ## Parked aircraft; only fuselage and wheels are in the way ([SolidShapes]).
 const AIRCRAFT: PackedStringArray = [
 	"fahrzeuge/air_airliner", "fahrzeuge/air_cargo_plane", "fahrzeuge/air_private_jet"
@@ -59,6 +61,11 @@ const STAND_LIFT := 0.03
 ## Whether [param key] is no house: paving, elevated road, fence, mast, parked aircraft.
 static func is_open(key: String) -> bool:
 	return key.begins_with(MODULE) or AIRCRAFT.has(key)
+
+
+## Whether [param key] is flat paving: coarser stages would open gaps between its squares.
+static func is_paving(key: String) -> bool:
+	return PAVING.any(func(part: String) -> bool: return key.begins_with(MODULE + part))
 
 
 ## Whether [param key] brings floors or walls of its own along ([ParkingDecks]).

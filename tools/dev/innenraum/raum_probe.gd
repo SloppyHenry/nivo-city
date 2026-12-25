@@ -11,6 +11,8 @@ const WAIT_MS := 120000
 ## A room missed on the coarse grid is tried again from this far around it, on a finer one (m).
 const AROUND := 4.0
 const FINE := 0.1
+## Most places looked at in one house: an airport terminal has many.
+const CELLS := 400000
 
 var _bad := 0
 
@@ -30,6 +32,7 @@ func _run() -> void:
 
 func _check(key: String, furnished: bool) -> void:
 	var house := HOUSE.new()
+	house.bare = true  # the list is put up below
 	if not await house.build(self, key):
 		print("RAUM %s: kein freier Platz hinter der Tür" % key)
 		_bad += 1
@@ -44,7 +47,7 @@ func _check(key: String, furnished: bool) -> void:
 	if house.starts.size() < doors:
 		print("RAUM %s: %d von %d Türen frei" % [key, house.starts.size(), doors])
 		_bad += 1
-	var cells: Array = house.flood().cells.values()
+	var cells: Array = house.flood(null, CELLS).cells.values()
 	var missing := PackedStringArray()
 	for r: Dictionary in house.model.rooms():
 		if not cells.any(_stands_in.bind(r)) and not _closely(house, cells, r):

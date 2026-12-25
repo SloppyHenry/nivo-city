@@ -5,6 +5,8 @@ extends RefCounted
 const Site := preload("res://tools/dev/karten/flughafen_plan.gd")
 ## Height of the airport (m): as much is dug away as is filled up.
 const LEVEL := 6.0
+## So far (m) beyond the outline it is still level: the heights are eight metres apart.
+const MARGIN := 10.0
 ## Usual length of the slope beside the level ground and how much it varies (m).
 const SLOPE := 60.0
 const UNEVEN := 22.0
@@ -34,7 +36,7 @@ static func level(f: HeightField, streets: Array[PackedVector2Array]) -> String:
 	var most := 0.0
 	for i: int in f.heights.size():
 		var p := f.center_of(i % f.cols, i / f.cols)
-		var d := Site.distance(p)
+		var d := maxf(Site.distance(p) - MARGIN, 0.0)
 		if d > SLOPE + UNEVEN:
 			continue
 		if d < CLEARED:

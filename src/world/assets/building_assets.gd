@@ -241,7 +241,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	WindowGlow.brighten(out.near, key)
 	var plain := SurfaceMerger.merge(out.near, FacadeTiles.has(key))
-	out.near = MeshLods.auto(plain)
+	out.near = plain if AirportModels.is_paving(key) else MeshLods.auto(plain)
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.near.get_aabb())
@@ -270,4 +270,5 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	if mid.get_surface_count() == 0:
 		return null
 	WindowGlow.brighten(mid, key)
-	return MeshLods.auto(SurfaceMerger.merge(mid))
+	var out := SurfaceMerger.merge(mid)
+	return out if AirportModels.is_paving(key) else MeshLods.auto(out)

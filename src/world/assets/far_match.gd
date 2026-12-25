@@ -50,6 +50,8 @@ static func apply(key: String, near: ArrayMesh, far: Mesh) -> Mesh:
 ## at a distance take the hand-built stage [param mid] instead, if there is one.
 static func stage(key: String, near: ArrayMesh, mid: ArrayMesh, far: Mesh) -> Mesh:
 	var close := near if mid == null else mid
+	if AirportModels.is_paving(key):
+		return close
 	var out := apply(key, close, far)
 	return out if out == close or not out is ArrayMesh else MeshLods.auto(out as ArrayMesh)
 

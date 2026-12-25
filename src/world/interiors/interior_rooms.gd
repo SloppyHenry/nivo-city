@@ -7,6 +7,8 @@ extends RefCounted
 const WALL := 0.6
 ## Up to this height one stands on the street, above on a floor or a roof of the house (m).
 const STREET := 2.0
+## Room above the topmost floor (m).
+const LID := 2.4
 
 
 ## Whether [param p] (model local) is on open ground: at street level and in none of
@@ -39,3 +41,12 @@ static func around(rooms: Array, inner: AABB) -> AABB:
 			var y := float(r.get("boden_z", 0.0))
 			out = out.expand(Vector3(float(r["x"][i]), y, -float(r["y"][i])))
 	return out
+
+
+## Lid over the floors of a house with the outline [param bounds]: above its topmost floor at
+## [param top] m and above the highest of [param rooms] (the cab of a control tower stands far
+## above the floors of the building).
+static func lid(bounds: AABB, rooms: Array, top: float) -> PackedVector3Array:
+	for v: Variant in rooms:
+		top = maxf(top, float((v as Dictionary).get("boden_z", 0.0)))
+	return InteriorBoxes.lid(bounds, top + LID)
