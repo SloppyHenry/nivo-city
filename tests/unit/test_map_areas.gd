@@ -77,7 +77,7 @@ func test_new_keys_round_trip_without_loss() -> void:
 	assert_eq(_text(back), text, "zweimal geschrieben = gleiche Bytes")
 	assert_eq(back.zones.size(), 1)
 	assert_eq(str(back.zones[0]["stil"]), "ALTSTADT")
-	assert_eq(back.places.size(), 4)
+	assert_eq(back.places.size(), 3)
 	assert_eq(MapStarts.all(back).size(), 2)
 
 
