@@ -15,7 +15,7 @@ const HOUSES := [
 	[AirportModels.CARGO, 220.0, 75.5, 180.0],
 	[AirportModels.HANGAR, -215.0, 12.25, 0.0],
 	[AirportModels.FIRE_STATION, -280.0, 9.0, 0.0],
-	[AirportModels.CAR_PARK, 60.0, 150.0, 0.0],
+	[AirportModels.CAR_PARK, 60.0, 152.5, 0.0],
 	# up from the east, along the front of the terminal, down to the west
 	[MOD + "hochstrasse_auffahrt", 32.5, 67.5, 180.0],
 	[MOD + "hochstrasse_auffahrt", -32.5, 82.0, 0.0],
@@ -36,7 +36,7 @@ const PAVED := [
 	[-84.0, 44.0, 8, 3],  # terminal and its drive
 	[108.0, 68.0, 3, 2],  # tower
 	[180.0, 68.0, 4, 2],  # yard of the cargo hall
-	[12.0, 131.0, 5, 2],  # car park
+	[12.0, 131.7, 5, 2],  # car park
 ]
 const SQUARE := 24.0
 const RUNWAY_V := -153.0
@@ -64,7 +64,7 @@ const FENCES := [
 const FENCE := 12.0
 ## Level ground: outline (u, v), one part for the airfield, one for the side of the city.
 const LEVEL := [
-	[[-322, -182], [322, -182], [322, 58], [276, 124], [-20, 124], [-100, 96], [-322, 60]],
+	[[-322, -182], [322, -182], [322, 58], [304, 128], [-20, 124], [-100, 96], [-322, 60]],
 	[[-20, 110], [140, 110], [140, 184], [-20, 184]],
 ]
 ## Districts: the airport in its own frame, the open country beside its street on the map.
@@ -76,7 +76,7 @@ const OPEN_COUNTRY := [[760, 200], [1250, 135], [1540, 145], [1590, 290], [1300,
 const STREET_MAP := [
 	[1640, 210], [1641, 250], [1634, 290], [1619, 320], [1604, 350], [1600, 390], [1608, 436]
 ]
-const STREET_OWN := [[-80, 150], [-73, 130], [-58, 117], [-35, 111.5], [100, 111.5], [255, 111.5]]
+const STREET_OWN := [[-80, 150], [-73, 130], [-58, 117], [-35, 112], [100, 112], [280, 112]]
 
 
 ## Entries for the buildings of the map.

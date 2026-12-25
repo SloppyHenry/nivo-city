@@ -11,7 +11,8 @@ const CELL := 8.0
 const FIELDS := 6
 ## Entries that would stand in the way, by the extra `prop` of the house: [floor, x, y] as listed.
 const LEFT_OUT := {
-	"xxl_control_tower_hq": [[1, -13.005, -29.13], [1, -13.097, -29.913]],  # foot of the stairs
+	# foot and head of the stairs in the rear wing
+	"xxl_control_tower_hq": [[1, -13.005, -29.13], [1, -13.097, -29.913], [2, -13.005, -27.13]],
 }
 
 

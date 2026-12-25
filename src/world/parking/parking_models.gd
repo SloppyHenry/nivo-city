@@ -20,6 +20,20 @@ const NAMES: Dictionary[String, String] = {
 const BELOW: Dictionary[String, String] = {
 	"parken/park_underground_entry": "parken/park_underground_interior",
 }
+## Signals over the lanes and the number of free bays for models whose list has none, written like
+## the lists of the models ([HouseList]).
+const SIGNS: Dictionary[String, Dictionary] = {
+	"parken/xxl_parking_transit_hub":
+	{
+		"teile": ["spursignal_frei", "spursignal_gesperrt", "parkanzeige_wand"],
+		"orte":
+		[
+			[0, 0, -19.1, 0.5, 3.675, 0],
+			[1, 0, 19.8, 0.5, 3.675, 0],
+			[2, 0, -13.75, 0.5, 3.65, 0],
+		],
+	},
+}
 ## Where the ground is open over ramps and stairs (x, z in the model).
 const HOLES: Dictionary[String, Array] = {
 	"parken/park_underground_entry":
@@ -29,6 +43,11 @@ const HOLES: Dictionary[String, Array] = {
 
 static func is_site(p: GlbPlacement) -> bool:
 	return p.group == GROUP
+
+
+## Groups of [constant SIGNS] of the model [param key], as [method HouseList.read].
+static func signs(key: String) -> Array[Dictionary]:
+	return HouseList.read({HouseList.EXTRA: SIGNS.get(key, "")})
 
 
 ## Whether [param key] is only part of another model: not offered, never placed alone.

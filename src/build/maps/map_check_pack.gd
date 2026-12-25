@@ -167,11 +167,11 @@ static func _plazas(map: MapData) -> PackedFloat32Array:
 	return out
 
 
-## Placed buildings; paving, fences and aircraft of an airport are none and need no street.
+## Placed buildings that need a street, unlike what belongs to an airfield.
 static func _houses(map: MapData) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	for h: Dictionary in map.buildings_placed:
-		if AirportModels.is_open(str(h.get("key", ""))):
+		if AirportModels.needs_no_street(str(h.get("key", ""))):
 			continue
 		var half := Vector2(HOUSE_HALF, HOUSE_HALF)
 		var m := BuildingMeta.entry(str(h.get("key", "")))

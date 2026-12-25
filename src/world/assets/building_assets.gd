@@ -44,7 +44,7 @@ const LEAVES: PackedStringArray = [
 	"_eingang_rechts_l",
 	"_eingang_rechts_r",
 ]
-## Booms and staircase doors of a car park that is free of charge: always open.
+## Of the car park of the airport: booms ([ParkingBoom] shows them) and staircase doors, always open.
 const LEFT_OPEN: PackedStringArray = [
 	"_schranke_einfahrt_l",
 	"_schranke_einfahrt_r",

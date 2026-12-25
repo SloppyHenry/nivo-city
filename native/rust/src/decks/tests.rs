@@ -32,7 +32,7 @@ struct Site {
 fn sites() -> HashMap<String, Site> {
     let mut all: HashMap<String, Site> = serde_json::from_str(SITES).unwrap();
     all.retain(|model, _| model.starts_with("parken/"));
-    assert_eq!(all.len(), 6);
+    assert_eq!(all.len(), 7);
     all
 }
 

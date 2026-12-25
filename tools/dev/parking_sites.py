@@ -19,7 +19,22 @@ OUT = ROOT / "native/rust/src/parking/parking_sites.json"
 def extras(path: Path) -> dict:
     data = path.read_bytes()
     gltf = json.loads(data[20 : 20 + struct.unpack("<I", data[12:16])[0]])
-    return next((n["extras"] for n in gltf["nodes"] if "parkfelder_json" in n.get("extras", {})), {})
+    e = next((n["extras"] for n in gltf["nodes"] if "parkfelder_json" in n.get("extras", {})), {})
+    own = {n["name"].rsplit("_schranke_")[1]: n for n in gltf["nodes"] if "_schranke_" in n["name"]}
+    if own and "parkanlage_json" not in e:
+        e["parkanlage_json"] = own_lanes(own, e)
+    return e
+
+
+def own_lanes(booms: dict, e: dict) -> dict:
+    """Barriers and lanes of a model whose booms (`…_schranke_einfahrt_l`, `_r`) are its own parts."""
+    barriers, lanes = [], {}
+    for kind, way, name in (("ein", 1, "einfahrt"), ("aus", -1, "ausfahrt")):
+        (x0, _, z0), (x1, _, z1) = (booms[f"{name}_{side}"]["translation"] for side in "rl")
+        at = [round((x0 + x1) / 2, 2), round((z0 + z1) / 2, 2)]
+        barriers.append({"art": kind, "at": at, "breite_m": round(abs(x1 - x0) - 0.45, 2)})
+        lanes[kind] = {"richtung": [0, way]}
+    return {"zugelassene_hoehe_m": e.get("max_hoehe_m"), "schranken": barriers, "fahrspuren": lanes}
 
 
 def loads(value):
@@ -34,7 +49,7 @@ def layout(e: dict) -> dict:
     return {
         "felder": loads(e["parkfelder_json"]),
         "anlage": {
-            "zugelassene_hoehe_m": site.get("zugelassene_hoehe_m", e.get("max_hoehe_m")),
+            "zugelassene_hoehe_m": site.get("zugelassene_hoehe_m"),
             "schranken": barriers,
             "fahrspuren": lanes,
         },

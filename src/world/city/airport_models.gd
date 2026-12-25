@@ -37,10 +37,14 @@ const NAMES: Dictionary[String, String] = {
 }
 ## Modules that are flat ground.
 const PAVING: Array[String] = ["landebahn_", "rollweg_", "vorfeld_"]
+## Thin modules, whose coarse stage would be a mere kerb.
+const THIN: Array[String] = ["vorfeldmast", "wartedach", "zaun_"]
 ## Parked aircraft; only fuselage and wheels are in the way ([SolidShapes]).
 const AIRCRAFT: PackedStringArray = [
 	"fahrzeuge/air_airliner", "fahrzeuge/air_cargo_plane", "fahrzeuge/air_private_jet"
 ]
+## Buildings on the airfield: they stand at the apron and need no street.
+const AIRSIDE: Array[String] = [CONCOURSE, HANGAR, FIRE_STATION]
 ## Outer walls of the halls at the ground (model space, xz), the footprint in the city. The rest of
 ## the ground floor is open: below the concourse, in the yard of the cargo hall.
 const WALLS: Dictionary[String, Rect2] = {
@@ -63,9 +67,19 @@ static func is_open(key: String) -> bool:
 	return key.begins_with(MODULE) or AIRCRAFT.has(key)
 
 
+## Whether [param key] may stand away from all streets.
+static func needs_no_street(key: String) -> bool:
+	return is_open(key) or AIRSIDE.has(key)
+
+
 ## Whether [param key] is flat paving: coarser stages would open gaps between its squares.
 static func is_paving(key: String) -> bool:
 	return PAVING.any(func(part: String) -> bool: return key.begins_with(MODULE + part))
+
+
+## Whether [param key] shows its near or its middle stage at any distance.
+static func has_no_far(key: String) -> bool:
+	return is_paving(key) or THIN.any(func(p: String) -> bool: return key.begins_with(MODULE + p))
 
 
 ## Whether [param key] brings floors or walls of its own along ([ParkingDecks]).

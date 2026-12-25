@@ -11,6 +11,8 @@ const Shell := preload("res://tools/fern/fern_huelle.gd")
 const Atlas := preload("res://tools/fern/fern_bild.gd")
 
 const SHELL: PackedStringArray = [
+	"flughafen/xxl_cargo_logistics_hub",
+	"flughafen/xxl_concourse_gates",
 	"industrie/kuehlturm",
 	"park/pavillon",
 	"werkviertel/gasometer",
