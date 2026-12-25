@@ -57,7 +57,7 @@ the code in `src/ui/hud/`.
 | FPS | built | `FpsOverlay` | unchanged (debug, settings) |
 | Speedometer, indicators | built (car) | in the car model | vehicle cluster bottom right |
 | Battery / fuel | built (own e-car) | `HudFramed` | chip above the menu buttons, later a ring in the vehicle cluster |
-| Navigation / minimap | built | `Minimap`, `NaviMap` (M) | round minimap bottom right, route in cyan |
+| Navigation / minimap | built | `Minimap`, `NaviMap` (M) | round minimap bottom left, big map over the whole screen, route in pink; see "City map" below |
 | Heat 0–5 sirens | planned | – | row of sirens under the wallet, blinks during a chase |
 | Needs: hunger, energy, mood | planned | – | three mini icons in the profile block, only loud when low |
 | Life path title | planned | – | under the name in the profile block |
@@ -124,3 +124,22 @@ With a pad (or always, setting `controls.pad_hud`) the HUD switches to its pad l
 ↑ chat and Start) replaces the mouse menu buttons bottom right, the I/J/K cards show the pad
 button in their title chip and pad buttons in their hints, the navi map shows its pad help, and
 `PadHud` turns pad presses into the keys of the open window.
+
+## City map
+
+`Minimap`, `NaviMap` (M) and `TaxiMap` draw the same `CityMapData` (`src/ui/citymap/`): it is built once
+when the world is ready, from the street plan, the houses, the water and the map file, so own maps look
+the same. Rust (`native/rust/src/city_map`) turns lines and areas into one mesh and the water into a
+distance picture; `CityMapShapes` holds widths and colours, `MapPalette` the colours.
+
+`CityMapSurface` renders the mesh into a picture and only again when the view changes. The minimap turns
+and moves its picture and renews it after 35 % of its radius or a zoom.
+
+`MapPins.KINDS` lists the kinds of places with icon and colour, `MapWords` the words in German and
+English. A new kind needs one row in each and a call of `CityMapData.add_spots`.
+
+Close up the houses of the big map and the taxi map grow a front with lit windows
+(`city_map/houses.rs`, faded in by `city_line.gdshader`); the minimap and the whole city stay flat. A
+roof ends at the next street at the latest, the rest of the height comes out of the depth of the house.
+Near places join into one pin (`MapPins.groups`), a click on it zooms in. `CityMapWindow.free_area` is
+the part of the screen without panels; the city opens inside it.

@@ -92,7 +92,8 @@ Pad mode is on when the last input came from a pad (`Controller-HUD: Automatisch
 - Window cards show the pad button instead of the key in the title chip and translate their key
   hints ("[Enter] abgeben" becomes "A abgeben", "1 Pommes" becomes "← Pommes").
 - The key hint pill at the top shows the pad layout of the current mode in the right names.
-- The navi map shows its pad help line.
+- The navi map shows its pad help line. Left stick moves the map, the triggers zoom, L3 sets the goal at
+  the cross in the middle, D-pad ↑/↓ choose a row of the legend and → hides or shows it.
 
 ## 4. Settings (tab "Steuerung", section "Controller & Steam Deck")
 
@@ -119,7 +120,6 @@ see the same picture with their own button names and face symbols.
 ## 5. Later
 
 - Item hotbar on LB/RB with a pad-selectable slot.
-- Map cursor on the left stick and zoom on the triggers.
 - Furnishing mode and world editor with the same window rule (the world editor already has
   `BuildPad`).
 - HUD size setting (HUD.md rule 7); on the Deck 115 % by default.
