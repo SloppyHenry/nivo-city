@@ -85,14 +85,24 @@ pub fn wohnungen(leben: &Value, typ: &str) -> Value {
         if adresse.is_empty() {
             continue;
         }
-        let typ = super::wohnung_raum::einrichtbar(leben, adresse).unwrap_or_default();
-        liste.push(json!({
-            "adresse": adresse,
-            "name": adresse.replace('#', " · Wohnung "),
-            "typ": typ,
-            "stand": e["stand"].as_str().unwrap_or(""),
-            "einrichtbar": !typ.is_empty(),
-        }));
+        let mut eine = |adresse: &str, name: String| {
+            let typ = super::wohnung_raum::einrichtbar(leben, adresse).unwrap_or_default();
+            liste.push(json!({
+                "adresse": adresse,
+                "name": name,
+                "typ": typ,
+                "stand": e["stand"].as_str().unwrap_or(""),
+                "einrichtbar": !typ.is_empty(),
+            }));
+        };
+        let ebenen = super::hausraeume::ebenen(adresse);
+        if ebenen.is_empty() {
+            eine(adresse, adresse.replace('#', " · Wohnung "));
+        }
+        let haus = adresse.split('#').next().unwrap_or("");
+        for (ebene, name) in ebenen {
+            eine(&ebene, format!("{haus} · {name}"));
+        }
     }
     json!({ "liste": liste })
 }

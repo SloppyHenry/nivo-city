@@ -30,6 +30,16 @@ func _give(player: Object) -> void:
 	print("NACHT Server: %s gehört Anna" % _house)
 
 
+## Whether the house wanted is one that brings its own rooms.
+func _with_rooms() -> bool:
+	return false
+
+
+func _own_rooms(address: String) -> bool:
+	var rules: GDScript = load("res://src/game/server/home_rules.gd")
+	return not (rules.call("house_storeys", address) as Array).is_empty()
+
+
 func _venue(_crowd: Object) -> Array:
 	var doors: GDScript = load("res://src/world/interiors/flat_doors.gd")
 	var game: GDScript = load("res://src/world/interiors/interior_game.gd")
@@ -38,6 +48,8 @@ func _venue(_crowd: Object) -> Array:
 		var key := "%s/%s" % [p.get("group"), p.get("model")]
 		var levels := int(doors.call("house_levels", key))
 		if levels <= 0 or not cat.call("has", key):
+			continue
+		if _own_rooms(doors.call("address", key + "@0,0", 0, levels)) != _with_rooms():
 			continue
 		var xf: Transform3D = p.get("transform")
 		var door: Dictionary = (cat.call("entry", key)["tueren"] as Array)[0]
