@@ -20,8 +20,9 @@ const POOL_END := 90.0
 ## Real lights for the [LightBudget]: a sign lights the wall and street from here (m).
 const LIGHT_OUT := 1.2
 const LIGHT_DOWN := 0.6
-## Share of the light of yellow and green signs.
+## Share of the light of yellow and green signs, and of the size of their light on the ground.
 const WEAK_SHINE := 0.45
+const WEAK_POOL := 0.65
 
 ## Places and colors of the brightest signs for [method LightBudget.add_signs].
 var light_points: Array[Vector3] = []
@@ -124,6 +125,9 @@ static func bake(mesh: ArrayMesh) -> PackedFloat32Array:
 ## The names under "colors" in the config stand in the order of [constant NeonPalette.NEON_COLORS].
 func _fill(plan: Dictionary) -> void:
 	var palette := NeonPalette.NEON_COLORS
+	var shine: Array[Color] = []
+	for color: Color in palette:
+		shine.append(_shine(color))
 	var box := BoxMesh.new()
 	_alive = [_material(TUBE_SHADER), _sign_material()]
 	tubes = _batch("Tubes", box, plan["tubes"], palette, _alive[0], 1)
@@ -132,8 +136,10 @@ func _fill(plan: Dictionary) -> void:
 	plane.size = Vector2.ONE
 	for i: int in (plan["pools"]["transforms"] as Array).size():
 		var t: Transform3D = plan["pools"]["transforms"][i]
+		if shine[plan["pools"]["colors"][i]] != palette[plan["pools"]["colors"][i]]:
+			t = _smaller(t, WEAK_POOL)
 		plan["pools"]["transforms"][i] = t.translated(Vector3.UP * POOL_Y)
-	_batch("Pools", plane, plan["pools"], palette, _material(POOL_SHADER), 0)
+	_batch("Pools", plane, plan["pools"], shine, _material(POOL_SHADER), 0)
 	(get_node("Pools") as QuarterBatchNode).end_override = POOL_END
 	_lights(plan["signs"], palette)
 
@@ -176,6 +182,12 @@ func _lights(items: Dictionary, palette: Array[Color]) -> void:
 static func _shine(color: Color) -> Color:
 	var plain := clampf(color.g - maxf(color.r, color.b) * 0.5, 0.0, 1.0)
 	return color * (WEAK_SHINE if plain > 0.3 and color.b < 0.6 else 1.0)
+
+
+## A pool on the ground with [param share] of its size, still starting at the wall (−z).
+static func _smaller(pool: Transform3D, share: float) -> Transform3D:
+	var basis := Basis(pool.basis.x * share, pool.basis.y, pool.basis.z * share)
+	return Transform3D(basis, pool.origin - pool.basis.z * (1.0 - share) * 0.5)
 
 
 static func _rim(motif: int) -> float:
