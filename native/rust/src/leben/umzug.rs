@@ -3,8 +3,8 @@
 //! A home is stored under the id of its house (`group/model@x,z`), which holds the model and
 //! the rounded place. A house that was shifted, replaced or taken away leaves an id behind
 //! that no building carries any more. When a world or save is loaded, every such home gets a
-//! house of today: first the same model close by (the house only moved), otherwise the
-//! nearest one with room. Assigned homes keep everything but the id; bought apartments also
+//! house of today: first the same model close by (the house only moved) or in the quarter,
+//! otherwise the nearest one with room. Assigned homes keep everything but the id; bought apartments also
 //! keep their tenant and, through `Eigentum::wert`, price and rent. An apartment that a rebuilt
 //! house no longer has while no other one is free is paid back in full (`abloesung.rs`).
 //! Nothing else is ever deleted: without a fitting house the entry stays as it is and the log
@@ -30,6 +30,9 @@ use crate::interior::wohnung::{self, Adresse, Stil};
 
 /// A house of the same model this close to the old place is the same house, only moved (m).
 const NAH: f64 = 25.0;
+/// So far (m) a vanished house looks for one of its model: within the quarter a home keeps its
+/// floor, its door and all its furniture in another house of the same kind.
+const VIERTEL: f64 = 250.0;
 /// Extra way a house of another kind counts as farther (m).
 const ANDERE_ART: f64 = 300.0;
 
@@ -158,8 +161,8 @@ fn abstand(id: &str, x: f64, z: f64) -> f64 {
     teile(id).map_or(f64::INFINITY, |(_, ax, az)| (ax - x).hypot(az - z))
 }
 
-/// Pairs vanished houses with houses of the same model close by, nearest pairs first; every
-/// house is used once, `bewohnt` ones (known before under the same id) not at all.
+/// Pairs vanished houses with houses of the same model in the quarter, nearest pairs first, so
+/// that a house that only moved a little always finds itself; every house is used once, `bewohnt` ones (known before under the same id) not at all.
 fn verschobene<'a>(
     weg: &BTreeSet<String>,
     heute: impl Iterator<Item = (&'a str, f64, f64)>,
@@ -170,7 +173,7 @@ fn verschobene<'a>(
         let modell = teile(id).map(|t| t.0);
         for alt in weg.iter().filter(|a| teile(a).map(|t| t.0) == modell) {
             let d = abstand(alt, x, z);
-            if d <= NAH {
+            if d <= VIERTEL {
                 paare.push((d, alt, id));
             }
         }
@@ -251,7 +254,7 @@ fn heime(
         wohnen::umschreiben(leben, h);
         let f = b.folgen.entry(id.clone()).or_default();
         f.heim = h.id.clone();
-        f.verschoben = gleich.is_some();
+        f.verschoben = gleich.is_some_and(|h| abstand(&alt, h.x, h.z) <= NAH);
         f.erstattung += einpassen::neues_modell(w, &id, &h.raum);
     }
 }
@@ -389,23 +392,32 @@ fn gekaufte(
     }
 }
 
-/// The free unit most like `alt` in the nearest building that has one.
+/// The free unit most like `alt` in the nearest building that has one; an apartment goes to a
+/// building of its model in the quarter first, even if others have moved in there.
 fn naechste_einheit(
     gebaeude: &[Gebaeude],
     alt: &Adresse,
     frei: &dyn Fn(&str) -> bool,
 ) -> Option<Adresse> {
     let stil = |id: &str| Stil::von_gruppe(gruppe(id));
-    let mut reihe: Vec<(f64, &Gebaeude)> = gebaeude
+    let modell = |id: &str| teile(id).map(|t| t.0.to_string());
+    let eigenes = modell(&alt.haus);
+    let mut reihe: Vec<(bool, f64, &Gebaeude)> = gebaeude
         .iter()
         .map(|g| {
             let gleich = stil(&g.id) == stil(&alt.haus);
             let art = if gleich { 0.0 } else { ANDERE_ART };
-            (abstand(&alt.haus, g.x, g.z) + art, g)
+            let d = abstand(&alt.haus, g.x, g.z);
+            let anders = alt.ganz() || d > VIERTEL || modell(&g.id) != eigenes;
+            (anders, d + art, g)
         })
         .collect();
-    reihe.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
-    reihe.iter().find_map(|(_, g)| einheit(g, alt, frei))
+    reihe.sort_by(|a, b| {
+        (a.0.cmp(&b.0))
+            .then(a.1.total_cmp(&b.1))
+            .then(a.2.id.cmp(&b.2.id))
+    });
+    reihe.iter().find_map(|(_, _, g)| einheit(g, alt, frei))
 }
 
 /// Players inside a home that moved go to its new door, those inside a building that is gone
