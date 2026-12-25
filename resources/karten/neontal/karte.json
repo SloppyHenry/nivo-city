@@ -13182,6 +13182,12 @@
 	},
 	"props": [
 		{
+			"typ": "konzertarena",
+			"x": 551.5,
+			"z": -264.0,
+			"rot": 90.0
+		},
+		{
 			"typ": "ampel",
 			"x": 353.3,
 			"z": -174.8,
@@ -13352,7 +13358,7 @@
 		},
 		{
 			"art": "sperrzone",
-			"name": "Konzertarena",
+			"name": "Aurora Arena",
 			"punkte": [
 				[
 					459.5,
