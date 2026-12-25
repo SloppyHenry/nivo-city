@@ -60,6 +60,8 @@ var _waiting: Array[Dictionary] = []
 var _pieces: Dictionary[String, InteriorPiece] = {}
 var _loading: Dictionary[String, bool] = {}
 var _shapes: Dictionary[String, BoxShape3D] = {}
+## Share of their strength the lamps get in this house (catalog entry `licht`).
+var light_share := 1.0
 ## Places of the lights: first those the house has itself ([member _own_lights]).
 var _lights := PackedVector3Array()
 var _own_lights := 0
@@ -256,7 +258,7 @@ func _light(piece: InteriorPiece, xf: Transform3D, g: Dictionary) -> void:
 		light.position = at
 		light.light_color = piece.light_color[i]
 		var share := clampf(piece.light_power[i] / LAMP_POWER, LEAST_LIGHT, 1.0)
-		light.light_energy = InteriorModel.SLOT_ENERGY * share
+		light.light_energy = InteriorModel.SLOT_ENERGY * share * light_share
 		light.omni_range = InteriorModel.SLOT_RANGE * sqrt(share)
 		light.distance_fade_enabled = true
 		light.distance_fade_begin = LIGHT_FADE

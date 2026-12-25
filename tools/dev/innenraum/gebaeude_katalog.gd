@@ -21,6 +21,13 @@ const FIXED_DOORS := {
 }
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}
+## Small rooms with very light walls: share of the usual light.
+const LIGHT := {
+	"chinatown/pagodenhaus": 0.75,
+	"chinatown/teehaus": 0.9,
+	"koreatown/pc_bang": 0.9,
+	"vergnuegen/cocktailbar": 0.7,
+}
 ## Shops and pubs below apartments: open to walk in, so the house is not sold whole
 ## ([method FlatDoors.is_house]). Models without furniture of their own get some of this kind.
 const FURNISH := {
@@ -77,6 +84,8 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	var out := {"art": _art(ex)}
 	if FURNISH.has(key):
 		out["moebel"] = FURNISH[key]
+	if LIGHT.has(key):
+		out["licht"] = LIGHT[key]
 	if rooms.length() > 2:
 		out["ganz"] = not str(ex.get("aufzuege", "")).contains("kabine")
 		out["tueren"] = _doors(key, root_node, shell)
