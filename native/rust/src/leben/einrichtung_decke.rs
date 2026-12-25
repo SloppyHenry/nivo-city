@@ -80,7 +80,7 @@ pub fn aufhaengen(w: &mut Wohnungen) {
             let l = w
                 .lager
                 .entry(wohnung_raum::spieler_von(schluessel).to_string());
-            lager::legen(l.or_default(), &m.teil, &m.farbe, 1);
+            lager::einlagern_vom_umzug(l.or_default(), &m.teil, &m.farbe, 1);
         }
     }
 }

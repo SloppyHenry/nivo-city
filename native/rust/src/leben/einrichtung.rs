@@ -28,6 +28,7 @@ pub const ABRISS_PREIS: i64 = 10;
 const TUER_FREI_HALB: f64 = 0.75;
 const TUER_FREI_TIEFE: f64 = 1.3;
 const EPS: f64 = 0.04;
+const WAENDE_DES_HAUSES: &str = "Die Wände gehören hier zum Haus";
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct WandSegment {
@@ -129,6 +130,10 @@ pub struct Wohnungen {
     pub vorlagen: BTreeMap<String, Vec<super::einrichtung_vorlage::Vorlage>>,
     /// Daily offer pieces each player bought today (`einrichtung_sammeln.rs`).
     pub tageskauf: BTreeMap<String, super::einrichtung_sammeln::Tageskauf>,
+    /// `player|house` → what the new rooms of a house sent into the storage, until the owner
+    /// walks in (`hausraeume.rs`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub umstellung: BTreeMap<String, super::hausraeume::Umstellung>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -214,7 +219,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
 fn leerer_stand(typ: &str) -> WohnungStand {
     WohnungStand {
         typ: typ.to_string(),
-        masse: super::umbau::STAND_MASSE,
+        masse: super::umbau::masse_fuer(typ),
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
         decke: flaechen::DECKE.to_string(),
@@ -248,6 +253,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
     let mut out = Wohnungen {
         vorlagen: super::einrichtung_vorlage::lesen(raw.get("vorlagen")),
         tageskauf: super::einrichtung_sammeln::lesen(raw.get("tageskauf")),
+        umstellung: lesen_umstellung(raw.get("umstellung")),
         ..Wohnungen::default()
     };
     for (owner, val) in raw
@@ -288,10 +294,24 @@ pub fn lesen(raw: &Value) -> Wohnungen {
             out.eintraege.insert(owner.clone(), stand);
         }
     }
+    super::hausraeume::umstellen(&mut out);
     super::umbau::umrechnen(&mut out);
     super::einrichtung_richtung::richten(&mut out);
     super::einrichtung_decke::aufhaengen(&mut out);
     out
+}
+
+fn lesen_umstellung(v: Option<&Value>) -> BTreeMap<String, super::hausraeume::Umstellung> {
+    let eins = |u: &Value| super::hausraeume::Umstellung {
+        moebel: as_u64(u.get("moebel")).unwrap_or(0) as usize,
+        geld: as_i64(u.get("geld")).unwrap_or(0).max(0),
+    };
+    v.and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| k.len() <= 200)
+        .map(|(k, u)| (k.clone(), eins(u)))
+        .collect()
 }
 
 fn lesen_stand(v: &Value) -> Option<WohnungStand> {
@@ -521,7 +541,8 @@ pub fn anwenden(
             let neu = super::einrichtung_ziele::neue(stand, &mut schon);
             for z in &neu {
                 if let Some(t) = z.get("stueck").and_then(Value::as_str) {
-                    lager::legen(&mut l, t, "standard", 1);
+                    // A reward is never lost, even if the storage is full.
+                    lager::einlagern_vom_umzug(&mut l, t, "standard", 1);
                 }
             }
             if !schon.is_empty() {
@@ -727,6 +748,9 @@ pub(super) fn act_wand_bauen(
     a: &Value,
     bar: i64,
 ) -> Result<(i64, i64), &'static str> {
+    if super::hausraeume::ist(&stand.typ) {
+        return Err(WAENDE_DES_HAUSES);
+    }
     if stand.waende.len() >= MAX_WAENDE {
         return Err("Zu viele Innenwände");
     }
@@ -817,6 +841,9 @@ fn act_wand_abreissen(
     a: &Value,
     bar: i64,
 ) -> Result<(i64, i64), &'static str> {
+    if super::hausraeume::ist(&stand.typ) {
+        return Err(WAENDE_DES_HAUSES);
+    }
     if stand.abriss.len() >= MAX_ABRISS {
         return Err("Maximale Abriss-Anzahl erreicht");
     }

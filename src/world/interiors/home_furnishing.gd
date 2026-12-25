@@ -64,6 +64,8 @@ const BUILT: Array[String] = [
 	"typ", "wand", "boden", "decke", "flaechen", "moebel", "waende", "abriss"
 ]
 
+## Only the pieces: walls, floors and lights belong to the house ([HouseHome]).
+var pieces_only := false
 ## The editor moved nodes since the last build: the next state builds anew.
 var edited := false
 ## The light switch beside the entrance, null in bought apartments.
@@ -83,7 +85,8 @@ func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void
 		return
 	_state = state.duplicate(true)
 	_ensure_defs()
-	_apply_surfaces(room, str(state.get("wand", "")), str(state.get("boden", "")))
+	if not pieces_only:
+		_apply_surfaces(room, str(state.get("wand", "")), str(state.get("boden", "")))
 	_clear_holder()
 	_holder = Node3D.new()
 	_holder.name = "Einrichtung"
@@ -104,6 +107,8 @@ func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void
 		door_switch = HomeLights.hang_switch(room, state, _holder)
 	(parent if parent != null else room.floor_node()).add_child(_holder)
 	_put_goods(room)
+	if pieces_only:
+		return
 	HomeAreas.dress(room, state, _holder.get_parent() as Node3D)
 	var shift := parent.position if parent != null else Vector3.ZERO
 	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array, shift)

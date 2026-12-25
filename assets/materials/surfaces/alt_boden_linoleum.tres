@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/surfaces/alt_boden_linoleum_albedo.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/surfaces/alt_boden_linoleum_normal.png" id="2"]
+
+[resource]
+resource_name = "vx_flaeche_alt_boden_linoleum"
+albedo_texture = ExtResource("1")
+roughness = 0.62
+normal_enabled = true
+normal_texture = ExtResource("2")
+texture_filter = 5

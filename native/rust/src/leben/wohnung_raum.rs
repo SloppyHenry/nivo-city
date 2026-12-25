@@ -8,6 +8,7 @@ use serde_json::Value;
 
 use super::eigentum;
 use super::einrichtung_fenster::Loch;
+use super::hausraeume;
 use super::moebel_katalog::{BODEN_Y, RaumSpec};
 use crate::interior::masse::{ALTE_MASSE, MASSE, Masse};
 use crate::interior::{ausblick, grundriss, layout, wohnung};
@@ -33,6 +34,9 @@ pub fn spieler_von(schluessel: &str) -> &str {
 
 /// Room model of bought apartment `adresse`.
 pub fn typ_von(adresse: &str) -> String {
+    if let Some(typ) = hausraeume::typ_von(adresse) {
+        return typ;
+    }
     format!("{PREFIX}{adresse}")
 }
 
@@ -75,6 +79,9 @@ fn plan_mit(typ: &str, m: &Masse) -> Option<grundriss::Grundriss> {
 /// of its plan as one room, centred, the entrance on the front wall (−z). The plan's frame
 /// has the door wall at z = 0: plan point = room point + (`breite`/2 + wall, `tiefe`/2 + wall).
 pub fn raum(typ: &str) -> Option<RaumSpec> {
+    if let Some(r) = hausraeume::raum(typ) {
+        return Some(r);
+    }
     let g = plan(typ)?;
     let breite = g.breite - 2.0 * grundriss::T;
     let tiefe = g.tiefe - 2.0 * grundriss::T;
@@ -111,10 +118,10 @@ pub struct Sperren {
 }
 
 pub fn sperren(typ: &str) -> Sperren {
-    Sperren {
+    hausraeume::sperren(typ).unwrap_or_else(|| Sperren {
         boden: hindernisse(typ),
         decke: decken_hindernisse(typ),
-    }
+    })
 }
 
 /// Inner walls of a bought apartment where they reach the ceiling (door lintels too) and the
@@ -139,6 +146,9 @@ fn decken_hindernisse(typ: &str) -> Vec<[f64; 4]> {
 /// Inner walls and built-in units of a bought apartment as floor rectangles in room
 /// coordinates `[x0, z0, x1, z1]`, else the fixed walls. Furniture must stay clear of them.
 pub fn hindernisse(typ: &str) -> Vec<[f64; 4]> {
+    if let Some(s) = hausraeume::sperren(typ) {
+        return s.boden;
+    }
     let Some(g) = plan(typ) else {
         return super::wohnung_waende::feste(typ).boden;
     };
@@ -165,6 +175,9 @@ pub fn hindernisse(typ: &str) -> Vec<[f64; 4]> {
 /// Windows of a bought apartment on the storey that can be furnished, in room coordinates.
 /// Curtains are the only wall pieces in front of them (`einrichtung_fenster.rs`).
 pub fn fenster(typ: &str) -> Vec<Loch> {
+    if let Some(l) = hausraeume::loecher(typ) {
+        return l;
+    }
     let Some(g) = plan(typ) else {
         return Vec::new();
     };
@@ -213,13 +226,15 @@ pub fn ist_wohnung(typ: &str) -> bool {
 }
 
 /// Checks that the player (their `leben` JSON) may furnish `adresse` and returns its room
-/// model: they must own it and use it themselves or keep it empty (no tenant inside).
+/// model: they must own it and use it themselves or keep it empty (no tenant inside). `adresse`
+/// may name a storey of a house (`hausraeume.rs`).
 pub fn einrichtbar(leben: &Value, adresse: &str) -> Result<String, &'static str> {
+    let gekauft = hausraeume::haus_von(adresse);
     let e = leben["eigentum"]
         .as_array()
         .into_iter()
         .flatten()
-        .find(|e| e["adresse"].as_str() == Some(adresse))
+        .find(|e| e["adresse"].as_str() == Some(gekauft))
         .ok_or("Diese Wohnung gehört dir nicht")?;
     match e["stand"].as_str().unwrap_or("") {
         eigentum::SELBST | eigentum::LEER => {}
