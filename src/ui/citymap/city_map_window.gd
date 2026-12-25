@@ -55,7 +55,11 @@ func _init(source: Minimap) -> void:
 	_hint_box.add_child(_hints)
 	for part: Control in [_legend, _card, _hint_box]:
 		over.add_child(part)
-	_legend.changed.connect(func() -> void: _drawn = [])
+	_legend.changed.connect(
+		func() -> void:
+			_drawn = []
+			minimap.renew_places()
+	)
 	mouse_exited.connect(func() -> void: _board.hover(Vector2.INF))
 	_set_hints()
 

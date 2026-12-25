@@ -1,27 +1,30 @@
 class_name MinimapGround
 extends Node2D
 ## The city on the [Minimap]: one picture around an anchor point ([CityMapSurface]), then only
-## turned and moved with the player. Drawn anew after [constant SLACK] of the radius or a zoom.
+## turned and moved with the player, with subway and route in it. Drawn anew after
+## [constant SLACK] of the radius or a zoom.
 
 ## Drawn beyond the visible part, as a share of the radius.
 const SLACK := 0.35
 ## Below this many pixels per metre places stay off: the minimap would be full of them.
 const PINS_FROM := 0.3
 
+## The badges around the anchor ([MinimapPin]); the minimap puts them above the picture.
+var pins := Node2D.new()
 var _surface := CityMapSurface.new()
 var _data: CityMapData = null
 var _anchor := Vector2.INF
 var _scale := 0.0
 var _px := 0.0
 var _side := 0.0
-## Places around the anchor: {place, count, px}.
-var _pins: Array[Dictionary] = []
+var _route := PackedVector2Array()
 
 
 func _init() -> void:
 	show_behind_parent = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_surface)
+	pins.show_behind_parent = true
 
 
 func use(data: CityMapData) -> void:
@@ -63,34 +66,37 @@ static func placement(
 	return Transform2D(x, y, mid + Minimap.to_map(anchor, view, heading, scale))
 
 
-## The subway lines in [param frame] (world to pixels).
-func draw_metro(item: CanvasItem, frame: Transform2D) -> void:
-	for m: Dictionary in _data.metro if _data != null else []:
-		item.draw_polyline(frame * (m["line"] as PackedVector2Array), m["color"], 1.3, true)
+## The route, drawn into the picture's frame.
+func show_route(line: PackedVector2Array) -> void:
+	_route = line
+	queue_redraw()
 
 
-## The places inside [param area], upright whatever the heading.
-func draw_pins(item: CanvasItem, frame: Transform2D, area: Rect2) -> void:
-	var seen: Array[Dictionary] = []
-	for p: Dictionary in _pins:
-		var px := frame * (p["place"]["at"] as Vector2)
-		if area.has_point(px):
-			p["px"] = px
-			seen.append(p)
-	MapPins.draw(item, seen, true, Minimap.PIN_RADIUS)
+## Moves the badges to their places in [param frame] (world to pixels) inside [param area].
+func place_pins(frame: Transform2D, area: Rect2) -> void:
+	for pin: MinimapPin in pins.get_children():
+		pin.position = frame * pin.at
+		pin.visible = area.has_point(pin.position)
 
 
 func _gather() -> void:
-	_pins.clear()
+	for old: Node in pins.get_children():
+		pins.remove_child(old)
+		old.free()
 	if _data == null or _scale * 2.0 < PINS_FROM:
 		return
 	var frame := Transform2D(0.0, Vector2(_scale, _scale), 0.0, -_anchor * _scale)
 	var half := Vector2(_side, _side) * 0.5
-	_pins = MapPins.layout(_data.places, frame, Rect2(-half, half * 2.0), [], true)
+	for pin: Dictionary in MapPins.layout(_data.places, frame, Rect2(-half, half * 2.0), [], true):
+		pins.add_child(MinimapPin.new(pin))
 
 
 func _draw() -> void:
-	if _data == null:
+	if _data == null or _anchor == Vector2.INF:
 		return
 	var half := Vector2(_side, _side) * 0.5
 	draw_texture_rect(_surface.get_texture(), Rect2(-half, half * 2.0), false)
+	var frame := Transform2D(0.0, Vector2(_scale, _scale), 0.0, -_anchor * _scale)
+	for m: Dictionary in _data.metro:
+		draw_polyline(frame * (m["line"] as PackedVector2Array), m["color"], 1.3, true)
+	MapMarks.route(self, frame * _route)

@@ -35,7 +35,10 @@ const STEP_SIGNS := {
 
 ## The city as every map draws it; null without one.
 var city: CityMapData = null
-var route := PackedVector2Array()
+var route := PackedVector2Array():
+	set(value):
+		route = value
+		_ground.show_route(value)
 var goal := Vector2.INF
 var home := Vector2.INF  ## The own apartment ([HomeMarker]), INF without one.
 ## Where a small job from the street leads ([ResidentTalk]), INF without one.
@@ -68,6 +71,7 @@ func _init() -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_canvas.draw.connect(_paint)
 	_canvas.add_child(_ground)
+	_canvas.add_child(_ground.pins)
 	_frame.zoomed.connect(zoom_by)
 	add_child(_frame)
 	visible = false
@@ -108,8 +112,13 @@ func set_city(data: CityMapData) -> void:
 func add_places(list: Array[Dictionary]) -> void:
 	if city != null:
 		city.add_places(list)
-		_ground.renew()
-		_canvas.queue_redraw()
+		renew_places()
+
+
+## The legend of the big map hid or showed a kind.
+func renew_places() -> void:
+	_ground.renew()
+	_canvas.queue_redraw()
 
 
 ## Player position and heading ([signal PlayerModeSwitch.pose_changed]).
@@ -193,9 +202,7 @@ func _paint() -> void:
 	var frame := MinimapGround.placement(Vector2.ZERO, center, mid, yaw, scale)
 	frame *= Transform2D(0.0, Vector2(scale, scale), 0.0, Vector2.ZERO)
 	_ground.show_view(center, mid, yaw, scale, r, CityMapSurface.pixels(self))
-	_ground.draw_metro(_canvas, frame)
-	MapMarks.route(_canvas, frame * route)
-	_ground.draw_pins(_canvas, frame, Rect2(Vector2.ZERO, SIZE).grow(PIN_RADIUS))
+	_ground.place_pins(frame, Rect2(Vector2.ZERO, SIZE).grow(PIN_RADIUS))
 	_draw_marks(frame, mid, r - 7.0)
 	if not _step_text.is_empty():
 		var wide := MapMarks.width(_step_text, FONT_SIZE) + 10.0
