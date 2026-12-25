@@ -124,6 +124,7 @@ fn the_shops_show_their_whole_range() {
         ("altstadt/haus_buch", "buchladen"),
         ("stadtbauten/kaufhaus", "kaufhaus"),
         ("laeden/elektronik", "elektro"),
+        ("slums/huette_laden", "elektro"),
         ("laeden/kleidung_solide", "kleidung"),
         ("kulturmeile/plattenladen", "schallplatten"),
     ];
@@ -135,7 +136,6 @@ fn the_shops_show_their_whole_range() {
         "metzger",
         "bioladen",
         "blumen",
-        "elektro",
         "kleidung_fein",
     ];
     let alle = eigene.into_iter().chain(lokale.map(|a| (LOKAL, a)));

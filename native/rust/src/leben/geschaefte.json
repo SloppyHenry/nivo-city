@@ -53,7 +53,7 @@
 			"sortiment": []
 		},
 		{
-			"id": "kaufhaus", "name": "Kaufhaus", "schild": "KAUFHAUS", "oeffnet": 9, "schliesst": 24, "anzahl": 4, "modelle": ["kaufhaus"], "form": "regal", "stufe": 110, "nur_passend": true, "koerbe": "korb", "gruppen": ["drogerie", "feinkost", "lesen"],
+			"id": "kaufhaus", "name": "Kaufhaus", "schild": "KAUFHAUS", "oeffnet": 9, "schliesst": 24, "anzahl": 4, "modelle": ["kaufhaus"], "form": "regal", "stufe": 110, "nur_passend": true, "koerbe": "korb", "gruppen": ["drogerie", "feinkost", "lesen", "technik"],
 			"sortiment": []
 		},
 		{
