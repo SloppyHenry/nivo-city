@@ -5,6 +5,8 @@
 // mean colors are left; there ground kinds, steepness, moonlight and broad brightness patches
 // carry the picture. Tunnel mouths cut holes (TerrainView.set_portals).
 
+#include "res://src/world/terrain/terrain_portals.gdshaderinc"
+
 // Layer = kind * 2 + variant; color with the height in alpha, and the relief (green up).
 uniform sampler2DArray ground_patterns : source_color, filter_nearest_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray ground_normals : filter_nearest_mipmap_anisotropic, repeat_enable;
@@ -29,11 +31,6 @@ uniform float night = 0.22;
 uniform float gain = 2.6;
 // Extra color of the ground kinds, full from 12 m height (map editor); 0 = as painted.
 uniform float vivid = 0.0;
-// Tunnel mouths: a = (x, z, dir x, dir z), b = (half width, depth in front, depth behind,
-// highest y of the hole).
-uniform int portal_count = 0;
-uniform vec4 portal_a[32];
-uniform vec4 portal_b[32];
 global uniform vec4 weather;
 
 // Render layers of the cameras behind the mirrored pictures (CityMirror.SEEN).
@@ -60,19 +57,6 @@ struct Ground {
 	// 1 on the flat sea surface of the terrain mesh.
 	float sea;
 };
-
-bool in_portal(vec3 p) {
-	for (int i = 0; i < portal_count; i++) {
-		vec2 rel = p.xz - portal_a[i].xy;
-		float along = dot(rel, portal_a[i].zw);
-		float side = abs(dot(rel, vec2(-portal_a[i].w, portal_a[i].z)));
-		vec4 b = portal_b[i];
-		if (side < b.x && along > -b.y && along < b.z && p.y < b.w) {
-			return true;
-		}
-	}
-	return false;
-}
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -135,20 +119,33 @@ struct Spots {
 	vec2 side;
 	vec4 top_grad;
 	vec4 side_grad;
-	bool x_face;
+	// Level and rising direction of the plane the rock is laid on.
+	vec3 along;
+	vec3 up;
 	float variant;
 };
+
+// Plane for the rock: the nearest of 26 directions, so nothing is drawn out by more than about
+// a fifth on any slope. grain (-0.5..0.5) roughens the seams between two planes.
+void rock_plane(vec3 n, float grain, out vec3 along, out vec3 up) {
+	n += vec3(grain, 0.0, -grain) * 0.12;
+	vec3 a = abs(n);
+	vec3 q = floor(n / max(a.x, max(a.y, a.z)) + 0.5);
+	along = q.xz == vec2(0.0) ? vec3(1.0, 0.0, 0.0) : normalize(vec3(q.z, 0.0, -q.x));
+	up = normalize(cross(q, along));
+}
 
 Spots ground_spots(vec3 n, float spot) {
 	Spots s;
 	vec3 dx = dFdx(wpos);
 	vec3 dy = dFdy(wpos);
-	s.x_face = abs(n.x) > abs(n.z);
 	s.top = wpos.xz / TOP_METERS;
 	s.top_grad = vec4(dx.xz, dy.xz) / TOP_METERS;
-	s.side = vec2(s.x_face ? wpos.z : wpos.x, -wpos.y) / SIDE_METERS;
-	s.side_grad = vec4(s.x_face ? dx.z : dx.x, -dx.y, s.x_face ? dy.z : dy.x, -dy.y) / SIDE_METERS;
 	float grain = fract(sin(dot(floor(s.top * 128.0), vec2(41.3, 289.1))) * 43758.5453);
+	rock_plane(n, grain - 0.5, s.along, s.up);
+	s.side = vec2(dot(wpos, s.along), -dot(wpos, s.up)) / SIDE_METERS;
+	s.side_grad = vec4(dot(dx, s.along), -dot(dx, s.up), dot(dy, s.along), -dot(dy, s.up));
+	s.side_grad /= SIDE_METERS;
 	s.variant = step(0.5, spot + (grain - 0.5) * 0.08);
 	return s;
 }
@@ -157,7 +154,7 @@ Spots ground_spots(vec3 n, float spot) {
 vec3 ground_relief(Spots s, int kind) {
 	if (kind == ROCK) {
 		vec2 t = layer(ground_normals, kind, s.variant, s.side_grad, s.side).rg * 2.0 - 1.0;
-		return s.x_face ? vec3(0.0, t.y, t.x) : vec3(t.x, t.y, 0.0);
+		return s.along * t.x + s.up * t.y;
 	}
 	vec2 t = layer(ground_normals, kind, s.variant, s.top_grad, s.top).rg * 2.0 - 1.0;
 	return vec3(t.x, 0.0, -t.y);
@@ -195,19 +192,26 @@ Ground mix_patterns(vec3 n, ivec3 kind, vec3 share, float spot) {
 	return g;
 }
 
-// Ribs and ledges of a rock face as slope in world space, seen from the side and in blocks.
-vec3 rock_ribs(vec3 n) {
+// Crags of a rock face: the rock pattern once more, but slabs of several metres, over soft
+// hollows. xyz = slope in world space, w = height of the slab.
+vec4 rock_crags(vec3 n) {
 	if (n.y > 0.93) {
-		return vec3(0.0);
+		return vec4(0.0, 0.0, 0.0, 0.5);
 	}
-	const float BLOCK = 0.75;
-	const float SPAN = 60.0;
-	bool x_face = abs(n.x) > abs(n.z);
-	vec2 at = vec2(x_face ? wpos.z : wpos.x, wpos.y);
-	vec2 dx = vec2(x_face ? dFdx(wpos.z) : dFdx(wpos.x), dFdx(wpos.y)) / SPAN;
-	vec2 dy = vec2(x_face ? dFdy(wpos.z) : dFdy(wpos.x), dFdy(wpos.y)) / SPAN;
-	vec2 slope = textureGrad(ground_noise, floor(at / BLOCK) * BLOCK / SPAN, dx, dy).gb - 0.5;
-	return (x_face ? vec3(0.0, slope.y, slope.x) : vec3(slope.x, slope.y, 0.0)) * 1.4;
+	const float SLABS = 52.0;
+	const float HOLLOWS = 170.0;
+	vec3 along;
+	vec3 up;
+	rock_plane(n, 0.0, along, up);
+	vec2 at = vec2(dot(wpos, along), -dot(wpos, up));
+	vec2 dx = vec2(dot(dFdx(wpos), along), -dot(dFdx(wpos), up));
+	vec2 dy = vec2(dot(dFdy(wpos), along), -dot(dFdy(wpos), up));
+	vec3 slab = vec3(at / SLABS, float(ROCK * 2));
+	vec2 slope = (textureGrad(ground_normals, slab, dx / SLABS, dy / SLABS).rg - 0.5) * 3.4;
+	vec2 soft = textureGrad(ground_noise, at / HOLLOWS, dx / HOLLOWS, dy / HOLLOWS).gb - 0.5;
+	slope -= vec2(soft.x, -soft.y) * 1.2;
+	float height = textureGrad(ground_patterns, slab, dx / SLABS, dy / SLABS).a;
+	return vec4(along * slope.x + up * slope.y, height);
 }
 
 // The two strongest of the four kinds seen from above, and the rock.
@@ -258,7 +262,8 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 	ivec3 kind = strongest(w);
 	// Hollows and ribs larger than the patterns: they keep hills readable from afar.
 	vec2 rough = (broad_at.gb - 0.5) * 0.9 + (spot_at.bg - 0.5) * 1.3;
-	n = normalize(n - vec3(rough.x, 0.0, rough.y) * (0.15 + 0.4 * steep + 0.6 * rock) - rock_ribs(n) * rock);
+	vec4 crags = rock_crags(n);
+	n = normalize(n - vec3(rough.x, 0.0, rough.y) * (0.15 + 0.4 * steep) * (1.0 - rock) + crags.xyz * rock);
 	vec3 share = vec3(w[kind.x], w[kind.y], rock);
 	float far = layers == MIRROR_LAYERS || detail == 0 ? 1.0 : smoothstep(FADE.x, FADE.y, view_dist);
 	if (detail == 1) {
@@ -277,7 +282,7 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 		g.normal = normalize(mix(g.normal, n, far));
 		g.height = mix(g.height, 0.5, far);
 	}
-	g.albedo = broad_look(g.albedo, broad, spot);
+	g.albedo = broad_look(g.albedo, broad, spot) * mix(1.0, mix(0.66, 1.3, crags.w), rock);
 	// The mesh marks the flat sea with full steepness (COLOR.a) on a level normal.
 	g.sea = clamp(col.a - smoothstep(0.06, 0.2, steep), 0.0, 1.0);
 	return g;
