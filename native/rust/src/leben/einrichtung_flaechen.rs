@@ -110,6 +110,26 @@ pub fn anwenden(stand: &mut WohnungStand, a: &Value, bar: i64) -> Result<(i64, i
     Ok((preis, 0))
 }
 
+/// What the wallpapers, floors and ceilings of `stand` cost.
+pub fn bezahlt(stand: &WohnungStand) -> i64 {
+    let b = bereiche(stand);
+    let mut geld = 0;
+    for art in ["wand", "boden", "decke"] {
+        let alle = groessen(&b, art);
+        let ganz: f64 = alle.iter().filter(|f| f.2).map(|f| f.1).sum();
+        let preis = |f: &(String, f64, bool)| {
+            let def = kat::oberflaeche_by_id(gilt(stand, &f.0));
+            def.map_or(0.0, |o| o.preis as f64) * f.1 / ganz.max(0.01)
+        };
+        // An own wall came with the paper of the others.
+        let eigen = |f: &&(String, f64, bool)| f.2 || stand.flaechen.contains_key(&f.0);
+        geld += (alle.iter().filter(eigen).map(preis).sum::<f64>() - 1e-6)
+            .ceil()
+            .max(0.0) as i64;
+    }
+    geld
+}
+
 /// Whether the surfaces of the two states differ.
 pub fn geaendert(a: &WohnungStand, b: &WohnungStand) -> bool {
     a.wand != b.wand || a.boden != b.boden || a.decke != b.decke || a.flaechen != b.flaechen

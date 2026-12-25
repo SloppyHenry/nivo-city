@@ -73,11 +73,36 @@ static func finish(job: Dictionary) -> Array[Dictionary]:
 		_check_features(doc, job.get("needs", []) as Array, MapFeatures.KNOWN, out)
 	if job.has("input"):
 		var raw: PackedFloat32Array = ClassDB.class_call_static(NATIVE, &"run", job["input"])
-		out.append_array(MapCheckText.findings(raw))
+		out.append_array(_beyond_yards(MapCheckText.findings(raw), doc))
 	if job.has("metro"):
 		_check_metro(job["metro"] as String, job["around"] as Dictionary, out)
 	out.append_array(job["pre"] as Array[Dictionary])
 	return sorted(out)
+
+
+## [param found] without halls in the yard of an industrial business: the whole block is one
+## fenced business with its gate at the street ([IndustryBusinesses]), as the planner builds it.
+static func _beyond_yards(found: Array[Dictionary], doc: Dictionary) -> Array[Dictionary]:
+	var yards := {}
+	for b: Dictionary in (doc.get("gebaeude", {}) as Dictionary).get("gesetzt", []):
+		var at := Vector2(float(b["x"]), float(b["z"]))
+		if IndustryBusinesses.has_model(str(b["key"])) and _in_industry(doc, at):
+			yards[at.round()] = true
+	return found.filter(
+		func(f: Dictionary) -> bool:
+			return f["id"] != &"haus_ohne_strasse" or not yards.has((f["where"] as Vector2).round())
+	)
+
+
+static func _in_industry(doc: Dictionary, at: Vector2) -> bool:
+	for area: Dictionary in doc.get("gebiete", []):
+		if not IndustryBusinesses.is_industry(str(area["name"])):
+			continue
+		var r: Array = area["rect"]
+		var from := Vector2(minf(r[0], r[2]), minf(r[1], r[3]))
+		if Rect2(from, Vector2(absf(r[2] - r[0]), absf(r[3] - r[1]))).has_point(at):
+			return true
+	return false
 
 
 ## Findings of the subway [param json] (rules in `metro/check.rs`).

@@ -30,6 +30,8 @@ const BY_MAP: PackedStringArray = [
 	"hafen/harbor_ferry_terminal",
 	"hafen/harbor_lighthouse",
 	"hafen/harbor_marina",
+	"stadtbauten/buero_flach",
+	"stadtbauten/tankstelle",
 	"wachen/bld_feuerwehr",
 	"wachen/bld_klinik",
 	"wachen/bld_polizei",

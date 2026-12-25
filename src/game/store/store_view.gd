@@ -11,7 +11,9 @@ const STAFF_BUSY_S := 6.0
 const DISPLAY_FONT := 32
 const DISPLAY_PIXEL := 0.0021
 const FREE_TEXT := "Kasse frei"
+const CLOSED_TEXT := "Geschlossen"
 
+## "" for a furnished shop nobody runs: its shelves are full, nothing is sold.
 var shop_id := ""
 ## Catalog entry of the kind of shop at the server's prices.
 var kind: Dictionary = {}
@@ -85,7 +87,7 @@ func _add_till(till: Dictionary) -> void:
 	label.outline_size = 0
 	label.modulate = NeonPalette.NEON_GREEN
 	label.shaded = false
-	label.text = FREE_TEXT
+	label.text = CLOSED_TEXT if shop_id.is_empty() else FREE_TEXT
 	# Text reads towards +Z, the customer stands at −Z.
 	var screen: Vector3 = screens.get(art, screens["theke"])
 	label.transform = at * Transform3D(Basis(Vector3.UP, PI), screen)
@@ -99,7 +101,7 @@ func _add_till(till: Dictionary) -> void:
 		spread.transform = at * Transform3D(Basis.IDENTITY, Vector3(0, 0.83, 0))
 	add_child(spread)
 	_on_till.append(spread)
-	if till["personal"] is Array:
+	if till["personal"] is Array and not shop_id.is_empty():
 		_hire(till["personal"])
 
 
@@ -118,8 +120,11 @@ func _process(_delta: float) -> void:
 		_staff[i].play(STAFF_CLIP if now < _busy_until else STAFF_REST, now + i * 1.7)
 
 
-## Whether [param world] is in the sales area, or at most [param margin] m beside it.
+## Whether [param world] is in the sales area, or at most [param margin] m beside it; never
+## where nothing is sold.
 func inside(world: Vector3, margin := 0.4) -> bool:
+	if shop_id.is_empty():
+		return false
 	var p := to_local(world)
 	var r: Array = plan["raum"]
 	var rect := Rect2(float(r[0]), float(r[1]), 0, 0)
