@@ -1,0 +1,39 @@
+{
+	"nachtleben/strandbar": {
+		"teile": [
+			["teppich_streifen", 0.0, 1.3, 0.25, 0],
+			["nacht_fasstisch", -2.2, 1.5, 0.25, 0],
+			["nacht_fasstisch", 2.2, 1.5, 0.25, 0],
+			["pendelleuchte_lampion", -2.2, 1.5, 2.75, 0],
+			["pendelleuchte_lampion", 2.2, 1.5, 2.75, 0],
+			["pendelleuchte_lampion", 0.0, 1.3, 2.75, 0],
+			["pflanze_palme", -5.1, 2.5, 0.25, 0],
+			["pflanze_palme", 5.1, 2.5, 0.25, 0],
+			["pflanze_monstera", -5.05, 0.25, 0.25, 0],
+			["pflanze_monstera", 5.05, 0.25, 0.25, 0],
+			["bild_poster_neon", -5.5, -1.6, 1.5, 270, "saxofon"],
+			["bild_poster_neon", 5.5, -1.6, 1.5, 90, "kassette"]
+		],
+		"gaeste": [
+			["steh", -2.2, 0.95, 0], ["steh", -2.2, 2.05, 180],
+			["steh", 2.2, 0.95, 0], ["steh", 2.2, 2.05, 180]
+		]
+	},
+	"nachtleben/rooftop_bar": {
+		"teile": [
+			["nacht_teppich", 0.5, 2.7, 0.25, 0, "teppich_lounge"],
+			["cafetisch_niedrig", 0.5, 2.7, 0.25, 0],
+			["sessel_blau", 0.5, 1.75, 0.25, 0],
+			["sessel_blau", 0.5, 3.65, 0.25, 180],
+			["pendelleuchte_lampion", 0.5, 2.7, 2.75, 0],
+			["pflanze_luxus", -3.8, 0.4, 0.25, 0],
+			["pflanze_monstera", 3.0, 0.35, 0.25, 0],
+			["pflanze_palme", -4.0, 5.65, 0.25, 0],
+			["pflanze_luxus", 3.8, 5.6, 0.25, 0],
+			["bild_poster_neon", 2.0, -0.125, 1.5, 0, "falter"],
+			["bild_poster_neon", 3.0, -0.125, 1.5, 0, "eule"],
+			["bild_poster_neon", 4.5, 2.1, 1.5, 90, "saxofon"]
+		],
+		"gaeste": [["sofa", 0.5, 1.82, 0], ["sofa", 0.5, 3.58, 180]]
+	}
+}
