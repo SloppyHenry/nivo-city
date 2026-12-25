@@ -98,3 +98,19 @@ func test_neontal_airport_stands_level_and_clear() -> void:
 			low = minf(low, y)
 			high = maxf(high, y)
 	assert_true(high - low < 0.02, "level ground: %.2f to %.2f" % [low, high])
+
+
+func test_runway_lights_are_seen_from_afar() -> void:
+	for key: String in AirfieldView.ROWS:
+		assert_true(BuildingAssets.exists(key), "%s is there" % key)
+		assert_true(AirportModels.is_open(key), "%s belongs to an airport" % key)
+	var level := func(_x: float, _z: float) -> float: return AT.y
+	var all := AirfieldView.dots([_placed(AirportModels.MODULE + "landebahn_48m")], level)
+	assert_eq(all.size(), 10, "edges and middle")
+	assert_almost_eq((all[0][0] as Vector3).y, AT.y + 0.3, 0.01, "just above the runway")
+
+
+func test_equipment_blocks_only_with_its_outline() -> void:
+	for key: String in AirportModels.EQUIPMENT:
+		assert_true(BuildingAssets.exists(key), "%s is there" % key)
+		assert_false(SolidShapes.of(key).is_empty(), "%s has an outline" % key)

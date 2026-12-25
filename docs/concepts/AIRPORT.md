@@ -13,6 +13,10 @@ airport works on every map. `AirportModels` knows them.
   the squares. The halls stand 0.1 m higher, so that the paving never shows through their floors.
 - **Parts that do not move yet**: gates, hangar doors, crane and boarding bridges. Inside a building they are
   hung by `InteriorStill` and block like walls. The car park has open lanes and is free of charge.
+- **Lights**: `AirfieldView` draws the edge lights of runways and taxiways as dots that never get smaller than
+  a few pixels, and gives masts and lanterns a real light near by.
+- **Equipment**: vehicles, benches and lanterns are placed models too (`AirportModels.EQUIPMENT`,
+  `tools/dev/karten/flughafen_dinge.gd`); only their outline is in the way.
 - **Fire station**: its engines have bays (`station_bays.json`), but no way to a public street.
 - **Neontal**: `tools/dev/karten/flughafen_bauen.gd` levels the ground (`flughafen_boden.gd`), places
   everything (`flughafen_plan.gd`, in a frame along the runway) and draws the street from the Schrotthof. It

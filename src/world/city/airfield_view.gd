@@ -52,37 +52,47 @@ static func refresh(life: CityLife, placed: Array[GlbPlacement]) -> void:
 
 ## [param ground]: height at (x, z), as for the decks of the arena.
 func _fill(placed: Array[GlbPlacement], ground: Callable) -> void:
-	var places: Array[Transform3D] = []
-	var colors: Array[Color] = []
 	for p: GlbPlacement in placed:
 		var key := YardModels.key_of(p)
-		if not ROWS.has(key) and key != TAXI:
-			continue
-		var at := p.transform
-		at.origin.y = float(ground.call(at.origin.x, at.origin.z))
 		if key == TAXI:
-			_add_sign(at)
+			_add_sign(_standing(p, ground))
+		elif LAMPS.has(key):
+			_add_lamp(_standing(p, ground), LAMPS[key])
+	var all := dots(placed, ground)
+	if not all.is_empty():
+		_add_dots(all)
+
+
+## The lights of [param placed] as [place, colour with the size as alpha].
+static func dots(placed: Array[GlbPlacement], ground: Callable) -> Array[Array]:
+	var out: Array[Array] = []
+	for p: GlbPlacement in placed:
+		var key := YardModels.key_of(p)
+		if not ROWS.has(key):
 			continue
+		var at := _standing(p, ground)
 		for row: Array in ROWS[key]:
 			for x: float in row[2]:
 				for z: float in row[3]:
 					var light := at * Vector3(x, float(HEIGHTS.get(key, 0.3)), z)
-					places.append(Transform3D(Basis.IDENTITY, light))
-					colors.append(Color(_color(row[0]), row[1]))
-		if LAMPS.has(key):
-			_add_lamp(at, LAMPS[key])
-	if not places.is_empty():
-		_add_dots(places, colors)
+					out.append([light, Color(_color(row[0]), row[1])])
+	return out
 
 
-## Taxiways are lit in blue, between the cyan and the violet of the city.
+static func _standing(p: GlbPlacement, ground: Callable) -> Transform3D:
+	var at := p.transform
+	at.origin.y = float(ground.call(at.origin.x, at.origin.z))
+	return at
+
+
+## Taxiways are lit in blue: the cyan of the city turned towards its violet.
 static func _color(color: Color) -> Color:
 	if color == NeonPalette.NEON_CYAN:
-		return color.lerp(NeonPalette.NEON_VIOLET, 0.45)
+		return Color.from_hsv(lerpf(color.h, NeonPalette.NEON_VIOLET.h, 0.55), 1.0, color.v)
 	return color
 
 
-func _add_dots(places: Array[Transform3D], colors: Array[Color]) -> void:
+func _add_dots(all: Array[Array]) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * 2.0
 	var mat := ShaderMaterial.new()
@@ -92,10 +102,10 @@ func _add_dots(places: Array[Transform3D], colors: Array[Color]) -> void:
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_colors = true
 	many.mesh = quad
-	many.instance_count = places.size()
-	for i: int in places.size():
-		many.set_instance_transform(i, places[i])
-		many.set_instance_color(i, colors[i])
+	many.instance_count = all.size()
+	for i: int in all.size():
+		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, all[i][0] as Vector3))
+		many.set_instance_color(i, all[i][1] as Color)
 	var node := MultiMeshInstance3D.new()
 	node.name = "Punkte"
 	node.multimesh = many
