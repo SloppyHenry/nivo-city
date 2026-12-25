@@ -42,6 +42,16 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_1f5560__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_1f5560__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_1f5560__moebel_blech_lack.tres"
+},
+"vx_2c6f7b__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2c6f7b__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2c6f7b__moebel_blech_lack.tres"
+},
 "vx_bild_kino_saalplan": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/pictures/kino_saalplan.tres",

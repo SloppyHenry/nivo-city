@@ -134,9 +134,10 @@ func lift_area(box: Rect2) -> int:
 	return n
 
 
-## Moves [p] to the terrain height (difference to the last set height).
+## Moves [p] to the terrain height (difference to the last set height); what stands on a street
+## with stored heights is there already.
 func _lift(p: GlbPlacement, house: bool) -> bool:
-	if ground == null or p.group == IslandPlanner.GROUP:
+	if ground == null or p.group == IslandPlanner.GROUP or p.on_profile:
 		return false
 	var o := Vector2(p.transform.origin.x, p.transform.origin.z)
 	var foot := p.footprint if house else PackedVector2Array()

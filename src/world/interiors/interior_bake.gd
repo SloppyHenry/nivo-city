@@ -26,6 +26,11 @@ static func needed(root: Node) -> Array:
 	for mesh: ArrayMesh in [inner, shell, furniture]:
 		if mesh != null:
 			meshes.append(mesh)
+	for mi: MeshInstance3D in InteriorStill.nodes(root):
+		meshes.append(mi.mesh as ArrayMesh)
+	for mesh: ArrayMesh in InteriorCellar.meshes(root):
+		if not meshes.has(mesh):
+			meshes.append(mesh)
 	if inner == null:
 		for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 			var mesh := (node as MeshInstance3D).mesh as ArrayMesh

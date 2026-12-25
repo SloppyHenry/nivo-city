@@ -44,10 +44,23 @@ const LEAVES: PackedStringArray = [
 	"_eingang_rechts_l",
 	"_eingang_rechts_r",
 ]
+## Of the car park of the airport: booms ([ParkingBoom] shows them) and staircase doors, always open.
+const LEFT_OPEN: PackedStringArray = [
+	"_schranke_einfahrt_l",
+	"_schranke_einfahrt_r",
+	"_schranke_ausfahrt_l",
+	"_schranke_ausfahrt_r",
+	"_tuer_treppenhaus_a_l",
+	"_tuer_treppenhaus_a_r",
+	"_tuer_treppenhaus_b_l",
+	"_tuer_treppenhaus_b_r",
+	"_tuer_treppenhaus_c_l",
+	"_tuer_treppenhaus_c_r",
+]
 ## Depth of the canopy that sticks out of the front, within the footprint: one walks below it.
 const CANOPY_M: Dictionary[String, float] = {"freizeit/xxl_kino": 3.62}
-## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
-const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
+## `_schnee`: seasonal layer; `_moebel`, `_ug`: furniture and cellar, only drawn inside.
+const SKIP: PackedStringArray = ["_innen", "_moebel", "_ug", "_fern", MITTE, "_schnee"]
 ## Suffix of the hand-built mid stage (only very detailed models, e.g. the Kölner Dom).
 const MITTE := "_mitte"
 ## Far and mid stage suffixes (not part of the near stage or a house shell).
@@ -78,10 +91,12 @@ static func aabb(key: String) -> AABB:
 
 
 ## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
-## or the fixed one of [PlanRects] or [HarbourModels].
+## or the fixed one of [PlanRects], [AirportModels] or [HarbourModels].
 static func rect(key: String) -> Rect2:
 	if PlanRects.has(key):
 		return PlanRects.of(key)
+	if AirportModels.WALLS.has(key):
+		return AirportModels.WALLS[key]
 	if HarbourModels.WALLS.has(key):
 		return HarbourModels.WALLS[key]
 	var e := _entry(key)
@@ -225,12 +240,16 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.entrances = BuildingEntrances.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
 	doors += BuildingEntrances.door_suffixes(out.entrances)
-	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang, FacadeTiles.of(key))
+	if AirportModels.EQUIPMENT.has(key):
+		doors += AirportModels.SIGNALS
+	out.near = GlbFlattener.flatten(
+		root, SKIP + LEAVES + LEFT_OPEN + doors, true, lang, FacadeTiles.of(key)
+	)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	WindowGlow.brighten(out.near, key)
 	var shop := GlbMeta.extras(root).has(SHOP)
 	var plain := SurfaceMerger.merge(out.near, FacadeTiles.has(key), shop)
-	out.near = MeshLods.auto(plain)
+	out.near = plain if AirportModels.is_paving(key) else MeshLods.auto(plain)
 	out.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.near.get_aabb())
@@ -259,4 +278,5 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	if mid.get_surface_count() == 0:
 		return null
 	WindowGlow.brighten(mid, key)
-	return MeshLods.auto(SurfaceMerger.merge(mid, false, GlbMeta.extras(root).has(SHOP)))
+	var out := SurfaceMerger.merge(mid, false, GlbMeta.extras(root).has(SHOP))
+	return out if AirportModels.is_paving(key) else MeshLods.auto(out)

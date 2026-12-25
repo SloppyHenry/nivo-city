@@ -105,7 +105,7 @@ PACKAGE_GROUPS = {
     "neonpixel-nachtleben": "nachtleben",
     "neonpixel-partyschiff": "partyschiff",
     "nachtclips": "nivopixelv2/clips",
-    "neonpixel-bowlingcenter": "freizeit",
+    "neonpixel-bowlingcenter-cozy": "freizeit",
     "neonpixel-arbeit": "arbeit",
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",
@@ -113,6 +113,8 @@ PACKAGE_GROUPS = {
     "nivocity-wachen": "wachen",
     "nivocity-wachen-spezial": "wachen",
     "nivocity-hafenbauten": "hafen",
+    # The car park of the airport goes to parken (--group)
+    "nivocity-flughafen": "flughafen",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",

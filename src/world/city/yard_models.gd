@@ -25,9 +25,9 @@ const ABOVE := 1.2
 static var _placed: Array[Array] = []
 
 
-## No wall as a whole: a yard or a quay of the harbour.
+## No wall as a whole: a yard, a quay of the harbour, the paving of an airport.
 static func has(key: String) -> bool:
-	return YARDS.has(key) or HarbourModels.is_quay(key)
+	return YARDS.has(key) or HarbourModels.is_quay(key) or AirportModels.is_open(key)
 
 
 static func key_of(p: GlbPlacement) -> String:
@@ -35,7 +35,9 @@ static func key_of(p: GlbPlacement) -> String:
 
 
 static func lift(key: String) -> float:
-	return LIFT if YARDS.has(key) else HarbourModels.lift(key)
+	if YARDS.has(key):
+		return LIFT
+	return HarbourModels.lift(key) + AirportModels.lift(key)
 
 
 ## Takes over the yards among [param placed]; their floors count from now on.

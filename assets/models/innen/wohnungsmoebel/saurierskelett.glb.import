@@ -40,7 +40,20 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_5c422a__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_5c422a__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_5c422a__moebel_holz_bretter.tres"
+},
+"vx_7e5e3e__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7e5e3e__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7e5e3e__moebel_holz_bretter.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

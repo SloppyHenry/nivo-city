@@ -82,11 +82,14 @@ static func finish(job: Dictionary) -> Array[Dictionary]:
 
 ## [param found] without halls in the yard of an industrial business: the whole block is one
 ## fenced business with its gate at the street ([IndustryBusinesses]), as the planner builds it.
+## The same holds for what stands on an airfield ([method AirportModels.needs_no_street]).
 static func _beyond_yards(found: Array[Dictionary], doc: Dictionary) -> Array[Dictionary]:
 	var yards := {}
 	for b: Dictionary in (doc.get("gebaeude", {}) as Dictionary).get("gesetzt", []):
 		var at := Vector2(float(b["x"]), float(b["z"]))
-		if IndustryBusinesses.has_model(str(b["key"])) and _in_industry(doc, at):
+		var key := str(b["key"])
+		var hall := IndustryBusinesses.has_model(key) and _in_industry(doc, at)
+		if hall or AirportModels.needs_no_street(key):
 			yards[at.round()] = true
 	return found.filter(
 		func(f: Dictionary) -> bool:

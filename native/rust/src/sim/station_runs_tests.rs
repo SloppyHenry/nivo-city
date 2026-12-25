@@ -137,3 +137,29 @@ fn a_taken_car_is_missed_but_nothing_breaks() {
     run(&mut sim, 2.0);
     assert!(units(&sim).is_empty());
 }
+
+/// The engines of an airfield stand far from every street: they stay where they are and the city
+/// never waits for them.
+#[test]
+fn engines_without_a_way_to_the_street_are_not_called() {
+    let mut sim = block();
+    let far = Place {
+        x: [1.0, 0.0, 0.0],
+        y: [0.0, 1.0, 0.0],
+        z: [0.0, 0.0, 1.0],
+        o: [600.0, 0.0, 600.0],
+    };
+    let list = bays(
+        &sim.net,
+        &[("wachen/xxl_airfield_fire_station".into(), far)],
+        &[],
+    );
+    assert_eq!(list.iter().filter(|b| b.unit == FIRE).count(), 2);
+    assert!(list.iter().all(|b| b.way.is_none()));
+    // Such a car is never the free one, however near the call is.
+    assert!(free_unit(&sim, FIRE, [0.0, 0.0]).is_some());
+    for bay in &mut sim.stations.bays {
+        bay.way = None;
+    }
+    assert!(free_unit(&sim, FIRE, [0.0, 0.0]).is_none());
+}

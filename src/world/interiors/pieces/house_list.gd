@@ -9,6 +9,11 @@ const EXTRA := "einrichtung_json"
 ## Pieces are drawn together within cells of this size (m).
 const CELL := 8.0
 const FIELDS := 6
+## Entries that would stand in the way, by the extra `prop` of the house: [floor, x, y] as listed.
+const LEFT_OUT := {
+	# foot and head of the stairs in the rear wing
+	"xxl_control_tower_hq": [[1, -13.005, -29.13], [1, -13.097, -29.913], [2, -13.005, -27.13]],
+}
 
 
 ## The list of the root [param extras] as groups that are drawn together: [{teil, motiv,
@@ -29,6 +34,8 @@ static func read(extras: Dictionary) -> Array[Dictionary]:
 		index += 1
 		if o == null or o.size() < FIELDS or int(o[0]) < 0 or int(o[0]) >= names.size():
 			continue
+		if _in_the_way(str(extras.get("prop", "")), o):
+			continue
 		_sort_in(groups, str(names[int(o[0])]), o, halls.get(index, 0))
 	for g: Dictionary in groups.values():
 		var sum := Vector3.ZERO
@@ -37,6 +44,14 @@ static func read(extras: Dictionary) -> Array[Dictionary]:
 		g["mid"] = sum / float((g["xfs"] as Array).size())
 		out.append(g)
 	return out
+
+
+static func _in_the_way(house: String, o: Array) -> bool:
+	return (LEFT_OUT.get(house, []) as Array).any(
+		func(e: Array) -> bool:
+			var off := Vector2(float(o[2]) - float(e[1]), float(o[3]) - float(e[2]))
+			return int(o[1]) == int(e[0]) and off.length() < 0.05
+	)
 
 
 ## The groups that belong to floor [param index]; [param whole]: the house is one piece with all

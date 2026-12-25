@@ -163,3 +163,29 @@ func test_house_browser_init_and_unready_guards() -> void:
 	assert_true(bar.browser._tab.item_count > 0, "HouseBrowser erhält Tabs beim Start")
 	root.remove_child(host)
 	host.free()
+
+
+## The terrain lifts a tree beside a flat planned street, not one on stored heights, whether
+## that street lies above or below 0.
+func test_a_tree_on_stored_heights_stays_there() -> void:
+	var cells: HouseCells = _world()["cells"]
+	cells.ground = _Slope.new()
+	for y: float in [6.0, 0.0, -3.0]:
+		for stored: bool in [true, false]:
+			var p := GlbPlacement.new()
+			p.group = "baeume"
+			p.model = StreetTreePlanner.TREES[0].get_file()
+			p.area_name = StreetTreePlanner.AREA
+			p.transform.origin = Vector3(12, y if stored else 0.0, 5)
+			p.on_profile = stored
+			cells.add_kit(p)
+			assert_almost_eq(p.transform.origin.y, y if stored else 6.0, 0.001, "%s" % stored)
+			cells.lift_area(Rect2(0, 0, 40, 40))
+			assert_almost_eq(p.transform.origin.y, y if stored else 6.0, 0.001, "lifted again")
+
+
+class _Slope:
+	extends GroundHeight
+
+	func height_at(x: float, _z: float) -> float:
+		return x * 0.5

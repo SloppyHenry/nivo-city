@@ -18,6 +18,21 @@ static func lid(bounds: AABB, rooms: Array, last: float) -> PackedVector3Array:
 	return InteriorBoxes.lid(bounds, last + HEADS)
 
 
+## Root extra: this far above (below) their floor the rooms of the list stand in the model (m).
+const OFFSET := "raeume_versatz_z_m"
+
+
+## The room list [param rooms] at the height of the model with the root [param extras].
+static func lifted(rooms: Array, extras: Dictionary) -> Array:
+	var up := float(extras.get(OFFSET, 0.0))
+	if is_zero_approx(up):
+		return rooms
+	var out := rooms.duplicate(true)
+	for r: Dictionary in out:
+		r["boden_z"] = float(r.get("boden_z", 0.0)) + up
+	return out
+
+
 ## Whether [param p] (model local) is on open ground: at street level and in none of
 ## [param rooms], their walls included.
 static func outdoors(rooms: Array, p: Vector3) -> bool:
@@ -34,3 +49,20 @@ static func outdoors(rooms: Array, p: Vector3) -> bool:
 		if -p.z >= float(y[0]) - WALL and -p.z <= float(y[1]) + WALL:
 			return false
 	return true
+
+
+## [param inner] (model local) and the closed rooms that reach beyond it, such as the bridges of a
+## pier to its aircraft. Only for a [param model] with open ground in its outline (`hof`): there
+## the list of rooms tells what is inside.
+static func around(model: InteriorModel, inner: AABB) -> AABB:
+	var out := inner
+	if not bool(model.entry.get("hof", false)):
+		return out
+	for v: Variant in model.rooms():
+		var r := v as Dictionary
+		if bool(r.get("offen", false)) or not r.has("x") or not r.has("y"):
+			continue
+		for i: int in 2:
+			var y := float(r.get("boden_z", 0.0))
+			out = out.expand(Vector3(float(r["x"][i]), y, -float(r["y"][i])))
+	return out
