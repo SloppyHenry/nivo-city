@@ -237,6 +237,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 	out.entrances = BuildingEntrances.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
 	doors += BuildingEntrances.door_suffixes(out.entrances)
+	if AirportModels.EQUIPMENT.has(key):
+		doors += AirportModels.SIGNALS
 	out.near = GlbFlattener.flatten(
 		root, SKIP + LEAVES + LEFT_OPEN + doors, true, lang, FacadeTiles.of(key)
 	)

@@ -43,6 +43,28 @@ const THIN: Array[String] = ["vorfeldmast", "wartedach", "zaun_"]
 const AIRCRAFT: PackedStringArray = [
 	"fahrzeuge/air_airliner", "fahrzeuge/air_cargo_plane", "fahrzeuge/air_private_jet"
 ]
+## Things that stand about on the ground of an airport: vehicles, benches, lanterns. Only their
+## outline is in the way, too.
+const EQUIPMENT: PackedStringArray = [
+	"blumen/pflanzkuebel_s0",
+	"busse/bus_city_normal",
+	"fahrzeuge/car_city_taxi",
+	"fahrzeuge/cargo_swap_body",
+	"fahrzeuge/trailer_flatbed",
+	"fahrzeuge/truck_box",
+	"fahrzeuge/truck_semi_tractor",
+	"fahrzeuge/truck_tanker",
+	"fahrzeuge/util_delivery_van",
+	"fahrzeuge/util_forklift",
+	"fahrzeuge/util_pickup_truck",
+	"fahrzeuge/util_tow_truck",
+	"kleinkram/paletten",
+	"props/parkbank_modern",
+	"props/poller_leuchte",
+	"strasse/doppellaterne",
+]
+## Parts of a vehicle that only shine while it drives.
+const SIGNALS: PackedStringArray = ["_blinker_l", "_blinker_r", "_bremslicht"]
 ## Buildings on the airfield: they stand at the apron and need no street.
 const AIRSIDE: Array[String] = [CONCOURSE, HANGAR, FIRE_STATION]
 ## Outer walls of the halls at the ground (model space, xz), the footprint in the city. The rest of
@@ -62,9 +84,18 @@ const STAND := "flughafen/xxl_mod_vorfeld_gate"
 const STAND_LIFT := 0.03
 
 
-## Whether [param key] is no house: paving, elevated road, fence, mast, parked aircraft.
+## Whether [param key] is no house: paving, elevated road, fence, mast, vehicle, bench.
 static func is_open(key: String) -> bool:
-	return key.begins_with(MODULE) or AIRCRAFT.has(key)
+	return key.begins_with(MODULE) or AIRCRAFT.has(key) or EQUIPMENT.has(key)
+
+
+## Parked aircraft and vehicles: no other place needs their outline ([SolidShapes]).
+static func outlined() -> PackedStringArray:
+	var out := AIRCRAFT.duplicate()
+	for key: String in EQUIPMENT:
+		if key.get_slice("/", 0) in ["fahrzeuge", "busse"]:
+			out.append(key)
+	return out
 
 
 ## Whether [param key] may stand away from all streets.

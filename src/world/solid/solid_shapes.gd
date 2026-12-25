@@ -62,7 +62,7 @@ static func middle(key: String) -> Vector3:
 static func keys() -> Array[String]:
 	var out: Array[String] = [PIER]
 	out.append_array(YardModels.YARDS.keys())
-	out.append_array(AirportModels.AIRCRAFT)
+	out.append_array(AirportModels.outlined())
 	for group: String in GROUPS + SOFT:
 		for f: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + group):
 			var key := group + "/" + f.get_basename()

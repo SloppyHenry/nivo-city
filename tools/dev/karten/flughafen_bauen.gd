@@ -10,6 +10,8 @@ const Site := preload("res://tools/dev/karten/flughafen_plan.gd")
 const Ground := preload("res://tools/dev/karten/flughafen_boden.gd")
 const STREET := "Flughafenstraße"
 const CIRCLE := 11.0
+## Entries of the same models this far from the level ground (m) are not the airport's.
+const NEAR := 40.0
 
 
 func _initialize() -> void:
@@ -51,7 +53,7 @@ func _place(map: MapData) -> void:
 		mine[e["key"]] = true
 	var kept: Array[Dictionary] = []
 	for e: Dictionary in map.buildings_placed:
-		if not mine.has(e["key"]):
+		if not mine.has(e["key"]) or Site.distance(Vector2(e["x"], e["z"])) > NEAR:
 			kept.append(e)
 	map.buildings_placed = kept + list
 

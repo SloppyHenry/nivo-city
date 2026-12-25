@@ -4,6 +4,7 @@ extends RefCounted
 
 const MIDDLE := Vector2(1580, 640)
 const TURN := 195.0
+const Things := preload("res://tools/dev/karten/flughafen_dinge.gd")
 const MOD := AirportModels.MODULE
 const JET := "fahrzeuge/air_airliner"
 ## Key, u, v, turn. The fronts of terminal, tower and cargo hall look to the city, those of hangar
@@ -27,7 +28,8 @@ const HOUSES := [
 ]
 ## Paved squares: first middle (u, v), columns, rows.
 const PAVED := [
-	[-132.0, -76.0, 8, 5],  # around the concourse
+	[-156.0, -76.0, 10, 4],  # around the concourse
+	[-132.0, 20.0, 8, 1],
 	[-300.0, -76.0, 6, 4],  # hangar and fire station
 	[-156.0, 20.0, 1, 1],  # gates of the fence
 	[-156.0, 44.0, 3, 1],
@@ -46,6 +48,8 @@ const TAXI_V := -100.0
 const TAXI_COUNT := 25
 ## Ways from the taxiway to the runway (u).
 const LINKS := [-288.0, -96.0, 96.0, 288.0]
+## Marked lanes from the taxiway over the apron (u) and their squares.
+const LANES := {-216.0: 2, -144.0: 4, 48.0: 4, 216.0: 2}
 ## Stands at the concourse: which are taken.
 const TAKEN := [true, true, false, true, true, true]
 const STAND_STEP := 31.0
@@ -95,12 +99,17 @@ static func entries() -> Array[Dictionary]:
 		out.append(_entry(key, u, RUNWAY_V, 90.0 if i > 0 else 270.0))
 	for i: int in TAXI_COUNT:
 		var u := SQUARE * (i - (TAXI_COUNT - 1) * 0.5)
-		var key := MOD + ("rollweg_kreuzung" if LINKS.has(u) else "rollweg_24m")
+		var key := MOD + ("rollweg_kreuzung" if LINKS.has(u) or LANES.has(u) else "rollweg_24m")
 		out.append(_entry(key, u, TAXI_V, 90.0))
 	for u: float in LINKS:
 		out.append(_entry(MOD + "rollweg_24m", u, TAXI_V - SQUARE, 0.0))
+	for u: float in LANES:
+		for i: int in int(LANES[u]):
+			out.append(_entry(MOD + "rollweg_24m", u, TAXI_V + SQUARE * (i + 1), 0.0))
 	for m: Array in MASTS:
 		out.append(_entry(MOD + "vorfeldmast", m[0], m[1], 0.0))
+	for t: Array in Things.all(HOUSES[1], TAKEN, STAND_STEP):
+		out.append(_entry(t[0], t[1], t[2], t[3]))
 	return out + _stands() + _fences()
 
 

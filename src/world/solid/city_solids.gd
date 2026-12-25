@@ -12,6 +12,7 @@ static func build(
 	life.solid_source = [graph, plan, placed]
 	YardModels.use(placed)
 	YardView.refresh(life)
+	AirfieldView.refresh(life, placed)
 	if life.solids == null:
 		life.solids = SolidWorld.create()
 	var out := life.solids
