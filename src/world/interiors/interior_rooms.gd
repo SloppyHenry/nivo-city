@@ -30,10 +30,13 @@ static func outdoors(rooms: Array, p: Vector3) -> bool:
 
 
 ## [param inner] (model local) and the closed rooms that reach beyond it, such as the bridges of a
-## pier to its aircraft.
-static func around(rooms: Array, inner: AABB) -> AABB:
+## pier to its aircraft. Only for a [param model] with open ground in its outline (`hof`): there
+## the list of rooms tells what is inside.
+static func around(model: InteriorModel, inner: AABB) -> AABB:
 	var out := inner
-	for v: Variant in rooms:
+	if not bool(model.entry.get("hof", false)):
+		return out
+	for v: Variant in model.rooms():
 		var r := v as Dictionary
 		if bool(r.get("offen", false)) or not r.has("x") or not r.has("y"):
 			continue
