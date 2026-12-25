@@ -59,7 +59,11 @@
 		"strasse": "none",
 		"plaetze": "none",
 		"dachbausatz": "none",
-		"partyschiff": "none"
+		"partyschiff": "none",
+		"flughafen": "none",
+		"fahrzeuge": "none",
+		"parken/xxl_parking_transit_hub": "none",
+		"wachen/xxl_airfield_fire_station": "none"
 	},
 	"quarters": {
 		"": {"factor": 2.08, "colors": ["cyan", "violet", "pink", "yellow"]},
