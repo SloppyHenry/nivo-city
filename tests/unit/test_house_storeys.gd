@@ -79,6 +79,19 @@ func test_one_walks_into_these_houses_and_not_into_the_others() -> void:
 	assert_eq(doors.open_address(4), "")
 
 
+## The terrain comes after the houses and lifts those on a slope: their street door is up there.
+func test_the_street_door_follows_a_house_the_terrain_lifts() -> void:
+	var catalog := InteriorCatalog.load_file()
+	var doors := HouseDoors.new()
+	var shut := "haeuser/stadthaus_wohnen"
+	doors.add(4, shut + "@90,0", shut, Transform3D(Basis(), Vector3(90, 0, 0)), catalog.entry(shut))
+	var low: Vector3 = doors._list[0]["welt"]
+	assert_false(doors.at(low).is_empty())
+	doors.follow(4, Transform3D(Basis(), Vector3(90, 5.7, 0)))
+	assert_true(doors.at(low).is_empty(), "nothing down there any more")
+	assert_eq(str(doors.at(low + Vector3.UP * 5.7)["haus"]), shut + "@90,0")
+
+
 func test_the_view_of_a_storey_ends_above_the_furniture() -> void:
 	if not InteriorSliceRust.active():
 		return

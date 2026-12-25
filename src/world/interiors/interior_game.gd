@@ -121,11 +121,12 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 	return site
 
 
-## A known building that the terrain has lifted since: its interior follows.
+## A known building that the terrain has lifted since: its interior and street door follow.
 func _put_up(site: int, xf: Transform3D, shell: InteriorCityShell) -> void:
 	if is_equal_approx(streamer.site_transform(site).origin.y, xf.origin.y):
 		return
 	streamer.set_flag(site, "xf", xf)
+	flats.house_doors.follow(site, xf)
 	if shell != null:
 		streamer.set_flag(site, "shell", shell)
 	if streamer.room_of(site) != null:
