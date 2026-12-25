@@ -96,15 +96,16 @@ func test_water_and_ground_are_drawn_once() -> void:
 		assert_almost_eq(mid.y, 1.0 + mid.z / 120.0, 0.01, "same height")
 
 
-## A basin that lies in the river but for 2 m has no quay there, only along its land side.
-func test_strip_ends_at_the_river() -> void:
+## The ground beside a basin is lowered: the strip covers it round every corner, also where only
+## a bit of the edge has land behind it.
+func test_strip_covers_the_lowered_ground() -> void:
 	WaterQuery.use_city({"rivers": _river()}, 8.0)
 	var f := HeightField.create(Rect2(-128, -128, 256, 256))
-	f.waters.harbours.add(_box(-30, 2, 60, 20), 4.0)
+	f.waters.harbours.add(_box(-30, 2, 60, 24), 4.0)
 	WaterQuery.use_field(f)
 	var basins := f.waters.harbours
 	var m := HarbourMesh.build(basins, WaterQuery.city_bands(basins.list[0]["box"]))
-	assert_almost_eq(_area(m.apron), 6.0 * 60.0, 1.0, "not round the corners")
+	assert_almost_eq(_area(m.apron), 6.0 * (60.0 + 2.0 * 6.0 + 12.0), 3.0, "round the corners")
 
 
 func _area(tris: PackedVector3Array) -> float:

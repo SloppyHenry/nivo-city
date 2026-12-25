@@ -108,6 +108,8 @@ const HEDGE := Color("16281d")
 const METAL := Color("38404d")
 const METAL_DARK := Color("191c24")
 const STONE := Color("28303c")
+## Concrete of the harbour quays, as on their models.
+const QUAY := Color("a7a59d")
 
 # --- Neon -----------------------------------------------------------------
 const NEON_PINK := Color("ff2fd0")

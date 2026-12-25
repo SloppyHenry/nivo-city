@@ -152,45 +152,24 @@ static func _tri(
 
 
 ## Walls along the outline [param pts] from the ground [param floor_y] up to the land or to the
-## bed of the water beside it, and the paved strip where there is land. A strip goes on up to
-## the river, and round a corner only if the next edge is a quay as well.
+## bed of the water beside it, and the paved strip where there is land.
 func _edges(pts: PackedVector2Array, floor_y: float) -> void:
-	var runs: Array[Array] = []
-	for i: int in pts.size():
-		runs.append(_edge(pts, i, floor_y))
 	for i: int in pts.size():
 		var a := pts[i]
 		var b := pts[(i + 1) % pts.size()]
-		for r: Vector2 in runs[i]:
-			var back := r.x > 0.0 or not runs[i - 1].is_empty()
-			var on := r.y < 1.0 or not runs[(i + 1) % pts.size()].is_empty()
-			_pave(a.lerp(b, r.x), a.lerp(b, r.y), _outward(pts, a, b), back, on)
-
-
-## The walls of edge [param i]; its stretches with land behind them, start and end along the edge
-## (0..1). An edge that is mostly water, with land for less than two strip widths, is no quay.
-func _edge(pts: PackedVector2Array, i: int, floor_y: float) -> Array[Vector2]:
-	var a := pts[i]
-	var b := pts[(i + 1) % pts.size()]
-	var n := maxi(1, ceili(a.distance_to(b) / PIECE))
-	var out := _outward(pts, a, b)
-	var found: Array[Vector2] = []
-	var run := -1
-	for k: int in n + 1:
-		var from := a.lerp(b, float(k) / n)
-		var land := k < n and _piece(from, a.lerp(b, float(k + 1) / n), out, floor_y)
-		if land and run < 0:
-			run = k
-		elif not land and run >= 0:
-			if k - run == n or a.distance_to(b) * (k - run) / n >= 2.0 * APRON:
-				found.append(Vector2(run, k) / n)
-			run = -1
-	return found
-
-
-static func _outward(pts: PackedVector2Array, a: Vector2, b: Vector2) -> Vector2:
-	var out := (b - a).orthogonal().normalized()
-	return -out if Geometry2D.is_point_in_polygon((a + b) * 0.5 + out * PROBE, pts) else out
+		var n := maxi(1, ceili(a.distance_to(b) / PIECE))
+		var out := (b - a).orthogonal().normalized()
+		if Geometry2D.is_point_in_polygon((a + b) * 0.5 + out * PROBE, pts):
+			out = -out
+		var run := -1
+		for k: int in n + 1:
+			var from := a.lerp(b, float(k) / n)
+			var land := k < n and _piece(from, a.lerp(b, float(k + 1) / n), out, floor_y)
+			if land and run < 0:
+				run = k
+			elif not land and run >= 0:
+				_pave(a.lerp(b, float(run) / n), from, out)
+				run = -1
 
 
 ## One wall piece; true if land lies behind it.
@@ -223,13 +202,12 @@ static func _bed(p: Vector2) -> float:
 	return s.bed + 0.03 if s.wet() else WaterQuery.CITY_EDGE
 
 
-## Paved strip behind the quay from [param a] to [param b], round its corners too if [param back]
-## and [param on] say so.
-func _pave(a: Vector2, b: Vector2, out: Vector2, back: bool, on: bool) -> void:
+## Paved strip behind the quay from [param a] to [param b], round its corners too.
+func _pave(a: Vector2, b: Vector2, out: Vector2) -> void:
 	var along := (b - a).normalized() * APRON
-	var from := a - along if back else a
-	var to := b + along if on else b
-	var strip := PackedVector2Array([from, to, to + out * APRON, from + out * APRON])
+	var strip := PackedVector2Array(
+		[a - along, b + along, b + along + out * APRON, a - along + out * APRON]
+	)
 	var parts := without([strip], _cover)
 	_fill(apron, parts, APRON_Y)
 	for p: PackedVector2Array in parts:
