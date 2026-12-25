@@ -6,6 +6,8 @@ extends RefCounted
 
 const LIGHT := "NutzLicht"
 const SCREEN := "NutzBild"
+## Surfaces of a model that show a programme.
+const PROGRAMME := "vx_bild_schirm_"
 const LAMP_ENERGY := 1.6
 const LAMP_RANGE := 5.5
 const RADIO_ENERGY := 0.5
@@ -55,7 +57,30 @@ static func _light(node: Node3D, color: Color, energy: float, reach: float, on: 
 	l.visible = on
 
 
+## Switches the programme on the model's own screen; false if it has none.
+static func _programme(node: Node3D, on: bool) -> bool:
+	var found := false
+	for n: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		for s: int in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+			var mat := mi.mesh.surface_get_material(s)
+			if mat == null or not mat.resource_name.begins_with(PROGRAMME):
+				continue
+			found = true
+			mi.set_surface_override_material(s, null if on else _dark())
+	return found
+
+
+static func _dark() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.NIGHT_SKY
+	mat.roughness = 0.3
+	return mat
+
+
 static func _screen(node: Node3D, on: bool) -> void:
+	if _programme(node, on):
+		return
 	var q := node.get_node_or_null(SCREEN) as MeshInstance3D
 	if q == null:
 		if not on:
