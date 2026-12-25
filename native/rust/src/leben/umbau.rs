@@ -239,7 +239,7 @@ pub fn umrechnen(w: &mut Wohnungen) {
         let spieler = super::wohnung_raum::spieler_von(schluessel);
         for m in ausweichen(stand) {
             let l = w.lager.entry(spieler.to_string()).or_default();
-            lager::legen(l, &m.teil, &m.farbe, 1);
+            lager::einlagern_vom_umzug(l, &m.teil, &m.farbe, 1);
         }
     }
 }
