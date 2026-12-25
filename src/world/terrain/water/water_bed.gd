@@ -85,11 +85,12 @@ static func carve(
 
 ## Fine subdivision for tile [param t]: finer where a river runs.
 static func fine_sub(f: HeightField, t: Vector2i, base: int) -> int:
-	if f.waters.works.touches(f.tile_rect(t)):
+	var r := f.tile_rect(t)
+	if f.waters.works.touches(r) or f.waters.harbours.touches(r):
 		return maxi(base, RIVER_SUB)
 	if f.waters.rivers.is_empty():
 		return base
 	for i: int in f.waters.rivers.size():
-		if f.waters.river_box(i).intersects(f.tile_rect(t)):
+		if f.waters.river_box(i).intersects(r):
 			return maxi(base, RIVER_SUB)
 	return base

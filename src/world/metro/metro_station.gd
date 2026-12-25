@@ -97,7 +97,7 @@ func _build_shaft(
 	var stairs := MetroKit.mesh("treppe_fest")
 	_show(mouths, stairs, local)
 	_solid(MetroKit.shape(stairs), local)
-	var mouth := MetroMouth.create(s, color, rows, ground)
+	var mouth := MetroMouth.create(s, color, rows, ground, hall.name)
 	mouth.transform = local
 	mouths.add_child(mouth)
 
