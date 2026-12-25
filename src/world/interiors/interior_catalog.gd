@@ -60,8 +60,7 @@ func keys() -> PackedStringArray:
 ## Entry {art, ganz, instanz (special location with fade), stock_start,
 ## tueren: [{name, pos: Vector3, richtung: Vector3}], moebel ("", "laden", "lokal"),
 ## hof (the outline takes in open ground: at street level only the listed rooms are inside),
-## erzeugt (interior generated from rect: Rect2 and etagen),
-## licht (share of the usual light, for small rooms with very light walls)}.
+## erzeugt (interior generated from rect: Rect2 and etagen)}.
 func entry(key: String) -> Dictionary:
 	return _entries.get(key, {})
 
@@ -104,7 +103,6 @@ static func _normalized(e: Dictionary) -> Dictionary:
 	rect.end = Vector2(float(r4[2]), float(r4[3]))
 	return {
 		"moebel": str(e.get("moebel", "")),
-		"licht": float(e.get("licht", 1.0)),
 		"erzeugt": bool(e.get("erzeugt", false)),
 		"rect": rect,
 		"etagen": int(e.get("etagen", 1)),
