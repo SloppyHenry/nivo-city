@@ -52,7 +52,8 @@ func show_ground(ground: CityGround) -> void:
 	for c: Node in get_children():
 		if c is MeshInstance3D:
 			c.queue_free()
-	grass.use_field(data.field(_houses, _drawn, Arena.lots()))
+	var lots := Arena.lots() + HarbourModels.lots(_houses)
+	grass.use_field(data.field(_houses, _drawn, lots))
 	var soup: Array[PackedVector3Array] = []
 	soup.resize(CityGround.Kind.size())
 	var largest := 1.0

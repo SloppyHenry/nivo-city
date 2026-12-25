@@ -2574,6 +2574,36 @@
       "sha256": "7bd00b8717f6ee2e36ead4e55c53b45772dfca77795aa1f61d4157efb5ef8076",
       "source_package": "neonpixel-hafen-cozy"
     },
+    "hafen/harbor_cruise_pier.glb": {
+      "file": "harbor_cruise_pier.glb",
+      "group": "hafen",
+      "sha256": "225c4a3e54692d89366c2eefa508975871049eb932ba8f6cd8efc3cb170a2ed3",
+      "source_package": "nivocity-hafenbauten"
+    },
+    "hafen/harbor_ferry_terminal.glb": {
+      "file": "harbor_ferry_terminal.glb",
+      "group": "hafen",
+      "sha256": "1a3a38cce84f57ede3d3714e06399387844af1c1b795e0756b8e59f2103e729f",
+      "source_package": "nivocity-hafenbauten"
+    },
+    "hafen/harbor_lighthouse.glb": {
+      "file": "harbor_lighthouse.glb",
+      "group": "hafen",
+      "sha256": "76e53444ef233f6bc81a02f430a35088d7e4f83feaa31ae7efc81eeedc83ec6e",
+      "source_package": "nivocity-hafenbauten"
+    },
+    "hafen/harbor_mod_kai_12m.glb": {
+      "file": "harbor_mod_kai_12m.glb",
+      "group": "hafen",
+      "sha256": "8bd8e8e7fefb50904474ad9c874ce5189b02ee71db9768a9e6c30aa5872e0138",
+      "source_package": "nivocity-hafenbauten"
+    },
+    "hafen/harbor_mod_pier_12m.glb": {
+      "file": "harbor_mod_pier_12m.glb",
+      "group": "hafen",
+      "sha256": "25049f28ad28b809110e1ce01272593a4f3fc22e0e0b5e94d2a15321c2614625",
+      "source_package": "nivocity-hafenbauten"
+    },
     "hafen/kai_modul.glb": {
       "file": "kai_modul.glb",
       "group": "hafen",
@@ -15930,6 +15960,12 @@
       "group": "wachen",
       "sha256": "efe50663a767e20aac09c0522e0f58c2e70d29a8a4f279d1d244a36424ee2d1e",
       "source_package": "nivocity-wachen"
+    },
+    "wachen/harbor_water_rescue.glb": {
+      "file": "harbor_water_rescue.glb",
+      "group": "wachen",
+      "sha256": "966324539d218723db3bb54ea5dbaf85264e3c4548bfdb63ad93e6770c224938",
+      "source_package": "nivocity-wachen-spezial"
     },
     "wahrzeichen/bahnsteige.glb": {
       "file": "bahnsteige.glb",

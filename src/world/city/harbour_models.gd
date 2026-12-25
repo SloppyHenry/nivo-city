@@ -1,0 +1,96 @@
+class_name HarbourModels
+extends RefCounted
+## Models of the harbour whose ground one walks on: quays that are no walls, buildings on a
+## platform of their own, jetties over the water. A map places them like houses
+## ([BuildingOverrides]); their footprint in the city are the walls alone. The same on the server.
+
+const CRUISE := "hafen/harbor_cruise_pier"
+const FERRY := "hafen/harbor_ferry_terminal"
+const LIGHTHOUSE := "hafen/harbor_lighthouse"
+const RESCUE := "wachen/harbor_water_rescue"
+
+## Quay modules: only what stands on them is in the way ([SolidShapes]).
+const QUAYS: PackedStringArray = ["hafen/harbor_mod_kai_12m", "hafen/harbor_mod_pier_12m"]
+## Outer walls of the buildings (model space, xz), the footprint in the city.
+const WALLS: Dictionary[String, Rect2] = {
+	CRUISE: Rect2(-15.5, 9.25, 32.0, 10.5),
+	FERRY: Rect2(-19.5, 17.0, 9.0, 7.0),
+	LIGHTHOUSE: Rect2(-7.5, -3.75, 14.25, 7.0),
+	RESCUE: Rect2(-9.0, 0.0, 18.0, 14.0),
+}
+## Paved ground around the walls (model space, xz): no grass there.
+const PLATFORMS: Dictionary[String, Rect2] = {
+	CRUISE: Rect2(-23.0, 0.0, 46.0, 25.0),
+	FERRY: Rect2(-20.0, 0.0, 40.0, 26.0),
+	LIGHTHOUSE: Rect2(-16.5, -11.5, 29.0, 23.0),
+	RESCUE: Rect2(-9.5, -1.5, 19.5, 18.0),
+}
+## The ramp of the ferry terminal is turned up by this angle.
+const RAMP := deg_to_rad(5.0)
+## Height of a model above the quay in m. The jetty of the lighthouse lies on the land.
+const LIFTS: Dictionary[String, float] = {LIGHTHOUSE: -1.2}
+## Floors over water or rock: [rectangle in model space, turn of its slope in degrees, height at
+## the start, height at the end]. The slope runs along +z of the turned rectangle.
+const DECKS: Dictionary[String, Array] = {
+	LIGHTHOUSE:
+	[
+		[Rect2(-16.45, -7.7, 6.5, 2.2), 0.0, 1.25, 1.25],
+		[Rect2(5.5, -10.0, 2.2, 2.5), 90.0, 1.25, 2.75],
+		[Rect2(-7.55, -7.7, 14.0, 5.0), 0.0, 2.75, 2.75],
+	],
+	RESCUE: [[Rect2(2.0, 16.4, 3.0, 15.1), 0.0, 0.0, 0.0]],
+}
+## What else blocks the way, besides the footprint: ticket booths and the gantry of the ramp.
+const BLOCKS: Dictionary[String, Array] = {
+	FERRY:
+	[
+		Rect2(3.6, 12.5, 1.6, 4.5),
+		Rect2(-1.4, 12.5, 1.6, 4.5),
+		Rect2(-6.4, 12.5, 1.6, 4.5),
+		Rect2(2.5, -3.4, 2.6, 2.6),
+		Rect2(14.9, -3.4, 2.6, 2.6),
+	],
+}
+
+
+static func is_quay(key: String) -> bool:
+	return QUAYS.has(key)
+
+
+static func lift(key: String) -> float:
+	return LIFTS.get(key, 0.0)
+
+
+## Raises the ramp of the ferry terminal out of the water: the model counts with a level 1.3 m
+## lower. [param root]: the instantiated model.
+static func pose(key: String, root: Node3D) -> void:
+	if key != FERRY:
+		return
+	var ramp := root.find_child("*_rampe", true, false) as Node3D
+	if ramp != null:
+		ramp.rotation.x += RAMP
+
+
+## Floors and further solid parts of the harbour models among [param placed].
+static func raise(solids: SolidWorld, placed: Array[GlbPlacement]) -> void:
+	for p: GlbPlacement in placed:
+		var key := YardModels.key_of(p)
+		for d: Array in DECKS.get(key, []):
+			var turned := (
+				p.transform * Transform3D(Basis(Vector3.UP, deg_to_rad(d[1])), Vector3.ZERO)
+			)
+			WalkDecks.add(turned, d[0], d[2], d[3])
+		if solids == null:
+			continue
+		for r: Rect2 in BLOCKS.get(key, []):
+			solids.add_outline(BuildingOverrides.footprint_of(p.transform, r))
+
+
+## Outlines (xz) of the paved ground of [param placed].
+static func lots(placed: Array[GlbPlacement]) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for p: GlbPlacement in placed:
+		var key := YardModels.key_of(p)
+		if PLATFORMS.has(key):
+			out.append(BuildingOverrides.footprint_of(p.transform, PLATFORMS[key]))
+	return out

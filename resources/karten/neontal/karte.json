@@ -1772,6 +1772,12 @@
 			"x": 458.2,
 			"z": -347.0,
 			"y": 0.0
+		},
+		{
+			"id": 322.0,
+			"x": -893.5,
+			"z": -175.0,
+			"y": 0.0
 		}
 	],
 	"segmente": [
@@ -11200,6 +11206,36 @@
 			"kind": "parkweg",
 			"name": "",
 			"points": []
+		},
+		{
+			"id": 218.0,
+			"a": 165.0,
+			"b": 322.0,
+			"class": "COLLECTOR",
+			"kind": "strasse",
+			"name": "Am Kreuzfahrtkai",
+			"points": [
+				[
+					-859.0,
+					-280.0,
+					0.0
+				],
+				[
+					-859.0,
+					-255.0,
+					0.0
+				],
+				[
+					-864.0,
+					-230.0,
+					0.0
+				],
+				[
+					-874.0,
+					-205.0,
+					0.0
+				]
+			]
 		}
 	],
 	"gebiete": [
@@ -12528,8 +12564,8 @@
 			"radius": 11.0
 		},
 		{
-			"x": -862.0,
-			"z": -300.0,
+			"x": -893.5,
+			"z": -175.0,
 			"radius": 11.0
 		},
 		{
@@ -12855,6 +12891,558 @@
 				"x": 958.0,
 				"z": -221.47,
 				"rot": -83.38
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 201.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 213.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 225.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 237.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 249.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 261.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 273.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 285.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 297.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 309.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 321.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 333.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 345.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 357.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 369.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 381.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -1007.5,
+				"z": 393.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -966.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -954.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -918.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -906.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -894.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -882.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -870.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -858.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -846.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -834.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -822.0,
+				"z": 115.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": -3.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 9.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 21.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 33.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 45.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 57.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 69.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 81.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 93.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -810.0,
+				"z": 105.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -816.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -828.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -840.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -852.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -864.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -876.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -888.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -900.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -912.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -924.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -936.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -948.0,
+				"z": -50.0,
+				"rot": 180.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -972.0,
+				"z": 42.0,
+				"rot": 270.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -972.0,
+				"z": 54.0,
+				"rot": 270.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -972.0,
+				"z": 66.0,
+				"rot": 270.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -972.0,
+				"z": 78.0,
+				"rot": 270.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -972.0,
+				"z": 90.0,
+				"rot": 270.0
+			},
+			{
+				"key": "hafen/harbor_mod_kai_12m",
+				"x": -972.0,
+				"z": 102.0,
+				"rot": 270.0
+			},
+			{
+				"key": "hafen/harbor_cruise_pier",
+				"x": -932.4,
+				"z": -189.0,
+				"rot": 68.59
+			},
+			{
+				"key": "hafen/harbor_mod_pier_12m",
+				"x": -947.37,
+				"z": -150.83,
+				"rot": 68.59
+			},
+			{
+				"key": "hafen/harbor_mod_pier_12m",
+				"x": -942.99,
+				"z": -162.0,
+				"rot": 68.59
+			},
+			{
+				"key": "hafen/harbor_mod_pier_12m",
+				"x": -921.81,
+				"z": -216.0,
+				"rot": 68.59
+			},
+			{
+				"key": "hafen/harbor_mod_pier_12m",
+				"x": -917.43,
+				"z": -227.17,
+				"rot": 68.59
+			},
+			{
+				"key": "hafen/harbor_ferry_terminal",
+				"x": -810.0,
+				"z": -29.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/harbor_lighthouse",
+				"x": -975.0,
+				"z": -59.0,
+				"rot": -90.0
+			},
+			{
+				"key": "wachen/harbor_water_rescue",
+				"x": -936.0,
+				"z": 131.5,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/portalkran",
+				"x": -989.0,
+				"z": 250.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/portalkran",
+				"x": -989.0,
+				"z": 330.0,
+				"rot": 0.0
+			},
+			{
+				"key": "hafen/hafenkran",
+				"x": -994.0,
+				"z": 214.0,
+				"rot": 90.0
+			},
+			{
+				"key": "hafen/hafenkran",
+				"x": -994.0,
+				"z": 290.0,
+				"rot": 90.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -962.0,
+				"z": 214.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -945.0,
+				"z": 214.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -928.0,
+				"z": 214.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -911.0,
+				"z": 214.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -962.0,
+				"z": 240.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -945.0,
+				"z": 240.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -928.0,
+				"z": 240.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -911.0,
+				"z": 240.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -962.0,
+				"z": 266.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -945.0,
+				"z": 266.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -928.0,
+				"z": 266.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -911.0,
+				"z": 266.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -962.0,
+				"z": 292.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -945.0,
+				"z": 292.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -928.0,
+				"z": 292.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -911.0,
+				"z": 292.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -962.0,
+				"z": 318.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -945.0,
+				"z": 318.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -928.0,
+				"z": 318.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -911.0,
+				"z": 318.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -962.0,
+				"z": 344.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -945.0,
+				"z": 344.0,
+				"rot": 0.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -928.0,
+				"z": 344.0,
+				"rot": 180.0
+			},
+			{
+				"key": "industrie/containerstapel",
+				"x": -911.0,
+				"z": 344.0,
+				"rot": 0.0
 			}
 		],
 		"entfernt": [
