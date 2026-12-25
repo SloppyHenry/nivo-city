@@ -45,7 +45,19 @@ fn erreicht(p: &Plan) -> Wege {
 
 #[test]
 fn the_data_is_readable_and_every_item_has_a_size() {
-    assert!(raeume().count() > 30);
+    // Shops of the city, those furnished in the model included; offices and agencies in the
+    // towers have no sales room.
+    for m in [
+        "altstadt/haus_baecker",
+        "altstadt/haus_buch",
+        "haeuser/stadthaus_laden",
+        "slums/huette_laden",
+        "stadtbauten/kaufhaus",
+        "stadtbauten/supermarkt",
+    ] {
+        assert!(raeume().any(|(r, _)| r == m), "{m}");
+    }
+    assert!(raeume().count() > 20);
     for def in inventar::GEGENSTAENDE.iter().filter(|g| g.laden > 0) {
         assert!(WAREN.contains_key(&def.id), "{}", def.id);
     }
@@ -110,14 +122,21 @@ fn the_shops_show_their_whole_range() {
         (MARKT, "discounter"),
         ("altstadt/haus_baecker", "baeckerei"),
         ("altstadt/haus_buch", "buchladen"),
-        ("stadtbauten/kaufhaus", "elektro"),
-        ("stadtbauten/kaufhaus", "kleidung_fein"),
+        ("stadtbauten/kaufhaus", "kaufhaus"),
         ("laeden/elektronik", "elektro"),
+        ("slums/huette_laden", "elektro"),
         ("laeden/kleidung_solide", "kleidung"),
         ("kulturmeile/plattenladen", "schallplatten"),
     ];
     let lokale = [
-        "apotheke", "wein", "kaese", "feinkost", "metzger", "bioladen", "blumen",
+        "apotheke",
+        "wein",
+        "kaese",
+        "feinkost",
+        "metzger",
+        "bioladen",
+        "blumen",
+        "kleidung_fein",
     ];
     let alle = eigene.into_iter().chain(lokale.map(|a| (LOKAL, a)));
     for (modell, id) in alle {
@@ -200,7 +219,8 @@ fn from_the_shelf_to_the_till() {
 
 #[test]
 fn a_cart_holds_more_and_self_service_scans_piece_by_piece() {
-    let mut l = laden(MARKT, "supermarkt");
+    // The furnished supermarket has no self-service till, a shop of the rules has one.
+    let mut l = laden(MARKT, "discounter");
     let (leben, a) = (Leben::neu(0), figur());
     let korb = [l.plan.koerbe[0][0], l.plan.koerbe[0][1]];
     l.korb(&wer("anna", korb, &leben, &a, 50)).unwrap();
@@ -308,7 +328,7 @@ fn the_staff_hands_goods_over_the_counter() {
 
 #[test]
 fn clothes_are_tried_on_bought_and_then_owned() {
-    let mut l = laden("stadtbauten/kaufhaus", "kleidung_fein");
+    let mut l = laden("laeden/kleidung_solide", "kleidung_fein");
     let (mut leben, a) = (Leben::neu(0), figur());
     let (i, at) = fach(&l, "f_leder_braun");
     let w = wer("anna", at, &leben, &a, 900);
@@ -338,7 +358,7 @@ fn clothes_are_tried_on_bought_and_then_owned() {
 
 #[test]
 fn big_devices_are_delivered_and_stay_on_show() {
-    let mut l = laden("stadtbauten/kaufhaus", "elektro");
+    let mut l = laden("laeden/elektronik", "elektro");
     let (leben, a) = (Leben::neu(0), figur());
     let (i, at) = fach(&l, "waschmaschine");
     let w = wer("anna", at, &leben, &a, 500);

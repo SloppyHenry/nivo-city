@@ -40,7 +40,100 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_flaeche_alt_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/alt_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/alt_boden_linoleum.tres"
+},
+"vx_flaeche_alt_wand_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/alt_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/alt_wand_putz.tres"
+},
+"vx_flaeche_alt_wand_tapete": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/alt_wand_tapete.tres",
+"use_external/path": "res://assets/materials/surfaces/alt_wand_tapete.tres"
+},
+"vx_flaeche_bad_boden_schach": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_schach.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_schach.tres"
+},
+"vx_flaeche_bad_boden_sechseck": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_sechseck.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_sechseck.tres"
+},
+"vx_flaeche_bad_borte_metro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_borte_metro.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_borte_metro.tres"
+},
+"vx_flaeche_bad_borte_mint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_borte_mint.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_borte_mint.tres"
+},
+"vx_flaeche_bad_wand_metro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_metro.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_metro.tres"
+},
+"vx_flaeche_bad_wand_mint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_mint.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_mint.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_flur_boden_terrazzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/flur_boden_terrazzo.tres",
+"use_external/path": "res://assets/materials/surfaces/flur_boden_terrazzo.tres"
+},
+"vx_flaeche_hotel_teppich_rot": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/hotel_teppich_rot.tres",
+"use_external/path": "res://assets/materials/surfaces/hotel_teppich_rot.tres"
+},
+"vx_flaeche_lager_boden_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_boden_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_boden_beton.tres"
+},
+"vx_flaeche_lager_wand_ziegel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_wand_ziegel.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_wand_ziegel.tres"
+},
+"vx_flaeche_nacht_billard_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_billard_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_billard_wand.tres"
+},
+"vx_flaeche_nacht_fischgraet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/nacht_fischgraet.tres",
+"use_external/path": "res://assets/materials/surfaces/nacht_fischgraet.tres"
+},
+"vx_flaeche_wohn_paneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_paneel.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_paneel.tres"
+},
+"vx_flaeche_wohn_tapete_kreise": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_tapete_kreise.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_tapete_kreise.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

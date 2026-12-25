@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
 
-use super::einheiten::Art;
+use super::einheiten::{self, Art};
 use super::fenster::{self, Fenster, Status};
 use super::haus::{AUSSEN, Haus, INNEN, MOEBEL};
 use super::{V3, form, liste, tabelle};
@@ -240,4 +240,36 @@ fn a_window_band_is_shared_by_the_homes_behind_it() {
     let zahl = |nr: &str| zeile[1][nr].as_array().map_or(0, Vec::len);
     // Units 1-3 on the left side, 4-6 on the right one; the pane is seen from both sides.
     assert!(["4", "5", "6"].iter().all(|nr| zahl(nr) >= 1), "{zeile}");
+}
+
+/// Flats beside the hallway count, stairs and store rooms on it do not: a rebuilt house keeps
+/// the numbers of its flats, and so the addresses of those already bought.
+#[test]
+fn stairs_and_stores_on_the_hallway_get_no_flat_number() {
+    let raum = |typ: &str, einheit: &str, x: [f64; 2], y: [f64; 2]| json!({"etage": 1, "typ": typ, "einheit": einheit, "boden_z": 3.25, "x": x, "y": y});
+    let mut bucht = raum("wohnen", "vorn0", [-1.0, 1.0], [2.0, 2.5]);
+    bucht["nische"] = json!(true);
+    let raeume = json!([
+        {"etage": 0, "typ": "lobby", "einheit": "lobby", "boden_z": 0.25,
+            "x": [-3.0, 3.0], "y": [-3.0, 3.0]},
+        raum("flur", "flur", [-2.5, 2.5], [-0.5, 1.75]),
+        raum("treppenhaus", "treppe", [-2.5, 0.5], [-6.0, -0.75]),
+        raum("lager", "haus1", [1.0, 2.5], [-6.0, -0.75]),
+        raum("wohnen", "hinten_l0", [-5.5, -2.75], [-1.75, 2.25]),
+        bucht,
+        raum("schlafen", "vorn0", [2.75, 4.0], [0.0, 1.5]),
+    ]);
+    let mut b = Bau::leer(1);
+    b.extras.insert("raeume".into(), json!(raeume.to_string()));
+    let art = Art::lesen(&json!({"tueren": [{"richtung": [0.0, -1.0]}]}));
+    let homes = einheiten::einheiten(&b.haus(), &art, 1, None);
+    let wer: Vec<_> = homes
+        .iter()
+        .map(|e| (e.nr, e.name.as_str(), e.rein))
+        .collect();
+    // The bay of vorn0 is longer on the wall but only a niche: its bedroom has the door.
+    assert_eq!(
+        wer,
+        [(1, "hinten_l0", [-1.0, 0.0]), (2, "vorn0", [1.0, 0.0])]
+    );
 }

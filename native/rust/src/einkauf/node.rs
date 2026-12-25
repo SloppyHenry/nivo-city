@@ -30,12 +30,15 @@ pub struct EinkaufNative {
 
 #[godot_api]
 impl EinkaufNative {
-    /// Houses with a sales room: `{model: {"raum", "boden", "tuer", "ganz"}}`.
+    /// Houses with a sales room: `{model: {"raum", "boden", "tuer", "ganz", "eigen"}}`, `eigen`:
+    /// the kinds of shop the house itself is furnished as.
     #[func]
     fn rooms() -> GString {
         let out: serde_json::Map<String, Value> = raeume()
             .map(|(k, r)| {
-                let v = json!({"raum": r.raum, "boden": r.boden, "tuer": r.tuer, "ganz": r.ganz});
+                let eigen: Vec<&str> = r.plaene.iter().map(|p| p.art.as_str()).collect();
+                let v = json!({"raum": r.raum, "boden": r.boden, "tuer": r.tuer, "ganz": r.ganz,
+                    "eigen": eigen});
                 (k.clone(), v)
             })
             .collect();

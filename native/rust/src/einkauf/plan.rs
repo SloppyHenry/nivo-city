@@ -128,19 +128,23 @@ fn ersetzen(plan: &mut Plan, art: &Art) {
     }
 }
 
+/// Compartments a ware must have before goods of another group may take one.
+const REICHLICH: usize = 4;
+
 /// Goods the furnished house does not name (yet) take over compartments of a ware of the same
-/// group that has several, so the shop shows its whole range.
+/// group that has several, or of the most common ware, so the shop shows its whole range.
 fn ergaenzen(plan: &mut Plan, art: &Art) {
     let zahl = |p: &Plan, id: &str| p.faecher.iter().filter(|f| f.ware == id).count();
     for neu in &art.sortiment {
         if neu.gruppe.is_empty() || zahl(plan, &neu.id) > 0 {
             continue;
         }
-        let voll = art
-            .sortiment
-            .iter()
-            .filter(|w| w.gruppe == neu.gruppe && zahl(plan, &w.id) > 1)
-            .max_by_key(|w| zahl(plan, &w.id));
+        let gleich = |w: &&Ware| w.gruppe == neu.gruppe && zahl(plan, &w.id) > 1;
+        let viel = |w: &&Ware| zahl(plan, &w.id) >= REICHLICH;
+        let am_meisten = |w: &&Ware| zahl(plan, &w.id);
+        let alle = || art.sortiment.iter();
+        let voll = (alle().filter(gleich).max_by_key(am_meisten))
+            .or_else(|| alle().filter(viel).max_by_key(am_meisten));
         let Some(voll) = voll else { continue };
         let mut faecher = plan.faecher.iter_mut().filter(|f| f.ware == voll.id);
         if let Some(f) = faecher.next_back() {
@@ -190,6 +194,22 @@ mod tests {
         let g: Vec<Gebaeude> = (0..12).map(haus).collect();
         for o in verteilen(&g) {
             assert!([AUTOMAT, "baeckerei"].contains(&o.art.as_str()), "{}", o.id);
+        }
+    }
+
+    /// Kinds a house is furnished as are kinds of the game, and their plan is the house's own.
+    #[test]
+    fn furnished_houses_sell_from_their_own_shelves() {
+        for (modell, raum) in crate::einkauf::raeume() {
+            for eigen in &raum.plaene {
+                let a = art(&eigen.art).unwrap_or_else(|| panic!("{modell}: {}", eigen.art));
+                let p = plan(modell, a).unwrap();
+                assert!(
+                    p.moebel.is_empty(),
+                    "{modell}: shelves on top of its furniture"
+                );
+                assert_eq!(p.faecher.len(), eigen.faecher.len(), "{modell}");
+            }
         }
     }
 }

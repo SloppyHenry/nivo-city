@@ -113,6 +113,21 @@ func test_house_without_street() -> void:
 	assert_true(_ids(m).has("haus_ohne_strasse"))
 
 
+## Halls in the yard of an industrial business share its gate; other houses there and the same
+## hall elsewhere still need a street.
+func test_halls_in_an_industrial_yard_need_no_street() -> void:
+	if not _native():
+		return
+	var hall := {"key": "industrie/lkw_umschlag", "x": 190.0, "z": 190.0, "rot": 0.0}
+	var m := _ring()
+	m.buildings_placed = [hall]
+	assert_true(_ids(m).has("haus_ohne_strasse"), "outside an industrial area")
+	m.areas = [{"name": "INDUSTRIE", "rect": [120.0, 120.0, 200.0, 200.0], "polygon": []}]
+	assert_false(_ids(m).has("haus_ohne_strasse"), "in the yard of a business")
+	m.buildings_placed = [hall, {"key": "test/unbekannt", "x": 190.0, "z": 130.0, "rot": 0.0}]
+	assert_true(_ids(m).has("haus_ohne_strasse"), "a house that is no business")
+
+
 func test_house_in_water() -> void:
 	if not _native():
 		return

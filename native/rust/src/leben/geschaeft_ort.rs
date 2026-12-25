@@ -30,6 +30,9 @@ const HAEUSER: [Kind; 7] = [
 const LADENLOKAL_M2: f64 = 14.0;
 /// Rounds in which the special shops pick free shop rooms.
 const MAX_JE_ART: usize = 4;
+/// A shop with big devices on show takes a room of this size if one is left (m²), or its small
+/// goods find no place.
+const SCHAURAUM_M2: f64 = 60.0;
 /// The counter spot lies this far in front of the door (m).
 const VOR_DER_TUER: f64 = 1.5;
 /// A vending machine stands this far beside the door edge and out from the facade (m).
@@ -194,12 +197,17 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
         je_art.push(eigene);
     }
     // A house furnished as a shop of its own kind (bakery) is no free shop room.
-    let lokal = |i: usize| {
-        einkauf::raum(&g[i].modell).is_some_and(|r| {
+    let flaeche = |i: usize| {
+        einkauf::raum(&g[i].modell).map_or(0.0, |r| {
             let [x0, z0, x1, z1] = r.raum;
-            r.plaene.is_empty() && (x1 - x0) * (z1 - z0) >= LADENLOKAL_M2
+            if r.plaene.is_empty() {
+                (x1 - x0) * (z1 - z0)
+            } else {
+                0.0
+            }
         })
     };
+    let lokal = |i: usize| flaeche(i) >= LADENLOKAL_M2;
     // ... then a kind without one takes a free shop room, a shop or a building no kind asks
     // for ...
     let laden = [Kind::Shop, Kind::Snack, Kind::Food, Kind::Bar];
@@ -232,13 +240,19 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     }
     // ... and the special shops share the free shop rooms, spread over the city.
     let lokale: Vec<usize> = reihe.iter().copied().filter(|&i| lokal(i)).collect();
+    // The one that needs a big room chooses first.
+    passend.sort_by_key(|(a, _)| a.form != "elektro");
     for runde in 0..MAX_JE_ART {
         for (art, eigene) in &mut passend {
             let rest: Vec<usize> = lokale.iter().copied().filter(|&i| frei[i]).collect();
             if runde >= art.anzahl {
                 continue;
             }
-            let Some(i) = weitester(g, &rest, &alle) else {
+            let weit: Vec<usize> = (rest.iter().copied())
+                .filter(|&i| art.form == "elektro" && flaeche(i) >= SCHAURAUM_M2)
+                .collect();
+            let wahl = if weit.is_empty() { &rest } else { &weit };
+            let Some(i) = weitester(g, wahl, &alle) else {
                 break;
             };
             frei[i] = false;
