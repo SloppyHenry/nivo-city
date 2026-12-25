@@ -27,10 +27,13 @@ static func path() -> String:
 
 
 ## Builds the city of the map in [param dir] under [param root]; the caller frees it with
-## [code]free()[/code].
-static func build_city(root: Node, time: Array, dir: String = MapSource.NEONTAL_DIR) -> ServerCity:
+## [code]free()[/code]. [param terrain] false: flat, as the reference was recorded.
+static func build_city(
+	root: Node, time: Array, dir: String = MapSource.NEONTAL_DIR, terrain := true
+) -> ServerCity:
 	var city := ServerCity.new()
 	root.add_child(city)
+	city.terrain = terrain
 	VehicleTraffic.car_limit = CARS
 	city.build(dir, func() -> float: return float(time[0]))
 	VehicleTraffic.car_limit = 0
@@ -49,7 +52,7 @@ static func build_city(root: Node, time: Array, dir: String = MapSource.NEONTAL_
 ## Computes the reference run; returns the list of samples.
 static func record(root: Node) -> Array:
 	var time := [0.0]
-	var city := build_city(root, time)
+	var city := build_city(root, time, MapSource.NEONTAL_DIR, false)
 	var life := city.life
 	var out: Array = []
 	used_native = life.vehicles.sim != null and life.citizens.crowd != null

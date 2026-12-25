@@ -50,6 +50,21 @@ static func build_all(
 	return out
 
 
+## Only the surfaces wheels stand on ([constant RoadHeight.LABELS]): for the dedicated server.
+static func build_drive(
+	plan: StreetPlanData, graph: StreetGraph, ground: GroundHeight
+) -> Dictionary:
+	var out := {}
+	var meshes := StreetMesher.build(graph, plan)
+	var unseen := StreetMesher.Surface.new()
+	BridgeDecks.add_all(plan, ground, meshes.asphalt, unseen, unseen)
+	_put(out, "Asphalt", meshes.asphalt)
+	_put(out, "Gehweg", meshes.sidewalk)
+	_put(out, "Kantstein", meshes.curb)
+	_put(out, "Pflaster", StreetPlazas.build(graph, plan).paved)
+	return out
+
+
 ## Builds graph and surfaces for a plan in one go.
 static func build_plan(
 	plan: StreetPlanData, ground: GroundHeight, focus: Rect2 = Rect2()

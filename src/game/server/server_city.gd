@@ -2,14 +2,15 @@ class_name ServerCity
 extends Node3D
 ## The city of the dedicated server (docs/multiplayer/TRAFFIC_SYNC.md, phase 2): streets,
 ## lights, cars and people as in the game, buildings only as data and without visuals. The
-## server computes traffic and people for all guests from it ([TrafficFeed]).
+## server computes traffic and people for all guests from it ([TrafficFeed]). Everything
+## stands on the terrain of the map, as in the players' games ([ServerStreets]).
 
 ## Activity levels of the figures are recomputed only every so many seconds (see [ActivityLevel]).
 const ACTIVITY_EVERY := 0.5
 ## Cars compute at most ten times per second; guests receive them five times ([TrafficFeed]).
 const CAR_STEP := 0.1
 
-var streets: StreetBuilder
+var streets: ServerStreets
 var life: CityLife
 ## Buildings and small stuff of the map as data only (no meshes; [BuildingMeta] stands in
 ## for the models the server package lacks): people go into shops, live in homes and
@@ -17,6 +18,8 @@ var life: CityLife
 var buildings: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
 var fences: Array[PackedVector2Array] = []
+## false: leaves out the terrain of the map (the recorded reference run is flat).
+var terrain := true
 ## true: no guest online, cars and people stand still (saves CPU, e.g. on the Pi).
 var idle := false
 
@@ -32,22 +35,31 @@ func build(dir: String, clock: Callable) -> void:
 			_quiet_visual(n)
 	MapSource.active_dir = "" if dir == MapSource.NEONTAL_DIR else dir
 	MapSource.reset()
-	streets = StreetBuilder.new()
-	streets.name = "Streets"
-	streets.plan_path = MapSource.LEGACY_PLAN
-	add_child(streets)  # builds in _ready, if already in the tree
-	if streets.graph == null:
-		streets.build()
+	streets = ServerStreets.create(MapSource.LEGACY_PLAN, terrain)
 	life = CityLife.new()
 	life.name = "CityLife"
 	life.server = true
 	add_child(life)
 	var city := CityPlan.load_or_plan(CityBuildings.PLAN)
-	buildings = ParkingGround.lifted(city.placements, CityBuildings.PLAN)
+	buildings = city.placements
 	kit = city.kit
 	fences = city.fences
-	life.build(streets.graph, streets.plan, buildings, streets.lamp_layout)
+	life.road.use_surfaces(streets.surfaces, streets.ground)
+	if not streets.is_lifted():
+		life.build(streets.graph, streets.plan, buildings, streets.lamps)
+	else:
+		_build_on_terrain()
 	life.controller.clock = clock
+
+
+## In the order of the game, so that both get the same cars, people and furniture: planned on
+## the flat network, then lights, lane network and cars on the terrain.
+func _build_on_terrain() -> void:
+	buildings = ParkingGround.all_lifted(buildings, streets.ground, true)
+	kit = ParkingGround.all_lifted(kit, streets.ground, false)
+	life.defer_traffic = true
+	life.build(streets.flat_graph, streets.flat_plan, buildings, streets.lamps)
+	life.rebuild_traffic(streets.graph, streets.plan)
 
 
 ## Figures far from all guests compute coarsely (cars) or sleep (people).
