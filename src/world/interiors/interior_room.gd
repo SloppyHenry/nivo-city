@@ -75,11 +75,9 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	InteriorFurniture.add_shapes(data.get("moebel", []), body)
 	_add_lift_floors(body)
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)
-	var share := float(m.entry.get("licht", 1.0))
-	var pieces := HouseFurniture.hang(data.get("einrichtung", []), _floor_node, data["lichter"])
-	if pieces != null:
-		pieces.light_share = share
-	_add_lights(data["lichter"], share * (InteriorLights.FURNISHED if pieces != null else 1.0))
+	HouseFurniture.hang(data.get("einrichtung", []), _floor_node, data["lichter"])
+	var furnished := not (data.get("einrichtung", []) as Array).is_empty()
+	_add_lights(data["lichter"], furnished)
 	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
 	InteriorLeaves.hang(m, current_floor, _floor_node)
 	add_child(_floor_node)
@@ -257,14 +255,14 @@ func _add_lift_floors(body: StaticBody3D) -> void:
 		body.add_child(plate)
 
 
-## Lights of the floor, those that follow their room with [param share] of their strength; where
-## it has many, only those around the figure are lit.
-func _add_lights(list: Array, share: float) -> void:
+## Lights of the floor, by whether it is [param furnished]; where it has many, only
+## those around the figure are lit.
+func _add_lights(list: Array, furnished: bool) -> void:
 	var chosen: Array[OmniLight3D] = []
 	var boxes: Array[AABB] = []
 	for l: Dictionary in list:
 		var light := _light(l)
-		light.light_energy *= share if l.has(InteriorLights.FITTED) else 1.0
+		light.light_energy *= InteriorLights.share(l, furnished)
 		_floor_node.add_child(light)
 		if l.has(InteriorLights.ROOM):
 			chosen.append(light)

@@ -84,6 +84,8 @@ func build() -> void:
 			_add_island(p)
 			continue
 		_collect(near, p, CELL)
+	for board: GlbPlacement in RoofBillboards.of_map(PLAN, placements):
+		_add_island(board)
 	var done := 0
 	for key: String in near:
 		if done % BATCHES_PER_REPORT == 0:
