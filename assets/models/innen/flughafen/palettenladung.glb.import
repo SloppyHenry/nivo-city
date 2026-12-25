@@ -76,6 +76,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/furniture/vx_f2ebdc__moebel_karton.tres",
 "use_external/path": "res://assets/materials/furniture/vx_f2ebdc__moebel_karton.tres"
+},
+"vx_kleinkram": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/small_goods.tres",
+"use_external/path": "res://assets/materials/small_goods.tres"
 }
 }
 }

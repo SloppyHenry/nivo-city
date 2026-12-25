@@ -3,9 +3,9 @@
 
 Labels, books and shop goods: one atlas and one material each for all models.
 
-The GLBs carry the UVs and an empty material ("vx_etiketten", "vx_buecher", "vx_waren"); the picture is not in
-them. This tool points that material of every GLB at assets/materials/labels.tres, books.tres or goods.tres (in
-its .import file) and copies the atlases from the Blender side, where bottles, cans, books and both
+The GLBs carry the UVs and an empty material ("vx_etiketten", "vx_buecher", "vx_waren", "vx_kleinkram"); the
+picture is not in them. This tool points that material of every GLB at assets/materials/labels.tres, books.tres,
+goods.tres or small_goods.tres (in its .import file) and copies the atlases from the Blender side, where bottles, cans, books and both
 atlases have their only source (blender-pipeline/bpipe/behaelter.py and buch.py).
 
 python3 tools/dev/labels.py [--blender <folder>]          write (run Godot's import afterwards)
@@ -37,11 +37,13 @@ SHARED = {
     "vx_etiketten": "res://assets/materials/labels.tres",
     "vx_buecher": "res://assets/materials/books.tres",
     "vx_waren": "res://assets/materials/goods.tres",
+    "vx_kleinkram": "res://assets/materials/small_goods.tres",
 }
 ATLASES = {
     REPO / "assets/textures/labels/atlas.png": DATA / "etiketten/atlas.png",
     REPO / "assets/textures/books/atlas.png": DATA / "buecher/atlas.png",
     REPO / "assets/textures/goods/atlas.png": DATA / "waren/atlas.png",
+    REPO / "assets/textures/small_goods/atlas.png": DATA / "kleinkram/atlas.png",
 }
 PICTURE = "vx_bild_"
 # The game itself puts the pictures of the evening on the LED walls (src/world/arena/band_wall.gd).
