@@ -39,7 +39,6 @@ var _extra: Array[ArrayMesh] = []
 var _ceiling: ArrayMesh = null
 var _unsplit := false
 var _dug := false
-var _ramp := PackedVector3Array()
 var _inner_s: Array = []
 var _shell_s: Array = []
 var _extra_s: Array = []
@@ -88,9 +87,13 @@ static func from_scene(
 				m._ceiling = mesh
 			else:
 				m._extra.append(mesh)
-	m.inside = m._inner.get_aabb() if m._inner != null else m.bounds
-	m._inner_s = InteriorMesh.surfaces(m._inner, read)
-	m._shell_s = InteriorMesh.surfaces(m._shell, read)
+	m._inner_s = InteriorMesh.placed(
+		root, InteriorMesh.INNEN, InteriorMesh.surfaces(m._inner, read)
+	)
+	m._shell_s = InteriorMesh.placed(
+		root, InteriorMesh.AUSSEN, InteriorMesh.surfaces(m._shell, read)
+	)
+	m.inside = InteriorMesh.bounds_of(m._inner_s) if m._inner != null else m.bounds
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
 	if m._inner != null:
 		var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL)
@@ -141,7 +144,6 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
-	faces.append_array(_ramp)
 	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
 		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
 	# Shell of this floor for drawing while the figure is inside (the city shell
@@ -237,9 +239,8 @@ func _read_meta(ex: Dictionary) -> void:
 		"lichtrollen": _json(ex, "lichtrollen"),
 	}
 	var rooms: Variant = _json(ex, "raeume")
-	_rooms = rooms as Array if rooms is Array else []
+	_rooms = InteriorRooms.lifted(rooms, ex) if rooms is Array else []
 	_rooms.append_array(InteriorCellar.rooms(ex))
-	_ramp = InteriorCellar.ramp(ex, _door_floor())
 	if _rooms.is_empty():  # apartments: one room over the whole model
 		var hx := float(ex.get("breite_m", 4.0)) * 0.5
 		var hz := float(ex.get("tiefe_m", 4.0)) * 0.5

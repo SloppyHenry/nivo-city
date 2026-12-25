@@ -8,6 +8,20 @@ const WALL := 0.6
 ## Up to this height one stands on the street, above on a floor or a roof of the house (m).
 const STREET := 2.0
 
+## Root extra: this far above (below) their floor the rooms of the list stand in the model (m).
+const OFFSET := "raeume_versatz_z_m"
+
+
+## The room list [param rooms] at the height of the model with the root [param extras].
+static func lifted(rooms: Array, extras: Dictionary) -> Array:
+	var up := float(extras.get(OFFSET, 0.0))
+	if is_zero_approx(up):
+		return rooms
+	var out := rooms.duplicate(true)
+	for r: Dictionary in out:
+		r["boden_z"] = float(r.get("boden_z", 0.0)) + up
+	return out
+
 
 ## Whether [param p] (model local) is on open ground: at street level and in none of
 ## [param rooms], their walls included.

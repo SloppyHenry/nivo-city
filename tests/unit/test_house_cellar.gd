@@ -26,6 +26,20 @@ func test_the_rooms_below_are_known() -> void:
 		assert_almost_eq(float(r["hoehe_m"]), 3.75)
 
 
+func test_the_foyer_stands_at_the_height_of_its_furniture() -> void:
+	var m := _load()
+	assert_almost_eq(m._door_floor(), 0.0)
+	var low := INF
+	for g: Dictionary in m.pieces:
+		if int(g["e"]) == 0 and str(g["teil"]).begins_with("sofa"):
+			for xf: Transform3D in g["xfs"]:
+				low = minf(low, xf.origin.y)
+	assert_almost_eq(low, 0.0)
+	for part: Dictionary in EntranceDoors.parts(KEY):
+		var box: AABB = (part["xf"] as Transform3D) * (part["mesh"] as Mesh).get_aabb()
+		assert_almost_eq(box.position.y, 0.0, 0.01, str(part["name"]))
+
+
 func test_lanes_and_machines_stand_below() -> void:
 	var lanes := 0
 	var machines := 0
@@ -69,7 +83,8 @@ func test_the_street_side_knows_nothing_of_it() -> void:
 	assert_true(BuildingAssets.aabb(KEY).position.y > -1.0, str(BuildingAssets.aabb(KEY)))
 
 
-## The top step of the model is too high to climb: without the ramp one never got out again.
+## Floor, furniture and stairs fit: the parts of the model stand a quarter of a metre lower than
+## they are drawn. Without that the top step is too high to climb and one never gets out again.
 func test_one_walks_down_and_up_again() -> void:
 	var w := World3D.new()
 	var body := PhysicsServer3D.body_create()
@@ -81,7 +96,7 @@ func test_one_walks_down_and_up_again() -> void:
 	PhysicsServer3D.body_test_motion(body, PhysicsTestMotionParameters3D.new())
 	var space := w.direct_space_state
 	for pace: float in [0.04, 0.12, 0.3]:
-		var p := Vector3(11.8, 0.25, -9.5)
+		var p := Vector3(11.8, 0.0, -9.5)
 		var way: Array[Vector3] = [
 			Vector3(11.8, -2.1, -3.2), Vector3(9.7, -2.1, -3.2), Vector3(9.7, FLOOR, -9.5)
 		]
@@ -89,7 +104,7 @@ func test_one_walks_down_and_up_again() -> void:
 			p = _walk(space, p, goal, pace)
 			assert_true(p.distance_to(goal) < 0.6, "runter %s statt %s" % [p, goal])
 		way.reverse()
-		for goal: Vector3 in way.slice(1) + [Vector3(11.8, 0.25, -9.5)]:
+		for goal: Vector3 in way.slice(1) + [Vector3(11.8, 0.0, -9.5)]:
 			p = _walk(space, p, goal, pace)
 			assert_true(p.distance_to(goal) < 0.6, "hoch %s statt %s" % [p, goal])
 	PhysicsServer3D.free_rid(body)

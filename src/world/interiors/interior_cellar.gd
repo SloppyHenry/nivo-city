@@ -16,9 +16,8 @@ const ROPE := "_kordel_tuer"
 ## Lamps of a show, no light to see by.
 const SHOW := "_movinghead_"
 const SPOT := "_ug_licht_spot_"
-const STAIRS := "treppe_json"
-## Its flight that ends at the ground floor.
-const UPPER := "lauf_1"
+## The rear row of them stands this much further back, above the pins (m).
+const TO_PINS := 3.6
 
 
 ## The cellar below [param root]; null without one.
@@ -82,34 +81,6 @@ static func rooms(extras: Dictionary) -> Array:
 	return out
 
 
-## Collision triangles over the last steps of the stairs: they end at the height of the street and
-## the ground floor [param top] lies higher, too high for one step ([constant
-## InteriorBody.HIP]). A ramp of 45 degrees; empty where the stairs reach the floor.
-static func ramp(extras: Dictionary, top: float) -> PackedVector3Array:
-	var out := PackedVector3Array()
-	var stairs: Variant = InteriorModel._json(extras, STAIRS)
-	if not stairs is Dictionary or not (stairs as Dictionary).has(UPPER):
-		return out
-	var flight: Dictionary = stairs[UPPER]
-	var step: Array = stairs["stufe_m"]  # [run, rise]
-	var gap := top - float(flight["z_m"][0])
-	if gap < 0.05:
-		return out
-	var x: Array = flight["x_m"]
-	var y: Array = flight["y_m"]
-	var down := signf(float(y[1]) - float(y[0]))
-	# From the edge of the floor down to the tread that lies as far below as it is away.
-	var rise := gap + float(step[1]) * 2.0
-	var at := -float(y[0])
-	var low := at - down * rise
-	var a := Vector3(float(x[0]), top, at)
-	var b := Vector3(float(x[1]), top, at)
-	var c := Vector3(float(x[1]), top - rise, low)
-	var d := Vector3(float(x[0]), top - rise, low)
-	out.append_array([a, b, c, a, c, d])
-	return out
-
-
 ## [param lights] of the model without those of a show and with every second lamp of a dense grid
 ## of spots, in turns from row to row: only the nearest few are lit at once
 ## ([InteriorLightPicker]), and they should reach the whole hall.
@@ -126,8 +97,11 @@ static func thinned(lights: Array[Dictionary]) -> Array[Dictionary]:
 			continue
 		if name.contains(SPOT):
 			var at: Vector3 = l["pos"]
-			if (_place(columns, at.x) + _place(rows, at.z)) % 2 == 1:
+			var row := _place(rows, at.z)
+			if (_place(columns, at.x) + row) % 2 == 1:
 				continue
+			l = l.duplicate()
+			l["pos"] = at + Vector3(0.0, 0.0, -TO_PINS if row > 0 else 0.0)
 		out.append(l)
 	return out
 
