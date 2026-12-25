@@ -13,6 +13,9 @@ use super::lights::Light;
 /// Stops short of the end of a junction link when people are on the crossing after it (m).
 pub(super) const YIELD_BACK: f64 = 0.5;
 
+/// This far (m) from the line it knows that somebody else has a turn ([`super::patience`]).
+const TURN_SEEN: f64 = 40.0;
+
 impl Driver {
     pub(super) fn occupied(w: &World, cw: i32) -> bool {
         cw >= 0 && (cw as usize) < w.crosswalks.len() && w.crosswalks[cw as usize]
@@ -74,7 +77,14 @@ impl Driver {
         if p.kind != Kind::Lane || !w.gate.is_gated(self.next_piece) {
             return false;
         }
-        if self.distance_to_stop(w.net) > self.speed * self.speed / (2.0 * DECEL) + GATE_MARGIN {
+        let rest = self.distance_to_stop(w.net);
+        if rest < TURN_SEEN
+            && let Some(o) = w.gate.turn_of_other(self.next_piece, self.id)
+        {
+            self.yields.0 = Some(o); // known early, so it rolls to a stop
+            return true;
+        }
+        if rest > self.speed * self.speed / (2.0 * DECEL) + GATE_MARGIN {
             return false;
         }
         let try_now = (w.gate).try_enter(self.next_piece, self.id, w.now_ms, &self.past);

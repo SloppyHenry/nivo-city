@@ -41,6 +41,9 @@ texture_filter = 5
 # Thin walls and floors of the arena are seen from both sides.
 BOTH_SIDES = ("arena_",)
 BOTH_SIDES_TEXT = "cull_mode = 2\n"
+# Plaster whose relief is too coarse for a wall one stands in front of: smaller tiles, flatter.
+FINE = ("laden_wand_putz",)
+FINE_TEXT = "normal_scale = 0.5\nuv1_scale = Vector3(2, 2, 2)\n"
 # Godot adds what is missing here at its next import.
 IMPORT_TEXT = """[remap]
 
@@ -144,4 +147,6 @@ def _install(name: str, entry: dict, source: Path) -> None:
     text = MATERIAL_TEXT.format(name, entry["rauheit"])
     if name.startswith(BOTH_SIDES):
         text += BOTH_SIDES_TEXT
+    if name in FINE:
+        text += FINE_TEXT
     (MATERIALS / (name + ".tres")).write_text(text, encoding="utf-8")
