@@ -27,7 +27,7 @@ fn rahmen_setzen(teil: &str, z: f64) -> Value {
 fn every_frame_has_a_motif_of_its_format() {
     let k = katalog();
     let ids: BTreeSet<&str> = motive().iter().map(|m| m.id.as_str()).collect();
-    assert_eq!(ids.len(), 40, "ids are unique");
+    assert_eq!(ids.len(), 48, "ids are unique");
     for (teil, r) in k["rahmen"].as_object().expect("frames") {
         assert!(kat::moebel_by_id(teil).is_some(), "{teil}");
         assert!(
@@ -85,4 +85,52 @@ fn old_homes_get_fixed_different_motifs() {
     assert_eq!(eins, ids(&lesen(&raw)), "same at every start");
     assert_eq!(eins[0], "pixel_tram");
     assert_eq!(eins.iter().collect::<BTreeSet<_>>().len(), 3);
+}
+
+/// The 40 motifs homes were filled from before the hidden ones came, tried in the old way.
+#[test]
+fn hidden_pictures_never_hang_by_themselves() {
+    let alt = &motive()[..40];
+    assert!(alt.iter().all(|m| m.gruppe != "fund"));
+    assert!(motive()[40..].iter().all(|m| m.gruppe == "fund"));
+    let k = katalog();
+    for (teil, r) in k["rahmen"].as_object().expect("frames") {
+        let liste: Vec<&str> = alt
+            .iter()
+            .filter(|m| r["format"] == m.format)
+            .map(|m| m.id.as_str())
+            .collect();
+        let ab = liste
+            .iter()
+            .position(|id| r["motiv"] == *id)
+            .expect("start");
+        let mut soll: Vec<&str> = (0..liste.len())
+            .map(|i| liste[(ab + i) % liste.len()])
+            .collect();
+        soll.extend([liste[ab]; 3]);
+        let moebel: Vec<Value> = (0..soll.len())
+            .map(|n| json!({"uid": format!("m{n}"), "teil": teil, "x": -3.41, "y": 1.4, "z": 0.0, "rot": 1, "wand": "-x"}))
+            .collect();
+        let raw = json!({"eintraege": {"a": {"typ": TYP, "masse": 9, "rev": 1, "naechste_id": 99,
+            "wand": "wand_spilunke", "boden": "boden_spilunke", "moebel": moebel}}});
+        let w = lesen(&raw);
+        let ist: Vec<&str> = w.eintraege["a"]
+            .moebel
+            .iter()
+            .map(|m| m.motiv.as_str())
+            .collect();
+        assert_eq!(ist, soll, "{teil}");
+    }
+}
+
+#[test]
+fn hidden_pictures_can_be_chosen() {
+    let mut w = Wohnungen::default();
+    let st = tun(&mut w, rahmen_setzen("wandbild_solide", 2.5)).expect("placed");
+    let uid = st.last().expect("frame").0.clone();
+    let st = tun(
+        &mut w,
+        json!({"art": "motiv", "uid": uid, "motiv": "fund_seerosen"}),
+    );
+    assert_eq!(st.expect("fits").last().expect("frame").1, "fund_seerosen");
 }

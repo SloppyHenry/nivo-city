@@ -16,7 +16,7 @@ const FRAME := {
 
 func test_every_motif_has_its_picture() -> void:
 	var all := HomeRules.catalog().get("bilder", {}) as Dictionary
-	assert_eq((all["motive"] as Array).size(), 40, "motifs")
+	assert_eq((all["motive"] as Array).size(), 48, "motifs")
 	for m: Dictionary in all["motive"]:
 		var tex := HomePictures.texture(str(m["id"]))
 		assert_true(tex != null, "picture %s" % m["id"])
