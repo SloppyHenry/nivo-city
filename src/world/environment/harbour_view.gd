@@ -56,7 +56,7 @@ func _rebuild(f: HeightField) -> void:
 	_add("Kaimauer", m.walls, m.wall_normals, _matte(NeonPalette.STONE.lightened(0.12)))
 	up.resize(m.apron.size())
 	up.fill(Vector3.UP)
-	_add("Kaikante", m.apron, up, _matte(NeonPalette.STONE.lightened(0.05)), true)
+	_add("Kaikante", m.apron, up, _matte(NeonPalette.QUAY), true)
 
 
 func _add_water(tris: PackedVector3Array) -> void:
