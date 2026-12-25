@@ -40,7 +40,45 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_flaeche_buero_decke_raster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_decke_raster.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_decke_raster.tres"
+},
+"vx_flaeche_buero_teppich_grau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_teppich_grau.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_teppich_grau.tres"
+},
+"vx_flaeche_buero_wand_raufaser": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_wand_raufaser.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_wand_raufaser.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_lager_boden_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_boden_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_boden_beton.tres"
+},
+"vx_flaeche_lager_wand_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_wand_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_wand_beton.tres"
+},
+"vx_flaeche_lager_wand_ziegel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_wand_ziegel.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_wand_ziegel.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

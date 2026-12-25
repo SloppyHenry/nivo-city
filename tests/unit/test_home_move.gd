@@ -7,10 +7,13 @@ const BLOCK := "hochhaeuser/mt_eck"
 const HOTEL := "hochhaeuser/hotel_neon"
 
 var _root_before: String = ""
+var _locale_before: String = ""
 
 
 func before_each() -> void:
 	_root_before = WorldStore.root
+	_locale_before = TranslationServer.get_locale()
+	TranslationServer.set_locale("de")
 	WorldStore.root = "user://server_umzug_test"
 	_wipe()
 
@@ -18,6 +21,7 @@ func before_each() -> void:
 func after_each() -> void:
 	_wipe()
 	WorldStore.root = _root_before
+	TranslationServer.set_locale(_locale_before)
 
 
 func _wipe() -> void:

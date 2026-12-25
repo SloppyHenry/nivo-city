@@ -13,6 +13,7 @@ const SIGN_COLORS: Dictionary = {
 	"tierbedarf": NeonPalette.NEON_GREEN,
 	"tauchen": NeonPalette.NEON_YELLOW,
 	"supermarkt": NeonPalette.NEON_GREEN,
+	"kaufhaus": NeonPalette.NEON_PINK,
 	"discounter": NeonPalette.NEON_YELLOW,
 	"bioladen": NeonPalette.LEAF_SPRING_LIGHT,
 	"feinkost": NeonPalette.SCHEME_GOLD_DARK,

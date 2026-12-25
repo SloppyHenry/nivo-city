@@ -49,14 +49,16 @@ func _check(key: String, furnished: bool) -> void:
 		_bad += 1
 	var cells: Array = house.flood(null, CELLS).cells.values()
 	var missing := PackedStringArray()
-	for r: Dictionary in house.model.rooms():
+	var rooms := house.model.rooms()
+	if house.model.floors > 1:  # the lift leads to the others, only the ground floor stands
+		rooms = rooms.filter(func(r: Dictionary) -> bool: return int(r["etage"]) == 0)
+	for r: Dictionary in rooms:
 		if not cells.any(_stands_in.bind(r)) and not _closely(house, cells, r):
-			missing.append("%s (%d)" % [r["name"], int(r["etage"])])
+			missing.append("%s (%d)" % [r.get("name", r["typ"]), int(r["etage"])])
 	_bad += missing.size()
 	var text := "RAUM %s | %s | Möbelgruppen %d | Zellen %d | Räume %d, nicht erreicht: %s"
 	var what := "eingerichtet" if furnished else "leer"
-	var rooms := house.model.rooms().size()
-	print(text % [key, what, put, cells.size(), rooms, ", ".join(missing)])
+	print(text % [key, what, put, cells.size(), rooms.size(), ", ".join(missing)])
 	house.drop()
 	await process_frame
 

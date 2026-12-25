@@ -31,6 +31,8 @@ const BY_MAP: PackedStringArray = [
 	"flughafen/xxl_control_tower_hq",
 	"flughafen/xxl_maintenance_hangar",
 	"flughafen/xxl_terminal_main",
+	"stadtbauten/buero_flach",
+	"stadtbauten/tankstelle",
 	"wachen/bld_feuerwehr",
 	"wachen/bld_klinik",
 	"wachen/bld_polizei",

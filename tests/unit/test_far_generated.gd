@@ -14,8 +14,6 @@ const MOST := 1.3
 const MISSING := 1.1
 const EXCESS := 3.0
 const WIDTH := 512
-## Known to be incomplete from afar: the rotor, the fences and baskets of the yard.
-const INCOMPLETE: PackedStringArray = ["arbeit/windkraftanlage", "justiz/gefaengnis_hof_sport"]
 
 
 func test_generated_far_meshes_are_used_and_single_surface() -> void:
@@ -52,8 +50,7 @@ func test_every_far_stage_is_as_large_as_its_house() -> void:
 				continue
 			seen += 1
 			var far := load(FarMatch.generated(key)) as ArrayMesh
-			if not INCOMPLETE.has(key):
-				_assert_size(key, far.get_aabb().size, BuildingAssets.aabb(key).size)
+			_assert_size(key, far.get_aabb().size, BuildingAssets.aabb(key).size)
 			var mat := far.surface_get_material(0) as ShaderMaterial
 			var picture: Texture2D = mat.get_shader_parameter("albedo_tex") if mat != null else null
 			assert_true(picture == null or picture.get_width() >= WIDTH, "%s: coarse picture" % key)

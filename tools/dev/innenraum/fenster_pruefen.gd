@@ -14,6 +14,8 @@ const KNOWN := "res://tests/data/window_defects.json"
 const TABLE := "res://resources/interiors/fenster.json"
 const UNITS := "res://resources/interiors/einheiten.json"
 const HOUSES := "res://resources/interiors/gebaeude.json"
+## Entries by hand, for houses only the build menu knows.
+const BY_HAND := "res://resources/interiors/innenraeume.json"
 ## Folders without houses.
 const NO_HOUSES: Array[String] = [
 	"arena",
@@ -79,6 +81,7 @@ func _initialize() -> void:
 static func _homes() -> String:
 	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UNITS))
 	var houses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HOUSES))
+	houses.merge(JSON.parse_string(FileAccess.get_file_as_string(BY_HAND)), true)
 	var out := {}
 	for model: String in units:
 		out[model] = houses[model]

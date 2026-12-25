@@ -10,7 +10,7 @@ const METHOD := &"relocate"
 const SENDER := "system"
 const REASON := "wohnung_umbau"
 const STREET := "strasse"
-const MAX_NOTICE := 400
+const MAX_NOTICE := 1200
 
 
 static func available() -> bool:
@@ -29,8 +29,13 @@ static func same_map(saved: Variant, now: Dictionary) -> bool:
 
 
 ## Brings all homes in [param core] to the buildings [param placements] of [param map].
-## Returns {geaendert: bool, nachrichten: messages for the players}.
-static func run(core: ServerCore, placements: Array[GlbPlacement], map: MapData) -> Dictionary:
+## Players are told in [param langs]. Returns {geaendert: bool, nachrichten: messages for them}.
+static func run(
+	core: ServerCore,
+	placements: Array[GlbPlacement],
+	map: MapData,
+	langs: Array[String] = HomeMoveText.BOTH
+) -> Dictionary:
 	var out: Array[Dictionary] = []
 	if not available() or core.records().is_empty():
 		return {"geaendert": false, "nachrichten": out}
@@ -46,7 +51,7 @@ static func run(core: ServerCore, placements: Array[GlbPlacement], map: MapData)
 		return {"geaendert": false, "nachrichten": out}
 	core.homes_state = result["wohnungen"]
 	for id: String in changed:
-		out.append_array(_take(core, core.record(id), changed[id], homes))
+		out.append_array(_take(core, core.record(id), changed[id], homes, langs))
 		var at := str(changed[id]["ort"])
 		if not at.is_empty():
 			_put(core.record(id), at, homes, placements, map)
@@ -67,7 +72,7 @@ static func run_solo(
 	var core := host.server_core()
 	var me := core.ensure(GameMessage.LOCAL_PLAYER)
 	me.restore_spot(ServerSections.spot(spot))
-	var done := run(core, placements, map)
+	var done := run(core, placements, map, HomeMoveText.own())
 	if not done["geaendert"]:
 		return spot
 	SaveGame.keep_before_move(slot)
@@ -150,47 +155,27 @@ static func _ask(
 	return result if result is Dictionary else {}
 
 
-## Takes over what happened to [param rec] and tells them once.
+## Takes over what happened to [param rec] and tells them once in [param langs].
 static func _take(
-	core: ServerCore, rec: PlayerRecord, change: Dictionary, homes: Array[Dictionary]
+	core: ServerCore,
+	rec: PlayerRecord,
+	change: Dictionary,
+	homes: Array[Dictionary],
+	langs: Array[String]
 ) -> Array[Dictionary]:
 	rec.leben = change["leben"]
 	var out := _pay(core, rec, int(change["erstattung"]))
-	var text := message(change, homes)
-	if not text.is_empty():
-		rec.notice = text.left(MAX_NOTICE)
-		out.append_array(PhoneDesk.note(core, rec, SENDER, text))
+	var lines: PackedStringArray = []
+	for lang: String in langs:
+		for text: String in [
+			HomeMoveText.moved(change, homes, lang), HomeMoveText.gone(change, lang)
+		]:
+			if not text.is_empty():
+				lines.append(text)
+				out.append_array(PhoneDesk.note(core, rec, SENDER, text))
+	if not lines.is_empty():
+		rec.notice = "\n".join(lines).left(MAX_NOTICE)
 	return out
-
-
-## The short message for a player ("" if they only stand somewhere else).
-static func message(change: Dictionary, homes: Array[Dictionary]) -> String:
-	var parts: PackedStringArray = []
-	var house := str(change["heim"])
-	if not house.is_empty():
-		var still := "weiter " if bool(change["verschoben"]) else "jetzt "
-		var where := _where(house, homes)
-		parts.append("Dein Haus wurde umgebaut, du wohnst %s%s." % [still, where])
-	var bought := int(change["gekauft"])
-	if bought == 1:
-		parts.append(
-			"Eine deiner gekauften Wohnungen hat eine neue Adresse, Mieter und Preis bleiben."
-		)
-	elif bought > 1:
-		parts.append(
-			"%d deiner gekauften Wohnungen haben neue Adressen, Mieter und Preise bleiben." % bought
-		)
-	return " ".join(parts)
-
-
-## Readable place of [param house], e.g. "im Haus „Mt Wohn“ (Hochhausviertel)".
-static func _where(house: String, homes: Array[Dictionary]) -> String:
-	var key := house.get_slice("@", 0)
-	var group := key.get_slice("/", 0)
-	var area := str(FlatMarket.AREAS.get(group, group.capitalize()))
-	if homes.is_empty():
-		return "im Viertel %s" % area
-	return "im Haus „%s“ (%s)" % [key.get_slice("/", 1).capitalize(), area]
 
 
 static func _stored(count: int) -> String:

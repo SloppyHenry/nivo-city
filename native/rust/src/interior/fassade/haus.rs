@@ -47,6 +47,8 @@ pub struct Raum {
     /// x0, z0, x1, z1.
     pub rect: [f64; 4],
     pub boden: f64,
+    /// Only a bay of a room listed before.
+    pub nische: bool,
 }
 
 /// All pane cells in one plane.
@@ -192,6 +194,7 @@ impl Haus {
                 einheit: text("einheit"),
                 rect: [x.0.min(x.1), -y.0.max(y.1), x.0.max(x.1), -y.0.min(y.1)],
                 boden,
+                nische: d["nische"].as_bool().unwrap_or(false),
             };
             roh.push((etage, raum));
             let t = tief.entry(etage).or_insert(boden);

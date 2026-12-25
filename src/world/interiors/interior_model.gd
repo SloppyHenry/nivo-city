@@ -98,7 +98,7 @@ static func from_scene(
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
 	m._extra_s.append_array(InteriorStill.surfaces(root, m.key, read))
 	m.lift_parts = InteriorMesh.lift_parts(root)
-	m._face_lifts()
+	m.lift_facing = LiftFacing.of(root, m.lifts, m._rooms)
 	if not m._unsplit:
 		m.leaves = InteriorLeaves.read(root)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
@@ -203,25 +203,6 @@ func _door_floor() -> float:
 			best = d
 			top = float(room.get("boden_z", 0.0))
 	return top
-
-
-## Cabin door faces the nearest room of floor 0 that doesn't contain the elevator.
-func _face_lifts() -> void:
-	for l: Vector3 in lifts:
-		var best := Vector3.FORWARD
-		var best_d := INF
-		for r: Variant in _rooms:
-			var c := InteriorLights.room_center(r as Dictionary)
-			var d := Vector2(c.x - l.x, c.z - l.z)
-			if (
-				int((r as Dictionary).get("etage", 0)) != 0
-				or d.length() < 0.8
-				or d.length() >= best_d
-			):
-				continue
-			best_d = d.length()
-			best = Vector3(signf(d.x), 0, 0) if absf(d.x) > absf(d.y) else Vector3(0, 0, signf(d.y))
-		lift_facing.append(best)
 
 
 ## Light list of the floor: GLB lights in the band, a fill light in rooms without, those of a venue.

@@ -18,7 +18,7 @@ use super::tabelle;
 /// again.
 const MESSUNG: u8 = 1;
 /// The same for the table and the houses in it.
-const TABELLE: u8 = 3;
+const TABELLE: u8 = 4;
 /// Field with the checksum in the list.
 const STAND: &str = "stand";
 /// Most threads; every one holds a whole model.
