@@ -91,12 +91,14 @@ static func aabb(key: String) -> AABB:
 
 
 ## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
-## or the fixed one of [PlanRects] or [AirportModels].
+## or the fixed one of [PlanRects], [AirportModels] or [HarbourModels].
 static func rect(key: String) -> Rect2:
 	if PlanRects.has(key):
 		return PlanRects.of(key)
 	if AirportModels.WALLS.has(key):
 		return AirportModels.WALLS[key]
+	if HarbourModels.WALLS.has(key):
+		return HarbourModels.WALLS[key]
 	var e := _entry(key)
 	var body := BuildingEntrances.body_rect(e["aabb"], e["entrances"])
 	var canopy := float(CANOPY_M.get(key, 0.0))
@@ -233,6 +235,7 @@ static func _raw(key: String) -> BuildingMeshCache:
 	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
 	if key.begins_with("strasse/"):
 		FurnitureMeshFix.apply(root, key.get_file())
+	HarbourModels.pose(key, root)
 	var out := BuildingMeshCache.new()
 	out.entrances = BuildingEntrances.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move

@@ -73,6 +73,7 @@ func _closely(house: HOUSE, cells: Array, r: Dictionary) -> bool:
 	var starts: Array[Vector3] = []
 	starts.assign(cells.filter(near.has_point))
 	var fine := HOUSE.FLOOD.new(FINE)
+	fine.limit = CELLS  # ground outside the house counts too
 	fine.fill(house.space, starts, near.has_point)
 	return fine.cells.values().any(_stands_in.bind(r))
 

@@ -30,6 +30,7 @@ const SHELL: PackedStringArray = [
 	"broadway/insel_spitze_d_l",
 	"broadway/insel_flach_s",
 	"broadway/insel_flach_s_l",
+	"hafen/harbor_mod_pier_12m",  # its lamps
 ]
 const SKIP_DIRS: PackedStringArray = [
 	"baeume",

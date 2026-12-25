@@ -33,6 +33,8 @@ static func seats(key: String) -> Array:
 		if OWN_FILES.has(key):
 			text = FileAccess.get_file_as_string(OWN_FILES[key])
 		_seats[key] = decode_seats(text)
+		for s: Dictionary in _seats[key]:
+			s["pos"] = HarbourModels.moved(key, s["pos"])
 	return _seats[key]
 
 

@@ -31,6 +31,9 @@
 			{"at": [-11.75, 5.5], "floor": 0.05, "out": [0, -1], "door": 5.5, "gate": "tor_1", "lift": 4.25, "vehicle": "emg_fire_truck"},
 			{"at": [-5.5, 7.0], "floor": 0.05, "out": [0, -1], "door": 7.0, "gate": "tor_2", "lift": 4.25, "vehicle": ""},
 			{"at": [0.75, 5.5], "floor": 0.05, "out": [0, -1], "door": 5.5, "gate": "tor_3", "lift": 4.25, "vehicle": "emg_fire_truck"}
+		],
+		"wachen/harbor_water_rescue": [
+			{"at": [-3.0, 3.75], "floor": 0.05, "out": [0, -1], "door": 3.75, "gate": "tor_strasse", "lift": 3.0, "vehicle": "emg_paramedic_suv"}
 		]
 	},
 	"vehicles": {

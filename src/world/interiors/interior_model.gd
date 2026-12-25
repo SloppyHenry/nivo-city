@@ -89,7 +89,7 @@ static func from_scene(
 				m._extra.append(mesh)
 	m.inside = InteriorRooms.around(m, m._inner.get_aabb()) if m._inner != null else m.bounds
 	m._inner_s = InteriorMesh.surfaces(m._inner, read)
-	m._shell_s = InteriorMesh.surfaces(m._shell, read)
+	m._shell_s = LighthouseShaft.open(m.key, InteriorMesh.surfaces(m._shell, read))
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
 	var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL) if m._inner != null else null
 	if furniture != null:
@@ -217,7 +217,7 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
 	_dug = ex.has(BuildingPlaces.WATER)
-	pieces = HouseList.read(ex)
+	pieces = HarbourModels.furnished(key, HouseList.read(ex))
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	room_meta = {
