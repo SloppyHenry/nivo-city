@@ -2252,12 +2252,12 @@
 				]
 			},
 			"freizeit/bowlingcenter": {
-				"height": 14.2,
+				"height": 14.25,
 				"rect": [
-					-13.05,
-					-39.87,
-					26.1,
-					40.53
+					-13.25,
+					-42.0,
+					26.5,
+					43.25
 				]
 			},
 			"freizeit/boxhalle": {

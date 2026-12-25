@@ -13756,6 +13756,12 @@
 				"x": -837.5,
 				"z": 59.45,
 				"rot": 90.0
+			},
+			{
+				"key": "freizeit/bowlingcenter",
+				"x": 442.6,
+				"z": -327.5,
+				"rot": 89.9
 			}
 		],
 		"entfernt": [
