@@ -37,8 +37,11 @@ static func of(m: InteriorModel, floor_index: int) -> Array[Dictionary]:
 	for i: int in doors.size():
 		var d := doors[i].duplicate()
 		d["nr"] = i + 1
-		var leaf := InteriorLeaves.of_unit(m, floor_index, str(d["einheit"]))
-		if not leaf.is_empty():  # the visible door, not just the middle of the room
+		var wall: Vector3 = d["pos"] + (d["rein"] as Vector3) * absf(float(d["wand"]))
+		var leaf := InteriorLeaves.of_unit(m, floor_index, str(d["einheit"]), wall)
+		if leaf.is_empty():  # no door in the model: one is hung on the wall
+			d["pos"] = wall
+		else:  # the visible door, not just the middle of the room
 			d["blatt"] = leaf["name"]
 			d["pos"] = leaf["pos"] + leaf["mitte"]
 			d["pos"].y = 0.0

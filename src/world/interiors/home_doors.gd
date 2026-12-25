@@ -4,50 +4,67 @@ extends RefCounted
 ## room layout ([method unit_doors]), the own door per house ([method door_of]) and
 ## the own elevator of apartments without a hallway ([method add_lift]).
 
+## Rooms on the hallway that belong to nobody's home.
+const COMMON: Array[String] = ["flur", "treppenhaus", "lager"]
+## The hallway and a room of a unit share a wall: gap (m) and least length (m); a niche of a
+## room counts less than its real walls.
+const WALL := 0.6
+const MIN_WALL := 0.7
+const NICHE := 0.5
+
 
 ## Apartment doors on floor [param floor_index]: per unit next to the hallway
 ## {einheit, pos (local, in the hallway, y 0), rein (direction into the unit)}.
-## Taken from the room layout: the unit room with the longest wall on the hallway.
+## Taken from the room layout: the unit room with the longest wall on the hallway. The Rust
+## side counts the same way (`interior/fassade/einheiten.rs`).
 static func unit_doors(m: InteriorModel, floor_index: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var halls := m._rooms.filter(
-		func(r: Dictionary) -> bool:
-			return int(r.get("etage", 0)) == floor_index and r.get("typ") == "flur"
+	var here := m._rooms.filter(
+		func(r: Dictionary) -> bool: return int(r.get("etage", 0)) == floor_index
 	)
 	var best: Dictionary = {}
-	for hall: Dictionary in halls:
-		var hy: Array = hall["y"]
-		var hx: Array = hall["x"]
-		for r: Dictionary in m._rooms:
+	for hall: Dictionary in here:
+		if hall.get("typ") != "flur":
+			continue
+		for r: Dictionary in here:
 			var unit := str(r.get("einheit", ""))
-			if int(r.get("etage", 0)) != floor_index or r.get("typ") == "flur" or unit.is_empty():
+			if COMMON.has(str(r.get("typ"))) or unit.is_empty():
 				continue
-			var ry: Array = r["y"]
-			var rx: Array = r["x"]
-			var side := 0.0
-			if absf(float(ry[0]) - float(hy[1])) < 0.6:
-				side = 1.0
-			elif absf(float(ry[1]) - float(hy[0])) < 0.6:
-				side = -1.0
-			var lo := maxf(float(rx[0]), float(hx[0]))
-			var hi := minf(float(rx[1]), float(hx[1]))
-			if side == 0.0 or hi - lo < 1.0:
-				continue
-			if best.has(unit) and float(best[unit]["len"]) >= hi - lo:
-				continue
-			var mid_y := (float(hy[0]) + float(hy[1])) * 0.5
-			# Blender y -> Godot -z (as with the elevators).
-			best[unit] = {
-				"einheit": unit,
-				"len": hi - lo,
-				"pos": Vector3((lo + hi) * 0.5, 0.0, -mid_y),
-				"rein": Vector3(0.0, 0.0, -side),
-				"breite": absf(float(rx[1]) - float(rx[0])),
-				"tiefe": absf(float(ry[1]) - float(ry[0])),
-			}
+			for across: bool in [false, true]:
+				var d := _door_between(hall, r, across)
+				if not d.is_empty() and d["len"] > float(best.get(unit, {"len": 0.0})["len"]):
+					d["einheit"] = unit
+					best[unit] = d
 	for unit: String in best:
 		out.append(best[unit])
 	return out
+
+
+## Door from [param hall] into room [param r] through their shared wall, {} without one;
+## [param across]: a wall at the side of the hallway (left or right), else front or back.
+static func _door_between(hall: Dictionary, r: Dictionary, across: bool) -> Dictionary:
+	var along := "y" if across else "x"
+	var depth := "x" if across else "y"
+	var side := 0.0
+	if absf(float(r[depth][0]) - float(hall[depth][1])) < WALL:
+		side = 1.0
+	elif absf(float(r[depth][1]) - float(hall[depth][0])) < WALL:
+		side = -1.0
+	var lo := maxf(float(r[along][0]), float(hall[along][0]))
+	var hi := minf(float(r[along][1]), float(hall[along][1]))
+	if side == 0.0 or hi - lo < MIN_WALL:
+		return {}
+	var mid := (float(hall[depth][0]) + float(hall[depth][1])) * 0.5
+	var at := (lo + hi) * 0.5
+	# Blender y -> Godot -z (as with the elevators).
+	return {
+		"len": (hi - lo) * (NICHE if bool(r.get("nische", false)) else 1.0),
+		"pos": Vector3(mid, 0.0, -at) if across else Vector3(at, 0.0, -mid),
+		"rein": Vector3(side, 0.0, 0.0) if across else Vector3(0.0, 0.0, -side),
+		"breite": absf(float(r[along][1]) - float(r[along][0])),
+		"tiefe": absf(float(r[depth][1]) - float(r[depth][0])),
+		"wand": side * (float(hall[depth][1]) - float(hall[depth][0])) * 0.5,
+	}
 
 
 ## The own apartment door in building [r] ([house_id] "group/model@x,z"): always
