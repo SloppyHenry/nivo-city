@@ -134,6 +134,12 @@ impl HomeNative {
         }))
     }
 
+    /// Models of the houses whose own rooms are open (`hausraeume.rs`), as JSON list.
+    #[func]
+    fn open_houses() -> GString {
+        encode(&json!(super::hausraeume::FREIGEGEBEN))
+    }
+
     /// Storeys of house `address` that brings its own rooms (`hausraeume.rs`), from the ground
     /// floor up: `[{"adresse", "name", "typ", "ort": [x, y, z], "breite", "tiefe", "hoehe"}]`;
     /// empty for every other home. `ort`: middle of its rooms in the house model.

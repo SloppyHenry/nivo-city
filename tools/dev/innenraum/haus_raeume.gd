@@ -1,14 +1,11 @@
 extends SceneTree
 ## Writes `resources/interiors/hausraeume.json`: where the owner of a house that is sold whole may
-## put furniture, for every house that brings its own rooms and furniture (`raeume` and
-## `einrichtung_json` in the model). The rules read it (Rust `hausraeume.rs`). Run after new
-## models or new furniture lists:
+## put furniture, for the houses whose own rooms are open. Which ones that are says the list
+## `FREIGEGEBEN` in Rust (`hausraeume.rs`), which no tool changes; the models need `raeume` and
+## `einrichtung_json`. Run after a new model or furniture list of one of them:
 ##   godot --headless --path . --script tools/dev/start.gd -- \
 ##     res://tools/dev/innenraum/haus_raeume.gd [pruefen]
 ## `pruefen` writes nothing and ends with 1 if the file is out of date.
-##
-## The table only holds sizes. Which of these houses are open is a list of its own
-## (`FREIGEGEBEN` in `hausraeume.rs`), which no tool changes.
 ##
 ## Per storey, in metres of the model (x, z): `rect` the box of the rooms, `kasten` with niches
 ## and passages (the facade table counts from there), `boden` its floor, `tuer` x of the street
@@ -29,17 +26,14 @@ const WALLS: Array[String] = ["-x", "+x", "-z", "+z"]
 
 
 func _initialize() -> void:
-	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FlatDoors.UNITS))
 	var lines: PackedStringArray = []
-	for key: String in units:
-		var counts: Array = units[key]
-		if counts.size() != 1 or int(counts[0]) >= 0:
-			continue
+	for key: String in HouseDoors.open_models():
 		var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
 		var extras := GlbMeta.extras(root)
 		root.free()
-		if extras.has(HouseList.EXTRA) and extras.has("raeume"):
-			lines.append('\t"%s": %s' % [key, JSON.stringify(_house(extras, -int(counts[0])))])
+		lines.append(
+			'\t"%s": %s' % [key, JSON.stringify(_house(extras, FlatDoors.house_levels(key)))]
+		)
 	var text := "{\n" + ",\n".join(lines) + "\n}\n"
 	print("HAUSRAEUME Modelle=%d" % lines.size())
 	if OS.get_cmdline_user_args().has("pruefen"):
