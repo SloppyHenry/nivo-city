@@ -98,3 +98,29 @@ func test_neontal_airport_stands_level_and_clear() -> void:
 			low = minf(low, y)
 			high = maxf(high, y)
 	assert_true(high - low < 0.02, "level ground: %.2f to %.2f" % [low, high])
+
+
+## From the bus hall of the terminal below the pier to the door at its stairs: the corridor of the
+## terminal ends two metres above the pier behind glass.
+func test_passengers_reach_the_pier_on_foot() -> void:
+	if not _ready_to_run():
+		return
+	var list: Array[GlbPlacement] = []
+	for e: Dictionary in PLAN.entries():
+		var p := BuildingOverrides.to_placement(e, BuildingAssets.rect(e["key"]))
+		p.transform.origin.y += AT.y
+		list.append(p)
+	var solids := _raise(list)
+	# In the frame of the airport: out of the bus hall, along the pier, to its western door.
+	var way := [
+		[-28.0, 47.1], [-30.5, 44.0], [-30.5, 28.0], [-32.3, 24.0], [-32.3, -13.6], [-37.4, -14.2]
+	]
+	var at := PLAN.world(Vector2(way[0][0], way[0][1]))
+	for i: int in range(1, way.size()):
+		var goal := PLAN.world(Vector2(way[i][0], way[i][1]))
+		for step: int in 700:
+			if at.distance_to(goal) < 0.3:
+				break
+			at = solids.walk(at, at.move_toward(goal, 0.1), AT.y, PackedVector3Array())
+		assert_true(at.distance_to(goal) < 0.4, "stuck at %s before %s" % [at, way[i]])
+	_clean()

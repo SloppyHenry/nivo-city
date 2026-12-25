@@ -312,7 +312,8 @@
 					"parken/park_lot_city",
 					"parken/park_lot_ev_hub",
 					"parken/park_truck_yard",
-					"parken/park_underground_entry"
+					"parken/park_underground_entry",
+					"parken/xxl_parking_transit_hub"
 				],
 				"SLUMS": [
 					"slums/budenzeile",
@@ -439,6 +440,22 @@
 					"fahrzeughandel/gebrauchtwagenplatz",
 					"fahrzeughandel/schrottplatz",
 					"fahrzeughandel/werkstatt",
+					"flughafen/xxl_cargo_logistics_hub",
+					"flughafen/xxl_concourse_gates",
+					"flughafen/xxl_control_tower_hq",
+					"flughafen/xxl_maintenance_hangar",
+					"flughafen/xxl_mod_hochstrasse_12m",
+					"flughafen/xxl_mod_hochstrasse_auffahrt",
+					"flughafen/xxl_mod_landebahn_48m",
+					"flughafen/xxl_mod_landebahn_schwelle",
+					"flughafen/xxl_mod_rollweg_24m",
+					"flughafen/xxl_mod_rollweg_kreuzung",
+					"flughafen/xxl_mod_vorfeld_24m",
+					"flughafen/xxl_mod_vorfeld_gate",
+					"flughafen/xxl_mod_vorfeldmast",
+					"flughafen/xxl_mod_wartedach",
+					"flughafen/xxl_mod_zaun_12m",
+					"flughafen/xxl_terminal_main",
 					"freizeit/autokino",
 					"freizeit/bowlingcenter",
 					"freizeit/boxhalle",
@@ -549,6 +566,7 @@
 					"wachen/bld_polizei",
 					"wachen/bld_rettungswache",
 					"wachen/harbor_water_rescue",
+					"wachen/xxl_airfield_fire_station",
 					"wahrzeichen/broadway_bruecke",
 					"weltwahrzeichen/himmelsspindel",
 					"weltwahrzeichen/lumenbluete",
@@ -2242,6 +2260,150 @@
 					12.63
 				]
 			},
+			"flughafen/xxl_cargo_logistics_hub": {
+				"height": 14.34,
+				"rect": [
+					-31.75,
+					16.0,
+					60.5,
+					26.5
+				]
+			},
+			"flughafen/xxl_concourse_gates": {
+				"height": 15.52,
+				"rect": [
+					-21.0,
+					-2.75,
+					42.0,
+					5.5
+				]
+			},
+			"flughafen/xxl_control_tower_hq": {
+				"height": 51.52,
+				"rect": [
+					-27.75,
+					0.0,
+					50.0,
+					34.0
+				]
+			},
+			"flughafen/xxl_maintenance_hangar": {
+				"height": 17.63,
+				"rect": [
+					-30.0,
+					-3.5,
+					52.0,
+					40.0
+				]
+			},
+			"flughafen/xxl_mod_hochstrasse_12m": {
+				"height": 6.66,
+				"rect": [
+					-6.0,
+					-11.5,
+					12.0,
+					8.5
+				]
+			},
+			"flughafen/xxl_mod_hochstrasse_auffahrt": {
+				"height": 7.16,
+				"rect": [
+					-46.89,
+					-11.25,
+					45.77,
+					7.75
+				]
+			},
+			"flughafen/xxl_mod_landebahn_48m": {
+				"height": 0.57,
+				"rect": [
+					-17.0,
+					-24.0,
+					34.0,
+					48.0
+				]
+			},
+			"flughafen/xxl_mod_landebahn_schwelle": {
+				"height": 0.57,
+				"rect": [
+					-17.0,
+					-24.0,
+					34.0,
+					48.0
+				]
+			},
+			"flughafen/xxl_mod_rollweg_24m": {
+				"height": 0.57,
+				"rect": [
+					-10.0,
+					-12.0,
+					20.0,
+					24.0
+				]
+			},
+			"flughafen/xxl_mod_rollweg_kreuzung": {
+				"height": 0.57,
+				"rect": [
+					-12.0,
+					-12.0,
+					24.0,
+					24.0
+				]
+			},
+			"flughafen/xxl_mod_vorfeld_24m": {
+				"height": 0.5,
+				"rect": [
+					-12.0,
+					-12.0,
+					24.0,
+					24.0
+				]
+			},
+			"flughafen/xxl_mod_vorfeld_gate": {
+				"height": 0.51,
+				"rect": [
+					-15.5,
+					-54.0,
+					31.0,
+					54.0
+				]
+			},
+			"flughafen/xxl_mod_vorfeldmast": {
+				"height": 18.02,
+				"rect": [
+					-0.75,
+					-0.75,
+					1.5,
+					1.5
+				]
+			},
+			"flughafen/xxl_mod_wartedach": {
+				"height": 3.33,
+				"rect": [
+					-5.75,
+					-0.2,
+					11.5,
+					1.2
+				]
+			},
+			"flughafen/xxl_mod_zaun_12m": {
+				"height": 2.4,
+				"rect": [
+					-6.0,
+					-0.25,
+					12.0,
+					0.5
+				]
+			},
+			"flughafen/xxl_terminal_main": {
+				"height": 21.12,
+				"rect": [
+					-26.0,
+					0.0,
+					52.0,
+					35.0
+				]
+			},
 			"freizeit/autokino": {
 				"height": 18.48,
 				"rect": [
@@ -3862,6 +4024,15 @@
 					28.0
 				]
 			},
+			"parken/xxl_parking_transit_hub": {
+				"height": 24.66,
+				"rect": [
+					-30.0,
+					-30.95,
+					60.0,
+					59.7
+				]
+			},
 			"slums/budenzeile": {
 				"height": 4.0,
 				"rect": [
@@ -4238,6 +4409,15 @@
 					0.0,
 					18.0,
 					14.0
+				]
+			},
+			"wachen/xxl_airfield_fire_station": {
+				"height": 17.75,
+				"rect": [
+					-15.0,
+					0.0,
+					30.5,
+					20.0
 				]
 			},
 			"wahrzeichen/bahnsteige": {
