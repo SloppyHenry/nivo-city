@@ -5,8 +5,10 @@
 //! that no building carries any more. When a world or save is loaded, every such home gets a
 //! house of today: first the same model close by (the house only moved), otherwise the
 //! nearest one with room. Assigned homes keep everything but the id; bought apartments also
-//! keep their tenant and, through `Eigentum::wert`, price and rent. Nothing is ever deleted:
-//! without a fitting house the entry stays as it is and the log says so.
+//! keep their tenant and, through `Eigentum::wert`, price and rent. An apartment that a rebuilt
+//! house no longer has while no other one is free is paid back in full (`abloesung.rs`).
+//! Nothing else is ever deleted: without a fitting house the entry stays as it is and the log
+//! says so.
 //!
 //! Homes in a house that holds no apartments any more (`interior/nutzung.rs`: hotels, the
 //! hospital, ...) move the same way, although the house itself still stands.
@@ -18,6 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 use serde_json::{Value, json};
 
+use super::abloesung;
 use super::einpassen;
 use super::einrichtung::Wohnungen;
 use super::wohnen::{self, Haus};
@@ -65,7 +68,11 @@ pub struct Folge {
     pub gekauft: usize,
     /// Where to put the player: a house id (its door), `strasse` or "" (stays).
     pub ort: String,
-    /// Money back for what fits neither the new home nor the storage.
+    /// Bought apartments that no longer exist and were paid back, and how many pieces of
+    /// furniture went into the storage.
+    pub abgeloest: usize,
+    pub eingelagert: usize,
+    /// Money back for what fits neither the new home nor the storage, and for those apartments.
     pub erstattung: i64,
 }
 
@@ -117,7 +124,13 @@ pub fn aus_json(v: &Value, jetzt: i64) -> Value {
         .collect();
     let mut w = super::einrichtung::lesen(&v["wohnungen"]);
     let haeuser = wohnen::haeuser(&v["haeuser"]);
-    let b = umziehen(&mut spieler, &mut w, &haeuser, &gebaeude(&v["gebaeude"]));
+    let b = umziehen(
+        &mut spieler,
+        &mut w,
+        &haeuser,
+        &gebaeude(&v["gebaeude"]),
+        jetzt,
+    );
     let folgen: serde_json::Map<String, Value> = b
         .folgen
         .iter()
@@ -173,19 +186,20 @@ fn verschobene<'a>(
     out
 }
 
-/// Brings all homes of `spieler` to the houses of today.
+/// Brings all homes of `spieler` to the houses of today; `jetzt`: rent counts up to then.
 pub fn umziehen(
     spieler: &mut BTreeMap<String, Akte>,
     w: &mut Wohnungen,
     haeuser: &[Haus],
     gebaeude: &[Gebaeude],
+    jetzt: i64,
 ) -> Bericht {
     let mut b = Bericht::default();
     if !haeuser.is_empty() {
         heime(spieler, w, haeuser, &mut b);
     }
     if !gebaeude.is_empty() {
-        gekaufte(spieler, w, gebaeude, &mut b);
+        gekaufte(spieler, w, gebaeude, jetzt, &mut b);
     }
     orte(spieler, haeuser, gebaeude, &mut b);
     b.folgen.retain(|_, f| *f != Folge::default());
@@ -291,6 +305,7 @@ fn gekaufte(
     spieler: &mut BTreeMap<String, Akte>,
     w: &mut Wohnungen,
     gebaeude: &[Gebaeude],
+    jetzt: i64,
     b: &mut Bericht,
 ) {
     let kennung: BTreeMap<&str, &Gebaeude> = gebaeude.iter().map(|g| (g.id.as_str(), g)).collect();
@@ -333,6 +348,22 @@ fn gekaufte(
             .or_else(|| naechste_einheit(gebaeude, &alt, &frei));
         let von = alt.text();
         let Some(ziel) = ziel else {
+            // The house stands, only this apartment is gone for good.
+            let umgebaut = (kennung.get(gleich.as_str()))
+                .is_some_and(|g| !g.zaehlung.is_empty() && nutzung::hat_wohnungen(&g.id));
+            let leben = &mut spieler.get_mut(&id).expect("known player").leben;
+            if let Some(a) = umgebaut
+                .then(|| abloesung::abloesen(leben, w, &id, &von, jetzt))
+                .flatten()
+            {
+                b.log
+                    .push(format!("{id}: Eigentum {von} abgelöst, {} CR", a.geld));
+                let f = b.folgen.entry(id).or_default();
+                f.abgeloest += 1;
+                f.eingelagert += a.moebel;
+                f.erstattung += a.geld;
+                continue;
+            }
             b.log.push(format!(
                 "FEHLER {id}: keine freie Wohnung für {von}, sie bleibt eingetragen"
             ));
