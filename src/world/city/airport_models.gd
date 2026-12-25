@@ -27,6 +27,7 @@ const NAMES: Dictionary[String, String] = {
 	MODULE + "hochstrasse_auffahrt": "Hochstraße Auffahrt",
 	MODULE + "landebahn_48m": "Landebahn 48 m",
 	MODULE + "landebahn_schwelle": "Landebahn Schwelle",
+	MODULE + "landebahn_schwelle_27": "Landebahn Schwelle 27",
 	MODULE + "rollweg_24m": "Rollweg 24 m",
 	MODULE + "rollweg_kreuzung": "Rollweg Kreuzung",
 	MODULE + "vorfeld_24m": "Vorfeld 24 m",

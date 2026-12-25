@@ -22,6 +22,11 @@ const ROWS: Dictionary[String, Array] = {
 		[NeonPalette.WINDOW_CREAM, EDGE, [-15.5, 15.5], [-18.0, -6.0, 6.0, 18.0]],
 		[NeonPalette.NEON_GREEN, EDGE, [-13.5, -9.0, -4.5, 0.0, 4.5, 9.0, 13.5], [23.4]],
 	],
+	MOD + "landebahn_schwelle_27":
+	[
+		[NeonPalette.WINDOW_CREAM, EDGE, [-15.5, 15.5], [-18.0, -6.0, 6.0, 18.0]],
+		[NeonPalette.NEON_GREEN, EDGE, [-13.5, -9.0, -4.5, 0.0, 4.5, 9.0, 13.5], [23.4]],
+	],
 	MOD + "rollweg_24m": [[NeonPalette.NEON_CYAN, EDGE, [-9.1, 9.1], [-8.0, 0.0, 8.0]]],
 	MOD + "rollweg_kreuzung": [[NeonPalette.NEON_CYAN, EDGE, [-11.0, 11.0], [-11.0, 11.0]]],
 	MOD + "vorfeldmast": [[NeonPalette.WINDOW_WARM, 2.6, [0.0], [0.0]]],

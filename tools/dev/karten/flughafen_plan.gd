@@ -94,8 +94,11 @@ static func entries() -> Array[Dictionary]:
 			var u: float = p[0] + SQUARE * (i % int(p[2]))
 			out.append(_entry(MOD + "vorfeld_24m", u, p[1] + SQUARE * (i / int(p[2])), 0.0))
 	for i: int in RUNWAY_COUNT:
-		var end := i == 0 or i == RUNWAY_COUNT - 1
-		var key := MOD + ("landebahn_schwelle" if end else "landebahn_48m")
+		var key := MOD + "landebahn_48m"
+		if i == 0:  # the eastern end is approached to the west
+			key = MOD + "landebahn_schwelle_27"
+		elif i == RUNWAY_COUNT - 1:
+			key = MOD + "landebahn_schwelle"
 		var u := RUNWAY * (i - (RUNWAY_COUNT - 1) * 0.5)
 		out.append(_entry(key, u, RUNWAY_V, 90.0 if i > 0 else 270.0))
 	for i: int in TAXI_COUNT:

@@ -2166,6 +2166,12 @@
       "sha256": "399c7c64af91603f4b69cbda6c4c3d749e4cef7682490b98069a168a69c6ad9c",
       "source_package": "nivocity-flughafen"
     },
+    "flughafen/xxl_mod_landebahn_schwelle_27.glb": {
+      "file": "xxl_mod_landebahn_schwelle_27.glb",
+      "group": "flughafen",
+      "sha256": "644c78a17e3d31fc55053dfefa0e29006629a5c2b725cc9af0f028d28ac52423",
+      "source_package": "nivocity-flughafen"
+    },
     "flughafen/xxl_mod_rollweg_24m.glb": {
       "file": "xxl_mod_rollweg_24m.glb",
       "group": "flughafen",
