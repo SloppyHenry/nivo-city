@@ -17,6 +17,7 @@ static func lid(bounds: AABB, rooms: Array, last: float) -> PackedVector3Array:
 		last = maxf(last, float(r.get("boden_z", 0.0)))
 	return InteriorBoxes.lid(bounds, last + HEADS)
 
+
 ## Root extra: this far above (below) their floor the rooms of the list stand in the model (m).
 const OFFSET := "raeume_versatz_z_m"
 
