@@ -68,8 +68,15 @@ const DECKS: Dictionary[String, Array] = {
 		[Rect2(17.6, -14.6, 2.2, 12.2), 0.0, -1.0, -1.0],
 	],
 }
-## What else blocks the way, besides the footprint: ticket booths and the gantry of the ramp.
+## What else blocks the way, besides the footprint: ticket booths and the gantry of the ramp, the
+## edge of the marina's platform toward the quay beside the gangway.
 const BLOCKS: Dictionary[String, Array] = {
+	MARINA:
+	[
+		Rect2(-20.4, 17.4, 7.5, 0.2),
+		Rect2(-11.1, 17.4, 7.9, 0.2),
+		Rect2(-3.2, 18.8, 18.7, 0.2),
+	],
 	FERRY:
 	[
 		Rect2(3.6, 12.5, 1.6, 4.5),
