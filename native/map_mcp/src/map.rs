@@ -223,6 +223,13 @@ pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
     {
         out.push("gewaesser");
     }
+    if ground
+        .and_then(|g| g.get("hafenbecken"))
+        .and_then(Value::as_array)
+        .is_some_and(|a| !a.is_empty())
+    {
+        out.push("hafenbecken");
+    }
     let berth = |p: &Value| p.get("art").and_then(Value::as_str) == Some("liegeplatz");
     let places = d.get("orte").and_then(Value::as_array);
     if places.is_some_and(|l| l.iter().any(berth)) {
@@ -294,6 +301,17 @@ mod tests {
             ["startwert", "ubahn", "umgebung"]
         );
         assert!(used(json!({"ubahn": {"bahnhoefe": []}})).is_empty());
+    }
+
+    #[test]
+    fn harbour_basins_need_their_feature() {
+        let used = |v: Value| features(v.as_object().unwrap());
+        let basin = json!([{"punkte": [[0, 0], [9, 0], [0, 9]], "tiefe": 3.5}]);
+        assert_eq!(
+            used(json!({"gelaende": {"hafenbecken": basin}})),
+            ["hafenbecken"]
+        );
+        assert!(used(json!({"gelaende": {"hafenbecken": []}})).is_empty());
     }
 
     #[test]

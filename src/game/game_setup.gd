@@ -50,6 +50,7 @@ static func attach(world: Node) -> void:
 	client.players_changed.connect(others.show_players)
 	client.profile_received.connect(others.set_profile)
 	client.car_received.connect(others.set_car)
+	CarStereo.wire(world, client, others)
 	client.phone_shown.connect(
 		func(id: String, look: Dictionary) -> void:
 			if id == client.state.player_id:

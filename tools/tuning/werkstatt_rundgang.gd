@@ -49,6 +49,9 @@ func _ready() -> void:
 	elif args.size() > 1 and args[1] == "felgen":
 		_bare = true
 		_rims()
+	elif args.size() > 1 and args[1] == "musik":
+		_bare = true
+		_stereos()
 	elif args.size() > 1 and args[1] == "lagen":
 		_bare = true
 		_layers()
@@ -127,6 +130,22 @@ func _rims() -> void:
 func _show_wheel(plan: Dictionary) -> void:
 	_open(plan)
 	_ui.stage._goal = [Vector3(3.1, 0.75, 2.7), Vector3(0.9, 0.42, 1.45)]
+
+
+## The three stereos in the open boot of an estate, and the biggest one in the pick-up.
+func _stereos() -> void:
+	for size: int in [1, 2, 3, 4]:
+		var plan := {"modell": "car_station_wagon", "lack": "#7a3cff", "finish": 4}
+		plan["unterboden"] = "#22e7ff"
+		plan["kofferraum"] = "nc_koffer_anlage_%d" % mini(size, 3)
+		if size == 4:
+			plan["modell"] = "util_pickup_truck"
+		_steps.append([_show_boot.bind(plan), "anlage_%d" % size])
+
+
+func _show_boot(plan: Dictionary) -> void:
+	_open(plan)
+	_ui.stage.focus(WorkshopCatalog.View.KOFFER)
 
 
 ## A short, a normal and a tall car with layers, from the right, the front, the left and above.

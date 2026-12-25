@@ -64,6 +64,7 @@ taste and stay as they are.
 | `music` | Musik | `Music` | 0.0 |
 | `sfx` | Effekte | `SFX` | 0.8 |
 | `ambience` | Stadtgeräusche | `Ambience` | 0.6 |
+| `other_cars` | Musik aus fremden Autos | `AutoMusik` (in a running game) | 0.5 |
 | `mute_unfocused` | Stumm im Hintergrund | – (bool) | `true` |
 
 All volumes are floats 0.0–1.0, shown in %, converted with `linear_to_db()`. At 0 the bus is muted

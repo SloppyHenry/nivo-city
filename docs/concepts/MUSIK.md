@@ -40,6 +40,21 @@ All of them follow the shared mood of the game: a dark city at night, warm and c
 streams the track from the music server at the reported position. Only that phone plays; the
 others show "other phone".
 
+## Car stereos
+
+A tuned car can carry a stereo in the boot (part `nc_koffer_anlage_1` to `_3`; the older
+`nc_koffer_sound` counts as the smallest). The driver turns it up with B (`musik_aendern`
+`{aktion: "laut", an}`), then everyone near hears what plays in the car, up to 15, 30 or 50 m.
+
+- The server decides and sends no sound: others get `auto_musik` `{titel, beginn_ms, stufe, laut}`
+  with the `profil` while the driver sits in the own car, the stereo is up and the music runs
+  (`auto_musik.rs`, `MusicDesk`). Players inside a building get the places of the loud cars
+  nearby with `auto_musik_nah` (`StereoBroadcast`), as they don't see the drivers.
+- `CarStereo` plays at most the three nearest ones, each on its own bus: more bass for a bigger
+  stereo, quieter and dull behind houses, more so indoors. "Musik aus fremden Autos" in the audio
+  settings sets the volume, down to off; then nothing is fetched either.
+- Cones and light strips move on the beat (`takt.json`), calmly with "Blitzlicht reduzieren".
+
 ## Rules and flow
 
 All rules are in Rust (`native/rust/src/leben/musik.rs`, Godot class `MusikNative`):

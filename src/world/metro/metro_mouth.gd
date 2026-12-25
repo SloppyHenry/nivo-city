@@ -8,14 +8,17 @@ const POST := 0.1
 const SIGN_HEIGHT := 2.9
 ## The direction sign spans the back end of the opening (m).
 const SIGN_WIDTH := 2.6
+## The name of the station hangs this far above it; width of the plate on the post (m).
+const PLATE_GAP := 0.06
+const POST_PLATE := 0.84
 ## Floor in front of the stairs (across, along) in m; it lies in the pavement.
 const FLOOR := Vector2(4.0, 3.0)
 const FLOOR_THICK := 0.3
 
 
-## [param rows] tell where the trains of the platform below go.
+## [param rows] tell where the trains of the platform below go, [param station] is its name.
 static func create(
-	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, ground: Callable
+	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, ground: Callable, station := ""
 ) -> MetroMouth:
 	var out := MetroMouth.new()
 	var front := s.xf * Vector3(0.0, 0.0, -MetroLayout.OPENING.y * 0.5 - 1.0)
@@ -26,6 +29,11 @@ static func create(
 	var board := MetroSign.create(rows, SIGN_WIDTH)
 	board.position = Vector3(0.0, lift + SIGN_HEIGHT, MetroLayout.OPENING.y * 0.5)
 	out.add_child(board)
+	var plate := MetroPlate.of_station(station, SIGN_WIDTH)
+	if plate != null:
+		var up := lift + SIGN_HEIGHT + plate.height() * 0.5 + PLATE_GAP
+		plate.position = Vector3(0.0, up, MetroLayout.OPENING.y * 0.5)
+		out.add_child(plate)
 	return out
 
 
@@ -56,30 +64,19 @@ func _build(color: Color, lift: float) -> void:
 	var z := -(MetroLayout.OPENING.y + FLOOR.y) * 0.5
 	var floor_at := Vector3(0.0, lift - FLOOR_THICK * 0.5, z)
 	_solid(body, Vector3(FLOOR.x, FLOOR_THICK, FLOOR.y), Transform3D(Basis.IDENTITY, floor_at))
-	_sign(line[3] + Vector3.UP * lift, color, dark)
+	_sign(line[3] + Vector3.UP * lift, dark)
 
 
-## Lit "U" on a post beside the first step.
-func _sign(at: Vector3, color: Color, dark: Material) -> void:
+## The line in neon on a post beside the first step.
+func _sign(at: Vector3, dark: Material) -> void:
 	_box(
 		Vector3(POST, SIGN_HEIGHT, POST),
 		Transform3D(Basis.IDENTITY, at + Vector3.UP * SIGN_HEIGHT * 0.5),
 		dark
 	)
-	var middle := at + Vector3.UP * (SIGN_HEIGHT + 0.35)
-	_box(Vector3(0.8, 0.8, 0.14), Transform3D(Basis.IDENTITY, middle), _glow(color, 0.9))
-	for side: float in [-1.0, 1.0]:
-		var label := Label3D.new()
-		label.text = "U"
-		label.font = UiFonts.mono()
-		label.font_size = 96
-		label.pixel_size = 0.0075
-		label.outline_size = 0
-		label.modulate = NeonPalette.SNOW
-		label.shaded = false
-		label.position = middle + Vector3(0.0, 0.0, side * 0.08)
-		label.rotation.y = 0.0 if side > 0.0 else PI
-		add_child(label)
+	var plate := MetroPlate.create(MetroPlate.LINE, POST_PLATE)
+	plate.position = at + Vector3.UP * (SIGN_HEIGHT + plate.height() * 0.5)
+	add_child(plate)
 
 
 func _box(size: Vector3, xf: Transform3D, mat: Material) -> void:

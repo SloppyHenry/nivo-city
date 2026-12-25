@@ -155,6 +155,21 @@ fn benannte_teile_sind_vollstaendig() {
 }
 
 #[test]
+fn anlagen_nur_in_autos_mit_platz() {
+    let mit = |modell: &str, stufe: usize| Bauplan {
+        modell: modell.into(),
+        kofferraum: format!("nc_koffer_anlage_{stufe}"),
+        ..Bauplan::werk()
+    };
+    assert_eq!(pruefen(&mit("car_minivan", 3)), Ok(()));
+    assert_eq!(pruefen(&mit("", 2)), Ok(()), "the first car");
+    assert_eq!(pruefen(&mit("", 3)), Err(Ungueltig::Teil));
+    assert_eq!(pruefen(&mit("car_offroad_4x4", 1)), Ok(()));
+    assert_eq!(pruefen(&mit("car_offroad_4x4", 2)), Err(Ungueltig::Teil));
+    assert_eq!(kosten(&Bauplan::werk(), &mit("", 2)), 3_600);
+}
+
+#[test]
 fn mehr_motor_zieht_staerker_und_verbraucht_mehr() {
     let w = Bauplan::werk();
     let stark = fahrwerte(&Bauplan {

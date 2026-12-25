@@ -4,6 +4,7 @@
 //! by the caller, so nothing ticks: progress is settled when someone looks. The Godot binding
 //! lives in `node.rs`.
 
+mod abloesung;
 // Removing and transferring property is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod besitz;
@@ -43,6 +44,7 @@ pub mod einrichtung_wert;
 pub mod einrichtung_ziele;
 mod einrichtung_zuschnitt;
 // Handing out devices and cases is only used by tests until shops exist.
+pub mod auto_musik;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod geschaeft;

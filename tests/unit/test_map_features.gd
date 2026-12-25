@@ -23,6 +23,7 @@ static func full_map() -> MapData:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
 	m.places.clear()
 	m.metro = {}
+	m.terrain.erase(HarbourBasins.KEY)
 	m.segments[0]["profil"] = [[0.0, 1.0], [5.0, 1.5]]
 	m.segments[0]["profil_hand"] = true
 	m.segments[1][StreetKind.KEY] = "bruecke"
@@ -40,7 +41,7 @@ func test_writer_lists_features_and_keeps_old_versions() -> void:
 	assert_eq(d["braucht"], ["bauart", "gewaesser", "profil"])
 	var town := MapStore.load_map(MapSource.NEONTAL_DIR)
 	var needs: Array = MapCodec.to_dict(town)["braucht"]
-	assert_eq(needs, ["liegeplatz", "orte", "ubahn"], "Neontal: Boote, Pommesbude, U-Bahn")
+	assert_eq(needs, ["hafenbecken", "liegeplatz", "orte", "ubahn"], "Neontal")
 	# A version that knows places but no berths refuses the map and names what it lacks.
 	var before: Array[String] = MapFeatures.KNOWN.duplicate()
 	before.erase(MapFeatures.BERTHS)
@@ -48,6 +49,7 @@ func test_writer_lists_features_and_keeps_old_versions() -> void:
 	assert_eq(MapFeatures.missing(needs, MapFeatures.KNOWN), [])
 	town.places.clear()
 	town.metro = {}
+	town.terrain.erase(HarbourBasins.KEY)
 	var plain := MapCodec.to_dict(town)
 	assert_eq(int(plain["version"]), 2, "Gelände ohne neue Merkmale bleibt Version 2")
 	assert_false(plain.has("braucht"))

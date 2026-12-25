@@ -84,13 +84,16 @@ func test_the_server_knows_bar_and_deck_height() -> void:
 	_solids()
 	var none: Array[GlbPlacement] = []
 	var map := ShopMap.of(PartyShip.with_ships(none))
-	assert_eq(map.venues.list.size(), 1)
+	var ships := map.venues.list.filter(
+		func(n: NightVenues.Venue) -> bool: return n.model == PartyShip.MODEL
+	)
+	assert_eq(ships.size(), 1)
 	assert_eq(map.sites.size(), 2, "a counter on each deck")
 	var ship := PartyShip.ship_at(PartyShip.piers()[0])
 	for s: Dictionary in map.sites:
 		var h := WalkDecks.height_at(float(s["x"]), float(s["z"]), float(s["y"]))
 		assert_almost_eq(h, float(s["y"]), 0.1, "customers stand on the deck")
-	var v := map.venues.list[0]
+	var v: NightVenues.Venue = ships[0]
 	for i: int in v.stands.size():
 		var p := v.spot(i)
 		var deck := WalkDecks.height_at(p.x, p.z, p.y + 0.2)

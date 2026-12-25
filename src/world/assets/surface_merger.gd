@@ -7,14 +7,21 @@ extends RefCounted
 const ENERGY_SCALE := 4.0
 const SHADER_PATH := "res://src/world/assets/building_merged.gdshader"
 
+## Panes of a shop at street level carry this strength: behind them the shader shows a room.
+const SHOP_ENERGY := 0.9
+const SHOP_NEXT := 0.8
+## Panes up to here belong to the shop (m).
+const SHOP_TOP := 3.2
+
 static var _material: ShaderMaterial
 
 
 ## Returns [mesh] as a single surface; unchanged if a material doesn't fit
 ## (texture, foreign type) or only one surface exists. Clear glass
 ## ([method PropModels.is_clear_glass]) and tiled pictures ([SurfaceRelief]) stay surfaces of their own.
-## With [param tiled] the plain surface brings the tiles of its walls in the UVs ([FacadeTiles]).
-static func merge(mesh: ArrayMesh, tiled := false) -> ArrayMesh:
+## With [param tiled] the plain surface brings the tiles of its walls in the UVs ([FacadeTiles]),
+## with [param shop] one looks through the panes at street level.
+static func merge(mesh: ArrayMesh, tiled := false, shop := false) -> ArrayMesh:
 	if mesh.get_surface_count() < 2:
 		return mesh
 	var out := {
@@ -34,7 +41,7 @@ static func merge(mesh: ArrayMesh, tiled := false) -> ArrayMesh:
 		var std := mat as StandardMaterial3D
 		if mat != GlbFlattener.plain_material() and (std == null or std.albedo_texture != null):
 			return mesh
-		_append(out, mesh.surface_get_arrays(i), std)
+		_append(out, mesh.surface_get_arrays(i), std, shop)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	for k: int in out:
@@ -53,6 +60,8 @@ static func material() -> ShaderMaterial:
 		_material = ShaderMaterial.new()
 		_material.shader = load(SHADER_PATH) as Shader
 		_material.set_shader_parameter("energy_scale", ENERGY_SCALE)
+		_material.set_shader_parameter("shop_warm", NeonPalette.LAMP_WARM)
+		_material.set_shader_parameter("shop_wood", NeonPalette.TREE_TRUNK)
 		FacadeTiles.dress(_material)
 	return _material
 
@@ -66,7 +75,7 @@ static func share_material(mesh: ArrayMesh) -> void:
 
 
 ## Appends a surface; [param mat] null = the plain surface with its colors per vertex.
-static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D) -> void:
+static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D, shop: bool) -> void:
 	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var all_v: PackedVector3Array = out[ArrayMesh.ARRAY_VERTEX]
 	var base := all_v.size()
@@ -90,9 +99,13 @@ static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D) -> void:
 		var energy := mat.emission_energy_multiplier if lit else 0.0
 		# Vertex colors reach the shader as they are: glow needs linear values to stay saturated.
 		var tone := mat.emission.srgb_to_linear() if lit else mat.albedo_color
+		if absf(energy - SHOP_ENERGY) < 0.05:
+			energy = SHOP_NEXT
 		var col := Color(tone, energy / ENERGY_SCALE)
-		for i: int in verts.size():
-			cols.append(col)
+		var pane := Color(tone, SHOP_ENERGY / ENERGY_SCALE)
+		shop = shop and lit and mat.resource_name.contains(WindowGlow.NAME)
+		for v: Vector3 in verts:
+			cols.append(pane if shop and v.y < SHOP_TOP else col)
 	var idx: PackedInt32Array = out[ArrayMesh.ARRAY_INDEX]
 	var src_idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	if base == 0:

@@ -14,6 +14,8 @@ signal players_changed(list: Array)
 signal ping_measured(ms: float)
 signal profile_received(player_id: String, name: String, avatar: Dictionary)
 signal car_received(player_id: String, plan: Dictionary)  # build of a car; {} = factory
+signal stereo_received(player_id: String, music: Dictionary)  # heard outside; {} = nothing
+signal stereos_near(list: Array)  # loud cars in the street while indoors
 ## Who has the phone out; [param look] is {} when it is put away.
 signal phone_shown(player_id: String, look: Dictionary)
 ## The server rejected a movement; the figure belongs here ({x, z, yaw, modus}).
@@ -239,6 +241,10 @@ func _on_message(msg: Dictionary) -> void:
 				profile_received.emit(str(msg["id"]), str(msg["name"]), msg["avatar"])
 				car_received.emit(str(msg["id"]), msg.get("auto", {}))
 				parked_received.emit(str(msg["id"]), msg.get("geparkt", {}))
+				stereo_received.emit(str(msg["id"]), msg.get("auto_musik", {}))
+		MusicMessage.AUTO_MUSIK_NAH:
+			if str(msg["spieler_id"]) == state.player_id:
+				stereos_near.emit(msg["liste"])
 		LifeMessage.HANDY_ZEIGEN:
 			if str(msg["spieler_id"]) == state.player_id:
 				phone_shown.emit(str(msg["id"]), msg["handy"] if int(msg["offen"]) == 1 else {})

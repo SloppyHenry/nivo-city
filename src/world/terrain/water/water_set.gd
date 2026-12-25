@@ -18,6 +18,8 @@ var rivers: Array[PackedFloat32Array] = []
 var lakes: Array[Dictionary] = []
 ## Shore walls, quays, basins and dams ([WaterWorks], map key `gelaende.wasserbau`).
 var works := WaterWorks.new()
+## Harbour basins in the flat city water ([HarbourBasins], map key `gelaende.hafenbecken`).
+var harbours := HarbourBasins.new()
 ## Grows with every change (views rebuild when it differs).
 var version := 0
 
@@ -159,6 +161,7 @@ func duplicate_set() -> WaterSet:
 	for l: Dictionary in lakes:
 		o.lakes.append(l.duplicate(true))
 	o.works = works.duplicate_works()
+	o.harbours = harbours
 	o.version = version
 	o._index()
 	return o

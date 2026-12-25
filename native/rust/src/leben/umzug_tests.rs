@@ -1,6 +1,17 @@
 use super::*;
+
 use crate::leben::eigentum::{self, Eigentum};
 use crate::leben::einrichtung::{self, standard_stand};
+
+/// Without open rent.
+fn umziehen(
+    s: &mut BTreeMap<String, Akte>,
+    w: &mut Wohnungen,
+    haeuser: &[Haus],
+    gebaeude: &[Gebaeude],
+) -> Bericht {
+    super::umziehen(s, w, haeuser, gebaeude, 0)
+}
 
 const TURM: &str = "hochhaeuser/mt_wohn@100,100";
 
