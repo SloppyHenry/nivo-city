@@ -15,7 +15,7 @@ var underground := false
 
 func _init() -> void:
 	ghost.shader = load("res://src/world/terrain/terrain_ghost.gdshader") as Shader
-	ghost.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
+	TerrainGround.dress(ghost, true)
 
 
 ## Sends the holes of [param portals] ([method TunnelPortal.of_line]) to both materials.

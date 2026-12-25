@@ -26,6 +26,7 @@ var _kit: KitModels
 var _task := -1
 var _prep := -1
 var _conformed: GroundHeight
+var _near: Image
 var _job_tiles: Array = []
 var _results: Array = []
 var _pending := {}
@@ -37,12 +38,16 @@ var _cut := GroundCut.new()
 func _ready() -> void:
 	name = "TerrainView"
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
-	_mat.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
-	# Embankment hatch: muted earth from the palette (the shader default is a red-orange).
-	_mat.set_shader_parameter("slope_color", NeonPalette.SAND.lightened(0.45))
+	TerrainGround.dress(_mat)
+	Settings.changed.connect(_on_settings_changed)
 	_mat.next_pass = RoadTextures.snow_pass()
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
+
+
+func _on_settings_changed(section: StringName) -> void:
+	if section == &"graphics":
+		TerrainGround.refresh()
 
 
 func _exit_tree() -> void:
@@ -138,7 +143,9 @@ func _start_fine() -> void:
 	var plan := fine_plan
 	_conformed = snap
 	_prep = WorkerThreadPool.add_task(
-		func() -> void: _conformed = ConformedHeight.create(plan, snap) if plan != null else snap,
+		func() -> void:
+			_conformed = ConformedHeight.create(plan, snap) if plan != null else snap
+			_near = TerrainGround.near_image(snap, plan),
 		false,
 		"Gelaende-Boeschung"
 	)
@@ -147,6 +154,7 @@ func _start_fine() -> void:
 func _start_tiles() -> void:
 	WorkerThreadPool.wait_for_task_completion(_prep)
 	_prep = -1
+	TerrainGround.publish(_snapshot, _near)
 	_results = []
 	_results.resize(_job_tiles.size())
 	var snap := _snapshot
