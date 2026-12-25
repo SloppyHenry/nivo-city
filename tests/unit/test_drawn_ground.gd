@@ -54,11 +54,12 @@ func test_grass_does_not_hang_over_a_cut() -> void:
 	for x: int in range(-24, 25):
 		rows.append_array([1.0, 0.0, 0.0, x, 0.0, 0.3, 0.0, 0.0, 0.0, 0.0, 1.0, 3.0])
 	var set_down := grass._settled(rows, false)
-	assert_eq(set_down.size(), rows.size())
+	# On the 1:1 slopes of the cut only some of it is left ([GrassSlope]).
+	assert_true(set_down.size() > rows.size() / 3, "grass beside the street")
 	for i: int in range(0, set_down.size(), GrassField.ROW):
 		var x := set_down[i + 3]
 		var y := set_down[i + GrassField.Y_AT]
-		assert_almost_eq(y, DrawnGround.height_at(x, 3.0), 0.001)
+		assert_almost_eq(y, DrawnGround.height_at(x, set_down[i + 11]), 0.001)
 		assert_true(absf(x) > 10.0 or y < HILL - 5.0, "hangs in the air at x = %.0f: %.1f" % [x, y])
 	grass.free()
 	streets.free()
