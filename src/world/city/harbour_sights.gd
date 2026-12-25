@@ -12,7 +12,8 @@ const PORTAL_MODEL := "res://resources/models/tunnel/portal_naturstein_24_mittel
 const HALF := 21.9
 ## The road of the portal lies this far below the land, under water.
 const DOWN := 1.6
-const DEEP := 1.9
+## Dark wall inside the vaults, behind the front (m).
+const DEEP := 0.9
 const TOP := 8.0
 const DARK := Vector2(26.5, 9.0)
 const GANGWAY_FAR := 90.0

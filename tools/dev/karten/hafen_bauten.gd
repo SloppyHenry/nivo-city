@@ -52,7 +52,7 @@ const BERTHS := [
 	["Landzunge", -969.7, 75.0, 0.0],
 ]
 ## The river ends here in the hillside ([constant HarbourSights.PORTAL]).
-const PORTAL_AT := Vector2(-1045.0, 409.4)
+const PORTAL_AT := Vector2(-1045.0, 403.2)
 ## Container yard: first stack, steps, columns and rows.
 const YARD := [-962.0, 214.0, 17.0, 26.0, 4, 6]
 const STACK := "industrie/containerstapel"
