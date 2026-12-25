@@ -2127,8 +2127,8 @@
     "freizeit/bowlingcenter.glb": {
       "file": "bowlingcenter.glb",
       "group": "freizeit",
-      "sha256": "a054bd101614e018e81d167e027f3782d71d9109a8ad4065054993b79c8d051a",
-      "source_package": "neonpixel-bowlingcenter"
+      "sha256": "d8e119aa0719acbcee24395c7a5556e7b265ce813142b8941ac8b93b049024fd",
+      "source_package": "neonpixel-bowlingcenter-cozy"
     },
     "freizeit/boxhalle.glb": {
       "file": "boxhalle.glb",

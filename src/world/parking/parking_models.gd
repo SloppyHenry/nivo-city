@@ -23,6 +23,7 @@ const BELOW: Dictionary[String, String] = {
 const HOLES: Dictionary[String, Array] = {
 	"parken/park_underground_entry":
 	[Rect2(-16.5, 5.7, 29.75, 8.0), Rect2(12.0, -13.25, 3.75, 4.5)],
+	"freizeit/bowlingcenter": [Rect2(8.8, -8.3, 3.9, 6.0)],
 }
 
 

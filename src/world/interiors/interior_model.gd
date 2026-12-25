@@ -12,7 +12,7 @@ const SLOT_ENERGY := 0.35
 const SLOT_RANGE := 4.0
 const CEILING_ENERGY := 1.5
 const CEILING_RANGE := 8.0
-## The ground floor of a house with a basin reaches this far down (m).
+## The ground floor of a house with a basin or a cellar reaches this far down (m).
 const DUG := 6.0
 
 var key := ""
@@ -39,6 +39,7 @@ var _extra: Array[ArrayMesh] = []
 var _ceiling: ArrayMesh = null
 var _unsplit := false
 var _dug := false
+var _ramp := PackedVector3Array()
 var _inner_s: Array = []
 var _shell_s: Array = []
 var _extra_s: Array = []
@@ -101,10 +102,15 @@ static func from_scene(
 	m.lift_facing = LiftFacing.of(root, m.lifts, m._rooms)
 	if not m._unsplit:
 		m.leaves = InteriorLeaves.read(root)
+	if m._inner != null:
+		var cellar := InteriorCellar.surfaces(root, InteriorLeaves.names(root), read)
+		if not cellar.is_empty():
+			m._extra_s.append(cellar)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
 		var at := _local_pos(root, light)
 		m._lights.append({"pos": at, "farbe": light.light_color, "name": String(light.name)})
+	m._lights = InteriorCellar.thinned(m._lights)
 	m._halls = HallLights.plan(extras, m._lights, m._rooms)
 	root.free()
 	if not StoreRooms.clear(m.key, [m._inner_s] + m._extra_s) and m.pieces.is_empty():
@@ -135,6 +141,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
+	faces.append_array(_ramp)
 	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
 		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
 	# Shell of this floor for drawing while the figure is inside (the city shell
@@ -216,7 +223,7 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
-	_dug = ex.has(BuildingPlaces.WATER)
+	_dug = ex.has(BuildingPlaces.WATER) or not InteriorCellar.rooms(ex).is_empty()
 	pieces = HouseList.read(ex)
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
@@ -231,6 +238,8 @@ func _read_meta(ex: Dictionary) -> void:
 	}
 	var rooms: Variant = _json(ex, "raeume")
 	_rooms = rooms as Array if rooms is Array else []
+	_rooms.append_array(InteriorCellar.rooms(ex))
+	_ramp = InteriorCellar.ramp(ex, _door_floor())
 	if _rooms.is_empty():  # apartments: one room over the whole model
 		var hx := float(ex.get("breite_m", 4.0)) * 0.5
 		var hz := float(ex.get("tiefe_m", 4.0)) * 0.5
