@@ -36,11 +36,11 @@ func test_boards_of_neontal() -> void:
 	var wanted := map.props.filter(
 		func(e: Dictionary) -> bool: return e["typ"] == RoofBillboards.PROP
 	)
-	var boards := plan.kit.filter(
-		func(p: GlbPlacement) -> bool: return p.group == IslandPlanner.GROUP
-	)
+	var boards := RoofBillboards.of_map(CityBuildings.PLAN, plan.placements)
 	assert_eq(boards.size(), wanted.size())
 	assert_true(boards.size() >= 4, "four boards at the U1")
+	for p: GlbPlacement in plan.placements + plan.kit:
+		assert_true(p.group != IslandPlanner.GROUP, "the simulation must not see the boards")
 	for board: GlbPlacement in boards:
 		var o := board.transform.origin
 		var house := RoofBillboards.house_at(plan.placements, Vector2(o.x, o.z))
