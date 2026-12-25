@@ -42,3 +42,45 @@ func test_door_zones_stay_free() -> void:
 		graph, empty, rng, doors
 	):
 		assert_false(doors.blocks(f.position, GraphFurniturePlanner.DOOR_RADIUS), "Möbel vor Tür")
+
+
+## Straight street along x at [param z], from height [param ya] to [param yb];
+## [param stored]: with a profile of its own.
+func _road(z: float, ya: float, yb: float, stored: bool) -> StreetPlanData.Poly:
+	var r := StreetPlanData.Poly.new()
+	r.cls = StreetGraph.Class.BOULEVARD
+	r.points = [Vector3(0, ya, z), Vector3(100, (ya + yb) * 0.5, z), Vector3(200, yb, z)]
+	r.fixed = stored
+	return r
+
+
+## Above 0, below 0, a street crossing over another one, and one that waits for the terrain.
+func test_only_trees_on_stored_heights_are_marked() -> void:
+	var plan := StreetPlanData.new()
+	plan.roads = [
+		_road(0.0, 4.0, 9.0, true),
+		_road(100.0, -6.0, -2.0, true),
+		_road(200.0, 0.0, 0.0, true),
+		_road(300.0, 0.0, 0.0, false),
+	]
+	var polys: Array = []
+	for r: StreetPlanData.Poly in plan.roads:
+		polys.append({"cls": r.cls, "points": r.points})
+	var trees := StreetTreePlanner.plan(
+		StreetGraph.build_from_polys(polys), null, null, StoredHeights.of(plan)
+	)
+	var seen := {}
+	for t: GlbPlacement in trees:
+		var row := roundi(t.transform.origin.z / 100.0)
+		seen[row] = true
+		assert_eq(t.on_profile, row != 3, "street %d at %.1f" % [row, t.transform.origin.y])
+	assert_eq(seen.size(), 4, "trees on every street")
+
+
+func test_a_bridge_and_the_street_below_are_told_apart() -> void:
+	var plan := StreetPlanData.new()
+	plan.roads = [_road(0.0, 7.0, 7.0, true), _road(0.0, 0.0, 0.0, false)]
+	var heights := StoredHeights.of(plan)
+	assert_true(heights.at(Vector3(50, 7.0, 0)), "on the bridge")
+	assert_false(heights.at(Vector3(50, 0.0, 0)), "below it")
+	assert_false(StoredHeights.of(StreetPlanData.new()).at(Vector3.ZERO), "flat map")

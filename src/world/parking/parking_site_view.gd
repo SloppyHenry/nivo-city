@@ -19,6 +19,8 @@ const SIGNAL_SHUT := "spursignal_gesperrt"
 const LANE_M := 6.0
 const ROOMS: Array[String] = ["_innen", "_aufzug"]
 const LIGHT := "_licht_"
+## Booms that are parts of the model itself.
+const OWN_BOOM := "_schranke_"
 const MACHINE := "props/parkscheinautomat"
 
 ## Name of the site ([ParkingSites]) and its model.
@@ -90,7 +92,7 @@ func _wait() -> void:
 func build(scenes: Array[PackedScene]) -> void:
 	_content = Node3D.new()
 	add_child(_content)
-	var groups: Array[Dictionary] = []
+	var groups := ParkingModels.signs(key)
 	var lights: Array[Dictionary] = []
 	for i: int in scenes.size():
 		if scenes[i] == null:
@@ -119,6 +121,8 @@ func _take_rooms(root: Node3D, whole: bool, lights: Array[Dictionary]) -> void:
 			lights.append({"pos": at.origin})
 			_content.add_child(_lamp(at.origin))
 		var mi := n as MeshInstance3D
+		if mi != null and part.contains(OWN_BOOM):
+			_add_boom(ParkingBoom.of_part(mi, at), _gate_at(transform * at.origin))
 		var shown := ROOMS.any(func(s: String) -> bool: return part.ends_with(s))
 		if mi == null or not (shown or whole and _is_shell(part)):
 			continue
@@ -177,12 +181,15 @@ func _take_booms(g: Dictionary, path: String) -> bool:
 		if gate < 0 or not ResourceLoader.exists(path):
 			rest.append(xf)
 			continue
-		var boom := ParkingBoom.create(load(path) as PackedScene, xf)
-		boom.gate = gate
-		_content.add_child(boom)
-		booms.append(boom)
+		_add_boom(ParkingBoom.create(load(path) as PackedScene, xf), gate)
 	g["xfs"] = rest
 	return not rest.is_empty()
+
+
+func _add_boom(boom: ParkingBoom, gate: int) -> void:
+	boom.gate = gate
+	_content.add_child(boom)
+	booms.append(boom)
 
 
 func _gate_at(at: Vector3) -> int:

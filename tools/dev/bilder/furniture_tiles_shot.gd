@@ -14,6 +14,14 @@ const PIECES: Array = [
 	["schreibtisch_holz", 3.6, 3.4, 0, "#f8f6f2|#22e7ff"],
 ]
 
+## More rooms: three pieces side by side, seen from the front.
+const ROOMS: Array = [
+	["fernseher_wand_luxus", "sofa_l_gruen", "buecherregal_voll"],
+	["schreibtisch_pc_komplett_buero", "pc_monitor_crt_schrott", "wand_pinnwand"],
+	["arcade_automat_wohnung", "spielautomat_1", "spielautomat_3"],
+	["bett_doppel", "nachttisch_schubladen", "kommode_4_schubladen"],
+]
+
 var _cam := Camera3D.new()
 
 
@@ -50,6 +58,10 @@ func _run() -> void:
 	await _views("haus")
 	listed.free()
 	holder.visible = true
+	holder.visible = false
+	for i: int in ROOMS.size():
+		await _row(ROOMS[i], room, "kacheln_reihe_%d.png" % i)
+	holder.visible = true
 	await _editor(room, homes, furn)
 	get_tree().quit()
 
@@ -61,6 +73,27 @@ func _views(place: String) -> void:
 	await _snap("kacheln_%s_sofa.png" % place)
 	_cam.look_at_from_position(Vector3(3.0, 1.3, 4.7), Vector3(3.6, 0.5, 5.9))
 	await _snap("kacheln_%s_tisch.png" % place)
+
+
+func _row(pieces: Array, room: Node3D, file: String) -> void:
+	var row := Node3D.new()
+	room.add_child(row)
+	row.position = Vector3(0.7, 0.0, 5.6)
+	var x := 0.0
+	for i: int in pieces.size():
+		var node := HomeFurnishing.instantiate_piece(str(pieces[i]))
+		var box := HomeUseLook._box(node)
+		x += box.size.x * 0.5
+		var lift := 1.1 if str(pieces[i]).contains("wand") else 0.0
+		node.position = Vector3(x - box.get_center().x, lift, 0.4 - box.end.z)
+		if str(pieces[i]).contains("monitor"):
+			node.position.y = 0.7
+		x += box.size.x * 0.5 + 0.25
+		row.add_child(node)
+	var mid := row.position + Vector3(x * 0.5, 0.85, 0.0)
+	_cam.look_at_from_position(mid + Vector3(-0.9, 0.55, -2.9), mid)
+	await _snap(file)
+	row.free()
 
 
 ## The same pieces the way houses draw them.

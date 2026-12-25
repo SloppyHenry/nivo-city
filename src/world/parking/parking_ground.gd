@@ -25,10 +25,10 @@ static func of_building(
 	return TerrainFollow.house_height(ground, origin, foot)
 
 
-## [param list] with its car parks on the terrain of the map behind [param plan_path], everything
+## [param list] with car parks and airports on the terrain of the map behind [param plan_path], everything
 ## else unchanged. The placements that came in stay as they are.
 static func lifted(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPlacement]:
-	if not list.any(ParkingModels.is_site):
+	if not list.any(ParkingDecks.has):
 		return list
 	var map := MapSource.map_for(plan_path)
 	var field := TerrainCodec.decode(map.terrain) if map != null else null
@@ -36,7 +36,7 @@ static func lifted(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPla
 		return list
 	var out: Array[GlbPlacement] = []
 	for p: GlbPlacement in list:
-		out.append(_on(field, p) if ParkingModels.is_site(p) else p)
+		out.append(_on(field, p) if ParkingDecks.has(p) else p)
 	return out
 
 
@@ -48,5 +48,5 @@ static func _on(field: HeightField, p: GlbPlacement) -> GlbPlacement:
 	out.footprint = p.footprint
 	out.transform = p.transform
 	var origin := Vector2(p.transform.origin.x, p.transform.origin.z)
-	out.transform.origin.y = height(field, origin, p.footprint)
+	out.transform.origin.y += of_building(p.group, field, origin, p.footprint)
 	return out

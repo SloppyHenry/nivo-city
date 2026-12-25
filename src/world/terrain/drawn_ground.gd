@@ -34,12 +34,19 @@ static func clear() -> void:
 ## Height of the ground at (x, z), [constant TerrainMesh.SINK] above the drawn triangle like all
 ## heights of the terrain; NAN where no tile is known.
 static func height_at(x: float, z: float) -> float:
+	return plane_at(x, z).z
+
+
+## The drawn triangle at (x, z): rise per m in x and in z, and the height as in
+## [method height_at]. Level with the height NAN where no tile is known.
+static func plane_at(x: float, z: float) -> Vector3:
 	var at := (Vector2(x, z) - _first) / _edge
 	var t := Vector2i(at.floor())
 	if not _tiles.has(t):
-		return NAN
+		return Vector3(0.0, 0.0, NAN)
 	var verts: PackedVector3Array = _tiles[t]
 	var side := roundi(sqrt(float(verts.size())))
+	var step := _edge / (side - 1)
 	var p := (at - Vector2(t)) * (side - 1)
 	var j := clampi(int(p.x), 0, side - 2)
 	var k := clampi(int(p.y), 0, side - 2)
@@ -51,6 +58,8 @@ static func height_at(x: float, z: float) -> float:
 	# The diagonal runs as in TerrainTileMesher.indices.
 	if u + v <= 1.0:
 		var a := verts[i].y
-		return a + u * (b - a) + v * (c - a) + TerrainMesh.SINK
+		var y := a + u * (b - a) + v * (c - a) + TerrainMesh.SINK
+		return Vector3((b - a) / step, (c - a) / step, y)
 	var d := verts[i + side + 1].y
-	return d + (1.0 - u) * (c - d) + (1.0 - v) * (b - d) + TerrainMesh.SINK
+	var h := d + (1.0 - u) * (c - d) + (1.0 - v) * (b - d) + TerrainMesh.SINK
+	return Vector3((d - c) / step, (d - b) / step, h)

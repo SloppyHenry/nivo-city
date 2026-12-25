@@ -40,7 +40,75 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_4e7698__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_4e7698__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_4e7698__moebel_stoff_fein.tres"
+},
+"vx_6f7480__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_6f7480__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_6f7480__moebel_stoff_fein.tres"
+},
+"vx_707a66__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_707a66__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_707a66__moebel_stoff_fein.tres"
+},
+"vx_86a080__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_86a080__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_86a080__moebel_stoff_fein.tres"
+},
+"vx_8b8e97__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8b8e97__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8b8e97__moebel_stoff_fein.tres"
+},
+"vx_9a6a54__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_9a6a54__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_9a6a54__moebel_stoff_fein.tres"
+},
+"vx_a07e7a__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_a07e7a__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_a07e7a__moebel_stoff_fein.tres"
+},
+"vx_a08848__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_a08848__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_a08848__moebel_stoff_fein.tres"
+},
+"vx_b8ac94__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b8ac94__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b8ac94__moebel_stoff_fein.tres"
+},
+"vx_b9654b__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b9654b__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b9654b__moebel_stoff_fein.tres"
+},
+"vx_cb9c46__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_cb9c46__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_cb9c46__moebel_stoff_fein.tres"
+},
+"vx_cf9090__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_cf9090__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_cf9090__moebel_stoff_fein.tres"
+},
+"vx_eee9df__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_eee9df__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_eee9df__moebel_stoff_fein.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

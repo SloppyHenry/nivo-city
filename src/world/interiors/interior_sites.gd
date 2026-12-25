@@ -26,6 +26,11 @@ const NOT_HOUSES: PackedStringArray = [
 
 ## Houses no list of the planner knows: they only stand where a map puts them.
 const BY_MAP: PackedStringArray = [
+	"flughafen/xxl_cargo_logistics_hub",
+	"flughafen/xxl_concourse_gates",
+	"flughafen/xxl_control_tower_hq",
+	"flughafen/xxl_maintenance_hangar",
+	"flughafen/xxl_terminal_main",
 	"hafen/harbor_cruise_pier",
 	"hafen/harbor_ferry_terminal",
 	"hafen/harbor_lighthouse",
@@ -36,6 +41,7 @@ const BY_MAP: PackedStringArray = [
 	"wachen/bld_klinik",
 	"wachen/bld_polizei",
 	"wachen/bld_rettungswache",
+	"wachen/xxl_airfield_fire_station",
 	"wachen/harbor_water_rescue",
 	"chinatown/pagodenhaus",
 	"chinatown/teehaus",

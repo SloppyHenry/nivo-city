@@ -102,11 +102,12 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 	if not cat.has(model_key) or bool(cat.entry(model_key).get("instanz", false)):
 		return -1
 	var id := site_id(model_key, xf)
-	if _by_id.has(id):
-		return _by_id[id]
 	var shell: InteriorCityShell = null
 	if buildings != null:
 		shell = InteriorCityShell.lazy(buildings, model_key, xf)
+	if _by_id.has(id):
+		_put_up(_by_id[id], xf, shell)
+		return _by_id[id]
 	while _ids.size() < streamer.site_count():
 		_ids.append("")  # special locations (apartment) count with the streamer
 	_ids.append(id)
@@ -118,6 +119,18 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 			site, "haus", flats.house_doors.add(site, id, model_key, xf, cat.entry(model_key))
 		)
 	return site
+
+
+## A known building that the terrain has lifted since: its interior and street door follow.
+func _put_up(site: int, xf: Transform3D, shell: InteriorCityShell) -> void:
+	if is_equal_approx(streamer.site_transform(site).origin.y, xf.origin.y):
+		return
+	streamer.set_flag(site, "xf", xf)
+	flats.house_doors.follow(site, xf)
+	if shell != null:
+		streamer.set_flag(site, "shell", shell)
+	if streamer.room_of(site) != null:
+		streamer.room_of(site).transform = xf
 
 
 ## Registers the enterable buildings that are new in the city (it rebuilds after

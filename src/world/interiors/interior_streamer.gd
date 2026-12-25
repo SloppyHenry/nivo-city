@@ -53,7 +53,7 @@ func add_site(model_key: String, xf: Transform3D, shell: Object = null) -> int:
 
 
 ## Flag of [site]: "wohnung" (elevators with key W), "haus" (bought whole, never walked in).
-func set_flag(site: int, flag: String, on: bool) -> void:
+func set_flag(site: int, flag: String, on: Variant) -> void:
 	_sites[site][flag] = on
 
 
