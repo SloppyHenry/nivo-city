@@ -10,6 +10,14 @@ const REACH := 1.8
 var _list: Array[Dictionary] = []
 
 
+## Models of the houses whose own rooms are open; the list is in Rust (`hausraeume.rs`), no tool
+## adds to it.
+static func open_models() -> Array:
+	if not ClassDB.class_has_method(HomeRules.NATIVE, &"open_houses"):
+		return []
+	return JSON.parse_string(str(ClassDB.class_call_static(HomeRules.NATIVE, &"open_houses")))
+
+
 ## Registers [param site] if its model is a house; true if its door stays shut.
 func add(
 	site: int, house_id: String, model_key: String, xf: Transform3D, entry: Dictionary

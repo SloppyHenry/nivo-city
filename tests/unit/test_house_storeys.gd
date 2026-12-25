@@ -27,18 +27,14 @@ func _extras(key: String) -> Dictionary:
 func test_the_table_matches_the_models() -> void:
 	var text := FileAccess.get_file_as_string(TABLE.OUT)
 	var table: Dictionary = JSON.parse_string(text)
-	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FlatDoors.UNITS))
-	assert_true(table.size() >= 7)
-	for key: String in units:
-		var levels := FlatDoors.house_levels(key)
-		if levels == 0:
-			continue
+	assert_eq(table.keys(), OPEN)
+	for key: String in OPEN:
 		var extras := _extras(key)
-		var own := extras.has(HouseList.EXTRA) and extras.has("raeume")
-		assert_eq(table.has(key), own, key)
-		if own:
-			var fresh: Variant = JSON.parse_string(JSON.stringify(TABLE._house(extras, levels)))
-			assert_true(fresh == table[key], key + ": run tools/dev/innenraum/haus_raeume.gd")
+		assert_true(extras.has(HouseList.EXTRA) and extras.has("raeume"), key)
+		var fresh: Variant = JSON.parse_string(
+			JSON.stringify(TABLE._house(extras, FlatDoors.house_levels(key)))
+		)
+		assert_true(fresh == table.get(key), key + ": run tools/dev/innenraum/haus_raeume.gd")
 
 
 func test_only_the_houses_on_the_list_are_open() -> void:
@@ -52,6 +48,7 @@ func test_only_the_houses_on_the_list_are_open() -> void:
 			open.append(key)
 	open.sort()
 	assert_eq(open, OPEN)
+	assert_eq(HouseDoors.open_models(), OPEN)
 
 
 func test_the_pets_at_home_sit_in_the_house() -> void:
