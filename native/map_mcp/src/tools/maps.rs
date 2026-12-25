@@ -23,7 +23,7 @@ pub fn specs() -> Vec<Value> {
             json!({
                 "name": p_str("Display name, e.g. 'Hafenstadt'."),
                 "map": p_str("Optional id (folder name, a-z A-Z 0-9 _ -, max 40); derived from the name if left out."),
-                "size_km": {"type": "integer", "enum": [1, 2, 3], "description": "1 = 1.1 km, 2 = 2.1 km, 3 = 2.9 x 1.9 km (default 1)."},
+                "size_km": {"type": "integer", "enum": [1, 2, 3, 5], "description": "1 = 1.1 km, 2 = 2.1 km, 3 = 2.9 x 1.9 km, 5 = 5 x 5 km (default 1)."},
                 "template": p_enum("Start content (default leer).", &["leer", "hauptachsen", "generiert"]),
                 "seed": {"type": "integer", "description": "Random seed (default 1)."},
             }),
@@ -141,15 +141,11 @@ fn create(s: &mut Session, a: &Value) -> Out {
     let name = display(a)?;
     let id = new_id(s, a, &name)?;
     let cat = catalog::get();
-    let km = a
-        .get("size_km")
-        .and_then(Value::as_i64)
-        .unwrap_or(1)
-        .clamp(1, 3);
+    let km = a.get("size_km").and_then(Value::as_i64).unwrap_or(1);
     let size = cat.raw["templates"]["sizes_km"][km.to_string()]
         .as_array()
         .cloned()
-        .unwrap_or_default();
+        .ok_or("size_km: 1, 2, 3 or 5")?;
     let size = [0, 1].map(|i| size.get(i).and_then(Value::as_f64).unwrap_or(1100.0) as f32);
     let seed = a.get("seed").and_then(Value::as_i64).unwrap_or(1);
     let half = cat.num(&["templates", "half_extent_max"], 452.0);

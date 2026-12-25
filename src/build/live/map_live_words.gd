@@ -15,6 +15,7 @@ const TOOLS := {
 	"map_undo": "Schritt zurück",
 	"map_options": "Kartenoptionen",
 	"terrain_generate": "Gelände erzeugen",
+	"terrain_from_file": "Gelände einlesen",
 	"terrain_brush": "Gelände formen",
 	"water_sea": "Meer anlegen",
 	"water_river": "Fluss anlegen",

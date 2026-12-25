@@ -11,6 +11,7 @@ mod catalog;
 mod change;
 mod check;
 mod furniture;
+mod height_file;
 mod house_spot;
 mod levels;
 mod live;
