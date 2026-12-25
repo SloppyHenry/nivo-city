@@ -172,26 +172,35 @@ fn the_house_itself_stays_as_it_is() {
 #[test]
 fn pictures_hang_beside_the_windows() {
     use super::super::einrichtung_fenster::{Raum, verdeckt};
-    let def = kat::moebel_by_id("wandbild_billig").unwrap();
+    // Between close windows only a narrow one hangs.
+    let bilder = ["wandbild_billig", "plakat_rahmen"];
+    let mut ohne = Vec::new();
     for modell in FREIGEGEBEN {
         let etagen = &haeuser()[modell];
         for n in 0..etagen.len() {
             let typ = typ_von(&format!("{modell}@1,2#0.{}+{n}", etagen.len())).unwrap();
             let r = Raum::von(&typ);
             assert!(r.loecher.iter().any(|l| l.hoehe[0] > 0.2), "{typ}: windows");
-            // Between close windows there is only room above them.
-            let p = [1.5, 1.75, 1.9].iter().find_map(|y| {
+            let p = bilder.iter().find_map(|teil| {
                 let bild = super::super::einrichtung::lesen_stueck(&json!({
-                    "uid": "m1", "teil": "wandbild_billig", "x": 0.0, "y": y, "z": 0.0,
-                    "wand": "-x",
+                    "uid": "m1", "teil": teil, "x": 0.0, "y": 1.5, "z": 0.0, "wand": "-x",
                 }))
                 .unwrap();
-                r.haengen(&bild, def, &[])
+                r.haengen(&bild, kat::moebel_by_id(teil).unwrap(), &[])
             });
-            let p = p.unwrap_or_else(|| panic!("{typ}: no wall for a picture"));
-            assert!(!verdeckt(&r.loecher, &p));
+            match p {
+                Some(p) => assert!(!verdeckt(&r.loecher, &p)),
+                None => ohne.push(format!("{modell}+{n}")),
+            }
         }
     }
+    // Window bands from corner to corner; pictures only hang on outer walls.
+    let nur_fenster = [
+        "villen/villa_artdeco+1",
+        "villen/villa_artdeco+2",
+        "villen/villa_modern+1",
+    ];
+    assert_eq!(ohne, nur_fenster, "storeys without a wall for a picture");
 }
 
 /// Every piece goes in although the storage is full, nothing becomes money; reading it again

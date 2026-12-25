@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A house that is only sold whole and brings its own rooms, with two real games on a dedicated
 # server: both walk through the street door; Anna owned and furnished it before it had these rooms.
-#   tools/dev/haus/raeume_zwei.sh   (needs a graphics card, see [InteriorCityScan])
+#   [HAUS=group/model] tools/dev/haus/raeume_zwei.sh   (else the first such house; needs a graphics card, see [InteriorCityScan])
 # End: "RAEUME ERGEBNIS ok|FEHLER"; logs and pictures in .tmp/nacht_zwei/.
 set -uo pipefail
 cd "$(dirname "$0")/../../.."

@@ -49,6 +49,9 @@ func _venue(_crowd: Object) -> Array:
 		var levels := int(doors.call("house_levels", key))
 		if levels <= 0 or not cat.call("has", key):
 			continue
+		var wanted := OS.get_environment("HAUS")
+		if not wanted.is_empty() and wanted != key:
+			continue
 		if _own_rooms(doors.call("address", key + "@0,0", 0, levels)) != _with_rooms():
 			continue
 		var xf: Transform3D = p.get("transform")
