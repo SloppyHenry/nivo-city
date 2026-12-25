@@ -1,0 +1,42 @@
+{
+	"wahrzeichen/museum": {"dazu": [
+		["bild_poster_neon", "fund_renaissance_museum", 0, 3.5, 8.99, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_renaissance", 0, 2.226, 8.905, 1.45, 0, 0.6],
+		["bild_poster_neon", "eule", 0, 6.9, 8.99, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_eule", 0, 5.626, 8.905, 1.45, 0, 0.6],
+		["wandbild_luxus", "fund_seerosen_museum", 0, 11.0, 8.95, 1.35, 0, 1.5],
+		["planrahmen_klein", "schild_fund_seerosen", 0, 9.25, 8.905, 1.45, 0, 0.6],
+		["wandbild_luxus", "birken", 0, 15.6, 8.95, 1.35, 0, 1.5],
+		["planrahmen_klein", "schild_birken", 0, 13.85, 8.905, 1.45, 0, 0.6],
+		["bild_poster_neon", "fund_helldunkel_museum", 0, 19.3, 8.99, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_helldunkel", 0, 18.026, 8.905, 1.45, 0, 0.6],
+		["bild_poster_neon", "reiher", 0, -2.6, 8.99, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_reiher", 0, -3.874, 8.905, 1.45, 0, 0.6],
+		["bild_poster_neon", "fund_kubismus_museum", 0, -6.0, 8.99, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_kubismus", 0, -7.274, 8.905, 1.45, 0, 0.6],
+		["wandbild_luxus", "neonfluss", 0, -10.1, 8.95, 1.35, 0, 1.5],
+		["planrahmen_klein", "schild_neonfluss", 0, -11.85, 8.905, 1.45, 0, 0.6],
+		["bild_poster_neon", "fund_fresko_museum", 0, -13.9, 8.99, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_fresko", 0, -15.174, 8.905, 1.45, 0, 0.6],
+		["bild_poster_neon", "hofkatze", 0, -17.3, 8.99, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_hofkatze", 0, -18.574, 8.905, 1.45, 0, 0.6],
+		["wandbild_luxus", "fund_sternennacht_museum", 0, 0.0, -24.015, 1.2, 0, 2.2],
+		["planrahmen_klein", "schild_fund_sternennacht", 0, -2.38, -24.095, 1.45, 0, 0.6],
+		["wandbild_luxus", "polarlicht", 0, -7.0, -24.015, 1.2, 0, 2.2],
+		["planrahmen_klein", "schild_polarlicht", 0, -9.38, -24.095, 1.45, 0, 0.6],
+		["wandbild_luxus", "sturm", 0, 7.0, -24.015, 1.2, 0, 2.2],
+		["planrahmen_klein", "schild_sturm", 0, 4.62, -24.095, 1.45, 0, 0.6]
+	]},
+	"stadtbauten/diner": {"tausch": [
+		[0, -2.045, -1.405, "fund_seerosen"]
+	]},
+	"nachtleben/kneipe_altstadt": {"tausch": [
+		[0, 2.41, 2.575, "fund_sternennacht"]
+	]},
+	"wachen/bld_klinik": {"tausch": [
+		[0, -2.22, -4.705, "fund_kubismus"]
+	]},
+	"wachen/bld_polizei": {"tausch": [
+		[0, 7.905, 0.295, "fund_helldunkel"]
+	]}
+}
