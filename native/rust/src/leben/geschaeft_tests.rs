@@ -315,7 +315,9 @@ fn special_shops_take_their_own_house_or_a_free_shop_room() {
     assert!(verteilen(&g).iter().all(|o| o.art != "apotheke"));
     g.push(haus("stadtbauten/supermarkt", 1500.0));
     g.push(haus("stadtbauten/kaufhaus", 1600.0));
-    g.push(haus("slums/huette_laden", 1650.0));
+    for x in [1620.0, 1640.0, 1660.0, 1680.0] {
+        g.push(haus("slums/huette_laden", x));
+    }
     for i in 0..30 {
         g.push(haus(
             "haeuser/stadthaus_laden",
@@ -331,7 +333,7 @@ fn special_shops_take_their_own_house_or_a_free_shop_room() {
     };
     assert_eq!(modell("supermarkt"), "stadtbauten/supermarkt");
     assert_eq!(modell("kaufhaus"), "stadtbauten/kaufhaus");
-    assert_eq!(modell("elektro"), "slums/huette_laden", "the big room");
+    assert_eq!(modell("elektro"), "slums/huette_laden", "a big room");
     for art in ARTEN.iter().filter(|a| a.nur_passend) {
         assert!(orte.iter().any(|o| o.art == art.id), "{}", art.id);
     }
