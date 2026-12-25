@@ -24,11 +24,35 @@ const HOUSES := [
 	[HarbourModels.FERRY, -810.0, -29.0, 90.0],
 	[HarbourModels.LIGHTHOUSE, -975.0, -59.0, -90.0],
 	[HarbourModels.RESCUE, -936.0, 131.5, 180.0],
+	[HarbourModels.MARINA, -827.5, 58.0, 90.0],
 	["industrie/portalkran", -989.0, 250.0, 0.0],
 	["industrie/portalkran", -989.0, 330.0, 0.0],
 	["hafen/hafenkran", -994.0, 214.0, 90.0],
 	["hafen/hafenkran", -994.0, 290.0, 90.0],
 ]
+## Ships and boats: key, x, z, turn (0 = bow to the north).
+const SHIPS := [
+	["fahrzeuge/ship_cruise_club", -943.3, -193.3, -21.41],
+	["fahrzeuge/ship_container", -1014.8, 236.0, 0.0],
+	["fahrzeuge/ship_oil_tanker", -1014.8, 312.0, 0.0],
+	["fahrzeuge/ship_tugboat", -1012.8, 364.0, 180.0],
+	["fahrzeuge/ship_car_ferry", -842.4, -39.0, -90.0],
+	["fahrzeuge/ship_passenger_ferry", -890.0, -45.4, 90.0],
+	["fahrzeuge/boat_motor_yacht", -866.0, 111.4, 90.0],
+	["fahrzeuge/boat_police_patrol", -935.6, 107.0, 0.0],
+	["fahrzeuge/boat_fireboat", -943.4, 107.0, 0.0],
+	["fahrzeuge/boat_sailboat", -837.5, 43.95, 90.0],
+	["fahrzeuge/boat_fishing_small", -837.5, 50.55, 90.0],
+	["fahrzeuge/boat_sailboat", -837.5, 59.45, 90.0],
+]
+## Boats to take the helm of: name, x, z, direction.
+const BERTHS := [
+	["Hafenbecken Süd", -900.0, 112.7, 90.0],
+	["Hafenbecken Nord", -925.0, -47.7, 90.0],
+	["Landzunge", -969.7, 75.0, 0.0],
+]
+## The river ends here in the hillside ([constant HarbourSights.PORTAL]).
+const PORTAL_AT := Vector2(-1045.0, 409.4)
 ## Container yard: first stack, steps, columns and rows.
 const YARD := [-962.0, 214.0, 17.0, 26.0, 4, 6]
 const STACK := "industrie/containerstapel"
@@ -59,6 +83,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	_place(map)
+	_moor(map)
 	for s: Array in STREETS:
 		_street(map, s[0], s[1], s[2])
 	print("HAFEN placed=%d streets=%d" % [map.buildings_placed.size(), map.segments.size()])
@@ -94,6 +119,8 @@ func _place(map: MapData) -> void:
 		var x: float = YARD[0] + YARD[2] * (i % int(YARD[4]))
 		var z: float = YARD[1] + YARD[3] * (i / int(YARD[4]))
 		list.append(_entry(STACK, x, z, 180.0 if i % 3 == 1 else 0.0))
+	for s: Array in SHIPS:
+		list.append(_entry(s[0], s[1], s[2], s[3]))
 	var mine := {}
 	for e: Dictionary in list:
 		mine[e["key"]] = true
@@ -102,6 +129,23 @@ func _place(map: MapData) -> void:
 		if not mine.has(e["key"]):
 			kept.append(e)
 	map.buildings_placed = kept + list
+
+
+## Berths and the portal at the end of the river.
+func _moor(map: MapData) -> void:
+	var names := {}
+	for p: Dictionary in map.places:
+		names[str(p.get("name", ""))] = true
+	for b: Array in BERTHS:
+		if not names.has(b[0]):
+			map.places.append(
+				{"art": MapPlaces.BERTH, "name": b[0], "x": b[1], "z": b[2], "richtung": b[3]}
+			)
+	var portal := func(p: Dictionary) -> bool: return str(p["typ"]) == HarbourSights.PORTAL
+	if not map.props.any(portal):
+		map.props.append(
+			{"typ": HarbourSights.PORTAL, "x": PORTAL_AT.x, "z": PORTAL_AT.y, "rot": 180.0}
+		)
 
 
 ## Adds a street through [param way] unless one of that name is there.

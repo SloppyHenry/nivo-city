@@ -2592,6 +2592,12 @@
       "sha256": "76e53444ef233f6bc81a02f430a35088d7e4f83feaa31ae7efc81eeedc83ec6e",
       "source_package": "nivocity-hafenbauten"
     },
+    "hafen/harbor_marina.glb": {
+      "file": "harbor_marina.glb",
+      "group": "hafen",
+      "sha256": "322e9ffbcb164f4d325c238012ef938a7a26c171ed47921293e09bd1b7fdf1cd",
+      "source_package": "nivocity-hafenbauten"
+    },
     "hafen/harbor_mod_kai_12m.glb": {
       "file": "harbor_mod_kai_12m.glb",
       "group": "hafen",

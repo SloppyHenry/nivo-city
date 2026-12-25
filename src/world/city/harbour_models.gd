@@ -8,6 +8,9 @@ const CRUISE := "hafen/harbor_cruise_pier"
 const FERRY := "hafen/harbor_ferry_terminal"
 const LIGHTHOUSE := "hafen/harbor_lighthouse"
 const RESCUE := "wachen/harbor_water_rescue"
+const MARINA := "hafen/harbor_marina"
+## Ships and boats lie at the quays like houses, their waterline at the origin.
+const AFLOAT: PackedStringArray = ["fahrzeuge/ship_", "fahrzeuge/boat_"]
 
 ## Furniture (and its seats) within a box of the model, moved by a vector: the bar in the
 ## cruise terminal left no way to the stairs up to the viewing deck.
@@ -26,6 +29,7 @@ const WALLS: Dictionary[String, Rect2] = {
 	FERRY: Rect2(-19.5, 17.0, 9.0, 7.0),
 	LIGHTHOUSE: Rect2(-7.5, -3.75, 14.25, 7.0),
 	RESCUE: Rect2(-9.0, 0.0, 18.0, 14.0),
+	MARINA: Rect2(0.0, 7.0, 12.25, 9.5),
 }
 ## Paved ground around the walls (model space, xz): no grass there.
 const PLATFORMS: Dictionary[String, Rect2] = {
@@ -33,11 +37,15 @@ const PLATFORMS: Dictionary[String, Rect2] = {
 	FERRY: Rect2(-20.0, 0.0, 40.0, 26.0),
 	LIGHTHOUSE: Rect2(-16.5, -11.5, 29.0, 23.0),
 	RESCUE: Rect2(-9.5, -1.5, 19.5, 18.0),
+	MARINA: Rect2(-21.0, 5.0, 37.0, 14.5),
 }
 ## The ramp of the ferry terminal is turned up by this angle.
 const RAMP := deg_to_rad(5.0)
-## Height of a model above the quay in m. The jetty of the lighthouse lies on the land.
-const LIFTS: Dictionary[String, float] = {LIGHTHOUSE: -1.2}
+## Height of a model above the quay in m. The jetty of the lighthouse lies on the land, the
+## pontoons of the marina swim just above the water.
+const LIFTS: Dictionary[String, float] = {LIGHTHOUSE: -1.2, MARINA: 1.1}
+## Upper end of the gangway to a raised jetty (model space); it runs down along +z.
+const GANGWAYS: Dictionary[String, Vector3] = {MARINA: Vector3(-12.0, 0.0, 17.4)}
 ## Floors over water or rock: [rectangle in model space, turn of its slope in degrees, height at
 ## the start, height at the end]. The slope runs along +z of the turned rectangle.
 const DECKS: Dictionary[String, Array] = {
@@ -48,6 +56,17 @@ const DECKS: Dictionary[String, Array] = {
 		[Rect2(-7.55, -7.7, 14.0, 5.0), 0.0, 2.75, 2.75],
 	],
 	RESCUE: [[Rect2(2.0, 16.4, 3.0, 15.1), 0.0, 0.0, 0.0]],
+	MARINA:
+	[
+		[Rect2(-20.4, 5.6, 17.8, 12.0), 0.0, 0.0, 0.0],
+		[Rect2(-3.2, 4.2, 18.7, 14.8), 0.0, 0.0, 0.0],
+		[Rect2(-12.9, 17.3, 1.8, 4.2), 0.0, 0.0, -1.1],
+		[Rect2(-9.9, -0.8, 1.8, 6.5), 0.0, -1.0, 0.0],
+		[Rect2(-16.0, -2.5, 36.0, 2.3), 0.0, -1.0, -1.0],
+		[Rect2(-13.2, -14.6, 1.9, 12.2), 0.0, -1.0, -1.0],
+		[Rect2(1.9, -14.6, 2.2, 12.2), 0.0, -1.0, -1.0],
+		[Rect2(17.6, -14.6, 2.2, 12.2), 0.0, -1.0, -1.0],
+	],
 }
 ## What else blocks the way, besides the footprint: ticket booths and the gantry of the ramp.
 const BLOCKS: Dictionary[String, Array] = {
@@ -67,11 +86,18 @@ static func is_quay(key: String) -> bool:
 
 
 static func is_equipment(key: String) -> bool:
-	return QUAYS.has(key) or EQUIPMENT.has(key)
+	return QUAYS.has(key) or EQUIPMENT.has(key) or is_afloat(key)
+
+
+static func is_afloat(key: String) -> bool:
+	for kind: String in AFLOAT:
+		if key.begins_with(kind):
+			return true
+	return false
 
 
 static func lift(key: String) -> float:
-	return LIFTS.get(key, 0.0)
+	return WorldGround.Y_WATER if is_afloat(key) else float(LIFTS.get(key, 0.0))
 
 
 ## Raises the ramp of the ferry terminal out of the water: the model counts with a level 1.3 m

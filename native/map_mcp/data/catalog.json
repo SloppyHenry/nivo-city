@@ -481,6 +481,7 @@
 					"hafen/harbor_cruise_pier",
 					"hafen/harbor_ferry_terminal",
 					"hafen/harbor_lighthouse",
+					"hafen/harbor_marina",
 					"hafen/harbor_mod_kai_12m",
 					"hafen/harbor_mod_pier_12m",
 					"hafen/kai_modul",
@@ -568,70 +569,70 @@
 		"home": "Nivo",
 		"models": {
 			"aemter/abendschule": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-7.5,
-					-6.0,
-					15.0,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"aemter/arbeitsamt": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-6.5,
-					16.0,
-					13.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"aemter/buergeramt": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-9.0,
-					-7.0,
-					18.0,
-					14.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"aemter/maklerbuero": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-5.5,
-					-4.5,
-					11.0,
-					9.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"aemter/notunterkunft": {
-				"height": 6.75,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-7.0,
-					16.0,
-					14.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"aemter/suppenkueche": {
-				"height": 6.75,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.5,
-					14.0,
-					13.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"altstadt/eckhaus_63": {
-				"height": 15.25,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-5.0,
-					10.0,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"altstadt/eckhaus_90": {
-				"height": 19.5,
+				"height": 0.0,
 				"rect": [
 					-4.57,
 					-4.62,
@@ -640,7 +641,7 @@
 				]
 			},
 			"altstadt/haus_baecker": {
-				"height": 15.5,
+				"height": 0.0,
 				"rect": [
 					-3.0,
 					-4.87,
@@ -649,16 +650,16 @@
 				]
 			},
 			"altstadt/haus_bar": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-2.5,
-					-4.37,
-					5.0,
-					9.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"altstadt/haus_buch": {
-				"height": 19.75,
+				"height": 0.0,
 				"rect": [
 					-3.5,
 					-5.37,
@@ -667,16 +668,16 @@
 				]
 			},
 			"altstadt/haus_durchfahrt": {
-				"height": 15.25,
+				"height": 0.0,
 				"rect": [
-					-4.5,
-					-5.25,
-					9.0,
-					11.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"altstadt/haus_erker": {
-				"height": 20.25,
+				"height": 0.0,
 				"rect": [
 					-4.0,
 					-5.87,
@@ -685,7 +686,7 @@
 				]
 			},
 			"altstadt/haus_fachwerk": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
 					-3.0,
 					-4.37,
@@ -694,106 +695,106 @@
 				]
 			},
 			"altstadt/haus_hoch": {
-				"height": 21.25,
+				"height": 0.0,
 				"rect": [
-					-4.5,
-					-6.37,
-					9.0,
-					13.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"altstadt/haus_mansard": {
-				"height": 15.25,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-5.37,
-					8.0,
-					11.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"altstadt/haus_schmal": {
-				"height": 18.5,
+				"height": 0.0,
 				"rect": [
-					-2.5,
-					-5.25,
-					5.0,
-					11.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"arbeit/rack_gang_modul": {
-				"height": 3.25,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-6.0,
-					6.0,
-					12.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"arbeit/rechenzentrum": {
-				"height": 6.75,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-8.5,
-					24.0,
-					17.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"arbeit/waschsalon": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-5.0,
-					12.0,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"arbeit/wertstoffhof": {
-				"height": 3.5,
+				"height": 0.0,
 				"rect": [
-					-12.5,
-					-10.0,
-					25.0,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"arbeit/windkraftanlage": {
-				"height": 85.5,
+				"height": 0.0,
 				"rect": [
-					-19.5,
-					-4.87,
-					39.0,
-					9.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/hotel_komet": {
-				"height": 48.25,
+				"height": 0.0,
 				"rect": [
-					-7.25,
-					-5.75,
-					14.5,
-					14.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/hotel_luna": {
-				"height": 33.25,
+				"height": 0.0,
 				"rect": [
-					-7.25,
-					-5.75,
-					14.5,
-					14.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/hotel_orbit": {
-				"height": 44.25,
+				"height": 0.0,
 				"rect": [
-					-7.25,
-					-5.75,
-					14.5,
-					14.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/imbiss_zeile": {
-				"height": 4.5,
+				"height": 0.0,
 				"rect": [
 					-4.5,
 					-2.0,
@@ -802,1816 +803,1816 @@
 				]
 			},
 			"bahnhofsviertel/motel": {
-				"height": 15.0,
+				"height": 0.0,
 				"rect": [
-					-15.38,
-					-3.75,
-					30.75,
-					10.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/pfandhaus": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-3.75,
-					-4.12,
-					7.5,
-					10.24
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/spielhalle": {
-				"height": 8.5,
+				"height": 0.0,
 				"rect": [
-					-8.25,
-					-5.0,
-					16.5,
-					12.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/taxistand": {
-				"height": 5.25,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-1.87,
-					12.0,
-					3.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bahnhofsviertel/ubahn_eingang": {
-				"height": 9.0,
+				"height": 0.0,
 				"rect": [
-					-2.87,
-					-4.25,
-					5.63,
-					8.37
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/beispiel_gross": {
-				"height": 55.25,
+				"height": 0.0,
 				"rect": [
-					-19.12,
-					-13.25,
-					38.25,
-					26.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/beispiel_klein": {
-				"height": 18.25,
+				"height": 0.0,
 				"rect": [
-					-9.5,
-					-5.75,
-					19.0,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/gross_chor": {
-				"height": 15.75,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-6.0,
-					7.0,
-					12.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/gross_joch_350": {
-				"height": 23.0,
+				"height": 0.0,
 				"rect": [
-					-1.75,
-					-13.25,
-					3.5,
-					26.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/gross_joch_400": {
-				"height": 23.0,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-13.25,
-					4.0,
-					26.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/gross_joch_450": {
-				"height": 23.0,
+				"height": 0.0,
 				"rect": [
-					-2.25,
-					-13.25,
-					4.5,
-					26.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/gross_ostgiebel": {
-				"height": 23.0,
+				"height": 0.0,
 				"rect": [
-					-0.62,
-					-12.5,
-					1.25,
-					25.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/gross_westbau": {
-				"height": 55.25,
+				"height": 0.0,
 				"rect": [
-					-4.75,
-					-12.5,
-					9.5,
-					25.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/klein_chor": {
-				"height": 9.0,
+				"height": 0.0,
 				"rect": [
-					-2.62,
-					-3.75,
-					5.25,
-					7.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/klein_joch_350": {
-				"height": 11.5,
+				"height": 0.0,
 				"rect": [
-					-1.75,
-					-5.75,
-					3.5,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/klein_joch_400": {
-				"height": 11.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-5.75,
-					4.0,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/klein_joch_450": {
-				"height": 11.5,
+				"height": 0.0,
 				"rect": [
-					-2.25,
-					-5.75,
-					4.5,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/klein_joch_dachreiter": {
-				"height": 18.25,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-5.75,
-					4.0,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kirchen/klein_westgiebel": {
-				"height": 11.5,
+				"height": 0.0,
 				"rect": [
-					-0.87,
-					-5.75,
-					1.75,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/carport": {
-				"height": 3.0,
+				"height": 0.0,
 				"rect": [
-					-1.75,
-					-2.75,
-					3.5,
-					5.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/garage": {
-				"height": 3.0,
+				"height": 0.0,
 				"rect": [
-					-1.5,
-					-4.25,
-					3.0,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/garagenzeile_ende": {
-				"height": 2.75,
+				"height": 0.0,
 				"rect": [
-					-0.12,
-					-3.12,
-					0.25,
-					6.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/garagenzeile_modul": {
-				"height": 2.75,
+				"height": 0.0,
 				"rect": [
-					-1.5,
-					-3.25,
-					3.0,
-					6.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/gewaechshaus": {
-				"height": 2.75,
+				"height": 0.0,
 				"rect": [
-					-1.5,
-					-1.0,
-					3.0,
-					2.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/kiosk": {
-				"height": 2.75,
+				"height": 0.0,
 				"rect": [
-					-1.75,
-					-2.12,
-					3.5,
-					4.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/muellhaus": {
-				"height": 2.0,
+				"height": 0.0,
 				"rect": [
-					-1.75,
-					-1.0,
-					3.5,
-					2.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/schuppen": {
-				"height": 3.0,
+				"height": 0.0,
 				"rect": [
-					-1.5,
-					-1.37,
-					3.0,
-					2.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/trafohaus": {
-				"height": 3.0,
+				"height": 0.0,
 				"rect": [
-					-1.5,
-					-1.5,
-					3.0,
-					3.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_kleinbau/wartehaeuschen": {
-				"height": 4.0,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					-1.0,
-					3.75,
-					2.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_villen/villa_backstein": {
-				"height": 20.75,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-10.25,
-					20.0,
-					20.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_villen/villa_ocker": {
-				"height": 20.75,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-10.25,
-					20.0,
-					20.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_villen/villa_putz": {
-				"height": 20.75,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-10.25,
-					20.0,
-					20.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/altes_rathaus": {
-				"height": 21.75,
+				"height": 0.0,
 				"rect": [
-					-20.5,
-					-8.37,
-					41.0,
-					24.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/bundeskunsthalle": {
-				"height": 26.25,
+				"height": 0.0,
 				"rect": [
-					-48.5,
-					-51.62,
-					97.0,
-					103.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/godesburg": {
-				"height": 14.0,
+				"height": 0.0,
 				"rect": [
-					-26.12,
-					-35.25,
-					52.25,
-					70.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/godesburg_bergfried": {
-				"height": 36.5,
+				"height": 0.0,
 				"rect": [
-					-5.75,
-					-5.75,
-					11.5,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/hauptbahnhof": {
-				"height": 15.5,
+				"height": 0.0,
 				"rect": [
-					-46.25,
-					-12.12,
-					92.5,
-					24.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/kurfuerstliches_schloss": {
-				"height": 38.75,
+				"height": 0.0,
 				"rect": [
-					-115.37,
-					-7.75,
-					230.75,
-					16.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/langer_eugen": {
-				"height": 110.0,
+				"height": 0.0,
 				"rect": [
-					-27.37,
-					-11.5,
-					54.63,
-					33.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/muenster": {
-				"height": 81.75,
+				"height": 0.0,
 				"rect": [
-					-39.37,
-					-18.62,
-					77.88,
-					37.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/poppelsdorfer_schloss": {
-				"height": 23.25,
+				"height": 0.0,
 				"rect": [
-					-35.5,
-					-36.0,
-					71.0,
-					72.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/post_tower": {
-				"height": 162.25,
+				"height": 0.0,
 				"rect": [
-					-43.87,
-					-19.75,
-					87.75,
-					43.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/redoute": {
-				"height": 17.25,
+				"height": 0.0,
 				"rect": [
-					-17.12,
-					-14.12,
-					35.38,
-					28.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/stadthalle_godesberg": {
-				"height": 13.25,
+				"height": 0.0,
 				"rect": [
-					-43.0,
-					-53.0,
-					86.0,
-					105.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/stadthaus": {
-				"height": 83.25,
+				"height": 0.0,
 				"rect": [
-					-48.87,
-					1.63,
-					97.75,
-					27.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_1133017465": {
-				"height": 18.5,
+				"height": 0.0,
 				"rect": [
-					-37.37,
-					35.63,
-					75.88,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_114250702": {
-				"height": 18.5,
+				"height": 0.0,
 				"rect": [
-					-45.62,
-					59.38,
-					92.13,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_114250703": {
-				"height": 18.75,
+				"height": 0.0,
 				"rect": [
-					-38.62,
-					44.63,
-					78.38,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_114252627": {
-				"height": 18.5,
+				"height": 0.0,
 				"rect": [
-					-29.37,
-					34.13,
-					59.63,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_165433340": {
-				"height": 24.0,
+				"height": 0.0,
 				"rect": [
-					-31.12,
-					16.38,
-					63.38,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_473850853": {
-				"height": 18.75,
+				"height": 0.0,
 				"rect": [
-					-43.37,
-					54.13,
-					87.63,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_51756006": {
-				"height": 28.0,
+				"height": 0.0,
 				"rect": [
-					-25.62,
-					62.13,
-					52.63,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_bau_803014741": {
-				"height": 21.0,
+				"height": 0.0,
 				"rect": [
-					-16.37,
-					39.63,
-					33.88,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_hauptgebaeude": {
-				"height": 26.25,
+				"height": 0.0,
 				"rect": [
-					-80.62,
-					113.38,
-					162.5,
-					26.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen/uniklinikum_inz": {
-				"height": 36.75,
+				"height": 0.0,
 				"rect": [
-					-28.87,
-					29.63,
-					59.13,
+					0.0,
+					0.0,
+					0.0,
 					0.0
 				]
 			},
 			"bonn_wahrzeichen2/akademisches_kunstmuseum": {
-				"height": 13.25,
+				"height": 0.0,
 				"rect": [
-					-32.62,
-					-30.5,
-					65.25,
-					62.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/altes_stadthaus": {
-				"height": 21.0,
+				"height": 0.0,
 				"rect": [
-					-46.5,
-					-19.87,
-					93.0,
-					41.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/arithmeum": {
-				"height": 21.5,
+				"height": 0.0,
 				"rect": [
-					-30.87,
-					-8.12,
-					61.75,
-					18.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/bismarckturm_bad_godesberg": {
-				"height": 21.0,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-4.12,
-					10.0,
-					9.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/burg_endenich": {
-				"height": 12.75,
+				"height": 0.0,
 				"rect": [
-					-20.0,
-					-17.87,
-					40.0,
-					37.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/haus_carstanjen": {
-				"height": 22.5,
+				"height": 0.0,
 				"rect": [
-					-68.25,
-					-32.25,
-					136.5,
-					66.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/kanzlerbungalow": {
-				"height": 4.25,
+				"height": 0.0,
 				"rect": [
-					-23.12,
-					-17.25,
-					46.25,
-					36.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/lvr_landesmuseum_bonn": {
-				"height": 24.0,
+				"height": 0.0,
 				"rect": [
-					-25.87,
-					-22.75,
-					51.75,
-					47.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/parkhaus_sued_uk_bonn": {
-				"height": 18.0,
+				"height": 0.0,
 				"rect": [
-					-40.5,
-					-17.5,
-					81.0,
-					36.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/rheinhotel_dreesen": {
-				"height": 27.25,
+				"height": 0.0,
 				"rect": [
-					-27.87,
-					-15.87,
-					55.75,
-					33.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/sankt_marien_nordstadt": {
-				"height": 73.0,
+				"height": 0.0,
 				"rect": [
-					-29.12,
-					-11.62,
-					58.25,
-					24.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/sankt_sebastian_poppelsdorf": {
-				"height": 62.5,
+				"height": 0.0,
 				"rect": [
-					-25.25,
-					-16.5,
-					50.5,
-					34.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen2/volkssternwarte": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-6.75,
-					-4.12,
-					13.5,
-					9.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/alte_sternwarte": {
-				"height": 21.25,
+				"height": 0.0,
 				"rect": [
-					-25.12,
-					-15.5,
-					49.88,
-					33.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/alter_zoll": {
-				"height": 16.75,
+				"height": 0.0,
 				"rect": [
-					-7.25,
-					-26.0,
-					15.13,
-					56.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/bahnhof_godesberg": {
-				"height": 17.25,
+				"height": 0.0,
 				"rect": [
-					-15.37,
-					-27.0,
-					24.63,
-					54.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/beethoven_haus": {
-				"height": 14.75,
+				"height": 0.0,
 				"rect": [
-					-4.37,
-					-13.12,
-					6.88,
-					25.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/beethovenhalle": {
-				"height": 28.0,
+				"height": 0.0,
 				"rect": [
-					-60.87,
-					-58.87,
-					114.88,
-					102.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/bundestag": {
-				"height": 32.5,
+				"height": 0.0,
 				"rect": [
-					-71.0,
-					-44.0,
-					152.13,
-					121.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/climate_tower": {
-				"height": 67.5,
+				"height": 0.0,
 				"rect": [
-					-17.0,
-					-13.37,
-					34.0,
-					25.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/haus_der_geschichte": {
-				"height": 21.0,
+				"height": 0.0,
 				"rect": [
-					-63.87,
-					-25.75,
-					125.88,
-					85.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/koblenzer_tor": {
-				"height": 23.75,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-11.25,
-					20.0,
-					22.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/konferenzzentrum": {
-				"height": 28.0,
+				"height": 0.0,
 				"rect": [
-					-51.12,
-					-47.0,
-					70.63,
-					94.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/kreuzbergkirche": {
-				"height": 29.0,
+				"height": 0.0,
 				"rect": [
-					-32.12,
-					-10.12,
-					56.13,
-					17.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/kreuzkirche": {
-				"height": 72.0,
+				"height": 0.0,
 				"rect": [
-					-26.0,
-					-17.25,
-					53.38,
-					36.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/kunstmuseum": {
-				"height": 15.0,
+				"height": 0.0,
 				"rect": [
-					-72.12,
-					-51.87,
-					102.13,
-					92.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/michaelskapelle": {
-				"height": 17.5,
+				"height": 0.0,
 				"rect": [
-					-6.37,
-					-11.12,
-					12.63,
-					20.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/museum_koenig": {
-				"height": 26.5,
+				"height": 0.0,
 				"rect": [
-					-35.5,
-					-47.5,
-					91.38,
-					94.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/namen_jesu_kirche": {
-				"height": 50.5,
+				"height": 0.0,
 				"rect": [
-					-17.25,
-					-16.25,
-					34.5,
-					37.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/opernhaus": {
-				"height": 31.0,
+				"height": 0.0,
 				"rect": [
-					-58.87,
-					-37.0,
-					91.88,
-					82.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/palais_schaumburg": {
-				"height": 26.0,
+				"height": 0.0,
 				"rect": [
-					-22.25,
-					-14.25,
-					51.38,
-					34.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/rathaus_godesberg": {
-				"height": 17.0,
+				"height": 0.0,
 				"rect": [
-					-6.87,
-					-36.37,
-					14.57,
-					68.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/rheinpavillon": {
-				"height": 6.5,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-11.75,
-					19.38,
-					24.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/rigal_kapelle": {
-				"height": 16.0,
+				"height": 0.0,
 				"rect": [
-					-11.87,
-					-8.25,
-					17.63,
-					16.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/schloss_rigal": {
-				"height": 15.5,
+				"height": 0.0,
 				"rect": [
-					-11.0,
-					-20.0,
-					22.25,
-					43.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/schuermann_bau": {
-				"height": 24.5,
+				"height": 0.0,
 				"rect": [
-					-37.0,
-					-169.37,
-					74.0,
-					338.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/schuermann_bau_ost": {
-				"height": 17.5,
+				"height": 0.0,
 				"rect": [
-					-11.75,
-					-86.75,
-					23.63,
-					173.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/schuermann_bau_sued": {
-				"height": 18.5,
+				"height": 0.0,
 				"rect": [
-					-20.0,
-					-67.12,
-					40.0,
-					134.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/schuermann_bau_west": {
-				"height": 24.5,
+				"height": 0.0,
 				"rect": [
-					-25.0,
-					-169.37,
-					50.13,
-					338.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/sterntor": {
-				"height": 13.25,
+				"height": 0.0,
 				"rect": [
-					-14.87,
-					-3.62,
-					27.38,
-					6.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale": {
-				"height": 40.0,
+				"height": 0.0,
 				"rect": [
-					-199.0,
-					-132.62,
-					398.0,
-					265.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_halle": {
-				"height": 13.25,
+				"height": 0.0,
 				"rect": [
-					-12.5,
-					-90.0,
-					25.0,
-					180.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_hofblock_ost": {
-				"height": 21.0,
+				"height": 0.0,
 				"rect": [
-					-45.0,
-					-30.12,
-					90.0,
-					60.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_hofblock_west": {
-				"height": 21.0,
+				"height": 0.0,
 				"rect": [
-					-45.0,
-					-30.12,
-					90.0,
-					60.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_kammbau": {
-				"height": 26.0,
+				"height": 0.0,
 				"rect": [
-					-96.0,
-					-45.0,
-					192.0,
-					90.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_kopfbau": {
-				"height": 40.0,
+				"height": 0.0,
 				"rect": [
-					-51.5,
-					-65.75,
-					103.13,
-					131.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_parkhaus": {
-				"height": 12.5,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-64.0,
-					24.13,
-					128.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_riegel": {
-				"height": 13.0,
+				"height": 0.0,
 				"rect": [
-					-40.0,
-					-25.0,
-					80.0,
-					50.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_rundbau": {
-				"height": 13.0,
+				"height": 0.0,
 				"rect": [
-					-18.0,
-					-18.12,
-					36.13,
-					36.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/telekom_zentrale_u_block": {
-				"height": 21.0,
+				"height": 0.0,
 				"rect": [
-					-45.0,
-					-30.12,
-					90.0,
-					60.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/uniklinik_augen": {
-				"height": 18.25,
+				"height": 0.0,
 				"rect": [
-					-112.62,
-					-63.0,
-					130.13,
-					131.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bonn_wahrzeichen_p2/villa_hammerschmidt": {
-				"height": 21.75,
+				"height": 0.0,
 				"rect": [
-					-33.0,
-					-29.87,
-					66.5,
-					45.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_flach": {
-				"height": 17.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-26.5,
-					11.0,
-					16.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_flach_l": {
-				"height": 17.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					10.0,
-					11.0,
-					16.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_flach_s": {
-				"height": 12.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-18.0,
-					4.0,
-					18.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_flach_s_l": {
-				"height": 12.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
 					0.0,
-					4.0,
-					18.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_keil_l": {
-				"height": 125.0,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					-33.25,
-					12.38,
-					24.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_keil_l_l": {
-				"height": 125.0,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					9.13,
-					12.38,
-					24.13
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_keil_m": {
-				"height": 70.0,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					-33.25,
-					12.38,
-					23.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_keil_m_l": {
-				"height": 70.0,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					10.0,
-					12.38,
-					23.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_keil_s": {
-				"height": 45.0,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-26.5,
-					11.0,
-					16.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_keil_s_l": {
-				"height": 45.0,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					10.0,
-					11.0,
-					16.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_a": {
-				"height": 30.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					-21.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_a_l": {
-				"height": 30.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					10.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_b": {
-				"height": 20.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					-21.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_b_l": {
-				"height": 20.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					10.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_c": {
-				"height": 40.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					-21.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_c_l": {
-				"height": 40.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					10.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_d": {
-				"height": 16.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					-21.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_d_l": {
-				"height": 16.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					10.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_e": {
-				"height": 24.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					-20.5,
-					9.5,
-					10.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_e_l": {
-				"height": 24.0,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					10.5,
-					9.5,
-					10.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_f": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					-21.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_spitze_f_l": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
 					0.0,
-					10.0,
-					10.25,
-					11.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_l": {
-				"height": 100.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-33.25,
-					22.12,
-					39.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_l_l": {
-				"height": 100.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-6.5,
-					22.12,
-					39.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_m": {
-				"height": 66.5,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					-33.25,
-					22.0,
-					39.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_m_l": {
-				"height": 66.5,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					-6.5,
-					22.0,
-					39.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_ms": {
-				"height": 81.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-28.75,
-					21.23,
-					35.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_ms_l": {
-				"height": 81.5,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-6.5,
-					21.23,
-					35.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_s": {
-				"height": 40.0,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-22.0,
-					19.89,
-					28.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/insel_trapez_s_l": {
-				"height": 40.0,
+				"height": 0.0,
 				"rect": [
-					-2.0,
-					-6.5,
-					19.89,
-					28.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/werbetafel_10x6": {
-				"height": 6.0,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-0.3,
-					10.0,
-					0.3
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/werbetafel_16x9": {
-				"height": 9.0,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-0.3,
-					16.0,
-					0.3
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/werbetafel_24x12": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-0.3,
-					24.0,
-					0.3
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"broadway/werbetafel_6x4": {
-				"height": 4.0,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-0.3,
-					6.0,
-					0.3
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"bruecke/velabruecke": {
-				"height": 100.5,
+				"height": 0.0,
 				"rect": [
-					-120.0,
-					-28.0,
-					240.0,
-					66.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"campus/campus_tor": {
-				"height": 24.5,
+				"height": 0.0,
 				"rect": [
-					-8.25,
-					-3.37,
-					16.5,
-					6.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"campus/hoersaal": {
-				"height": 15.75,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-13.37,
-					24.0,
-					27.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"campus/institut": {
-				"height": 15.75,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-7.25,
-					20.0,
-					15.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"campus/mensa": {
-				"height": 9.25,
+				"height": 0.0,
 				"rect": [
-					-11.0,
-					-8.5,
-					22.0,
-					17.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"campus/wohnheim": {
-				"height": 21.75,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-5.25,
-					14.0,
-					11.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/dimsum": {
-				"height": 21.5,
+				"height": 0.0,
 				"rect": [
-					-6.37,
-					-6.62,
-					12.75,
-					14.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/kraeuterladen": {
-				"height": 16.75,
+				"height": 0.0,
 				"rect": [
-					-3.37,
-					-5.12,
-					6.75,
-					11.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/laternenkette": {
-				"height": 7.0,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-0.25,
-					16.0,
-					0.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/marktzeile": {
-				"height": 4.0,
+				"height": 0.0,
 				"rect": [
-					-6.25,
-					-2.37,
-					12.5,
-					4.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/pagodenhaus": {
-				"height": 18.25,
+				"height": 0.0,
 				"rect": [
-					-4.37,
-					-5.62,
-					8.75,
-					12.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/pagodenhaus_hoch": {
-				"height": 21.5,
+				"height": 0.0,
 				"rect": [
-					-5.37,
-					-5.62,
-					10.75,
-					12.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/paifang": {
-				"height": 11.25,
+				"height": 0.0,
 				"rect": [
-					-10.25,
-					-1.25,
-					20.5,
-					2.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/teehaus": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-4.87,
-					-4.5,
-					9.75,
-					10.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"chinatown/wohnhaus_schilder": {
-				"height": 21.25,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-5.5,
-					10.0,
-					12.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"fahrzeughandel/autohaus": {
-				"height": 8.25,
+				"height": 0.0,
 				"rect": [
-					-11.07,
-					-6.5,
-					22.44,
-					13.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"fahrzeughandel/gebrauchtwagenplatz": {
-				"height": 7.75,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-10.0,
-					28.0,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"fahrzeughandel/schrottplatz": {
-				"height": 11.0,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-12.0,
-					28.0,
-					24.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"fahrzeughandel/werkstatt": {
-				"height": 7.75,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-6.12,
-					16.0,
-					12.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"freizeit/autokino": {
-				"height": 18.48,
+				"height": 0.0,
 				"rect": [
-					-29.0,
-					-34.5,
-					58.0,
-					69.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"freizeit/bowlingcenter": {
-				"height": 14.2,
+				"height": 0.0,
 				"rect": [
-					-13.05,
-					-39.87,
-					26.1,
-					40.53
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"freizeit/boxhalle": {
-				"height": 7.75,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.5,
-					14.0,
-					13.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"freizeit/fitnessstudio": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-6.5,
-					16.0,
-					13.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"freizeit/hallenbad": {
-				"height": 9.25,
+				"height": 0.0,
 				"rect": [
-					-10.5,
-					-8.0,
-					21.0,
-					16.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"freizeit/spielhalle": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.0,
-					14.0,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"freizeit/xxl_kino": {
-				"height": 22.39,
+				"height": 0.0,
 				"rect": [
-					-28.37,
 					0.0,
-					57.29,
-					56.5
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/bungalow_modern": {
-				"height": 3.65,
+				"height": 0.0,
 				"rect": [
-					-7.75,
-					-4.87,
-					14.88,
-					10.19
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/flachbau_backstein": {
-				"height": 4.15,
+				"height": 0.0,
 				"rect": [
-					-6.37,
-					-3.37,
-					11.88,
-					7.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/flachbau_holz": {
-				"height": 3.9,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-3.5,
-					10.0,
-					8.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/flachbau_neon": {
-				"height": 4.15,
+				"height": 0.0,
 				"rect": [
-					-8.87,
-					-3.25,
-					16.88,
-					7.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/holzhaus_klein": {
-				"height": 7.5,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-2.87,
-					7.0,
-					8.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/landhaus_holz": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-8.37,
-					-3.87,
-					15.88,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/landhaus_stein": {
-				"height": 11.25,
+				"height": 0.0,
 				"rect": [
-					-5.5,
-					-3.75,
-					11.0,
-					9.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus2_1": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.12,
-					6.0,
-					9.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus2_2": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-4.0,
-					7.0,
-					9.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus2_3": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.0,
-					6.0,
-					9.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus2_4": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-5.62,
-					8.0,
-					11.19
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus3_1": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-3.75,
-					7.0,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus3_2": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.0,
-					6.0,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus3_3": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-4.0,
-					8.0,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus3_4": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-3.87,
-					6.0,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus5_1": {
-				"height": 15.9,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.5,
-					6.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus5_2": {
-				"height": 15.9,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-4.5,
-					7.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus5_3": {
-				"height": 15.9,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.5,
-					6.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus_1": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-3.25,
-					-4.87,
-					6.5,
-					9.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus_2": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-3.25,
-					-5.25,
-					6.5,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus_3": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-3.25,
-					-5.25,
-					6.5,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/reihenhaus_4": {
-				"height": 10.75,
+				"height": 0.0,
 				"rect": [
-					-3.25,
-					-6.25,
-					6.5,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/stadthaus_laden": {
-				"height": 9.9,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-4.5,
-					7.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/stadthaus_wohnen": {
-				"height": 12.9,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.5,
-					6.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/veranda_backstein": {
-				"height": 11.25,
+				"height": 0.0,
 				"rect": [
-					-6.75,
-					-3.12,
-					12.88,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/veranda_holz": {
-				"height": 11.5,
+				"height": 0.0,
 				"rect": [
-					-4.75,
-					-2.87,
-					10.13,
-					8.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/vorstadt_garage": {
-				"height": 11.0,
+				"height": 0.0,
 				"rect": [
-					-7.87,
-					-4.0,
-					14.88,
-					9.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"haeuser/vorstadt_wintergarten": {
-				"height": 10.5,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-4.0,
-					10.88,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/container_20": {
-				"height": 2.5,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-1.37,
-					6.0,
-					2.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/container_40": {
-				"height": 2.5,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-1.37,
-					12.0,
-					2.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/container_40_kuehl": {
-				"height": 2.5,
+				"height": 0.0,
 				"rect": [
-					-6.12,
-					-1.37,
-					12.24,
-					2.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/fischmarkt": {
-				"height": 25.0,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-9.87,
-					28.0,
-					19.88
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/hafenkran": {
-				"height": 28.25,
+				"height": 0.0,
 				"rect": [
-					-5.25,
-					-12.12,
-					10.5,
-					24.24
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/hafenmeisterei": {
-				"height": 17.0,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-4.25,
-					12.16,
-					9.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/harbor_cruise_pier": {
-				"height": 18.46,
+				"height": 0.0,
 				"rect": [
 					-15.5,
 					9.25,
@@ -2620,7 +2621,7 @@
 				]
 			},
 			"hafen/harbor_ferry_terminal": {
-				"height": 17.54,
+				"height": 0.0,
 				"rect": [
 					-19.5,
 					17.0,
@@ -2629,7 +2630,7 @@
 				]
 			},
 			"hafen/harbor_lighthouse": {
-				"height": 29.9,
+				"height": 0.0,
 				"rect": [
 					-7.5,
 					-3.75,
@@ -2637,625 +2638,634 @@
 					7.0
 				]
 			},
-			"hafen/harbor_mod_kai_12m": {
-				"height": 4.7,
+			"hafen/harbor_marina": {
+				"height": 0.0,
 				"rect": [
-					-6.0,
 					0.0,
-					12.0,
-					8.0
+					7.0,
+					12.25,
+					9.5
+				]
+			},
+			"hafen/harbor_mod_kai_12m": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/harbor_mod_pier_12m": {
-				"height": 11.6,
+				"height": 0.0,
 				"rect": [
-					-6.0,
 					0.0,
-					12.0,
-					25.0
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/kai_modul": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-2.12,
-					12.0,
-					4.24
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/kuehlhaus": {
-				"height": 9.75,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-7.5,
-					24.0,
-					15.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/lagerhaus": {
-				"height": 15.75,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-8.12,
-					24.0,
-					17.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hafen/schmuggelboot": {
-				"height": 3.0,
+				"height": 0.0,
 				"rect": [
-					-1.5,
-					-5.0,
-					3.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hinterhoefe/garage_box": {
-				"height": 3.0,
+				"height": 0.0,
 				"rect": [
-					-1.5,
-					-3.25,
-					3.0,
-					6.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hinterhoefe/hinterhaus": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-5.25,
-					-3.25,
-					10.5,
-					8.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hinterhoefe/hof": {
-				"height": 5.0,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-8.0,
-					16.0,
-					16.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hinterhoefe/werkhof": {
-				"height": 20.25,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-10.0,
-					24.0,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/artdeco": {
-				"height": 70.0,
+				"height": 0.0,
 				"rect": [
-					-7.5,
-					-5.5,
-					15.0,
-					13.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/buero_glas": {
-				"height": 63.25,
+				"height": 0.0,
 				"rect": [
-					-9.0,
-					-7.25,
-					18.0,
-					16.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/hotel_neon": {
-				"height": 53.25,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-4.75,
-					14.0,
-					11.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_eck": {
-				"height": 87.25,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.25,
-					14.0,
-					14.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_kasten": {
-				"height": 83.25,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-7.25,
-					16.0,
-					16.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_loft": {
-				"height": 63.25,
+				"height": 0.0,
 				"rect": [
-					-5.5,
-					-5.0,
-					11.0,
-					11.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_nadel": {
-				"height": 86.75,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-5.25,
-					10.0,
-					12.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_scheibe": {
-				"height": 93.5,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-5.25,
-					24.0,
-					12.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_schmal": {
-				"height": 74.25,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-6.25,
-					10.0,
-					14.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_stufe": {
-				"height": 110.25,
+				"height": 0.0,
 				"rect": [
-					-9.0,
-					-7.25,
-					18.0,
-					16.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/mt_wohn": {
-				"height": 90.25,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-8.5,
-					14.0,
-					18.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/podium": {
-				"height": 56.25,
+				"height": 0.0,
 				"rect": [
-					-9.49,
-					-7.5,
-					18.99,
-					15.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/schlank": {
-				"height": 44.25,
+				"height": 0.0,
 				"rect": [
-					-5.5,
-					-4.5,
-					11.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/versetzt": {
-				"height": 62.25,
+				"height": 0.0,
 				"rect": [
-					-7.99,
-					-5.62,
-					15.99,
-					12.24
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"hochhaeuser/wohnturm": {
-				"height": 50.25,
+				"height": 0.0,
 				"rect": [
-					-7.5,
-					-5.5,
-					15.0,
-					12.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/chemiewerk": {
-				"height": 41.0,
+				"height": 0.0,
 				"rect": [
-					-20.0,
-					-15.12,
-					40.0,
-					30.12
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/containerstapel": {
-				"height": 10.25,
+				"height": 0.0,
 				"rect": [
-					-6.87,
-					-4.5,
-					13.75,
-					9.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/giesserei": {
-				"height": 31.0,
+				"height": 0.0,
 				"rect": [
-					-20.25,
-					-12.0,
-					40.5,
-					24.12
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/kuehlturm": {
-				"height": 40.25,
+				"height": 0.0,
 				"rect": [
-					-15.0,
-					-15.0,
-					30.0,
-					30.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/ladekai": {
-				"height": 14.25,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-4.37,
-					20.0,
-					8.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/lkw_umschlag": {
-				"height": 10.25,
+				"height": 0.0,
 				"rect": [
-					-23.0,
-					-19.0,
-					46.0,
-					38.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/portalkran": {
-				"height": 31.5,
+				"height": 0.0,
 				"rect": [
-					-12.25,
-					-6.5,
-					24.5,
-					13.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/rohrbruecke": {
-				"height": 8.75,
+				"height": 0.0,
 				"rect": [
-					-20.37,
-					-1.87,
-					40.75,
-					3.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/schrottplatz": {
-				"height": 12.0,
+				"height": 0.0,
 				"rect": [
-					-16.0,
-					-14.0,
-					32.0,
-					28.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/tanklager": {
-				"height": 12.5,
+				"height": 0.0,
 				"rect": [
-					-25.0,
-					-9.12,
-					50.0,
-					18.12
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/walzwerk": {
-				"height": 23.25,
+				"height": 0.0,
 				"rect": [
-					-30.25,
-					-15.0,
-					60.5,
-					30.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"industrie/werkstor": {
-				"height": 13.5,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-5.0,
-					20.0,
-					10.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/bank": {
-				"height": 9.0,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-9.87,
-					20.0,
-					20.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_besucherraum": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-4.87,
-					12.0,
-					10.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_hof_gewichte": {
-				"height": 3.5,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-4.5,
-					14.0,
-					9.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_hof_sport": {
-				"height": 6.0,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-7.5,
-					28.0,
-					15.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_kantine": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-4.87,
-					14.0,
-					10.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_mauer": {
-				"height": 7.0,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-0.87,
-					8.0,
-					1.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_mauer_turm": {
-				"height": 17.75,
+				"height": 0.0,
 				"rect": [
-					-3.37,
-					-3.37,
-					6.75,
-					6.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_tor": {
-				"height": 9.5,
+				"height": 0.0,
 				"rect": [
-					-5.75,
-					-1.25,
-					11.5,
-					2.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gefaengnis_werkstatt": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-5.37,
-					14.0,
-					11.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/gericht": {
-				"height": 6.75,
+				"height": 0.0,
 				"rect": [
-					-11.0,
-					-8.87,
-					22.0,
-					19.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/juwelier": {
-				"height": 8.25,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-5.0,
-					10.0,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/pfandhaus": {
-				"height": 6.75,
+				"height": 0.0,
 				"rect": [
-					-5.5,
-					-5.5,
-					11.0,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/polizeiwache": {
-				"height": 7.5,
+				"height": 0.0,
 				"rect": [
-					-9.5,
-					-7.37,
-					19.0,
-					15.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"justiz/zellenblock": {
-				"height": 13.75,
+				"height": 0.0,
 				"rect": [
-					-6.2,
-					-13.75,
-					12.39,
-					28.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/gross_st_martin": {
-				"height": 78.0,
+				"height": 0.0,
 				"rect": [
-					-28.5,
-					-13.75,
-					57.0,
-					27.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/koelner_dom": {
-				"height": 157.5,
+				"height": 0.0,
 				"rect": [
-					-73.62,
-					-44.5,
-					147.25,
-					89.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/kolumba": {
-				"height": 29.0,
+				"height": 0.0,
 				"rect": [
-					-23.75,
-					-32.5,
-					47.5,
-					65.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/st_andreas": {
-				"height": 46.5,
+				"height": 0.0,
 				"rect": [
-					-41.0,
-					-14.25,
-					82.0,
-					28.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/st_aposteln": {
-				"height": 67.5,
+				"height": 0.0,
 				"rect": [
-					-32.5,
-					-14.25,
-					65.0,
-					28.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/st_gereon": {
-				"height": 52.5,
+				"height": 0.0,
 				"rect": [
-					-28.75,
-					-13.25,
-					57.5,
-					26.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/st_kunibert": {
-				"height": 74.5,
+				"height": 0.0,
 				"rect": [
-					-31.75,
-					-14.25,
-					63.5,
-					28.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/st_maria_im_kapitol": {
-				"height": 44.5,
+				"height": 0.0,
 				"rect": [
-					-35.25,
-					-16.25,
-					70.5,
-					32.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/st_pantaleon": {
-				"height": 55.0,
+				"height": 0.0,
 				"rect": [
-					-31.75,
-					-16.25,
-					63.5,
-					32.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_kirchen/st_severin": {
-				"height": 72.5,
+				"height": 0.0,
 				"rect": [
-					-31.75,
-					-10.75,
-					63.5,
-					21.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/colonius": {
-				"height": 266.0,
+				"height": 0.0,
 				"rect": [
-					-23.0,
-					-24.0,
-					46.0,
-					48.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/deutzer_bruecke": {
-				"height": 24.25,
+				"height": 0.0,
 				"rect": [
-					-224.75,
-					-15.0,
-					449.5,
-					30.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/deutzer_hafen_muehlen": {
-				"height": 49.0,
+				"height": 0.0,
 				"rect": [
-					-109.25,
-					-136.12,
-					218.5,
-					272.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/eigelsteintorburg": {
-				"height": 30.0,
+				"height": 0.0,
 				"rect": [
-					-17.25,
-					-10.0,
-					34.5,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/hahnentorburg": {
-				"height": 28.5,
+				"height": 0.0,
 				"rect": [
-					-9.25,
-					-16.75,
-					18.5,
-					33.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/hohenzollernbruecke": {
-				"height": 30.75,
+				"height": 0.0,
 				"rect": [
-					-204.0,
-					-24.0,
-					408.0,
-					48.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/koelntriangle": {
-				"height": 107.25,
+				"height": 0.0,
 				"rect": [
-					-82.37,
-					-42.25,
-					164.75,
-					84.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/koelnturm": {
-				"height": 165.5,
+				"height": 0.0,
 				"rect": [
-					-16.62,
-					-17.87,
-					33.25,
-					35.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/kranhaus_mitte": {
@@ -3268,961 +3278,961 @@
 				]
 			},
 			"koeln_wahrzeichen/kranhaus_nord": {
-				"height": 64.25,
+				"height": 0.0,
 				"rect": [
-					-35.0,
-					-15.0,
-					70.0,
-					30.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/kranhaus_sued": {
-				"height": 64.25,
+				"height": 0.0,
 				"rect": [
-					-35.0,
-					-15.0,
-					70.0,
-					30.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/malakoffturm": {
-				"height": 28.5,
+				"height": 0.0,
 				"rect": [
-					-7.25,
-					-6.62,
-					14.5,
-					13.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/rheinseilbahn": {
-				"height": 54.0,
+				"height": 0.0,
 				"rect": [
-					-467.5,
-					-9.5,
-					935.0,
-					19.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/schokoladenmuseum": {
-				"height": 18.0,
+				"height": 0.0,
 				"rect": [
-					-21.25,
-					-52.62,
-					42.5,
-					105.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/seilbahn_kabine": {
-				"height": 4.43,
+				"height": 0.0,
 				"rect": [
-					-1.87,
-					-0.12,
-					0.83,
-					0.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/seilbahn_pylon": {
-				"height": 54.0,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-7.12,
-					7.0,
-					14.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/seilbahn_pylon_20": {
-				"height": 24.0,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-7.12,
-					7.0,
-					14.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/seilbahn_pylon_30": {
-				"height": 34.0,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-7.12,
-					7.0,
-					14.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/seilbahn_pylon_40": {
-				"height": 44.0,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-7.12,
-					7.0,
-					14.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/seilbahn_station": {
-				"height": 46.0,
+				"height": 0.0,
 				"rect": [
-					-17.12,
-					-9.5,
-					34.25,
-					19.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koeln_wahrzeichen/unicenter": {
-				"height": 146.25,
+				"height": 0.0,
 				"rect": [
-					-57.5,
-					-49.0,
-					115.0,
-					98.19
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koreatown/bbq": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-6.0,
-					10.0,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koreatown/hanok_tor": {
-				"height": 5.75,
+				"height": 0.0,
 				"rect": [
-					-6.5,
-					-3.75,
-					13.0,
-					7.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koreatown/kosmetik": {
-				"height": 9.25,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.5,
-					6.0,
-					9.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koreatown/noraebang": {
-				"height": 21.5,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-4.5,
-					8.0,
-					10.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koreatown/pc_bang": {
-				"height": 16.5,
+				"height": 0.0,
 				"rect": [
-					-4.5,
-					-5.5,
-					9.0,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"koreatown/wohnturm": {
-				"height": 35.5,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.62,
-					14.0,
-					13.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/cafe": {
-				"height": 5.88,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-2.5,
-					10.0,
-					7.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/galerie": {
-				"height": 9.0,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-4.5,
-					12.0,
-					9.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/jazzclub": {
-				"height": 14.0,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-5.0,
-					8.0,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/kunstschule": {
-				"height": 12.5,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-4.25,
-					14.0,
-					9.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/oper_klein": {
-				"height": 24.75,
+				"height": 0.0,
 				"rect": [
-					-15.0,
-					-13.75,
-					30.0,
-					29.2
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/plattenladen": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.5,
-					6.0,
-					9.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/rathaus_klein": {
-				"height": 34.0,
+				"height": 0.0,
 				"rect": [
-					-22.0,
-					-13.75,
-					44.0,
-					29.2
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"kulturmeile/theater": {
-				"height": 18.0,
+				"height": 0.0,
 				"rect": [
-					-15.0,
-					-16.75,
-					30.0,
-					35.2
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"laeden/elektronik": {
-				"height": 6.75,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-6.0,
-					16.0,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"laeden/friseur": {
-				"height": 6.0,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-4.5,
-					10.0,
-					9.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"laeden/kleidung_billig": {
-				"height": 6.0,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.0,
-					14.0,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"laeden/kleidung_luxus": {
-				"height": 5.4,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.0,
-					14.0,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"laeden/kleidung_solide": {
-				"height": 6.75,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-6.0,
-					14.0,
-					12.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"laeden/moebelhaus": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-7.62,
-					20.0,
-					15.63
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"laeden/tattoo_studio": {
-				"height": 6.0,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-4.5,
-					10.0,
-					9.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/gelateria": {
-				"height": 9.25,
+				"height": 0.0,
 				"rect": [
-					-3.0,
-					-4.0,
-					6.0,
-					8.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/kirche_klein": {
-				"height": 30.16,
+				"height": 0.0,
 				"rect": [
-					-7.0,
-					-10.5,
-					14.0,
-					21.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/lichterkette_strasse": {
-				"height": 7.0,
+				"height": 0.0,
 				"rect": [
-					-10.25,
-					-1.62,
-					20.5,
-					3.24
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/pizzeria": {
-				"height": 12.75,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-5.0,
-					7.0,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/tenement_breit": {
-				"height": 21.25,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-6.5,
-					12.0,
-					13.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/tenement_eck": {
-				"height": 18.25,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-5.5,
-					10.0,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/tenement_schmal": {
-				"height": 18.25,
+				"height": 0.0,
 				"rect": [
-					-3.5,
-					-5.5,
-					7.0,
-					11.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"little_italy/trattoria": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-4.5,
-					-5.25,
-					9.0,
-					11.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"nachtleben/billardkneipe": {
-				"height": 6.91,
+				"height": 0.0,
 				"rect": [
-					-6.0,
-					-9.62,
-					12.0,
-					17.63
+					0.0,
+					-2.0,
+					0.0,
+					2.0
 				]
 			},
 			"nachtleben/brauhaus": {
-				"height": 11.5,
+				"height": 0.0,
 				"rect": [
-					-9.0,
-					-17.62,
-					18.0,
-					25.63
-				]
-			},
-			"nachtleben/grossraumdisco": {
-				"height": 11.5,
-				"rect": [
-					-13.0,
-					-19.12,
-					26.0,
-					33.49
-				]
-			},
-			"nachtleben/irish_pub": {
-				"height": 9.91,
-				"rect": [
-					-4.0,
-					-9.12,
-					8.0,
-					16.13
-				]
-			},
-			"nachtleben/kneipe_altstadt": {
-				"height": 12.26,
-				"rect": [
-					-3.0,
-					-7.62,
-					6.0,
-					13.63
-				]
-			},
-			"nachtleben/kneipe_ecke": {
-				"height": 15.51,
-				"rect": [
-					-4.5,
-					-7.25,
-					9.0,
-					12.75
-				]
-			},
-			"nachtleben/livemusik": {
-				"height": 8.26,
-				"rect": [
-					-7.0,
-					-11.62,
-					14.0,
-					20.63
-				]
-			},
-			"nachtleben/rooftop_bar": {
-				"height": 15.25,
-				"rect": [
-					-5.0,
-					-8.62,
-					10.0,
-					15.63
-				]
-			},
-			"nachtleben/shisha_lounge": {
-				"height": 6.9,
-				"rect": [
-					-5.0,
-					-9.12,
-					10.0,
-					16.13
-				]
-			},
-			"nachtleben/strandbar": {
-				"height": 5.25,
-				"rect": [
-					-6.0,
-					-22.27,
-					12.0,
-					25.77
-				]
-			},
-			"nachtleben/techno_club": {
-				"height": 14.5,
-				"rect": [
-					-11.0,
-					-19.62,
-					22.0,
-					33.63
-				]
-			},
-			"oeffentlich/feuerwache": {
-				"height": 18.5,
-				"rect": [
-					-18.0,
-					-9.62,
-					36.0,
-					24.49
-				]
-			},
-			"oeffentlich/kirche": {
-				"height": 35.0,
-				"rect": [
+					0.0,
 					-10.0,
-					-14.62,
-					20.0,
-					29.63
-				]
-			},
-			"oeffentlich/kirche_2": {
-				"height": 29.25,
-				"rect": [
-					-10.0,
-					-14.62,
-					20.0,
-					29.63
-				]
-			},
-			"oeffentlich/krankenhaus": {
-				"height": 23.25,
-				"rect": [
-					-15.0,
-					-7.62,
-					30.0,
-					20.49
-				]
-			},
-			"oeffentlich/polizei": {
-				"height": 20.25,
-				"rect": [
-					-12.0,
-					-8.25,
-					24.0,
-					17.49
-				]
-			},
-			"oeffentlich/post": {
-				"height": 13.0,
-				"rect": [
-					-9.0,
-					-6.25,
-					18.0,
-					13.49
-				]
-			},
-			"oeffentlich/schule": {
-				"height": 14.0,
-				"rect": [
-					-15.0,
-					-8.25,
-					30.0,
-					19.2
-				]
-			},
-			"parken/park_garage_modern_nivo": {
-				"height": 15.11,
-				"rect": [
-					-23.75,
-					-14.75,
-					53.0,
-					29.5
-				]
-			},
-			"parken/park_garage_multi": {
-				"height": 18.5,
-				"rect": [
-					-23.75,
-					-14.75,
-					53.0,
-					29.5
-				]
-			},
-			"parken/park_lot_city": {
-				"height": 0.75,
-				"rect": [
-					-19.0,
-					-12.0,
-					38.0,
-					24.0
-				]
-			},
-			"parken/park_lot_ev_hub": {
-				"height": 5.75,
-				"rect": [
-					-17.0,
-					-13.0,
-					34.0,
-					26.0
-				]
-			},
-			"parken/park_truck_yard": {
-				"height": 1.0,
-				"rect": [
-					-36.0,
-					-23.75,
-					72.0,
-					47.5
-				]
-			},
-			"parken/park_underground_entry": {
-				"height": 8.55,
-				"rect": [
-					-26.0,
-					-14.0,
-					52.0,
-					28.0
-				]
-			},
-			"slums/budenzeile": {
-				"height": 4.0,
-				"rect": [
-					-6.25,
-					-2.25,
-					12.5,
-					4.5
-				]
-			},
-			"slums/container_2": {
-				"height": 6.5,
-				"rect": [
-					-7.25,
-					-3.25,
-					14.5,
-					6.5
-				]
-			},
-			"slums/container_3": {
-				"height": 9.0,
-				"rect": [
-					-7.25,
-					-3.25,
-					14.5,
-					6.5
-				]
-			},
-			"slums/container_4": {
-				"height": 11.5,
-				"rect": [
-					-7.25,
-					-2.0,
-					14.5,
-					4.0
-				]
-			},
-			"slums/garkueche": {
-				"height": 4.0,
-				"rect": [
-					-2.25,
-					-2.12,
-					4.5,
-					4.24
-				]
-			},
-			"slums/huette_anbau": {
-				"height": 7.0,
-				"rect": [
-					-4.0,
-					-3.37,
-					8.0,
-					8.13
-				]
-			},
-			"slums/huette_klein": {
-				"height": 5.0,
-				"rect": [
-					-3.0,
-					-3.12,
-					6.0,
-					7.13
-				]
-			},
-			"slums/huette_laden": {
-				"height": 9.25,
-				"rect": [
-					-5.0,
-					-4.87,
-					10.0,
-					11.13
-				]
-			},
-			"slums/huette_zwei": {
-				"height": 9.25,
-				"rect": [
-					-4.0,
-					-4.37,
-					8.0,
-					9.38
-				]
-			},
-			"slums/marktstand": {
-				"height": 4.0,
-				"rect": [
-					-2.25,
-					-2.12,
-					4.5,
-					4.24
-				]
-			},
-			"stadtbauten/altbau_eck": {
-				"height": 18.25,
-				"rect": [
-					-6.0,
-					-5.25,
-					12.0,
-					12.0
-				]
-			},
-			"stadtbauten/buero_flach": {
-				"height": 18.25,
-				"rect": [
-					-9.0,
-					-5.25,
-					18.0,
-					12.0
-				]
-			},
-			"stadtbauten/buero_mittel": {
-				"height": 21.25,
-				"rect": [
-					-7.0,
-					-4.25,
-					14.0,
+					0.0,
 					10.0
 				]
 			},
-			"stadtbauten/diner": {
-				"height": 7.0,
+			"nachtleben/grossraumdisco": {
+				"height": 0.0,
 				"rect": [
+					0.0,
 					-6.0,
-					-3.0,
-					12.0,
-					7.0
+					0.0,
+					6.0
 				]
 			},
-			"stadtbauten/gruenderzeit": {
-				"height": 18.25,
+			"nachtleben/irish_pub": {
+				"height": 0.0,
 				"rect": [
-					-9.0,
-					-4.87,
-					18.0,
+					0.0,
+					-2.5,
+					0.0,
+					2.5
+				]
+			},
+			"nachtleben/kneipe_altstadt": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					-2.0,
+					0.0,
+					2.0
+				]
+			},
+			"nachtleben/kneipe_ecke": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					-2.5,
+					0.0,
+					2.5
+				]
+			},
+			"nachtleben/livemusik": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					-3.0,
+					0.0,
+					3.0
+				]
+			},
+			"nachtleben/rooftop_bar": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					-2.0,
+					0.0,
+					2.0
+				]
+			},
+			"nachtleben/shisha_lounge": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					-2.5,
+					0.0,
+					2.5
+				]
+			},
+			"nachtleben/strandbar": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					-11.0,
+					0.0,
 					11.0
 				]
 			},
-			"stadtbauten/halle_kuehl": {
-				"height": 13.5,
+			"nachtleben/techno_club": {
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-7.12,
-					24.0,
-					16.0
+					0.0,
+					-6.0,
+					0.0,
+					6.0
+				]
+			},
+			"oeffentlich/feuerwache": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"oeffentlich/kirche": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"oeffentlich/kirche_2": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"oeffentlich/krankenhaus": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"oeffentlich/polizei": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"oeffentlich/post": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"oeffentlich/schule": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"parken/park_garage_modern_nivo": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"parken/park_garage_multi": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"parken/park_lot_city": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"parken/park_lot_ev_hub": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"parken/park_truck_yard": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"parken/park_underground_entry": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/budenzeile": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/container_2": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/container_3": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/container_4": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/garkueche": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/huette_anbau": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/huette_klein": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/huette_laden": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/huette_zwei": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"slums/marktstand": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"stadtbauten/altbau_eck": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"stadtbauten/buero_flach": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"stadtbauten/buero_mittel": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"stadtbauten/diner": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"stadtbauten/gruenderzeit": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
+				]
+			},
+			"stadtbauten/halle_kuehl": {
+				"height": 0.0,
+				"rect": [
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"stadtbauten/halle_werkstatt": {
-				"height": 9.9,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-7.5,
-					20.0,
-					16.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"stadtbauten/kaufhaus": {
-				"height": 15.5,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-7.5,
-					20.0,
-					16.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"stadtbauten/kino": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-8.75,
-					16.0,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"stadtbauten/lagerhalle": {
-				"height": 8.41,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-8.5,
-					24.0,
-					18.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"stadtbauten/parkhaus": {
-				"height": 16.75,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-8.87,
-					20.0,
-					18.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"stadtbauten/supermarkt": {
-				"height": 9.75,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-7.5,
-					24.0,
-					16.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"stadtbauten/tankstelle": {
-				"height": 14.25,
+				"height": 0.0,
 				"rect": [
-					-9.82,
-					1.38,
-					19.57,
-					7.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"unterwelt/faelscher_hinterzimmer": {
-				"height": 3.75,
+				"height": 0.0,
 				"rect": [
-					-5.5,
-					-4.5,
-					11.0,
-					9.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"unterwelt/hehlerlager": {
-				"height": 4.25,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-6.37,
-					16.0,
-					13.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"unterwelt/versteck_garage": {
-				"height": 3.75,
+				"height": 0.0,
 				"rect": [
-					-5.5,
-					-4.87,
-					11.0,
-					10.38
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"unterwelt/wettbuero": {
-				"height": 4.25,
+				"height": 0.0,
 				"rect": [
-					-7.5,
-					-6.5,
-					15.0,
-					13.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"vergnuegen/bowling": {
-				"height": 15.25,
+				"height": 0.0,
 				"rect": [
-					-12.0,
-					-13.5,
-					24.0,
-					27.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"vergnuegen/cocktailbar": {
-				"height": 12.75,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-5.0,
-					8.0,
-					10.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"vergnuegen/karaoke": {
-				"height": 20.75,
+				"height": 0.0,
 				"rect": [
-					-5.0,
-					-5.0,
-					10.0,
-					11.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"vergnuegen/nachtclub": {
-				"height": 14.0,
+				"height": 0.0,
 				"rect": [
-					-8.0,
-					-8.5,
-					16.0,
-					17.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"vergnuegen/variete": {
-				"height": 8.9,
+				"height": 0.0,
 				"rect": [
-					-9.0,
-					-11.0,
-					18.0,
-					23.49
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"villen/bootshaus": {
-				"height": 9.25,
+				"height": 0.0,
 				"rect": [
-					-4.0,
-					-6.0,
-					8.0,
-					12.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"villen/villa_artdeco": {
-				"height": 13.0,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-6.0,
-					20.0,
-					21.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"villen/villa_backstein": {
-				"height": 12.25,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-5.5,
-					20.0,
-					20.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"villen/villa_lodge": {
-				"height": 12.75,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-5.0,
-					20.0,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"villen/villa_modern": {
-				"height": 9.25,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-5.0,
-					20.0,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wachen/bld_feuerwehr": {
-				"height": 14.5,
+				"height": 0.0,
 				"rect": [
-					-9.5,
-					-8.0,
-					24.75,
-					16.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wachen/bld_klinik": {
-				"height": 16.08,
+				"height": 0.0,
 				"rect": [
-					-17.0,
-					-12.5,
-					30.75,
-					26.25
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wachen/bld_polizei": {
-				"height": 17.75,
+				"height": 0.0,
 				"rect": [
-					-15.75,
-					-9.0,
-					31.0,
-					17.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wachen/bld_rettungswache": {
-				"height": 14.0,
+				"height": 0.0,
 				"rect": [
-					-9.75,
-					-7.25,
-					18.25,
-					14.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wachen/harbor_water_rescue": {
-				"height": 17.25,
+				"height": 0.0,
 				"rect": [
 					-9.0,
 					0.0,
@@ -4231,115 +4241,115 @@
 				]
 			},
 			"wahrzeichen/bahnsteige": {
-				"height": 7.25,
+				"height": 0.0,
 				"rect": [
-					-22.0,
-					-10.0,
-					44.0,
-					20.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wahrzeichen/bibliothek": {
-				"height": 22.75,
+				"height": 0.0,
 				"rect": [
-					-30.0,
-					-21.37,
-					60.0,
-					44.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wahrzeichen/broadway_bruecke": {
-				"height": 14.75,
+				"height": 0.0,
 				"rect": [
-					-25.62,
-					-16.0,
-					51.25,
-					32.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wahrzeichen/hauptbahnhof": {
-				"height": 30.0,
+				"height": 0.0,
 				"rect": [
-					-60.0,
-					-25.25,
-					120.0,
-					52.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wahrzeichen/konzerthaus": {
-				"height": 16.5,
+				"height": 0.0,
 				"rect": [
-					-35.0,
-					-24.25,
-					70.0,
-					50.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wahrzeichen/museum": {
-				"height": 19.5,
+				"height": 0.0,
 				"rect": [
-					-40.0,
-					-19.37,
-					80.0,
-					44.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wahrzeichen/oper": {
-				"height": 24.25,
+				"height": 0.0,
 				"rect": [
-					-40.0,
-					-25.62,
-					80.0,
-					56.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wahrzeichen/rathaus": {
-				"height": 36.0,
+				"height": 0.0,
 				"rect": [
-					-30.0,
-					-18.12,
-					60.0,
-					40.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"weltwahrzeichen/himmelsspindel": {
-				"height": 338.0,
+				"height": 0.0,
 				"rect": [
-					-54.0,
-					-54.0,
-					108.0,
-					108.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"weltwahrzeichen/lumenbluete": {
-				"height": 143.0,
+				"height": 0.0,
 				"rect": [
-					-34.25,
-					-34.25,
-					68.5,
-					68.5
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"weltwahrzeichen/lumenwaechterin": {
-				"height": 136.0,
+				"height": 0.0,
 				"rect": [
-					-22.0,
-					-22.19,
-					44.0,
-					44.19
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"weltwahrzeichen/sternentor": {
-				"height": 60.25,
+				"height": 0.0,
 				"rect": [
-					-47.0,
-					-9.0,
-					94.0,
-					18.06
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"werkviertel/fabrik_shed": {
-				"height": 14.13,
+				"height": 0.0,
 				"rect": [
 					-20.25,
 					-11.5,
@@ -4348,7 +4358,7 @@
 				]
 			},
 			"werkviertel/gasometer": {
-				"height": 26.0,
+				"height": 0.0,
 				"rect": [
 					-16.12,
 					-16.12,
@@ -4357,25 +4367,25 @@
 				]
 			},
 			"werkviertel/schornstein": {
-				"height": 60.5,
+				"height": 0.0,
 				"rect": [
-					-3.25,
-					-3.37,
-					6.5,
-					6.75
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"werkviertel/silos": {
-				"height": 39.25,
+				"height": 0.0,
 				"rect": [
-					-15.5,
-					-4.12,
-					31.0,
-					8.24
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"werkviertel/umspannwerk": {
-				"height": 18.0,
+				"height": 0.0,
 				"rect": [
 					-15.0,
 					-12.12,
@@ -4384,57 +4394,57 @@
 				]
 			},
 			"wolkenkratzer/wk_antenne": {
-				"height": 210.0,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-14.0,
-					28.0,
-					28.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wolkenkratzer/wk_glas": {
-				"height": 239.0,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-14.0,
-					28.0,
-					28.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wolkenkratzer/wk_nadel": {
-				"height": 340.5,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-14.0,
-					28.0,
-					28.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wolkenkratzer/wk_schlank": {
-				"height": 159.5,
+				"height": 0.0,
 				"rect": [
-					-10.0,
-					-14.5,
-					20.0,
-					29.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wolkenkratzer/wk_staffel": {
-				"height": 199.0,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-14.0,
-					28.0,
-					28.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			},
 			"wolkenkratzer/wk_zwilling": {
-				"height": 179.5,
+				"height": 0.0,
 				"rect": [
-					-14.0,
-					-14.0,
-					28.0,
-					28.0
+					0.0,
+					0.0,
+					0.0,
+					0.0
 				]
 			}
 		}

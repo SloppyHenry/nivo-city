@@ -40,6 +40,8 @@ const YARD: Array[Vector2] = [
 ## The river ends here (z); behind it the old ground rises within [constant STEEP] m.
 const END_Z := 409.0
 const STEEP := 28.0
+## Behind the portal (middle, half width) it rises at once.
+const PORTAL := Vector2(-1045.0, 46.0)
 ## Flat strip beside the river and usual length of the slope behind it in m.
 const BANK := 12.0
 const SLOPE := 50.0
@@ -111,6 +113,8 @@ func _lower(f: HeightField) -> void:
 		var slope := SLOPE + UNEVEN * _noise.get_noise_2d(p.x, p.y) * 2.0
 		if p.y > END_Z:
 			slope = lerpf(STEEP, SLOPE, smoothstep(-1000.0, -950.0, p.x))
+			var beside := absf(p.x - PORTAL.x) - PORTAL.y
+			slope = lerpf(4.0, slope, smoothstep(0.0, 40.0, beside))
 		var h := old * smoothstep(0.0, slope, d)
 		if h < old:
 			changed += 1
