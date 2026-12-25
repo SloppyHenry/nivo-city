@@ -32,7 +32,8 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot, order: ShopO
 	use.counter_far = spot.distance
 	if interiors != null:
 		use.elsewhere = func() -> bool:
-			return interiors.home.is_inside() or interiors.flats.is_inside()
+			var away := interiors.home.is_inside() or interiors.flats.is_inside()
+			return away or interiors.editor.active
 	world.add_child(use)
 	order.use = use
 	var music := NightMusic.new()

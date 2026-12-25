@@ -74,6 +74,9 @@ fn getroffen(b: &Bereiche, ziel: &str, key: &str) -> bool {
 pub fn anwenden(stand: &mut WohnungStand, a: &Value, bar: i64) -> Result<(i64, i64), &'static str> {
     let text = |k: &str| a.get(k).and_then(Value::as_str).unwrap_or("");
     let def = kat::oberflaeche_by_id(text("oberflaeche")).ok_or("Unbekannte Oberfläche")?;
+    if super::hausraeume::ist(&stand.typ) {
+        return Err("Wände, Böden und Decken gehören hier zum Haus");
+    }
     let ziel = text("ziel");
     if !ziel.is_empty() && art_von(ziel) != def.art {
         return Err("Das passt hier nicht hin");

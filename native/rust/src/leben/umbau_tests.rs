@@ -150,6 +150,36 @@ fn bought_flats_stay_valid_and_lose_nothing() {
     }
 }
 
+/// A piece without a spot in the grown rooms goes into the storage although it is full.
+#[test]
+fn a_full_storage_takes_what_finds_no_spot() {
+    let mut raus = 0;
+    for nr in 1..12 {
+        let adr = format!("slums/h@3,4#5.{nr}");
+        let typ = format!("wohnung:{adr}~4.3x5.7");
+        // Sofas all over the old flat: those that land in a wall find no free spot.
+        let alt = super::super::wohnung_raum::plan_alt(&typ).unwrap();
+        let moebel: Vec<Value> = (0..70)
+            .map(|i| {
+                let x = alt.breite * ((i % 10) as f64 / 10.0 - 0.45);
+                let z = alt.tiefe * ((i / 10) as f64 / 7.0 - 0.43);
+                stueck(&format!("m{}", i + 1), "sofa_solide", x, z, 0, "")
+            })
+            .collect();
+        let key = format!("p1|{adr}");
+        let voll =
+            json!([{"teil": "sofa_solide", "farbe": "standard", "anzahl": lager::MAX_ANZAHL}]);
+        let w = lesen(&json!({
+            "eintraege": {&key: {"typ": typ, "moebel": moebel}}, "lager": {"p1": voll},
+        }));
+        let da = lager::bestand(&w.lager["p1"], "sofa_solide") - lager::MAX_ANZAHL;
+        assert_eq!(w.eintraege[&key].moebel.len() as i64 + da, 70, "{typ}");
+        assert_eq!(lesen(&json!(w)), w);
+        raus += da;
+    }
+    assert!(raus > 0, "some did not find a spot");
+}
+
 #[test]
 fn templates_grow_with_the_home() {
     let alt = alter_stand("innen/wohnen/loft", 8.0, 10.0, -1.0);

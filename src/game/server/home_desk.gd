@@ -72,6 +72,9 @@ static func _fetch(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	if owner == player.id:
 		reply["lager"] = res.get("lager", [])
 		out.append_array(HomeMove.settle_rebuild(core, player, res))
+		if res.get("neue_raeume") is Dictionary:
+			reply["neue_raeume"] = res["neue_raeume"]
+			out.append_array(HomeMove.settle_new_rooms(core, player, res["neue_raeume"]))
 	return out
 
 
@@ -125,10 +128,29 @@ static func book(
 	(reply["stand"] as Dictionary)["bericht"] = res.get("bericht")
 	out.append_array(HomeValueDesk.pay_goals(core, player, reply["ziele"]))
 	out.append(reply)
-	# Visitors of bought apartments follow on their next visit (only the home is live).
+	# Visitors of bought apartments follow on their next visit (only the home and the houses one
+	# walks into are live).
 	var probe := bool(action.get("probe", false))
-	if not str(action.get("art", "")) in ROOM_KEPT and not probe and key == owner:
-		out.append_array(broadcast(core, owner, stand, player.id))
+	if not str(action.get("art", "")) in ROOM_KEPT and not probe:
+		if key == owner:
+			out.append_array(broadcast(core, owner, stand, player.id))
+		elif FlatDoors.is_whole(str(home["adresse"])):
+			out.append_array(_tell_house(core, str(home["adresse"]), stand, player.id))
+	return out
+
+
+## The furnishing [param stand] of the house [param address] of [param owner] for everybody else
+## who is in there.
+static func _tell_house(
+	core: ServerCore, address: String, stand: Dictionary, owner: String
+) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for other: PlayerRecord in core.records():
+		var there := str(other.place.get("gebaeude", "")) == address.get_slice("#", 0)
+		if other.connected and other.id != owner and there:
+			var msg := HomeMessage.state(other.id, owner, stand)
+			msg["adresse"] = address
+			out.append(msg)
 	return out
 
 

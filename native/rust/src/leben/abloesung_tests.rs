@@ -4,6 +4,7 @@ use serde_json::json;
 
 use super::*;
 use crate::leben::eigentum::{Eigentum, SELBST};
+use crate::leben::moebel_katalog as kat;
 use crate::leben::umzug::{Akte, Gebaeude, umziehen};
 
 const HAUS: &str = "hochhaeuser/schlank@10,20";
@@ -109,26 +110,49 @@ fn without_a_free_flat_price_and_furniture_come_back_once() {
 }
 
 #[test]
-fn open_rent_and_a_full_storage_are_paid_too() {
+fn a_full_storage_takes_all_the_furniture_and_open_rent_is_paid() {
     let (mut s, mut w, alt) = alter_stand(&["1.1", "1.2", "2.1", "2.2"]);
-    let e = &mut s.get_mut("anna").unwrap().leben.eigentum[0];
-    e.stand = VERMIETET.into();
+    s.get_mut("anna").unwrap().leben.eigentum[0].stand = VERMIETET.into();
     let stand = w.eintraege[&format!("anna|{alt}")].clone();
     let l = w.lager.entry("anna".into()).or_default();
-    let mut verlust = 0;
-    for m in &stand.moebel {
-        let da = l.iter().find(|p| p.teil == m.teil && p.farbe == m.farbe);
-        if da.is_none() {
-            assert!(lager::legen(l, &m.teil, &m.farbe, lager::MAX_ANZAHL));
-        }
-        verlust += kat::moebel_by_id(&m.teil).unwrap().preis;
+    for i in 0..lager::MAX_POSTEN {
+        assert!(lager::legen(
+            l,
+            "stuhl_billig",
+            &format!("#{i:06x}"),
+            lager::MAX_ANZAHL
+        ));
     }
+    let vorher: i64 = l.iter().map(|p| p.anzahl).sum();
     let b = umziehen(&mut s, &mut w, &[], &schlank(), 10 * STUNDE + 5);
     let f = &b.folgen["anna"];
-    assert_eq!(f.eingelagert, 0);
-    let extra = stand.waende.iter().map(super::e::wand_preis).sum::<i64>()
-        + einrichtung_flaechen::bezahlt(&stand);
-    assert_eq!(f.erstattung, 7_000_000 + 10 * 40 + verlust + extra);
+    assert_eq!(f.eingelagert, stand.moebel.len());
+    let extra =
+        stand.waende.iter().map(e::wand_preis).sum::<i64>() + einrichtung_flaechen::bezahlt(&stand);
+    let geld = 7_000_000 + 10 * 40 + extra;
+    assert_eq!(f.erstattung, geld, "no money instead of furniture");
+    // The save keeps what lies beyond the limits, and loading again changes nothing.
+    let mut w = e::lesen(&json!(w));
+    let l = &w.lager["anna"];
+    let nachher: i64 = l.iter().map(|p| p.anzahl).sum();
+    assert_eq!(nachher - vorher, stand.moebel.len() as i64);
+    for m in &stand.moebel {
+        assert!(
+            l.iter().any(|p| p.teil == m.teil && p.farbe == m.farbe),
+            "{}",
+            m.teil
+        );
+    }
+    let fest = w.clone();
+    let b = umziehen(&mut s, &mut w, &[], &schlank(), 20 * STUNDE);
+    assert!(b.folgen.is_empty());
+    assert_eq!(w, fest);
+    // Taking out works, putting in only below the limits.
+    let l = w.lager.get_mut("anna").unwrap();
+    let teil = stand.moebel[0].teil.clone();
+    let farbe = stand.moebel[0].farbe.clone();
+    assert!(lager::nehmen_genau(l, &teil, &farbe, 1));
+    assert!(!lager::legen(l, "stuhl_billig", "#000000", 1));
 }
 
 /// Shops and agencies belong to nobody: what a player can own is a home, a flat, a vehicle and
