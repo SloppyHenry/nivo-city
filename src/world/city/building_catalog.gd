@@ -152,6 +152,7 @@ const CATEGORY_OF_GROUP := {
 	"bruecke": "Wahrzeichen",
 	"justiz": "Öffentlich",
 	"wachen": "Öffentlich",
+	"flughafen": "Öffentlich",
 	"fahrzeughandel": "Gewerbe",
 	"nachtleben": "Gewerbe",
 	ParkingModels.GROUP: ParkingModels.CATEGORY,
@@ -212,7 +213,8 @@ static func is_corner(key: String) -> bool:
 
 ## Display name: "altstadt/haus_erker" -> "Haus Erker", "stadtbauten/buero_mittel" -> "Büro Mittel".
 static func label_of(key: String) -> String:
-	return ParkingModels.NAMES.get(key, display_words(key.get_slice("/", 1)))
+	var known: String = AirportModels.NAMES.get(key, ParkingModels.NAMES.get(key, ""))
+	return known if not known.is_empty() else display_words(key.get_slice("/", 1))
 
 
 ## "buero_mittel" -> "Büro Mittel".

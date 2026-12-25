@@ -8,6 +8,7 @@ writes native/rust/src/decks/parking_decks.json, all lengths in cm in the model 
   waende  upright faces: x, z, x, z, foot, top each
   dinge   furniture outdoors (hedges, lamps, machines …) from the models' lists: per piece
           x, y, z and degrees of each place
+Models that are not in the folder (airport_decks.py) stay.
 A model that is part of another one (PARTS) goes into that one: they stand at the same place.
 """
 import json
@@ -152,7 +153,8 @@ def main() -> None:
         tris[whole] += read(path)
         for key, places in things(MODELS / "parken" / f"{name}.glb").items():
             pieces[whole].setdefault(key, []).extend(places)
-    out = {
+    known = json.loads(OUT.read_text()) if OUT.exists() else {}
+    out = known | {
         "parken/" + k: {"boden": floors(t), "waende": walls(t), "dinge": pieces[k]}
         for k, t in tris.items()
     }

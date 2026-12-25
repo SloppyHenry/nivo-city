@@ -67,7 +67,7 @@ func _add_start(door: Vector3, inward: Vector3) -> void:
 	for back: float in [1.5, 0.6, 1.0, 2.0]:
 		for off: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
 			var p := door + inward * back + side * off
-			var y: Variant = InteriorBody.floor_at(space, p, 0.6)
+			var y: Variant = InteriorBody.floor_at(space, p, door.y + 0.6)
 			if y == null:
 				continue
 			p.y = y

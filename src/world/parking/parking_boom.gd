@@ -33,6 +33,19 @@ static func create(scene: PackedScene, xf: Transform3D) -> ParkingBoom:
 	return out
 
 
+## A boom that is a part of the car park itself: node [param mi] of its model at [param xf].
+static func of_part(mi: MeshInstance3D, xf: Transform3D) -> ParkingBoom:
+	var out := ParkingBoom.new()
+	out.transform = xf
+	var copy := MeshInstance3D.new()
+	copy.mesh = mi.mesh
+	copy.visibility_range_end = FAR_M
+	copy.set_meta(&"extras", GlbMeta.extras(mi))
+	out.add_child(copy)
+	out._take_joint(copy)
+	return out
+
+
 func _take_joint(boom: MeshInstance3D) -> void:
 	var extras := GlbMeta.extras(boom)
 	_joint = boom

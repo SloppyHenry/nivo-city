@@ -62,6 +62,7 @@ static func middle(key: String) -> Vector3:
 static func keys() -> Array[String]:
 	var out: Array[String] = [PIER]
 	out.append_array(YardModels.YARDS.keys())
+	out.append_array(AirportModels.AIRCRAFT)
 	for group: String in GROUPS + SOFT:
 		for f: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + group):
 			var key := group + "/" + f.get_basename()
@@ -88,7 +89,7 @@ static func cut(key: String) -> PackedFloat32Array:
 	var out: PackedFloat32Array = ClassDB.class_call_static(
 		NATIVE, &"outline", faces, band.x, band.y
 	)
-	if YardModels.has(key):
+	if YardModels.YARDS.has(key):
 		out.append_array(YardModels.furniture_outline(key))
 	return out
 
