@@ -35,14 +35,15 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 	out.placements = CityBuildings.plan_all(plan_path, CityBuildings.GAME_USES_EDITOR_DATA)
 	var b := out.placements
 	out.kit = CityBuildings.plan_kit(b)
-	out.kit += basis.cover().keep_off(
+	var green := basis.cover().keep_off(
 		(
 			CityBuildings.plan_plaza_props(plan_path, b)
 			+ CityBuildings.plan_yards(b)
 			+ CityBuildings.plan_parks(plan_path, b)
 		)
 	)
-	out.kit += StreetTreePlanner.plan(basis.graph, DoorClearance.build(b), basis.cover())
+	green += StreetTreePlanner.plan(basis.graph, DoorClearance.build(b), basis.cover())
+	out.kit += MapPlaces.keep_off(green, plan_path)
 	if CityBuildings.GAME_USES_EDITOR_DATA:
 		out.kit += GreeneryPlacements.placements(plan_path, b)
 	out.kit = WaterDry.drop_wet(out.kit, WaterDry.field_of(plan_path))  # plants, furniture
