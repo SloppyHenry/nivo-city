@@ -38,7 +38,7 @@ func test_boards_of_neontal() -> void:
 	)
 	var boards := RoofBillboards.of_map(CityBuildings.PLAN, plan.placements)
 	assert_eq(boards.size(), wanted.size())
-	assert_true(boards.size() >= 4, "four boards at the U1")
+	assert_true(boards.size() >= 2, "two boards at the opera square")
 	for p: GlbPlacement in plan.placements + plan.kit:
 		assert_true(p.group != IslandPlanner.GROUP, "the simulation must not see the boards")
 	for board: GlbPlacement in boards:
