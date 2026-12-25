@@ -23,6 +23,14 @@ const OLD_DOORS: PackedStringArray = [
 	"werkviertel/fabrik_shed",
 ]
 
+## Nobody enters or buys these yet: whether they open is up to the owner of the game. To open
+## them, add them to [constant InteriorSites.BY_MAP], run the tables and empty this list.
+const CLOSED: PackedStringArray = [
+	"villen/villa_artdeco",
+	"villen/villa_backstein",
+	"villen/villa_modern",
+]
+
 
 func test_every_house_has_an_interior() -> void:
 	var cat := InteriorCatalog.load_file()
@@ -33,6 +41,17 @@ func test_every_house_has_an_interior() -> void:
 	assert_eq(missing, PackedStringArray(), "gebaeude_katalog.gd neu laufen lassen.")
 	for key: String in CityQuarters.SHOPS:
 		assert_true(cat.has(key), key)
+
+
+func test_the_villas_stay_closed_and_are_not_for_sale() -> void:
+	var cat := InteriorCatalog.load_file()
+	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FlatDoors.UNITS))
+	for key: String in CLOSED:
+		assert_true(BuildingAssets.exists(key), key + " steht im Spiel")
+		assert_false(InteriorSites.houses().has(key), key + " ist betretbar")
+		assert_false(cat.has(key), key + " hat einen Eingang")
+		assert_false(units.has(key), key + " ist verkäuflich")
+		assert_eq(FlatDoors.house_levels(key), 0, key)
 
 
 ## The way in is cut free at the catalog door: it has to be where the model has an entrance.
