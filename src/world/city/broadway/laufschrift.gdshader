@@ -1,16 +1,15 @@
-// Nivo City – ticker bands of the Broadway islands (material prefix "laufschrift").
-// UV.x = 0..1 once around the building (reads correctly from outside), UV.y = 0..1 over the 1.5 m band.
+// Ticker bands of the Broadway islands (material prefix "laufschrift").
+// UV.x = 0..1 once around the building (reads correctly from outside), UV.y = 0..1 over the band.
 shader_type spatial;
 render_mode unshaded, cull_back;
 
 uniform sampler2D text : source_color, filter_nearest, repeat_enable;
-// how many times the text texture fits around the building (band length / text length)
-uniform float repeats = 4.0;
-// text widths per second; negative = other direction
-uniform float speed = 0.25;
-uniform float brightness = 2.5;
+// How many times the text fits around the building (length of the band / length of the text).
+uniform float repeats = 1.0;
+// Text widths per second; 0 stands still.
+uniform float speed = 0.05;
+uniform float brightness = 1.3;
 
 void fragment() {
-	vec2 uv = vec2(UV.x * repeats - TIME * speed, UV.y);
-	ALBEDO = texture(text, uv).rgb * brightness;
+	ALBEDO = texture(text, vec2(UV.x * repeats + TIME * speed, UV.y)).rgb * brightness;
 }

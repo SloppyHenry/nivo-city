@@ -7,6 +7,8 @@ extends Control
 
 ## The wish to tune into [param station] (radio mode, or the room's radio).
 signal tune(station: String)
+## The stereo of the tuned car louder, so others hear it, or back ([CarStereo]).
+signal loud_wanted(on: bool)
 
 const SHOW_SECONDS := 3.0
 const FADE_SECONDS := 0.5
@@ -24,6 +26,10 @@ const LOGO_SIZE := Vector2(24.0, 24.0)
 var _stations: Dictionary = {}
 var _shown := ""
 var _playing := ""
+## Size of the stereo in the own car (0 = none) and whether it is turned up.
+var stereo := 0
+var _loud := false
+var _keys_loud := HBoxContainer.new()
 var _track := ""
 var _in_car := false
 ## In the own home the radio plays too: keys tune it, the dial only shows on a key press.
@@ -81,6 +87,10 @@ func _build_shell() -> void:
 	var keys := KeyCap.cap(", .", 6)
 	row.add_child(keys)
 	InputHint.attach(keys.get_child(0) as Label, ", .", "LB")
+	_keys_loud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keys_loud.add_child(KeyCap.cap("B", 6))
+	_keys_loud.add_child(Label.new())
+	row.add_child(_keys_loud)
 
 
 ## Follows the server's music: which station plays, the track, in a vehicle or not.
@@ -95,6 +105,11 @@ func show_music(music: Dictionary) -> void:
 	# Only on getting in and on a station change, not on every new track.
 	var changed := station != _playing or (in_car and not _in_car)
 	_in_car = in_car
+	if bool(music.get("laut", false)) != _loud:
+		_loud = not _loud
+		if in_car and stereo > 0:
+			_refresh()
+			_left = SHOW_SECONDS
 	_at_home = room or str(music.get("ort", "")) == "wohnung"
 	_playing = station
 	_track = title if not track.is_empty() else ""
@@ -122,6 +137,9 @@ func turn(event: InputEvent) -> bool:
 	if not (_in_car or _at_home) or _stations.is_empty():
 		return false
 	var step := 0
+	if _in_car and stereo > 0 and event.is_action_pressed("car_stereo"):
+		loud_wanted.emit(not _loud)
+		return true
 	if event.is_action_pressed("radio_prev"):
 		step = -1
 	elif event.is_action_pressed("radio_next"):
@@ -165,6 +183,14 @@ func _refresh() -> void:
 	_genre.text = str(s.get("genre", ""))
 	var tuned := _shown == _playing and not _track.is_empty()
 	_now.text = ("♪ " + _track) if tuned else "…"
+	_keys_loud.visible = stereo > 0 and _in_car
+	_style_label(
+		_keys_loud.get_child(1) as Label,
+		UiFonts.sans(),
+		6,
+		NeonPalette.NEON_YELLOW if _loud else NeonPalette.UI_TEXT_DIM
+	)
+	(_keys_loud.get_child(1) as Label).text = "laut" if _loud else "leise"
 	_logo_slot.add_theme_stylebox_override(
 		"panel",
 		NeonMenuStyle.box(

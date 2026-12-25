@@ -11,7 +11,7 @@ from PIL import Image
 
 ATLAS = Path("assets/textures/neon/signs.png")
 LIST = Path("resources/config/city_neon_signs.json")
-SIZE = 1024
+SIZE = 2048
 GAP = 2
 # In packing order: tall pictures first.
 KINDS = {"hoch": "blade", "tafel": "board", "dach": "roof", "quer": "band"}
@@ -28,6 +28,8 @@ HOUSES = {
 # A picture lit over most of its area would burn out and hide its text, so it glows weaker.
 FULL_SHARE = 0.5
 FULL_LEVEL = 0.5
+# How a dying letter behaves, in the order of the shader (0 = none).
+DYING = ["", "flackern", "fast_tot", "traege"]
 
 
 def level(picture: Image.Image) -> float:
@@ -48,6 +50,7 @@ def pack(folder: Path) -> None:
         if y + picture.height > SIZE:
             sys.exit(f"atlas full at {entry['datei']}")
         atlas.paste(picture, (x, y))
+        broken = entry.get("defekt")
         motifs.append(
             {
                 "name": Path(entry["datei"]).stem,
@@ -56,6 +59,7 @@ def pack(folder: Path) -> None:
                 "rect": [x, y, picture.width, picture.height],
                 "level": level(picture),
             }
+            | ({"dying": [DYING.index(broken["art"]), *broken["feld"]]} if broken else {})
         )
         x += picture.width + GAP
         row = max(row, picture.height)
