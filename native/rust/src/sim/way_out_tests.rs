@@ -102,19 +102,21 @@ fn one_after_the_other() {
 fn no_pile_behind_the_junction() {
     let mut sim = crossing();
     block(&mut sim);
-    add(&mut sim, 80, (2, -1), 2.3);
+    for (k, s) in [(0, 15.5), (1, 8.9), (2, 2.4)] {
+        add(&mut sim, 80 + k, (2, -1), s);
+    }
     add(&mut sim, 1, (0, 1), 48.0);
     let halt = |left| Stall { id: 80, left };
     sim.stalls.push(halt(700.0));
     run(&mut sim, &[], 650.0);
     let there = |sim: &TrafficSim| sim.drivers.iter().filter(|d| d.piece == 2).count();
-    assert_eq!((there(&sim), sim.way_out.used), (2, 1));
+    assert_eq!((there(&sim), sim.way_out.used), (4, 1));
     run(&mut sim, &[], 90.0);
     let mut on: Vec<f64> = (sim.drivers.iter().filter(|d| d.piece == 2))
         .map(|d| d.s)
         .collect();
     on.sort_by(f64::total_cmp);
-    assert_eq!(on.len(), 3);
+    assert_eq!(on.len(), 5);
     assert!(on.windows(2).all(|w| w[1] - w[0] > 6.0), "{on:?}");
 }
 

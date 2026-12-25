@@ -1,6 +1,7 @@
 extends RefCounted
 ## The run of `jam_player.gd`, loaded once the autoloads are there.
 
+const JamTight := preload("res://tools/dev/messung/jam_tight.gd")
 const DT := 0.1
 ## A car standing this long (s) is stuck; longer than any red light.
 const JAM := 60.0
@@ -33,6 +34,7 @@ var _places := {}
 var _stats := {"seen": 0.0, "long": 0, "told": 0, "jumps": 0, "pops": 0, "near": 0, "way": 0.0}
 var _most := 0
 var _shown := 0
+var _tight := JamTight.new()
 ## Second player, driving; the first one stands at the junction.
 var _guest := Vector3.INF
 ## Time (µs) the traffic took to compute.
@@ -197,6 +199,7 @@ func _way(from: int, to: int) -> PackedInt32Array:
 
 
 func _count(t: float) -> void:
+	_tight.look(_traffic.vehicles, t)
 	var all: PackedFloat64Array = _traffic.sim.call(&"lane_state")
 	for i: int in _traffic.vehicles.size():
 		var v := _traffic.vehicles[i]
@@ -276,6 +279,7 @@ func _sum_up() -> void:
 	)
 	var text := "SPIELERLAUF Sprünge %d, im Bild %d, unter 60 m %d, je über 60 s fest %d"
 	print(text % [_stats["jumps"], _stats["pops"], _stats["near"], _stats["told"]])
+	print("SPIELERLAUF ineinander %s" % _tight)
 	var lasting := _stands.keys().filter(func(v: Vehicle) -> bool: return _stands[v] > LASTING)
 	print("SPIELERLAUF am Ende über %.0f s fest: %d" % [LASTING, lasting.size()])
 	if _traffic.sim.has_method(&"ways_out"):
