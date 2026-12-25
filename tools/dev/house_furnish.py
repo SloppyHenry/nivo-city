@@ -6,7 +6,9 @@
 `house_furnish.json`: per house `teile` [piece, x, y, z, degrees, picture] on the ground floor
 (axes of the model file: y to the street, a piece at 0 degrees looks to +y) and `gaeste` [kind,
 x, y, degrees] for people who stand (`steh`) or sit in an armchair (`sofa`). Only the lists in
-the extras change, never the geometry. Run it again after a new export of a model: entries that
+the extras change, never the geometry. `etage` says which floor the pieces belong to (-1 = below
+the street, 0 without it) and `sitze` [x, y, z of the cushion, degrees] where people may sit
+down on the new pieces. A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model: entries that
 are there already stay single. Afterwards: import, tools/dev/karten/nachtleben_punkte.gd.
 """
 
@@ -34,16 +36,27 @@ def guest(kind: str, x: float, y: float, turn: float, like: dict | None) -> dict
 
 
 def furnish(extras: dict, wish: dict) -> None:
+    level = wish.get("etage", 0)
     pieces = json.loads(extras["einrichtung_json"])
     for piece, x, y, z, turn, *picture in wish["teile"]:
         if piece not in pieces["teile"]:
             pieces["teile"].append(piece)
-        row = [pieces["teile"].index(piece), 0, x, y, z, float(turn), *picture]
+        row = [pieces["teile"].index(piece), level, x, y, z, float(turn), *picture]
         if row not in pieces["orte"]:
             pieces["orte"].append(row)
     extras["einrichtung_json"] = json.dumps(pieces, ensure_ascii=False)
-    night = json.loads(extras["nachtleben_json"])
     seats = json.loads(extras["plaetze_json"])
+    for x, y, z, turn in wish.get("sitze", []):
+        seat = {"art": "sitz", "e": level, "x": x, "y": y, "z": z, "grad": float(turn)}
+        if seat not in seats:
+            seats.append(seat)
+    extras["plaetze_json"] = json.dumps(seats, ensure_ascii=False, separators=(",", ":"))
+    if wish.get("gaeste"):
+        invite(extras, wish, seats)
+
+
+def invite(extras: dict, wish: dict, seats: list) -> None:
+    night = json.loads(extras["nachtleben_json"])
     like = next((g for g in night["aussen"] if g["art"] == "steh"), None)
     for kind, x, y, turn in wish["gaeste"]:
         person = guest(kind, x, y, turn, like)
@@ -74,4 +87,4 @@ if __name__ == "__main__":
     wishes = json.loads(Path(__file__).with_suffix(".json").read_text())
     for house, wish in wishes.items():
         rewrite(REPO / "assets/models" / f"{house}.glb", wish)
-        print(house, len(wish["teile"]), "pieces,", len(wish["gaeste"]), "people")
+        print(house, len(wish["teile"]), "pieces,", len(wish.get("gaeste", [])), "people")

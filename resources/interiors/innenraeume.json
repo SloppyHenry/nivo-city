@@ -18,6 +18,11 @@
 			{"name": "eingang_rechts", "x": -2.25, "z": 0.0, "richtung": [0, -1]}
 		]
 	},
+	"freizeit/bowlingcenter": {
+		"art": "lokal",
+		"ganz": true,
+		"tueren": [{"name": "eingang", "x": 0.0, "z": 0.0, "richtung": [0, 1]}]
+	},
 	"innen/justiz/polizeiwache": {
 		"art": "dienst",
 		"ganz": true,
