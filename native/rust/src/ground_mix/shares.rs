@@ -130,14 +130,14 @@ impl Map {
         let shore = smoothstep(0.55, 0.8, near + (spot - 0.5) * 0.12);
         let meadow = 1.0 - soil[0] - soil[1] - soil[2];
         let mut w = [
-            meadow + soil[1] * 0.45 + soil[2] * 0.1,
-            soil[0] * 0.95 + soil[1] * 0.55 + soil[2] * 0.3,
+            meadow + soil[1] * 0.5 + soil[2] * 0.1,
+            soil[0] * 0.95 + soil[1] * 0.5 + soil[2] * 0.3,
             soil[2] * 0.7,
             0.0,
         ];
         w[1] += smoothstep(0.62, 0.8, spot) * 0.5 + smoothstep(0.03, 0.12, s.steep) * 0.75;
         w[2] += smoothstep(35.0, 110.0, s.y + (broad - 0.5) * 40.0) * 0.9;
-        let side = [w[0] * 0.55, 0.8, 0.25, 0.0];
+        let side = [w[0] * 0.7, 0.7, 0.25, 0.0];
         let bank = [0.0, 0.1, 0.45 + s.steep, 0.75 - s.steep];
         for i in 0..4 {
             w[i] = mix(mix(w[i], side[i], way * 0.8), bank[i], shore).max(0.0);

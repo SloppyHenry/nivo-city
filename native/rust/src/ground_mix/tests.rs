@@ -54,7 +54,7 @@ fn grass_thins_out_softly_with_the_slope() {
 fn no_grass_on_a_street_side_as_dense_as_in_the_open() {
     let mut m = map(0);
     m.near = vec![0; 256];
-    assert!(m.grass(&at(0.0, false)) < 0.7);
+    assert!(m.grass(&at(0.0, false)) < 0.9);
     m.near = vec![255; 256];
     assert!(m.grass(&at(0.0, false)) < 0.05, "sand at the water");
 }

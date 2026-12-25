@@ -30,11 +30,16 @@ global uniform vec4 weather;
 
 // Render layers of the cameras behind the mirrored pictures (CityMirror.SEEN).
 const uint MIRROR_LAYERS = 0x7FFFu;
+const int EARTH = 1;
 const int GRAVEL = 2;
 const int SAND = 3;
 const int ROCK = 4;
 const float TOP_METERS = 4.0;
 const float SIDE_METERS = 8.0;
+// Earth: this much finer than the other patterns, and the share of its contrast and relief that
+// is left. As drawn its lumps are as large and clear as cobblestones.
+const float EARTH_FINE = 1.9;
+const float EARTH_CONTRAST = 0.5;
 // Share of the pattern height in the contest of two patterns, and width of the rim.
 const float LIFT = 0.55;
 const float EDGE = 0.05;
@@ -102,14 +107,22 @@ Spots ground_spots(vec3 n, float spot) {
 	return s;
 }
 
+// Pattern or relief of a kind: rock from the side, all others from above.
+vec4 read_kind(sampler2DArray map, Spots s, int kind) {
+	if (kind == ROCK) {
+		return layer(map, kind, s.variant, s.side_grad, s.side);
+	}
+	float fine = kind == EARTH ? EARTH_FINE : 1.0;
+	return layer(map, kind, s.variant, s.top_grad * fine, s.top * fine);
+}
+
 // Relief of a pattern as slope in world space.
 vec3 ground_relief(Spots s, int kind) {
+	vec2 t = read_kind(ground_normals, s, kind).rg * 2.0 - 1.0;
 	if (kind == ROCK) {
-		vec2 t = layer(ground_normals, kind, s.variant, s.side_grad, s.side).rg * 2.0 - 1.0;
 		return s.along * t.x + s.up * t.y;
 	}
-	vec2 t = layer(ground_normals, kind, s.variant, s.top_grad, s.top).rg * 2.0 - 1.0;
-	return vec3(t.x, 0.0, -t.y);
+	return vec3(t.x, 0.0, -t.y) * (kind == EARTH ? EARTH_CONTRAST : 1.0);
 }
 
 // Colors of the three candidates (the third is the rock) from the patterns; the higher block wins.
@@ -121,9 +134,10 @@ Ground mix_patterns(vec3 n, ivec3 kind, vec3 share, float spot) {
 	for (int i = 0; i < 3; i++) {
 		// A pattern that cannot win anywhere is not read at all.
 		if (share[i] + LIFT + EDGE > best) {
-			c[i] = i == 2
-				? layer(ground_patterns, kind[i], s.variant, s.side_grad, s.side)
-				: layer(ground_patterns, kind[i], s.variant, s.top_grad, s.top);
+			c[i] = read_kind(ground_patterns, s, kind[i]);
+			if (kind[i] == EARTH) {
+				c[i] = mix(vec4(ground_mean[EARTH], 0.5), c[i], EARTH_CONTRAST);
+			}
 			lift[i] = share[i] + LIFT * c[i].a;
 		}
 	}
