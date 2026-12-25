@@ -42,6 +42,16 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_2a2836__moebel_stahl_gebuerstet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2a2836__moebel_stahl_gebuerstet.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2a2836__moebel_stahl_gebuerstet.tres"
+},
+"vx_8f919c__moebel_stahl_gebuerstet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8f919c__moebel_stahl_gebuerstet.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8f919c__moebel_stahl_gebuerstet.tres"
+},
 "vx_etiketten": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/labels.tres",
