@@ -4007,27 +4007,27 @@
 				"height": 9.0,
 				"rect": [
 					-2.12,
-					-5.25,
+					-5.5,
 					4.25,
-					10.75
+					11.0
 				]
 			},
 			"ortsbau/reihenhaus_schmal_b": {
 				"height": 9.0,
 				"rect": [
 					-2.5,
-					-5.75,
+					-6.0,
 					5.0,
-					11.75
+					12.0
 				]
 			},
 			"ortsbau/zeilenbau_riegel": {
 				"height": 9.0,
 				"rect": [
 					-15.0,
-					-4.75,
+					-5.0,
 					30.0,
-					9.75
+					10.0
 				]
 			},
 			"parken/park_garage_modern_nivo": {
