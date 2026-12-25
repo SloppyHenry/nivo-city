@@ -12612,6 +12612,37 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"flughafen/xxl_mod_landebahn_schwelle_27": {
+			"aabb": [
+				-17.0,
+				-0.44999998807907104,
+				-24.0,
+				34.0,
+				0.574999988079071,
+				48.0
+			],
+			"foot": [
+				[
+					-17.0,
+					-24.0
+				],
+				[
+					17.0,
+					-24.0
+				],
+				[
+					17.0,
+					24.0
+				],
+				[
+					-17.0,
+					24.0
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"flughafen/xxl_mod_rollweg_24m": {
 			"aabb": [
 				-10.0,

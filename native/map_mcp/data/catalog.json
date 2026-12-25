@@ -448,6 +448,7 @@
 					"flughafen/xxl_mod_hochstrasse_auffahrt",
 					"flughafen/xxl_mod_landebahn_48m",
 					"flughafen/xxl_mod_landebahn_schwelle",
+					"flughafen/xxl_mod_landebahn_schwelle_27",
 					"flughafen/xxl_mod_rollweg_24m",
 					"flughafen/xxl_mod_rollweg_kreuzung",
 					"flughafen/xxl_mod_vorfeld_24m",
@@ -2324,6 +2325,15 @@
 				]
 			},
 			"flughafen/xxl_mod_landebahn_schwelle": {
+				"height": 0.57,
+				"rect": [
+					-17.0,
+					-24.0,
+					34.0,
+					48.0
+				]
+			},
+			"flughafen/xxl_mod_landebahn_schwelle_27": {
 				"height": 0.57,
 				"rect": [
 					-17.0,
