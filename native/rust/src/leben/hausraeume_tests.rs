@@ -1,4 +1,5 @@
 use super::super::einrichtung::{anwenden, lesen};
+use super::super::moebel_katalog as kat;
 use super::*;
 use serde_json::{Value, json};
 
@@ -189,6 +190,32 @@ fn pictures_hang_beside_the_windows() {
             assert!(!verdeckt(&r.loecher, &p));
         }
     }
+}
+
+/// Every piece goes in although the storage is full, nothing becomes money; reading it again
+/// leaves all of it there.
+#[test]
+fn a_full_storage_takes_the_whole_house() {
+    use super::super::moebel_lager::{MAX_ANZAHL, MAX_POSTEN};
+    let mut alt = alter_stand();
+    let mut voll = vec![json!({"teil": "stuhl_holz", "farbe": "standard", "anzahl": MAX_ANZAHL})];
+    for i in 1..MAX_POSTEN {
+        voll.push(json!({"teil": "stuhl_billig", "farbe": format!("#{i:06x}"), "anzahl": 1}));
+    }
+    alt["lager"]["anna"] = json!(voll);
+    alt["eintraege"][schluessel(HAUS)]["wand"] = json!("wand_spilunke");
+    alt["eintraege"][schluessel(HAUS)]["waende"] = json!([]);
+    let vorher = MAX_ANZAHL + MAX_POSTEN as i64 - 1;
+    let w = lesen(&alt);
+    assert_eq!(stueckzahl(&w, "anna"), vorher + menge(&alt) as i64);
+    let u = &w.umstellung[&schluessel(HAUS)];
+    assert_eq!(
+        (u.moebel, u.geld),
+        (menge(&alt), 0),
+        "no money for furniture"
+    );
+    let noch = lesen(&json!(w));
+    assert_eq!(noch, w);
 }
 
 /// Rooms and furniture in the model do not open a house: without a place on the list it keeps its

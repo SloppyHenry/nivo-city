@@ -95,6 +95,32 @@ func test_new_rooms_send_the_furniture_into_the_storage_once() -> void:
 	assert_true(HouseHome.news({"moebel": 5}, "en").contains("storage"))
 
 
+## The server moves a whole house into a storage that is full already, and keeps it there.
+func test_a_full_storage_takes_the_furniture_on_the_server() -> void:
+	if not HomeRules.available():
+		return
+	var pieces := []
+	for i: int in 5:
+		pieces.append({"uid": "m%d" % i, "teil": "stuhl_holz", "x": i * 0.7, "y": 0.05, "z": 1.0})
+	var old := {"typ": "wohnung:%s~8.0x12.0" % HOUSE, "masse": 2, "rev": 3, "moebel": pieces}
+	var full := [{"teil": "stuhl_holz", "farbe": "standard", "anzahl": 99}]
+	for i: int in range(1, 300):
+		full.append({"teil": "stuhl_billig", "farbe": "#%06x" % i, "anzahl": 1})
+	var core := _core()
+	core.record("anna").leben["eigentum"][0]["adresse"] = HOUSE
+	core.homes_state = HomeRules.sanitize(
+		{"eintraege": {"anna|" + HOUSE: old}, "lager": {"anna": full}}
+	)
+	var cash := core.record("anna").wallet.cash
+	for id: int in [2, 3]:
+		var fetch := HomeMessage.fetch(id, "anna", "anna")
+		fetch["adresse"] = HOUSE
+		core.handle(fetch)
+		assert_eq(_stored(core), 99 + 299 + 5, "every piece is in the storage")
+		core.homes_state = HomeRules.sanitize(JSON.parse_string(JSON.stringify(core.homes_state)))
+	assert_eq(core.record("anna").wallet.cash, cash, "no money instead of furniture")
+
+
 static func _stored(core: ServerCore) -> int:
 	var sum := 0
 	for d: Dictionary in (core.homes_state.get("lager", {}) as Dictionary).get("anna", []):

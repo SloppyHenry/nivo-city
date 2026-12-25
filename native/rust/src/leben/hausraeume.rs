@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 
 use super::einrichtung::{self as e, WohnungStand, Wohnungen};
 use super::einrichtung_fenster::Loch;
-use super::moebel_katalog::{self as kat, BODEN_Y, RaumSpec};
+use super::moebel_katalog::{BODEN_Y, RaumSpec};
 use super::moebel_lager as lager;
 use super::wohnung_raum::{self, PREFIX, Sperren, TYP_MARKE};
 use crate::interior::ausblick::{self, Ausblick};
@@ -269,15 +269,13 @@ fn nur_umgezogen(alt: &str, neu: &str) -> bool {
     gleich(alt).is_some() && gleich(alt) == gleich(neu)
 }
 
-/// Empties `stand` into the storage `l`; what the full storage does not take is paid.
+/// Empties `stand` into the storage `l`, however full it is; walls and wallpapers are paid.
 fn ausraeumen(stand: &WohnungStand, l: &mut lager::Lager) -> Umstellung {
     let mut geld = stand.waende.iter().map(e::wand_preis).sum::<i64>();
     geld += stand.abriss.len() as i64 * e::ABRISS_PREIS;
     geld += super::einrichtung_flaechen::bezahlt(stand);
     for m in &stand.moebel {
-        if !lager::legen(l, &m.teil, &m.farbe, 1) {
-            geld += kat::moebel_by_id(&m.teil).map_or(0, |d| d.preis);
-        }
+        lager::einlagern_vom_umzug(l, &m.teil, &m.farbe, 1);
     }
     Umstellung {
         moebel: stand.moebel.len(),
