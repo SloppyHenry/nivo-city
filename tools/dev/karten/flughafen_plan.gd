@@ -55,7 +55,7 @@ const TAKEN := [true, true, false, true, true, true]
 const STAND_STEP := 31.0
 const STAND_OFF := 31.745
 const HALL_HALF := 6.75
-const MASTS := [[-168.0, -20.0], [-150.0, 24.0], [46.0, -84.0], [46.0, 24.0], [168.0, -84.0]]
+const MASTS := [[-168.0, -20.0], [-150.0, 24.0], [72.0, -66.0], [46.0, 24.0], [168.0, -84.0]]
 ## Fence between the airfield and everything else, open at two gates.
 const FENCES := [
 	[[-318, 54], [-318, -176], [318, -176], [318, 36], [254, 36]],
