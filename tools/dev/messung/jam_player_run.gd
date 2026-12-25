@@ -274,6 +274,8 @@ func _sum_up() -> void:
 	)
 	var text := "SPIELERLAUF Sprünge %d, im Bild %d, unter 60 m %d, je über 60 s fest %d"
 	print(text % [_stats["jumps"], _stats["pops"], _stats["near"], _stats["told"]])
+	if _traffic.sim.has_method(&"ways_out"):
+		print("SPIELERLAUF Notausgang %d" % _traffic.sim.call(&"ways_out"))
 	var spots := _places.keys()
 	spots.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _places[a] > _places[b])
 	for spot: Vector3 in spots.slice(0, 4):
