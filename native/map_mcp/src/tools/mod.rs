@@ -3,6 +3,7 @@
 //! model can read and fix them.
 
 mod build;
+mod curve;
 mod edit;
 mod ground;
 mod inspect;
@@ -35,6 +36,7 @@ pub fn list() -> Vec<Value> {
     let mut v = maps::specs();
     v.extend(inspect::specs());
     v.extend(build::specs());
+    v.extend(curve::specs());
     v.extend(items::specs());
     v.extend(places::specs());
     v.extend(ground::specs());
@@ -50,6 +52,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> Value {
     let r = maps::call(s, name, args)
         .or_else(|| inspect::call(s, name, args))
         .or_else(|| build::call(s, name, args))
+        .or_else(|| curve::call(s, name, args))
         .or_else(|| items::call(s, name, args))
         .or_else(|| places::call(s, name, args))
         .or_else(|| ground::call(s, name, args))

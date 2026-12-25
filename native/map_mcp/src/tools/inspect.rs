@@ -29,7 +29,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "map_overview",
-            "Summary of an open map: size, bounds, counts, terrain heights, street length per class, network parts, subway.",
+            "Summary of an open map: size, bounds, counts, terrain heights, street length per class, network parts, subway, performance budget (houses, plants, street lights in percent of the limit; stay below 100).",
             json!({"map": p_map()}),
             &["map"],
         ),
@@ -53,7 +53,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "map_check",
-            "Run the editor's map check ('Bereit zum Spielen?': loose ends, separate network parts, steep streets, tight curves, houses without street or in water, start, stops, tunnels, zones, subway) plus houses on streets, overlapping houses and unknown models. ready = no errors.",
+            "Run the editor's map check ('Bereit zum Spielen?': loose ends, separate network parts, steep streets, tight curves, houses without street or in water, start, stops, tunnels, zones, subway) plus houses on streets, overlapping houses and unknown models. ready = no errors. 'budget' shows how full the map is.",
             json!({"map": p_map(), "limit": {"type": "integer", "description": "Findings listed (default 60)."}}),
             &["map"],
         ),
@@ -179,7 +179,7 @@ pub fn overview(m: &Map) -> Value {
             "green_areas": m.sub("gruen", "flaechen").len(), "stops": m.list("haltepunkte").len(),
             "zones": m.list("zonen").len(), "places": m.list("orte").len(), "starts": m.list("starts").len() + 1, "props": m.list("props").len()},
         "options": crate::options::current(m), "street_length_m": lengths, "terrain": terrain,
-        "subway": subway, "check": {"errors": errors, "hints": findings.len() - errors},
+        "subway": subway, "budget": crate::budget::measure(m), "check": {"errors": errors, "hints": findings.len() - errors},
     })
 }
 
@@ -268,7 +268,7 @@ fn network(m: &Map, a: &Value) -> Out {
     let ss: Vec<Value> = m.list("segmente").iter()
         .filter(|s| b.is_none_or(|b| polyline(s, &nodes).iter().any(|p| inside(b, *p))))
         .map(|s| json!({"id": id(s), "a": s["a"], "b": s["b"], "class": s["class"], "kind": s["kind"], "name": s["name"],
-            "length": geo::length(&polyline(s, &nodes)).round(), "bauart": s.get("bauart"), "points": s["points"].as_array().map_or(0, Vec::len)}))
+            "length": geo::length(&polyline(s, &nodes)).round(), "bauart": s.get("bauart"), "portal": s.get("portal_stil"), "points": s["points"].as_array().map_or(0, Vec::len)}))
         .collect();
     text(json!({"nodes": ns, "segments": ss}))
 }
@@ -284,7 +284,7 @@ fn check_tool(m: &Map, a: &Value) -> Out {
     let mut sorted: Vec<&check::Finding> = f.iter().collect();
     sorted.sort_by_key(|x| x.severity != "fehler");
     text(
-        json!({"ready": errors == 0, "errors": errors, "hints": f.len() - errors, "by_kind": counts,
+        json!({"ready": errors == 0, "errors": errors, "hints": f.len() - errors, "by_kind": counts, "budget": crate::budget::measure(m),
         "findings": sorted.iter().take(limit).map(|x| x.json()).collect::<Vec<_>>()}),
     )
 }

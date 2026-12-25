@@ -66,7 +66,7 @@ pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
     })
 }
 
-fn street(a: &Value, pts: Vec<P>, class: &str, name: String) -> Result<NewStreet, String> {
+pub fn street(a: &Value, pts: Vec<P>, class: &str, name: String) -> Result<NewStreet, String> {
     let kind = s_or(a, "kind", "strasse").to_string();
     if !matches!(kind.as_str(), "strasse" | "parkweg" | "gleis") {
         return Err(format!("kind {kind}: strasse, parkweg or gleis"));
@@ -122,7 +122,7 @@ fn heights(a: &Value, n: usize) -> Result<Vec<Option<f32>>, String> {
         .collect()
 }
 
-fn added(r: &Added) -> Value {
+pub fn added(r: &Added) -> Value {
     let m = |v: f32| f64::from(v).round();
     json!({"segments": r.segments, "new_nodes": r.nodes, "junctions": r.junctions,
         "passes_over_or_under": r.over,

@@ -6,6 +6,7 @@
 //! Usage: `nivo-map-mcp [--maps-dir <dir>] [--game-dir <repo>]` (see `docs/tech/MAP_MCP.md`).
 
 mod brush;
+mod budget;
 mod catalog;
 mod change;
 mod check;
@@ -28,6 +29,7 @@ mod ship;
 mod shore;
 mod store;
 mod street_add;
+mod street_curve;
 mod street_edit;
 mod street_line;
 mod street_round;
@@ -126,6 +128,7 @@ mod map_check {
 #[allow(dead_code, clippy::all)]
 #[path = "../../rust/src/alignment"]
 mod alignment {
+    pub mod design;
     pub mod element;
     pub mod fit;
 }
