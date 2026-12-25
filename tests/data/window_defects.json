@@ -200,7 +200,7 @@
 	"fahrzeughandel/schrottplatz": {"stand":"c8ad6f2789190b2f"},
 	"fahrzeughandel/werkstatt": {"stand":"6c7f519b949bbb1a","teils":4},
 	"freizeit/autokino": {"nur_innen":2,"ohne_raum":3,"stand":"74c03fafbd48624f"},
-	"freizeit/bowlingcenter": {"stand":"cbc339cac0e23c61"},
+	"freizeit/bowlingcenter": {"stand":"7dd2e2bf59133df8"},
 	"freizeit/boxhalle": {"stand":"9dc8c2e0789867a6"},
 	"freizeit/fitnessstudio": {"ohne_raum":2,"sprossen":2,"stand":"b124a32c56c64631","zu":1},
 	"freizeit/hallenbad": {"groesse":4,"ohne_raum":2,"sprossen":6,"stand":"68d738acd7d39f44","teils":4},
