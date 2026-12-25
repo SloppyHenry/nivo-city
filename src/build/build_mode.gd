@@ -229,6 +229,8 @@ func _set_play_hud(on: bool) -> void:
 	var mm := _world.find_child("Minimap", true, false) as CanvasItem
 	if mm != null:
 		mm.visible = on
+	if on:
+		BuildCityMap.refresh(self)
 
 
 func toggle_plan() -> void:

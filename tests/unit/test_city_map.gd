@@ -43,6 +43,18 @@ func test_reads_a_plan_without_a_map_file() -> void:
 	assert_true(CityMapData.of(StreetPlanData.new()).city == null, "leere Karte ohne Netz")
 
 
+func test_edited_map_keeps_the_marks_of_the_game() -> void:
+	var old := CityMapData.of(_plan())
+	old.add_spots(&"taxi", [{"x": 5, "z": 6}])
+	old.add_spots(&"metro", [{"x": 7, "z": 8, "name": "U1"}])
+	var plan := _plan()
+	plan.roads.append(_road(StreetGraph.Class.LANE, "Neu", Vector3.ZERO, Vector3(0, 0, 700)))
+	var fresh := BuildCityMap.renewed(old, plan, null, null)
+	assert_eq(fresh.streets.size(), 4)
+	assert_eq(fresh.bounds.end.y, 700.0)
+	assert_eq(fresh.places.size(), 1, "Taxistand bleibt, U-Bahn kommt aus der Karte")
+
+
 func test_bridges_and_tunnels_leave_the_plain_streets() -> void:
 	var plan := _plan()
 	plan.roads[0].forced = StreetKind.BRIDGE
