@@ -14,6 +14,10 @@ const OPEN: Array[String] = [
 	"altstadt/haus_hoch",
 	"altstadt/haus_mansard",
 	"altstadt/haus_schmal",
+	"hinterhoefe/hinterhaus",
+	"villen/villa_artdeco",
+	"villen/villa_backstein",
+	"villen/villa_modern",
 ]
 
 
@@ -49,6 +53,18 @@ func test_only_the_houses_on_the_list_are_open() -> void:
 	open.sort()
 	assert_eq(open, OPEN)
 	assert_eq(HouseDoors.open_models(), OPEN)
+
+
+## The villas were shut until it was decided to open them: one walks in and buys them whole.
+func test_the_villas_are_open_and_for_sale() -> void:
+	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FlatDoors.UNITS))
+	var catalog := InteriorCatalog.load_file()
+	for villa: Array in [["artdeco", 3], ["backstein", 2], ["modern", 2]]:
+		var key := "villen/villa_" + str(villa[0])
+		assert_true(InteriorSites.houses().has(key) and catalog.has(key), key + " ist betretbar")
+		assert_true(FlatDoors.is_house(catalog.entry(key), key), key + " ist ein ganzes Haus")
+		assert_eq(FlatDoors.house_levels(key), villa[1], key)
+		assert_true(units.has(key), key + " ist verkäuflich")
 
 
 func test_the_pets_at_home_sit_in_the_house() -> void:

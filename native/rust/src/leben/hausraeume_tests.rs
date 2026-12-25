@@ -5,8 +5,8 @@ use serde_json::{Value, json};
 
 const HAUS: &str = "altstadt/haus_fachwerk@10,20#0.3";
 
-/// Rooms and furniture of its own, but nobody opened it.
-const ZU: &str = "hinterhoefe/hinterhaus";
+/// Sold whole as well, but nobody opened it.
+const ZU: &str = "haeuser/stadthaus_wohnen";
 
 /// The table with a house in it that is not on the list.
 pub(super) fn mit_fremdem(mut alle: BTreeMap<String, Vec<Etage>>) -> BTreeMap<String, Vec<Etage>> {
@@ -172,24 +172,35 @@ fn the_house_itself_stays_as_it_is() {
 #[test]
 fn pictures_hang_beside_the_windows() {
     use super::super::einrichtung_fenster::{Raum, verdeckt};
-    let def = kat::moebel_by_id("wandbild_billig").unwrap();
+    // Between close windows only a narrow one hangs.
+    let bilder = ["wandbild_billig", "plakat_rahmen"];
+    let mut ohne = Vec::new();
     for modell in FREIGEGEBEN {
         let etagen = &haeuser()[modell];
         for n in 0..etagen.len() {
             let typ = typ_von(&format!("{modell}@1,2#0.{}+{n}", etagen.len())).unwrap();
             let r = Raum::von(&typ);
             assert!(r.loecher.iter().any(|l| l.hoehe[0] > 0.2), "{typ}: windows");
-            let bild: super::super::einrichtung::Stueck =
-                super::super::einrichtung::lesen_stueck(&json!({
-                    "uid": "m1", "teil": "wandbild_billig", "x": 0.0, "y": 1.5, "z": 0.0,
-                    "wand": "-x",
+            let p = bilder.iter().find_map(|teil| {
+                let bild = super::super::einrichtung::lesen_stueck(&json!({
+                    "uid": "m1", "teil": teil, "x": 0.0, "y": 1.5, "z": 0.0, "wand": "-x",
                 }))
                 .unwrap();
-            let p = r.haengen(&bild, def, &[]);
-            let p = p.unwrap_or_else(|| panic!("{typ}: no wall for a picture"));
-            assert!(!verdeckt(&r.loecher, &p));
+                r.haengen(&bild, kat::moebel_by_id(teil).unwrap(), &[])
+            });
+            match p {
+                Some(p) => assert!(!verdeckt(&r.loecher, &p)),
+                None => ohne.push(format!("{modell}+{n}")),
+            }
         }
     }
+    // Window bands from corner to corner; pictures only hang on outer walls.
+    let nur_fenster = [
+        "villen/villa_artdeco+1",
+        "villen/villa_artdeco+2",
+        "villen/villa_modern+1",
+    ];
+    assert_eq!(ohne, nur_fenster, "storeys without a wall for a picture");
 }
 
 /// Every piece goes in although the storage is full, nothing becomes money; reading it again
@@ -243,4 +254,38 @@ fn a_house_that_is_not_on_the_list_keeps_plan_and_furniture() {
     let erlaubt = wohnung_raum::einrichtbar(&leben, &adresse).unwrap();
     assert_eq!(erlaubt, format!("wohnung:{adresse}"), "the generated plan");
     assert!(wohnung_raum::einrichtbar(&leben, &format!("{adresse}+1")).is_err());
+}
+
+/// The owner's own furniture still finds a place: on every storey one large piece to lie or sit
+/// on goes in beside the furniture of the house.
+#[test]
+fn a_bed_or_a_large_sofa_fits_on_every_storey() {
+    let gross = [
+        "bett_doppel_solide",
+        "bett_einzel",
+        "sofa_3sitzer_grau",
+        "sofa_solide",
+    ];
+    let mut fehlt = Vec::new();
+    for modell in FREIGEGEBEN {
+        let etagen = haeuser()[modell].len();
+        for n in 0..etagen {
+            let adresse = format!("{modell}@1,2#0.{etagen}+{n}");
+            let typ = typ_von(&adresse).unwrap();
+            let r = raum(&typ).unwrap();
+            let passt = |teil: &str| {
+                (0..60 * 60 * 2).any(|i| {
+                    let x = r.breite * (f64::from(i / 2 % 60) / 59.0 - 0.5);
+                    let z = r.tiefe * (f64::from(i / 120) / 59.0 - 0.5);
+                    let a = json!({"art": "setzen", "teil": teil, "x": x, "z": z, "rot": i % 2});
+                    let mut w = Wohnungen::default();
+                    anwenden(&mut w, &schluessel(&adresse), &typ, &a, 1_000_000).is_ok()
+                })
+            };
+            if !gross.iter().any(|t| passt(t)) {
+                fehlt.push(typ);
+            }
+        }
+    }
+    assert!(fehlt.is_empty(), "{fehlt:?}");
 }
