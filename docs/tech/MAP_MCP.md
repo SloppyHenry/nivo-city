@@ -52,7 +52,7 @@ Register it in the client, for example in a `.mcp.json`; use absolute paths:
 | Maps | `map_list`, `map_create`, `map_copy`, `map_open`, `map_save`, `map_undo` (also redo), `map_set` |
 | Look | `catalog`, `map_overview`, `map_region`, `terrain_profile`, `street_network`, `map_check`, `map_preview` (PNG) |
 | Terrain, water | `terrain_generate`, `terrain_brush`, `water_sea`, `water_river`, `water_lake`, `shore_wall`, `harbour_basin`, `dam`, `waterfall`, `water_remove` |
-| Streets | `street_add`, `street_grid`, `street_change`, `street_node_move`, `street_remove`, `roundabout_add`, `roundabout_remove` |
+| Streets | `street_add`, `street_curve`, `street_grid`, `street_change`, `street_node_move`, `street_remove`, `roundabout_add`, `roundabout_remove` |
 | Things | `houses_place`, `houses_along_street`, `zone_fill`, `plants_place`, `plants_scatter`, `plants_grow`, `green_area_add`, `furniture_place`, `furniture_along_street` |
 | Places | `stop_add`, `player_start_set`, `player_start_choose`, `zone_add`, `place_add`, `party_ship_moor` |
 | Subway | `metro_station_add`, `metro_station_change`, `metro_track_add`, `metro_line_set`, `metro_remove`, `metro_info` |
@@ -99,7 +99,10 @@ open. Stairs come up 9.4 m beside the axis, which fits the sidewalk of a `MAIN` 
 | All terrain brushes, ground types | `terrain_brush` | same kernels; a stroke is a list of points |
 | Sea, river, lake | `water_sea`, `water_river`, `water_lake` | same |
 | Shore wall, quay, basin, dam, waterfall | `shore_wall`, `harbour_basin`, `dam`, `waterfall` | same rules |
-| Streets, grid, heights, bridge, tunnel, track | `street_add`, `street_grid` | same rules; curves are given as points |
+| Streets, grid, heights, bridge, tunnel, track | `street_add`, `street_grid` | same rules |
+| Curve tool | `street_curve` | same exact arcs (`alignment`) and smallest radii |
+| Tunnel portal style | `street_change` (`portal`) | same |
+| Budget bar | `map_overview`, `map_check` (`budget`) | same limits; counts placed houses, not the generated ones of the bundled city |
 | Change type, move junction | `street_change`, `street_node_move` | same |
 | (none) | `roundabout_add` | only here: builds the ring the game knows from round squares |
 | Houses, swap | `houses_place`, `houses_along_street`, `items_change` | same snapping |

@@ -25,6 +25,7 @@ const TOOLS := {
 	"dam": "Staumauer bauen",
 	"waterfall": "Wasserfall bauen",
 	"street_add": "Straße bauen",
+	"street_curve": "Kurve bauen",
 	"street_grid": "Straßenraster bauen",
 	"street_remove": "Straße abreißen",
 	"street_change": "Straße ändern",

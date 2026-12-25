@@ -14,12 +14,13 @@ pub fn specs() -> Vec<Value> {
     vec![
         spec(
             "street_change",
-            "Change class, name or construction of streets that exist (segment ids from street_network or map_region, or every segment within 'radius' of x/z). The course stays.",
+            "Change class, name, construction or tunnel portals of streets that exist (segment ids from street_network or map_region, or every segment within 'radius' of x/z). The course stays.",
             json!({"map": p_map(), "segments": {"type": "array", "items": {"type": "integer"}},
                 "x": p_num("x"), "z": p_num("z"), "radius": p_num("m (default 5)"),
                 "class": p_enum("New street class; path classes turn it into a path.", &cls),
                 "name": p_str("New name (empty = none)."),
-                "bauart": p_enum("auto = back to automatic.", &["auto", "bruecke", "tunnel"])}),
+                "bauart": p_enum("auto = back to automatic.", &["auto", "bruecke", "tunnel"]),
+                "portal": p_enum("Look of the tunnel portals: beton (concrete), naturstein (natural stone), auto = by hill height. Only seen where the street is a tunnel.", &["auto", "beton", "naturstein"])}),
             &["map"],
         ),
         spec(
@@ -132,9 +133,10 @@ fn street_change(m: &mut Map, a: &Value) -> Result<Value, String> {
         class: get("class"),
         name: get("name"),
         bauart: get("bauart"),
+        portal: get("portal"),
     };
-    if c.class.is_none() && c.name.is_none() && c.bauart.is_none() {
-        return Err("give class, name or bauart".into());
+    if c.class.is_none() && c.name.is_none() && c.bauart.is_none() && c.portal.is_none() {
+        return Err("give class, name, bauart or portal".into());
     }
     let ids = segments(m, a)?;
     Ok(json!({"changed": street_edit::change(m, &ids, &c)?}))

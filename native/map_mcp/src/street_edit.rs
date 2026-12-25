@@ -20,6 +20,8 @@ pub struct Change<'a> {
     pub name: Option<&'a str>,
     /// `auto`, `bruecke` or `tunnel`.
     pub bauart: Option<&'a str>,
+    /// `auto`, `beton` or `naturstein` (`TunnelPortal`).
+    pub portal: Option<&'a str>,
 }
 
 fn hand(seg: &Value) -> bool {
@@ -39,6 +41,11 @@ pub fn change(map: &mut Map, ids: &[i64], c: &Change) -> Result<usize, String> {
         .is_some_and(|b| !matches!(b, "auto" | "bruecke" | "tunnel"))
     {
         return Err("bauart: auto, bruecke or tunnel".into());
+    }
+    if c.portal
+        .is_some_and(|p| !matches!(p, "auto" | "beton" | "naturstein"))
+    {
+        return Err("portal: auto, beton or naturstein".into());
     }
     let mut n = 0;
     for s in map.list_mut("segmente") {
@@ -64,6 +71,15 @@ pub fn change(map: &mut Map, ids: &[i64], c: &Change) -> Result<usize, String> {
             }
             Some(b) => {
                 o.insert("bauart".into(), json!(b));
+            }
+            None => {}
+        }
+        match c.portal {
+            Some("auto") => {
+                o.remove("portal_stil");
+            }
+            Some(p) => {
+                o.insert("portal_stil".into(), json!(p));
             }
             None => {}
         }
