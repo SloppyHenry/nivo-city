@@ -15,8 +15,17 @@ const MEANS: PackedVector3Array = [
 	Vector3(0.1516, 0.1094, 0.0562),
 	Vector3(0.1395, 0.1122, 0.0773),
 ]
-## Brightness of the kinds against each other (all patterns are equally bright).
-const TINTS: PackedFloat32Array = [0.85, 0.82, 1.15, 1.6, 1.12]
+## Tint of the kinds against each other (all patterns are equally bright): greener meadow,
+## darker earth, pale sand and rock.
+const TINTS: PackedVector3Array = [
+	Vector3(0.62, 0.98, 0.95),
+	Vector3(0.72, 0.76, 0.8),
+	Vector3(1.05, 1.15, 1.25),
+	Vector3(1.5, 1.6, 1.6),
+	Vector3(1.1, 1.22, 1.35),
+]
+## Slope of the noise (per texture pixel) that fills its color channel.
+const NOISE_SLOPE := 0.08
 ## Nearness map: street, nothing, water.
 const WAY := 0
 const NOTHING := 128
@@ -40,6 +49,7 @@ static func dress(mat: ShaderMaterial, plain := false) -> void:
 	mat.set_shader_parameter(&"ground_tint", TINTS)
 	mat.set_shader_parameter(&"sea_color", NeonPalette.WATER.lightened(0.25))
 	mat.set_shader_parameter(&"moon_color", NeonPalette.MOON)
+	mat.set_shader_parameter(&"shade_color", NeonPalette.MOON.lerp(NeonPalette.WATER_SPARK, 0.5))
 	mat.set_shader_parameter(&"moon_dir", NightEnvironment.MOON_DIRECTION.normalized())
 	mat.set_meta(&"plain", plain)
 	_mats = _mats.filter(func(r: WeakRef) -> bool: return r.get_ref() != null)
@@ -120,9 +130,19 @@ static func _show_detail(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter(&"detail", level)
 
 
+## Puddle noise with its slope in green (x) and blue (y), so the shader gets both in one read.
 static func _noise_texture() -> ImageTexture:
-	if _noise == null:
-		var img := RoadTextures.puddle_texture().get_image()
-		img.generate_mipmaps()
-		_noise = ImageTexture.create_from_image(img)
+	if _noise != null:
+		return _noise
+	var src := RoadTextures.puddle_texture().get_image()
+	var n := src.get_width()
+	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	for y: int in n:
+		for x: int in n:
+			var dx := src.get_pixel((x + 1) % n, y).r - src.get_pixel((x + n - 1) % n, y).r
+			var dy := src.get_pixel(x, (y + 1) % n).r - src.get_pixel(x, (y + n - 1) % n).r
+			var slope := Vector2(dx, dy) * 0.25 / NOISE_SLOPE + Vector2(0.5, 0.5)
+			img.set_pixel(x, y, Color(src.get_pixel(x, y).r, slope.x, slope.y))
+	img.generate_mipmaps()
+	_noise = ImageTexture.create_from_image(img)
 	return _noise

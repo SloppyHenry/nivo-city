@@ -21,6 +21,8 @@ const JOINT_MIX: float = 0.35
 ## Mean color (linear) of the asphalt patterns, printed by tools/dev/bilder/ground_atlas.py.
 const PATTERN_MEAN := Vector3(0.0822, 0.0717, 0.0709)
 const PATTERN_METERS: float = 4.0
+## A little lighter than the old asphalt, or patches and cracks would drown in the black.
+const PATTERN_LIGHT: float = 1.6
 ## Eine Textur-Kachel in Metern.
 const ASPHALT_METERS: float = 2.3
 const TILE_METERS: float = 4.0
@@ -178,7 +180,7 @@ static func wet_asphalt(rng: RandomNumberGenerator) -> ShaderMaterial:
 		rng.randf()
 	var mat := ShaderMaterial.new()
 	mat.shader = ASPHALT_SHADER
-	var tone := NeonPalette.ASPHALT.srgb_to_linear()
+	var tone := NeonPalette.ASPHALT.srgb_to_linear() * PATTERN_LIGHT
 	mat.set_shader_parameter("ground_patterns", TerrainGround.PATTERNS)
 	mat.set_shader_parameter("ground_normals", TerrainGround.NORMALS)
 	mat.set_shader_parameter("pattern_mean", PATTERN_MEAN)

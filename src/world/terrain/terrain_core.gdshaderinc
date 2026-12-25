@@ -8,6 +8,7 @@
 // Layer = kind * 2 + variant; color with the height in alpha, and the relief (green up).
 uniform sampler2DArray ground_patterns : source_color, filter_nearest_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray ground_normals : filter_nearest_mipmap_anisotropic, repeat_enable;
+// Soft noise: red = value, green and blue = its slope along x and z (0.5 = level).
 uniform sampler2D ground_noise : hint_default_black, filter_linear_mipmap, repeat_enable;
 // Ground kind per cell (HeightField.Soil) and nearness (0 = street, 0.5 = nothing, 1 = water).
 uniform sampler2D ground_soil : hint_default_black, filter_nearest, repeat_disable;
@@ -18,12 +19,13 @@ uniform vec4 ground_rect = vec4(0.0);
 uniform int detail = 2;
 // Mean color (linear) and brightness of the kinds meadow, earth, gravel, sand, rock.
 uniform vec3 ground_mean[5];
-uniform float ground_tint[5];
+uniform vec3 ground_tint[5];
 uniform vec3 sea_color : source_color = vec3(0.28, 0.35, 0.4);
 uniform vec3 moon_color : source_color = vec3(0.91, 0.89, 1.0);
+uniform vec3 shade_color : source_color = vec3(0.55, 0.62, 0.95);
 uniform vec3 moon_dir = vec3(-0.54, 0.43, -0.72);
 // Brightness of the unlit ground: night * gain.
-uniform float night = 0.07;
+uniform float night = 0.22;
 uniform float gain = 2.6;
 // Extra color of the ground kinds, full from 12 m height (map editor); 0 = as painted.
 uniform float vivid = 0.0;
@@ -36,7 +38,6 @@ global uniform vec4 weather;
 
 // Render layers of the cameras behind the mirrored pictures (CityMirror.SEEN).
 const uint MIRROR_LAYERS = 0x7FFFu;
-const int EARTH = 1;
 const int GRAVEL = 2;
 const int SAND = 3;
 const int ROCK = 4;
@@ -44,7 +45,7 @@ const float TOP_METERS = 4.0;
 const float SIDE_METERS = 8.0;
 // Share of the pattern height in the contest of two patterns, and width of the rim.
 const float LIFT = 0.55;
-const float RIM = 0.05;
+const float EDGE = 0.05;
 // The patterns fade into their mean colors over this distance (m).
 const vec2 FADE = vec2(85.0, 120.0);
 
@@ -114,8 +115,8 @@ vec4 ground_shares(float steep, float broad, float spot, out float rock) {
 	// Bare spots, gravel on high ground, earth where the slope gets steeper.
 	w.y += smoothstep(0.62, 0.8, spot) * 0.5 + smoothstep(0.03, 0.12, steep) * 0.75;
 	w.z += smoothstep(35.0, 110.0, wpos.y + (broad - 0.5) * 40.0) * 0.9;
-	// Street sides: trodden earth with gravel. Banks: gravel, then sand at the water.
-	w = mix(w, vec4(w.x * 0.45, 0.65, 0.45, 0.0), way * 0.8);
+	// Street sides: trodden earth. Banks: gravel, then sand at the water.
+	w = mix(w, vec4(w.x * 0.55, 0.8, 0.25, 0.0), way * 0.8);
 	w = mix(w, vec4(0.0, 0.1, 0.45 + steep, 0.75 - steep), shore);
 	w = max(w, vec4(0.0));
 	rock = smoothstep(0.1, 0.24, steep + (spot - 0.5) * 0.1);
@@ -128,72 +129,91 @@ vec4 layer(sampler2DArray map, int kind, float variant, vec4 grad, vec2 uv) {
 	return textureGrad(map, vec3(uv, float(kind * 2) + variant), grad.xy, grad.zw);
 }
 
-// Colors of the three candidates from the patterns; the higher block wins.
-Ground mix_patterns(vec3 n, ivec3 kind, vec3 share, float spot) {
-	vec2 top = wpos.xz / TOP_METERS;
-	bool x_face = abs(n.x) > abs(n.z);
-	vec2 side = vec2(x_face ? wpos.z : wpos.x, -wpos.y) / SIDE_METERS;
-	vec4 top_grad = vec4(dFdx(wpos.xz), dFdy(wpos.xz)) / TOP_METERS;
+// Where the patterns are read: from above, and from the side for the rock.
+struct Spots {
+	vec2 top;
+	vec2 side;
+	vec4 top_grad;
+	vec4 side_grad;
+	bool x_face;
+	float variant;
+};
+
+Spots ground_spots(vec3 n, float spot) {
+	Spots s;
 	vec3 dx = dFdx(wpos);
 	vec3 dy = dFdy(wpos);
-	vec4 side_grad = vec4(x_face ? dx.z : dx.x, -dx.y, x_face ? dy.z : dy.x, -dy.y) / SIDE_METERS;
-	vec2 block = floor(wpos.xz / TOP_METERS * 128.0);
-	float grain = fract(sin(dot(block, vec2(41.3, 289.1))) * 43758.5453);
-	float variant = step(0.5, spot + (grain - 0.5) * 0.08);
+	s.x_face = abs(n.x) > abs(n.z);
+	s.top = wpos.xz / TOP_METERS;
+	s.top_grad = vec4(dx.xz, dy.xz) / TOP_METERS;
+	s.side = vec2(s.x_face ? wpos.z : wpos.x, -wpos.y) / SIDE_METERS;
+	s.side_grad = vec4(s.x_face ? dx.z : dx.x, -dx.y, s.x_face ? dy.z : dy.x, -dy.y) / SIDE_METERS;
+	float grain = fract(sin(dot(floor(s.top * 128.0), vec2(41.3, 289.1))) * 43758.5453);
+	s.variant = step(0.5, spot + (grain - 0.5) * 0.08);
+	return s;
+}
+
+// Relief of a pattern as slope in world space.
+vec3 ground_relief(Spots s, int kind) {
+	if (kind == ROCK) {
+		vec2 t = layer(ground_normals, kind, s.variant, s.side_grad, s.side).rg * 2.0 - 1.0;
+		return s.x_face ? vec3(0.0, t.y, t.x) : vec3(t.x, t.y, 0.0);
+	}
+	vec2 t = layer(ground_normals, kind, s.variant, s.top_grad, s.top).rg * 2.0 - 1.0;
+	return vec3(t.x, 0.0, -t.y);
+}
+
+// Colors of the three candidates (the third is the rock) from the patterns; the higher block wins.
+Ground mix_patterns(vec3 n, ivec3 kind, vec3 share, float spot) {
+	Spots s = ground_spots(n, spot);
 	float best = max(share.x, max(share.y, share.z));
 	vec4 c[3];
 	vec3 lift = vec3(-9.0);
 	for (int i = 0; i < 3; i++) {
 		// A pattern that cannot win anywhere is not read at all.
-		if (share[i] + LIFT + RIM > best) {
+		if (share[i] + LIFT + EDGE > best) {
 			c[i] = i == 2
-				? layer(ground_patterns, kind[i], variant, side_grad, side)
-				: layer(ground_patterns, kind[i], variant, top_grad, top);
+				? layer(ground_patterns, kind[i], s.variant, s.side_grad, s.side)
+				: layer(ground_patterns, kind[i], s.variant, s.top_grad, s.top);
 			lift[i] = share[i] + LIFT * c[i].a;
 		}
 	}
-	vec3 part = max(lift - max(lift.x, max(lift.y, lift.z)) + RIM, vec3(0.0));
+	vec3 part = max(lift - max(lift.x, max(lift.y, lift.z)) + EDGE, vec3(0.0));
 	part /= part.x + part.y + part.z;
 	Ground g;
 	g.albedo = vec3(0.0);
 	g.height = 0.0;
 	g.normal = n;
 	for (int i = 0; i < 3; i++) {
-		if (part[i] <= 0.0) {
-			continue;
-		}
-		g.albedo += c[i].rgb * ground_tint[kind[i]] * part[i];
-		g.height += c[i].a * part[i];
-		if (detail < 2) {
-			continue;
-		}
-		if (i == 2) {
-			vec2 t = layer(ground_normals, kind[i], variant, side_grad, side).rg * 2.0 - 1.0;
-			g.normal += (x_face ? vec3(0.0, t.y, t.x) : vec3(t.x, t.y, 0.0)) * part[i];
-		} else {
-			vec2 t = layer(ground_normals, kind[i], variant, top_grad, top).rg * 2.0 - 1.0;
-			g.normal += vec3(t.x, 0.0, -t.y) * part[i];
+		if (part[i] > 0.0) {
+			g.albedo += c[i].rgb * ground_tint[kind[i]] * part[i];
+			g.height += c[i].a * part[i];
+			g.normal += detail < 2 ? vec3(0.0) : ground_relief(s, kind[i]) * part[i];
 		}
 	}
 	g.normal = normalize(g.normal);
 	return g;
 }
 
-// Call in fragment() after the portal test (discard is only allowed there); view_dist = distance
-// to the camera, layers = CAMERA_VISIBLE_LAYERS. The mirrored pictures get the mean colors.
-Ground terrain_ground(vec4 col, float view_dist, uint layers) {
-	vec3 n = normalize(wnormal);
-	float steep = 1.0 - n.y;
-	float broad = texture(ground_noise, wpos.xz / 230.0).r;
-	float spot = texture(ground_noise, wpos.zx / 47.0).r;
-	float rock;
-	vec4 w = ground_shares(steep, broad, spot, rock);
-	int a = 0;
-	int b = 1;
-	if (w.y > w.x) {
-		a = 1;
-		b = 0;
+// Ribs and ledges of a rock face as slope in world space, seen from the side and in blocks.
+vec3 rock_ribs(vec3 n) {
+	if (n.y > 0.93) {
+		return vec3(0.0);
 	}
+	const float BLOCK = 0.75;
+	const float SPAN = 60.0;
+	bool x_face = abs(n.x) > abs(n.z);
+	vec2 at = vec2(x_face ? wpos.z : wpos.x, wpos.y);
+	vec2 dx = vec2(x_face ? dFdx(wpos.z) : dFdx(wpos.x), dFdx(wpos.y)) / SPAN;
+	vec2 dy = vec2(x_face ? dFdy(wpos.z) : dFdy(wpos.x), dFdy(wpos.y)) / SPAN;
+	vec2 slope = textureGrad(ground_noise, floor(at / BLOCK) * BLOCK / SPAN, dx, dy).gb - 0.5;
+	return (x_face ? vec3(0.0, slope.y, slope.x) : vec3(slope.x, slope.y, 0.0)) * 1.4;
+}
+
+// The two strongest of the four kinds seen from above, and the rock.
+ivec3 strongest(vec4 w) {
+	int a = w.y > w.x ? 1 : 0;
+	int b = 1 - a;
 	for (int i = GRAVEL; i <= SAND; i++) {
 		if (w[i] > w[a]) {
 			b = a;
@@ -202,8 +222,44 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 			b = i;
 		}
 	}
-	ivec3 kind = ivec3(a, b, ROCK);
-	vec3 share = vec3(w[a], w[b], rock);
+	return ivec3(a, b, ROCK);
+}
+
+vec3 mean_color(ivec3 kind, vec3 share) {
+	vec3 part = max(share - max(share.x, max(share.y, share.z)) + 0.3, vec3(0.0));
+	part /= part.x + part.y + part.z;
+	vec3 mean = vec3(0.0);
+	for (int i = 0; i < 3; i++) {
+		mean += ground_mean[kind[i]] * ground_tint[kind[i]] * part[i];
+	}
+	return mean;
+}
+
+// Broad patches against the visible repeat, paler ground higher up, extra color (vivid).
+vec3 broad_look(vec3 color, float broad, float spot) {
+	color *= mix(0.8, 1.2, broad) * mix(0.9, 1.1, spot);
+	color *= 1.0 + 0.4 * clamp(wpos.y / 120.0, 0.0, 1.0);
+	float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
+	color += (color - vec3(grey)) * vivid * clamp(wpos.y / 12.0, 0.0, 1.0);
+	return max(color, vec3(0.0));
+}
+
+// Call in fragment() after the portal test (discard is only allowed there); view_dist = distance
+// to the camera, layers = CAMERA_VISIBLE_LAYERS. The mirrored pictures get the mean colors.
+Ground terrain_ground(vec4 col, float view_dist, uint layers) {
+	vec3 n = normalize(wnormal);
+	float steep = 1.0 - n.y;
+	vec3 broad_at = texture(ground_noise, wpos.xz / 230.0).rgb;
+	vec3 spot_at = texture(ground_noise, wpos.zx / 47.0).rgb;
+	float broad = broad_at.r;
+	float spot = spot_at.r;
+	float rock;
+	vec4 w = ground_shares(steep, broad, spot, rock);
+	ivec3 kind = strongest(w);
+	// Hollows and ribs larger than the patterns: they keep hills readable from afar.
+	vec2 rough = (broad_at.gb - 0.5) * 0.9 + (spot_at.bg - 0.5) * 1.3;
+	n = normalize(n - vec3(rough.x, 0.0, rough.y) * (0.15 + 0.4 * steep + 0.6 * rock) - rock_ribs(n) * rock);
+	vec3 share = vec3(w[kind.x], w[kind.y], rock);
 	float far = layers == MIRROR_LAYERS || detail == 0 ? 1.0 : smoothstep(FADE.x, FADE.y, view_dist);
 	if (detail == 1) {
 		// Weak devices: only the strongest pattern.
@@ -217,22 +273,11 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 		g = mix_patterns(n, kind, share, spot);
 	}
 	if (far > 0.0) {
-		vec3 part = max(share - max(share.x, max(share.y, share.z)) + 0.3, vec3(0.0));
-		part /= part.x + part.y + part.z;
-		vec3 mean = vec3(0.0);
-		for (int i = 0; i < 3; i++) {
-			mean += ground_mean[kind[i]] * ground_tint[kind[i]] * part[i];
-		}
-		g.albedo = mix(g.albedo, mean, far);
+		g.albedo = mix(g.albedo, mean_color(kind, share), far);
 		g.normal = normalize(mix(g.normal, n, far));
 		g.height = mix(g.height, 0.5, far);
 	}
-	// Broad patches against the visible repeat, paler ground higher up.
-	g.albedo *= mix(0.8, 1.2, broad) * mix(0.9, 1.1, spot);
-	g.albedo *= 1.0 + 0.4 * clamp(wpos.y / 120.0, 0.0, 1.0);
-	float grey = dot(g.albedo, vec3(0.2126, 0.7152, 0.0722));
-	g.albedo += (g.albedo - vec3(grey)) * vivid * clamp(wpos.y / 12.0, 0.0, 1.0);
-	g.albedo = max(g.albedo, vec3(0.0));
+	g.albedo = broad_look(g.albedo, broad, spot);
 	// The mesh marks the flat sea with full steepness (COLOR.a) on a level normal.
 	g.sea = clamp(col.a - smoothstep(0.06, 0.2, steep), 0.0, 1.0);
 	return g;
@@ -242,13 +287,13 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 vec3 terrain_night(Ground g, vec3 eye) {
 	vec3 n = normalize(wnormal);
 	float moon = max(dot(g.normal, moon_dir), 0.0) / moon_dir.y;
-	float shade = (0.4 + 0.6 * min(moon, 2.4)) * (0.8 + 0.2 * n.y);
+	vec3 shade = shade_color * (0.25 + 0.2 * n.y) + moon_color * 0.62 * min(moon, 2.2);
 	shade *= mix(0.72, 1.2, g.height);
 	// Rain: darker ground, a cool sheen at a flat angle.
 	float wet = smoothstep(0.55, 1.0, weather.x);
-	vec3 color = g.albedo * moon_color * shade * mix(1.0, 0.6, wet);
+	vec3 color = g.albedo * shade * mix(1.0, 0.6, wet);
 	float flat_view = pow(1.0 - clamp(dot(g.normal, eye), 0.0, 1.0), 4.0);
 	float spark = pow(clamp(dot(reflect(-moon_dir, g.normal), eye), 0.0, 1.0), 24.0);
-	color += moon_color * wet * (flat_view * 0.03 + spark * 0.12);
+	color += moon_color * wet * (flat_view * 0.02 + spark * 0.08);
 	return mix(color * night * gain, sea_color * 0.2 * gain, g.sea);
 }

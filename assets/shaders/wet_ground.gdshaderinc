@@ -13,13 +13,22 @@ uniform sampler2DArray ground_normals : filter_nearest_mipmap_anisotropic, repea
 // Asphalt color divided by the mean color of the patterns, and their contrast.
 uniform vec3 pattern_gain = vec3(0.1);
 uniform vec3 pattern_mean = vec3(0.08);
-uniform float pattern_contrast = 1.7;
+uniform float pattern_contrast = 2.0;
+uniform float patched_contrast = 3.0;
+// Patches alone, without the speckle: how much darker or lighter and how much smoother or
+// rougher they are than in the pattern, so they show in the dark and in mirrored lights.
+uniform float patch_tone = 10.0;
+uniform float patch_gloss = 5.0;
+// Strength of the relief; more of it would break up the mirrored lights.
+uniform float relief = 0.3;
 // Share of the tiles with patches and cracks.
-uniform float patched_share = 0.2;
+uniform float patched_share = 0.22;
 // Beyond this distance (m) the relief is no longer read.
 uniform float relief_to = 30.0;
 const float PLAIN = 10.0;
 const float PATCHED = 12.0;
+// Difference to the mean that is still speckle.
+const float PATCH_FROM = 0.025;
 #else
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
 #endif
@@ -53,7 +62,8 @@ void vertex() {
 #ifdef ASPHALT_PATTERNS
 // Asphalt color at uv (tiles); t = relief as slope along uv. A tile has patches or not and is
 // turned half round at random; no patch crosses its border (tools/dev/bilder/ground_atlas.py).
-vec3 asphalt(vec2 uv, float view_dist, out vec2 t) {
+// tone = patch brighter (more) or darker (less) than the mean; dark ones shine more.
+vec3 asphalt(vec2 uv, float view_dist, out vec2 t, out float tone) {
 	vec2 tile = floor(uv);
 	float roll = fract(sin(dot(tile, vec2(12.99, 78.23))) * 43758.5453);
 	float side = fract(roll * 57.0) < 0.5 ? -1.0 : 1.0;
@@ -65,9 +75,16 @@ vec3 asphalt(vec2 uv, float view_dist, out vec2 t) {
 	t = vec2(0.0);
 	if (view_dist < relief_to) {
 		t = textureGrad(ground_normals, at, dx, dy).rg * 2.0 - 1.0;
-		t *= vec2(side, -side) * (1.0 - smoothstep(relief_to * 0.6, relief_to, view_dist));
+		t *= relief * (roll < patched_share ? 1.8 : 1.0) * vec2(side, -side) * (1.0 - smoothstep(relief_to * 0.6, relief_to, view_dist));
 	}
-	return max(pattern_mean + (c - pattern_mean) * pattern_contrast, vec3(0.0)) * pattern_gain;
+	float contrast = roll < patched_share ? patched_contrast : pattern_contrast;
+	tone = 0.0;
+	if (roll < patched_share) {
+		tone = textureLod(ground_patterns, at, 3.0).g / pattern_mean.g - 1.0;
+		tone = sign(tone) * max(abs(tone) - PATCH_FROM, 0.0);
+		c *= max(1.0 + tone * patch_tone, 0.2);
+	}
+	return max(pattern_mean + (c - pattern_mean) * contrast, vec3(0.0)) * pattern_gain;
 }
 #endif
 
@@ -80,7 +97,8 @@ void fragment() {
 	}
 #ifdef ASPHALT_PATTERNS
 	vec2 slope;
-	vec3 base = asphalt(uv / tile_meters, length(VERTEX), slope);
+	float tone;
+	vec3 base = asphalt(uv / tile_meters, length(VERTEX), slope, tone);
 	if (n.y >= 0.6 && slope != vec2(0.0)) {
 		vec3 rough = (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz;
 		NORMAL = normalize(NORMAL + rough);
@@ -106,6 +124,9 @@ void fragment() {
 		NORMAL = normalize(mix(NORMAL, sn, snow));
 	}
 	ROUGHNESS = mix(mix(0.8, wet_roughness, wet), puddle_roughness, puddle);
+#ifdef ASPHALT_PATTERNS
+	ROUGHNESS = clamp(ROUGHNESS + tone * patch_gloss, 0.12, 0.95);
+#endif
 	ROUGHNESS = mix(ROUGHNESS, 0.9, snow);
 	SPECULAR = specular_amount;
 }
