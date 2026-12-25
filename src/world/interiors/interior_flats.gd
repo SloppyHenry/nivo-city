@@ -266,30 +266,29 @@ func leave(body: Node3D) -> void:
 	busy = false
 
 
-## Number plates on the current floor in the colour of their owner: on the leaves of an
-## authored tower, on leaves of their own in a generated building.
+## Number plates on the current floor in the colour of their owner: on the leaves of the
+## model, on leaves of their own where it has none (generated buildings).
 func _decorate(r: InteriorRoom, house_id: String, doors: Array[Dictionary]) -> void:
-	var generated := r.model is InteriorGeneratedModel
+	var own := doors.any(func(d: Dictionary) -> bool: return not d.has("blatt"))
 	var holder_name := "Wohnungstueren%d" % r.current_floor
-	if generated and r.has_node(holder_name):
-		return
-	var holder := Node3D.new() if generated else null
+	var holder: Node3D = null
+	if own and not r.has_node(holder_name):
+		for n: Node in r.find_children("Wohnungstueren*", "", false, false):
+			n.queue_free()
+		holder = Node3D.new()
+		holder.name = holder_name
+		r.add_child(holder)
 	for d: Dictionary in doors:
 		var label := "%d.%d" % [r.current_floor, int(d["nr"])]
 		var addr := FlatDoors.address(house_id, r.current_floor, int(d["nr"]))
 		var plate := FlatInfo.plate(houses.get(house_id, {}), addr, my_id)
-		if generated:
+		if d.has("blatt"):
+			var leaf := InteriorLeaves.unit_leaf(r, int(d["nr"])) as InteriorLeaf
+			if leaf != null:
+				leaf.set_plate(plate)
+		elif holder != null:
 			var pos: Vector3 = d["pos"] + Vector3(0, r.floor_y(r.current_floor) - 0.05, 0)
 			holder.add_child(FlatDoors.hall_leaf(pos, d["rein"], label, plate))
-			continue
-		var leaf := InteriorLeaves.unit_leaf(r, int(d["nr"])) as InteriorLeaf
-		if leaf != null:
-			leaf.set_plate(plate)
-	if generated:
-		for n: Node in r.find_children("Wohnungstueren*", "", false, false):
-			n.queue_free()
-		holder.name = holder_name
-		r.add_child(holder)
 
 
 func _fade_to(alpha: float) -> void:

@@ -2,6 +2,7 @@ class_name StoreRooms
 extends RefCounted
 ## Puts the shops into the interiors of the houses: the shop doors for the [InteriorCatalog],
 ## the baked-in shelves a furnished sales room loses, and a [StoreView] in every open one.
+## Houses furnished as a shop but without one get full shelves only.
 
 ## A door of the catalogue this close to a real one is that one (m).
 const SAME_DOOR := 0.8
@@ -40,6 +41,7 @@ func refresh() -> Array[StoreView]:
 			continue
 		var house := InteriorGame.site_id(streamer.site_key(i), streamer.site_transform(i))
 		if not _by_house.has(house):
+			_stock(i, room)
 			continue
 		var id := _by_house[house]
 		var v := StoreView.create(id, map.model_of(id), kind_of.call(str(map.site(id)["art"])))
@@ -54,6 +56,21 @@ func refresh() -> Array[StoreView]:
 		var room := streamer.room_of(i)
 		_views[i].visible = room != null and room.floor_of(room.to_global(Vector3(0, 0.3, 0))) == 0
 	return fresh
+
+
+## Goods on the shelves of a house furnished as a shop that no shop of the map has taken.
+func _stock(site: int, room: InteriorRoom) -> void:
+	var model := streamer.site_key(site)
+	var own: Array = (StoreRules.rooms().get(model, {}) as Dictionary).get("eigen", [])
+	if own.is_empty():
+		return
+	var kind: Dictionary = kind_of.call(str(own[0]))
+	var v := StoreView.create("", model, kind) if not kind.is_empty() else null
+	if v == null:
+		return
+	StoreLight.calm(room, v.plan)
+	room.add_child(v)
+	_views[site] = v
 
 
 ## The open view of shop [param id]; null if its house is not loaded.

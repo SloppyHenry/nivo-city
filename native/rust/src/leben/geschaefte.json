@@ -53,6 +53,10 @@
 			"sortiment": []
 		},
 		{
+			"id": "kaufhaus", "name": "Kaufhaus", "schild": "KAUFHAUS", "oeffnet": 9, "schliesst": 24, "anzahl": 4, "modelle": ["kaufhaus"], "form": "regal", "stufe": 110, "nur_passend": true, "koerbe": "korb", "gruppen": ["drogerie", "feinkost", "lesen", "technik"],
+			"sortiment": []
+		},
+		{
 			"id": "discounter", "name": "Discounter", "schild": "DISCOUNT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "modelle": ["discounter"], "form": "regal", "stufe": 75, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "trocken", "suess", "getraenke", "drogerie"],
 			"sortiment": []
 		},
@@ -136,7 +140,7 @@
 			"sortiment": []
 		},
 		{
-			"id": "elektro", "name": "Elektrofachgeschäft", "schild": "ELEKTRO", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["elektronik", "elektro", "kaufhaus"], "form": "elektro", "stufe": 100, "nur_passend": true, "gruppen": ["technik"],
+			"id": "elektro", "name": "Elektrofachgeschäft", "schild": "ELEKTRO", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["elektronik", "elektro"], "form": "elektro", "stufe": 100, "nur_passend": true, "gruppen": ["technik"],
 			"sortiment": [
 				{"id": "pc_monitor_standard", "art": "moebel"},
 				{"id": "pc_monitor_ultrawide", "art": "moebel"},
@@ -168,7 +172,7 @@
 			]
 		},
 		{
-			"id": "kleidung_fein", "name": "Herren- & Damenmode", "schild": "MODEHAUS", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["kleidung_fein", "modehaus", "kaufhaus"], "form": "kleidung", "stufe": 100, "nur_passend": true,
+			"id": "kleidung_fein", "name": "Herren- & Damenmode", "schild": "MODEHAUS", "oeffnet": 10, "schliesst": 24, "anzahl": 2, "modelle": ["kleidung_fein", "modehaus"], "form": "kleidung", "stufe": 100, "nur_passend": true,
 			"sortiment": [
 				{"id": "f_hemd_weiss", "art": "kleidung", "name": "Baumwollhemd Weiß", "preis": 110, "teil": ["oberteil", "hemd"], "farbe": ["oberteil", 7]},
 				{"id": "f_pulli_wolle", "art": "kleidung", "name": "Merinopullover", "preis": 140, "teil": ["oberteil", "pulli"], "farbe": ["oberteil", 1]},
@@ -205,7 +209,7 @@
 			"sortiment": []
 		},
 		{
-			"id": "moebel", "name": "Möbelhaus", "schild": "MÖBEL", "oeffnet": 9, "schliesst": 21, "anzahl": 2, "modelle": ["moebelhaus", "moebel", "einrichtung", "kaufhaus", "lagerhalle"], "form": "ausstellung",
+			"id": "moebel", "name": "Möbelhaus", "schild": "MÖBEL", "oeffnet": 9, "schliesst": 21, "anzahl": 2, "modelle": ["moebelhaus", "moebel", "einrichtung"], "form": "ausstellung",
 			"sortiment": []
 		},
 		{
