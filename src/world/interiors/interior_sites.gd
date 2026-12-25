@@ -32,6 +32,11 @@ const BY_MAP: PackedStringArray = [
 	"wachen/bld_klinik",
 	"wachen/bld_polizei",
 	"wachen/bld_rettungswache",
+	"chinatown/pagodenhaus",
+	"chinatown/teehaus",
+	"koreatown/pc_bang",
+	"vergnuegen/cocktailbar",
+	"vergnuegen/karaoke",
 ]
 
 
