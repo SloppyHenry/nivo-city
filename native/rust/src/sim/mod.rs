@@ -123,6 +123,7 @@ pub mod traffic_taken;
 pub mod traffic_wreck;
 pub mod turns;
 pub mod walls;
+pub mod way_out;
 pub mod wish_texts;
 pub mod wish_types;
 pub mod wishes;
