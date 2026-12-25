@@ -2,8 +2,9 @@ class_name HouseHome
 extends Node
 ## Houses that are sold whole and bring their own rooms ([method HomeRules.house_storeys]): one
 ## walks in like into a shop. Every storey is a furnishing of its own in the server's state; the
-## pieces of the owner stand in the room for everybody, F furnishes the storey the owner is on
-## ([HouseStage] shows it cut open).
+## pieces of the owner stand in the room for everybody. E at the street door buys or lets the
+## house, inside it furnishes the storey the owner is on ([HouseStage] shows it cut open); F stays
+## with the seats and beds of the house.
 
 ## [param owner]: whose furnishing of the storey [param address].
 signal fetch_wanted(address: String, owner: String)
@@ -11,8 +12,10 @@ signal fetch_wanted(address: String, owner: String)
 const VERB := "Stockwerk einrichten"
 ## The rooms are put up when the door is this close (m).
 const NEAR := 14.0
-## Key F at the street door is not for furnishing (m).
-const DOOR := 2.2
+## This close to the street door the key is for the house as a whole (m).
+const DOOR := 2.0
+## Houses beside a storey being furnished would stand in front of the camera (m).
+const BESIDE := 9.0
 
 var interiors: InteriorGame
 var hud: CanvasLayer
@@ -25,6 +28,7 @@ var states: Dictionary = {}
 var edited := ""
 var hint: ActionPrompt
 var _verb := ""
+var _at_door := false
 var _site := -1
 var _owner := ""
 ## Whether the figure was in the house a moment ago.
@@ -34,12 +38,15 @@ var _storeys: Array = []
 var _floor: Node3D
 var _shown: Dictionary[String, HomeFurnishing] = {}
 var _stage: InteriorRoom
+var _beside: InteriorCityShell
 var _stage_look := HomeFurnishing.new()
 
 
 func _init() -> void:
 	name = "HausEinrichtung"
-	hint = ActionPrompt.use_key("HausEinrichtenHinweis", func() -> String: return _verb)
+	hint = ActionPrompt.new()
+	hint.name = "HausEinrichtenHinweis"
+	hint.text_source = func() -> String: return _verb
 	_stage_look.pieces_only = true
 
 
@@ -112,15 +119,17 @@ func _physics_process(_delta: float) -> void:
 		for storey: String in states:
 			_hang(storey)
 	var mine: bool = not _owner.is_empty() and _owner == interiors.flats.my_id
-	if room.contains(av.position) != _in:
-		_in = not _in
-		if _in and not mine:  # changes only reach those inside
-			_fetch()
+	var inside := room.contains(av.position)
+	if inside and not _in and not mine:  # changes only reach those inside
+		_fetch()
+	_in = inside
 	var door := interiors.streamer.door_world(_site)
-	var at_door := Vector2(door.x - av.position.x, door.z - av.position.z).length() < DOOR
-	if mine and room.contains(av.position) and not (at_door and _level(room, av) == 0):
-		if states.has(_storey_of(room, av)) and not _seat_near():
-			_verb = VERB
+	var near := Vector2(door.x - av.position.x, door.z - av.position.z).length() < DOOR
+	_at_door = near and not inside and absf(av.position.y - door.y) < 1.5
+	if _at_door:
+		_verb = str(FlatInfo.main_action(interiors.flats.info_of(address)).get("text", ""))
+	elif mine and inside and states.has(_storey_of(room, av)):
+		_verb = VERB
 
 
 ## The nearest loaded house one walks into, and whose furniture stands there.
@@ -192,15 +201,6 @@ func _storey_of(room: InteriorRoom, av: AvatarController) -> String:
 	return str(_storeys[i]["adresse"])
 
 
-## F sits down on a chair of the house there ([NightUse]).
-func _seat_near() -> bool:
-	for n: Node in get_tree().get_nodes_in_group(EscapeChain.GROUP):
-		var use := n as NightUse
-		if use != null and (use.wants_key() or use.is_seated()):
-			return true
-	return false
-
-
 ## The pieces of [param storey] in the walk-in room.
 func _hang(storey: String) -> void:
 	var room := interiors.streamer.room_of(_site) if _site >= 0 else null
@@ -227,10 +227,13 @@ func _frame(room: InteriorRoom, storey: String) -> Node3D:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _verb.is_empty() or not event.is_action_pressed("interact"):
+	if _verb.is_empty() or not event.is_action_pressed(hint.action):
 		return
 	get_viewport().set_input_as_handled()
-	open_editor()
+	if _at_door:
+		interiors.flats.key("E", {"adresse": address, "offen": true}, interiors.avatar())
+	else:
+		open_editor()
 
 
 ## Furnishing the storey the figure is on.
@@ -240,11 +243,20 @@ func open_editor() -> void:
 	if room == null or av == null or editing() or interiors.editor.active:
 		return
 	edited = _storey_of(room, av)
+	if not states.has(edited):
+		edited = ""
+		return
 	var i := _index(edited)
 	var s: Dictionary = _storeys[i]
 	_stage = HouseStage.build(room, i, float(s["ort"][1]) + HomeEditorSnap.FLOOR_Y)
 	room.get_parent().add_child(_stage)
 	room.visible = false
+	var box := room.model.bounds
+	_beside = InteriorCityShell.reaching_into(
+		interiors.flats.city, room.transform, box.grow(BESIDE)
+	)
+	_beside.set_shown(false)
+	_show_other_rooms(false)
 	_show_stage()
 	var editor := interiors.editor
 	var size := Vector2(float(s["breite"]), float(s["tiefe"]))
@@ -252,6 +264,13 @@ func open_editor() -> void:
 	editor.set_meta(&"rahmen", over.merged({"haus": true}))
 	editor.open(_stage, av, hud, states[edited], int(cash_source.call()))
 	editor.remove_meta(&"rahmen")
+
+
+## The rooms of the houses next door stand there without their walls meanwhile.
+func _show_other_rooms(on: bool) -> void:
+	for i: int in interiors.streamer.loaded():
+		if i != _site:
+			interiors.streamer.room_of(i).visible = on
 
 
 func _show_stage() -> void:
@@ -268,6 +287,9 @@ func close() -> void:
 	_stage_look.clear()
 	_stage.queue_free()
 	_stage = null
+	_beside.set_shown(true)
+	_beside = null
+	_show_other_rooms(true)
 	var room := interiors.streamer.room_of(_site) if _site >= 0 else null
 	if room != null:
 		room.visible = true

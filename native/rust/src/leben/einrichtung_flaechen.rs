@@ -124,7 +124,11 @@ pub fn bezahlt(stand: &WohnungStand) -> i64 {
             let def = kat::oberflaeche_by_id(gilt(stand, &f.0));
             def.map_or(0.0, |o| o.preis as f64) * f.1 / ganz.max(0.01)
         };
-        geld += (alle.iter().map(preis).sum::<f64>() - 1e-6).ceil().max(0.0) as i64;
+        // An own wall came with the paper of the others.
+        let eigen = |f: &&(String, f64, bool)| f.2 || stand.flaechen.contains_key(&f.0);
+        geld += (alle.iter().filter(eigen).map(preis).sum::<f64>() - 1e-6)
+            .ceil()
+            .max(0.0) as i64;
     }
     geld
 }

@@ -207,6 +207,13 @@ today's buildings to Rust (`leben/umzug.rs`); without changes nothing happens.
   with room; another kind of house counts as 300 m farther. Bought apartments keep floor and
   door if free, else the nearest free unit; whole houses go to whole houses. A house rebuilt
   under the same id only moves the units it no longer has.
+- **Whole houses with rooms of their own** (model with `raeume` and `einrichtung_json`, sold whole):
+  one walks in through the street door, everybody sees rooms and furniture. The owner furnishes
+  every storey on its own with E (`HouseHome`, `HouseStage`); walls, floors and doors belong to the
+  house. Storey `n` has the address `<house>#0.<storeys>+<n>` (ground floor without `+0`). Where
+  furniture fits is in `hausraeume.json`: run `tools/dev/innenraum/haus_raeume.gd` after new models
+  or furniture lists. A house that gets rooms of its own sends all furniture of its owner into the
+  storage once, when the save is read (`hausraeume.rs`); two players: `tools/dev/haus/raeume_zwei.sh`.
 - **What stays:** visiting rights, ratings, pets, tenant, price and rent (`Eigentum.wert` keeps
   the address they come from).
 - **Furniture** (`leben/einpassen.rs`): keeps its place between the walls, else the nearest free

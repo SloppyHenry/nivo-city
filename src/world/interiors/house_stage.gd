@@ -5,6 +5,8 @@ extends RefCounted
 
 ## The walls end this high above the floor (m).
 const CUT := 1.45
+## Without ceilings the lamps of all rooms shine into each other.
+const LAMPS := 0.45
 ## What lies this far below the floor still belongs to the storey (m).
 const UNDER := 0.3
 
@@ -41,6 +43,10 @@ static func _data(m: InteriorModel, index: int, ground: float) -> Dictionary:
 		func(l: Dictionary) -> bool:
 			var y := (l["pos"] as Vector3).y - ground
 			return y > -UNDER and y < m.floor_height - UNDER
+	)
+	lights = lights.map(
+		func(l: Dictionary) -> Dictionary:
+			return l.merged({"energie": float(l["energie"]) * LAMPS}, true)
 	)
 	return {
 		"etage": 0,

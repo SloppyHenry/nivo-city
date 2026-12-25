@@ -122,8 +122,7 @@ func info_of(flat_address: String) -> Dictionary:
 func hint(d: Dictionary) -> Array[String]:
 	var addr := address if d.is_empty() else str(d["adresse"])
 	var unit := addr.get_slice("#", 1)
-	var now := int(Time.get_unix_time_from_system())
-	return FlatInfo.hint(info_of(addr), unit, d.is_empty(), now, d.get("offen", false))
+	return FlatInfo.hint(info_of(addr), unit, d.is_empty(), int(Time.get_unix_time_from_system()))
 
 
 ## Hint texts at world point [p]: at a door of [b_site] or at the exit inside.
@@ -132,7 +131,7 @@ func hint_here(b_site: int, house_id: String, p: Vector3) -> Array[String]:
 	if is_inside():
 		return hint({}) if at_exit(p) else out
 	var d := door_at(b_site, house_id, p)
-	if not d.is_empty():
+	if not d.is_empty() and not d.get("offen", false):  # [HouseHome] has a prompt of its own
 		out = hint(d)
 	return out
 
