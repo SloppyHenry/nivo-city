@@ -1,9 +1,9 @@
 class_name Minimap
 extends PanelContainer
-## Minimap bottom left (docs/concepts/HUD.md), heading up, in a round [MinimapFrame]: every
-## street and path around the player, the route in cyan, the goal as a dot at the edge and the
-## next step ([method MobilNet.next_step]) as an arrow with metres at the top.
-## Display only: roads come from [method MobilNet.plan], the route from [member ClientState.navi].
+## Minimap bottom left (docs/concepts/HUD.md), heading up, in a round [MinimapFrame]: the city
+## around the player ([MinimapGround]), the route in pink, the goal at the edge and the next step
+## ([method MobilNet.next_step]) as an arrow with metres at the top. Display only: the city comes
+## from [CityMapData], the route from [member ClientState.navi].
 
 ## In pixels of the 640×360 base viewport (the window shows it scaled): the map itself.
 const SIZE := Vector2(90.0, 90.0)
@@ -15,11 +15,10 @@ const MAX_RANGE_M := 880.0
 const FONT_SIZE := 8
 ## Metres from the centre to the edge of the map at the start.
 const RANGE_M := 220.0
-const ROUTE_COLOR := NeonPalette.NEON_CYAN
-const ROAD_COLOR := NeonPalette.UI_TEXT_DIM
-const GOAL_COLOR := NeonPalette.NEON_PINK
-const PLAYER_COLOR := NeonPalette.UI_TEXT
+const ROUTE_COLOR := MapPalette.ROUTE
 const ERRAND_COLOR := NeonPalette.NEON_ORANGE
+## Size of the badges of places.
+const PIN_RADIUS := 4.4
 ## Least time between two lookups of the next step while moving (ms).
 const STEP_MS := 250
 ## Arrow per step kind ([code]route.rs[/code]).
@@ -34,13 +33,8 @@ const STEP_SIGNS := {
 	"ziel": "◎",
 }
 
-## Each road: PackedVector2Array of world xz points; the main classes are drawn wider.
-var roads: Array[PackedVector2Array] = []
-var road_wide: Array[bool] = []
-## Lanes and foot, gravel and forest paths: drawn thin and faint, for orientation only.
-var road_path: Array[bool] = []
-## Bounding box per road, so far roads are skipped without projecting their points.
-var road_box: Array[Rect2] = []
+## The city as every map draws it; null without one.
+var city: CityMapData = null
 var route := PackedVector2Array()
 var goal := Vector2.INF
 var home := Vector2.INF  ## The own apartment ([HomeMarker]), INF without one.
@@ -55,9 +49,10 @@ var _step_at := -1000000
 ## Metres from the centre to the edge of the map (+/− change it).
 var range_m := RANGE_M
 var _canvas := Control.new()
-var _streets := MinimapRoads.new(self)
+var _ground := MinimapGround.new()
 var _frame := MinimapFrame.new(_canvas)
 var _step_text := ""
+var _step_box := CityMapBoard.panel(ROUTE_COLOR)
 var _style := -1
 
 
@@ -72,7 +67,7 @@ func _init() -> void:
 	offset_bottom = -MARGIN
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_canvas.draw.connect(_paint)
-	_canvas.add_child(_streets)
+	_canvas.add_child(_ground)
 	_frame.zoomed.connect(zoom_by)
 	add_child(_frame)
 	visible = false
@@ -101,27 +96,20 @@ func _on_settings_changed(section: StringName) -> void:
 		use_style(Settings.data.display.hud_style)
 
 
-## Reads the roads of [param plan] ({strassen: [{k, p: [[x, z], …]}]}).
-func set_plan(plan: Dictionary) -> void:
-	roads.clear()
-	road_wide.clear()
-	road_path.clear()
-	road_box.clear()
-	for s: Variant in plan.get("strassen", []):
-		if not s is Dictionary:
-			continue
-		var line := points(s.get("p", []))
-		roads.append(line)
-		var box := Rect2(line[0], Vector2.ZERO) if not line.is_empty() else Rect2()
-		for q: Vector2 in line:
-			box = box.expand(q)
-		road_box.append(box)
-		var k := int(s.get("k", 99))
-		road_wide.append(k <= StreetGraph.Class.COLLECTOR)
-		road_path.append(k >= StreetGraph.Class.LANE and k <= StreetGraph.Class.FOREST)
-	visible = not roads.is_empty()
-	_streets.renew()
+## Shows [param data] here and on the maps that read from this one.
+func set_city(data: CityMapData) -> void:
+	city = data
+	visible = data != null and not data.streets.is_empty()
+	_ground.use(data)
 	_canvas.queue_redraw()
+
+
+## Marks more places on every map (shops come after the streets).
+func add_places(list: Array[Dictionary]) -> void:
+	if city != null:
+		city.add_places(list)
+		_ground.renew()
+		_canvas.queue_redraw()
 
 
 ## Player position and heading ([signal PlayerModeSwitch.pose_changed]).
@@ -202,10 +190,38 @@ func _paint() -> void:
 	var mid := SIZE * 0.5
 	var r := minf(mid.x, mid.y)
 	var scale := r / range_m
-	_streets.show_view(center, mid, yaw, scale, (r - 5.0) / scale * 1.5)
-	draw_marks(_canvas, mid, scale, center, yaw, r - 5.0)
-	# The next step at the top, above the player arrow.
-	text_at(_canvas, _step_text, Vector2(0, 20), SIZE.x, ROUTE_COLOR)
+	var frame := MinimapGround.placement(Vector2.ZERO, center, mid, yaw, scale)
+	frame *= Transform2D(0.0, Vector2(scale, scale), 0.0, Vector2.ZERO)
+	_ground.show_view(center, mid, yaw, scale, r, CityMapSurface.pixels(self))
+	_ground.draw_metro(_canvas, frame)
+	MapMarks.route(_canvas, frame * route)
+	_ground.draw_pins(_canvas, frame, Rect2(Vector2.ZERO, SIZE).grow(PIN_RADIUS))
+	_draw_marks(frame, mid, r - 7.0)
+	if not _step_text.is_empty():
+		var wide := MapMarks.width(_step_text, FONT_SIZE) + 10.0
+		var box := Rect2(mid.x - wide * 0.5, 5.0, wide, 12.0)
+		_canvas.draw_style_box(_step_box, box)
+		text_at(_canvas, _step_text, Vector2(0, 14), SIZE.x, MapPalette.TEXT)
+
+
+## Next turn, home, errand, goal and the player.
+func _draw_marks(frame: Transform2D, mid: Vector2, edge: float) -> void:
+	if step.has("x") and str(step.get("art", "")) != "ziel":
+		var turn := frame * Vector2(float(step["x"]), float(step["z"]))
+		_canvas.draw_circle(turn, 2.6, MapPalette.TEXT, true, -1.0, true)
+	if home != Vector2.INF:
+		HomeMarker.draw(_canvas, mid + on_edge(frame * home - mid, edge))
+	if errand != Vector2.INF:
+		var there := mid + on_edge(frame * errand - mid, edge)
+		_canvas.draw_circle(there, 4.0, ERRAND_COLOR, true, -1.0, true)
+	MapMarks.player(_canvas, mid, 0.0)
+	if goal != Vector2.INF:
+		var off := frame * goal - mid
+		if off.length() <= edge:
+			MapMarks.goal(_canvas, mid + off)
+		else:
+			_canvas.draw_circle(mid + on_edge(off, edge), 4.2, MapPalette.HALO, true, -1.0, true)
+			_canvas.draw_circle(mid + on_edge(off, edge), 3.2, ROUTE_COLOR, true, -1.0, true)
 
 
 ## [param text] centred in [param width] at [param at] (baseline) in the HUD font.
@@ -218,74 +234,6 @@ static func text_at(
 	if font == null:
 		font = ThemeDB.fallback_font
 	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, FONT_SIZE, color)
-
-
-## Draws roads, route, next turn, goal and the player onto [param canvas]: world point
-## [param view] at [param mid], [param heading] up, [param scale] pixels per metre. The goal
-## is kept within [param edge] pixels of the middle. Also used by [NaviMap].
-func draw_map(
-	canvas: CanvasItem, mid: Vector2, scale: float, view: Vector2, heading: float, edge: float
-) -> void:
-	var reach := edge / scale * 1.5
-	var seen := Rect2(view - Vector2(reach, reach), Vector2(reach, reach) * 2.0)
-	for i: int in roads.size():
-		if not seen.intersects(road_box[i], true):
-			continue
-		draw_road(canvas, i, _project(roads[i], mid, scale, view, heading, INF))
-	draw_marks(canvas, mid, scale, view, heading, edge)
-
-
-## Street [param i] along the projected points [param line].
-func draw_road(canvas: CanvasItem, i: int, line: PackedVector2Array) -> void:
-	if line.size() < 2:
-		return
-	if road_path[i]:
-		canvas.draw_polyline(line, Color(ROAD_COLOR, 0.45), 1.0, true)
-	else:
-		canvas.draw_polyline(line, ROAD_COLOR, 3.0 if road_wide[i] else 1.5, true)
-
-
-## Everything of [method draw_map] above the streets.
-func draw_marks(
-	canvas: CanvasItem, mid: Vector2, scale: float, view: Vector2, heading: float, edge: float
-) -> void:
-	var way := _project(route, mid, scale, view, heading, INF)
-	if way.size() >= 2:
-		canvas.draw_polyline(way, ROUTE_COLOR, 3.5, true)
-	if step.has("x") and str(step.get("art", "")) != "ziel":
-		var at := Vector2(float(step["x"]), float(step["z"]))
-		canvas.draw_circle(mid + to_map(at, view, heading, scale), 4.0, ROUTE_COLOR)
-	if home != Vector2.INF:
-		HomeMarker.draw(canvas, mid + on_edge(to_map(home, view, heading, scale), edge))
-	if goal != Vector2.INF:
-		var g := on_edge(to_map(goal, view, heading, scale), edge)
-		canvas.draw_circle(mid + g, 5.0, GOAL_COLOR)
-	if errand != Vector2.INF:
-		var e := on_edge(to_map(errand, view, heading, scale), edge)
-		canvas.draw_circle(mid + e, 4.0, ERRAND_COLOR)
-	# The player: an arrow in the direction of travel.
-	var me := mid + to_map(center, view, heading, scale)
-	var ahead := to_map(center + Vector2(sin(yaw), cos(yaw)), center, heading, 1.0)
-	var tip := PackedVector2Array([Vector2(0, -8), Vector2(6, 6), Vector2(-6, 6)])
-	for i: int in tip.size():
-		tip[i] = me + tip[i].rotated(ahead.angle() + PI / 2.0)
-	canvas.draw_colored_polygon(tip, PLAYER_COLOR)
-
-
-func _project(
-	line: PackedVector2Array,
-	mid: Vector2,
-	scale: float,
-	view: Vector2,
-	heading: float,
-	reach: float,
-) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	var near := false
-	for p: Vector2 in line:
-		near = near or p.distance_to(view) < reach
-		out.append(mid + to_map(p, view, heading, scale))
-	return out if near else PackedVector2Array()
 
 
 ## Inverse of [method to_map]: map pixels relative to the centre back to world xz.

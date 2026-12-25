@@ -135,7 +135,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 	if view.net != null:
 		var minimap := Minimap.new()
 		world.get_node("Hud").add_child(minimap)
-		minimap.set_plan(view.net.plan())
+		minimap.set_city(_city_map(streets.plan, city, view))
 		client.state_changed.connect(minimap.show_state)
 		var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 		modes.pose_changed.connect(minimap.show_pose)
@@ -146,21 +146,48 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 		client.rejected.connect(big.show_refusal)
 		big.requested.connect(client.request)
 		TaxiService.wire(world, view.net, client, minimap)
-		var keys := {
-			JOY_BUTTON_A: KEY_A,
-			JOY_BUTTON_Y: KEY_L,
-			JOY_BUTTON_X: KEY_DELETE,
-			JOY_BUTTON_RIGHT_SHOULDER: KEY_Z,
-			JOY_BUTTON_LEFT_SHOULDER: KEY_B,
-		}
-		(world.get_node("Hud/PadHud") as PadHud).add_window(
-			big, NaviMap.KEY, JOY_BUTTON_DPAD_DOWN, keys
-		)
+		_add_map_pads(world, big)
 	var host := world.get_node_or_null("GameHost") as GameHost
 	if host != null:
 		host.share_mobil(view.net, scene.get_node_or_null("CityLife") as CityLife)
 		ParkingDesk.share(host.server_core(), buildings)
 	OwnCar.wire(world, view.net, client)
+
+
+## The city as all maps draw it, with charging stations and taxi stands.
+static func _city_map(plan: StreetPlanData, city: CityBuildings, view: MobilView) -> CityMapData:
+	var houses: Array[GlbPlacement] = []
+	var trees: Array[GlbPlacement] = []
+	if city != null:
+		houses = city.placements
+		trees = city.placements + city.kit
+	var data := CityMapData.of(plan, houses, trees, MapSource.map_for(MapSource.LEGACY_PLAN))
+	data.add_spots(&"saeule", view.stations)
+	data.add_spots(&"taxi", view.net.taxi_stands())
+	return data
+
+
+## Gamepad buttons of the big map and of the taxi map; the D-pad works the legend.
+static func _add_map_pads(world: Node, big: NaviMap) -> void:
+	var legend := {
+		JOY_BUTTON_RIGHT_SHOULDER: KEY_Z,
+		JOY_BUTTON_DPAD_UP: KEY_PAGEUP,
+		JOY_BUTTON_DPAD_DOWN: KEY_PAGEDOWN,
+		JOY_BUTTON_DPAD_RIGHT: KEY_SPACE,
+	}
+	var goals := {
+		JOY_BUTTON_A: KEY_A,
+		JOY_BUTTON_Y: KEY_L,
+		JOY_BUTTON_X: KEY_DELETE,
+		JOY_BUTTON_LEFT_SHOULDER: KEY_B,
+		JOY_BUTTON_LEFT_STICK: KEY_ENTER,
+	}
+	var pad := world.get_node("Hud/PadHud") as PadHud
+	pad.add_window(big, NaviMap.KEY, JOY_BUTTON_DPAD_DOWN, goals.merged(legend))
+	var taxi := world.get_node_or_null("Hud/TaxiMap") as TaxiMap
+	if taxi != null:
+		var ride := {JOY_BUTTON_A: KEY_ENTER, JOY_BUTTON_Y: KEY_N}
+		pad.add_window(taxi, KEY_ESCAPE, JOY_BUTTON_INVALID, ride.merged(legend))
 
 
 ## HUD view, inventory, order and counter cards, fed from the client's snapshot.

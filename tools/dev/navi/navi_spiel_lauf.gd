@@ -19,7 +19,7 @@ func start() -> void:
 		return
 	await _wait(2.0)
 	_check(_mini.visible, "Minimap ist ohne Route sichtbar")
-	_check(_mini.roads.size() > 50, "Minimap hat Straßen (%d)" % _mini.roads.size())
+	_check(_mini.city.streets.size() > 50, "Minimap hat Straßen (%d)" % _mini.city.streets.size())
 	_check(_client.state.navi.is_empty(), "keine Route beim Start")
 	await _shot("1_minimap_ohne_route")
 	# Big map with M.
@@ -28,12 +28,12 @@ func start() -> void:
 	_check(_big.visible, "M öffnet die große Karte")
 	_check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Maus ist frei bei offener Karte")
 	await _shot("2_karte_m")
+	await _use_map()
 	var goal := _pick_goal()
 	_check(goal != Vector2.INF, "Ziel auf der Straße gefunden")
 	if goal == Vector2.INF:
 		return _end()
-	var px := _pixel_of(goal)
-	print("Ziel ", goal.snapped(Vector2.ONE), " Pixel ", px.snapped(Vector2.ONE))
+	var px := await _centre_on(goal)
 	await _click(px)
 	await _wait(1.0)
 	var navi := _client.state.navi
@@ -73,7 +73,7 @@ func start() -> void:
 	# Delete clears a new route.
 	_key(KEY_M)
 	await _wait(0.3)
-	await _click(_pixel_of(_pick_goal()))
+	await _click(await _centre_on(_pick_goal()))
 	await _wait(1.0)
 	var has := not _client.state.navi.is_empty()
 	_key(KEY_DELETE)
@@ -83,6 +83,66 @@ func start() -> void:
 	await _wait(0.3)
 	_check(not _big.visible, "Esc schließt die Karte")
 	_end()
+
+
+## Whole city first, then the filter, a place under the pointer, wheel, Z and the gamepad.
+func _use_map() -> void:
+	var city := _mini.city
+	var a := _big.world_at(Vector2.ZERO)
+	var shown := Rect2(a, _big.world_at(_big.size) - a)
+	_check(shown.encloses(city.bounds), "Karte öffnet mit der ganzen Stadt")
+	var first := MapPins.kinds_of(city)[0]
+	_key(KEY_1)
+	await _wait(0.2)
+	_check(MapPins.hidden.get(first, false), "Taste 1 blendet %s aus" % first)
+	_key(KEY_1)
+	var near := city.places.filter(
+		func(p: Dictionary) -> bool: return not _net.route(_modes.spot(), p["at"]).is_empty()
+	)
+	print("  mit Weg: %d von %d Orten" % [near.size(), city.places.size()])
+	await _click(await _centre_on(near[0]["at"]))
+	await _wait(1.0)
+	var target := str((_client.state.navi.get("ziel", {}) as Dictionary).get("name", ""))
+	_check(target == MapPins.title(near[0]), "Klick auf ein Symbol: Ziel heißt %s" % target)
+	_key(KEY_DELETE)
+	await _wait(0.5)
+	await _use_pad()
+	_key(KEY_Z)
+	await _wait(1.0)
+	_check(_big.view.distance_to(_mini.center) < 1.0, "Z zeigt die Figur")
+
+
+## Moves the map to [param at]; its pixel in the window.
+func _centre_on(at: Vector2) -> Vector2:
+	_big._followed = false
+	_big.view = at
+	_big.range_m = 200.0
+	_big.settle()
+	await _wait(0.3)
+	return _pixel_of(at)
+
+
+func _use_pad() -> void:
+	_pad(JOY_BUTTON_LEFT_STICK)
+	await _wait(1.0)
+	_check(_client.state.navi.has("punkte"), "L3 setzt das Ziel im Kreuz")
+	await _shot("2_karte_gamepad")
+	_pad(JOY_BUTTON_X)
+	await _wait(1.0)
+	_check(_client.state.navi.is_empty(), "X löscht das Ziel")
+	_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _wait(0.2)
+	_check(MapPins.hidden.values().count(true) == 2, "Steuerkreuz rechts blendet aus")
+	_pad(JOY_BUTTON_DPAD_RIGHT)
+
+
+func _pad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
 
 
 func _end() -> void:
@@ -96,18 +156,7 @@ func _boot() -> bool:
 		i += 1
 		await get_tree().process_frame
 		if i % 600 == 0:
-			print(
-				(
-					"warte: Figur %s Client %s Minimap %s Karte %s Netz %s"
-					% [
-						_modes != null and _modes.avatar != null,
-						_client != null and _client.state.welcomed,
-						_mini != null,
-						_big != null,
-						_net != null
-					]
-				)
-			)
+			print("warte: ", [_modes, _client, _mini, _big, _net])
 		var w := get_tree().current_scene
 		if w == null or WorldLoadScreen.is_active() or i < 200:
 			continue

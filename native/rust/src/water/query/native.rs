@@ -171,6 +171,19 @@ impl WaterQueryNative {
         PackedByteArray::from(super::grow(&deep, c, r).as_slice())
     }
 
+    /// Wet cells of a grid (1 = water), as they are: the city map draws its shores from them.
+    #[func]
+    fn wet_mask(&self, origin: Vector2, cell: f32, cols: i32, rows: i32) -> PackedByteArray {
+        let (c, r) = (cols.max(0) as usize, rows.max(0) as usize);
+        (0..c * r)
+            .map(|i| {
+                let x = origin.x + ((i % c) as f32 + 0.5) * cell;
+                let z = origin.y + ((i / c) as f32 + 0.5) * cell;
+                u8::from(self.scene.sample(x, z).wet())
+            })
+            .collect()
+    }
+
     /// Tiles of `per` × `per` cells of a [`Self::deep_mask`] result with any hole (1 byte each,
     /// row by row): the ground keeps its cheap material outside them.
     #[func]

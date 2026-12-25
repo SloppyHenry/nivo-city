@@ -16,6 +16,7 @@ mod boats;
 mod car_gaps;
 mod cinema;
 mod city_ground;
+mod city_map;
 mod decks;
 mod editor_fast;
 mod einkauf;
