@@ -50,21 +50,37 @@ const AREA := "STRASSENGRUEN"
 const DOOR_RADIUS := 1.0
 
 
-## [param cover]: the built streets; null = only the street bands count.
+## [param cover]: the built streets; null = only the street bands count. [param heights]: trees on
+## streets with stored heights are marked, the terrain does not lift them once more.
 static func plan(
-	graph: StreetGraph, doors: DoorClearance = null, cover: StreetCover = null
+	graph: StreetGraph,
+	doors: DoorClearance = null,
+	cover: StreetCover = null,
+	heights: StoredHeights = null
 ) -> Array[GlbPlacement]:
 	if doors == null:
 		doors = DoorClearance.new()
+	if heights == null:
+		heights = StoredHeights.new()
 	var out: Array[GlbPlacement] = []
 	for sp: StreetSpans.Span in StreetSpans.all(graph):
 		var e := graph.edges[sp.edge]
 		if not CLASSES.has(e.cls) or not GraphLampLayout.SPACING.has(e.cls):
 			continue
+		var first := out.size()
 		_sidewalks(out, e, sp, doors)
 		if e.cls == StreetGraph.Class.BOULEVARD:
 			_median(out, e, sp, doors)
+		for i: int in range(first, out.size()):
+			out[i].on_profile = heights.at(_on_line(e, out[i].transform.origin))
 	return out if cover == null else cover.keep_off(out)
+
+
+## Point of the center line of [param e] beside [param p].
+static func _on_line(e: StreetGraph.Edge, p: Vector3) -> Vector3:
+	var near: Array = StreetGraph.closest_point_on_polyline(Vector2(p.x, p.z), e.points)
+	var q: Vector2 = near[0]
+	return Vector3(q.x, p.y, q.y)
 
 
 static func _sidewalks(
