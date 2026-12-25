@@ -24,11 +24,11 @@ func _set_hints() -> void:
 	var w := MapWords.of
 	_hints.set_hints(
 		[
-			["Klick", w.call("ziel")],
+			[w.call("klick"), w.call("ziel")],
 			["Enter", w.call("losfahren")],
 			["N", w.call("navi_ziel")],
 			["Z", w.call("zu_mir")],
-			["Rad", w.call("zoom")],
+			[w.call("rad"), w.call("zoom")],
 			["Esc", w.call("zurueck")]
 		],
 		[
