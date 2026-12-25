@@ -17,6 +17,9 @@ const EDGE := 0.001
 
 var _store: RoadStore = null
 var _streets: StreetBuilder = null
+## Surfaces and terrain without a scene ([method use_surfaces]).
+var _loose := {}
+var _loose_ground: GroundHeight = null
 ## Terrain next to the street (build mode: that of the street editor).
 var _editor: RoadEditor = null
 ## Cells from the [StreetBuilder] (only without [RoadStore]).
@@ -42,14 +45,16 @@ func use_streets(streets: StreetBuilder) -> void:
 	_index.clear()
 
 
-## Fixed source: label -> [StreetMesher.Surface] (no scene, tests).
-func use_surfaces(surfaces: Dictionary) -> void:
+## Source without a scene (dedicated server, tests): label -> [StreetMesher.Surface], beside
+## them the terrain [param ground].
+func use_surfaces(surfaces: Dictionary, ground: GroundHeight = null) -> void:
 	_store = null
-	_split = true
+	_streets = null
+	_loose = surfaces
+	_loose_ground = ground
+	_split = false
 	_own = {}
 	_index.clear()
-	for label: String in surfaces:
-		_add_cells(label, surfaces[label])
 
 
 ## The streets of the build mode; null without it.
@@ -65,15 +70,14 @@ func stamp() -> int:
 ## All drivable areas in one piece ([code][corners, indices][/code]) for the
 ## Rust traffic; empty in build mode ([RoadFeed] does it there) and without streets.
 func merged_surfaces() -> Array:
-	if _store != null or _streets == null:
+	if _store != null:
 		return []
 	var verts := PackedVector3Array()
 	var indices := PackedInt32Array()
 	for label: String in LABELS:
-		var mi := _streets.get_node_or_null(label) as MeshInstance3D
-		if mi == null or mi.mesh == null:
+		var surf := _surface(label)
+		if surf == null:
 			continue
-		var surf := RoadStore._surface_of(mi.mesh)
 		var base := verts.size()
 		verts.append_array(surf.verts)
 		for i: int in surf.indices:
@@ -85,14 +89,15 @@ func merged_surfaces() -> Array:
 func ground_at(x: float, z: float) -> float:
 	if _editor != null:
 		return _editor.ground.height_at(x, z)
-	return 0.0 if _streets == null else _streets.ground.height_at(x, z)
+	var beside := terrain()
+	return 0.0 if beside == null else beside.height_at(x, z)
 
 
 ## The terrain object next to the road ([HeightField] on an editor map with terrain).
 func terrain() -> GroundHeight:
 	if _editor != null:
 		return _editor.ground
-	return null if _streets == null else _streets.ground
+	return _loose_ground if _streets == null else _streets.ground
 
 
 ## Topmost driving surface at (x, z) near [param near]; NAN without a surface. [param near] = INF:
@@ -198,17 +203,21 @@ static func _sort_in(surf: StreetMesher.Surface, origin: Vector2, lists: Array[A
 func _cells() -> Dictionary:
 	if _store != null:
 		return _store.cells if _store.is_ready() else {}
-	if not _split and _streets != null:
+	if not _split:
 		_split = true
-		_split_streets()
+		for label: String in LABELS:
+			var surf := _surface(label)
+			if surf != null:
+				_add_cells(label, surf)
 	return _own
 
 
-func _split_streets() -> void:
-	for label: String in LABELS:
-		var mi := _streets.get_node_or_null(label) as MeshInstance3D
-		if mi != null and mi.mesh != null:
-			_add_cells(label, RoadStore._surface_of(mi.mesh))
+## Surface [param label] of the streets in one piece (not in build mode); null without one.
+func _surface(label: String) -> StreetMesher.Surface:
+	if _streets == null:
+		return _loose.get(label) as StreetMesher.Surface
+	var mi := _streets.get_node_or_null(label) as MeshInstance3D
+	return null if mi == null or mi.mesh == null else RoadStore._surface_of(mi.mesh)
 
 
 func _add_cells(label: String, surface: StreetMesher.Surface) -> void:

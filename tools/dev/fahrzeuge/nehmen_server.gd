@@ -1,10 +1,13 @@
 extends SceneTree
 ## Dedicated server for `nehmen.sh`: everyone starts at the door of the same car of the
-## traffic, which stands still until somebody has got in. Untyped, see nacht_server.gd.
+## traffic, which stands still until somebody has got in. `ORT=x,z` picks the car nearest to
+## that place. Untyped, see nacht_server.gd.
 
 const DIR := "res://.tmp/nacht_zwei/"
 ## Room (m) around the chosen car, so nobody reaches another one.
 const ALONE := 14.0
+## Distance (m) of the points whose street height the guests compare.
+const EVERY := 40.0
 
 
 func _initialize() -> void:
@@ -24,10 +27,11 @@ func _go() -> void:
 	if not OS.get_environment("OHNE_NUMMER").is_empty():
 		core.set("city", null)  # as before: the game does not say which car it takes
 	var traffic: Node = life.get("vehicles")
+	_write_heights(life.get("road"), current_scene.get_node("ServerCity").get("streets"))
 	var car := _lonely(traffic.get("vehicles"))
 	var at := car.position + car.basis.x.normalized() * 1.5
 	core.set("spawn", {"x": at.x, "z": at.z, "yaw": 0.0, "modus": 0})
-	print("NEHMEN Auto %s (%s)" % [car.name, car.get("typ")])
+	print("NEHMEN Auto %s (%s) bei %v" % [car.name, car.get("typ"), car.position])
 	var file := FileAccess.open(DIR + "ort.json", FileAccess.WRITE)
 	file.store_string(
 		JSON.stringify({"auto": str(car.name), "typ": str(car.get("typ")), "x": at.x, "z": at.z})
@@ -46,8 +50,30 @@ func _go() -> void:
 		await process_frame
 
 
-## A car (no bus, no bay) with nobody else near.
-func _lonely(cars: Array) -> Node3D:
+## Street heights of the server for the guests ([x, y, z] along all streets).
+func _write_heights(road: Object, streets: Object) -> void:
+	var out := []
+	for e: Object in streets.get("graph").get("edges"):
+		var line: Array = e.get("points")
+		for i: int in line.size() - 1:
+			var way: Vector3 = line[i + 1] - line[i]
+			for k: int in ceili(way.length() / EVERY):
+				var p: Vector3 = line[i] + way * (k * EVERY / way.length())
+				var y: float = road.call("height_at", p.x, p.z, p.y)
+				if not is_nan(y):
+					out.append([p.x, y, p.z])
+	FileAccess.open(DIR + "hoehen.json", FileAccess.WRITE).store_string(JSON.stringify(out))
+
+
+## A car (no bus, no bay) with nobody else near, the nearest one to `ORT`.
+func _lonely(all: Array) -> Node3D:
+	var cars := all.duplicate()
+	var place := OS.get_environment("ORT").split(",", false)
+	if place.size() == 2:
+		var at := Vector2(float(place[0]), float(place[1]))
+		var far := func(c: Node3D) -> float:
+			return at.distance_to(Vector2(c.position.x, c.position.z))
+		cars.sort_custom(func(a: Node3D, b: Node3D) -> bool: return far.call(a) < far.call(b))
 	for car: Node3D in cars:
 		if not str(car.get("typ")).begins_with("car_"):
 			continue

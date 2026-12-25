@@ -2,7 +2,7 @@ class_name ParkingGround
 extends RefCounted
 ## How high a car park stands: on the highest point of the terrain below it, so that no ground
 ## comes through its floors (houses stand on the lowest one). The game lifts its buildings
-## itself ([HouseCells]); the server, whose city is flat, asks [method lifted].
+## itself ([HouseCells]); the server asks [method lifted] and [method all_lifted].
 
 
 ## Height for the site with footprint [param foot] around [param origin].
@@ -40,7 +40,19 @@ static func lifted(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPla
 	return out
 
 
-static func _on(field: HeightField, p: GlbPlacement) -> GlbPlacement:
+## Copies of [param list] on the terrain [param ground], each where the game puts it
+## ([HouseCells]); [param houses] false: small stuff, which stands on its own spot.
+static func all_lifted(
+	list: Array[GlbPlacement], ground: GroundHeight, houses: bool
+) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	for p: GlbPlacement in list:
+		var stays := p.group == IslandPlanner.GROUP or p.on_profile
+		out.append(p if stays else _on(ground, p, houses))
+	return out
+
+
+static func _on(ground: GroundHeight, p: GlbPlacement, house := true) -> GlbPlacement:
 	var out := GlbPlacement.new()
 	out.group = p.group
 	out.model = p.model
@@ -48,5 +60,6 @@ static func _on(field: HeightField, p: GlbPlacement) -> GlbPlacement:
 	out.footprint = p.footprint
 	out.transform = p.transform
 	var origin := Vector2(p.transform.origin.x, p.transform.origin.z)
-	out.transform.origin.y += of_building(p.group, field, origin, p.footprint)
+	var foot := p.footprint if house else PackedVector2Array()
+	out.transform.origin.y += of_building(p.group, ground, origin, foot)
 	return out

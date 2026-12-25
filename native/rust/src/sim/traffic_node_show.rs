@@ -125,6 +125,15 @@ impl TrafficSimNative {
         }
     }
 
+    /// See [`RoadGrid::level_below`]; NAN too while the surface is still being filled.
+    #[func]
+    fn level_below(&self, at: Vector2, near: f64) -> f64 {
+        match self.sim.as_ref() {
+            Some(s) if !s.road.is_empty() => s.road.level_below(at.x as f64, at.y as f64, near),
+            _ => f64::NAN,
+        }
+    }
+
     /// Activity level per car: 0 within `full` m of `eye` or (on the ground) of one of `others`,
     /// else 1.
     /// Also tells where the players are, so that no car vanishes beside them ([`super::jams`]).

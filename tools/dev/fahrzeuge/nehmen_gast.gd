@@ -7,6 +7,9 @@ const FUSS := 1
 const AUTO := 2
 ## The original comes back at the latest after this long (s).
 const BACK_S := 90
+## Allowed difference (m) of street heights, and how long (s) the terrain may take to come in.
+const SAME_M := 0.05
+const TERRAIN_S := 90
 
 var _car := ""
 var _typ := ""
@@ -26,13 +29,11 @@ func _go() -> void:
 	_typ = at["typ"]
 	await create_timer(5.0).timeout
 	_check("sieht das Auto im Verkehr", _seen())
+	await _compare_heights()
 	await _to_the_door(Vector2(at["x"], at["z"]))
 	_mark("bereit_" + _name)
 	await _for("bereit_Anna")
 	await _for("bereit_Ben")
-	var goal := ceilf(Time.get_unix_time_from_system() / 5.0 + 0.5) * 5.0
-	while Time.get_unix_time_from_system() < goal:
-		await process_frame
 	var drive := root.find_child("DriveController", true, false)
 	var me: Vector3 = _modes().get("avatar").position
 	var own: Node3D = drive.get("own")
@@ -40,6 +41,7 @@ func _go() -> void:
 	_near(me)
 	_look_at(_original().position)
 	await _shot("1_vorher")
+	await _same_moment()
 	var alone := not OS.get_environment("OHNE_NUMMER").is_empty()
 	if not alone or _name == "Anna":
 		_modes().call("_enter", AUTO)
@@ -70,6 +72,56 @@ func _go() -> void:
 		await _stay(other)
 	print("NEHMEN fertig " + _name)
 	quit()
+
+
+## Both go on in the same moment: Anna sets it once both have saved their picture.
+func _same_moment() -> void:
+	_mark("bild_" + _name)
+	await _for("bild_Anna")
+	await _for("bild_Ben")
+	if _name == "Anna":
+		var at := Time.get_unix_time_from_system() + 3.0
+		FileAccess.open(DIR + "zeit_neu", FileAccess.WRITE).store_string(str(at))
+		DirAccess.rename_absolute(DIR + "zeit_neu", DIR + "zeit")
+	await _for("zeit")
+	var goal := float(FileAccess.get_file_as_string(DIR + "zeit"))
+	while Time.get_unix_time_from_system() < goal:
+		await process_frame
+
+
+## Streets and cars have the same height here as on the server.
+func _compare_heights() -> void:
+	var road: Object = _modes().get("_city").get("road")
+	var points: Array = JSON.parse_string(FileAccess.get_file_as_string(DIR + "hoehen.json"))
+	var worst := INF
+	for _k: int in TERRAIN_S:
+		worst = 0.0
+		var top := 0.0
+		for p: Array in points:
+			var y: float = road.call("height_at", p[0], p[2], p[1])
+			worst = maxf(worst, INF if is_nan(y) else absf(y - float(p[1])))
+			top = maxf(top, float(p[1]))
+		if worst <= SAME_M:
+			print("NEHMEN %s: %d Punkte bis %.1f m Höhe" % [_name, points.size(), top])
+			break
+		await create_timer(1.0).timeout
+	_check("Straßenhöhe wie auf dem Server (%.2f m)" % worst, worst <= SAME_M)
+	var car := _original()
+	var under: float = road.call("height_at", car.position.x, car.position.z, car.position.y)
+	_check(
+		"Auto steht auf der Straße (%.2f m)" % car.position.y, absf(car.position.y - under) < 0.2
+	)
+	var crowd: Node = root.find_child("TrafficMirror", true, false).get("life").get("citizens")
+	var sunk := 0
+	var seen := 0
+	for c: Node3D in crowd.get("citizens"):
+		if c.visible:
+			var y: float = road.call("height_at", c.position.x, c.position.z, c.position.y)
+			if is_nan(y):  # nothing near the feet: a street far above or below them?
+				y = road.call("height_at", c.position.x, c.position.z)
+			seen += 1
+			sunk += int(not is_nan(y) and absf(c.position.y - y) > 0.5)
+	_check("%d Leute auf dem Gehweg, %d daneben" % [seen, sunk], sunk <= seen / 20)
 
 
 ## Every guest starts with a car of its own game beside the figure: away with it, and on foot to

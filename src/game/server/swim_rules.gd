@@ -21,8 +21,14 @@ static func posture_of(msg: Dictionary) -> int:
 
 ## Books the movement [param msg] for [param player] and takes over posture and height if they
 ## fit the water there; an implausible one counts as walking (no rejection, no jump back).
+## [param city] tells the levels of the streets.
 static func move(
-	player: PlayerRecord, msg: Dictionary, pos: Vector2, mode: int, time: float
+	player: PlayerRecord,
+	msg: Dictionary,
+	pos: Vector2,
+	mode: int,
+	time: float,
+	city: CityLife = null
 ) -> void:
 	player.move_to(pos, float(msg["yaw"]), mode, time)
 	var p := posture_of(msg)
@@ -32,8 +38,9 @@ static func move(
 	player.posture = p
 	player.drive_y = y if mode == PlayerModeSwitch.Mode.AUTO and absf(y) < LIMIT else NAN
 	player.height = y if p != AvatarSwim.Posture.DRY or on_deck(y, pos) else NAN
-	if mode == PlayerModeSwitch.Mode.AUTO and not ParkingDecks.covers(pos):
-		player.height = NAN  # everywhere else each game computes it from its own map
+	if mode == PlayerModeSwitch.Mode.AUTO:
+		player.car_y = player.drive_y
+		player.height = RoadLevels.of(city, pos, player.drive_y)
 
 
 ## Whether feet at height [param y] stand on a deck above the water ([WalkDecks]).
@@ -66,8 +73,8 @@ static func max_speed(mode: int, p: int, scooter := false) -> float:
 	return ClassDB.class_call_static(AvatarSwim.NATIVE, &"max_speed", p, land)
 
 
-## Fields for the `mitspieler` entry of [param player] (the height only in the water and on
-## decks).
+## Fields for the `mitspieler` entry of [param player] (the height only in the water, on decks
+## and where streets lie above each other).
 static func entry_fields(player: PlayerRecord) -> Dictionary:
 	if player.posture == AvatarSwim.Posture.DRY and is_nan(player.height):
 		return {"haltung": AvatarSwim.Posture.DRY}
