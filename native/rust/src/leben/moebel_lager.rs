@@ -65,7 +65,8 @@ pub fn legen(lager: &mut Lager, teil: &str, farbe: &str, n: i64) -> bool {
 }
 
 /// Puts `n` pieces in whatever the limits say: the furniture of a home the game clears out (new
-/// rooms, a house that is gone) goes into the storage completely, never into money.
+/// rooms, a house that is gone) goes into the storage completely, never into money. So do the
+/// rewards of furnishing goals.
 pub fn einlagern_vom_umzug(lager: &mut Lager, teil: &str, farbe: &str, n: i64) {
     if n < 1 {
         return;
