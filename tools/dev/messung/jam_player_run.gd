@@ -4,6 +4,8 @@ extends RefCounted
 const DT := 0.1
 ## A car standing this long (s) is stuck; longer than any red light.
 const JAM := 60.0
+## Standing this long (s) at the end, a jam does not come undone any more.
+const LASTING := 300.0
 ## As far (m) as a player makes out single cars.
 const SIGHT := 150.0
 const EYE := 2.5
@@ -274,6 +276,8 @@ func _sum_up() -> void:
 	)
 	var text := "SPIELERLAUF Sprünge %d, im Bild %d, unter 60 m %d, je über 60 s fest %d"
 	print(text % [_stats["jumps"], _stats["pops"], _stats["near"], _stats["told"]])
+	var lasting := _stands.keys().filter(func(v: Vehicle) -> bool: return _stands[v] > LASTING)
+	print("SPIELERLAUF am Ende über %.0f s fest: %d" % [LASTING, lasting.size()])
 	if _traffic.sim.has_method(&"ways_out"):
 		print("SPIELERLAUF Notausgang %d" % _traffic.sim.call(&"ways_out"))
 	var spots := _places.keys()
