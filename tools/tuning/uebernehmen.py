@@ -7,7 +7,8 @@ native/rust/src/leben/tuning_garage.rs):
   <vehicle>.glb   all body parts of this car, one mesh per part id, in the car's own frame
   <vehicle>.json  which part belongs to which slot and joint (see CarParts), rim sizes
 and teile/<rim>.glb for the rims, which fit every car. With a list also names and prices of its
-parts to native/rust/src/leben/tuning_teile.json (entries that are there already stay).
+parts to native/rust/src/leben/tuning_teile.json (entries that are there already stay), and the
+cars of a part that does not fit all.
 """
 import json
 import pathlib
@@ -34,7 +35,10 @@ def names(path):
     listed = json.loads(pathlib.Path(path).read_text())
     known = {e["id"]: e for e in json.loads(NAMES.read_text())} if NAMES.exists() else {}
     for e in listed.get("felgen", []) + listed.get("kofferraum", []):
-        known.setdefault(e["id"], {k: e[k] for k in ("id", "name_de", "name_en", "preis")})
+        entry = {k: e[k] for k in ("id", "name_de", "name_en", "preis")}
+        if e.get("autos_nicht"):
+            entry["autos"] = e["autos"]
+        known.setdefault(e["id"], entry)
     rows = ",\n ".join(json.dumps(e, ensure_ascii=False) for e in known.values())
     NAMES.write_text(f"[\n {rows}\n]\n")
     print(f"{len(known)} Namen")

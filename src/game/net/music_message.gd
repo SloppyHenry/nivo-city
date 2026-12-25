@@ -8,6 +8,9 @@ const MUSIK_AENDERN := "musik_aendern"
 const MUSIK_STAND := "musik_stand"
 const MUSIK_KATALOG_HOLEN := "musik_katalog_holen"
 const MUSIK_KATALOG := "musik_katalog"
+## For players indoors: loud cars out in the street close by, [{id, x, z}] ([StereoBroadcast]).
+## What they play comes with their `profil`.
+const AUTO_MUSIK_NAH := "auto_musik_nah"
 
 const REQUESTS: Array[String] = [MUSIK_AENDERN, MUSIK_KATALOG_HOLEN]
 ## Answers only for the connection that asked.
@@ -19,6 +22,7 @@ const M := GameMessage.Kind.MAP
 
 const FIELDS: Dictionary = {
 	MUSIK_AENDERN: {"anfrage_id": W, "spieler_id": T, "aenderung": M},
+	AUTO_MUSIK_NAH: {"spieler_id": T, "liste": GameMessage.Kind.LIST},
 	MUSIK_STAND: {"spieler_id": T, "musik": M},
 	MUSIK_KATALOG_HOLEN: {"anfrage_id": W, "spieler_id": T},
 	MUSIK_KATALOG: {"anfrage_id": W, "spieler_id": T, "katalog": M},

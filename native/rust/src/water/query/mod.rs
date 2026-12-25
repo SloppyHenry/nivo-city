@@ -4,6 +4,9 @@
 //! `bed_height_at`) and the flat city water of the world map ([`city`]).
 
 pub(crate) mod city;
+pub(crate) mod harbour;
+#[cfg(test)]
+mod harbour_tests;
 pub(crate) mod native;
 #[cfg(test)]
 mod tests;
@@ -98,6 +101,8 @@ pub struct Scene {
     pub lake_cells: HashMap<i32, f32>,
     pub works: Vec<Work>,
     pub city: city::City,
+    /// Harbour basins of the map in the city water.
+    pub harbours: harbour::Harbours,
     pub flat: f32,
     /// The city water counts below the ground of the map too (its own bed is built that way).
     pub covered: bool,
@@ -112,6 +117,7 @@ impl Default for Scene {
             lake_cells: HashMap::new(),
             works: Vec::new(),
             city: city::City::default(),
+            harbours: harbour::Harbours::default(),
             flat: 0.0,
             covered: false,
         }
@@ -126,7 +132,7 @@ impl Scene {
 
     /// Water at (x, z).
     pub fn sample(&self, x: f32, z: f32) -> Sample {
-        if let Some(h) = self.city.at(x, z)
+        if let Some(h) = self.city_at(x, z)
             && !self.below_ground(x, z, h.level)
         {
             return Sample {
@@ -170,6 +176,16 @@ impl Scene {
             return still(SEA);
         }
         Sample::dry(bed)
+    }
+
+    /// City water with the harbour basins of the map; without them if `covered` (what the world
+    /// map draws must not depend on the map in use).
+    fn city_at(&self, x: f32, z: f32) -> Option<city::Hit> {
+        let hit = self.city.at(x, z);
+        if self.covered {
+            return hit;
+        }
+        self.harbours.over(hit, x, z)
     }
 
     /// The city water has one flat level and knows no hills: where the ground of the map is
