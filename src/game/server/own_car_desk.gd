@@ -52,6 +52,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			var sites := ParkingSites.of(core)
 			if sites != null:
 				OwnCarRules.set_level(result, sites.height_of(ParkingSites.OWN + player.id))
+			if not ParkingDecks.covers(at):
+				OwnCarRules.set_below(result, RoadLevels.of(core.city, at, player.car_y))
 		MobilMessage.AUTO_HOLEN:
 			return _tow(core, msg, player, now)
 		MobilMessage.AUTO_ORTEN:
@@ -131,7 +133,10 @@ static func _leave_standing(core: ServerCore, player: PlayerRecord) -> void:
 	player.left_car = player.taken_car
 	player.taken_car = {}
 	var at := {"x": player.last_position.x, "z": player.last_position.y, "yaw": player.last_yaw}
-	player.left_car.merge(at)
+	var level := RoadLevels.of(core.city, player.last_position, player.car_y)
+	if not is_nan(level):
+		at["hoehe"] = snappedf(level, 0.01)
+	player.left_car.merge(at, true)
 	core.profiles.changed(player, core.online())
 
 

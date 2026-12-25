@@ -11,6 +11,8 @@ const PARK_SEED := 1616
 const TOW_RANGE := 300.0
 ## Type of the own car in the life section (`eauto.rs`).
 const CAR_TYPE := "eauto"
+## Field of the parked car: [x, z, height] of the place below a bridge it was left at.
+const BELOW := "darunter"
 
 
 static func available() -> bool:
@@ -44,8 +46,17 @@ static func set_level(result: Dictionary, height: float) -> void:
 			own["hoehe"] = snappedf(height, 0.01)
 
 
-## Where the own car stands {x, z, yaw} and, in a car park, `hoehe` (its level); {} while it is
-## driven or without one.
+## The car just parked in [param result] stands on a street at [param height] with another one
+## above it ([RoadLevels]; NAN: there is none).
+static func set_below(result: Dictionary, height: float) -> void:
+	var own := car(result.get("leben", {}))
+	own.erase(BELOW)
+	if not own.is_empty() and not is_nan(height):
+		own[BELOW] = [own["x"], own["z"], snappedf(height, 0.01)]
+
+
+## Where the own car stands {x, z, yaw} and, in a car park or below a bridge, `hoehe` (its
+## level); {} while it is driven or without one.
 static func parked_spot(life: Dictionary) -> Dictionary:
 	var f := car(life)
 	if f.is_empty() or not bool(f.get("abgestellt", false)):
@@ -53,6 +64,11 @@ static func parked_spot(life: Dictionary) -> Dictionary:
 	var out := {"x": float(f["x"]), "z": float(f["z"]), "yaw": float(f.get("yaw", 0.0))}
 	if f.get("hoehe") is float and ParkingDecks.covers(Vector2(out["x"], out["z"])):
 		out["hoehe"] = f["hoehe"]
+	var below: Variant = f.get(BELOW)
+	if below is Array and (below as Array).size() == 3:
+		var there := Vector2(float(below[0]), float(below[1]))
+		if there.distance_to(Vector2(out["x"], out["z"])) < 0.1:  # not towed since
+			out["hoehe"] = float(below[2])
 	return out
 
 

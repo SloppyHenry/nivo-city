@@ -104,6 +104,17 @@ impl RoadGrid {
         best
     }
 
+    /// Height of the surface near `near` where another one lies above it (under a bridge); NAN
+    /// on the topmost one and beside the street.
+    pub fn level_below(&self, x: f64, z: f64, near: f64) -> f64 {
+        let on = self.height_at(x, z, near);
+        if self.height_at(x, z, f64::INFINITY) > on + ABOVE {
+            on
+        } else {
+            f64::NAN
+        }
+    }
+
     /// `CarPose.solve`: (height of the car's centre, rotation.x, rotation.z); wheels without a surface
     /// stand on `rest`.
     pub fn pose(&self, at: [f32; 2], yaw: f64, near: f64, rest: f64) -> [f64; 3] {
@@ -172,6 +183,17 @@ mod tests {
         let y = |x: f64| g.height_at(x, 5.0, f64::INFINITY);
         assert_eq!((y(31.0), y(33.0)), (3.0, 2.0));
         assert!(y(-1.0).is_nan() && y(65.0).is_nan());
+    }
+
+    #[test]
+    fn a_level_is_named_only_below_another_one() {
+        let floor = |y: f32| [[-9.0, y, -9.0], [9.0, y, -9.0], [9.0, y, 9.0]];
+        let v = [floor(0.5), floor(7.0)].concat();
+        let g = RoadGrid::new(&v, &[0, 1, 2, 3, 4, 5]);
+        assert_eq!(g.level_below(5.0, 0.0, 0.7), 0.5);
+        assert!(g.level_below(5.0, 0.0, 7.0).is_nan(), "on the bridge");
+        assert!(g.level_below(5.0, 0.0, 30.0).is_nan(), "nothing near it");
+        assert!(g.level_below(50.0, 0.0, 0.0).is_nan(), "beside the street");
     }
 
     #[test]
