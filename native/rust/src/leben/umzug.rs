@@ -392,23 +392,32 @@ fn gekaufte(
     }
 }
 
-/// The free unit most like `alt` in the nearest building that has one.
+/// The free unit most like `alt` in the nearest building that has one; an apartment goes to a
+/// building of its model in the quarter first, even if others have moved in there.
 fn naechste_einheit(
     gebaeude: &[Gebaeude],
     alt: &Adresse,
     frei: &dyn Fn(&str) -> bool,
 ) -> Option<Adresse> {
     let stil = |id: &str| Stil::von_gruppe(gruppe(id));
-    let mut reihe: Vec<(f64, &Gebaeude)> = gebaeude
+    let modell = |id: &str| teile(id).map(|t| t.0.to_string());
+    let eigenes = modell(&alt.haus);
+    let mut reihe: Vec<(bool, f64, &Gebaeude)> = gebaeude
         .iter()
         .map(|g| {
             let gleich = stil(&g.id) == stil(&alt.haus);
             let art = if gleich { 0.0 } else { ANDERE_ART };
-            (abstand(&alt.haus, g.x, g.z) + art, g)
+            let d = abstand(&alt.haus, g.x, g.z);
+            let anders = alt.ganz() || d > VIERTEL || modell(&g.id) != eigenes;
+            (anders, d + art, g)
         })
         .collect();
-    reihe.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
-    reihe.iter().find_map(|(_, g)| einheit(g, alt, frei))
+    reihe.sort_by(|a, b| {
+        (a.0.cmp(&b.0))
+            .then(a.1.total_cmp(&b.1))
+            .then(a.2.id.cmp(&b.2.id))
+    });
+    reihe.iter().find_map(|(_, _, g)| einheit(g, alt, frei))
 }
 
 /// Players inside a home that moved go to its new door, those inside a building that is gone

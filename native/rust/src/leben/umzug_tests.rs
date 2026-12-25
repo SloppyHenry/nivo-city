@@ -248,6 +248,31 @@ fn a_flat_stays_in_its_kind_of_house_within_the_quarter() {
     assert_eq!(ort("c"), "hochhaeuser/mt_loft@905,0#3.2", "too far away");
 }
 
+/// Apartments share a tower of their kind; the owner next to it keeps the paired one.
+#[test]
+fn a_flat_goes_to_its_kind_of_house_even_if_others_moved_in() {
+    let mut s = leute(&[
+        ("a", besitzer_von(&["hochhaeuser/podium@0,0#3.2"])),
+        ("b", besitzer_von(&["hochhaeuser/podium@60,0#3.2"])),
+    ]);
+    let heute = [
+        bau("hochhaeuser/mt_loft@0,0", &[0, 3, 3, 3]),
+        bau("hochhaeuser/podium@80,0", &[0, 3, 3, 3]),
+    ];
+    let mut w = Wohnungen::default();
+    umziehen(&mut s, &mut w, &[], &heute);
+    let mut orte: Vec<String> = ["a", "b"]
+        .iter()
+        .map(|id| s[*id].leben.eigentum[0].adresse.clone())
+        .collect();
+    orte.sort();
+    assert!(
+        orte.iter()
+            .all(|o| o.starts_with("hochhaeuser/podium@80,0#3."))
+    );
+    assert_ne!(orte[0], orte[1], "each its own door");
+}
+
 #[test]
 fn a_rebuilt_house_with_the_same_id_moves_only_flats_that_are_gone() {
     let (bleibt, oben) = (format!("{TURM}#2.1"), format!("{TURM}#9.1"));
