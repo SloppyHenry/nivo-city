@@ -61,7 +61,6 @@ const EQUIPMENT: PackedStringArray = [
 	"fahrzeuge/util_tow_truck",
 	"kleinkram/paletten",
 	"props/parkbank_modern",
-	"props/poller_leuchte",
 	"strasse/doppellaterne",
 ]
 ## Parts of a vehicle that only shine while it drives.

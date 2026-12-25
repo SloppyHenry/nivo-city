@@ -15254,12 +15254,6 @@
 			},
 			{
 				"key": "kleinkram/paletten",
-				"x": 1356.09,
-				"z": 609.93,
-				"rot": 215.0
-			},
-			{
-				"key": "kleinkram/paletten",
 				"x": 1351.59,
 				"z": 616.31,
 				"rot": 270.0
@@ -15275,12 +15269,6 @@
 				"x": 1346.87,
 				"z": 681.76,
 				"rot": 15.0
-			},
-			{
-				"key": "busse/bus_city_normal",
-				"x": 1600.38,
-				"z": 589.51,
-				"rot": 285.0
 			},
 			{
 				"key": "busse/bus_city_normal",
@@ -15355,48 +15343,6 @@
 				"rot": 195.0
 			},
 			{
-				"key": "props/poller_leuchte",
-				"x": 1592.26,
-				"z": 546.65,
-				"rot": 195.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 1580.66,
-				"z": 549.75,
-				"rot": 195.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 1569.07,
-				"z": 552.86,
-				"rot": 195.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 1557.48,
-				"z": 555.96,
-				"rot": 195.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 1545.89,
-				"z": 559.07,
-				"rot": 195.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 1534.3,
-				"z": 562.18,
-				"rot": 195.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 1522.71,
-				"z": 565.28,
-				"rot": 195.0
-			},
-			{
 				"key": "fahrzeuge/car_city_taxi",
 				"x": 1620.59,
 				"z": 536.47,
@@ -15428,12 +15374,6 @@
 			},
 			{
 				"key": "blumen/pflanzkuebel_s0",
-				"x": 1590.4,
-				"z": 533.17,
-				"rot": 195.0
-			},
-			{
-				"key": "blumen/pflanzkuebel_s0",
 				"x": 1587.12,
 				"z": 534.05,
 				"rot": 195.0
@@ -15442,12 +15382,6 @@
 				"key": "props/parkbank_modern",
 				"x": 1565.58,
 				"z": 539.82,
-				"rot": 195.0
-			},
-			{
-				"key": "blumen/pflanzkuebel_s0",
-				"x": 1567.22,
-				"z": 539.38,
 				"rot": 195.0
 			},
 			{
@@ -15464,12 +15398,6 @@
 			},
 			{
 				"key": "blumen/pflanzkuebel_s0",
-				"x": 1544.04,
-				"z": 545.59,
-				"rot": 195.0
-			},
-			{
-				"key": "blumen/pflanzkuebel_s0",
 				"x": 1540.76,
 				"z": 546.47,
 				"rot": 195.0
@@ -15478,12 +15406,6 @@
 				"key": "props/parkbank_modern",
 				"x": 1519.22,
 				"z": 552.24,
-				"rot": 195.0
-			},
-			{
-				"key": "blumen/pflanzkuebel_s0",
-				"x": 1520.86,
-				"z": 551.8,
 				"rot": 195.0
 			},
 			{
@@ -15500,12 +15422,6 @@
 			},
 			{
 				"key": "blumen/pflanzkuebel_s0",
-				"x": 1439.72,
-				"z": 573.54,
-				"rot": 195.0
-			},
-			{
-				"key": "blumen/pflanzkuebel_s0",
 				"x": 1436.44,
 				"z": 574.42,
 				"rot": 195.0
@@ -15514,12 +15430,6 @@
 				"key": "props/parkbank_modern",
 				"x": 1414.9,
 				"z": 580.19,
-				"rot": 195.0
-			},
-			{
-				"key": "blumen/pflanzkuebel_s0",
-				"x": 1416.54,
-				"z": 579.75,
 				"rot": 195.0
 			},
 			{
