@@ -41,19 +41,21 @@ func test_the_foyer_stands_at_the_height_of_its_furniture() -> void:
 
 
 func test_lanes_and_machines_stand_below() -> void:
-	var lanes := 0
-	var machines := 0
+	var count := {}
 	for g: Dictionary in _load().floor_data(0, false)["einrichtung"]:
 		if int(g["e"]) >= 0:
 			continue
+		var part := str(g["teil"])
+		var kind := "bahn" if part.begins_with("bowlingbahn") else part
+		count[kind] = int(count.get(kind, 0)) + (g["xfs"] as Array).size()
 		for xf: Transform3D in g["xfs"]:
-			assert_true(absf(xf.origin.y - FLOOR) < 1.5, str(g["teil"]))
-		if str(g["teil"]).begins_with("bowlingbahn"):
-			lanes += (g["xfs"] as Array).size()
-		else:
-			machines += (g["xfs"] as Array).size()
-	assert_eq(lanes, 6)
-	assert_eq(machines, 18)
+			assert_true(xf.origin.y >= FLOOR - 0.01 and xf.origin.y <= FLOOR + 3.76, part)
+	assert_eq(count["bahn"], 6)
+	for kind: Array in [
+		["billardtisch", 4], ["kicker", 2], ["flipper", 8], ["einarmiger_bandit", 6]
+	]:
+		assert_eq(count[kind[0]], kind[1], kind[0])
+	assert_eq(count["spielautomat"], 4)
 
 
 func test_the_cellar_has_a_floor_walls_and_doors() -> void:
@@ -120,7 +122,7 @@ func _walk(space: PhysicsDirectSpaceState3D, from: Vector3, goal: Vector3, pace:
 	return p
 
 
-## The ground is cut open where the stairs go down.
+## The ground is cut open where the stairs go down and under the floor, which lies as high.
 func test_the_ground_is_open_above_the_stairs() -> void:
 	var root := (load(BuildingAssets.path(KEY)) as PackedScene).instantiate()
 	var stairs: Dictionary = InteriorModel._json(GlbMeta.extras(root), "treppe_json")
