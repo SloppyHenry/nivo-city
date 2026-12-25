@@ -79,6 +79,10 @@ fn fahrzeug(v: &Value) -> Option<Fahrzeug> {
             .and_then(Value::as_f64)
             .filter(|y| y.is_finite())
             .unwrap_or(0.0),
+        hoehe: v
+            .get("hoehe")
+            .and_then(Value::as_f64)
+            .filter(|y| y.is_finite()),
     })
 }
 

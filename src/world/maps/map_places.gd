@@ -1,12 +1,13 @@
 class_name MapPlaces
 extends RefCounted
 ## Special places of a map ([member MapData.places], key `orte`): point marks {art, name, x, z}
+## (a boat berth `liegeplatz` also has the bow's direction `richtung` in degrees, [BoatBerths])
 ## and area marks {art, name, punkte [[x, z] ...], richtung}. Query API for the game:
 ## [method of_kind] and [method blocked_at]. Inside a no-go area (`sperrzone`) nothing is placed
 ## automatically (district filler, greenery) and no AI drives or walks.
 
 const KINDS: Array[String] = [
-	"mission", "laden", "parkplatz", "tankstelle", "sperrzone", "aussicht"
+	"mission", "laden", "parkplatz", "tankstelle", "sperrzone", "aussicht", "liegeplatz"
 ]
 const LABELS := {
 	"mission": "Missionspunkt",
@@ -15,10 +16,12 @@ const LABELS := {
 	"tankstelle": "Tankstelle",
 	"sperrzone": "Sperrzone",
 	"aussicht": "Aussichtspunkt",
+	"liegeplatz": "Bootsliegeplatz",
 }
 ## Kinds that are areas; the others are points.
 const AREA_KINDS: Array[String] = ["parkplatz", "sperrzone"]
 const BLOCKED := "sperrzone"
+const BERTH := "liegeplatz"
 const MAX_PLACES := 5000
 
 

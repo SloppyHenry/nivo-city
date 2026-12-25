@@ -21,6 +21,8 @@ var musik: Dictionary = {}
 var music_place: String = ""
 ## Whether others see headphones on the figure ([method MusicDesk.stand]). Not saved.
 var headphones_worn: bool = false
+## What others hear from the stereo of the car ([method MusicRules.outside]). Not saved.
+var car_music: Dictionary = {}
 ## Wall clock (ms) at which the running track ends, 0 = nothing due ([MusicClock]). Not saved.
 var music_due_ms: int = 0
 ## Messages ([PhoneRules]); saved with the world, never part of the game state.
@@ -124,6 +126,8 @@ func restore_spot(spot: Dictionary) -> void:
 	position = Vector2(float(spot["x"]), float(spot["z"]))
 	yaw = float(spot["yaw"])
 	mode = int(spot["modus"])
+	if mode == PlayerModeSwitch.Mode.BOOT:
+		mode = PlayerModeSwitch.Mode.FUSS
 	place = ServerPlace.of(spot.get("ort"))
 	has_spot = true
 

@@ -36,6 +36,7 @@ var _moving: Array[Array] = []
 var _lights: Array[OmniLight3D] = []
 var _spots: MultiMeshInstance3D
 var _walls: Array[LedWall] = []
+var _balls: Array[DiscoBall] = []
 var _last_ms := 0
 ## Parts that don't turn: [kind, MultiMesh]; how far their trusses are lowered.
 var _fixed: Array[Array] = []
@@ -81,6 +82,11 @@ static func of(model: String, seed_value: int) -> LightRig:
 	if not rig._build(list, hall, seed_value):
 		rig.free()
 		return null
+	rig._balls = DiscoBall.all(
+		(JSON.parse_string(list) as Dictionary)["lampen"], MODEL % DiscoBall.KIND
+	)
+	for ball: DiscoBall in rig._balls:
+		rig.add_child(ball)
 	for entry: Dictionary in walls_of(model, list):
 		var wall := LedWall.of(entry)
 		rig._walls.append(wall)
@@ -212,6 +218,8 @@ func show_moment(title: String, pos_ms: int, gentle: bool, quality: int) -> Stri
 		_fill(m[2], _show.call(m[0]) if kind.is_empty() else _show.call(m[0], kind))
 	_show_lights(LIGHTS[clampi(quality, 0, LIGHTS.size() - 1)])
 	_show_walls(title, pos_ms, gentle)
+	for ball: DiscoBall in _balls:
+		ball.turn(pos_ms)
 	return scene
 
 

@@ -13,6 +13,8 @@ const NO_KERB_ASIDE := 5.0
 ## Room (local xz, m) the car needs there, and how far it may move to find it.
 const CAR_ROOM := Rect2(-1.6, -3.2, 3.2, 6.4)
 const ASIDE_REACH := 40.0
+## Back in the car left standing: from this far (m) at most (long vehicles; both report late).
+const LEFT_REACH := 20.0
 const _AUTO := PlayerModeSwitch.Mode.AUTO
 const REQUESTS := [
 	MobilMessage.AUTO_EINSTEIGEN,
@@ -47,6 +49,9 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			var at := Vector2(float(msg["x"]), float(msg["z"]))
 			var yaw := float(msg["yaw"])
 			result = OwnCarRules.park_at(player.leben, at, yaw, player.position, now)
+			var sites := ParkingSites.of(core)
+			if sites != null:
+				OwnCarRules.set_level(result, sites.height_of(ParkingSites.OWN + player.id))
 		MobilMessage.AUTO_HOLEN:
 			return _tow(core, msg, player, now)
 		MobilMessage.AUTO_ORTEN:
@@ -88,18 +93,30 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 
 ## Takes the car [param msg] names out of the traffic; the reason if the player can't have it.
 static func _refusal(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> String:
-	if core.city == null or int(msg["eigen"]) == 1 or not msg.has(TakenCar.NUMBER):
+	if core.city == null or int(msg["eigen"]) == 1:
 		return ""
+	if not msg.has(TakenCar.NUMBER):
+		return "" if _back_in(msg, player) else TakenTraffic.UNKNOWN_TEXT
 	return TakenTraffic.take(core.city, int(msg[TakenCar.NUMBER]), player.position)
+
+
+## Whether [param msg] without a number means the car the player took before: left standing
+## close by, or got out of so shortly ago that the server still has them in it.
+static func _back_in(msg: Dictionary, player: PlayerRecord) -> bool:
+	if int(msg.get("wieder", 0)) != 1:
+		return false
+	var left := player.left_car
+	if left.is_empty():
+		return player.taken_car.has(TakenCar.NUMBER)
+	return player.position.distance_to(Vector2(left["x"], left["z"])) <= LEFT_REACH
 
 
 ## Notes the car taken over from the traffic that [param msg] names ([TakenCar]).
 static func _take_over(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> void:
+	var before := player.taken_car if player.left_car.is_empty() else player.left_car
 	player.taken_car = TakenCar.clean(msg.get("wagen")) if int(msg["eigen"]) == 0 else {}
 	var again := int(msg.get("wieder", 0)) == 1
-	var number: int = msg.get(
-		TakenCar.NUMBER, player.left_car.get(TakenCar.NUMBER, -1) if again else -1
-	)
+	var number: int = msg.get(TakenCar.NUMBER, before.get(TakenCar.NUMBER, -1) if again else -1)
 	if core.city != null and number >= 0 and int(msg["eigen"]) == 0:
 		player.taken_car[TakenCar.NUMBER] = number
 	if again and not player.left_car.is_empty():

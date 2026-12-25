@@ -10,6 +10,8 @@ var model: InteriorModel = null
 var node: Node3D = null
 var space: PhysicsDirectSpaceState3D = null
 var starts: Array[Vector3] = []
+## Leave out the furniture of the list, to tell whether that or a wall is in the way.
+var bare := false
 
 
 ## All enterable models, in catalog order.
@@ -38,6 +40,12 @@ func build(tree: SceneTree, p_key: String, index := 0) -> bool:
 		cs.shape = s
 		body.add_child(cs)
 	InteriorFurniture.add_shapes(data["moebel"], body)
+	var pieces := HouseFurniture.hang(data["einrichtung"], node)
+	if pieces != null and bare:
+		pieces.free()
+		pieces = null
+	while pieces != null and pieces.waiting() > 0:
+		await tree.process_frame
 	for l: Vector3 in model.lifts:
 		var plate := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -72,8 +80,9 @@ func has(p: Vector3) -> bool:
 	return model.bounds.grow(-0.3).has_point(p + Vector3.UP * 0.6)
 
 
-func flood(body: Object = null) -> FLOOD:
+func flood(body: Object = null, limit := 60000) -> FLOOD:
 	var f := FLOOD.new(0.25 if model.bounds.size.x * model.bounds.size.z > BIG else 0.125, body)
+	f.limit = limit
 	f.fill(space, starts, has)
 	return f
 

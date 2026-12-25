@@ -37,6 +37,7 @@ func _ready() -> void:
 	life = CityLife.new()
 	scene3d.add_child(life)
 	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
+	CityNeon.attach(scene3d, buildings.placements, life.lamps.budget)
 	DensityControl.attach(life)
 	camera.avoid = FootprintGrid.from([] as Array[PackedVector2Array], buildings.placements)
 	var rng := RandomNumberGenerator.new()

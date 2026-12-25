@@ -224,12 +224,13 @@ func _face_lifts() -> void:
 		lift_facing.append(best)
 
 
-## Light list of the floor: GLB lights in the band, a fill light per room, those of a venue.
+## Light list of the floor: GLB lights in the band, a fill light in rooms without, those of a venue.
 func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 	if not _halls.is_empty():
 		return _halls
-	var fill := InteriorLights.fill(_rooms, index if floors > 1 else -1)
-	return InteriorLights.own(_lights, y0, y1) + fill + _venue
+	var own := InteriorLights.between(_lights, y0, y1)
+	var level := index if floors > 1 else -1
+	return InteriorLights.plan(own, _rooms, level, floor_height, not _venue.is_empty()) + _venue
 
 
 func _read_meta(ex: Dictionary) -> void:

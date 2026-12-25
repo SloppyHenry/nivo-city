@@ -117,6 +117,45 @@ func test_a_call_opens_the_gate_and_the_engine_leaves() -> void:
 	_free(city)
 
 
+func test_the_gate_shuts_behind_a_car_a_player_took() -> void:
+	var city := _city()
+	var life: CityLife = city["life"]
+	var traffic := life.vehicles
+	if traffic.sim == null or not traffic.sim.has_method(&"take"):
+		_free(city)
+		return
+	StationCars.attach(life, [city["site"]] as Array[GlbPlacement])
+	var gates := traffic.get_node(StationCars.GATES) as StationGates
+	var car := traffic.vehicles[4]
+	assert_eq(car.typ, &"emg_ambulance")
+	traffic.step(STEP)
+	var number := TrafficFeed.car_id(car)
+	var home := Vector2(car.position.x, car.position.z)
+	traffic.sim.call(&"emergency", PackedFloat32Array([1.0, home.x + 150.0, home.y]))
+	_run(traffic, gates, 20)
+	assert_true(gates.shares()[3] > 0.3, "goes up")
+	var at := Vector2(car.position.x, car.position.z)
+	assert_eq(TakenTraffic.take(life, number, at), "")
+	traffic.sim.call(&"emergency", PackedFloat32Array())
+	_run(traffic, gates, 40)
+	assert_eq(gates.shares()[3], 0.0, "shuts without its car")
+	assert_true(TakenTraffic.restore(traffic, number))
+	_run(traffic, gates, 40)
+	var back := traffic.vehicles[traffic.vehicles.size() - 1]
+	assert_eq(back.typ, &"emg_ambulance")
+	assert_true(home.distance_to(Vector2(back.position.x, back.position.z)) < 0.2, "in its bay")
+	assert_eq(gates.shares()[3], 0.0, "stays shut")
+	var flags := CarSignals.of(traffic).flags
+	assert_eq(flags[flags.size() - 1] & TrafficCodec.SIREN, 0, "no blue light")
+	_free(city)
+
+
+func _run(traffic: VehicleTraffic, gates: StationGates, steps: int) -> void:
+	for _i: int in steps:
+		traffic.step(STEP)
+		_show(traffic, gates)
+
+
 ## What [CarSignals] would be told with a window.
 func _show(traffic: VehicleTraffic, gates: StationGates) -> void:
 	CarSignals.of(traffic).flags = traffic.sim.call(&"signal_flags")

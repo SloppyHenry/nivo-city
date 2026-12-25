@@ -31,7 +31,7 @@ const LIGHT_GAP := 4.0
 const LIGHT_GAP_UP := 2.0
 ## Outdoor models with an outline at body height ([SolidShapes]), by folder.
 const OUTLINED: Array[String] = ["props/", "strasse/", "park/", "pflanzen/"]
-## Nobody bumps into these: lamps and signs on walls, wheel stops.
+## Nobody bumps into these: lamps and signs on walls, wheel stops, the throwing line of darts.
 const PASSABLE: Array[String] = [
 	"wandleuchte_",
 	"radstopper",
@@ -39,6 +39,7 @@ const PASSABLE: Array[String] = [
 	"parkschild_aufsatz",
 	"parkanzeige_wand",
 	"spursignal_",
+	"nacht_dartscheibe",
 ]
 ## Of a barrier only box and foot block; the bar is the third piece of its outline.
 const BARRIER := "parkschranke"
@@ -50,6 +51,11 @@ static var _told: Dictionary = {}
 var hung := 0
 ## Triangles of the near stages put up so far.
 var triangles := 0
+## Farthest a piece is drawn and put up (m); more for yards that are seen from the street.
+var far_max := FAR_MAX
+var reach := REACH
+## Without bodies of their own where the grid of the city knows the pieces ([SolidWorld]).
+var bodies := true
 var _waiting: Array[Dictionary] = []
 var _pieces: Dictionary[String, InteriorPiece] = {}
 var _loading: Dictionary[String, bool] = {}
@@ -85,7 +91,7 @@ func waiting() -> int:
 
 ## Whether everything within reach of the camera stands.
 func is_ready_here() -> bool:
-	return _waiting.is_empty() or float(_waiting[0].get("weit", 0.0)) > REACH
+	return _waiting.is_empty() or float(_waiting[0].get("weit", 0.0)) > reach
 
 
 func _process(delta: float) -> void:
@@ -106,7 +112,7 @@ func step(usec: int) -> bool:
 	var i := 0
 	while i < _waiting.size():
 		var g := _waiting[i]
-		if float(g.get("weit", 0.0)) > REACH:
+		if float(g.get("weit", 0.0)) > reach:
 			break
 		var piece := _piece(str(g["teil"]))
 		if piece == null:
@@ -161,7 +167,7 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 	var biggest := maxf(size.x, maxf(size.y, size.z))
 	var cell := HouseList.CELL * 0.5
 	var ends := NEAR + cell
-	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, FAR_MAX)
+	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, far_max)
 	var near_end := ends if piece.far != null else far_end
 	var hall := int(g.get(HallLights.FIELD, 0))
 	var plain := HallLights.look(hall)
@@ -173,7 +179,7 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 	if piece.far != null and biggest >= SMALL:
 		_mesh(piece.far, plain, xfs, near_end, far_end)
 	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
-	if piece.is_solid() and not passable:
+	if bodies and piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)
 	for xf: Transform3D in xfs:
 		_light(piece, xf, g)

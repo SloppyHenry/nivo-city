@@ -233,6 +233,7 @@ static func _prop(p: Dictionary) -> Array[String]:
 		_num(err, p.get(k), k)
 	if p.has("text"):
 		_text(err, p["text"], "text")
+	_num(err, p.get("hoehe", 0.0), "hoehe")
 	return err
 
 

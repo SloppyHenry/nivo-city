@@ -23,6 +23,11 @@ static func is_mode(value: int) -> bool:
 	return PlayerModeSwitch.Mode.values().has(value)
 
 
+## Mode for the save file: whoever steers a boat starts on foot (in the water) again.
+static func saved(mode: PlayerModeSwitch.Mode) -> int:
+	return PlayerModeSwitch.Mode.FUSS if mode == PlayerModeSwitch.Mode.BOOT else mode
+
+
 ## Which car getting in takes: the nearest one that may be entered within [param radius];
 ## a locked one only counts when none of the others is in reach. Distances in m, INF = none.
 static func pick(ai: float, borrowed: float, own: float, locked: float, radius: float) -> Kind:

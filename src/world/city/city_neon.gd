@@ -1,0 +1,234 @@
+class_name CityNeon
+extends Node3D
+## Neon added to the finished houses: tubes along roof edges, signs, letters on roofs, billboards
+## and their light on the ground. Which house gets what is decided in Rust (`CityNeonNative`)
+## from the shape of the models and `resources/config/city_neon.json`; nothing is part of the
+## house models. The signs come from one atlas (`city_neon_signs.json`).
+
+const NATIVE := &"CityNeonNative"
+const CONFIG := "res://resources/config/city_neon.json"
+const SIGNS := "res://resources/config/city_neon_signs.json"
+const ATLAS := "res://assets/textures/neon/signs.png"
+const TUBE_SHADER := preload("res://assets/shaders/neon_tube.gdshader")
+const SIGN_SHADER := preload("res://assets/shaders/neon_sign.gdshader")
+const POOL_SHADER := preload("res://assets/shaders/neon_pool.gdshader")
+## Quarter batches of this block spacing (m); four blocks per batch.
+const SPACING := 40.0
+## The pools lie just above the sidewalk (m).
+const POOL_Y := 0.22
+const POOL_END := 90.0
+## Real lights for the [LightBudget]: a sign lights the wall and street from here (m).
+const LIGHT_OUT := 1.2
+const LIGHT_DOWN := 0.6
+## Share of the light of yellow and green signs, and of the size of their light on the ground.
+const WEAK_SHINE := 0.45
+const WEAK_POOL := 0.65
+
+## Places and colors of the brightest signs for [method LightBudget.add_signs].
+var light_points: Array[Vector3] = []
+var light_colors: Array[Color] = []
+var tubes := 0
+var signs := 0
+## Materials that swell slowly.
+var _alive: Array[ShaderMaterial] = []
+
+
+## Hangs the neon of [param houses] into [param scene]; its signs shine through the lamps'
+## [param budget]. Nothing happens without the native library.
+static func attach(scene: Node3D, houses: Array[GlbPlacement], budget: LightBudget) -> void:
+	var neon := build(houses)
+	if neon == null:
+		return
+	scene.add_child(neon)
+	if budget != null:
+		budget.add_signs(neon.light_points, neon.light_colors)
+
+
+func _ready() -> void:
+	Settings.changed.connect(_on_settings_changed)
+	_on_settings_changed(&"display")
+
+
+## The option against flashing light also stops the slow swelling of tubes and signs and the
+## flicker of dying letters.
+func _on_settings_changed(section: StringName) -> void:
+	if section != &"display":
+		return
+	var swell := 0.0 if Settings.data.display.reduce_flashing else 1.0
+	for mat: ShaderMaterial in _alive:
+		mat.set_shader_parameter(&"swell", swell)
+
+
+## Neon for [param houses]; null without the native library.
+static func build(houses: Array[GlbPlacement], config: String = "") -> CityNeon:
+	if not ClassDB.class_exists(NATIVE):
+		return null
+	var node := CityNeon.new()
+	node.name = "CityNeon"
+	var text := config if not config.is_empty() else FileAccess.get_file_as_string(CONFIG)
+	node._fill(_plan(houses, text))
+	return node
+
+
+static func _plan(houses: Array[GlbPlacement], config: String) -> Dictionary:
+	var models := PackedStringArray()
+	var spots: Array[PackedFloat32Array] = []
+	var feet: Array[Rect2] = []
+	var of := PackedInt32Array()
+	var places: Array[Transform3D] = []
+	var areas := PackedStringArray()
+	for p: GlbPlacement in houses:
+		var key := p.group + "/" + p.model
+		if BuildingBatch.is_plant(key):
+			continue
+		var i := models.find(key)
+		if i < 0:
+			i = models.size()
+			models.append(key)
+			spots.append(BuildingAssets.neon_spots(key))
+			feet.append(BuildingAssets.rect(key))
+		of.append(i)
+		places.append(p.transform)
+		areas.append(p.area_name)
+	var motifs := FileAccess.get_file_as_string(SIGNS)
+	return ClassDB.class_call_static(
+		NATIVE, &"plan", config, motifs, models, spots, feet, of, places, areas
+	)
+
+
+## Places for neon on [param mesh] (near stage), see `NeonModelNative.spots`.
+static func bake(mesh: ArrayMesh) -> PackedFloat32Array:
+	var native: RefCounted = ClassDB.instantiate(&"NeonModelNative")
+	if native == null:
+		return PackedFloat32Array()
+	for s: int in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var index: Variant = a[Mesh.ARRAY_INDEX]
+		var colors := PackedColorArray()
+		var energy := 0.0
+		var mat := mesh.surface_get_material(s)
+		if mat == SurfaceMerger.material():
+			colors = a[Mesh.ARRAY_COLOR]
+			energy = SurfaceMerger.ENERGY_SCALE
+		elif mat is BaseMaterial3D and (mat as BaseMaterial3D).emission_enabled:
+			energy = (mat as BaseMaterial3D).emission_energy_multiplier
+		native.call(
+			&"add",
+			a[Mesh.ARRAY_VERTEX],
+			index if index != null else PackedInt32Array(),
+			colors,
+			energy
+		)
+	return native.call(&"spots")
+
+
+## The names under "colors" in the config stand in the order of [constant NeonPalette.NEON_COLORS].
+func _fill(plan: Dictionary) -> void:
+	var palette := NeonPalette.NEON_COLORS
+	var shine: Array[Color] = []
+	for color: Color in palette:
+		shine.append(_shine(color))
+	var box := BoxMesh.new()
+	_alive = [_material(TUBE_SHADER), _sign_material()]
+	tubes = _batch("Tubes", box, plan["tubes"], palette, _alive[0], 1)
+	signs = _batch("Signs", box, plan["signs"], palette, _alive[1], 1)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE
+	for i: int in (plan["pools"]["transforms"] as Array).size():
+		var t: Transform3D = plan["pools"]["transforms"][i]
+		if shine[plan["pools"]["colors"][i]] != palette[plan["pools"]["colors"][i]]:
+			t = _smaller(t, WEAK_POOL)
+		plan["pools"]["transforms"][i] = t.translated(Vector3.UP * POOL_Y)
+	_batch("Pools", plane, plan["pools"], shine, _material(POOL_SHADER), 0)
+	(get_node("Pools") as QuarterBatchNode).end_override = POOL_END
+	_lights(plan["signs"], palette)
+
+
+func _batch(
+	label: String, mesh: Mesh, items: Dictionary, palette: Array[Color], mat: Material, role: int
+) -> int:
+	var transforms: Array[Transform3D] = []
+	transforms.assign(items["transforms"])
+	var colors: Array[Color] = []
+	var customs: Array[Color] = []
+	var motifs: PackedInt32Array = items["motifs"]
+	var phases: PackedFloat32Array = items["phases"]
+	for i: int in transforms.size():
+		colors.append(palette[items["colors"][i]])
+		customs.append(Color(motifs[i], phases[i], _rim(motifs[i]), _level(motifs[i])))
+	var node := QuarterBatchNode.build(label, mesh, transforms, colors, customs, mat, SPACING, role)
+	node.disable_shadows()
+	add_child(node)
+	return transforms.size()
+
+
+## Real light in front of every sign on a wall; roof letters and billboards only glow.
+func _lights(items: Dictionary, palette: Array[Color]) -> void:
+	var motifs: PackedInt32Array = items["motifs"]
+	for i: int in motifs.size():
+		var kind: String = _motifs()[motifs[i]]["kind"]
+		if kind != "band" and kind != "blade":
+			continue
+		var t: Transform3D = items["transforms"][i]
+		var out := t.basis.z.normalized() if kind == "band" else Vector3.ZERO
+		var foot := t.origin.y - t.basis.y.length() * 0.5 - LIGHT_DOWN
+		var at := Vector3(t.origin.x, foot, t.origin.z) + out * LIGHT_OUT
+		light_points.append(at)
+		light_colors.append(_shine(palette[items["colors"][i]]))
+
+
+## Light of a sign on wall and street: yellow and green look sickly on a facade, so they
+## shine weaker than pink, cyan and violet.
+static func _shine(color: Color) -> Color:
+	var plain := clampf(color.g - maxf(color.r, color.b) * 0.5, 0.0, 1.0)
+	return color * (WEAK_SHINE if plain > 0.3 and color.b < 0.6 else 1.0)
+
+
+## A pool on the ground with [param share] of its size, still starting at the wall (−z).
+static func _smaller(pool: Transform3D, share: float) -> Transform3D:
+	var basis := Basis(pool.basis.x * share, pool.basis.y, pool.basis.z * share)
+	return Transform3D(basis, pool.origin - pool.basis.z * (1.0 - share) * 0.5)
+
+
+static func _rim(motif: int) -> float:
+	return 0.0 if _motifs()[motif]["kind"] == "roof" else 1.0
+
+
+## Pictures with a bright background glow weaker, otherwise they burn out.
+static func _level(motif: int) -> float:
+	return float(_motifs()[motif].get("level", 1.0))
+
+
+static func _material(shader: Shader) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	return mat
+
+
+static func _sign_material() -> ShaderMaterial:
+	var mat := _material(SIGN_SHADER)
+	var atlas := load(ATLAS) as Texture2D
+	mat.set_shader_parameter(&"atlas", atlas)
+	var size := atlas.get_size()
+	var places: Array[Vector4] = []
+	var letters: Array[Vector4] = []
+	var dying: Array[float] = []
+	for m: Dictionary in _motifs():
+		var r: Array = m["rect"]
+		places.append(Vector4(r[0] / size.x, r[1] / size.y, r[2] / size.x, r[3] / size.y))
+		var d: Array = m.get("dying", [0, 0, 0, 1, 1])
+		dying.append(d[0])
+		letters.append(Vector4(d[1] / r[2], d[2] / r[3], d[3] / r[2], d[4] / r[3]))
+	mat.set_shader_parameter(&"pictures", places)
+	mat.set_shader_parameter(&"letters", letters)
+	mat.set_shader_parameter(&"dying", dying)
+	return mat
+
+
+static func _motifs() -> Array:
+	if _signs.is_empty():
+		_signs = JSON.parse_string(FileAccess.get_file_as_string(SIGNS))
+	return _signs
+
+
+static var _signs: Array = []

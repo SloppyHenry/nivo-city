@@ -113,7 +113,10 @@ others would see it drive on beside the player's one.
 - The number stays with the player's record while they drive the car or have left it standing.
   20 s after nobody has it any more it comes back under the same number: on a lane at least 80 m
   from every player, or, if it belongs to a bay, into its bay once nobody stands there.
-- Without a number (older clients, no traffic source) everything stays as it was.
+- Without a number the server refuses as well (`auto_weg`), unless the player gets back into the
+  car they left standing (`wieder: 1`, within 20 m). A guest who joins sitting in a car starts in
+  one of their own game: it goes when they get out, and the server's traffic keeps its car.
+- A server without a traffic source (single player, listen server) takes every car as it is.
 
 ### Single player
 Unchanged: without `listen` there is no `TrafficFeed`, without `verkehr` no mirror.

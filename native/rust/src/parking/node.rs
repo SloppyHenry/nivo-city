@@ -7,8 +7,9 @@ use serde_json::{Value, json};
 use super::Refusal;
 use super::barrier;
 use super::occupancy::Wish;
-use super::site::{self, Size};
+use super::site::{self, Size, Way};
 use super::state::{Driver, Event, Parking, Spot};
+use super::stay::asked;
 use super::ticket::{Funds, Payment};
 
 /// Bays and barriers of the known models, `tools/dev/parking_sites.py` writes it.
@@ -255,6 +256,42 @@ impl ParkingNative {
     #[func]
     fn ticket(&self, now: f64) -> GString {
         text(&self.state.ticket_view(&self.who, &self.car, now))
+    }
+
+    /// Names of all sites, in the order of [`Self::set_sites`].
+    #[func]
+    fn site_names(&self) -> PackedStringArray {
+        let names = self.state.sites().iter().map(|s| GString::from(&s.key));
+        names.collect()
+    }
+
+    /// The barriers of a site, seven numbers each: x, z, direction x, z, width, height of the
+    /// ground, 1 on the way out.
+    #[func]
+    fn gates(&self, site: GString) -> PackedFloat64Array {
+        let site = self.state.site(&site.to_string());
+        let gates = site.iter().flat_map(|s| &s.gates);
+        gates
+            .flat_map(|g| {
+                let out = f64::from(u8::from(g.way == Way::Out));
+                [g.at[0], g.at[1], g.dir[0], g.dir[1], g.width, g.floor, out]
+            })
+            .collect()
+    }
+
+    /// The machine a car at `at` can use: `[site, "ein" | "aus"]`, empty without one.
+    #[func]
+    fn machine(&self, at: Vector2, y: f64) -> PackedStringArray {
+        let spot = spot(at, y);
+        let near = self.state.sites().iter().filter(|s| s.near(spot.at));
+        for s in near {
+            for (way, name) in [(Way::In, "ein"), (Way::Out, "aus")] {
+                if s.gates.iter().any(|g| g.way == way) && asked(s, way, spot).is_ok() {
+                    return PackedStringArray::from(&[(&s.key).into(), name.into()][..]);
+                }
+            }
+        }
+        PackedStringArray::new()
     }
 
     /// Opening (0 to 1) of a barrier.

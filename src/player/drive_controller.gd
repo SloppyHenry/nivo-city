@@ -17,8 +17,9 @@ var parked: PlayerCar = null
 var own: PlayerCar = null
 ## Number of [member car] in the traffic it was just taken from ([TakenTraffic]), else -1.
 var number: int = -1
-## The server refused [member car]: getting out leaves nothing standing.
-var refused: bool = false
+## Getting out of [member car] leaves nothing standing: the server refused it, or a guest
+## started in it and the server never heard of it.
+var vanishes: bool = false
 ## [member car] is the own car.
 var driving_own: bool = false
 ## More collision boxes Vector3(x, z, yaw) around a point (parked city and remote cars).
@@ -173,9 +174,14 @@ func build_car(color: Color, typ: StringName, pos: Vector2, yaw: float) -> Playe
 
 
 ## Puts the own car (parked) at [param pos] facing [param yaw]; builds it the first time and
-## when the player took another car ([param typ]). Nothing happens while it is driven.
+## when the player took another car ([param typ]). [param near]: its level in a car park.
+## Nothing happens while it is driven.
 func park_own(
-	color: Color, pos: Vector2, yaw: float, typ: StringName = VehicleModels.PLAYER_TYPE
+	color: Color,
+	pos: Vector2,
+	yaw: float,
+	typ: StringName = VehicleModels.PLAYER_TYPE,
+	near: float = INF
 ) -> void:
 	if driving_own:
 		return
@@ -185,9 +191,10 @@ func park_own(
 	if own == null:
 		own = build_car(color, typ, pos, yaw)
 		own.name = "OwnCar"
+		own.place(pos, yaw, near)
 		own.park()
 	elif Vector2(own.position.x, own.position.z).distance_to(pos) > 0.5:
-		own.place(pos, yaw)
+		own.place(pos, yaw, near)
 
 
 ## Gets into the own parked car; false if there is none.
@@ -219,7 +226,7 @@ func release(to_camera: bool = true) -> void:
 	if driving_own:
 		own = car
 		driving_own = false
-	elif refused:
+	elif vanishes:
 		car.queue_free()
 		_city.vehicles.obstacle = parked
 	else:
@@ -229,7 +236,7 @@ func release(to_camera: bool = true) -> void:
 				_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
 		parked = car
 		_city.vehicles.obstacle = parked
-	refused = false
+	vanishes = false
 	var left := car
 	car = null
 	if impact != null:

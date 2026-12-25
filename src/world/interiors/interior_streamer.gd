@@ -98,9 +98,9 @@ func _keep_or_release(i: int, pos: Vector3, now_s: float) -> void:
 	var s := _sites[i]
 	if bool(s.get("instanz", false)):
 		return
-	var inside := (s["room"] as InteriorRoom).contains(pos)
+	var inside := (s["room"] as InteriorRoom).follow(pos)
 	_set_inside(s, inside)
-	if inside or _index.distance(i, pos) <= RELEASE_DIST:
+	if inside or _index.held(i) or _index.distance(i, pos) <= RELEASE_DIST:
 		s["fern_seit"] = 0.0
 	elif float(s["fern_seit"]) == 0.0:
 		s["fern_seit"] = now_s
@@ -108,13 +108,13 @@ func _keep_or_release(i: int, pos: Vector3, now_s: float) -> void:
 		_release(i)
 
 
-## Releases the farthest room that is neither wanted nor around the figure.
+## Releases the farthest room that is neither wanted, waited for nor around the figure.
 func _release_farthest(pos: Vector3, keep: PackedInt32Array) -> bool:
 	var far := -1
 	var far_d := 0.0
 	for i: int in _loaded:
 		var s := _sites[i]
-		if bool(s.get("instanz", false)) or bool(s.get("drin", false)) or keep.has(i):
+		if keep.has(i) or _index.held(i) or s.get("instanz", false) or s.get("drin", false):
 			continue
 		var d := _index.distance(i, pos)
 		if d > far_d:
@@ -191,7 +191,9 @@ func ride_lift(site: int, lift: int, floor_index: int, body: Node3D) -> void:
 	lift_arrived.emit(site, target)
 
 
+## Loads a floor someone waits for; the room then stays, however far the figure is.
 func request_floor(site: int, floor_index: int) -> void:
+	_index.hold(site)
 	_want(site, floor_index, false)
 
 
@@ -202,10 +204,8 @@ func ride_target() -> int:
 ## Special location [model_key] as an instance below the map (with shell); returns the index.
 ## [at]: position in xz (otherwise slot [slot]); the instance always sits at [const INSTANCE_Y].
 func open_instance(model_key: String, slot := 0, at := Vector3.INF) -> int:
-	var xf := Transform3D(Basis(), Vector3(slot * 100.0, INSTANCE_Y, 0.0))
-	if at != Vector3.INF:
-		xf.origin = Vector3(at.x, INSTANCE_Y, at.z)
-	return open_at(model_key, xf)
+	var xz := at if at != Vector3.INF else Vector3(slot * 100.0, 0.0, 0.0)
+	return open_at(model_key, Transform3D(Basis(), Vector3(xz.x, INSTANCE_Y, xz.z)))
 
 
 ## Special location [model_key] at [xf] in the city (an apartment at its real door,

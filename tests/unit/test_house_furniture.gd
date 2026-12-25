@@ -87,6 +87,9 @@ func test_a_bowling_lane_can_be_walked_on() -> void:
 			assert_true(not _blocked(boxes, 0.0, z), "%s: run-up and lane at %s" % [part, z])
 		for x: float in [-0.9, 0.0, 0.9]:
 			assert_true(not _blocked(boxes, x, 4.3), "%s: aisle across the lanes" % part)
+		for z: float in [5.8, 6.8]:
+			assert_true(not _blocked(boxes, 0.65, z), "%s: way in from behind" % part)
+		assert_true(_blocked(boxes, -0.5, 6.8), "back bench")
 	assert_eq(PieceBlocks.of("billardtisch").size(), 0)
 
 
@@ -132,6 +135,38 @@ func test_frames_show_the_picture_of_their_place() -> void:
 	assert_eq(InteriorPiece._picture(frame, ""), frame, "no such picture yet")
 	assert_true(InteriorPiece._picture(frame, "film_neonfalken").albedo_texture != null)
 	assert_true(InteriorPiece._picture(frame, "deckel_acht").albedo_texture != null)
+
+
+## A piece the game lacks is left out without a word: a bakery would have no counter.
+func test_houses_list_only_pieces_the_game_has() -> void:
+	var missing := {}
+	var lists := 0
+	for dir: String in DirAccess.get_directories_at(BuildingAssets.MODELS_DIR):
+		for file: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + dir):
+			if file.get_extension() != "glb":
+				continue
+			var groups := HouseList.read(_root_extras(BuildingAssets.MODELS_DIR + dir + "/" + file))
+			lists += int(not groups.is_empty())
+			for g: Dictionary in groups:
+				if not InteriorPiece.exists(str(g["teil"])):
+					missing[dir + "/" + file.get_basename() + ": " + str(g["teil"])] = true
+	assert_true(lists > 0, "houses with a list: %d" % lists)
+	assert_eq(missing.keys(), [])
+
+
+## Extras of the node with the list, read from the glTF JSON only; {} if there is none.
+static func _root_extras(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_32() != 0x46546C67:
+		return {}
+	file.seek(12)
+	var text := file.get_buffer(file.get_32() + 4).slice(4).get_string_from_utf8()
+	if not text.contains(HouseList.EXTRA):
+		return {}
+	for n: Dictionary in (JSON.parse_string(text) as Dictionary).get("nodes", []):
+		if (n.get("extras", {}) as Dictionary).has(HouseList.EXTRA):
+			return n["extras"]
+	return {}
 
 
 func _hang_all(groups: Array, parent: Node3D, lights: Array) -> HouseFurniture:

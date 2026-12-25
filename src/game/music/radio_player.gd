@@ -70,7 +70,12 @@ static func wire(hud: Node, client: GameClient) -> void:
 	var dial := RadioDial.new()
 	dial.name = "RadioDial"
 	hud.add_child(dial)
-	client.state_changed.connect(func(state: ClientState) -> void: dial.show_music(state.music))
+	client.state_changed.connect(
+		func(state: ClientState) -> void:
+			dial.stereo = MusicRules.stereo(state.car_plan)
+			dial.show_music(state.music)
+	)
+	dial.loud_wanted.connect(func(on: bool) -> void: ask.call({"aktion": "laut", "an": on}))
 	dial.tune.connect(
 		func(station: String) -> void:
 			if RadioDial.is_room_radio(client.state.music):

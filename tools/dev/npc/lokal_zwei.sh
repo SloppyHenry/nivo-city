@@ -6,7 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
 OUT=.tmp/nacht_zwei
-SERVER=lokal_server GAST=lokal_gast LONGEST="${LONGEST:-240}" tools/dev/npc/nacht_zwei.sh >.tmp/lokal_zwei.log 2>&1
+SERVER=lokal_server GAST=lokal_gast LONGEST="${LONGEST:-360}" tools/dev/npc/nacht_zwei.sh >.tmp/lokal_zwei.log 2>&1
 grep -hE "LOKAL|SCRIPT ERROR" "$OUT/Anna.log" "$OUT/Ben.log"
 python3 - "$OUT" <<'PY'
 import json, sys

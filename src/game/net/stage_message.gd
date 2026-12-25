@@ -21,6 +21,9 @@ const ANSWERS: Array[String] = [
 	StoreMessage.LADEN_EREIGNIS,
 	InstrumentMessage.NACHT_KLANG,
 	PULT_STAND,
+	ParkingMessage.PARKEN_STAND,
+	ParkingMessage.PARKEN_UMGESETZT,
+	BoatMessage.LIST,
 ]
 
 const REQUESTS: Array[String] = [PULT_STELLEN]

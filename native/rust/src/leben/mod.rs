@@ -43,6 +43,7 @@ pub mod einrichtung_wert;
 pub mod einrichtung_ziele;
 mod einrichtung_zuschnitt;
 // Handing out devices and cases is only used by tests until shops exist.
+pub mod auto_musik;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod geschaeft;
@@ -77,8 +78,11 @@ mod post_node;
 mod praesenz;
 pub mod ruf;
 pub mod tuning;
+mod tuning_fahrwerte;
 pub mod tuning_garage;
 mod tuning_node;
+pub mod tuning_teile;
+pub mod tuning_vinyl;
 pub mod umbau;
 mod umbau_raeume;
 mod umbau_tueren;
@@ -87,6 +91,7 @@ pub mod weltspeicher;
 pub mod wohnen;
 pub mod wohnung_handy;
 pub mod wohnung_raum;
+pub mod wohnung_waende;
 
 use serde::Serialize;
 

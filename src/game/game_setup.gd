@@ -25,7 +25,9 @@ static func attach(world: Node) -> void:
 	client.holding = net != GameContext.Net.NONE
 	modes.jumped.connect(func() -> void: client.jump_next = true)
 	modes.pose_changed.connect(client.report_movement)
-	client.swim = func() -> Dictionary: return MovementExtras.of(modes.avatar)
+	var drive := world.get_node("DriveController") as DriveController
+	client.swim = func() -> Dictionary:
+		return MovementExtras.of(modes.avatar, _driven(modes, drive))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.show_profile(s.avatar))
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_limit = s.car_limit())
 	client.state_changed.connect(func(s: ClientState) -> void: modes.car_plan = s.car_plan)
@@ -33,7 +35,6 @@ static func attach(world: Node) -> void:
 	_add_mobil(world, client)
 	_add_hud(world.get_node("Hud"), client)
 	var hud_view := world.get_node("Hud/HudView") as HudView
-	var drive := world.get_node("DriveController") as DriveController
 	hud_view.own_car = func() -> bool: return drive.driving_own
 	modes.pose_changed.connect(hud_view.show_pose)
 	if GameContext.net_mode != GameContext.Net.NONE:
@@ -49,6 +50,7 @@ static func attach(world: Node) -> void:
 	client.players_changed.connect(others.show_players)
 	client.profile_received.connect(others.set_profile)
 	client.car_received.connect(others.set_car)
+	CarStereo.wire(world, client, others)
 	client.phone_shown.connect(
 		func(id: String, look: Dictionary) -> void:
 			if id == client.state.player_id:
@@ -79,6 +81,7 @@ static func attach(world: Node) -> void:
 	workshop.name = "Werkstatt"
 	world.add_child(workshop)
 	workshop.setup(interiors.home, modes, world.get_node("Hud"), client)
+	BoatSetup.wire(world, client, others)
 	PetSetup.attach(world, client, interiors, others)
 	HomeLink.wire(interiors, client, world.get_node("Hud"))
 	var sweep := SweepGame3D.new()
@@ -96,6 +99,7 @@ static func attach(world: Node) -> void:
 	if shops != null:
 		NightSetup.attach(world, client, shops, StoreSetup.attach(world, client, shops))
 	CinemaVisit.attach(world, client)
+	ParkingUse.attach(world, client)
 	var talk := ResidentTalk.new()
 	talk.name = "Ansprechen"
 	world.add_child(talk)
@@ -106,6 +110,11 @@ static func attach(world: Node) -> void:
 		client
 	)
 	(world.get_node("Hud/InventoryPanel") as InventoryPanel).gift_to = talk.key
+
+
+## The car the player drives; null on foot and as a passenger.
+static func _driven(modes: PlayerModeSwitch, drive: DriveController) -> PlayerCar:
+	return drive.car if modes.mode == PlayerModeSwitch.Mode.AUTO else null
 
 
 ## Charging stations and the route in the world; a local server gets the same streets.

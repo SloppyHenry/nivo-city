@@ -223,6 +223,18 @@ pub fn features(d: &JMap<String, Value>) -> Vec<&'static str> {
     {
         out.push("gewaesser");
     }
+    if ground
+        .and_then(|g| g.get("hafenbecken"))
+        .and_then(Value::as_array)
+        .is_some_and(|a| !a.is_empty())
+    {
+        out.push("hafenbecken");
+    }
+    let berth = |p: &Value| p.get("art").and_then(Value::as_str) == Some("liegeplatz");
+    let places = d.get("orte").and_then(Value::as_array);
+    if places.is_some_and(|l| l.iter().any(berth)) {
+        out.push("liegeplatz");
+    }
     if filled("orte") {
         out.push("orte");
     }
@@ -292,6 +304,17 @@ mod tests {
     }
 
     #[test]
+    fn harbour_basins_need_their_feature() {
+        let used = |v: Value| features(v.as_object().unwrap());
+        let basin = json!([{"punkte": [[0, 0], [9, 0], [0, 9]], "tiefe": 3.5}]);
+        assert_eq!(
+            used(json!({"gelaende": {"hafenbecken": basin}})),
+            ["hafenbecken"]
+        );
+        assert!(used(json!({"gelaende": {"hafenbecken": []}})).is_empty());
+    }
+
+    #[test]
     fn large_seeds_need_a_feature() {
         let used = |v: Value| features(v.as_object().unwrap());
         assert!(used(json!({"startwert": 20000})).is_empty());
@@ -300,5 +323,15 @@ mod tests {
             used(json!({"startwert": 7, "gebaeude": {"startwert": -999_999}})),
             ["startwert"]
         );
+    }
+
+    #[test]
+    fn berths_need_a_feature_of_their_own() {
+        let used = |art: &str| {
+            let v = json!({"orte": [{"art": art, "x": 1, "z": 2}]});
+            features(v.as_object().unwrap())
+        };
+        assert_eq!(used("aussicht"), ["orte"]);
+        assert_eq!(used("liegeplatz"), ["liegeplatz", "orte"]);
     }
 }

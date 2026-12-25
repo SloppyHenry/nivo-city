@@ -116,9 +116,11 @@ func _visit(key: String, site: int) -> Dictionary:
 	var floors := ""
 	if room != null:
 		var av := _modes.avatar
-		var flood := FLOOD.fill(av.get_world_3d().direct_space_state, av.position, room.contains)
+		var flood := FLOOD.new()
+		var starts: Array[Vector3] = [av.position]
+		flood.fill(av.get_world_3d().direct_space_state, starts, room.contains)
 		_frame_t = 0  # the flood fill is the tool's own cost
-		info = "%d Zellen, %.1f m hoch" % [flood["zellen"], flood["hoehe"]]
+		info = "%d Zellen, %.1f m hoch" % [flood.cells.size(), flood.top(av.position.y)]
 		floors = "%d Etagen, %d Aufzug" % [room.floors(), room.lift_count()]
 		if room.lift_count() > 0 and room.floors() > 1:
 			floors += await _ride(key, site, room)

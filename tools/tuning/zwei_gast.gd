@@ -4,6 +4,7 @@ extends "res://tools/dev/npc/nacht_gast.gd"
 
 ## PlayerModeSwitch.OWN_CAR; the class itself would load before the autoloads.
 const OWN_CAR := -3
+## The first one still in the way older games send it: one vinyl by number.
 const FIRST := {
 	"modell": "car_roadster",
 	"lack": "#22c7e8",
@@ -15,7 +16,16 @@ const FIRST := {
 const SECOND := {
 	"modell": "car_micro_city",
 	"lack": "#ffe14a",
-	"vinyl": 1,
+	"finish": 5,
+	"felge": "nc_felge_spinner",
+	"felge_art": 3,
+	"kofferraum": "nc_koffer_anlage_3",
+	"lagen":
+	[
+		{"motiv": "rauten", "farben": ["#2a1450", "#ff2fd0"]},
+		{"motiv": "drache"},
+		{"motiv": "zahl_42", "farben": ["#22e7ff"]}
+	],
 	"bumper_vorn": "part_bumper_f_widebody",
 	"zoll": 4,
 }
@@ -79,15 +89,19 @@ func _anna() -> void:
 	await _tune(SECOND)
 	_mark("getauscht", SECOND)
 	await _for("Ben_2")
-	await _walk_to(drive.get("own"))
-	for _k: int in 60:  # a car of the traffic right beside the figure would be nearer
-		if _modes().call("near_car") == OWN_CAR:
-			break
-		await create_timer(0.5).timeout
-	print("NACHT Anna erreicht: ", _modes().call("near_car"), " (eigenes = %d)" % OWN_CAR)
+	if not await _reach(drive.get("own")):
+		print("NACHT FEHLER Anna: ihr eigenes Auto ist von keiner Seite das nächste")
+		quit(1)
+		return
 	_modes().call("_enter", 2)
 	await create_timer(1.0).timeout
 	print("NACHT Anna sitzt im eigenen Auto: ", drive.get("driving_own"))
+	_client.call(
+		"request",
+		func(id: int, me: String) -> Dictionary:
+			var message: GDScript = load("res://src/game/net/music_message.gd")
+			return message.call("change", id, me, {"aktion": "laut", "an": true})
+	)
 	Input.action_press(&"car_forward")
 	await create_timer(1.5).timeout
 	Input.action_release(&"car_forward")
@@ -107,10 +121,24 @@ func _log_memory() -> void:
 		await create_timer(30.0).timeout
 
 
-## On foot to the door of [param own]: the server refuses jumps. Small steps where the way is
-## blocked.
-func _walk_to(own: Node3D) -> void:
-	var goal := own.position + own.basis.x.normalized() * 1.9
+## On foot to where [param own] is the nearest car: a car of the traffic may stop right beside
+## the figure and would be entered instead. Both doors, then close to the bumpers.
+func _reach(own: Node3D) -> bool:
+	var half: float = own.call("half_size").y + 0.6
+	for _round: int in 3:
+		for side: Vector2 in [
+			Vector2(1.5, 0), Vector2(-1.5, 0), Vector2(0, half), Vector2(0, -half)
+		]:
+			await _walk_to(own, side)
+			if _modes().call("near_car") == OWN_CAR:
+				return true
+	return false
+
+
+## On foot to [param side] (m) of [param own]: the server refuses jumps. Small steps where the
+## way is blocked.
+func _walk_to(own: Node3D, side: Vector2) -> void:
+	var goal := own.position + own.basis.x.normalized() * side.x + own.basis.z.normalized() * side.y
 	var stuck := 0
 	for _k: int in 400:
 		var me: Node3D = _modes().get("avatar")
@@ -141,13 +169,37 @@ func _ben() -> void:
 	await _say("2", _parked(), SECOND)
 	await _for("faehrt")
 	await create_timer(3.0).timeout
+	await _hear(true)
 	await _say("3", _driven(), SECOND)
 	if _parked() != null:
 		print("NACHT FEHLER Ben 3: das gefahrene Auto steht auch noch geparkt da")
 	await _for("steht")
 	await create_timer(3.0).timeout
 	await _say("4", _parked(), SECOND)
+	await _hear(false)
 	await create_timer(6.0).timeout
+
+
+## Whether Ben hears Anna's stereo as [param loud] says: one voice at her car, or none.
+func _hear(loud: bool) -> void:
+	var stereo := root.find_child("CarStereo", true, false)
+	var voices: Array = []
+	for _k: int in 30:
+		await create_timer(0.5).timeout
+		voices = stereo.get("_slots").filter(
+			func(v: Node) -> bool: return not str(v.get("player_id")).is_empty()
+		)
+		if voices.size() == int(loud):
+			break
+	print("NACHT %s hört %d Anlagen" % [_right(voices.size() == int(loud)), voices.size()])
+	for v: Node in voices:
+		print("NACHT Ben: spielt %s, %.1f dB" % [v.get("playing"), v.get("volume_db")])
+	if voices.size() != int(loud):
+		print("NACHT Ben weiß: %s" % [stereo.get("_playing")])
+
+
+func _right(ok: bool) -> String:
+	return "ok Ben" if ok else "FEHLER Ben"
 
 
 ## Buys [param plan] like the workshop does and waits until the server agreed.
@@ -178,6 +230,17 @@ func _say(step: String, car: Node3D, plan: Dictionary) -> void:
 			missing.append(slot)
 	if plan.has("felge") and car.find_child("Felge", true, false) == null:
 		missing.append("felge")
+	if int(plan.get("felge_art", 0)) == 3:
+		var rim := car.find_child("Felge", true, false).get_child(0) as MeshInstance3D
+		if rim.get_surface_override_material(0) is not ShaderMaterial:
+			missing.append("Chromfelge")
+	var film: ShaderMaterial = model.get("look").get("_paint")[0].next_pass
+	var layers: int = (plan.get("lagen", [1]) as Array).size()
+	var kinds: PackedInt32Array = (
+		film.get_shader_parameter(&"lage_art") if film != null else PackedInt32Array()
+	)
+	if kinds.size() - kinds.count(0) != layers:
+		missing.append("Vinyls %s" % [kinds])
 	var ok: bool = typ == plan["modell"] and missing.is_empty()
 	print("NACHT %s Ben %s: %s, fehlt %s" % ["ok" if ok else "FEHLER", step, typ, missing])
 	var at := car.global_position

@@ -43,6 +43,8 @@ const REQUESTS := [
 	AUTO_ABSTELLEN,
 	AUTO_HOLEN,
 	AUTO_ORTEN,
+	BoatMessage.FETCH,
+	BoatMessage.BOARD,
 ]
 ## Answers only for the connection that asked.
 const PRIVATE := [STADTPLAN, GEBAEUDE, ORT, TAXI_PREIS, TAXI_LOS]
@@ -72,13 +74,16 @@ const FIELDS: Dictionary = {
 	AUTO_HOLEN: {"anfrage_id": W, "spieler_id": T},
 	AUTO_ORTEN: {"anfrage_id": W, "spieler_id": T},
 	AUTO_ORT: {"anfrage_id": W, "spieler_id": T, "ort": M},
+	BoatMessage.FETCH: {"anfrage_id": W, "spieler_id": T},
+	BoatMessage.BOARD: {"anfrage_id": W, "spieler_id": T, "nr": W},
+	BoatMessage.LIST: {"spieler_id": T, "liste": GameMessage.Kind.LIST},
 }
 const OPTIONAL: Dictionary = {
 	NAVI_ZIEL: {"x": N, "z": N, "name": T, "loeschen": W},
 	NAVI_ROUTE: {"anfrage_id": W},
 	TAXI_FAHRT: {"name": T},
-	# Where the own car stands ([OwnCarDesk]).
-	GameMessage.PROFIL: {"geparkt": M},
+	# Where the own car stands ([OwnCarDesk]) and what its stereo plays outside ([CarStereo]).
+	GameMessage.PROFIL: {"geparkt": M, "auto_musik": M},
 	# The car taken over from the traffic ([TakenCar]); `wieder` 1 = the one left standing before.
 	# `nummer`: its number in the server's traffic, which it leaves ([TakenTraffic]).
 	AUTO_EINSTEIGEN: {"wagen": M, "wieder": W, TakenCar.NUMBER: W},
