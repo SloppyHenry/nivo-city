@@ -7,6 +7,7 @@
 use std::collections::HashMap;
 
 use super::driver::{Driver, MIN_GAP, STUCK_SPEED};
+use super::lane_gaps::half_sum;
 use super::lanes::{Kind, LaneNet};
 use super::lights::Light;
 use super::stations::dist;
@@ -15,7 +16,8 @@ use super::traffic::TrafficSim;
 /// Stuck this long (s): not got any further than `MOVED` (m) in that time.
 pub const LONG: f64 = 150.0;
 const MOVED: f32 = 2.0;
-/// So long (s) if the lane behind the junction is full.
+/// So long (s) if the lane behind the junction is full: one car more squeezes in then, as all
+/// may wait for each other around a block.
 const FULL: f64 = 200.0;
 /// Right before a junction: the front this near (m) to the end of the lane.
 const BEFORE: f64 = 6.0;
@@ -165,8 +167,9 @@ fn waiting(sim: &TrafficSim, w: &WayOut, net: &LaneNet) -> Vec<usize> {
         if before && light >= 0 && sim.lights.vehicle(light) == Light::Red {
             continue;
         }
-        let full = is_full(sim, d, link, net);
-        if !full || time > FULL {
+        let exit = exit_of(d, link, net);
+        let full = is_full(sim, d, exit);
+        if !full || (time > FULL && !is_crammed(sim, exit)) {
             out.push((full, before, time, d.id, i));
         }
     }
@@ -178,12 +181,23 @@ fn waiting(sim: &TrafficSim, w: &WayOut, net: &LaneNet) -> Vec<usize> {
     out.into_iter().map(|o| o.4).collect()
 }
 
-/// Whether cars stand where `d` would come out of the path `link`.
-fn is_full(sim: &TrafficSim, d: &Driver, link: i32, net: &LaneNet) -> bool {
-    let exit = match d.piece == link {
+/// The lane car `d` comes out on after the path `link`.
+fn exit_of(d: &Driver, link: i32, net: &LaneNet) -> i32 {
+    match d.piece == link {
         true => d.next_piece,
         false => (net.pieces[link as usize].next.first()).map_or(-1, |&n| n),
-    };
+    }
+}
+
+/// Whether two cars on lane `exit` stand in each other already.
+fn is_crammed(sim: &TrafficSim, exit: i32) -> bool {
+    let there: Vec<&Driver> = sim.drivers.iter().filter(|d| d.piece == exit).collect();
+    let inside = |a: &Driver, b: &Driver| (a.s - b.s).abs() < half_sum(a, b);
+    (there.iter().enumerate()).any(|(k, a)| there[k + 1..].iter().any(|b| inside(a, b)))
+}
+
+/// Whether cars stand where `d` would come out on lane `exit`.
+fn is_full(sim: &TrafficSim, d: &Driver, exit: i32) -> bool {
     let need = d.length + MIN_GAP;
     let mut there = sim.drivers.iter().filter(|o| o.piece == exit);
     there.any(|o| o.id != d.id && o.speed < FLOWS && o.s - 0.5 * o.length < need)

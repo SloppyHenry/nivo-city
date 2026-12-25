@@ -96,6 +96,41 @@ fn one_after_the_other() {
     assert_eq!(done, [(2, 2), (5, 2)]);
 }
 
+/// The lane behind the junction is full: one more squeezes in, but they do not pile up, and
+/// once it moves on they come apart again.
+#[test]
+fn no_pile_behind_the_junction() {
+    let mut sim = crossing();
+    block(&mut sim);
+    add(&mut sim, 80, (2, -1), 2.3);
+    add(&mut sim, 1, (0, 1), 48.0);
+    let halt = |left| Stall { id: 80, left };
+    sim.stalls.push(halt(700.0));
+    run(&mut sim, &[], 650.0);
+    let there = |sim: &TrafficSim| sim.drivers.iter().filter(|d| d.piece == 2).count();
+    assert_eq!((there(&sim), sim.way_out.used), (2, 1));
+    run(&mut sim, &[], 90.0);
+    let mut on: Vec<f64> = (sim.drivers.iter().filter(|d| d.piece == 2))
+        .map(|d| d.s)
+        .collect();
+    on.sort_by(f64::total_cmp);
+    assert_eq!(on.len(), 3);
+    assert!(on.windows(2).all(|w| w[1] - w[0] > 6.0), "{on:?}");
+}
+
+/// Whichever number the front one has.
+#[test]
+fn cars_on_top_of_each_other_come_apart() {
+    for (first, second) in [(2.6, 2.3), (2.3, 2.6)] {
+        let mut sim = crossing();
+        add(&mut sim, 1, (2, -1), first);
+        add(&mut sim, 2, (2, -1), second);
+        run(&mut sim, &[], 20.0);
+        let apart = (sim.drivers[1].s - sim.drivers[2].s).abs();
+        assert!(apart > 6.0, "{apart} m apart");
+    }
+}
+
 #[test]
 fn never_through_a_player_or_their_car() {
     let mut sim = crossing();

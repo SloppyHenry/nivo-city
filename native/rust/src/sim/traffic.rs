@@ -199,7 +199,8 @@ impl TrafficSim {
         let lens: Vec<f32> = self.drivers.iter().map(|d| d.length as f32).collect();
         let mut gaps = gaps(&pos, &head, &lens, extra, |i, j| {
             let past = &self.drivers[i].past;
-            !past.is_empty() && past.contains(&self.drivers[j].id)
+            (!past.is_empty() && past.contains(&self.drivers[j].id))
+                || super::lane_gaps::leads_twin(&self.drivers, &wreck, &net, &pos, i, j)
         });
         let scene = Scene {
             pos: &pos,
