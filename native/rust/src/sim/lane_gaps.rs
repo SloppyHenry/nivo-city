@@ -6,6 +6,7 @@ use std::collections::HashMap;
 
 use super::driver::{Driver, LEAD_RANGE};
 use super::lanes::LaneNet;
+use crate::car_gaps::TWIN_RADIUS;
 
 /// Lowers `gaps[i]` to the bumper gap to the next car on the same piece, at the start of
 /// the next piece, or ahead of it at a merge (zipper: the car closer to the merge goes
@@ -69,6 +70,33 @@ pub fn leaders(drivers: &[Driver], wreck: &[bool], net: &LaneNet) -> Vec<Option<
         out.push(best);
     }
     out
+}
+
+/// Whether car `i` stands on top of car `j` but goes before it on the lane. Of two such cars
+/// the look-ahead lets the one with the higher number wait ([`crate::car_gaps::TWIN_RADIUS`]);
+/// if [`leaders`] lets the other one wait, neither would ever go on.
+pub fn leads_twin(
+    drivers: &[Driver],
+    wreck: &[bool],
+    net: &LaneNet,
+    pos: &[[f32; 2]],
+    i: usize,
+    j: usize,
+) -> bool {
+    if j > i || wreck[i] || wreck[j] {
+        return false;
+    }
+    let (a, b) = (&drivers[i], &drivers[j]);
+    let rest = |d: &Driver| net.pieces[d.piece as usize].length as f64 - d.s;
+    let first = if a.piece == b.piece {
+        a.s > b.s
+    } else if a.piece == b.next_piece {
+        true
+    } else {
+        a.next_piece >= 0 && a.next_piece == b.next_piece && rest(a) < rest(b)
+    };
+    let near = || (pos[i][0] - pos[j][0]).hypot(pos[i][1] - pos[j][1]) < TWIN_RADIUS;
+    first && near()
 }
 
 /// Centre distance at which two bodies touch: half of each length.

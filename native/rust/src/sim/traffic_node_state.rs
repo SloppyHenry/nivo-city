@@ -8,6 +8,12 @@ use super::traffic_node::{STRIDE, TrafficSimNative};
 
 #[godot_api(secondary)]
 impl TrafficSimNative {
+    /// How often a stuck car had to leave a junction through the others ([`super::way_out`]).
+    #[func]
+    fn ways_out(&self) -> i64 {
+        self.sim.as_ref().map_or(0, |s| s.way_out.used)
+    }
+
     /// [`STRIDE`] values per car: x, lane height, z, heading x, heading z, speed, brake, computed,
     /// ghost, heading angle, then with road surface height, rotation.x, rotation.z (otherwise NAN),
     /// front wheel steering angle (`follow::Follow`), damage and dents ([`Damage::values`]).
