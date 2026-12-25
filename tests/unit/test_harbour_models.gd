@@ -63,6 +63,16 @@ func test_from_the_quay_onto_the_pontoons() -> void:
 	assert_almost_eq(y, 0.1, 0.01, "above the water at %.1f" % WorldGround.Y_WATER)
 
 
+## Beside the gangway nobody walks in under the raised platform.
+func test_the_platform_edge_is_solid() -> void:
+	var solids := SolidWorld.new()
+	HarbourModels.raise(solids, [_placed(HarbourModels.MARINA)])
+	for x: float in [-18.0, -13.5, -10.5, -4.0, 0.0, 12.0]:
+		var z := 17.5 if x < -3.2 else 18.9
+		assert_false(solids.is_open(Vector2(x, z), 0.0), "edge at %.1f" % x)
+	assert_true(solids.is_open(Vector2(-12.0, 17.5), 0.0), "the gangway")
+
+
 func test_ships_lie_in_the_water() -> void:
 	assert_eq(YardModels.lift("fahrzeuge/ship_container"), WorldGround.Y_WATER)
 	assert_false(HarbourModels.is_afloat("fahrzeuge/car_city_taxi"))

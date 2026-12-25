@@ -168,7 +168,7 @@ func _edges(pts: PackedVector2Array, floor_y: float) -> void:
 
 
 ## The walls of edge [param i]; its stretches with land behind them, start and end along the edge
-## (0..1). Less land than the strip is wide is a bank, no quay.
+## (0..1). An edge that is mostly water, with less land than the strip is wide, is no quay.
 func _edge(pts: PackedVector2Array, i: int, floor_y: float) -> Array[Vector2]:
 	var a := pts[i]
 	var b := pts[(i + 1) % pts.size()]
@@ -182,7 +182,7 @@ func _edge(pts: PackedVector2Array, i: int, floor_y: float) -> Array[Vector2]:
 		if land and run < 0:
 			run = k
 		elif not land and run >= 0:
-			if a.distance_to(b) * (k - run) / n >= APRON:
+			if k - run == n or a.distance_to(b) * (k - run) / n >= APRON:
 				found.append(Vector2(run, k) / n)
 			run = -1
 	return found
