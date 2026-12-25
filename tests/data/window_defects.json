@@ -243,6 +243,7 @@
 	"hafen/harbor_cruise_pier": {"balkon_ohne_tuer":3,"nur_innen":24,"ohne_raum":9,"stand":"f89c49fc6b14c410","zu":5},
 	"hafen/harbor_ferry_terminal": {"nur_innen":1,"ohne_raum":2,"stand":"eef6c0e8293cefe3","zu":12},
 	"hafen/harbor_lighthouse": {"form":4,"nur_innen":4,"stand":"b08e763773036b62","teils":3,"zu":3},
+	"hafen/harbor_marina": {"nur_innen":9,"stand":"8ad027079c1b9459"},
 	"hafen/harbor_mod_kai_12m": {"stand":"fbba34749ede7868"},
 	"hafen/harbor_mod_pier_12m": {"stand":"3cac1ca308659ac2"},
 	"hafen/kai_modul": {"stand":"f5ed54695d06b9b6"},
