@@ -225,6 +225,54 @@ fn bought_flats_keep_floor_tenant_price_and_rent() {
     assert_eq!(erloes, vorher.preis * eigentum::VERKAUF_PROZENT / 100);
 }
 
+/// A house of the same kind in the quarter goes before a nearer one of another kind: floor, door
+/// and furniture stay as they are. Two vanished houses never become the same new one.
+#[test]
+fn a_flat_stays_in_its_kind_of_house_within_the_quarter() {
+    let mut s = leute(&[
+        ("a", besitzer_von(&["hochhaeuser/podium@0,0#3.2"])),
+        ("b", besitzer_von(&["hochhaeuser/podium@40,0#3.2"])),
+        ("c", besitzer_von(&["hochhaeuser/podium@900,0#3.2"])),
+    ]);
+    let heute = [
+        bau("hochhaeuser/mt_loft@5,0", &[0, 3, 3, 3]),
+        bau("hochhaeuser/podium@150,0", &[0, 3, 3, 3]),
+        bau("hochhaeuser/podium@-120,0", &[0, 3, 3, 3]),
+        bau("hochhaeuser/mt_loft@905,0", &[0, 3, 3, 3]),
+    ];
+    let mut w = Wohnungen::default();
+    umziehen(&mut s, &mut w, &[], &heute);
+    let ort = |id: &str| s[id].leben.eigentum[0].adresse.clone();
+    assert_eq!(ort("a"), "hochhaeuser/podium@-120,0#3.2");
+    assert_eq!(ort("b"), "hochhaeuser/podium@150,0#3.2");
+    assert_eq!(ort("c"), "hochhaeuser/mt_loft@905,0#3.2", "too far away");
+}
+
+/// Apartments share a tower of their kind; the owner next to it keeps the paired one.
+#[test]
+fn a_flat_goes_to_its_kind_of_house_even_if_others_moved_in() {
+    let mut s = leute(&[
+        ("a", besitzer_von(&["hochhaeuser/podium@0,0#3.2"])),
+        ("b", besitzer_von(&["hochhaeuser/podium@60,0#3.2"])),
+    ]);
+    let heute = [
+        bau("hochhaeuser/mt_loft@0,0", &[0, 3, 3, 3]),
+        bau("hochhaeuser/podium@80,0", &[0, 3, 3, 3]),
+    ];
+    let mut w = Wohnungen::default();
+    umziehen(&mut s, &mut w, &[], &heute);
+    let mut orte: Vec<String> = ["a", "b"]
+        .iter()
+        .map(|id| s[*id].leben.eigentum[0].adresse.clone())
+        .collect();
+    orte.sort();
+    assert!(
+        orte.iter()
+            .all(|o| o.starts_with("hochhaeuser/podium@80,0#3."))
+    );
+    assert_ne!(orte[0], orte[1], "each its own door");
+}
+
 #[test]
 fn a_rebuilt_house_with_the_same_id_moves_only_flats_that_are_gone() {
     let (bleibt, oben) = (format!("{TURM}#2.1"), format!("{TURM}#9.1"));

@@ -8,6 +8,8 @@ extends RefCounted
 const REACH := 1.8
 
 var _list: Array[Dictionary] = []
+## Site -> its door in the space of the house.
+var _spots := {}
 
 
 ## Models of the houses whose own rooms are open; the list is in Rust (`hausraeume.rs`), no tool
@@ -30,6 +32,7 @@ func add(
 	var out := (xf.basis * (door["richtung"] as Vector3)).normalized()
 	var address := FlatDoors.address(house_id, 0, levels)
 	var open := not HomeRules.house_storeys(address).is_empty()
+	_spots[site] = door["pos"]
 	(
 		_list
 		. append(
@@ -49,6 +52,13 @@ func add(
 		)
 	)
 	return not open
+
+
+## The terrain has lifted the house [param site] to [param xf] since: its door goes along.
+func follow(site: int, xf: Transform3D) -> void:
+	for d: Dictionary in _list:
+		if d["site"] == site:
+			d["welt"] = xf * (_spots[site] as Vector3)
 
 
 ## Address of the house [param site] one walks into, "" for all others.

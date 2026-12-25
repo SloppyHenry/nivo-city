@@ -166,7 +166,8 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 	var size := piece.box.size
 	var biggest := maxf(size.x, maxf(size.y, size.z))
 	var cell := HouseList.CELL * 0.5
-	var ends := NEAR + cell
+	# Ranges count from the middle: at the end of a bowling lane one still stands next to it.
+	var ends := NEAR + cell + _beyond(biggest)
 	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, far_max)
 	var near_end := ends if piece.far != null else far_end
 	var hall := int(g.get(HallLights.FIELD, 0))
@@ -245,6 +246,11 @@ static func outline(part: String) -> Array[AABB]:
 	return out
 
 
+## How much further a piece of the length [param size] reaches than its cell (m).
+static func _beyond(size: float) -> float:
+	return maxf(size - HouseList.CELL, 0.0) * 0.5
+
+
 func _light(piece: InteriorPiece, xf: Transform3D, g: Dictionary) -> void:
 	for i: int in piece.light_at.size():
 		var at := xf * piece.light_at[i]
@@ -259,7 +265,7 @@ func _light(piece: InteriorPiece, xf: Transform3D, g: Dictionary) -> void:
 		light.light_energy = InteriorModel.SLOT_ENERGY * share
 		light.omni_range = InteriorModel.SLOT_RANGE * sqrt(share)
 		light.distance_fade_enabled = true
-		light.distance_fade_begin = LIGHT_FADE
+		light.distance_fade_begin = LIGHT_FADE + _beyond(piece.box.get_longest_axis_size()) * 2.0
 		light.distance_fade_length = LIGHT_FADE * 0.5
 		if int(g.get(HallLights.FIELD, 0)) > 0:
 			HallLights.join(light, g)

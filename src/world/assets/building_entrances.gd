@@ -10,6 +10,8 @@ extends RefCounted
 const KEY := &"eingaenge_json"
 ## Kind of the entrances of models whose `grundriss_json` is the exact outline.
 const DOOR := "tuer"
+## Root extra: this far above (below) the list the entrances and their leaves stand (m).
+const OFFSET := &"eingaenge_json_versatz_z_m"
 
 
 ## Entrances in Godot local space: {"art", "pos": Vector3, "width", "dir": Vector2 (xz),
@@ -24,7 +26,13 @@ static func read(root: Node) -> Array[Dictionary]:
 	for v: Variant in raw:
 		if v is Dictionary and _on_foot(v):
 			out.append(_entrance(v))
+			out[-1]["pos"] += Vector3.UP * lift(root)
 	return out
+
+
+## How far the entrances of [param root] and their leaves have to be moved up (m).
+static func lift(root: Node) -> float:
+	return float(GlbMeta.extras(root).get(OFFSET, 0.0))
 
 
 ## Models with exact outlines name their leaves under `teil`; of those only the doors at street
