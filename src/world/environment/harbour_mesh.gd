@@ -152,8 +152,8 @@ static func _tri(
 
 
 ## Walls along the outline [param pts] from the ground [param floor_y] up to the land or to the
-## bed of the water beside it, and the paved strip where there is land. A strip goes round a
-## corner only if the next edge is a quay as well.
+## bed of the water beside it, and the paved strip where there is land. A strip goes on up to
+## the river, and round a corner only if the next edge is a quay as well.
 func _edges(pts: PackedVector2Array, floor_y: float) -> void:
 	var runs: Array[Array] = []
 	for i: int in pts.size():
@@ -162,8 +162,8 @@ func _edges(pts: PackedVector2Array, floor_y: float) -> void:
 		var a := pts[i]
 		var b := pts[(i + 1) % pts.size()]
 		for r: Vector2 in runs[i]:
-			var back := r.x <= 0.0 and not runs[i - 1].is_empty()
-			var on := r.y >= 1.0 and not runs[(i + 1) % pts.size()].is_empty()
+			var back := r.x > 0.0 or not runs[i - 1].is_empty()
+			var on := r.y < 1.0 or not runs[(i + 1) % pts.size()].is_empty()
 			_pave(a.lerp(b, r.x), a.lerp(b, r.y), _outward(pts, a, b), back, on)
 
 

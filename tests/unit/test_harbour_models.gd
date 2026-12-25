@@ -65,7 +65,7 @@ func test_from_the_quay_onto_the_pontoons() -> void:
 
 ## Beside the gangway nobody walks in under the raised platform.
 func test_the_platform_edge_is_solid() -> void:
-	var solids := SolidWorld.new()
+	var solids := SolidWorld.create()
 	HarbourModels.raise(solids, [_placed(HarbourModels.MARINA)])
 	for x: float in [-18.0, -13.5, -10.5, -4.0, 0.0, 12.0]:
 		var z := 17.5 if x < -3.2 else 18.9
