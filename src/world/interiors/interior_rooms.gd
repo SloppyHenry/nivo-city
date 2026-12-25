@@ -7,6 +7,15 @@ extends RefCounted
 const WALL := 0.6
 ## Up to this height one stands on the street, above on a floor or a roof of the house (m).
 const STREET := 2.0
+const HEADS := 2.4
+
+
+## Lid for the house [param bounds] above the heads on its topmost floor: the last one at
+## [param last] m or a room of [param rooms] far above it (a tower).
+static func lid(bounds: AABB, rooms: Array, last: float) -> PackedVector3Array:
+	for r: Dictionary in rooms:
+		last = maxf(last, float(r.get("boden_z", 0.0)))
+	return InteriorBoxes.lid(bounds, last + HEADS)
 
 
 ## Whether [param p] (model local) is on open ground: at street level and in none of

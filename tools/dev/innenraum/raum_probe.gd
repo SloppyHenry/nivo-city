@@ -11,6 +11,7 @@ const WAIT_MS := 120000
 ## A room missed on the coarse grid is tried again from this far around it, on a finer one (m).
 const AROUND := 4.0
 const FINE := 0.1
+const MANY := 400000
 
 var _bad := 0
 
@@ -68,6 +69,7 @@ func _closely(house: HOUSE, cells: Array, r: Dictionary) -> bool:
 	var starts: Array[Vector3] = []
 	starts.assign(cells.filter(near.has_point))
 	var fine := HOUSE.FLOOD.new(FINE)
+	fine.limit = MANY  # ground outside the house counts too
 	fine.fill(house.space, starts, near.has_point)
 	return fine.cells.values().any(_stands_in.bind(r))
 

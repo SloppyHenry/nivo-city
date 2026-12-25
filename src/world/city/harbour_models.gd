@@ -9,8 +9,17 @@ const FERRY := "hafen/harbor_ferry_terminal"
 const LIGHTHOUSE := "hafen/harbor_lighthouse"
 const RESCUE := "wachen/harbor_water_rescue"
 
+## Furniture (and its seats) within a box of the model, moved by a vector: the bar in the
+## cruise terminal left no way to the stairs up to the viewing deck.
+const MOVED: Dictionary[String, Array] = {
+	CRUISE: [AABB(Vector3(-1.4, 4.7, 16.2), Vector3(4.2, 2.2, 1.5)), Vector3(-0.3, 0.0, 0.0)]
+}
 ## Quay modules: only what stands on them is in the way ([SolidShapes]).
 const QUAYS: PackedStringArray = ["hafen/harbor_mod_kai_12m", "hafen/harbor_mod_pier_12m"]
+## Cranes and stacks beside the quays: no houses either.
+const EQUIPMENT: PackedStringArray = [
+	"hafen/hafenkran", "industrie/portalkran", "industrie/containerstapel"
+]
 ## Outer walls of the buildings (model space, xz), the footprint in the city.
 const WALLS: Dictionary[String, Rect2] = {
 	CRUISE: Rect2(-15.5, 9.25, 32.0, 10.5),
@@ -57,6 +66,10 @@ static func is_quay(key: String) -> bool:
 	return QUAYS.has(key)
 
 
+static func is_equipment(key: String) -> bool:
+	return QUAYS.has(key) or EQUIPMENT.has(key)
+
+
 static func lift(key: String) -> float:
 	return LIFTS.get(key, 0.0)
 
@@ -69,6 +82,22 @@ static func pose(key: String, root: Node3D) -> void:
 	var ramp := root.find_child("*_rampe", true, false) as Node3D
 	if ramp != null:
 		ramp.rotation.x += RAMP
+
+
+## Where the piece at [param at] in the house [param key] stands ([constant MOVED]).
+static func moved(key: String, at: Vector3) -> Vector3:
+	var rule: Array = MOVED.get(key, [])
+	return at + rule[1] if not rule.is_empty() and (rule[0] as AABB).has_point(at) else at
+
+
+## [param groups] ([method HouseList.read]) of the house [param key] in their places.
+static func furnished(key: String, groups: Array[Dictionary]) -> Array[Dictionary]:
+	if MOVED.has(key):
+		for g: Dictionary in groups:
+			var xfs: Array[Transform3D] = g["xfs"]
+			for i: int in xfs.size():
+				xfs[i].origin = moved(key, xfs[i].origin)
+	return groups
 
 
 ## Floors and further solid parts of the harbour models among [param placed].

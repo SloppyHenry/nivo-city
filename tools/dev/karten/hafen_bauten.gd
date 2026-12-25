@@ -10,7 +10,7 @@ const PIER := "hafen/harbor_mod_pier_12m"
 const MODULE := 12.0
 ## Row of quay modules: middle of the first one, step to the next (x, z), count, direction.
 const ROWS := [
-	[-1001.5 - 6.0, 201.0, 0.0, MODULE, 17, 90.0],  # container quay
+	[-1001.5 - 6.0, 201.0, 0.0, MODULE, 14, 90.0],  # container quay, up to the turning circle
 	[-966.0, 115.0, MODULE, 0.0, 2, 0.0],  # south of the basin, west of the water rescue
 	[-918.0, 115.0, MODULE, 0.0, 9, 0.0],
 	[-810.0, -3.0, 0.0, MODULE, 10, 90.0],  # east of the basin
@@ -32,12 +32,16 @@ const HOUSES := [
 ## Container yard: first stack, steps, columns and rows.
 const YARD := [-962.0, 214.0, 17.0, 26.0, 4, 6]
 const STACK := "industrie/containerstapel"
-## The street runs on from the turning circle at the end of the river street.
-const FROM := Vector2(-862.0, -300.0)
-const WAY: Array[Vector2] = [
-	Vector2(-859, -280), Vector2(-859, -255), Vector2(-864, -230), Vector2(-874, -205)
+## Streets: name, class, points; each ends in a turning circle. The first one runs on from the
+## end of the river street, whose circle moves along, the second one meets the crane pier.
+const STREETS := [
+	[
+		"Am Kreuzfahrtkai",
+		"COLLECTOR",
+		[[-862, -300], [-859, -280], [-859, -255], [-864, -230], [-874, -205], [-893.5, -175]]
+	],
+	["Am Fähranleger", "LANE", [[-772, -83.05], [-772, -40], [-774, -15], [-778, 4]]],
 ]
-const TO := Vector2(-893.5, -175.0)
 const CIRCLE := 11.0
 
 
@@ -55,8 +59,9 @@ func _initialize() -> void:
 		quit(1)
 		return
 	_place(map)
-	var street := _street(map)
-	print("HAFEN placed=%d street=%s" % [map.buildings_placed.size(), street])
+	for s: Array in STREETS:
+		_street(map, s[0], s[1], s[2])
+	print("HAFEN placed=%d streets=%d" % [map.buildings_placed.size(), map.segments.size()])
 	print("HAFEN ", "written" if _save(map, to) else "failed")
 	quit()
 
@@ -99,37 +104,43 @@ func _place(map: MapData) -> void:
 	map.buildings_placed = kept + list
 
 
-## Extends the river street to the cruise terminal; its turning circle moves to the new end.
-func _street(map: MapData) -> String:
-	var start := {}
-	var top := 0
+## Adds a street through [param way] unless one of that name is there.
+func _street(map: MapData, name: String, cls: String, way: Array) -> void:
 	var last := 0
-	for n: Dictionary in map.nodes:
-		top = maxi(top, int(n["id"]))
-		if Vector2(n["x"], n["z"]).distance_to(FROM) < 0.1:
-			start = n
-		if Vector2(n["x"], n["z"]).distance_to(TO) < 0.1:
-			return "already there"
 	for s: Dictionary in map.segments:
 		last = maxi(last, int(s["id"]))
+		if str(s["name"]) == name:
+			return
+	var a := Vector2(way[0][0], way[0][1])
+	var b := Vector2(way[-1][0], way[-1][1])
 	var points: Array = []
-	for p: Vector2 in WAY:
-		points.append([p.x, p.y, 0.0])
-	map.nodes.append({"id": float(top + 1), "x": TO.x, "z": TO.y, "y": 0.0})
+	for p: Array in way.slice(1, -1):
+		points.append([float(p[0]), float(p[1]), 0.0])
 	map.segments.append(
 		{
 			"id": float(last + 1),
-			"a": start["id"],
-			"b": float(top + 1),
-			"class": "COLLECTOR",
+			"a": _node(map, a),
+			"b": _node(map, b),
+			"class": cls,
 			"kind": "strasse",
-			"name": "Am Kreuzfahrtkai",
+			"name": name,
 			"points": points
 		}
 	)
 	for c: Dictionary in map.cul_de_sacs:
-		if Vector2(c["x"], c["z"]).distance_to(FROM) < 0.1:
-			c["x"] = TO.x
-			c["z"] = TO.y
-			c["radius"] = CIRCLE
-	return "%d m" % roundi(FROM.distance_to(TO))
+		if Vector2(c["x"], c["z"]).distance_to(a) < 0.1:
+			c["x"] = b.x
+			c["z"] = b.y
+			return
+	map.cul_de_sacs.append({"x": b.x, "z": b.y, "radius": CIRCLE})
+
+
+## Id of the node at [param at], a new one if there is none.
+func _node(map: MapData, at: Vector2) -> float:
+	var top := 0
+	for n: Dictionary in map.nodes:
+		top = maxi(top, int(n["id"]))
+		if Vector2(n["x"], n["z"]).distance_to(at) < 0.1:
+			return float(n["id"])
+	map.nodes.append({"id": float(top + 1), "x": at.x, "z": at.y, "y": 0.0})
+	return float(top + 1)
