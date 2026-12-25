@@ -46,6 +46,8 @@ var _middle := Vector2.INF
 ## Ground under the camera (m).
 var _ground_y := 0.0
 var _last_center := Vector2(INF, INF)
+## [member DrawnGround.version] the patches stand on.
+var _ground_version := 0
 var _ready_mesh := false
 ## Home someone is in: no grass within its box.
 var _home := Transform3D.IDENTITY
@@ -134,8 +136,9 @@ func _process(delta: float) -> void:
 		_press.update(delta, _field, get_tree(), Vector3(at.x, _ground_y, at.z), RADIUS)
 	if _middle != Vector2.INF:
 		_advance()
-	elif _last_center.distance_to(center) >= RECENTER_M:
+	elif _last_center.distance_to(center) >= RECENTER_M or _ground_version != DrawnGround.version:
 		_last_center = center
+		_ground_version = DrawnGround.version
 		_middle = center
 		_todo = _field.call(&"tufts", center, RADIUS, MAX_INSTANCES)
 		_done = PackedFloat32Array()
@@ -164,7 +167,9 @@ func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 	if _home_box.has_volume():
 		rows = outside(rows, _home, _home_box)
 	# The visibility range counts from the middle of this box, so it moves along.
-	var y := road.ground_at(center.x, center.y)
+	var y := DrawnGround.height_at(center.x, center.y)
+	if is_nan(y):
+		y = road.ground_at(center.x, center.y)
 	_ground_y = 0.0 if is_nan(y) else y
 	var middle := Vector3(center.x, _ground_y, center.y)
 	var box := AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
@@ -189,7 +194,8 @@ static func outside(rows: PackedFloat32Array, into: Transform3D, box: AABB) -> P
 
 
 ## [param rows] lifted onto the terrain, without the tufts in water or on a quay. On an
-## editor map the ground is the drawn one, with river beds and walls ([WaterQuery] knows it).
+## editor map the ground is the drawn one, with cuts and embankments of the streets
+## ([DrawnGround]), river beds and walls ([WaterQuery] knows it).
 func _settled(rows: PackedFloat32Array, water: bool) -> PackedFloat32Array:
 	var wet := _water_at(rows) if water else PackedFloat32Array()
 	var drawn := water and road.terrain() is HeightField
@@ -201,7 +207,9 @@ func _settled(rows: PackedFloat32Array, water: bool) -> PackedFloat32Array:
 			continue
 		if port.paved(Vector2(rows[i * ROW + 3], rows[i * ROW + 11])):
 			continue
-		var y := wet[at + 1] if drawn else road.ground_at(rows[i * ROW + 3], rows[i * ROW + 11])
+		var y := DrawnGround.height_at(rows[i * ROW + 3], rows[i * ROW + 11])
+		if is_nan(y):
+			y = wet[at + 1] if drawn else road.ground_at(rows[i * ROW + 3], rows[i * ROW + 11])
 		if is_nan(y) or y < MIN_GROUND_Y:
 			continue
 		var row := rows.slice(i * ROW, (i + 1) * ROW)

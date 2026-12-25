@@ -1,10 +1,9 @@
 //! A bought apartment that no longer exists while no other one is free (`umzug.rs`): the owner
-//! gets the full price and the open rent back, the furniture goes into the storage, and what was
+//! gets the full price and the open rent back, all furniture goes into the storage even if that is full, and what was
 //! spent on walls and surfaces is paid. The entry is gone afterwards, so this happens once.
 
 use super::eigentum::{KUENDIGUNG, VERMIETET};
 use super::einrichtung::{self as e, WohnungStand, Wohnungen};
-use super::moebel_katalog as kat;
 use super::moebel_lager::{self as lager, Lager};
 use super::{Leben, einrichtung_flaechen, wohnung_raum};
 use crate::interior::wohnung;
@@ -52,21 +51,16 @@ pub fn abloesen(
     Some(out)
 }
 
-/// Empties `stand` into the storage `l`: how many pieces went there, and the money for own
-/// walls, gaps, surfaces and what the full storage does not take.
+/// Empties `stand` into the storage `l`, all of it even if that is full: how many pieces went
+/// there, and the money for own walls, gaps and surfaces.
 fn ausraeumen(stand: &WohnungStand, l: &mut Lager) -> (usize, i64) {
     let mut geld = stand.waende.iter().map(e::wand_preis).sum::<i64>();
     geld += stand.abriss.len() as i64 * e::ABRISS_PREIS;
     geld += einrichtung_flaechen::bezahlt(stand);
-    let mut moebel = 0;
     for m in &stand.moebel {
-        if lager::legen(l, &m.teil, &m.farbe, 1) {
-            moebel += 1;
-        } else {
-            geld += kat::moebel_by_id(&m.teil).map_or(0, |d| d.preis);
-        }
+        lager::einlagern_vom_umzug(l, &m.teil, &m.farbe, 1);
     }
-    (moebel, geld)
+    (stand.moebel.len(), geld)
 }
 
 #[cfg(test)]

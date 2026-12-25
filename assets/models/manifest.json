@@ -267,7 +267,7 @@
     "bahnhofsviertel/motel.glb": {
       "file": "motel.glb",
       "group": "bahnhofsviertel",
-      "sha256": "5ff5a7c04aef6047ca6ca01a9d0eae57c3970aa0fa545c8793e88c214e10da49",
+      "sha256": "09cec85f1c6f5bea15bd01df58bf0255174c3500fa564042db52096654f628fa",
       "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
     "bahnhofsviertel/pfandhaus.glb": {
@@ -1407,7 +1407,7 @@
     "chinatown/pagodenhaus.glb": {
       "file": "pagodenhaus.glb",
       "group": "chinatown",
-      "sha256": "b741985c8c5c2f0346f5c0440641b508cd0f08a94ff6409a30da7818095170fd",
+      "sha256": "445f3bb720deea134f196e3da17a6e09e5343a8ffe8f0cd8d1725e936a0f12a2",
       "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/pagodenhaus_hoch.glb": {
@@ -1425,7 +1425,7 @@
     "chinatown/teehaus.glb": {
       "file": "teehaus.glb",
       "group": "chinatown",
-      "sha256": "017adf53923616f821f45c24087a0458b5d995ffd86ac2be87cc3b6727f35a68",
+      "sha256": "dc7a7f3b30139548d95476c9362b00fcbdc30a12ba9657a83d4fdea8a7b5bd9c",
       "source_package": "neonpixel-chinatown-cozy"
     },
     "chinatown/wohnhaus_schilder.glb": {
@@ -2643,7 +2643,7 @@
     "hinterhoefe/hinterhaus.glb": {
       "file": "hinterhaus.glb",
       "group": "hinterhoefe",
-      "sha256": "6cbc0df91b810348d3ba789090547dc078ea1ed515b4df4fd1394745e9d9a667",
+      "sha256": "be280f025a63b01649beaf8451f0d7e3bbd5a94d7af7a1c38b97c4fad311a092",
       "source_package": "neonpixel-hinterhoefe-cozy"
     },
     "hinterhoefe/hof.glb": {
@@ -10707,7 +10707,7 @@
     "koreatown/pc_bang.glb": {
       "file": "pc_bang.glb",
       "group": "koreatown",
-      "sha256": "7ffb72b16ea0a895c0dccb9cea03a29152bc98f11a45941d8595f0264c44c74f",
+      "sha256": "d09ea78da3ad441cf14ffa3e66f451f1f4e2bc5a28424e1a45eaae52693d7d9e",
       "source_package": "neonpixel-koreatown-cozy"
     },
     "koreatown/wohnturm.glb": {
@@ -15892,13 +15892,13 @@
     "vergnuegen/cocktailbar.glb": {
       "file": "cocktailbar.glb",
       "group": "vergnuegen",
-      "sha256": "e075658df60dd6a647e8593101a510e58bc08d9be509155c32f09dccbc23f9b5",
+      "sha256": "6598e47d5531f36dd505126690a4113cc318cf8ff294d7e7f5b4ffafa54f40f0",
       "source_package": "neonpixel-vergnuegen-cozy"
     },
     "vergnuegen/karaoke.glb": {
       "file": "karaoke.glb",
       "group": "vergnuegen",
-      "sha256": "3800edfe0565a8f016976be6a5384c2e4f6e83240b24c2d99e0085bd0c01a0b7",
+      "sha256": "bd6262dcc08f9c23226655416fe4ee79f5278f6f072e37d4a1d8cc90afd1877d",
       "source_package": "neonpixel-vergnuegen-cozy"
     },
     "vergnuegen/nachtclub.glb": {
@@ -15922,13 +15922,13 @@
     "villen/villa_artdeco.glb": {
       "file": "villa_artdeco.glb",
       "group": "villen",
-      "sha256": "c9dd7ce51e46c1dd1050715ca12fbea99e9c2ff5113470487f6cf26e0cf80b86",
+      "sha256": "eb155f2a38a31603643d1c397f1c70682660b7b1b24e3229d1c6caa3defaaa22",
       "source_package": "neonpixel-villen-cozy"
     },
     "villen/villa_backstein.glb": {
       "file": "villa_backstein.glb",
       "group": "villen",
-      "sha256": "f65ac358c70bf5dc0cd63c62dd052e9ece0286efa3833c357870411a021e9ff0",
+      "sha256": "767df97818275774880874d15d7e476445f5ae69071f945cf42069db9a3a0f08",
       "source_package": "neonpixel-villen-cozy"
     },
     "villen/villa_lodge.glb": {
@@ -15940,7 +15940,7 @@
     "villen/villa_modern.glb": {
       "file": "villa_modern.glb",
       "group": "villen",
-      "sha256": "3bcd34d2fed624c984bb2f0bcd21c2d35e76b7dfa34ca459da4f7201fe4c2544",
+      "sha256": "90fb81168b1ae0b6427a98460d16705ed1f0f0619c8860bece8a1b9a82d96f1b",
       "source_package": "neonpixel-villen-cozy"
     },
     "wachen/bld_feuerwehr.glb": {

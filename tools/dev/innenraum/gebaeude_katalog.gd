@@ -33,6 +33,10 @@ const FURNISH := {
 	"kulturmeile/cafe": "lokal",
 	"bahnhofsviertel/imbiss_zeile": "lokal",
 	"bahnhofsviertel/pfandhaus": "laden",
+	"chinatown/pagodenhaus": "laden",
+	"chinatown/teehaus": "lokal",
+	"koreatown/pc_bang": "lokal",
+	"vergnuegen/cocktailbar": "lokal",
 }
 
 

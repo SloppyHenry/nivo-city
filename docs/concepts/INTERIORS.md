@@ -207,11 +207,19 @@ today's buildings to Rust (`leben/umzug.rs`); without changes nothing happens.
   with room; another kind of house counts as 300 m farther. Bought apartments keep floor and
   door if free, else the nearest free unit; whole houses go to whole houses. A house rebuilt
   under the same id only moves the units it no longer has.
+- **Whole houses with rooms of their own** (model with `raeume` and `einrichtung_json`, sold whole,
+  and on the list `FREIGEGEBEN` in `hausraeume.rs`; all others keep the generated plan):
+  one walks in through the street door, everybody sees rooms and furniture. The owner furnishes
+  every storey on its own with E (`HouseHome`, `HouseStage`); walls, floors and doors belong to the
+  house. Storey `n` has the address `<house>#0.<storeys>+<n>` (ground floor without `+0`). Where
+  furniture fits is in `hausraeume.json`: run `tools/dev/innenraum/haus_raeume.gd` after new models
+  or furniture lists. A house that gets rooms of its own sends all furniture of its owner into the
+  storage once, when the save is read (`hausraeume.rs`); two players: `tools/dev/haus/raeume_zwei.sh`.
 - **What stays:** visiting rights, ratings, pets, tenant, price and rent (`Eigentum.wert` keeps
   the address they come from).
 - **Furniture** (`leben/einpassen.rs`): keeps its place between the walls, else the nearest free
-  spot, else the owner's storage; what a full storage does not take and own walls that no longer
-  fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
+  spot, else the owner's storage, beyond its limits if it is full (`lager::einlagern_vom_umzug`, for
+  everything the game itself clears away); own walls that no longer fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
   knows how big it is built, also if just its plan changed.
 - **Inner walls**: furniture keeps clear of them, in bought apartments (from the plan) and in the
   authored homes (`leben/wohnung_waende.rs`; new numbers there after a change of the model).

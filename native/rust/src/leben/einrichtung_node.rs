@@ -114,9 +114,10 @@ impl HomeNative {
     }
 
     /// Ensures `owner` has a furnished apartment (starter Spilunke if new).
-    /// Returns `{"wohnungen", "stand", "lager", "eingelagert", "erstattung"}` (`lager`: the
-    /// owner's storage; the last two: pieces put there and money back because the apartment
-    /// was rebuilt, `einpassen.rs`).
+    /// Returns `{"wohnungen", "stand", "lager", "eingelagert", "erstattung", "neue_raeume"}`
+    /// (`lager`: the owner's storage; the next two: pieces put there and money back because the
+    /// apartment was rebuilt, `einpassen.rs`; `neue_raeume`: `{"moebel", "geld"}` the first
+    /// time after the house got new rooms, `hausraeume.rs`, else null).
     #[func]
     fn ensure(raw: GString, owner: GString, typ: GString) -> GString {
         let mut w = parse(&raw);
@@ -126,10 +127,37 @@ impl HomeNative {
         let spieler = super::wohnung_raum::spieler_von(&owner);
         let lager = w.lager.get(spieler).cloned().unwrap_or_default();
         let (weg, geld) = umbau.unwrap_or_default();
+        let neu = w.umstellung.remove(super::hausraeume::haus_von(&owner));
         encode(&json!({
             "wohnungen": w, "stand": stand, "lager": lager,
-            "eingelagert": weg, "erstattung": geld,
+            "eingelagert": weg, "erstattung": geld, "neue_raeume": neu,
         }))
+    }
+
+    /// Models of the houses whose own rooms are open (`hausraeume.rs`), as JSON list.
+    #[func]
+    fn open_houses() -> GString {
+        encode(&json!(super::hausraeume::FREIGEGEBEN))
+    }
+
+    /// Storeys of house `address` that brings its own rooms (`hausraeume.rs`), from the ground
+    /// floor up: `[{"adresse", "name", "typ", "ort": [x, y, z], "breite", "tiefe", "hoehe"}]`;
+    /// empty for every other home. `ort`: middle of its rooms in the house model.
+    #[func]
+    fn house_storeys(address: GString) -> GString {
+        use super::hausraeume as haus;
+        let eine = |(adresse, name): (String, String)| {
+            let typ = haus::typ_von(&adresse)?;
+            let r = haus::raum(&typ)?;
+            Some(json!({
+                "adresse": adresse, "name": name, "typ": typ, "ort": haus::ort(&typ),
+                "breite": r.breite, "tiefe": r.tiefe, "hoehe": r.hoehe,
+            }))
+        };
+        let alle = haus::ebenen(&address.to_string());
+        encode(&json!(
+            alle.into_iter().filter_map(eine).collect::<Vec<_>>()
+        ))
     }
 
     /// Moves the homes of all players to the buildings of today (`umzug.rs`). `data`:

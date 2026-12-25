@@ -91,6 +91,32 @@ fn stored_lamps_from_the_floor_go_up_to_the_ceiling() {
     assert_eq!(wieder.eintraege["a"].rev, st.rev, "only once");
 }
 
+/// More lamps than the ceiling has room for: the rest goes into the storage although it is full.
+#[test]
+fn a_full_storage_takes_the_lamps_without_a_spot() {
+    let breit = kat::katalog().iter().filter(|d| d.montage == DECKE);
+    let lampe = &breit
+        .max_by(|a, b| (a.breite * a.tiefe).total_cmp(&(b.breite * b.tiefe)))
+        .expect("lamp")
+        .id;
+    let viele: Vec<_> = (0..80)
+        .map(|i| json!({"uid": format!("m{i}"), "teil": lampe, "x": 0.0, "y": 0.05, "z": 0.0}))
+        .collect();
+    let voll = super::super::moebel_lager::MAX_ANZAHL;
+    let raw = json!({
+        "eintraege": {"a": {"typ": "innen/wohnen/wg_zimmer", "masse": 2, "rev": 1, "moebel": viele}},
+        "lager": {"a": [{"teil": lampe, "farbe": "standard", "anzahl": voll}]},
+    });
+    let w = e::lesen(&raw);
+    let raus = 80 - w.eintraege["a"].moebel.len() as i64;
+    assert!(raus > 0, "not all lamps find a spot");
+    assert_eq!(
+        super::super::moebel_lager::bestand(&w.lager["a"], lampe),
+        voll + raus
+    );
+    assert_eq!(e::lesen(&json!(w)), w);
+}
+
 #[test]
 fn every_generated_flat_has_its_ceiling_and_open_stairs() {
     for (adr, etagen) in [

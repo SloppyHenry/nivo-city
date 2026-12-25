@@ -21,6 +21,13 @@ static func slice(arrays: Array, lo: float, hi: float) -> Array:
 	return ClassDB.class_call_static(NATIVE, &"slice", arrays, lo, hi)
 
 
+## Surface arrays cut off at height [param top]; whole without the native library.
+static func below(arrays: Array, top: float) -> Array:
+	if not _available:
+		return arrays
+	return ClassDB.class_call_static(NATIVE, &"below", arrays, top)
+
+
 ## [param arrays] without the triangles whose middle lies in [param box]; unchanged without
 ## the native library.
 static func clear(arrays: Array, box: AABB) -> Array:

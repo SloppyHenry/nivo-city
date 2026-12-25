@@ -47,6 +47,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	GroundCut.current = {}
+	DrawnGround.clear()
 
 
 ## Rebuild coarse tiles (instantly); the fine stage follows in the background.
@@ -183,7 +184,9 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 			_tiles.erase(t)
 			tile_count = _tiles.size()
 		_cut.set_tile(t, PackedByteArray())
+		DrawnGround.set_tile(field, t, PackedVector3Array())
 		return
+	DrawnGround.set_tile(field, t, arrays[0])
 	arrays = TerrainCityWater.apply(field, arrays)
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
