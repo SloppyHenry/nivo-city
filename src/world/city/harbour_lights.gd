@@ -110,10 +110,11 @@ static func panes(key: String) -> ArrayMesh:
 			continue
 		for s: int in part.mesh.get_surface_count():
 			var mat := part.mesh.surface_get_material(s)
-			if mat != null and mat.resource_name.contains(PANE):
-				_add_panes(
-					tool, part.mesh.surface_get_arrays(s), GlbFlattener._relative(part, root)
-				)
+			var label := "" if mat == null else mat.resource_name
+			var cabin := key == CLUB and label.contains(CABIN)
+			if label.contains(PANE) or cabin:
+				var xf := GlbFlattener._relative(part, root)
+				_add_panes(tool, part.mesh.surface_get_arrays(s), xf, cabin)
 	root.free()
 	_panes[key] = tool.commit()
 	return _panes[key]
