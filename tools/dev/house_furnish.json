@@ -11,8 +11,8 @@
 			["pflanze_palme", 5.1, 2.5, 0.25, 0],
 			["pflanze_monstera", -5.05, 0.25, 0.25, 0],
 			["pflanze_monstera", 5.05, 0.25, 0.25, 0],
-			["bild_poster_neon", -5.5, 1.5, 1.5, 270, "saxofon"],
-			["bild_poster_neon", 5.5, 1.5, 1.5, 90, "kassette"]
+			["bild_poster_neon", -5.5, -1.6, 1.5, 270, "saxofon"],
+			["bild_poster_neon", 5.5, -1.6, 1.5, 90, "kassette"]
 		],
 		"gaeste": [
 			["steh", -2.2, 0.95, 0], ["steh", -2.2, 2.05, 180],
