@@ -7,7 +7,8 @@
 		"tower": {"edge": 0.7, "rings": 3, "corner": 0.45, "strip": 0.6, "blade": 0.5, "band": 0.6, "board": 0.5, "roof": 0.45},
 		"works": {"edge": 0.45, "rings": 2, "corner": 0.1, "strip": 0.4, "blade": 0.1, "band": 0.3, "board": 0.25, "roof": 0.35},
 		"named": {"edge": 0.6, "rings": 2, "corner": 0.2, "strip": 0.75, "blade": 0.65, "band": 0.0, "board": 0.0, "roof": 0.0},
-		"gate": {"edge": 0.45, "rings": 2, "corner": 0.1, "strip": 0.4, "blade": 0.0, "band": 0.0, "board": 0.0, "roof": 0.0}
+		"gate": {"edge": 0.45, "rings": 2, "corner": 0.1, "strip": 0.4, "blade": 0.0, "band": 0.0, "board": 0.0, "roof": 0.0},
+		"bare": {"edge": 0.0, "rings": 0, "corner": 0.0, "strip": 0.0, "blade": 0.0, "band": 0.0, "board": 0.0, "roof": 0.0}
 	},
 	"houses": {
 		"": "calm",
@@ -59,7 +60,11 @@
 		"strasse": "none",
 		"plaetze": "none",
 		"dachbausatz": "none",
-		"partyschiff": "none"
+		"partyschiff": "none",
+		"flughafen": "bare",
+		"fahrzeuge": "bare",
+		"parken/xxl_parking_transit_hub": "bare",
+		"wachen/xxl_airfield_fire_station": "bare"
 	},
 	"quarters": {
 		"": {"factor": 2.08, "colors": ["cyan", "violet", "pink", "yellow"]},

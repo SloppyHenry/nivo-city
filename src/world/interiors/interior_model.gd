@@ -94,14 +94,16 @@ static func from_scene(
 		root, InteriorMesh.AUSSEN, InteriorMesh.surfaces(m._shell, read)
 	)
 	m._shell_s = LighthouseShaft.open(m.key, m._shell_s)
-	m.inside = InteriorMesh.bounds_of(m._inner_s) if m._inner != null else m.bounds
-	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
+	m.inside = m.bounds
 	if m._inner != null:
-		var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL)
-		if furniture != null:
-			m._extra.append(furniture)
+		m.inside = InteriorRooms.around(m, InteriorMesh.bounds_of(m._inner_s))
+	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
+	var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL) if m._inner != null else null
+	if furniture != null:
+		m._extra.append(furniture)
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
+	m._extra_s.append_array(InteriorStill.surfaces(root, m.key, read))
 	m.lift_parts = InteriorMesh.lift_parts(root)
 	m.lift_facing = LiftFacing.of(root, m.lifts, m._rooms)
 	if not m._unsplit:

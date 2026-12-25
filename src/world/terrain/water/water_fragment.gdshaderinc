@@ -78,7 +78,8 @@ void fragment() {
 		seen *= smoothstep(FAINT, FAINT * 1.6, fresnel);
 	}
 #endif
-	if (fresnel > FAINT && beyond > 0.01) {
+	// Before the first picture is taken the textures hold garbage, which no factor of 0 removes.
+	if (fresnel > FAINT && beyond > 0.01 && mirror_on > 0.5) {
 		city = surroundings(world, dir_world) * beyond * smoothstep(FAINT, FAINT * 1.6, fresnel);
 	}
 	sheen *= (1.0 - city.a * fresnel) * edge * (1.0 - foam);

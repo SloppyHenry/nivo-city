@@ -15,6 +15,7 @@ const PASS_HIGH := 2.2
 const FLAT_LOW := 0.4
 ## Ramp: starts this far in front of the door on the street, is at the top at [const RAMP_TOP]
 ## (in front of the facade) and runs flat to behind the door.
+const UPSTAIRS := 2.0
 const RAMP_OUT := 1.9
 const RAMP_TOP := 0.8
 const RAMP_IN := 0.5
@@ -115,6 +116,8 @@ static func _reaches_passage(box: AABB, b: Vector3, c: Vector3, doors: Array) ->
 
 static func _add_ramp(door: Dictionary, floor_top: float, out: PackedVector3Array) -> void:
 	var pos: Vector3 = door["pos"]
+	if absf(pos.y - floor_top) > UPSTAIRS:  # a door of another floor
+		floor_top = pos.y
 	var dir: Vector3 = door["richtung"]
 	var side := Vector3(-dir.z, 0.0, dir.x) * RAMP_HALF_WIDTH
 	var low := pos + dir * RAMP_OUT
