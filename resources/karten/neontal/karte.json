@@ -13969,6 +13969,12 @@
 				"rot": 15.0
 			},
 			{
+				"key": "flughafen/xxl_mod_wartedach",
+				"x": 1603.08,
+				"z": 598.62,
+				"rot": 285.0
+			},
+			{
 				"key": "fahrzeuge/air_cargo_plane",
 				"x": 1362.0,
 				"z": 686.09,
@@ -15782,62 +15788,50 @@
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1602.7,
-				"z": 596.65,
+				"x": 1628.64,
+				"z": 589.7,
 				"rot": 195.0
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1614.58,
-				"z": 593.46,
+				"x": 1640.23,
+				"z": 586.59,
 				"rot": 195.0
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1626.46,
-				"z": 590.28,
+				"x": 1651.82,
+				"z": 583.49,
 				"rot": 195.0
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1638.35,
-				"z": 587.1,
+				"x": 1663.41,
+				"z": 580.38,
 				"rot": 195.0
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1650.23,
-				"z": 583.91,
+				"x": 1675.0,
+				"z": 577.27,
 				"rot": 195.0
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1662.11,
-				"z": 580.73,
+				"x": 1686.59,
+				"z": 574.17,
 				"rot": 195.0
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1673.99,
-				"z": 577.55,
+				"x": 1698.18,
+				"z": 571.06,
 				"rot": 195.0
 			},
 			{
 				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1685.87,
-				"z": 574.36,
-				"rot": 195.0
-			},
-			{
-				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1697.75,
-				"z": 571.18,
-				"rot": 195.0
-			},
-			{
-				"key": "flughafen/xxl_mod_zaun_12m",
-				"x": 1709.63,
-				"z": 568.0,
+				"x": 1709.78,
+				"z": 567.96,
 				"rot": 195.0
 			},
 			{

@@ -124,3 +124,22 @@ func test_passengers_reach_the_pier_on_foot() -> void:
 			at = solids.walk(at, at.move_toward(goal, 0.1), AT.y, PackedVector3Array())
 		assert_true(at.distance_to(goal) < 0.4, "stuck at %s before %s" % [at, way[i]])
 	_clean()
+
+
+## A bay reaches a street within 45 m (stations.rs, REACH). The engines of the airfield have none
+## there, so nobody ever sends them into the city.
+func test_the_airfield_engines_stay_out_of_the_city() -> void:
+	var map := MapStore.load_map(NEONTAL)
+	var at := {}
+	for n: Dictionary in map.nodes:
+		at[int(n["id"])] = Vector2(n["x"], n["z"])
+	var stations := map.buildings_placed.filter(
+		func(e: Dictionary) -> bool: return e["key"] == "wachen/xxl_airfield_fire_station"
+	)
+	assert_eq(stations.size(), 1, "one airfield fire station")
+	var here := Vector2(stations[0]["x"], stations[0]["z"])
+	var near := INF
+	for s: Dictionary in map.segments:
+		var p := Geometry2D.get_closest_point_to_segment(here, at[int(s["a"])], at[int(s["b"])])
+		near = minf(near, here.distance_to(p))
+	assert_true(near > 100.0, "street %.0f m from the bays" % near)

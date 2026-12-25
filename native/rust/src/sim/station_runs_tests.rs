@@ -156,6 +156,10 @@ fn engines_without_a_way_to_the_street_are_not_called() {
     );
     assert_eq!(list.iter().filter(|b| b.unit == FIRE).count(), 2);
     assert!(list.iter().all(|b| b.way.is_none()));
-    settle(&mut sim, list);
-    assert!(free_unit(&sim, FIRE, [600.0, 590.0]).is_none());
+    // Such a car is never the free one, however near the call is.
+    assert!(free_unit(&sim, FIRE, [0.0, 0.0]).is_some());
+    for bay in &mut sim.stations.bays {
+        bay.way = None;
+    }
+    assert!(free_unit(&sim, FIRE, [0.0, 0.0]).is_none());
 }
