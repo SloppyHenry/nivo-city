@@ -52,6 +52,14 @@ static func is_industry(area_name: String) -> bool:
 	return AREA_TYPES.has(area_name)
 
 
+## Whether [param key] belongs to one of the businesses.
+static func has_model(key: String) -> bool:
+	for lists: Array in BUSINESSES.values():
+		if lists[0].has(key) or lists[1].has(key):
+			return true
+	return false
+
+
 ## Business of the block centered at [c] in [area_name] ("" outside industry).
 static func business(area_name: String, c: Vector2) -> String:
 	if not is_industry(area_name):

@@ -64,11 +64,11 @@ static func target_count(max_vehicles: int, density: float) -> int:
 	return roundi(max_vehicles * clampf(density, 0.0, 1.0))
 
 
-## Count for [param lane_m] metres of lane: one car per [constant LANE_M_PER_CAR] at full
-## density, at most [param max_vehicles] (or [member car_limit] if set).
+## Count for [param lane_m] metres of lane: one car per [constant LANE_M_PER_CAR], at most
+## [param max_vehicles] (or [member car_limit] if set), and of these the share [param density].
 static func count_for_lanes(lane_m: float, max_vehicles: int, density: float) -> int:
 	var cap := car_limit if car_limit > 0 else max_vehicles
-	return mini(cap, target_count(roundi(maxf(lane_m, 0.0) / LANE_M_PER_CAR), density))
+	return target_count(mini(cap, roundi(maxf(lane_m, 0.0) / LANE_M_PER_CAR)), density)
 
 
 ## Up to [count] cars on random lanes of the
