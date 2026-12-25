@@ -155,9 +155,12 @@ const CATEGORY_OF_GROUP := {
 	"flughafen": "Öffentlich",
 	"fahrzeughandel": "Gewerbe",
 	"nachtleben": "Gewerbe",
+	"ortsbau": "Wohnen",
 	ParkingModels.GROUP: ParkingModels.CATEGORY,
 }
 const CATEGORY_OF_KEY := {
+	"ortsbau/einzelgarage_kurz": "Sonstiges",
+	"ortsbau/flachbau_kita": "Öffentlich",
 	"haeuser/stadthaus_laden": "Gewerbe",
 	"hinterhoefe/garage_box": "Gewerbe",
 	"hinterhoefe/werkhof": "Industrie",

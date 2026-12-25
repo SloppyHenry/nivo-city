@@ -14029,6 +14029,36 @@
       "sha256": "1a5a19dfc7791104c2f50bdd828d3ee511b7cda2acc6dbfbdddb55c3aa9b2dce",
       "source_package": "neonpixel-oeffentlich-cozy"
     },
+    "ortsbau/einzelgarage_kurz.glb": {
+      "file": "einzelgarage_kurz.glb",
+      "group": "ortsbau",
+      "sha256": "e9a6d56a8131d605a4552f6bb4e64b03604ce6f545f918f163ee9fd219454f64",
+      "source_package": "nivocity-ortsbau-cozy"
+    },
+    "ortsbau/flachbau_kita.glb": {
+      "file": "flachbau_kita.glb",
+      "group": "ortsbau",
+      "sha256": "3f763a9c36deb3383adb61d756fc7d80ea98535d49fd4d531f9b5526237967fd",
+      "source_package": "nivocity-ortsbau-cozy"
+    },
+    "ortsbau/reihenhaus_schmal_a.glb": {
+      "file": "reihenhaus_schmal_a.glb",
+      "group": "ortsbau",
+      "sha256": "a382c8c6fe02b15b3d9395557d7ab5e73af20d9eaf43117cd2bc1d4ab1348c1c",
+      "source_package": "nivocity-ortsbau-cozy"
+    },
+    "ortsbau/reihenhaus_schmal_b.glb": {
+      "file": "reihenhaus_schmal_b.glb",
+      "group": "ortsbau",
+      "sha256": "06fc0cddb07697bb632ec9683ed1a205c597eac33c9c0f44b7ef14ad8b8d1b88",
+      "source_package": "nivocity-ortsbau-cozy"
+    },
+    "ortsbau/zeilenbau_riegel.glb": {
+      "file": "zeilenbau_riegel.glb",
+      "group": "ortsbau",
+      "sha256": "722c6824439f860610a5c3b0110c031effd4757365aaa026159af79ed4f3adc7",
+      "source_package": "nivocity-ortsbau-cozy"
+    },
     "park/basketball_feld.glb": {
       "file": "basketball_feld.glb",
       "group": "park",
