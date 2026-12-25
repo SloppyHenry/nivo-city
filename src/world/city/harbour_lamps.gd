@@ -3,10 +3,12 @@ extends RefCounted
 ## Street lamps on the quays of the harbour and at the turning circles beside it, which the lamps
 ## along the streets ([GraphLampLayout]) leave dark. The same on server and clients.
 
-## A lamp on every third quay module, at its land side, away from cranes and houses.
+## A lamp on every third quay module, where cranes work (this close, m) on each one: at the land
+## side, this far (m) from the outline of cranes and houses.
 const QUAY_EVERY := 3
+const WORK := 45.0
 const QUAY_AT := Vector3(0.0, 0.0, 7.4)
-const CLEAR := 9.0
+const CLEAR := 1.0
 ## Turning circles this close to the harbour count; their lamps stand on the sidewalk.
 const NEAR := 48.0
 const LAMP_INSET := 0.5
@@ -42,22 +44,40 @@ static func add_to(
 ## Lamps on the quays: [place, direction of the arm].
 static func quay_spots(placed: Array[GlbPlacement]) -> Array[Array]:
 	var out: Array[Array] = []
-	var things: Array[Vector3] = []
+	var things: Array[GlbPlacement] = []
 	var row := 0
 	for p: GlbPlacement in placed:
 		var key := YardModels.key_of(p)
 		if HarbourModels.WALLS.has(key) or HarbourModels.EQUIPMENT.has(key):
-			things.append(p.transform.origin)
+			things.append(p)
 	for p: GlbPlacement in placed:
 		if YardModels.key_of(p) != HarbourModels.QUAYS[0]:
 			continue
 		row += 1
 		var at := p.transform * QUAY_AT
-		var free := func(q: Vector3) -> bool:
-			return Vector2(q.x - at.x, q.z - at.z).length() > CLEAR
-		if row % QUAY_EVERY == 1 and things.all(free):
+		if (row % QUAY_EVERY == 1 or _works(things, at)) and not _blocked(things, at):
 			out.append([at, -p.transform.basis.z.normalized()])
 	return out
+
+
+## true if a crane stands near [param at].
+static func _works(things: Array[GlbPlacement], at: Vector3) -> bool:
+	for p: GlbPlacement in things:
+		var crane := HarbourModels.EQUIPMENT.has(YardModels.key_of(p))
+		if crane and p.transform.origin.distance_to(at) < WORK:
+			return true
+	return false
+
+
+## true if [param at] lies on the ground of one of [param things].
+static func _blocked(things: Array[GlbPlacement], at: Vector3) -> bool:
+	for p: GlbPlacement in things:
+		var box := BuildingAssets.aabb(YardModels.key_of(p))
+		var q := p.transform.affine_inverse() * at
+		var ground := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+		if ground.grow(CLEAR).has_point(Vector2(q.x, q.z)):
+			return true
+	return false
 
 
 ## Turning circles beside the harbour: [middle, direction of the street, its class].

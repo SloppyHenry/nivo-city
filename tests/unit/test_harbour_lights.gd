@@ -18,7 +18,10 @@ func test_lamps_on_the_quay_keep_clear_of_the_cranes() -> void:
 	assert_almost_eq((spots[1][0] as Vector3).z, 7.4, 0.01, "at the land side")
 	assert_true((spots[1][1] as Vector3).z < -0.9, "arm toward the water")
 	placed.append(_placed("hafen/hafenkran", 36.0, 7.0))
-	assert_eq(HarbourLamps.quay_spots(placed).size(), 2)
+	spots = HarbourLamps.quay_spots(placed)
+	assert_true(spots.size() >= 6, "closer together where cranes work: %d" % spots.size())
+	for s: Array in spots:
+		assert_true(absf((s[0] as Vector3).x - 36.0) > 6.0, "beside the crane, not in its legs")
 
 
 func test_nothing_changes_without_a_harbour() -> void:
