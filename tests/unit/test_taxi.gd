@@ -104,6 +104,7 @@ func test_cars_follow_the_lane_length() -> void:
 	assert_eq(VehicleTraffic.count_for_lanes(per * 100.0, 400, 1.0), 100)
 	assert_eq(VehicleTraffic.count_for_lanes(per * 100.0, 400, 0.5), 50)
 	assert_eq(VehicleTraffic.count_for_lanes(per * 1000.0, 400, 1.0), 400, "the limit holds")
+	assert_eq(VehicleTraffic.count_for_lanes(per * 1000.0, 400, 0.5), 200, "half of the limit")
 	VehicleTraffic.car_limit = 30
 	assert_eq(VehicleTraffic.count_for_lanes(per * 100.0, 400, 1.0), 30, "admin limit")
 	VehicleTraffic.car_limit = 0
