@@ -61,7 +61,8 @@ changes travel over the network.
   test walks to every compartment of every kind of shop.
 - A house with its own shop furniture takes no other kind of shop; goods its list does not name
   get a compartment of a ware that has several. A house whose own furniture is no shop
-  (`einrichtung_json` without `laden_json`) has no sales room.
+  (`einrichtung_json` without `laden_json`) has no sales room. More houses are furnished as a
+  shop than the city has shops of that kind: the others show full shelves, but nothing is sold.
 - A good without a model gets a simple shape in its size.
 - Goods are drawn as one `MultiMesh` per ware (`StoreGoods`), furniture as one mesh.
 - Shelves baked into an older house model are cut out when its ground floor is loaded
