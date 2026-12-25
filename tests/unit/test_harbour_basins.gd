@@ -10,6 +10,7 @@ const QUAYS := [
 	[Vector2(-810.0, 30.0), Vector2(-1.0, 0.0), 3.5],
 	[Vector2(-900.0, -50.0), Vector2(0.0, 1.0), 3.5],
 	[Vector2(-900.0, 115.0), Vector2(0.0, -1.0), 3.5],
+	[Vector2(-972.0, 75.0), Vector2(1.0, 0.0), 3.5],
 ]
 
 
@@ -125,7 +126,7 @@ func test_neontal_quays_have_their_depth() -> void:
 
 func test_neontal_mouth_has_no_sill() -> void:
 	_neontal()
-	for z: int in range(-45, 111, 5):
+	for z: int in range(-45, 35, 5):
 		for x: int in range(-1030, -899, 1):
 			var s := WaterQuery.at(Vector2(x, z))
 			assert_true(s.depth > 3.4, "(%d, %d): %.2f m" % [x, z, s.depth])
@@ -148,9 +149,13 @@ func test_a_boat_comes_in_and_out() -> void:
 	_neontal()
 	var boat := BoatPhysics.new()
 	boat.use_world(null)
-	boat.place(Vector2(-1028.0, 60.0), PI)
+	boat.place(Vector2(-1028.0, 0.0), PI)
 	for goal: Vector2 in [
-		Vector2(-1005, 25), Vector2(-850, 30), Vector2(-900, 70), Vector2(-1035, 60)
+		Vector2(-1005, 10),
+		Vector2(-850, 30),
+		Vector2(-900, 80),
+		Vector2(-930, 0),
+		Vector2(-1035, 0)
 	]:
 		var left := 3000
 		while boat.position.distance_to(goal) > 12.0 and left > 0:

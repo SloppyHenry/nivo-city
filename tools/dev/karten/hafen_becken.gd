@@ -10,7 +10,15 @@ const WORLD := "res://resources/world/world_map.json"
 ## Outline and depth: basin between crane pier and container quay, berth of the cruise quay
 ## (25 m wide), berth of the container quay (18 m wide).
 const BASINS := [
-	[[-1000.0, -50.0], [-810.0, -50.0], [-810.0, 115.0], [-1019.0, 115.0], 3.5],
+	[
+		[-1000.0, -50.0],
+		[-810.0, -50.0],
+		[-810.0, 115.0],
+		[-972.0, 115.0],
+		[-972.0, 36.0],
+		[-1008.0, 36.0],  # into the full depth of the river: no sill in the mouth
+		3.5
+	],
 	[[-912.4, -240.0], [-952.4, -138.0], [-975.7, -147.1], [-935.7, -249.1], 4.5],
 	[[-1007.5, 195.0], [-1007.5, 405.0], [-1025.5, 405.0], [-1025.5, 195.0], 4.5],
 ]
