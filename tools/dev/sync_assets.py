@@ -111,6 +111,8 @@ PACKAGE_GROUPS = {
     "neonpixel-hafen": "hafen",
     "neonpixel-bruecke": "bruecke",
     "nivocity-wachen": "wachen",
+    "nivocity-wachen-spezial": "wachen",
+    "nivocity-hafenbauten": "hafen",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",
