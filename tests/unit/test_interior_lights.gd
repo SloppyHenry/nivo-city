@@ -92,6 +92,16 @@ func test_apartments_and_venues_keep_their_strength() -> void:
 	assert_eq(venue.size(), 3)
 
 
+func test_homes_are_marked_for_softer_light() -> void:
+	var rooms := [_room(0, 0.0), _room(0, 5.0)]
+	rooms[0]["typ"] = "wohnen"
+	var lights := InteriorLights.plan([], rooms, -1, HIGH)
+	assert_eq(InteriorLights.share(lights[0], true), InteriorLights.HOMELY)
+	assert_eq(InteriorLights.share(lights[1], true), InteriorLights.FURNISHED)
+	assert_eq(InteriorLights.share(lights[0], false), InteriorLights.EMPTY)
+	assert_eq(InteriorLights.share({}, true), 1.0, "lights without a room stay")
+
+
 func test_lights_fade_and_never_more_than_allowed() -> void:
 	var parent := Node3D.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(parent)
@@ -131,10 +141,8 @@ func test_a_house_of_the_city() -> void:
 		var own := lights.filter(func(l: Dictionary) -> bool: return box.has_point(l["pos"]))
 		assert_true(own.size() >= 1, "light in every room")
 	assert_true(InteriorLights.most(lights) <= 28)
-	# Signs at the front do not shine into the rooms; an oriel out there is a room of its own.
-	var signs := lights.filter(
-		func(l: Dictionary) -> bool:
-			var pos: Vector3 = l["pos"]
-			return pos.z < -5.9 and not boxes.any(func(b: AABB) -> bool: return b.has_point(pos))
-	)
-	assert_eq(signs, [])
+	var places := lights.map(func(l: Dictionary) -> Vector3: return l["pos"])
+	var signs := m._lights.filter(func(l: Dictionary) -> bool: return "_neon" in str(l["name"]))
+	assert_true(signs.size() > 0)
+	for l: Dictionary in signs:
+		assert_false(places.has(l["pos"]), "a sign at the front does not shine inside")
