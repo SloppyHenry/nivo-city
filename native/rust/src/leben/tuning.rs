@@ -229,7 +229,11 @@ pub fn pruefen(p: &Bauplan) -> Result<(), Ungueltig> {
         (&p.ruecklicht, &["nc_rueck_"][..]),
         (&p.kofferraum, &["nc_koffer_", "part_nos_"][..]),
     ];
-    if !teile.iter().all(|(id, prefixe)| teil_ok(id, prefixe)) {
+    let typ = tuning_garage::modell(p);
+    if !teile
+        .iter()
+        .all(|(id, prefixe)| teil_ok(id, prefixe) && tuning_teile::passt(id, typ))
+    {
         return Err(Ungueltig::Teil);
     }
     if p.hoehe < HOEHE_MIN_OHNE_GEWINDE && p.fahrwerk < 2 {

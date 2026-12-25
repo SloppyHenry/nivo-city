@@ -104,7 +104,7 @@ func soil_at(x: float, z: float) -> int:
 
 ## true as long as nothing was painted or generated.
 func is_flat() -> bool:
-	if not waters.is_empty():
+	if not waters.is_empty() or not waters.harbours.is_empty():
 		return false
 	for v: float in heights:
 		if v != 0.0:

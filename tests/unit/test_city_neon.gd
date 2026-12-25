@@ -91,3 +91,44 @@ func test_option_stops_the_swelling() -> void:
 			assert_eq(mat.get_shader_parameter(&"swell"), 0.0 if on else 1.0)
 	Settings.data.display.reduce_flashing = before
 	neon.free()
+
+
+## The letter that dies lies inside its picture, and no more than the shader knows ways.
+func test_dying_letters_lie_in_their_picture() -> void:
+	var broken := 0
+	for m: Dictionary in _json(CityNeon.SIGNS):
+		if not m.has("dying"):
+			continue
+		broken += 1
+		var d: Array = m["dying"]
+		assert_true(d[0] in [1.0, 2.0, 3.0], "%s: way %s" % [m["name"], d[0]])
+		var field := Rect2(d[1], d[2], d[3], d[4])
+		var whole := Rect2(0, 0, m["rect"][2], m["rect"][3])
+		assert_true(whole.encloses(field) and field.has_area(), "%s: %s" % [m["name"], field])
+	assert_true(broken > 5, "only %d signs have one" % broken)
+	assert_true((_json(CityNeon.SIGNS) as Array).size() <= 96, "the shader holds 96 pictures")
+
+
+func test_every_station_of_the_line_has_its_plate() -> void:
+	for station: Dictionary in MapStore.load_map(MapSource.NEONTAL_DIR).metro["bahnhoefe"]:
+		var plate := MetroPlate.of_station(str(station["name"]), 2.6)
+		assert_true(plate != null, str(station["name"]))
+		if plate != null:
+			plate.free()
+	assert_true(MetroPlate.of_station("Nirgendwo", 2.6) == null, "other maps: no plate")
+
+
+## Houses with their own name on the model get no second one from the list of signs.
+func test_houses_with_a_name_of_their_own_get_no_other() -> void:
+	var config: Dictionary = _json(CityNeon.CONFIG)
+	var named := 0
+	for key: String in config["houses"]:
+		var level: String = config["houses"][key]
+		assert_true(config["levels"].has(level), "%s: %s" % [key, level])
+		if not key.contains("/"):
+			continue
+		named += 1
+		assert_true(BuildingAssets.exists(key), "no model %s" % key)
+		for kind: String in ["band", "board", "roof"]:
+			assert_eq(config["levels"][level][kind], 0.0, "%s: %s" % [key, kind])
+	assert_true(named >= 6)

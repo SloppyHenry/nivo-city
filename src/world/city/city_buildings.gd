@@ -17,12 +17,12 @@ const BATCHES_PER_REPORT := 150
 ## Half width of the building-free strip around a track (m).
 const TRACK_CLEAR := 4.0
 
-## After [method build]: placements, kit, fence lines, screens, island roots, internal LOD.
+## After [method build]: placements, kit, fence lines, screens (game only), island roots, LOD.
 var placements: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
 var fences: Array[PackedVector2Array] = []
 var ground: CityGround = null
-var screen_surfaces: int = 0
+var clips: BroadwayClips = null
 var islands: Array[Node3D] = []
 var _lod := LodSwitch.new()
 
@@ -58,6 +58,8 @@ func rebuild_editor_preview() -> void:
 ## Plans and builds all buildings.
 func build() -> void:
 	LoadReport.step("Stadtplanung", 0.2)
+	clips = BroadwayClips.new()
+	add_child(clips)
 	var t0 := Time.get_ticks_msec()
 	var result := CityPlan.load_or_plan(PLAN)
 	placements = result.placements
@@ -285,7 +287,9 @@ func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 			_lod.add(gi, center, ab, false)
 	var far := BuildingAssets.far_mesh(key)  # matched as for the stacks
 	_lod.add_far_mesh(root, key.get_file() + FERN, far, center, ab)
-	screen_surfaces += BroadwayScreens.apply(root)
+	var screens := BroadwayScreens.apply(root)
+	if clips != null:
+		clips.add(screens, center)
 	return root
 
 

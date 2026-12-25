@@ -27,6 +27,8 @@ static func encode(f: HeightField) -> Dictionary:
 	var works := WorksCodec.encode(f.waters.works)
 	if not works.is_empty():
 		out["wasserbau"] = works
+	if not f.waters.harbours.is_empty():
+		out[HarbourBasins.KEY] = f.waters.harbours.encode()
 	return out
 
 
@@ -64,6 +66,9 @@ static func decode(d: Dictionary) -> HeightField:
 	if works == null:
 		return null
 	ws.works = works
+	ws.harbours = HarbourBasins.decode(d.get(HarbourBasins.KEY))
+	if ws.harbours == null:
+		return null
 	return f
 
 

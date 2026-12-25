@@ -1196,6 +1196,200 @@
    "kategorie": "bumper_hinten",
    "dreiecke": 796
   },
+  "nc_koffer_anlage_1": {
+   "kategorie": "kofferraum",
+   "dreiecke": 820,
+   "glieder": [
+    {
+     "knoten": "nc_koffer_anlage_1__bass_1",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      -0.2229,
+      0.8016,
+      1.7881
+     ],
+     "achse": [
+      0.011,
+      0.9672,
+      0.2538
+     ],
+     "radius_m": 0.15,
+     "hub_m": 0.006
+    }
+   ]
+  },
+  "nc_koffer_anlage_2": {
+   "kategorie": "kofferraum",
+   "dreiecke": 1632,
+   "glieder": [
+    {
+     "knoten": "nc_koffer_anlage_2__bass_1",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      -0.2396,
+      0.8424,
+      1.7906
+     ],
+     "achse": [
+      0.0222,
+      0.8802,
+      0.4741
+     ],
+     "radius_m": 0.152,
+     "hub_m": 0.0061
+    },
+    {
+     "knoten": "nc_koffer_anlage_2__bass_2",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      0.2396,
+      0.8424,
+      1.7906
+     ],
+     "achse": [
+      -0.0222,
+      0.8802,
+      0.4741
+     ],
+     "radius_m": 0.152,
+     "hub_m": 0.0061
+    }
+   ]
+  },
+  "nc_koffer_anlage_3": {
+   "kategorie": "kofferraum",
+   "dreiecke": 3036,
+   "glieder": [
+    {
+     "knoten": "nc_koffer_anlage_3__bass_1",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      -0.2744,
+      0.771,
+      1.8286
+     ],
+     "achse": [
+      0.0114,
+      0.9842,
+      0.1767
+     ],
+     "radius_m": 0.119,
+     "hub_m": 0.0047
+    },
+    {
+     "knoten": "nc_koffer_anlage_3__bass_2",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      0.0,
+      0.771,
+      1.8286
+     ],
+     "achse": [
+      0.0,
+      0.9843,
+      0.1767
+     ],
+     "radius_m": 0.119,
+     "hub_m": 0.0047
+    },
+    {
+     "knoten": "nc_koffer_anlage_3__bass_3",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      0.2744,
+      0.771,
+      1.8286
+     ],
+     "achse": [
+      -0.0114,
+      0.9842,
+      0.1767
+     ],
+     "radius_m": 0.119,
+     "hub_m": 0.0047
+    },
+    {
+     "knoten": "nc_koffer_anlage_3__mitte_1",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      -0.3001,
+      0.8845,
+      1.6913
+     ],
+     "achse": [
+      0.0569,
+      0.1399,
+      0.9885
+     ],
+     "radius_m": 0.078,
+     "hub_m": 0.0031
+    },
+    {
+     "knoten": "nc_koffer_anlage_3__mitte_2",
+     "an": "",
+     "gelenk": [
+      0,
+      0,
+      0
+     ],
+     "rolle": "membran",
+     "mitte": [
+      0.3001,
+      0.8845,
+      1.6913
+     ],
+     "achse": [
+      -0.0569,
+      0.1399,
+      0.9885
+     ],
+     "radius_m": 0.078,
+     "hub_m": 0.0031
+    }
+   ]
+  },
   "nc_koffer_led": {
    "kategorie": "kofferraum",
    "dreiecke": 600
