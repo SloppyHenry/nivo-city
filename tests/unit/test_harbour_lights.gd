@@ -28,7 +28,7 @@ func test_nothing_changes_without_a_harbour() -> void:
 	var layout := LampLayout.new()
 	layout.add(Vector3.ZERO, Vector3.FORWARD, LampLayout.Kind.OLD)
 	var none: Array[GlbPlacement] = []
-	var doors := DoorClearance.build(none)
+	var doors := DoorClearance.new()  # build() also takes the ground openings of the loaded map
 	var out := HarbourLamps.add_to(layout, doors, StreetGraph.new(), StreetPlanData.new(), none)
 	assert_true(out == layout)
 
