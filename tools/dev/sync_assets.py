@@ -105,7 +105,7 @@ PACKAGE_GROUPS = {
     "neonpixel-nachtleben": "nachtleben",
     "neonpixel-partyschiff": "partyschiff",
     "nachtclips": "nivopixelv2/clips",
-    "neonpixel-bowlingcenter": "freizeit",
+    "neonpixel-bowlingcenter-cozy": "freizeit",
     "neonpixel-arbeit": "arbeit",
     "neonpixel-weltwahrzeichen": "weltwahrzeichen",
     "neonpixel-hafen": "hafen",

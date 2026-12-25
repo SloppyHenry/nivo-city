@@ -101,6 +101,7 @@ static func _load(key: String) -> Array:
 		while n != root:
 			xf = (n as Node3D).transform * xf
 			n = n.get_parent()
+		xf.origin.y += BuildingEntrances.lift(root)
 		var box: AABB = xf * mi.mesh.get_aabb()
 		var center := box.get_center()
 		var part := {"mesh": mi.mesh, "xf": xf, "center": center, "name": String(mi.name)}

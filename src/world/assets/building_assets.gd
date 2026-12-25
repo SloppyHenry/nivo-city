@@ -59,8 +59,8 @@ const LEFT_OPEN: PackedStringArray = [
 ]
 ## Depth of the canopy that sticks out of the front, within the footprint: one walks below it.
 const CANOPY_M: Dictionary[String, float] = {"freizeit/xxl_kino": 3.62}
-## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
-const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
+## `_schnee`: seasonal layer; `_moebel`, `_ug`: furniture and cellar, only drawn inside.
+const SKIP: PackedStringArray = ["_innen", "_moebel", "_ug", "_fern", MITTE, "_schnee"]
 ## Suffix of the hand-built mid stage (only very detailed models, e.g. the Kölner Dom).
 const MITTE := "_mitte"
 ## Far and mid stage suffixes (not part of the near stage or a house shell).

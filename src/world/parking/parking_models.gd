@@ -34,10 +34,12 @@ const SIGNS: Dictionary[String, Dictionary] = {
 		],
 	},
 }
-## Where the ground is open over ramps and stairs (x, z in the model).
+## Where the ground is open over ramps and stairs, or below a whole house whose floor lies at
+## its height (x, z in the model).
 const HOLES: Dictionary[String, Array] = {
 	"parken/park_underground_entry":
 	[Rect2(-16.5, 5.7, 29.75, 8.0), Rect2(12.0, -13.25, 3.75, 4.5)],
+	"freizeit/bowlingcenter": [Rect2(-13.0, -41.75, 26.0, 41.5)],
 }
 
 
