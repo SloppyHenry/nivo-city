@@ -26,8 +26,9 @@ const LIFT: PackedVector2Array = [
 	Vector2(1.0, 0.98),
 ]
 const SATURATION := 1.3
-## Unlit shaders: gain of terrain and water (game: 2.6 and 1.4).
-const TERRAIN_GAIN := 3.6
+## Unlit shaders: gain of terrain and water (game: 2.6 and 1.4). The tone curve lifts the
+## terrain further, so it needs a little less here.
+const TERRAIN_GAIN := 2.4
 ## Height lightens the terrain and washes out grass, field, forest and wasteland.
 const TERRAIN_VIVID := 1.7
 const WATER_GAIN := 2.4

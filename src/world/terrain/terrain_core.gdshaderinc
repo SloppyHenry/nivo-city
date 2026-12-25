@@ -22,7 +22,7 @@ uniform vec3 moon_color : source_color = vec3(0.91, 0.89, 1.0);
 uniform vec3 shade_color : source_color = vec3(0.55, 0.62, 0.95);
 uniform vec3 moon_dir = vec3(-0.54, 0.43, -0.72);
 // Brightness of the unlit ground: night * gain.
-uniform float night = 0.22;
+uniform float night = 0.33;
 uniform float gain = 2.6;
 // Extra color of the ground kinds, full from 12 m height (map editor); 0 = as painted.
 uniform float vivid = 0.0;
