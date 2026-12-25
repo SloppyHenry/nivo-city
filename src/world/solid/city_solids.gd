@@ -14,6 +14,7 @@ static func build(
 	YardView.refresh(life)
 	AirfieldView.refresh(life, placed)
 	HarbourSights.refresh(life, placed)
+	HarbourLights.refresh(life, placed)
 	if life.solids == null:
 		life.solids = SolidWorld.create()
 	var out := life.solids
