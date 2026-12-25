@@ -218,8 +218,8 @@ today's buildings to Rust (`leben/umzug.rs`); without changes nothing happens.
 - **What stays:** visiting rights, ratings, pets, tenant, price and rent (`Eigentum.wert` keeps
   the address they come from).
 - **Furniture** (`leben/einpassen.rs`): keeps its place between the walls, else the nearest free
-  spot, else the owner's storage; what a full storage does not take and own walls that no longer
-  fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
+  spot, else the owner's storage, beyond its limits if it is full (`lager::einlagern_vom_umzug`, for
+  everything the game itself clears away); own walls that no longer fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
   knows how big it is built, also if just its plan changed.
 - **Inner walls**: furniture keeps clear of them, in bought apartments (from the plan) and in the
   authored homes (`leben/wohnung_waende.rs`; new numbers there after a change of the model).

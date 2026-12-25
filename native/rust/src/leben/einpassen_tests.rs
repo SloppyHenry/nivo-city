@@ -142,7 +142,7 @@ fn riders_stay_on_their_carrier() {
 }
 
 #[test]
-fn a_full_storage_pays_the_piece_back() {
+fn a_full_storage_takes_the_pieces_too() {
     let mut w = heime("innen/wohnen/penthouse", "p1");
     let s = w.eintraege.get_mut("p1").unwrap();
     // Twenty beds do not fit into the small room.
@@ -170,7 +170,11 @@ fn a_full_storage_pays_the_piece_back() {
     let geld = neues_modell(&mut w, "p1", "innen/wohnen/wg_zimmer");
     let raus = 20 - w.eintraege["p1"].moebel.len() as i64;
     assert!(raus > 0);
-    let preis = kat::moebel_by_id("bett_schrott").unwrap().preis;
-    assert_eq!(geld, raus * preis);
-    assert_eq!(im_lager(&w, "p1") as i64, lager::MAX_ANZAHL);
+    assert_eq!(geld, 0, "no money instead of furniture");
+    assert_eq!(im_lager(&w, "p1") as i64, lager::MAX_ANZAHL + raus);
+    assert_eq!(
+        e::lesen(&json!(w)).lager,
+        w.lager,
+        "still there when read again"
+    );
 }
