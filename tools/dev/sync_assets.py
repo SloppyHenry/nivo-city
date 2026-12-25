@@ -112,6 +112,7 @@ PACKAGE_GROUPS = {
     "neonpixel-bruecke": "bruecke",
     "nivocity-wachen": "wachen",
     "nivocity-wachen-spezial": "wachen",
+    "nivocity-hafenbauten": "hafen",
     # The car park of the airport goes to parken (--group)
     "nivocity-flughafen": "flughafen",
     # Subway kit (stations, stairs, tunnels) and train

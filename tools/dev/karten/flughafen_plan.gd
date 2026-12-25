@@ -22,6 +22,7 @@ const HOUSES := [
 	[MOD + "hochstrasse_auffahrt", -32.5, 82.0, 0.0],
 	[MOD + "wartedach", -62.0, 100.0, 180.0],
 	[MOD + "wartedach", 62.0, 100.0, 180.0],
+	[MOD + "wartedach", -33.0, 34.0, 90.0],  # on the way from the bus hall to the pier
 	["fahrzeuge/air_cargo_plane", 222.5, 11.9, 0.0],
 	["fahrzeuge/air_private_jet", 180.0, -28.0, 315.0],
 	["fahrzeuge/air_private_jet", -190.0, -52.0, 200.0],
@@ -62,7 +63,7 @@ const FENCES := [
 	[[190, 36], [180, 36]],
 	[[168, 36], [159, 36]],
 	[[106, 36], [27, 36]],
-	[[-27, 36], [-150, 36]],
+	[[-54, 36], [-150, 36]],  # passengers walk from the bus hall below the pier to its stairs
 	[[-162, 36], [-172, 36], [-172, 54], [-318, 54]],
 ]
 const FENCE := 12.0

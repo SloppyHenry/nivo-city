@@ -541,7 +541,8 @@ pub fn anwenden(
             let neu = super::einrichtung_ziele::neue(stand, &mut schon);
             for z in &neu {
                 if let Some(t) = z.get("stueck").and_then(Value::as_str) {
-                    lager::legen(&mut l, t, "standard", 1);
+                    // A reward is never lost, even if the storage is full.
+                    lager::einlagern_vom_umzug(&mut l, t, "standard", 1);
                 }
             }
             if !schon.is_empty() {

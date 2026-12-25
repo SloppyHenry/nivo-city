@@ -10,7 +10,15 @@ const WORLD := "res://resources/world/world_map.json"
 ## Outline and depth: basin between crane pier and container quay, berth of the cruise quay
 ## (25 m wide), berth of the container quay (18 m wide).
 const BASINS := [
-	[[-1000.0, -50.0], [-810.0, -50.0], [-810.0, 115.0], [-1019.0, 115.0], 3.5],
+	[
+		[-1000.0, -50.0],
+		[-810.0, -50.0],
+		[-810.0, 115.0],
+		[-972.0, 115.0],
+		[-972.0, 36.0],
+		[-1008.0, 36.0],  # into the full depth of the river: no sill in the mouth
+		3.5
+	],
 	[[-912.4, -240.0], [-952.4, -138.0], [-975.7, -147.1], [-935.7, -249.1], 4.5],
 	[[-1007.5, 195.0], [-1007.5, 405.0], [-1025.5, 405.0], [-1025.5, 195.0], 4.5],
 ]
@@ -32,6 +40,8 @@ const YARD: Array[Vector2] = [
 ## The river ends here (z); behind it the old ground rises within [constant STEEP] m.
 const END_Z := 409.0
 const STEEP := 28.0
+## Behind the portal (middle, half width) it rises at once.
+const PORTAL := Vector2(-1045.0, 43.0)
 ## Flat strip beside the river and usual length of the slope behind it in m.
 const BANK := 12.0
 const SLOPE := 50.0
@@ -103,6 +113,8 @@ func _lower(f: HeightField) -> void:
 		var slope := SLOPE + UNEVEN * _noise.get_noise_2d(p.x, p.y) * 2.0
 		if p.y > END_Z:
 			slope = lerpf(STEEP, SLOPE, smoothstep(-1000.0, -950.0, p.x))
+			var beside := absf(p.x - PORTAL.x) - PORTAL.y
+			slope = lerpf(4.0, slope, smoothstep(0.0, 8.0, beside))
 		var h := old * smoothstep(0.0, slope, d)
 		if h < old:
 			changed += 1

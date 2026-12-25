@@ -495,6 +495,12 @@
 					"hafen/fischmarkt",
 					"hafen/hafenkran",
 					"hafen/hafenmeisterei",
+					"hafen/harbor_cruise_pier",
+					"hafen/harbor_ferry_terminal",
+					"hafen/harbor_lighthouse",
+					"hafen/harbor_marina",
+					"hafen/harbor_mod_kai_12m",
+					"hafen/harbor_mod_pier_12m",
 					"hafen/kai_modul",
 					"hafen/kuehlhaus",
 					"hafen/lagerhaus",
@@ -559,6 +565,7 @@
 					"wachen/bld_klinik",
 					"wachen/bld_polizei",
 					"wachen/bld_rettungswache",
+					"wachen/harbor_water_rescue",
 					"wachen/xxl_airfield_fire_station",
 					"wahrzeichen/broadway_bruecke",
 					"weltwahrzeichen/himmelsspindel",
@@ -2766,6 +2773,60 @@
 					9.25
 				]
 			},
+			"hafen/harbor_cruise_pier": {
+				"height": 18.46,
+				"rect": [
+					-15.5,
+					9.25,
+					32.0,
+					10.5
+				]
+			},
+			"hafen/harbor_ferry_terminal": {
+				"height": 17.54,
+				"rect": [
+					-19.5,
+					17.0,
+					9.0,
+					7.0
+				]
+			},
+			"hafen/harbor_lighthouse": {
+				"height": 29.9,
+				"rect": [
+					-7.5,
+					-3.75,
+					14.25,
+					7.0
+				]
+			},
+			"hafen/harbor_marina": {
+				"height": 11.25,
+				"rect": [
+					0.0,
+					7.0,
+					12.25,
+					9.5
+				]
+			},
+			"hafen/harbor_mod_kai_12m": {
+				"height": 4.7,
+				"rect": [
+					-6.0,
+					0.0,
+					12.0,
+					8.0
+				]
+			},
+			"hafen/harbor_mod_pier_12m": {
+				"height": 11.6,
+				"rect": [
+					-6.0,
+					0.0,
+					12.0,
+					25.0
+				]
+			},
 			"hafen/kai_modul": {
 				"height": 7.25,
 				"rect": [
@@ -4339,6 +4400,15 @@
 					-7.25,
 					18.25,
 					14.5
+				]
+			},
+			"wachen/harbor_water_rescue": {
+				"height": 17.25,
+				"rect": [
+					-9.0,
+					0.0,
+					18.0,
+					14.0
 				]
 			},
 			"wachen/xxl_airfield_fire_station": {
