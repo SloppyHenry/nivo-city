@@ -1,9 +1,9 @@
 class_name ArenaLight
 extends Node3D
 ## The plain light of an [ArenaHall] that lets everybody see the way and each other: a few wide,
-## soft lamps without shadows in hall and foyer, small ones in dressing rooms and on stairs. The
-## hall's part ([member level]) is up while people come and go and goes down for the bands; the
-## light show may set it as well.
+## soft lamps without shadows in hall, foyer and over the entrance, small ones in dressing rooms
+## and on stairs. The hall's part ([member level]) is up while people come and go and goes down for
+## the bands; the light show may set it as well.
 
 ## Lamps in the hall's space.
 const HALL: Array[Vector3] = [
@@ -16,6 +16,11 @@ const HALL: Array[Vector3] = [
 const FOYER: Array[Vector3] = [
 	Vector3(-30, 5.5, -56), Vector3(-10, 5.5, -58), Vector3(10, 5.5, -58), Vector3(30, 5.5, -56)
 ]
+## Over the barriers outside, where people queue; seen from the whole forecourt.
+const ENTRANCE: Array[Vector3] = [Vector3(-8.0, 5.0, -79.0), Vector3(8.0, 5.0, -79.0)]
+const ENTRANCE_REACH := 15.0
+const ENTRANCE_ENERGY := 1.6
+const ENTRANCE_NEAR_M := 60.0
 const HALL_REACH := 32.0
 const FOYER_REACH := 20.0
 const HALL_ENERGY := 5.0
@@ -64,6 +69,9 @@ func _init() -> void:
 		hall.append(_lamp(at, HALL_REACH, HALL_ENERGY))
 	for at: Vector3 in FOYER:
 		foyer.append(_lamp(at, FOYER_REACH, FOYER_ENERGY))
+	for at: Vector3 in ENTRANCE:
+		var lamp := _near(_lamp(at, ENTRANCE_REACH, ENTRANCE_ENERGY))
+		lamp.distance_fade_begin = ENTRANCE_NEAR_M
 	for side: Vector3 in [Vector3.ONE, Vector3(-1.0, 1.0, 1.0)]:
 		for at: Vector3 in ROOMS:
 			rooms.append(_near(_lamp(at * side, ROOM_REACH, ROOM_ENERGY)))
