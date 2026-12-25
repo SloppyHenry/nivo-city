@@ -27,8 +27,8 @@ func _init() -> void:
 	add_child(_root)
 
 
-## Shows [param data] from now on.
-func use(data: CityMapData) -> void:
+## Shows [param data] from now on; [param flat]: houses never get a height.
+func use(data: CityMapData, flat := false) -> void:
 	for c: Node in _root.get_children():
 		_root.remove_child(c)
 		c.free()
@@ -39,6 +39,8 @@ func use(data: CityMapData) -> void:
 	_add_mesh(data.ground)
 	if data.water != null:
 		_add_water(data)
+	_add_mesh(data.base)
+	_add_mesh(data.houses_flat if flat else data.houses)
 	_add_mesh(data.city)
 
 

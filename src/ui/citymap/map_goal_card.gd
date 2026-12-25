@@ -1,8 +1,8 @@
 class_name MapGoalCard
 extends PanelContainer
-## Card of the big city map, top right: the goal, what it costs or how long it takes.
+## Card of the big city map, below the legend: the goal, what it costs or how long it takes.
 
-const WIDTH := 138.0
+const WIDTH := MapLegend.WIDTH
 
 var _icon := UiIcon.new(&"flag", MapPalette.ROUTE, 11.0)
 var _title := HudParts.label(MapPalette.TEXT, 8, false, true)

@@ -15,12 +15,14 @@ var pick := Vector2.INF
 var blocked: Array[Rect2] = []
 ## Pixel under the pointer, [constant Vector2.INF] outside.
 var pointer := Vector2.INF
-## The place under the pointer; {} without one.
+## The pin under the pointer ([method MapPins.groups]); {} without one.
 var hovered: Dictionary = {}
 var _surface := CityMapSurface.new()
 var _data: CityMapData = null
 var _labels := CityMapLabels.new()
 var _pins: Array[Dictionary] = []
+var _groups: Array[Dictionary] = []
+var _groups_key: Array = []
 var _view := Vector2.ZERO
 var _scale := 1.0
 
@@ -49,10 +51,9 @@ func show_view(view: Vector2, metres: float) -> void:
 func hover(at: Vector2) -> bool:
 	pointer = at
 	var pin := MapPins.at(_pins, at) if at != Vector2.INF else {}
-	var place: Dictionary = pin.get("place", {})
-	if is_same(place, hovered) or place.is_empty() and hovered.is_empty():
+	if is_same(pin, hovered) or pin.is_empty() and hovered.is_empty():
 		return false
-	hovered = place
+	hovered = pin
 	queue_redraw()
 	return true
 
@@ -73,7 +74,7 @@ func _draw() -> void:
 		draw_polyline(line, Color(MapPalette.HALO, 0.9), 2.6 if close else 2.0, true)
 		draw_polyline(line, m["color"], 1.5 if close else 1.1, true)
 	MapMarks.route(self, frame * minimap.route)
-	_pins = MapPins.layout(_data.places, frame, area, blocked, close)
+	_pins = MapPins.layout(_joined(close), frame, area, blocked)
 	MapPins.draw(self, _pins, close)
 	_labels.draw(self, _data, frame, area, blocked, MapPins.boxes(_pins, close))
 	_draw_marks(frame)
@@ -81,6 +82,15 @@ func _draw() -> void:
 	_draw_hovered(frame)
 	if PadMode.active():
 		_draw_cross()
+
+
+## The joined places, found again only after a zoom or a click in the legend.
+func _joined(close: bool) -> Array[Dictionary]:
+	var key := [_data, _scale, close, _data.places.size(), MapPins.hidden.duplicate()]
+	if key != _groups_key:
+		_groups_key = key
+		_groups = MapPins.groups(_data.places, _scale, close)
+	return _groups
 
 
 func _draw_marks(frame: Transform2D) -> void:
@@ -133,9 +143,11 @@ func _draw_hovered(frame: Transform2D) -> void:
 	if hovered.is_empty():
 		return
 	var kind := str(hovered["kind"])
-	var words := MapPins.title(hovered)
+	var words := MapPins.group_title(hovered)
 	var way := MapWords.distance(minimap.center.distance_to(hovered["at"]))
 	var below := "%s · %s %s" % [MapWords.of(kind), way, MapWords.of("entfernt")]
+	if int(hovered["count"]) > 1:
+		below = MapWords.of("naeher")
 	var wide := maxf(MapMarks.width(words, 8), MapMarks.width(below, 6)) + 12.0
 	var at: Vector2 = frame * (hovered["at"] as Vector2) + Vector2(9.0, -28.0)
 	at = at.clamp(Vector2(4, 4), size - Vector2(wide + 4.0, 28.0))

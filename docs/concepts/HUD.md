@@ -137,3 +137,9 @@ and moves its picture and renews it after 35 % of its radius or a zoom.
 
 `MapPins.KINDS` lists the kinds of places with icon and colour, `MapWords` the words in German and
 English. A new kind needs one row in each and a call of `CityMapData.add_spots`.
+
+Close up the houses of the big map and the taxi map grow a front with lit windows
+(`city_map/houses.rs`, faded in by `city_line.gdshader`); the minimap and the whole city stay flat. A
+roof ends at the next street at the latest, the rest of the height comes out of the depth of the house.
+Near places join into one pin (`MapPins.groups`), a click on it zooms in. `CityMapWindow.free_area` is
+the part of the screen without panels; the city opens inside it.

@@ -69,21 +69,25 @@ func test_bridges_and_tunnels_leave_the_plain_streets() -> void:
 func test_places_join_and_follow_the_filter() -> void:
 	var places: Array[Dictionary] = [
 		{"kind": &"laden", "name": "Blumen", "at": Vector2(0, 0)},
-		{"kind": &"laden", "name": "Obst", "at": Vector2(5, 0)},
+		{"kind": &"laden", "name": "Obst", "at": Vector2(6, 0)},
 		{"kind": &"saeule", "name": "", "at": Vector2(100, 0)},
 		{"kind": &"automat", "name": "", "at": Vector2(50, 0)},
 	]
 	var area := Rect2(-10, -10, 200, 20)
-	var pins := MapPins.layout(places, Transform2D.IDENTITY, area, [], true)
+	var joined := MapPins.groups(places, 1.0, true)
+	var pins := MapPins.layout(joined, Transform2D.IDENTITY, area, [])
 	assert_eq(pins.size(), 2, "Automaten sind zu Beginn aus, Läden stehen zusammen")
-	assert_eq(int(pins[0]["count"]), 2)
-	assert_eq(MapPins.title(MapPins.at(pins, Vector2(101, 1))["place"]), MapWords.of("saeule"))
+	var shops := MapPins.at(pins, Vector2(3, 0))
+	assert_eq(int(shops["count"]), 2)
+	assert_eq(MapPins.group_title(shops), "2 × " + MapWords.of("laden"))
+	assert_eq(MapPins.group_title(MapPins.at(pins, Vector2(101, 1))), MapWords.of("saeule"))
 	assert_true(MapPins.at(pins, Vector2(60, 0)).is_empty())
+	assert_eq(MapPins.groups(places, 4.0, true).size(), 3, "nah stehen sie einzeln")
 	MapPins.toggle(&"laden")
-	assert_eq(MapPins.layout(places, Transform2D.IDENTITY, area, [], true).size(), 1)
+	assert_eq(MapPins.groups(places, 1.0, true).size(), 1)
 	MapPins.toggle(&"laden")
 	var under: Array[Rect2] = [Rect2(90, -5, 20, 10)]
-	assert_eq(MapPins.layout(places, Transform2D.IDENTITY, area, under, true).size(), 1)
+	assert_eq(MapPins.layout(joined, Transform2D.IDENTITY, area, under).size(), 1)
 
 
 func test_district_names_read_well() -> void:

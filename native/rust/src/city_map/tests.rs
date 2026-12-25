@@ -1,4 +1,5 @@
 use super::fill::{area, triangles};
+use super::houses;
 use super::names::straights;
 use super::shore::distance;
 use super::strokes::{Mesh, Pen, dashes};
@@ -97,4 +98,43 @@ fn names_go_along_straight_stretches() {
     assert_eq!(s.len(), 10);
     assert_eq!(s[..5], [1.0, 0.0, 0.0, 100.0, 2.0]);
     assert_eq!(s[8], 100.0);
+}
+
+#[test]
+fn roofs_never_reach_a_street() {
+    let mut streets = houses::Streets::default();
+    streets.add(&[[-100.0, 0.0], [100.0, 0.0]], 5.0);
+    let ring = vec![[0.0, 8.0], [20.0, 8.0], [20.0, 38.0], [0.0, 38.0]];
+    for high in [4.0, 30.0, 150.0] {
+        let (up, squeeze, south) = houses::fit(&ring, high, &streets);
+        let roof = 8.0 + (south - 8.0) * squeeze - up;
+        assert!(up > 1.0 && roof >= 4.9, "{high}: {up} {squeeze} {roof}");
+        assert!(squeeze <= 0.56);
+    }
+    let open = houses::fit(&ring, 150.0, &houses::Streets::default());
+    assert!((open.0 - houses::rise(150.0)).abs() < 1e-3 && open.1 == 0.0);
+}
+
+#[test]
+fn flat_houses_have_no_shift_and_grown_ones_have_windows() {
+    let house = || houses::House {
+        ring: vec![[0.0, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]],
+        high: 60.0,
+        color: [0.5, 0.4, 0.3, 1.0],
+    };
+    let mut flat = Mesh::default();
+    let mut grown = Mesh::default();
+    let none = houses::Streets::default();
+    let mut look = houses::Look {
+        rim: [1.0; 4],
+        rim_from: 0.9,
+        relief: false,
+    };
+    houses::all(&mut flat, vec![house()], &none, &look);
+    look.relief = true;
+    houses::all(&mut grown, vec![house()], &none, &look);
+    assert!(flat.scale.chunks(4).all(|c| c[2] == 0.0 && c[3] == 0.0));
+    assert!(grown.scale.chunks(4).any(|c| c[2] < -10.0));
+    assert!(grown.scale.chunks(4).any(|c| c[3] == 1.0));
+    assert!(grown.scale.chunks(4).all(|c| c[2] <= 0.0));
 }

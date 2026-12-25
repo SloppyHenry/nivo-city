@@ -92,12 +92,18 @@ func _place(at: Vector2, area: Vector2, force: bool) -> Rect2:
 
 ## A landmark: badge with its name to the right or left; only the badge if both are taken.
 func _landmark(words: String, at: Vector2, icon: StringName, px: int) -> void:
-	var spot := Rect2(at - Vector2(5, 5), Vector2(10, 10))
+	var close := _to_px.get_scale().x * 2.0 >= MapPins.BADGE_FROM
+	var half := Vector2(5, 5) if close else Vector2(2.6, 2.6)
+	var spot := Rect2(at - half, half * 2.0)
 	if not _clear(spot):
 		return
 	taken.append(spot)
-	MapMarks.badge(_item, at, 4.6, icon, MapPalette.TEXT)
-	_beside(words, at, 6.5, px, MapPalette.TEXT)
+	if close:
+		MapMarks.badge(_item, at, 4.6, icon, MapPalette.TEXT)
+	else:
+		_item.draw_circle(at, 2.6, MapPalette.HALO, true, -1.0, true)
+		_item.draw_circle(at, 1.7, MapPalette.TEXT, true, -1.0, true)
+	_beside(words, at, 6.5 if close else 4.0, px, MapPalette.TEXT)
 
 
 ## Writes [param words] right or left of [param at], [param gap] pixels away.

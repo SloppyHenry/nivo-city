@@ -61,6 +61,8 @@ const TUNNEL_DASH := 9.0
 ## Houses reach the full amber at this height (m); lower things are paving, not houses.
 const TOWER_M := 110.0
 const PAVING_M := 1.5
+## Roofs keep this far from the edge of a street (m).
+const STREET_RIM := 0.5
 ## Pixels per metre from which outlines, trees and sleepers show.
 const RIM_FROM := 0.9
 const TREES_FROM := 0.6
@@ -105,11 +107,21 @@ func ground() -> ArrayMesh:
 	return _mesh()
 
 
-## Everything above the water, houses below the streets.
-func city(houses: Array[GlbPlacement], trees: Array[GlbPlacement]) -> ArrayMesh:
+## Green, squares and trees: above the water, below the houses.
+func base(trees: Array[GlbPlacement]) -> ArrayMesh:
 	_add_areas()
 	_add_trees(trees)
-	_add_houses(houses)
+	return _mesh()
+
+
+## The houses; [param relief]: with height and lit windows close up, else flat.
+func houses(list: Array[GlbPlacement], relief: bool) -> ArrayMesh:
+	_add_houses(list, relief)
+	return _mesh()
+
+
+## Streets, tracks and bridges, above the houses.
+func streets() -> ArrayMesh:
 	_add_streets(_rows)
 	_add_tracks()
 	for i: int in STREETS.size():
@@ -187,25 +199,32 @@ func _add_trees(trees: Array[GlbPlacement]) -> void:
 	_native.call(&"dots", at, radii, TREES_FROM, Color(MapPalette.TREE, 0.75))
 
 
-func _add_houses(houses: Array[GlbPlacement]) -> void:
+func _add_houses(houses: Array[GlbPlacement], relief: bool) -> void:
 	var feet: Array[PackedVector2Array] = []
+	var heights := PackedFloat32Array()
 	var fills := PackedColorArray()
-	var rims: Array[PackedVector2Array] = []
 	for h: GlbPlacement in houses:
 		if h.footprint.size() < 3 or YardModels.has(YardModels.key_of(h)):
 			continue
 		var high := BuildingAssets.aabb(h.group + "/" + h.model).end.y
-		feet.append(h.footprint)
 		if high < PAVING_M:
-			fills.append(MapPalette.SQUARE)
-			continue
+			high = 0.0
+		feet.append(h.footprint)
+		heights.append(high)
 		var t := pow(clampf(high / TOWER_M, 0.0, 1.0), 0.8)
-		fills.append(MapPalette.HOUSE.lerp(MapPalette.TOWER, t))
-		var ring := h.footprint.duplicate()
-		ring.append(ring[0])
-		rims.append(ring)
-	_areas(feet, fills)
-	_lines(rims, 0.2, 1.0, Color(MapPalette.HOUSE_RIM, 0.8), RIM_FROM)
+		var tone := MapPalette.HOUSE.lerp(MapPalette.TOWER, t)
+		fills.append(tone if high > 0.0 else MapPalette.SQUARE)
+	if feet.is_empty():
+		return
+	var lines: Array[PackedVector2Array] = []
+	var halves := PackedFloat32Array()
+	for i: int in STREETS.size() if relief else 0:
+		for kind: Array[Array] in [_rows, _bridges]:
+			for l: PackedVector2Array in kind[i]:
+				lines.append(l)
+				halves.append(float(STREETS[i]["half"]) + STREET_RIM)
+	var rim := Color(MapPalette.HOUSE_RIM, 0.8)
+	_native.call(&"houses", feet, heights, fills, rim, RIM_FROM, lines, halves, relief)
 
 
 func _add_streets(rows: Array[Array]) -> void:

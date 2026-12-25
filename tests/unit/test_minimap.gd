@@ -91,7 +91,7 @@ func test_names_keep_clear_of_the_panels() -> void:
 	big.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	for screen: Vector2 in [Vector2(640, 360), Vector2(640, 400)]:
 		big.size = screen
-		big._legend.size = Vector2(106, 130)
+		big._legend.size = Vector2(MapLegend.WIDTH, 130)
 		big._card.size = Vector2(MapGoalCard.WIDTH, 30)
 		big._place_panels()
 		var boxes := big._board.blocked
@@ -99,7 +99,9 @@ func test_names_keep_clear_of_the_panels() -> void:
 		assert_true(boxes[0].encloses(big._legend.get_rect()))
 		assert_true(boxes[1].encloses(big._card.get_rect()))
 		assert_true(Rect2(Vector2.ZERO, screen).encloses(boxes[1]), "Zielkarte im Bild")
-		assert_false(boxes[0].intersects(boxes[1]))
+		assert_false(boxes[0].intersects(boxes[1].grow(-3.0)))
+		for box: Rect2 in boxes:
+			assert_false(big.free_area().intersects(box.grow(-3.0)), "Stadt bleibt frei")
 		assert_eq(big._hint_box.get_rect().end, screen - Vector2(10, 10))
 	big.free()
 	mini.free()

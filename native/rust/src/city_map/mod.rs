@@ -3,6 +3,7 @@
 //! and the straight stretches that carry street names ([`names`]). GDScript only draws it.
 
 pub mod fill;
+pub mod houses;
 pub mod names;
 pub mod shore;
 pub mod strokes;
@@ -54,6 +55,43 @@ impl CityMapNative {
         }
     }
 
+    /// Houses from north to south with their heights (m) and colours; `rim` around the roofs.
+    /// `relief`: with fronts and lit windows that never cover `streets` (`halves` m wide each side).
+    #[func]
+    #[allow(clippy::too_many_arguments)]
+    fn houses(
+        &mut self,
+        feet: Array<PackedVector2Array>,
+        heights: PackedFloat32Array,
+        colors: PackedColorArray,
+        rim: Color,
+        rim_from: f32,
+        streets: Array<PackedVector2Array>,
+        halves: PackedFloat32Array,
+        relief: bool,
+    ) {
+        let mut grid = houses::Streets::default();
+        for (l, half) in streets.iter_shared().zip(halves.as_slice()) {
+            grid.add(&poly(&l), *half);
+        }
+        let list = feet
+            .iter_shared()
+            .zip(heights.as_slice())
+            .zip(colors.as_slice())
+            .map(|((p, high), c)| houses::House {
+                ring: poly(&p),
+                high: *high,
+                color: [c.r, c.g, c.b, c.a],
+            })
+            .collect();
+        let look = houses::Look {
+            rim: [rim.r, rim.g, rim.b, rim.a],
+            rim_from,
+            relief,
+        };
+        houses::all(&mut self.mesh, list, &grid, &look);
+    }
+
     /// Filled polygons, one colour each (a single colour counts for all).
     #[func]
     fn areas(&mut self, polys: Array<PackedVector2Array>, colors: PackedColorArray, from_ppm: f32) {
@@ -74,7 +112,8 @@ impl CityMapNative {
     }
 
     /// The mesh so far, and starts a new one: {"punkte", "rand" (offset in m at full width),
-    /// "farben", "mass" (4 floats: least width as a factor · pixels, first scale, 0, 0), "index"}.
+    /// "farben", "mass" (4 floats: least width as a factor · pixels, first scale, shift of
+    /// grown houses in m, 1 = only on grown houses), "index"}.
     #[func]
     fn take(&mut self) -> VarDictionary {
         let m = std::mem::take(&mut self.mesh);

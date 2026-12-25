@@ -29,7 +29,7 @@ func _init() -> void:
 
 func use(data: CityMapData) -> void:
 	_data = data
-	_surface.use(data)
+	_surface.use(data, true)
 	renew()
 
 
@@ -87,7 +87,8 @@ func _gather() -> void:
 		return
 	var frame := Transform2D(0.0, Vector2(_scale, _scale), 0.0, -_anchor * _scale)
 	var half := Vector2(_side, _side) * 0.5
-	for pin: Dictionary in MapPins.layout(_data.places, frame, Rect2(-half, half * 2.0), [], true):
+	var joined := MapPins.groups(_data.places, _scale, true)
+	for pin: Dictionary in MapPins.layout(joined, frame, Rect2(-half, half * 2.0), []):
 		pins.add_child(MinimapPin.new(pin))
 
 

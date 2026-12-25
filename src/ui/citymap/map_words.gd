@@ -45,6 +45,8 @@ const WORDS := {
 	"zurueck": ["Zurück", "Back"],
 	"bar": ["Bar", "Bar"],
 	"club": ["Club", "Club"],
+	"orte": ["Orte", "Places"],
+	"naeher": ["Klick: näher heran", "Click: zoom in"],
 	"entfernt": ["entfernt", "away"],
 }
 

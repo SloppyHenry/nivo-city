@@ -57,7 +57,6 @@ func start() -> void:
 		not _mini.step.is_empty(),
 		"Minimap zeigt nächsten Schritt: %s" % Minimap.step_text(_mini.step)
 	)
-	await _shot("4_minimap_mit_route")
 	# Leave the route sideways: the server routes anew.
 	var before := int(_client.state.navi.get("meter", 0))
 	await _detour()
@@ -96,10 +95,11 @@ func _use_map() -> void:
 	await _wait(0.2)
 	_check(MapPins.hidden.get(first, false), "Taste 1 blendet %s aus" % first)
 	_key(KEY_1)
-	var near := city.places.filter(
-		func(p: Dictionary) -> bool: return not _net.route(_modes.spot(), p["at"]).is_empty()
-	)
-	print("  mit Weg: %d von %d Orten" % [near.size(), city.places.size()])
+	var pins := MapPins.groups(city.places, minf(_big.size.x, _big.size.y) / 400.0, true)
+	var near: Array[Dictionary] = []
+	for pin: Dictionary in pins:
+		if pin["count"] == 1 and not _net.route(_modes.spot(), pin["at"]).is_empty():
+			near.append(pin["place"])
 	await _click(await _centre_on(near[0]["at"]))
 	await _wait(1.0)
 	var target := str((_client.state.navi.get("ziel", {}) as Dictionary).get("name", ""))

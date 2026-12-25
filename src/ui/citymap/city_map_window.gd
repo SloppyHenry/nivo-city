@@ -14,6 +14,8 @@ const NEAR_M := 260.0
 const CLICK_PX := 6.0
 ## Panels keep this far from the screen edge (px of the 640 × 360 interface).
 const EDGE := 10.0
+## Height of the strip with compass, scale and key prompts.
+const LOW_BAR := 30.0
 ## Smoothness of the zoom (1/s) and speed of keys and sticks (screens per second).
 const ZOOM_SPEED := 14.0
 const PAN_SPEED := 0.9
@@ -64,18 +66,24 @@ func _init(source: Minimap) -> void:
 	_set_hints()
 
 
-## Shows the whole city beside the legend.
+## Shows the whole city in the part of the screen that no panel covers.
 func fit_city() -> void:
 	var box := Rect2(minimap.center, Vector2.ZERO).grow(NEAR_M)
 	if minimap.city != null and minimap.city.bounds.has_area():
-		box = minimap.city.bounds.grow(40.0)
-	var left := _legend.size.x + EDGE
-	var free := (size - Vector2(left + EDGE, EDGE * 2.0)).max(Vector2(80, 80))
-	var scale := minf(free.x / box.size.x, free.y / box.size.y)
+		box = minimap.city.bounds.grow(20.0)
+	_place_panels()
+	var free := free_area()
+	var scale := minf(free.size.x / box.size.x, free.size.y / box.size.y)
 	range_m = clampf(minf(size.x, size.y) * 0.5 / scale, MIN_RANGE_M, MAX_RANGE_M)
-	view = box.get_center() - Vector2(left * 0.5 / scale, 0.0)
+	view = box.get_center() - (free.get_center() - size * 0.5) / scale
 	_followed = false
 	settle()
+
+
+## Right of the legend and the goal, above compass and key prompts.
+func free_area() -> Rect2:
+	var at := Vector2(EDGE * 2.0 + MapLegend.WIDTH, EDGE)
+	return Rect2(at, (size - at - Vector2(EDGE, LOW_BAR + EDGE)).max(Vector2(80, 80)))
 
 
 ## Ends a running zoom where the map is now.
@@ -148,7 +156,7 @@ func _zoom_on(delta: float) -> void:
 
 func _place_panels() -> void:
 	_legend.position = Vector2(EDGE, EDGE)
-	_card.position = Vector2(size.x - _card.size.x - EDGE, EDGE)
+	_card.position = Vector2(EDGE, _legend.get_rect().end.y + 5.0)
 	_hint_box.size = _hint_box.get_combined_minimum_size()
 	_hint_box.position = size - _hint_box.size - Vector2(EDGE, EDGE)
 	var low := Rect2(0.0, size.y - 32.0, 130.0, 32.0)
@@ -231,11 +239,14 @@ func _move(motion: InputEventMouseMotion) -> void:
 ## A goal at pixel [param px]: the place there, or the plain point.
 func _choose(px: Vector2) -> void:
 	_board.hover(px)
-	var place := _board.hovered
-	if place.is_empty():
+	var pin := _board.hovered
+	if pin.is_empty():
 		_go(world_at(px), MapWords.of("kartenpunkt"))
+	elif int(pin["count"]) > 1 and _aim > MIN_RANGE_M:
+		# Several places in one pin: closer, until they come apart.
+		_zoom(0.4, px)
 	else:
-		_go(place["at"], MapPins.title(place))
+		_go(pin["place"]["at"], MapPins.title(pin["place"]))
 
 
 ## World xz under the map pixel [param px].

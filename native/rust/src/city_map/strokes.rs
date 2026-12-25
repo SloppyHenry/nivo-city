@@ -9,6 +9,17 @@ const ROUND: usize = 6;
 /// Bends sharper than this (cosine) get a round corner instead of a mitre.
 const SHARP: f32 = 0.5;
 
+/// Shift to the north of everything pushed while it is set: houses with their height.
+#[derive(Clone, Copy, Default)]
+pub struct Lift {
+    /// South edge of the house; from there its depth shrinks by the share `squeeze`.
+    pub south: f32,
+    pub squeeze: f32,
+    pub up: f32,
+    /// 1: only shows once the houses have grown.
+    pub fade: f32,
+}
+
 /// Triangles ready for an `ArrayMesh`.
 #[derive(Default)]
 pub struct Mesh {
@@ -17,6 +28,7 @@ pub struct Mesh {
     pub colors: Vec<[f32; 4]>,
     pub scale: Vec<f32>,
     pub index: Vec<i32>,
+    pub lift: Lift,
 }
 
 /// How a line is drawn.
@@ -37,7 +49,9 @@ impl Mesh {
         } else {
             0.0
         };
-        self.scale.extend([least, pen.from_ppm, 0.0, 0.0]);
+        let l = self.lift;
+        let shift = (l.south - p[1]) * l.squeeze - l.up;
+        self.scale.extend([least, pen.from_ppm, shift, l.fade]);
         self.points.len() as i32 - 1
     }
 
@@ -97,6 +111,20 @@ impl Mesh {
             self.push(*p, [0.0, 0.0], &pen);
         }
         self.index.extend(tris.iter().map(|i| base + *i as i32));
+    }
+
+    /// Upright wall from `a` to `b`, between the heights `span` above the foot.
+    pub fn wall(&mut self, a: P, b: P, foot: Lift, span: [f32; 2], color: [f32; 4]) {
+        let pen = flat(color, 0.0);
+        let mut row = |up: f32| {
+            self.lift = Lift { up, ..foot };
+            let i = self.push(a, [0.0, 0.0], &pen);
+            self.push(b, [0.0, 0.0], &pen);
+            i
+        };
+        let (low, high) = (row(span[0]), row(span[1]));
+        self.quad(low, high);
+        self.lift = Lift::default();
     }
 
     pub fn dot(&mut self, at: P, radius: f32, from_ppm: f32, color: [f32; 4]) {

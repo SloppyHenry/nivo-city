@@ -9,7 +9,7 @@ var _pin: Dictionary
 func _init(pin: Dictionary) -> void:
 	_pin = pin.duplicate()
 	_pin["px"] = Vector2.ZERO
-	at = pin["place"]["at"]
+	at = pin["at"]
 
 
 func _draw() -> void:

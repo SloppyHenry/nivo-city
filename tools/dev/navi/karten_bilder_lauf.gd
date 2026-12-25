@@ -34,6 +34,9 @@ func start(label := "bild", own := false) -> void:
 	_look(_big, near, 185.0)
 	await _wait(1.0)
 	await _picture("nah")
+	_look(_big, near, 110.0)
+	await _wait(1.0)
+	await _picture("naeher")
 	if _big.has_method(&"fit_city"):
 		_big.call(&"fit_city")
 	else:

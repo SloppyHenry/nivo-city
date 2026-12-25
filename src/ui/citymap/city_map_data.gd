@@ -18,8 +18,11 @@ const NAME_LEAST := 30.0
 
 ## Extent of the streets and houses.
 var bounds := Rect2()
-## Ground below everything, and streets with houses above the water.
+## In drawing order: ground, (water), green, houses with height or flat, streets.
 var ground: ArrayMesh = null
+var base: ArrayMesh = null
+var houses: ArrayMesh = null
+var houses_flat: ArrayMesh = null
 var city: ArrayMesh = null
 var water: ImageTexture = null
 var water_box := Rect2()
@@ -55,7 +58,10 @@ static func of(
 	out._measure(houses)
 	var shapes := CityMapShapes.new(plan, map, out)
 	out.ground = shapes.ground()
-	out.city = shapes.city(houses, trees)
+	out.base = shapes.base(trees)
+	out.houses = shapes.houses(houses, true)
+	out.houses_flat = shapes.houses(houses, false)
+	out.city = shapes.streets()
 	out._read_water()
 	out.stretches = ClassDB.class_call_static(NATIVE, &"straights", out.streets, NAME_LEAST)
 	CityMapNames.fill(out, plan, houses, map)

@@ -6,6 +6,8 @@ extends PanelContainer
 signal changed
 
 const ROW := 14.0
+## Width of the legend and of the goal card below it.
+const WIDTH := 122.0
 const FONT_SIZE := 7
 
 var _rows := VBoxContainer.new()
@@ -16,6 +18,7 @@ var _chosen := 0
 
 func _init() -> void:
 	name = "Legende"
+	custom_minimum_size.x = WIDTH
 	add_theme_stylebox_override("panel", CityMapBoard.panel())
 	_rows.add_theme_constant_override("separation", 0)
 	add_child(_rows)
