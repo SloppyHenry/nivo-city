@@ -197,13 +197,13 @@ func mirror_flags() -> int:
 
 
 ## Guest in multiplayer: shows the person at [param pos] facing [param yaw]; animation,
-## kerb and dog run here, the position comes from the server.
-func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
+## kerb and dog run here, the position comes from the server; [param base]: height of the street.
+func mirror(delta: float, pos: Vector2, yaw: float, flags: int, base := 0.0) -> void:
 	var moving := flags & TrafficCodec.MOVING != 0
 	var moved := Vector2(position.x, position.z).distance_to(pos)
 	var ziel := 0.0 if flags & TrafficCodec.CROSSING != 0 else sidewalk_y
 	_ground_y = move_toward(_ground_y, ziel, LIFT_SPEED * delta)
-	position = Vector3(pos.x, _ground_y, pos.y)
+	position = Vector3(pos.x, base + _ground_y, pos.y)
 	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, TURN_SPEED * delta))
 	body.animate(delta, moved, moving)
 	var greet := CitizenBody.GREET_TIME * 0.5 if flags & TrafficCodec.GREET != 0 else 0.0
@@ -232,7 +232,7 @@ func mirror(delta: float, pos: Vector2, yaw: float, flags: int) -> void:
 		var bark := CitizenBody.GREET_TIME if flags & TrafficCodec.BARK != 0 else 0.0
 		dog.set_bark(bark)
 		var speed: float = profile.walk_speed if moving else 0.0
-		dog.advance(delta, pos, heading, speed, _ground_y, hand_world())
+		dog.advance(delta, pos, heading, speed, base + _ground_y, hand_world())
 
 
 ## World position of the hand the leash starts from.
