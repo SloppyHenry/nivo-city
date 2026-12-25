@@ -19,6 +19,8 @@ const FIXED_DOORS := {
 	"wahrzeichen/museum": [[-1.37, -23.88]],
 	"nachtleben/strandbar": [[0.0, -3.4]],
 }
+## A door this much higher than the lowest one (m) is on another floor.
+const UPSTAIRS := 2.0
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}
 ## Shops and pubs below apartments: open to walk in, so the house is not sold whole
@@ -206,10 +208,17 @@ static func _door(x: float, z: float) -> Dictionary:
 	return {"name": "eingang", "x": r[0], "z": r[1], "richtung": [0, -1]}
 
 
-## Doors of a model with an exact outline and a full list of its rooms.
+## Doors of a model with an exact outline and a full list of its rooms, without those that
+## lead onto a terrace above the entrance.
 static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
-	return BuildingEntrances.read(root_node).filter(
+	var doors := BuildingEntrances.read(root_node).filter(
 		func(e: Dictionary) -> bool: return str(e["art"]) == BuildingEntrances.DOOR
+	)
+	var low := INF
+	for e: Dictionary in doors:
+		low = minf(low, (e["pos"] as Vector3).y)
+	return doors.filter(
+		func(e: Dictionary) -> bool: return (e["pos"] as Vector3).y < low + UPSTAIRS
 	)
 
 
@@ -219,6 +228,8 @@ static func _side_door(e: Dictionary) -> Dictionary:
 	var dir: Vector2 = e["dir"]
 	var out := _door(pos.x, pos.z)
 	out["richtung"] = [roundi(dir.x), roundi(dir.y)]
+	if pos.y > 0.5:  # on a rock or a plinth
+		out["y"] = snappedf(pos.y, 0.01)
 	return out
 
 

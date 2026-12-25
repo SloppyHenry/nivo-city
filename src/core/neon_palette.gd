@@ -1,7 +1,6 @@
 class_name NeonPalette
 extends RefCounted
 ## Central color palette of the city.
-##
 ## Rule: NO color literals are used outside this file.
 ## Glowing colors (neon, lamps, windows) get an energy factor > 1 via [method hdr]
 ## so the WorldEnvironment glow picks them up.
@@ -108,6 +107,7 @@ const HEDGE := Color("16281d")
 const METAL := Color("38404d")
 const METAL_DARK := Color("191c24")
 const STONE := Color("28303c")
+const QUAY := Color("a7a59d")  # concrete, as on the models of the harbour
 
 # --- Neon -----------------------------------------------------------------
 const NEON_PINK := Color("ff2fd0")

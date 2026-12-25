@@ -106,7 +106,7 @@ STYLES = {
 # Parts of these folders that are no buildings.
 NO_HOUSE = re.compile(
     r"arbeit/(rack|wind)|bahnhofsviertel/taxistand|chinatown/(laternen|marktzeile|paifang)"
-    r"|hafen/(container|hafenkran|schmuggel|kai)|industrie/(container|portalkran|rohr|ladekai)"
+    r"|hafen/(container|hafenkran|schmuggel|kai|harbor_(mod|ferry))|industrie/(container|portalkran|rohr|ladekai)"
     r"|justiz/gefaengnis_hof|koeln_wahrzeichen/(rheinseilbahn|seilbahn_(kabine|pylon)|.*bruecke)"
     r"|little_italy/lichter|slums/(marktstand|garkueche)|broadway/(werbetafel|insel_spitze)"
     r"|werkviertel/umspannwerk|wahrzeichen/(bahnsteige|broadway_bruecke)"
@@ -222,6 +222,27 @@ FIXED = {
     "werkviertel/gasometer": {"vx_2e3440": [PANEL, "stehfalz"], "vx_3a3846": PANEL},
     "werkviertel/schornstein": {"vx_4a2a24": BRICK, "vx_3a201c": BRICK},
     "werkviertel/silos": {"vx_4a4652": "sichtbeton", "vx_2a2834": ["sichtbeton", "kies"]},
+    "hafen/harbor_cruise_pier": {
+        "vx_85837d": ["sichtbeton", ""], "vx_807e79": ["sichtbeton", ""], "vx_a19f98": ["sichtbeton", ""],
+        "vx_afada6": ["sichtbeton", ""], "vx_a8a69f": ["sichtbeton", ""], "vx_aeaca5": ["sichtbeton", ""],
+        "vx_b5b3ac": ["sichtbeton", ""], "vx_a9a7a0": ["sichtbeton", ""], "vx_a2a099": ["sichtbeton", ""],
+        "vx_c6cacc": "", "vx_cdd1d3": "", "vx_bfc3c5": "", "vx_8e959b": "",
+    },
+    "hafen/harbor_lighthouse": {
+        "vx_5f6b62": "", "vx_64686c": "", "vx_6e7276": "", "vx_787c80": "", "vx_828689": "", "vx_8b8f92": "",
+        "vx_7c8550": "", "vx_727c49": "", "vx_3b4046": "", "vx_4b4f54": "", "vx_5a5f64": "", "vx_6e4a30": "",
+        "vx_a92f27": [PLASTER, ""], "vx_e6e4dd": [PLASTER, ""], "vx_a32e26": ["dachpfannen"] * 2,
+    },
+    "hafen/harbor_marina": {
+        "vx_966741": ["holzverschalung", ""], "vx_b38256": ["holzverschalung", ""],
+        "vx_a9774d": ["holzverschalung", ""], "vx_9f6f47": ["holzverschalung", ""],
+        "vx_7a5f4a": ["holzverschalung", ""], "vx_64503f": ["holzverschalung", ""],
+        "vx_6e4a30": ["holzverschalung", ""], "vx_b58457": ["holzverschalung", ""],
+        "vx_7a5135": ["holzverschalung", ""], "vx_a19f98": ["sichtbeton", ""], "vx_a8a69f": ["sichtbeton", ""],
+        "vx_afada6": ["sichtbeton", ""], "vx_b5b3ac": ["sichtbeton", ""], "vx_845c3c": ["holzschindeln"] * 2,
+        "vx_7a5436": ["holzschindeln"] * 2, "vx_765134": ["holzschindeln"] * 2,
+        "vx_744f32": ["holzschindeln"] * 2, "vx_8e959b": "",
+    },
     "industrie/kuehlturm": {"vx_b8b4ac": "sichtbeton", "vx_a8a49c": "sichtbeton", "vx_5389a5": ""},
     "industrie/giesserei": {"vx_896e64": "ziegel_alt", "vx_75615a": "ziegel_alt"},
     "industrie/walzwerk": {"vx_896e64": "trapezblech", "vx_7c645a": "trapezblech"},
