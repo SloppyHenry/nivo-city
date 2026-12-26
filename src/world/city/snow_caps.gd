@@ -40,6 +40,8 @@ static var _cache: Dictionary = {}
 ## Main-thread time spent on caps since start (µs), for the load report.
 static var build_usec := 0
 static var _waiting: Dictionary = {}
+## Running worker tasks by the ids of [member _waiting].
+static var _tasks: Dictionary = {}
 
 
 ## True while worker threads are still building snow cap meshes.
@@ -67,7 +69,7 @@ static func request(mesh: Mesh, done: Callable, mode := BUILDING) -> void:
 	for s: int in mesh.get_surface_count():
 		surfaces.append(mesh.surface_get_arrays(s))
 	build_usec += Time.get_ticks_usec() - t0
-	WorkerThreadPool.add_task(
+	_tasks[id] = WorkerThreadPool.add_task(
 		func() -> void:
 			var arrays := build_arrays(surfaces, mode)
 			(func() -> void: _finish(id, arrays, mode)).call_deferred()
@@ -75,6 +77,11 @@ static func request(mesh: Mesh, done: Callable, mode := BUILDING) -> void:
 
 
 static func _finish(id: int, arrays: Array, mode: int) -> void:
+	# The pool keeps a task with everything it holds (here the copied mesh data, over 1 GB for a
+	# city) until someone waits for it.
+	if _tasks.has(id):
+		WorkerThreadPool.wait_for_task_completion(int(_tasks[id]))
+		_tasks.erase(id)
 	var caps: ArrayMesh = null
 	if not arrays.is_empty():
 		caps = _to_mesh(arrays, SnowCapMaterials.for_mode(mode))
