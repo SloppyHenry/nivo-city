@@ -259,7 +259,7 @@ func _follow_roads(area: Rect2, near: Vector2, quick_n: int) -> void:
 	bar.set_warning(warnings)
 
 
-## Large change: tiles and house cells one after another, streets last.
+## Large change: terrain tiles, heights of the houses, their stacks, streets last.
 func _enqueue(area: Rect2) -> void:
 	view.hold = true
 	var n := field.tile_count()
@@ -272,11 +272,9 @@ func _enqueue(area: Rect2) -> void:
 	for cz: int in range(floori(area.position.y / cell), ceili(area.end.y / cell)):
 		for cx: int in range(floori(area.position.x / cell), ceili(area.end.x / cell)):
 			var r := Rect2(Vector2(cx, cz) * cell, Vector2.ONE * cell)
-			queue.add(
-				func() -> void:
-					_houses.cells.lift_area(r)
-					_houses.cells.flush()
-			)
+			queue.add(_houses.cells.lift_area.bind(r))
+	queue.add_while(_houses.cells.flush_next)  # each cell and plant tile once, when all is lifted
+	queue.add_while(func() -> bool: return not _roads.store.is_ready())
 	queue.add(
 		func() -> void:
 			_follow_roads(area, area.get_center(), 0)

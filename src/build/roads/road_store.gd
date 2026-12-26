@@ -29,6 +29,9 @@ var last_flush_tris := 0
 var stamp := 0
 ## Tile → [member stamp] of its last rebuild (see [RoadFeed]).
 var tile_stamps := {}
+## Tiles without meshes so far (see [method adopt]).
+var _unshown := {}
+var _shown_later := false
 
 
 func _exit_tree() -> void:
@@ -58,7 +61,10 @@ static func tile_of_cell(c: Vector2i) -> Vector2i:
 
 ## Takes over the meshes of the [StreetBuilder] and hides them; splitting into cells
 ## runs in the background, afterwards [method is_ready] is true (call [method poll]).
-func adopt(streets: StreetBuilder) -> void:
+## [param later]: the terrain moves all streets right after loading, their tiles get meshes
+## only with the first [method flush].
+func adopt(streets: StreetBuilder, later := false) -> void:
+	_shown_later = later
 	var surfs := {}
 	for child: Node in streets.get_children():
 		var mi := child as MeshInstance3D
@@ -83,7 +89,10 @@ func poll() -> void:
 	var tiles := {}
 	for c: Vector2i in cells:
 		tiles[tile_of_cell(c)] = true
-	flush(tiles.keys())
+	if _shown_later:
+		_unshown = tiles
+	else:
+		flush(tiles.keys())
 	for mi: MeshInstance3D in _originals:
 		mi.visible = false
 		if mi.name != BoatDecks.RAIL_MARK:  # the boats read it later
@@ -169,6 +178,11 @@ static func footprint(line: PackedVector2Array, cls_name: String) -> Array:
 
 ## Reassembles the tile meshes of tiles [tiles].
 func flush(tiles: Array) -> void:
+	if not _unshown.is_empty():
+		for t: Vector2i in tiles:
+			_unshown[t] = true
+		tiles = _unshown.keys()
+		_unshown = {}
 	last_flush_tris = 0
 	stamp += 1
 	for t: Vector2i in tiles:

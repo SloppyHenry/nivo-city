@@ -24,6 +24,8 @@ var clips: BroadwayClips = null
 var islands: Array[Node3D] = []
 ## File with a finished plan ([method CityPlan.load_ready]); empty = the active map is planned.
 var ready_plan := ""
+## true: the stacks come from the first terrain sync ([HouseCells]), built once at their heights.
+var stacks_later := false
 var _lod := LodSwitch.new()
 
 ## The game also reads the map's building and planting data.
@@ -48,6 +50,8 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		rebuild_editor_preview.call_deferred()
 		return
+	var built := owner != null and owner.has_node("BuildMode")  # there the terrain lifts all
+	stacks_later = built and MapSource.has_terrain(PLAN)
 	build()
 
 
@@ -69,13 +73,7 @@ func build() -> void:
 	if GAME_USES_EDITOR_DATA:
 		add_child(GreeneryPlacements.ground_node(PLAN))
 	IndustryFenceMesh.add(self, "Industriezaun", result.fences, GroundHeight.new())
-	var apron := BuildingApron.mesh(placements)
-	if apron != null:
-		var apron_node := MeshInstance3D.new()
-		apron_node.name = "Vorplatz"
-		apron_node.mesh = apron
-		apron_node.material_override = RoadTextures.wet_slabs()
-		add_child(apron_node)
+	BuildingApron.add_to(self, placements)
 	var source := "Cache" if result.from_cache else "neu"
 	print("CityBuildings: Planung %d ms (%s)" % [Time.get_ticks_msec() - t0, source])
 	var near := {}
@@ -84,6 +82,8 @@ func build() -> void:
 			_add_island(p)
 			continue
 		_collect(near, p, CELL)
+	if stacks_later:
+		near.clear()
 	for board: GlbPlacement in RoofBillboards.of_map(PLAN, placements):
 		_add_island(board)
 	var done := 0

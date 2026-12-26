@@ -97,3 +97,9 @@ static func greenery(plan_path: String) -> Variant:
 		e["key"] = TreeModels.current(str(o.get("key", "")))
 		objects.append(e)
 	return {"areas": m.greenery_areas, "objects": objects}
+
+
+## Whether the map behind [param plan_path] has hills or water of its own.
+static func has_terrain(plan_path: String) -> bool:
+	var m := map_for(plan_path)
+	return m != null and not m.terrain.is_empty()

@@ -2,7 +2,7 @@ class_name HouseCells
 extends RefCounted
 ## Cell index of the city MultiMeshes in build mode: houses and small stuff (roof parts, front
 ## yards, plants) per 120 m cell ([constant CityBuildings.CELL]). A change only rebuilds the stacks
-## of the touched cells ([method flush]) and the far stage of the touched 128 m tiles.
+## of the touched cells ([method flush]).
 ## Islands (scene instances) stay untouched and cannot be removed.
 
 ## Zelle (Vector2i) → Array[GlbPlacement].
@@ -10,12 +10,9 @@ var _houses := {}
 var _kit := {}
 ## Cell → Array[String]: built stacks "group/model@zx,zz" (for clearing).
 var _built := {}
-var _tiles := {}
 var _dirty := {}
-var _dirty_tiles := {}
 var _city: CityBuildings
 var _plants := PlantStacks.new()
-var _far: FarTiles
 ## Houses hidden by road building no longer count (they are as good as removed).
 var hider: BuildingHider
 ## Duration of the last [method flush] in ms.
@@ -24,19 +21,20 @@ var last_flush_ms := 0.0
 var ground: GroundHeight
 
 
-func setup(city: CityBuildings, far: FarTiles) -> void:
+func setup(city: CityBuildings) -> void:
 	_city = city
-	_far = far
 	_plants.setup(city)
 	for p: GlbPlacement in city.placements:
 		_put(_houses, p)
-		_put(_tiles, p, true)
 	for p: GlbPlacement in city.kit:
 		_put(_kit, p)
-	for c: Vector2i in _houses:
-		_built[c] = _batches(c)
-	for c: Vector2i in _kit:
-		_built[c] = _batches(c)
+	for c: Vector2i in _houses.keys() + _kit.keys():
+		if city.stacks_later:
+			_dirty[c] = true
+		else:
+			_built[c] = _batches(c)
+	if city.stacks_later:
+		_plants.mark_all(city.kit)
 
 
 ## The scene node with the MultiMeshes (for a [BuildingHider] of one's own).
@@ -57,28 +55,26 @@ func add_house(p: GlbPlacement) -> void:
 	_lift(p, true)
 	_city.placements.append(p)
 	_put(_houses, p)
-	_put(_tiles, p, true)
-	_mark(p, true)
+	_mark(p)
 
 
 func add_kit(p: GlbPlacement) -> void:
 	_lift(p, false)
 	_city.kit.append(p)
 	_put(_kit, p)
-	_mark(p, false)
+	_mark(p)
 
 
 func remove_house(p: GlbPlacement) -> void:
 	_city.placements.erase(p)
 	_take(_houses, p)
-	_take(_tiles, p, true)
-	_mark(p, true)
+	_mark(p)
 
 
 func remove_kit(p: GlbPlacement) -> void:
 	_city.kit.erase(p)
 	_take(_kit, p)
-	_mark(p, false)
+	_mark(p)
 
 
 ## All houses (without islands) with their center in the square around [pos] with half edge [r].
@@ -129,7 +125,7 @@ func lift_area(box: Rect2) -> int:
 		for p: GlbPlacement in list:
 			if box.has_point(Vector2(p.transform.origin.x, p.transform.origin.z)):
 				if _lift(p, house):
-					_mark(p, house)
+					_mark(p)
 					n += 1
 	return n
 
@@ -150,6 +146,16 @@ func _lift(p: GlbPlacement, house: bool) -> bool:
 	return true
 
 
+## Rebuilds one changed cell or plant tile; false if nothing is left.
+func flush_next() -> bool:
+	if not _dirty.is_empty():
+		var c: Vector2i = _dirty.keys()[0]
+		_dirty.erase(c)
+		_rebuild_cell(c)
+		return true
+	return _plants.flush_next(_kit)
+
+
 ## Rebuilds all changed cells and returns them. Duration in [member last_flush_ms].
 func flush() -> Array[Vector2i]:
 	var t0 := Time.get_ticks_usec()
@@ -159,9 +165,6 @@ func flush() -> Array[Vector2i]:
 		done.append(c)
 	_dirty.clear()
 	_plants.flush(_kit)
-	for t: Vector2i in _dirty_tiles:
-		_far.rebuild_tile(t, _tiles.get(t, [] as Array[GlbPlacement]))
-	_dirty_tiles.clear()
 	last_flush_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	return done
 
@@ -178,30 +181,24 @@ static func label_of(batch: String) -> String:
 	return batch.replace("/", "_").replace("@", "_").replace(",", "_")
 
 
-func _put(dict: Dictionary, p: GlbPlacement, tile: bool = false) -> void:
-	var c := _tile_of(p) if tile else cell_of(p)
+func _put(dict: Dictionary, p: GlbPlacement) -> void:
+	var c := cell_of(p)
 	if not dict.has(c):
 		dict[c] = [] as Array[GlbPlacement]
 	(dict[c] as Array[GlbPlacement]).append(p)
 
 
-func _take(dict: Dictionary, p: GlbPlacement, tile: bool = false) -> void:
-	var c := _tile_of(p) if tile else cell_of(p)
+func _take(dict: Dictionary, p: GlbPlacement) -> void:
+	var c := cell_of(p)
 	if dict.has(c):
 		(dict[c] as Array[GlbPlacement]).erase(p)
 
 
-static func _tile_of(p: GlbPlacement) -> Vector2i:
-	return BuildTiles.tile_of(Vector2(p.transform.origin.x, p.transform.origin.z))
-
-
-func _mark(p: GlbPlacement, house: bool) -> void:
+func _mark(p: GlbPlacement) -> void:
 	if PlantStacks.is_plant(p):
 		_plants.mark(p)
 		return
 	_dirty[cell_of(p)] = true
-	if house:
-		_dirty_tiles[_tile_of(p)] = true
 
 
 func _gone(p: GlbPlacement) -> bool:

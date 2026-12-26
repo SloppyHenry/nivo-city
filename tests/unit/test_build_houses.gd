@@ -36,15 +36,12 @@ func _world() -> Dictionary:
 	)
 	auto.area_name = "ALTSTADT"
 	city.placements.append(auto)
-	var far := FarTiles.new()
-	_nodes.append(far)
-	far.build(city.placements)
 	var cells := HouseCells.new()
-	cells.setup(city, far)
+	cells.setup(city)
 	var m := _map()
 	var sync := HouseSync.new()
 	sync.setup(cells, m, city)
-	return {"city": city, "cells": cells, "sync": sync, "map": m, "auto": auto, "far": far}
+	return {"city": city, "cells": cells, "sync": sync, "map": m, "auto": auto}
 
 
 func test_roundtrip_buildings_green_districts() -> void:

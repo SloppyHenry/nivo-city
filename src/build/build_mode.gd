@@ -111,7 +111,7 @@ func _build_nodes() -> void:
 	roads.plans = [plans.big, plans.mini]
 	roads.setup(map, _scene3d, _life, history, visuals.far_streets)
 	dock.add_extra(roads.bar)
-	houses.setup(map, _scene3d, history, roads, visuals.far_tiles, _layer)
+	houses.setup(map, _scene3d, history, roads, _layer)
 	var juice := BuildJuice.new()
 	_scene3d.add_child(juice)
 	houses.house.juice = juice
