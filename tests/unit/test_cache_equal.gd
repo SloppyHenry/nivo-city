@@ -26,3 +26,14 @@ func test_city_cache_equals_fresh() -> void:
 		var_to_bytes(cached._encode()) == var_to_bytes(fresh._encode()),
 		"Stadt-Cache weicht ab: PlanCache.CACHE_VERSION erhöhen"
 	)
+
+
+## Every model the plan contains is among those the cache checks ([ModelUse]).
+func test_city_cache_checks_every_model() -> void:
+	var plan := CityPlan.load_or_plan(CityBuildings.PLAN)
+	var key := PlanCache.key_for(CityBuildings.PLAN)
+	var used: Dictionary = PlanCache.read(PlanCache.active_map(), key).get("m", {})
+	assert_true(ModelUse.is_current(used))
+	for p: GlbPlacement in plan.placements:
+		var model := p.group + "/" + p.model
+		assert_true(p.group.is_empty() or used.has(model), "nicht geprüft: " + model)

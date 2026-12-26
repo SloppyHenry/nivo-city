@@ -1,9 +1,11 @@
 class_name PlanCache
 extends RefCounted
 ## Disk cache for the city's planning result (`user://cache/`).
-## The key is a hash of [constant CACHE_VERSION], map content,
-## plan files and GLB sizes. Whoever changes the planning or meshing bumps
-## CACHE_VERSION ([code]test_cache_equal[/code] catches it otherwise).
+## The city's key ([method key_for]) is a hash of [constant CACHE_VERSION], map content and
+## plan files; the models it asked for are checked separately ([ModelUse]). Streets have
+## their own key ([method street_key]): houses, plants and their models do not touch them.
+## Whoever changes the planning or meshing bumps CACHE_VERSION
+## ([code]test_cache_equal[/code] catches it otherwise).
 ## An unreadable or mismatching cache is deleted, never a crash.
 
 ## Format version of the file; bump when the structure changes.
@@ -12,28 +14,68 @@ const DIR := "user://cache"
 const MAGIC := "NPC1"
 ## Bump on every change to planners, street mesher, graph or lamp layout.
 const CACHE_VERSION := 93
-const MODELS := "res://assets/models"
+## Modelled bridge and tunnel parts: the street mesher leaves out what they show.
+const STREET_KITS := "res://resources/models"
+## Map fields no street, lamp or track depends on. A new field counts until it is listed here.
+const NOT_STREETS: Array[String] = [
+	"version",
+	"braucht",
+	"name",
+	"startwert",
+	"spieler_start",
+	"starts",
+	"gebaeude",
+	"gruen",
+	"props",
+	"viertel",
+	"orte",
+	"zonen",
+]
 
-static var _models := ""
+## Hash of the street part per sha256 of a map file.
+static var _street_parts: Dictionary[String, String] = {}
 
 
-## Key for [plan_path] with the currently active map.
+## City key for [plan_path] with the currently active map.
 static func key_for(plan_path: String) -> String:
+	return _key(plan_path, FileAccess.get_sha256(_map_file()))
+
+
+## Key of streets, lamps and tracks: only the map fields they are made of.
+static func street_key(plan_path: String) -> String:
+	var parts: PackedStringArray = [_key(plan_path, _street_part(_map_file()))]
+	for f: String in _files(STREET_KITS, [".glb"]):
+		parts.append("%s:%d" % [f, _length(f)])
+	return "\n".join(parts).sha256_text()
+
+
+static func _key(plan_path: String, map_part: String) -> String:
 	var parts: PackedStringArray = [
-		str(FORMAT), str(CACHE_VERSION), plan_path, MapSource.active_dir
+		str(FORMAT), str(CACHE_VERSION), plan_path, MapSource.active_dir, map_part
 	]
-	var map_file := (
-		MapSource.NEONTAL_DIR if MapSource.active_dir.is_empty() else MapSource.active_dir
-	)
-	parts.append(FileAccess.get_sha256(map_file.path_join(MapData.FILE)))
 	for f: String in _files(plan_path.get_base_dir(), [".json"]):
 		if f.begins_with(plan_path.get_basename()):
 			parts.append(f + FileAccess.get_sha256(f))
-	parts.append(_models_part())
-	# The dedicated server plans from this file instead of the (missing) GLBs.
-	parts.append(FileAccess.get_sha256(BuildingMeta.FILE))
-	parts.append(FileAccess.get_sha256(PlanRects.FILE))
 	return "\n".join(parts).sha256_text()
+
+
+static func _map_file() -> String:
+	var dir := MapSource.NEONTAL_DIR if MapSource.active_dir.is_empty() else MapSource.active_dir
+	return dir.path_join(MapData.FILE)
+
+
+## Hash of the map [param file] without [constant NOT_STREETS].
+static func _street_part(file: String) -> String:
+	var sha := FileAccess.get_sha256(file)
+	if not _street_parts.has(sha):
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not raw is Dictionary:
+			return sha
+		var map := raw as Dictionary
+		for field: String in NOT_STREETS:
+			map.erase(field)
+		_street_parts[sha] = JSON.stringify(map, "", true, true).sha256_text()
+	return _street_parts[sha]
 
 
 ## Stored result for [key]; empty if missing, mismatching or damaged.
@@ -65,16 +107,6 @@ static func write(map_name: String, key: String, data: Dictionary, kind: String 
 	f.store_buffer(var_to_bytes({"magic": MAGIC, "key": key, "data": data}))
 	f.close()
 	return DirAccess.rename_absolute(tmp, path) == OK
-
-
-## GLB names and sizes; once per process (the directory walk costs ~0.5 s).
-static func _models_part() -> String:
-	if _models.is_empty():
-		var rows := PackedStringArray()
-		for f: String in _files(MODELS, [".glb"]):
-			rows.append("%s:%d" % [f, _length(f)])
-		_models = "\n".join(rows)
-	return _models
 
 
 static func _path(map_name: String, kind: String) -> String:
