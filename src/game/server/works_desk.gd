@@ -41,6 +41,11 @@ static func _native(core: ServerCore) -> RefCounted:
 
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var native: RefCounted = _native(core)
+	if native == null and str(msg["typ"]) == WorksMessage.WERK_HOLEN:
+		# The map is not planned yet; the state follows as soon as it is.
+		var none := WorksMessage.state(player.id, [])
+		none["anfrage_id"] = msg["anfrage_id"]
+		return [none]
 	if native == null:
 		return [GameMessage.error(ERR_WORKS, LifeDesk.UNAVAILABLE_TEXT, msg)]
 	if str(msg["typ"]) == WorksMessage.AUFZUG_RUFEN:

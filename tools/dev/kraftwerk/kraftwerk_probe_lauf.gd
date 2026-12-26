@@ -2,7 +2,7 @@ extends "res://tools/dev/npc/nacht_haeuser_lauf.gd"
 ## Sequence for [code]kraftwerk_probe.gd[/code].
 
 const OUT := "res://.tmp/shots/kraftwerk/"
-const PARTS: Array[String] = ["tueren", "aufzug", "tor", "bilder", "zeit"]
+const PARTS: Array[String] = ["fenster", "tueren", "aufzug", "tor", "bilder", "zeit"]
 const HOUSES: Array[String] = [
 	"reaktor", "kontrolle", "halle", "einlauf", "wachturm", "werkstor", "kuehlturm"
 ]
@@ -38,7 +38,7 @@ func _site(model: String) -> Transform3D:
 	var world := get_tree().current_scene
 	var city := world.get_node("PixelViewport/SubViewport/Scene3D/Buildings") as CityBuildings
 	for p: GlbPlacement in city.placements:
-		if p.model == "kw_" + model:
+		if p.model in ["kw_" + model, model]:
 			return p.transform
 	_check(false, model + " steht auf der Karte")
 	return Transform3D.IDENTITY
@@ -46,6 +46,7 @@ func _site(model: String) -> Transform3D:
 
 func _clock(seconds: float) -> void:
 	_host.server_core().clock.seconds = seconds
+	await _wait(8.0)
 
 
 func _stand(xf: Transform3D, at: Vector3) -> void:
@@ -68,6 +69,13 @@ func _room(xf: Transform3D) -> InteriorRoom:
 	return null
 
 
+## In front of the first door until the room is there (rooms are only loaded near a door).
+func _arrive(xf: Transform3D, key: String) -> InteriorRoom:
+	var door: Dictionary = InteriorCatalog.load_file().entry(key)["tueren"][0]
+	_stand(xf, (door["pos"] as Vector3) + (door["richtung"] as Vector3) * 2.0)
+	return await _load_room(xf)
+
+
 func _load_room(xf: Transform3D) -> InteriorRoom:
 	var from := Time.get_ticks_msec()
 	while _room(xf) == null and Time.get_ticks_msec() - from < 60000:
@@ -78,14 +86,14 @@ func _load_room(xf: Transform3D) -> InteriorRoom:
 
 ## In at every door, then how much of the floor one can reach from there.
 func _tueren() -> void:
-	_clock(NIGHT)
+	await _clock(NIGHT)
 	var catalog := InteriorCatalog.load_file()
 	for n: String in HOUSES:
 		var xf := _site(n)
 		var entry := catalog.entry("kraftwerk/kw_" + n)
 		for d: Dictionary in entry.get("tueren", []):
-			var out := Vector3(d["richtung"][0], 0.0, d["richtung"][1])
-			var door := Vector3(float(d["x"]), 0.0, float(d["z"]))
+			var out: Vector3 = d["richtung"]
+			var door: Vector3 = d["pos"]
 			_stand(xf, door + out * 2.5)
 			var room := await _load_room(xf)
 			if room == null:
@@ -122,15 +130,16 @@ func _reach(xf: Transform3D, n: String) -> void:
 
 ## Up to the rim and down again, standing in the cabin all the way.
 func _aufzug() -> void:
-	_clock(NOON)
+	await _clock(NOON)
 	var xf := _site("kuehlturm")
-	_stand(xf, Vector3(0, 1.05, 10.0))
-	var room := await _load_room(xf)
+	var room := await _arrive(xf, "kraftwerk/kw_kuehlturm")
 	if room == null or room.lifts.is_empty():
 		_check(false, "Kühlturm hat einen Aufzug")
 		return
 	var hoist := room.lifts[0] as InteriorHoist
 	_check(hoist != null, "Kabine fährt wirklich")
+	_stand(xf, Vector3(0, 1.05, 10.0))
+	await _wait(1.0)
 	await _walk_to(xf * Vector3(0, 0, 15.2))
 	await _wait(1.5)
 	for stop: int in [2, 1, 0]:
@@ -183,13 +192,16 @@ func _tor() -> void:
 	_check(booms.all(func(b: ParkingBoom) -> bool: return b.opening() < 0.01), "Schranken unten")
 	await _save("tor_zu")
 	var from := xf * Vector3(5.05, 0, -24)
-	_modes.put(Vector2(from.x, from.z), xf.basis.get_euler().y, PlayerModeSwitch.Mode.AUTO)
+	var yaw := xf.basis.get_euler().y
+	drive.own.place(Vector2(from.x, from.z), yaw)
+	_stand(xf, Vector3(7.4, 0, -24))
+	await _wait(2.0)
+	_key(KEY_E)
 	await _wait(1.5)
 	var car := drive.car
-	if car == null:
+	if car == null or _modes.mode != PlayerModeSwitch.Mode.AUTO:
 		_check(false, "im Auto")
 		return
-	car.physics.yaw = xf.basis.get_euler().y
 	var most := 0.0
 	var there := false
 	for k: int in 1200:
@@ -198,14 +210,14 @@ func _tor() -> void:
 		if p.z > 12.0:
 			there = true
 			break
-		Input.action_press("move_forward" if car.physics.speed < 4.0 else "ui_accept", 1.0)
-		if car.physics.speed >= 4.0:
-			Input.action_release("move_forward")
+		if car.physics.speed < 4.0:
+			Input.action_press("car_forward")
+		else:
+			Input.action_release("car_forward")
 		if absf(p.z + 3.5) < 0.3 and k % 5 == 0:
 			await _save("tor_auf")
 		await get_tree().process_frame
-	Input.action_release("move_forward")
-	Input.action_release("ui_accept")
+	Input.action_release("car_forward")
 	_check(there, "Auto durch das Tor, bei %s" % (xf.affine_inverse() * car.position))
 	_check(most > 0.95, "Schranke ging auf (%.2f)" % most)
 	await _wait(4.0)
@@ -222,8 +234,8 @@ func _bilder() -> void:
 		"strasse": [Vector3(60, 2.2, 8), gate * Vector3(70, 30, 180)],
 		"fern": [Vector3(-600, 6, -400), tower * Vector3(0, 30, 0)],
 	}
-	for time: String in ["tag", "nacht", "schnee"]:
-		_clock(NIGHT if time == "nacht" else NOON)
+	for time: String in ["nacht", "schnee"]:
+		await _clock(NIGHT if time == "nacht" else NOON)
 		WeatherView.forced = "schnee" if time == "schnee" else ""
 		await _wait(14.0 if time == "schnee" else 6.0)
 		for v: String in views:
@@ -239,7 +251,7 @@ func _bilder() -> void:
 
 ## Frame times near and far, with both towers and without them.
 func _zeit() -> void:
-	_clock(NOON)
+	await _clock(NOON)
 	var tower := _site("kuehlturm")
 	var world := get_tree().current_scene
 	var city := world.get_node("PixelViewport/SubViewport/Scene3D/Buildings") as Node3D
@@ -269,6 +281,15 @@ func _zeit() -> void:
 		full = minf(full, await _frame_ms())
 		var line := "  ZEIT %-6s mit %.2f ms, ohne Türme %.2f ms, %d Dreiecke, %d Knoten"
 		print(line % [v, full, without, tris, hidden.size()])
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = down
+		Input.parse_input_event(event)
 
 
 func _save(label: String) -> void:

@@ -5,6 +5,8 @@ const DIR := "user://karten_e2e/kraftwerk_probe"
 const G := "kraftwerk/kw_"
 ## [model, x, z, rot]
 const PLACED: Array[Array] = [
+	["wachen/bld_klinik", -150.0, 150.0, 0.0],
+	["flughafen/xxl_control_tower_hq", -300.0, 250.0, 0.0],
 	["kuehlturm", 330.0, 330.0, 0.0],
 	["kuehlturm", 430.0, 330.0, 0.0],
 	["reaktor", 330.0, 230.0, 0.0],
@@ -30,7 +32,8 @@ static func use() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var list: Array = data["gebaeude"]["gesetzt"]
 	for e: Array in PLACED:
-		list.append({"key": G + str(e[0]), "x": e[1], "z": e[2], "rot": e[3]})
+		var key := str(e[0]) if str(e[0]).contains("/") else G + str(e[0])
+		list.append({"key": key, "x": e[1], "z": e[2], "rot": e[3]})
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
