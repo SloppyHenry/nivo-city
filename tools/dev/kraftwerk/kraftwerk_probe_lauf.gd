@@ -80,7 +80,7 @@ func _load_room(xf: Transform3D) -> InteriorRoom:
 	var from := Time.get_ticks_msec()
 	while _room(xf) == null and Time.get_ticks_msec() - from < 60000:
 		await get_tree().process_frame
-	await _wait(1.5)
+	await _wait(5.0)
 	return _room(xf)
 
 
@@ -100,6 +100,9 @@ func _tueren() -> void:
 			if room == null:
 				_check(false, "%s: Innenraum lädt" % n)
 				continue
+			# Before the room was there the outline of the house pushed the figure aside.
+			_stand(xf, door + out * 1.5)
+			await _wait(0.5)
 			await _walk_to(xf * (door - out * 1.6))
 			var at := _here(xf)
 			var deep := (door - at).dot(out)
