@@ -545,6 +545,11 @@
 					"little_italy/tenement_schmal",
 					"little_italy/trattoria",
 					"oeffentlich/kirche_2",
+					"ortsbau/einzelgarage_kurz",
+					"ortsbau/flachbau_kita",
+					"ortsbau/reihenhaus_schmal_a",
+					"ortsbau/reihenhaus_schmal_b",
+					"ortsbau/zeilenbau_riegel",
 					"stadtbauten/altbau_eck",
 					"stadtbauten/buero_flach",
 					"stadtbauten/tankstelle",
@@ -3978,6 +3983,51 @@
 					-8.25,
 					30.0,
 					19.2
+				]
+			},
+			"ortsbau/einzelgarage_kurz": {
+				"height": 2.75,
+				"rect": [
+					-1.5,
+					-2.62,
+					3.0,
+					5.25
+				]
+			},
+			"ortsbau/flachbau_kita": {
+				"height": 4.0,
+				"rect": [
+					-12.0,
+					-7.5,
+					24.0,
+					15.0
+				]
+			},
+			"ortsbau/reihenhaus_schmal_a": {
+				"height": 9.0,
+				"rect": [
+					-2.12,
+					-5.5,
+					4.25,
+					11.0
+				]
+			},
+			"ortsbau/reihenhaus_schmal_b": {
+				"height": 9.0,
+				"rect": [
+					-2.5,
+					-6.0,
+					5.0,
+					12.0
+				]
+			},
+			"ortsbau/zeilenbau_riegel": {
+				"height": 9.0,
+				"rect": [
+					-15.0,
+					-5.0,
+					30.0,
+					10.0
 				]
 			},
 			"parken/park_garage_modern_nivo": {

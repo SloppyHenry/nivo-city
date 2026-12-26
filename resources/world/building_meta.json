@@ -21094,6 +21094,161 @@
 			],
 			"schrift": true
 		},
+		"ortsbau/einzelgarage_kurz": {
+			"aabb": [
+				-1.5,
+				0.0,
+				-2.625,
+				3.0,
+				2.75,
+				5.25
+			],
+			"foot": [
+				[
+					-1.5,
+					-2.625
+				],
+				[
+					1.5,
+					-2.625
+				],
+				[
+					1.5,
+					2.625
+				],
+				[
+					-1.5,
+					2.625
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"ortsbau/flachbau_kita": {
+			"aabb": [
+				-12.0,
+				0.0,
+				-7.5,
+				24.0,
+				4.0,
+				15.0
+			],
+			"foot": [
+				[
+					-12.0,
+					-7.5
+				],
+				[
+					12.0,
+					-7.5
+				],
+				[
+					12.0,
+					7.5
+				],
+				[
+					-12.0,
+					7.5
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"ortsbau/reihenhaus_schmal_a": {
+			"aabb": [
+				-2.125,
+				0.0,
+				-5.5,
+				4.25,
+				9.0,
+				11.0
+			],
+			"foot": [
+				[
+					-2.125,
+					-5.5
+				],
+				[
+					2.125,
+					-5.5
+				],
+				[
+					2.125,
+					5.5
+				],
+				[
+					-2.125,
+					5.5
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"ortsbau/reihenhaus_schmal_b": {
+			"aabb": [
+				-2.5,
+				0.0,
+				-6.0,
+				5.0,
+				9.0,
+				12.0
+			],
+			"foot": [
+				[
+					-2.5,
+					-6.0
+				],
+				[
+					2.5,
+					-6.0
+				],
+				[
+					2.5,
+					6.0
+				],
+				[
+					-2.5,
+					6.0
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"ortsbau/zeilenbau_riegel": {
+			"aabb": [
+				-15.0,
+				0.0,
+				-5.0,
+				30.0,
+				9.0,
+				10.0
+			],
+			"foot": [
+				[
+					-15.0,
+					-5.0
+				],
+				[
+					15.0,
+					-5.0
+				],
+				[
+					15.0,
+					5.0
+				],
+				[
+					-15.0,
+					5.0
+				]
+			],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"park/basketball_feld": {
 			"aabb": [
 				-4.0,
