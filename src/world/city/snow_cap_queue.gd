@@ -58,18 +58,22 @@ static func forget() -> void:
 ## Calls [param done] with the cap mesh of [param mesh] (null if it has no
 ## snowy faces; callers check). The caps are built on a worker thread, so loading does not
 ## wait for them; they appear a moment later. Cached per mesh.
+## Nothing is called once [param owner] is gone (loading replaces most stacks of houses).
 ## [param mode]: [constant SnowCaps.BUILDING], [constant SnowCaps.VEHICLE] ….
-static func request(mesh: Mesh, done: Callable, mode := SnowCaps.BUILDING) -> void:
+static func request(
+	mesh: Mesh, done: Callable, mode := SnowCaps.BUILDING, owner: Node = null
+) -> void:
 	if mesh == null:
 		return
 	var id := mesh.get_instance_id() * 4 + mode
+	var who := 0 if owner == null else owner.get_instance_id()
 	if _cache.has(id):
 		done.call(_cache[id])
 		return
 	if _waiting.has(id):
-		(_waiting[id] as Array).append(done)
+		(_waiting[id] as Array).append([done, who])
 		return
-	_waiting[id] = [done]
+	_waiting[id] = [[done, who]]
 	if on_demand:
 		_later.append([mesh, id, mode])
 	else:
@@ -102,6 +106,8 @@ static func _finish(id: int, arrays: Array, mode: int) -> void:
 	_cache[id] = caps
 	var calls: Array = _waiting.get(id, [])
 	_waiting.erase(id)
-	for c: Callable in calls:
-		if c.is_valid():
-			c.call(caps)
+	for entry: Array in calls:
+		var done: Callable = entry[0]
+		var who: int = entry[1]
+		if done.is_valid() and (who == 0 or is_instance_id_valid(who)):
+			done.call(caps)

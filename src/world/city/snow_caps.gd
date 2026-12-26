@@ -43,8 +43,8 @@ static func is_busy() -> bool:
 
 
 ## Calls [param done] with the cap mesh of [param mesh], see [method SnowCapQueue.request].
-static func request(mesh: Mesh, done: Callable, mode := BUILDING) -> void:
-	SnowCapQueue.request(mesh, done, mode)
+static func request(mesh: Mesh, done: Callable, mode := BUILDING, owner: Node = null) -> void:
+	SnowCapQueue.request(mesh, done, mode, owner)
 
 
 ## Synchronous variant (small meshes).

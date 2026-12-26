@@ -67,7 +67,9 @@ static func add(
 				if caps != null and is_instance_valid(inst):
 					var cap := _add(inst, label + SCHNEE, caps, xfs)
 					InteriorCityShell.follow(inst.multimesh, cap.multimesh)
-					SnowCapSwitch.add(cap)
+					SnowCapSwitch.add(cap),
+			SnowCaps.BUILDING,
+			inst
 		)
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
@@ -190,7 +192,8 @@ static func _add_plant_part(
 				var cap := _add(near, "Teil" + SCHNEE, caps, xfs)
 				_until(cap, far, end)
 				SnowCapSwitch.add(cap),
-		SnowCaps.PLANT
+		SnowCaps.PLANT,
+		near
 	)
 
 
