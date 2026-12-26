@@ -125,6 +125,9 @@ func terrain_changed(near: Vector2, quick_n: int, area: Rect2) -> void:
 	if edits == 0 and terrain_edits == 1 and _restore_cached():
 		return
 	exact.want()
+	if edits == 0 and terrain_edits == 1:
+		exact.at_once()  # the loading map: one full build, the partial ones would be replaced
+		return
 	var all := TerrainQueue.changed_cells(old, plan, area)
 	for c: Vector2i in _rest:
 		all[c] = true

@@ -143,3 +143,45 @@ func _levels(dir: String) -> void:
 	assert_almost_eq(road.height_at(-88.0, -45.0, 0.0), 1.0, 1.2, "über dem Tunnel")
 	MapSource.active_dir = ""
 	MapSource.reset()
+
+
+## Loading builds the streets on their hills once as a whole; the map editor rebuilds windows
+## first and the whole after them. Both must end with the same streets (1 mm, see
+## [RoadCellCompare]).
+func test_loading_builds_the_same_streets_as_editing() -> void:
+	var map := _hilly_town()
+	var streets := StreetBuilder.new()
+	streets.plan = MapPlan.to_plan(map, GroundHeight.new())
+	streets.graph = StreetGraph.build(streets.plan)
+	var follow := TerrainFollow.new()
+	follow.set_field(TerrainCodec.decode(map.terrain))
+	var plan := MapPlan.to_plan(map, follow.field)
+	follow.apply(plan)
+	var store := RoadStore.new()
+	var once := _whole(store, plan, follow.field)
+	var changed := TerrainQueue.changed_cells(streets.plan, plan)
+	assert_true(changed.size() > 0, "the hill moves streets")
+	RoadRebuild.new().run(store, plan, follow.field, changed)
+	var twice := _whole(store, plan, follow.field)
+	assert_true(once.size() > 10, "streets built")
+	var all := once.duplicate()
+	all.merge(twice)
+	var bad := 0
+	for c: Vector2i in all:
+		if not RoadCellCompare.same(once.get(c, {}), twice.get(c, {})):
+			bad += 1
+	assert_eq(bad, 0, "cells that differ")
+	streets.free()
+	store.free()
+
+
+## Cells of [param store] after a whole build ([RoadExact]) on top of them.
+static func _whole(store: RoadStore, plan: StreetPlanData, ground: GroundHeight) -> Dictionary:
+	var p := RoadExact.Pass.new()
+	p.plan = plan
+	p.ground = ground
+	p.cells = store.cells.duplicate()
+	RoadExact.run(p)
+	var out := p.cells.duplicate()
+	out.merge(p.diff, true)
+	return out

@@ -30,12 +30,7 @@ var _map: MapData
 
 
 func setup(
-	map: MapData,
-	scene: Node3D,
-	history: BuildHistory,
-	roads: BuildRoads,
-	far: FarTiles,
-	layer: CanvasLayer
+	map: MapData, scene: Node3D, history: BuildHistory, roads: BuildRoads, layer: CanvasLayer
 ) -> void:
 	var editor := roads.editor
 	var hider := roads.tool.hider
@@ -43,7 +38,7 @@ func setup(
 	_editor = editor
 	var city := scene.get_node("Buildings") as CityBuildings
 	cells.hider = hider
-	cells.setup(city, far)
+	cells.setup(city)
 	sync.setup(cells, map, city)
 	sync.changed.connect(roads.places_changed.bind(cells))
 	actions.setup(map, history, cells, sync, editor)

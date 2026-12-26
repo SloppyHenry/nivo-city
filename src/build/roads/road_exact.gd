@@ -50,6 +50,11 @@ func want() -> void:
 	_since = Time.get_ticks_msec()
 
 
+## The owed pass starts without waiting for a rest (loading).
+func at_once() -> void:
+	_since = -int(REST_MS)
+
+
 func busy() -> bool:
 	return owed or _pass != null
 

@@ -50,7 +50,7 @@ func setup(
 	_far = far
 	store.name = "RoadStore"
 	scene.add_child(store)
-	store.adopt(scene.get_node("Streets") as StreetBuilder)
+	store.adopt(scene.get_node("Streets") as StreetBuilder, not map.terrain.is_empty())
 	var prov := RoadProvisional.new()
 	scene.add_child(prov)
 	var preview := RoadPreview.new()

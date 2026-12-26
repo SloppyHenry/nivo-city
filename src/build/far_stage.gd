@@ -14,17 +14,14 @@ var far := false
 var streets_far := false
 var _buildings: CityBuildings
 var _life: CityLife
-var _tiles: Node3D
 var _streets: Node3D
 var _active := false
 
 
-func setup(buildings: CityBuildings, life: CityLife, tiles: FarTiles, streets: Node3D) -> void:
+func setup(buildings: CityBuildings, life: CityLife, streets: Node3D) -> void:
 	_buildings = buildings
 	_life = life
-	_tiles = tiles
 	_streets = streets
-	_tiles.visible = false
 	_streets.visible = false
 
 
@@ -47,7 +44,6 @@ func reset() -> void:
 
 func _set_active(on: bool) -> void:
 	_active = on
-	_tiles.visible = false
 	if _buildings != null and is_instance_valid(_buildings):
 		_buildings._lod.lock_far(on)
 	if not on:

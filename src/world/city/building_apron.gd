@@ -81,3 +81,15 @@ static func mesh(list: Array[GlbPlacement]) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(arrays))
 	return mesh
+
+
+## Hangs the paving of [param placements] under [param city].
+static func add_to(city: Node3D, placements: Array[GlbPlacement]) -> void:
+	var paving := mesh(placements)
+	if paving == null:
+		return
+	var node := MeshInstance3D.new()
+	node.name = "Vorplatz"
+	node.mesh = paving
+	node.material_override = RoadTextures.wet_slabs()
+	city.add_child(node)

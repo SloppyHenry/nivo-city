@@ -28,6 +28,16 @@ func add(job: Callable) -> void:
 	_total = maxi(_total, _items.size())
 
 
+## Queues [param job], which runs again and again as long as it returns true.
+func add_while(job: Callable) -> void:
+	add(func() -> void: _again(job))
+
+
+func _again(job: Callable) -> void:
+	if job.call():
+		_items.push_front(func() -> void: _again(job))
+
+
 func clear() -> void:
 	_items.clear()
 	_total = 0

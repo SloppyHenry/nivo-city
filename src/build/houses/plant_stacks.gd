@@ -30,6 +30,22 @@ func mark(p: GlbPlacement) -> void:
 	_dirty[BuildingBatch.plant_tile(p.transform.origin)] = true
 
 
+func mark_all(kit: Array[GlbPlacement]) -> void:
+	for p: GlbPlacement in kit:
+		if is_plant(p):
+			mark(p)
+
+
+## Rebuilds one changed tile; false if nothing is left.
+func flush_next(kit: Dictionary) -> bool:
+	if _dirty.is_empty():
+		return false
+	var t: Vector2i = _dirty.keys()[0]
+	_dirty.erase(t)
+	_rebuild(t, kit)
+	return true
+
+
 ## Rebuilds the changed tiles from the plants in [param kit] (cell → placements).
 func flush(kit: Dictionary) -> void:
 	for t: Vector2i in _dirty:
