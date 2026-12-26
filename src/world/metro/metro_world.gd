@@ -27,6 +27,8 @@ var clock: Callable = Callable()
 var _interiors: InteriorGame
 var _avatar: AvatarController = null
 var _started := false
+## Streets of the city; null once the entrances lie on their terrain.
+var _road: RoadHeight = null
 
 
 ## Adds the subway of the running map to [param scene]; null if there is none.
@@ -41,19 +43,21 @@ static func attach(scene: Node3D, interiors: InteriorGame, p_clock: Callable) ->
 	out._interiors = interiors
 	out.light.setup(scene)
 	var life := scene.get_node_or_null("CityLife") as CityLife
-	out._build(life.road.ground_at if life != null and life.road != null else Callable())
+	out._road = life.road if life != null else null
+	out._build()
 	scene.add_child(out)
 	interiors.metro = out
 	return out
 
 
-func _build(ground: Callable) -> void:
+func _build() -> void:
 	# Before the figure's own step, so it walks in the car that has already moved.
 	process_physics_priority = -10
 	walk = MetroWalk.new(layout)
 	for h: MetroLayout.Hall in layout.halls:
-		var station := MetroStation.create(h, layout, _color_of(h), ground)
-		station.inside.add_child(MetroPosters.create(stations.size(), h.wall))
+		var station := MetroStation.create(h, layout, _color_of(h))
+		var modules := roundi(h.length / MetroKit.MODULE)
+		station.inside.add_child(MetroPosters.create(stations.size(), h.wall, modules))
 		station.inside.visible = false
 		stations.append(station)
 		add_child(station)
@@ -70,6 +74,15 @@ func _build(ground: Callable) -> void:
 		add_child(walk.chambers[file])
 
 
+## The terrain of a map only arrives with its street editor, after the subway.
+func _settle() -> void:
+	if _road == null or not _road.terrain() is HeightField:
+		return
+	for station: MetroStation in stations:
+		station.settle(_road.terrain())
+	_road = null
+
+
 func _color_of(h: MetroLayout.Hall) -> Color:
 	for line: MetroLayout.Line in layout.lines:
 		if h.id in line.stops:
@@ -83,6 +96,7 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick(delta)
+	_settle()
 	var avatar := _interiors.avatar()
 	if not is_same(avatar, _avatar):
 		_avatar = avatar

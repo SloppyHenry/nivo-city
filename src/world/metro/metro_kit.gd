@@ -5,16 +5,24 @@ extends RefCounted
 
 const FOLDER := "res://assets/models/ubahn/%s.glb"
 const MODULE := 16.0
+## Nothing of a station reaches higher than this above the rail (m). Its top is level, while the
+## street 5.95 m above the rail may slope: a higher roof would show through it.
+const TOP := 5.5
 ## Material names with a role: color of the line, field for the station's name.
 const LINE := "linie"
 const SIGN := "schild_text"
 const RAILS := "_gleis"
 const FAR := "_fern"
 const DOOR := "_tuer_"
+## Poles, rails and straps of a car: no collision, and they fade right in front of the camera.
+const GRIPS := "_griffe"
+## Distance to the camera at which they begin to show and are solid (m).
+const GRIPS_FADE := Vector2(0.4, 0.75)
 
 static var _meshes: Dictionary[String, ArrayMesh] = {}
 static var _panes: Dictionary[Color, ORMMaterial3D] = {}
 static var _plain: StandardMaterial3D = null
+static var _grips: StandardMaterial3D = null
 static var _shapes: Dictionary[String, ConcavePolygonShape3D] = {}
 
 
@@ -26,7 +34,7 @@ static func module(kind: String, wall: String, color: Color) -> ArrayMesh:
 		_load(root, "flach_" + kind, color)
 		_load(root, "wand_%s_flach_%s" % [wall, kind], color)
 		_drop(root, func(n: String) -> bool: return n.ends_with(RAILS))
-		_meshes[key] = _flat(root)
+		_meshes[key] = _below(_flat(root), TOP)
 	return _meshes[key]
 
 
@@ -96,6 +104,29 @@ static func plain() -> StandardMaterial3D:
 	return _plain
 
 
+## Material of the parts in [constant GRIPS]: never a cut pole across the picture.
+static func grips() -> StandardMaterial3D:
+	if _grips == null:
+		_grips = plain().duplicate() as StandardMaterial3D
+		_grips.roughness = 0.45
+		_grips.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		_grips.distance_fade_min_distance = GRIPS_FADE.x
+		_grips.distance_fade_max_distance = GRIPS_FADE.y
+	return _grips
+
+
+## Whole model [param file] for the street, where snow settles on it.
+static func outdoor(file: String, color: Color) -> ArrayMesh:
+	var key := "%s/%s/street" % [file, color.to_html()]
+	if not _meshes.has(key):
+		var out := mesh(file, color, "", [FAR]).duplicate() as ArrayMesh
+		for i: int in out.get_surface_count():
+			if is_same(out.surface_get_material(i), plain()):
+				out.surface_set_material(i, GlbFlattener.plain_material())
+		_meshes[key] = out
+	return _meshes[key]
+
+
 ## Forgets all meshes (tests).
 static func clear() -> void:
 	_meshes.clear()
@@ -144,6 +175,20 @@ static func _drop(root: Node3D, rule: Callable) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if rule.call(String(mi.name)):
 			mi.mesh = ArrayMesh.new()
+
+
+## [param from] with everything above [param top] pressed down to it.
+static func _below(from: ArrayMesh, top: float) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for i: int in from.get_surface_count():
+		var arrays := from.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for k: int in points.size():
+			points[k].y = minf(points[k].y, top)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(i, from.surface_get_material(i))
+	return out
 
 
 static func _flat(root: Node3D) -> ArrayMesh:

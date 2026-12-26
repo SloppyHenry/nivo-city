@@ -27,9 +27,7 @@ var inside := Node3D.new()
 var _body := StaticBody3D.new()
 
 
-static func create(
-	p_hall: MetroLayout.Hall, layout: MetroLayout, color: Color, ground: Callable
-) -> MetroStation:
+static func create(p_hall: MetroLayout.Hall, layout: MetroLayout, color: Color) -> MetroStation:
 	var out := MetroStation.new()
 	out.name = "Bahnhof_%d" % p_hall.id
 	out.hall = p_hall
@@ -40,11 +38,19 @@ static func create(
 	out._build_modules(color)
 	for side: float in [-1.0, 1.0]:
 		out._build_signs(side, layout.signs(p_hall.id, side))
+	var line := layout.line_at(p_hall.id)
 	for s: MetroLayout.Shaft in layout.shafts:
 		if s.station == p_hall.id:
 			var side := signf((out.transform.affine_inverse() * s.xf.origin).x)
-			out._build_shaft(s, color, layout.signs(p_hall.id, side), ground)
+			out._build_shaft(s, color, layout.signs(p_hall.id, side), line)
 	return out
+
+
+## Puts all entrances on [param ground].
+func settle(ground: GroundHeight) -> void:
+	for mouth: Node in mouths.get_children():
+		if mouth is MetroMouth:
+			(mouth as MetroMouth).settle(ground)
 
 
 func _build_modules(color: Color) -> void:
@@ -61,7 +67,7 @@ func _build_modules(color: Color) -> void:
 		_solid(MetroKit.shape(mesh), xf)
 		for side: float in [-1.0, 1.0]:
 			_light(xf * Vector3(side * LIGHT_AT.x, LIGHT_AT.y, 0.0))
-			_board(side, xf * Vector3(side * BOARD_AT.x, BOARD_AT.y, -4.0 if ends else 0.0))
+			_board(xf * Vector3(side * BOARD_AT.x, BOARD_AT.y, -4.0 if ends else 0.0))
 		if ends:
 			_close_lifts(xf)
 
@@ -87,7 +93,7 @@ func _close_lifts(xf: Transform3D) -> void:
 
 
 func _build_shaft(
-	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, ground: Callable
+	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, line: String
 ) -> void:
 	var local := transform.affine_inverse() * s.xf
 	if not s.used:
@@ -97,7 +103,7 @@ func _build_shaft(
 	var stairs := MetroKit.mesh("treppe_fest")
 	_show(mouths, stairs, local)
 	_solid(MetroKit.shape(stairs), local)
-	var mouth := MetroMouth.create(s, color, rows, ground, hall.name)
+	var mouth := MetroMouth.create(s, color, rows, hall.name, line)
 	mouth.transform = local
 	mouths.add_child(mouth)
 
@@ -139,8 +145,9 @@ func _light(at: Vector3) -> void:
 	inside.add_child(light)
 
 
-## Name of the station on the wall field of the module.
-func _board(side: float, at: Vector3) -> void:
+## Name of the station on the wall field at [param at]; it faces the tracks. The last module is
+## turned round, so only the place tells the side.
+func _board(at: Vector3) -> void:
 	var label := Label3D.new()
 	label.text = hall.name.to_upper()
 	label.font = UiFonts.mono()
@@ -151,5 +158,5 @@ func _board(side: float, at: Vector3) -> void:
 	label.modulate = NeonPalette.SNOW
 	label.shaded = false
 	label.position = at
-	label.rotation.y = -side * PI * 0.5
+	label.rotation.y = -signf(at.x) * PI * 0.5
 	inside.add_child(label)

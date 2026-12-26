@@ -21,7 +21,7 @@ static func create(file: String, slot: int) -> MetroChamber:
 	var out := MetroChamber.new()
 	out.name = "Wagenraum_%d" % slot
 	out.position = Vector3(slot * APART, DEPTH, 0.0)
-	var skip: Array[String] = [MetroKit.DOOR, MetroKit.FAR]
+	var skip: Array[String] = [MetroKit.DOOR, MetroKit.FAR, MetroKit.GRIPS]
 	var walls := CollisionShape3D.new()
 	walls.shape = MetroKit.shape(MetroKit.mesh(file, Color.WHITE, "", skip))
 	out.add_child(walls)

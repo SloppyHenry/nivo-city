@@ -81,17 +81,19 @@ func _build_car(n: int) -> Node3D:
 	add_child(out)
 	var near := Node3D.new()
 	out.add_child(near)
-	var skip: Array[String] = [MetroKit.DOOR, MetroKit.FAR]
+	var skip: Array[String] = [MetroKit.DOOR, MetroKit.FAR, MetroKit.GRIPS]
 	_add(near, MetroKit.mesh(file, line.color, "", skip))
 	for s: String in ["l", "r"]:
 		for leaf: String in ["a", "b"]:
 			_add(near, MetroKit.door_leaves(file, s, leaf, line.color))
+	_add(near, MetroKit.mesh(file, line.color, MetroKit.GRIPS)).material_override = MetroKit.grips()
 	_add(out, MetroKit.mesh(file, line.color, MetroKit.FAR))
 	return out
 
 
-func _add(parent: Node3D, mesh: Mesh) -> void:
+func _add(parent: Node3D, mesh: Mesh) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
+	return mi
