@@ -9,7 +9,7 @@ use super::crowd_node::{CROWD_STRIDE, CrowdSimNative};
 use super::crowd_places;
 use super::crowd_social;
 use super::crowd_visits;
-use super::node::{near, q_xz, q_yaw};
+use super::node::{near, q, q_xz, q_yaw};
 
 #[godot_api(secondary)]
 impl CrowdSimNative {
@@ -47,6 +47,27 @@ impl CrowdSimNative {
             n += 1;
         }
         let mut out = n.to_le_bytes().to_vec();
+        out.extend(body);
+        PackedByteArray::from(out)
+    }
+
+    /// Height (i16, 2 cm) of the street under each person of [`Self::pack_near`], in the same
+    /// order behind their count (u16); just 0 where all streets lie at height 0.
+    #[func]
+    fn pack_heights(&self, at: Vector2, radius: f32) -> PackedByteArray {
+        let Some(c) = self.crowd.as_ref().filter(|c| c.way.hilly()) else {
+            return PackedByteArray::from(vec![0u8, 0]);
+        };
+        let mut body = Vec::new();
+        for (i, w) in c.walkers.iter().enumerate() {
+            if w.parked || !near(at, w.pos[0], w.pos[1], radius) {
+                continue;
+            }
+            let o = crowd_social::offset(c, i);
+            let y = c.base([w.pos[0] + o[0], w.pos[1] + o[1]]) as f32;
+            body.extend_from_slice(&q(y).to_le_bytes());
+        }
+        let mut out = ((body.len() / 2) as u16).to_le_bytes().to_vec();
         out.extend(body);
         PackedByteArray::from(out)
     }

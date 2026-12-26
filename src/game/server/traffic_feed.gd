@@ -55,6 +55,8 @@ func pack_for(at: Vector2, all: bool) -> PackedByteArray:
 	data.append_array(crowd.call(&"pack_dogs", at, PERSON_NEAR_M))
 	if sim.has_method(&"pack_taken"):
 		data.append_array(sim.call(&"pack_taken"))
+		if crowd.has_method(&"pack_heights"):
+			data.append_array(crowd.call(&"pack_heights", at, PERSON_NEAR_M))
 	return data
 
 

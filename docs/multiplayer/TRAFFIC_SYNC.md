@@ -54,6 +54,8 @@ changing the principle.
   its view is the truth. The dedicated server builds a headless `CityLife` from the map
   (`ServerCity`: streets, buildings as data only and city life, without meshes; the server
   package lacks most models and plans the same city from `resources/world/building_meta.json`).
+  Its streets lie on the terrain of the map like the players' (`ServerStreets`): same profiles,
+  same surface, so a car has the same height on both sides, also on bridges and in tunnels.
 - **`TrafficFeed`** (`src/game/server/traffic_feed.gd`) runs from `GameHost._process` after
   `ServerHub.tick`:
   - For every guest who is outside (`ort` empty) and has a position, it sends the cars within
@@ -84,6 +86,14 @@ Car signals: 1 horn, 2 hazard lights, 4 blue light and siren, 8 police, 16 ambul
 Person flags: 1 walking, 2 crossing, 4 greeting, 8 stumbling, 16 dog barks, bits 5-7 the pose
 (32 inside, 64 seated, 96 bent; with 128: talking, eating, knocked out, looking). Reaction: low
 five bits the code (`CitizenReact`), top three bits the head turn in eighths of a turn.
+
+Optional sections follow, which an older guest ignores: loose dogs, cars players have taken, and
+on maps with terrain the street height under each person (count u16, i16 each on the 2 cm grid,
+in the order of the people). Flat maps send a count of 0 there.
+
+Players' cars: a game puts them on its own topmost street. Below a bridge and in a car park the
+server adds `hoehe` to the `mitspieler` entry and to `geparkt` (`RoadLevels`, taken from its own
+street surface), so that nobody sees such a car on the bridge.
 
 Ground positions use a 10 cm grid and reach ±3276 m, which covers maps of 3 km off centre
 (Neontal reaches past 1 km). Heights keep a 2 cm grid. Version 1 used 2 cm for x and z and cut

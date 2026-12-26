@@ -90,6 +90,7 @@ pub fn classify(model: &str) -> Option<Kind> {
             "vorstadt_",
             "mietshaus",
             "altbau",
+            "zeilenbau",
         ]) {
             Kind::Home
         } else {
@@ -116,6 +117,10 @@ mod tests {
         assert_eq!(classify("parkbank"), Some(Kind::Bench));
         assert_eq!(classify("haeuser/wohnhaus"), Some(Kind::Home));
         assert_eq!(classify("haeuser/reihenhaus2_1"), Some(Kind::Home));
+        assert_eq!(classify("ortsbau/zeilenbau_riegel"), Some(Kind::Home));
+        assert_eq!(classify("ortsbau/reihenhaus_schmal_a"), Some(Kind::Home));
+        assert_ne!(classify("ortsbau/flachbau_kita"), Some(Kind::Home));
+        assert_ne!(classify("ortsbau/einzelgarage_kurz"), Some(Kind::Home));
         assert_eq!(classify("baeume/eiche"), None);
         assert_eq!(classify("buesche/buchs_kugel_s0"), None);
         assert_eq!(classify("altstadt/buchladen"), Some(Kind::Shop));

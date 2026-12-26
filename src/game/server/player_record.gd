@@ -68,12 +68,14 @@ var navi_checked: float = -INF
 var navi_routed: float = -INF
 ## Height the car last reported, NAN = unknown (decks above each other, [ParkingDesk]); not saved.
 var drive_y := NAN
+## The same, kept after getting out: the level the car stands on ([RoadLevels]); not saved.
+var car_y := NAN
 ## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
 var borrowed_car: bool = false
 ## So many reports on foot may still follow after getting in ([OwnCarDesk]); not saved.
 var boarding: int = 0
 ## The car taken over from the traffic {typ, farbe} while driving it, and the last one left
-## standing {typ, farbe, x, z, yaw} ([TakenCar]); not saved.
+## standing {typ, farbe, x, z, yaw, hoehe} ([TakenCar]); not saved.
 var taken_car: Dictionary = {}
 var left_car: Dictionary = {}
 

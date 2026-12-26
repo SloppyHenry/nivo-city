@@ -96,9 +96,21 @@ static func _taken(buf: StreamPeerBuffer) -> PackedInt32Array:
 	return out
 
 
+## Street heights under the people [param ids] (optional last section, Rust `pack_heights`, in
+## the order of the people): {id: m}; empty on flat ground and from older servers.
+static func _heights(buf: StreamPeerBuffer, ids: Array) -> Dictionary:
+	var out := {}
+	var n := buf.get_u16() if buf.get_available_bytes() >= 2 else 0
+	if n != ids.size() or buf.get_available_bytes() < n * 2:
+		return out
+	for id: int in ids:
+		out[id] = _f(buf.get_16())
+	return out
+
+
 ## Counterpart of [method pack]: {"autos": {id: Vector4(x, y, z, heading)},
 ## "leute": {id: Vector4(x, z, heading, flags)}, "autoflags": {id: flags},
-## "hunde": {id: Vector2}, "weg": [ids]}; {} on broken data
+## "hunde": {id: Vector2}, "weg": [ids], "hoehen": {id: m}}; {} on broken data
 ## or an unknown version. Version 2 (one byte less each) is read with the extra bytes 0.
 static func unpack(data: PackedByteArray) -> Dictionary:
 	var buf := StreamPeerBuffer.new()
@@ -133,6 +145,7 @@ static func unpack(data: PackedByteArray) -> Dictionary:
 		people[id] = Vector4(x, z, yaw, flags)
 	var out := {"autos": cars, "leute": people, "autoflags": car_flags, "hunde": _dogs(buf)}
 	out["weg"] = _taken(buf)
+	out["hoehen"] = _heights(buf, people.keys())
 	return out
 
 

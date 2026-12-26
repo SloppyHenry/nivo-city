@@ -286,7 +286,7 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 		return _reject(msg, player, "Sprung um %.1f m" % player.position.distance_to(pos))
 	if not player.has_position:  # the larger join budget only holds for the first report
 		player.budget = minf(player.budget, MovementRules.SLACK)
-	SwimRules.move(player, msg, pos, mode, _time)
+	SwimRules.move(player, msg, pos, mode, _time, city)
 	player.place = ServerPlace.of_player(msg.get("ort"), player.id)
 	dirty = true
 	return MobilDesk.moved(self, player, _time)

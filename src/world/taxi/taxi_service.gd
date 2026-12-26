@@ -52,7 +52,6 @@ static func wire(world: Node, p_net: MobilNet, client: GameClient, minimap: Mini
 	scene.add_child(service.view)
 	service.view.build(p_net, life)
 	service.map = TaxiMap.new(minimap)
-	service.map.stations = service.view.stands
 	world.get_node("Hud").add_child(service.map)
 	service.map.requested.connect(client.request)
 	client.rejected.connect(service.map.show_refusal)

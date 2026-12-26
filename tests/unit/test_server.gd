@@ -123,6 +123,12 @@ func test_native_pack_matches_gdscript_pack() -> void:
 		for id: int in rs["autoflags"]:
 			rs["autoflags"][id] = 0
 		assert_true((gd["leute"] as Dictionary).size() > 0, "Leute in der Nähe")
+		var heights: Dictionary = rs["hoehen"]
+		assert_eq(heights.keys(), people.keys(), "zu jeder Person die Straßenhöhe")
+		for id: int in heights:
+			var y := city.life.citizens.citizens[id].position.y
+			assert_true(absf(y - float(heights[id])) < 0.3, "Person %d: %.2f m" % [id, y])
+		rs["hoehen"] = {}
 		assert_eq(rs, gd, "Rust packt wie GDScript (alle=%s)" % all)
 	MapSource.reset()
 	city.free()
