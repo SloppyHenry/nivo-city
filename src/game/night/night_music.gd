@@ -30,14 +30,7 @@ var _until := 0.0
 
 
 func _ready() -> void:
-	if AudioServer.get_bus_index(BUS) < 0:
-		AudioServer.add_bus()
-		var i := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(i, BUS)
-		AudioServer.set_bus_send(i, &"Music")
-	var bus := AudioServer.get_bus_index(BUS)
-	while AudioServer.get_bus_effect_count(bus) > 0:
-		AudioServer.remove_bus_effect(bus, 0)
+	var bus := AudioBuses.bare(BUS, &"Music")
 	AudioServer.add_bus_effect(bus, _low)
 	_player.bus = BUS
 	_player.max_distance = REACH
