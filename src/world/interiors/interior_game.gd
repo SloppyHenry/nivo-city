@@ -294,6 +294,7 @@ func _settle_pending() -> void:
 func _attach(avatar: AvatarController) -> void:
 	_close_panel()
 	_avatar = avatar
+	InteriorHoist.figure = avatar
 	if avatar != null:
 		avatar.blocker = _block
 		avatar.camera_clip = _clip
@@ -426,7 +427,17 @@ func _flat_input(event: InputEvent) -> bool:
 
 func _open_panel(site: int, lift: int) -> void:
 	_panel = streamer.room_of(site).lifts[lift].panel
-	_panel.floor_chosen.connect(func(f: int) -> void: streamer.ride_lift(site, lift, f, _avatar))
+	var hoist := streamer.room_of(site).lifts[lift] as InteriorHoist
+	if hoist != null:  # one sees the ride, so the keypad closes at once
+		_panel.floor_chosen.connect(
+			func(f: int) -> void:
+				hoist.call_to(f)
+				_close_panel.call_deferred()
+		)
+	else:
+		_panel.floor_chosen.connect(
+			func(f: int) -> void: streamer.ride_lift(site, lift, f, _avatar)
+		)
 	if not _panel.home_chosen.is_connected(_on_home):
 		_panel.home_chosen.connect(_on_home.bind(site, lift))
 	_panel.closed.connect(_on_panel_closed, CONNECT_ONE_SHOT)

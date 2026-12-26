@@ -71,6 +71,7 @@ func _process(delta: float) -> void:
 		_hub.deliver(_street.tick(delta, _core))
 	_hub.deliver(StoreDesk.tick(_core, delta))
 	_hub.deliver(ParkingDesk.tick(_core, delta))
+	_hub.deliver(WorksDesk.tick(_core, delta))
 	ServerProfil.end("feed")
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)
@@ -121,6 +122,7 @@ func share_homes() -> void:
 	_core.flat_market = FlatMarket.of(placements)
 	ShopDesk.share(_core, ShopMap.of(PartyShip.with_ships(placements)))
 	ParkingDesk.share(_core, placements)
+	WorksDesk.share(_core, placements)
 
 
 ## Charging stations and routes on [param graph] (dedicated servers).

@@ -3,22 +3,27 @@ extends RefCounted
 ## Parts of the airport buildings that are nodes of their own in the model and stand still in the
 ## game: gates of the halls, hangar doors, crane and the boarding bridges of the pier. From outside
 ## the near stage of the city shows them; inside they belong to the room and block like its walls.
+## The same goes for cranes, lid and machines of the power station.
 ## Gates of a bay ([StationCars]) move and are left out.
 
-const DISTRICT := "Flughafen"
-const PATTERN := "_(?:tor_\\w+|hangartor_\\w+|hallenkran|bruecke_\\d+)$"
-
-static var _pattern := RegEx.create_from_string(PATTERN)
+## District (root extra `gebiet`) -> its parts.
+const PATTERNS: Dictionary[String, String] = {
+	"Flughafen": "_(?:tor_\\w+|hangartor_\\w+|hallenkran|bruecke_\\d+)$",
+	"Kraftwerk":
+	"^(?!.*_(?:aussen|innen|mitte|fern|schnee|blenden|tuer_\\w+|kabine_\\d+|lifttuer_\\w+|schranke_\\w+)$)",
+}
 
 
 ## These parts below [param root], none for other buildings.
 static func nodes(root: Node, gates := PackedStringArray()) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
-	if str(GlbMeta.extras(root).get("gebiet", "")) != DISTRICT:
+	var words: String = PATTERNS.get(str(GlbMeta.extras(root).get("gebiet", "")), "")
+	if words.is_empty():
 		return out
+	var pattern := RegEx.create_from_string(words)
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var name := String(node.name)
-		if _pattern.search(name) == null:
+		if pattern.search(name) == null:
 			continue
 		if not Array(gates).any(func(g: String) -> bool: return name.ends_with(g)):
 			out.append(node as MeshInstance3D)

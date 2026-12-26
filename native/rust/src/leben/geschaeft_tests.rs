@@ -252,6 +252,16 @@ fn haus(modell: &str, x: f64) -> Gebaeude {
     }
 }
 
+#[test]
+fn no_shop_moves_into_the_power_station() {
+    let g: Vec<Gebaeude> = ["kw_reaktor", "kw_halle", "kw_kontrolle"]
+        .iter()
+        .enumerate()
+        .map(|(i, m)| haus(&format!("kraftwerk/{m}"), i as f64 * 60.0))
+        .collect();
+    assert!(verteilen(&g).is_empty());
+}
+
 fn stadt() -> Vec<Gebaeude> {
     let mut g = vec![
         haus("laeden/friseur", 0.0),

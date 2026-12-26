@@ -65,6 +65,7 @@ mod underground;
 pub(crate) mod vehicle_dynamics;
 pub(crate) mod water;
 mod wetter;
+mod works;
 mod world_fast;
 
 /// Entry point of the extension (symbol `gdext_rust_init`).

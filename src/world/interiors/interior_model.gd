@@ -31,6 +31,8 @@ var lifts: Array[Vector3] = []
 var lift_parts: Dictionary = {}
 ## Facing of the cabin door per elevator (toward the nearest room, xz).
 var lift_facing: Array[Vector3] = []
+## Cabin and gates of a hoist that really rides ([InteriorHoist]); {} for normal elevators.
+var hoist: Dictionary = {}
 ## Inner door leaves ([method InteriorLeaves.read]).
 var leaves: Array[Dictionary] = []
 var _inner: ArrayMesh = null
@@ -106,6 +108,8 @@ static func from_scene(
 	m._extra_s.append_array(InteriorStill.surfaces(root, m.key, read))
 	m.lift_parts = InteriorMesh.lift_parts(root)
 	m.lift_facing = LiftFacing.of(root, m.lifts, m._rooms)
+	if not InteriorHoist.layout(m.key).is_empty():
+		m.hoist = InteriorHoist.parts_of(root)
 	if not m._unsplit:
 		m.leaves = InteriorLeaves.read(root)
 	if m._inner != null:

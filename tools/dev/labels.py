@@ -73,7 +73,7 @@ GLOW = {
     "musikbox_": 0.8,
     "flipper_kopf": 0.8,
 }
-GLOW |= {"leinwand_": 1.1, "kino_": 0.9, "flug_": 0.9, "radarbild": 0.9, "film_": 0.35}
+GLOW |= {"leinwand_": 1.1, "kino_": 0.9, "flug_": 0.9, "radarbild": 0.9, "kw_anzeige_": 0.9, "kw_schirm_": 0.9, "kw_tafel_": 0.9, "film_": 0.35}
 BLOCK = re.compile(r"^_subresources=(\{.*?\})$(?=\n\w+/|\n*\Z)", re.M | re.S)
 
 

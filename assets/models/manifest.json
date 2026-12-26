@@ -3900,6 +3900,132 @@
       "sha256": "8d00d3129975629ddb65413a979d9f1eb3b6c74f0af985f4507c9f8cb73fb08c",
       "source_package": "nivocity-kinomoebel"
     },
+    "innen/kraftwerk/kw_abfallfass.glb": {
+      "file": "kw_abfallfass.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9f599f85efedde2f7dc1243ed04bc4dc62ad171ed49a4c527bec9ea034abcab5",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_brennelement_abgebrannt.glb": {
+      "file": "kw_brennelement_abgebrannt.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "8e8f38e200f61a2fabd1f6e75c85288bc459d6d601ed9320c27059cb4b79de02",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_brennelement_benutzt.glb": {
+      "file": "kw_brennelement_benutzt.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "cbbdc1a56305f0445d23089fc7e0157aa17a79c55c17c89942836f94f60e972b",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_brennelement_neu.glb": {
+      "file": "kw_brennelement_neu.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "33ff946865aa378e8231389c1aa0c8dc22709be5068308de2b14d1fe11f08863",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_drehkreuz.glb": {
+      "file": "kw_drehkreuz.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9bc40532ea729d11bfa0c99dac01c08d90e79e6275869efb1281f17b57c56b12",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_kranpult.glb": {
+      "file": "kw_kranpult.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "4a17f827d6c24342c79ed8ef46c8b0b365068d249dfb4c726d25b1763e0ec0b7",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_kuehlpumpe.glb": {
+      "file": "kw_kuehlpumpe.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "57e819d304a87336c1f9aaef8bf1e56e7f03ac826b2f310d351df8794f5efc93",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_leitpult.glb": {
+      "file": "kw_leitpult.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "2052e4f537c264488d9efe1025a49102c8881c7e7a5503025279079d4ed9d64c",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_leitpult_2.glb": {
+      "file": "kw_leitpult_2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "06c02865de69441c1f357f532c2f47188025fcca67d7a523e39df9ba24a09495",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_leitpult_3.glb": {
+      "file": "kw_leitpult_3.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "a833cf753d9a248fb7955a7e41a5d3f76d17436ca73dfacfb1a7c69bd887d22b",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_messschleuse.glb": {
+      "file": "kw_messschleuse.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "b66bf93f54c928166c35979ff44e220f92c70a303e89e2c34ef847d7edc83a2d",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_notstrom.glb": {
+      "file": "kw_notstrom.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "d4f95f626ec579dba531fd41a4a94e904f3f6c7442afc08ebb172c85e2fe24c2",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_schaltschrank.glb": {
+      "file": "kw_schaltschrank.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "547f47e90ca937ebf8115b4c23c25f94debbb70c73b1a10cd1849fd768f911c3",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_schautafel.glb": {
+      "file": "kw_schautafel.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "94e70d230d43133797e0c8262afa28a46de12355a2c886b1d6904efe8e3d0043",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_schichtpult.glb": {
+      "file": "kw_schichtpult.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "f8bc45459af858e7bf26aba8ef3f9c49b638bb7703535456a2850ce15a994539",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_schild.glb": {
+      "file": "kw_schild.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "44e6a8e3b72c942a0fbdd1fb9f15f0f8bcff7e2274619e218ffcc00c057ff400",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_schutzkleidung.glb": {
+      "file": "kw_schutzkleidung.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "66df162600467625079d9edd7199e3d95bd98fafcdae06183af0dc9a5b62de13",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_sirene.glb": {
+      "file": "kw_sirene.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "bbd382de657331a114c2add3bbee3fcb34e6a6c5dee13d0492effb3da6be6871",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_ventilstation.glb": {
+      "file": "kw_ventilstation.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "c98f7e779c9bd59eca3c77e6653942870f3786b636e1956c46198fec391367f6",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_wandtafel.glb": {
+      "file": "kw_wandtafel.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "23f97d8c90e6985273e5841607fc67845dfcf24b03a5c80438adeb5d5caaf104",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
+    "innen/kraftwerk/kw_wasserpumpe.glb": {
+      "file": "kw_wasserpumpe.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "61b35931469a7ebba0303cdb233dfce5c3a3132f1a9a98dc3e28da1c506904c4",
+      "source_package": "nivocity-kraftwerkmoebel"
+    },
     "innen/laden/aktionspalette.glb": {
       "file": "export/laden/aktionspalette.glb",
       "group": "innen/laden",
@@ -10823,6 +10949,72 @@
       "group": "koreatown",
       "sha256": "b0e33eaaeb70f78514a516e8037e5481fe08faa012cc6b00cee253823bac06ab",
       "source_package": "neonpixel-koreatown-cozy"
+    },
+    "kraftwerk/kw_einlauf.glb": {
+      "file": "kw_einlauf.glb",
+      "group": "kraftwerk",
+      "sha256": "b6a3e0648900268926f71a5fb671a7051eeecb804e970259aeddb719bcb88182",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_halle.glb": {
+      "file": "kw_halle.glb",
+      "group": "kraftwerk",
+      "sha256": "d4f02f9daa643253a74531be77cd8f9b79ba274bae9dfeda5bec7d2201e2e375",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_kontrolle.glb": {
+      "file": "kw_kontrolle.glb",
+      "group": "kraftwerk",
+      "sha256": "e0dca0ab6103c72ce1bff7dcc112099e3a58b8ba5017e51e5aa0331474602b0d",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_kuehlturm.glb": {
+      "file": "kw_kuehlturm.glb",
+      "group": "kraftwerk",
+      "sha256": "d553ed80e008e98e4f810f835a079938c04d758b1d6146323c289cfcd9512ba7",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_mauer_ecke.glb": {
+      "file": "kw_mauer_ecke.glb",
+      "group": "kraftwerk",
+      "sha256": "7a1226389e70b4311c36da6621ce3728cca95820df436314aaf4e7050f12bca4",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_mauer_gerade.glb": {
+      "file": "kw_mauer_gerade.glb",
+      "group": "kraftwerk",
+      "sha256": "e0321c22776bf2a569d6f4d87c669d1ff55c2bdb0f39af1e7573580340477d4a",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_reaktor.glb": {
+      "file": "kw_reaktor.glb",
+      "group": "kraftwerk",
+      "sha256": "bfa77a2222e6859e6c3fe5c96eeacfb943fca6933f2de46652509e6a9fc8d766",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_wachturm.glb": {
+      "file": "kw_wachturm.glb",
+      "group": "kraftwerk",
+      "sha256": "a09feb1592395c251f7ae3cb5dbf2ad28e458da74519fdf89cb667cba00d79c6",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_werkstor.glb": {
+      "file": "kw_werkstor.glb",
+      "group": "kraftwerk",
+      "sha256": "1df0d7e6480d244c16a1fde1dd26442c299d26a5b4916592f1eb18d994da8c46",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_zaun_ecke.glb": {
+      "file": "kw_zaun_ecke.glb",
+      "group": "kraftwerk",
+      "sha256": "c8e953f7ea3bc0752304443038b0d2057e8b9143b132e506d3276e6c13b75a6b",
+      "source_package": "nivocity-kraftwerk-cozy"
+    },
+    "kraftwerk/kw_zaun_gerade.glb": {
+      "file": "kw_zaun_gerade.glb",
+      "group": "kraftwerk",
+      "sha256": "d7a30a32e25231459592baced99f8ce902f581f9ba39a5dfc35cd734a3a54acf",
+      "source_package": "nivocity-kraftwerk-cozy"
     },
     "kulturmeile/cafe.glb": {
       "file": "cafe.glb",

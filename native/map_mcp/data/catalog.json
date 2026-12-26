@@ -529,6 +529,17 @@
 					"koreatown/noraebang",
 					"koreatown/pc_bang",
 					"koreatown/wohnturm",
+					"kraftwerk/kw_einlauf",
+					"kraftwerk/kw_halle",
+					"kraftwerk/kw_kontrolle",
+					"kraftwerk/kw_kuehlturm",
+					"kraftwerk/kw_mauer_ecke",
+					"kraftwerk/kw_mauer_gerade",
+					"kraftwerk/kw_reaktor",
+					"kraftwerk/kw_wachturm",
+					"kraftwerk/kw_werkstor",
+					"kraftwerk/kw_zaun_ecke",
+					"kraftwerk/kw_zaun_gerade",
 					"laeden/elektronik",
 					"laeden/friseur",
 					"laeden/kleidung_billig",
@@ -3614,6 +3625,105 @@
 					-6.62,
 					14.0,
 					13.63
+				]
+			},
+			"kraftwerk/kw_einlauf": {
+				"height": 18.08,
+				"rect": [
+					-16.75,
+					-9.5,
+					33.5,
+					18.5
+				]
+			},
+			"kraftwerk/kw_halle": {
+				"height": 18.75,
+				"rect": [
+					-30.25,
+					-14.25,
+					60.75,
+					27.0
+				]
+			},
+			"kraftwerk/kw_kontrolle": {
+				"height": 19.23,
+				"rect": [
+					-15.25,
+					-11.0,
+					30.5,
+					20.25
+				]
+			},
+			"kraftwerk/kw_kuehlturm": {
+				"height": 92.49,
+				"rect": [
+					-35.5,
+					-38.75,
+					71.0,
+					74.25
+				]
+			},
+			"kraftwerk/kw_mauer_ecke": {
+				"height": 6.93,
+				"rect": [
+					-1.25,
+					-1.25,
+					2.5,
+					2.5
+				]
+			},
+			"kraftwerk/kw_mauer_gerade": {
+				"height": 5.0,
+				"rect": [
+					-3.0,
+					-0.75,
+					6.0,
+					1.5
+				]
+			},
+			"kraftwerk/kw_reaktor": {
+				"height": 44.97,
+				"rect": [
+					-22.75,
+					-21.96,
+					45.25,
+					44.46
+				]
+			},
+			"kraftwerk/kw_wachturm": {
+				"height": 15.23,
+				"rect": [
+					-3.5,
+					-3.5,
+					7.0,
+					7.0
+				]
+			},
+			"kraftwerk/kw_werkstor": {
+				"height": 7.5,
+				"rect": [
+					-9.25,
+					-3.43,
+					18.5,
+					6.8
+				]
+			},
+			"kraftwerk/kw_zaun_ecke": {
+				"height": 3.38,
+				"rect": [
+					-0.25,
+					-0.25,
+					0.5,
+					0.5
+				]
+			},
+			"kraftwerk/kw_zaun_gerade": {
+				"height": 3.4,
+				"rect": [
+					-3.0,
+					-0.25,
+					6.0,
+					0.5
 				]
 			},
 			"kulturmeile/cafe": {

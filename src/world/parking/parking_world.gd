@@ -18,6 +18,8 @@ var views: Array[ParkingSiteView] = []
 var native: RefCounted = null
 var solids: SolidWorld = null
 var _stamp := ""
+## Booms that are down elsewhere ([WorksGates]): the solids keep one list.
+var _others := PackedVector3Array()
 var _state: Dictionary = {}
 var _look := 0.0
 
@@ -86,11 +88,17 @@ func _show() -> void:
 		view.show_state(int(s.get("frei", -1)), s.get("schranken", []) as Array)
 
 
+## Pairs of end points of the booms outside the car parks.
+func set_other_booms(ends: PackedVector3Array) -> void:
+	_others = ends
+	_set_booms()
+
+
 ## Cars run into the booms that are down; without news of the server all are open.
 func _set_booms() -> void:
 	if solids == null or native == null:
 		return
-	var ends := PackedVector3Array()
+	var ends := _others.duplicate()
 	for view: ParkingSiteView in views:
 		var up: Array = _state.get(view.site, {}).get("schranken", [])
 		var raw: PackedFloat64Array = native.call(&"gates", view.site)

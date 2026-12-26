@@ -16,6 +16,10 @@ const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"
 ## Groups whose models never block, whatever their footprint.
 const SOFT: Array[String] = ["buesche", "blumen", "gras", "pflanzen", "dachbausatz"]
+## Houses one drives through: cut like a street model, without the booms (they move) and the
+## middle stage (it has them down).
+const GATES: Array[String] = ["kraftwerk/kw_werkstor"]
+const BOOMS: PackedStringArray = ["_schranke_l", "_schranke_r", "_mitte"]
 ## Bridge pier foot ([BridgePierModel]).
 const PIER := "bruecke/fuss"
 const PIER_PATH := BridgePierModel.DIR + "fuss.glb"
@@ -36,7 +40,7 @@ static var _all: Dictionary = {}
 static func wanted(key: String) -> bool:
 	if key == STEAM or PropModels.wall_height(key) > 0.0:  # signs on walls hang above everyone
 		return false
-	if YardModels.has(key) or GROUPS.has(key.get_slice("/", 0)) or key == PIER:
+	if YardModels.has(key) or GROUPS.has(key.get_slice("/", 0)) or key == PIER or GATES.has(key):
 		return true
 	return EXTRA.any(func(part: String) -> bool: return key.contains(part))
 
@@ -64,6 +68,7 @@ static func keys() -> Array[String]:
 	out.append_array(YardModels.YARDS.keys())
 	out.append_array(AirportModels.outlined())
 	out.append_array(HarbourModels.QUAYS)
+	out.append_array(GATES)
 	for group: String in GROUPS + SOFT:
 		for f: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + group):
 			var key := group + "/" + f.get_basename()
@@ -83,6 +88,8 @@ static func cut(key: String) -> PackedFloat32Array:
 	var skip := SKIP.duplicate()
 	if tree:
 		skip.append(CROWN)
+	if GATES.has(key):
+		skip.append_array(BOOMS)
 	var mesh := GlbFlattener.flatten(root, skip, true)
 	root.free()
 	var band := TRUNK if tree else BAND

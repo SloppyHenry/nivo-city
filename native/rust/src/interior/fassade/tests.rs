@@ -159,6 +159,37 @@ fn a_pane_closed_from_outside_and_a_missing_room_are_found() {
 }
 
 #[test]
+fn a_pane_of_its_own_on_the_room_side_is_no_second_window() {
+    let balken = ([-0.75, 1.8125, -3.1], [0.75, 1.9375, -3.0]);
+    let mut b = Bau::neu(0).mit(AUSSEN, balken.0, balken.1);
+    b.glas = kasten([-0.75, 1.25, -3.0], [0.75, 2.5, -2.99]);
+    b.glas
+        .extend(kasten([-0.75, 1.25, -2.76], [0.75, 2.5, -2.75]));
+    let w = b.fenster();
+    assert_eq!(w.len(), 1);
+    assert_eq!(w[0].status, Status::Ok);
+}
+
+#[test]
+fn a_hall_over_two_storeys_has_windows_upstairs() {
+    let mut b = Bau::neu(0);
+    let raum = |e: i64, boden: f64, x: [f64; 2], hoehe: f64| {
+        json!({"etage": e, "typ": "halle", "boden_z": boden, "hoehe_m": hoehe,
+            "x": x, "y": [-2.75, 2.75]})
+    };
+    // The upper storey starts below the pane and has a room only next to it.
+    let raeume = |hoch: f64| {
+        let oben = raum(1, 1.0, [2.0, 2.75], 2.0);
+        Value::from(vec![raum(0, 0.25, [-2.75, 1.5], hoch), oben]).to_string()
+    };
+    b.extras.insert("raeume".into(), json!(raeume(2.75)));
+    assert_eq!(b.fenster()[0].status, Status::Ok);
+    let mut b = Bau::neu(0).mit(INNEN, [-2.75, 1.0, -2.75], [2.75, 1.1, 2.75]);
+    b.extras.insert("raeume".into(), json!(raeume(0.75)));
+    assert_eq!(b.fenster()[0].status, Status::OhneRaum);
+}
+
+#[test]
 fn a_narrow_jamb_is_no_window() {
     let mut b = Bau::neu(0);
     b.glas.extend(kasten([1.5, 1.0, -3.1], [1.75, 2.5, -3.0]));

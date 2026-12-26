@@ -50,6 +50,8 @@ const LEFT_OPEN: PackedStringArray = [
 	"_schranke_einfahrt_r",
 	"_schranke_ausfahrt_l",
 	"_schranke_ausfahrt_r",
+	"_schranke_l",
+	"_schranke_r",
 	"_tuer_treppenhaus_a_l",
 	"_tuer_treppenhaus_a_r",
 	"_tuer_treppenhaus_b_l",

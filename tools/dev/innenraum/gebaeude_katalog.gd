@@ -84,7 +84,9 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	if FURNISH.has(key):
 		out["moebel"] = FURNISH[key]
 	if rooms.length() > 2:
-		out["ganz"] = not str(ex.get("aufzuege", "")).contains("kabine")
+		# The cabin of the cooling tower rides inside one tall room ([InteriorHoist]).
+		var swaps_floors := str(ex.get("aufzuege", "")).contains("kabine")
+		out["ganz"] = _is_works(ex) or not swaps_floors
 		out["tueren"] = _doors(key, root_node, shell)
 		if not _exact_doors(root_node).is_empty():
 			out["hof"] = true
@@ -109,7 +111,7 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 
 
 static func _art(ex: Dictionary) -> String:
-	if ex.has("dienst"):  # fire brigade, police, hospital
+	if _is_works(ex) or ex.has("dienst"):  # fire brigade, police, hospital
 		return "dienst"
 	var use := str(ex.get("nutzung", "wohnen"))
 	if ex.has("nachtleben_json") or use in ["cafe", "diner", "imbiss"]:
@@ -117,6 +119,10 @@ static func _art(ex: Dictionary) -> String:
 	if use in ["supermarkt", "kaufhaus", "galerie", "tankstelle"]:
 		return "laden"
 	return "wohnhaus" if use in ["wohnen", "hotel"] else "dienst"
+
+
+static func _is_works(ex: Dictionary) -> bool:
+	return str(ex.get("gebiet", "")) == "Kraftwerk"
 
 
 func _doors(key: String, root_node: Node3D, shell: Mesh) -> Array:

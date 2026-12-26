@@ -15,6 +15,7 @@ static func build(
 	AirfieldView.refresh(life, placed)
 	HarbourSights.refresh(life, placed)
 	HarbourLights.refresh(life, placed)
+	WorksLights.refresh(life, placed)
 	if life.solids == null:
 		life.solids = SolidWorld.create()
 	var out := life.solids
@@ -41,6 +42,7 @@ static func build(
 		life.citizens.crowd.call(&"set_props", points)
 	ParkingDecks.raise(out, placed)  # last: people do not walk in there
 	ParkingWorld.attach(life, placed)
+	WorksGates.attach(life, placed)
 
 
 ## Same streets with [param placed] (houses changed), or same houses with new streets.

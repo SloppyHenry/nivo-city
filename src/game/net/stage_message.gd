@@ -23,6 +23,7 @@ const ANSWERS: Array[String] = [
 	PULT_STAND,
 	ParkingMessage.PARKEN_STAND,
 	ParkingMessage.PARKEN_UMGESETZT,
+	WorksMessage.WERK_STAND,
 	BoatMessage.LIST,
 ]
 
