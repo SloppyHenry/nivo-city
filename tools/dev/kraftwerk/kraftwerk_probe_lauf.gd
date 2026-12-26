@@ -88,7 +88,8 @@ func _load_room(xf: Transform3D) -> InteriorRoom:
 func _tueren() -> void:
 	await _clock(NIGHT)
 	var catalog := InteriorCatalog.load_file()
-	for n: String in HOUSES:
+	var chosen := Array(OS.get_cmdline_user_args()).filter(HOUSES.has)
+	for n: String in HOUSES if chosen.is_empty() else chosen:
 		var xf := _site(n)
 		var entry := catalog.entry("kraftwerk/kw_" + n)
 		for d: Dictionary in entry.get("tueren", []):
@@ -103,14 +104,16 @@ func _tueren() -> void:
 			var at := _here(xf)
 			var deep := (door - at).dot(out)
 			_check(deep > 1.2, "%s: durch die Tür %s, jetzt %s" % [n, d.get("name", ""), at])
-			_reach(xf, n)
+			if n != "kuehlturm":
+				_reach(xf, n)
 			_modes.avatar.camera.make_current()
 			await _wait(0.6)
 			await _save("innen_" + n)
 
 
 func _reach(xf: Transform3D, n: String) -> void:
-	var flood: RefCounted = (load("res://tools/dev/innenraum/innen_flut.gd") as GDScript).new(0.3)
+	var flood: RefCounted = (load("res://tools/dev/innenraum/innen_flut.gd") as GDScript).new(0.125)
+	flood.set(&"limit", 400000)
 	var home := xf.affine_inverse()
 	var box := BuildingAssets.rect("kraftwerk/kw_" + n)
 	var inside := func(q: Vector3) -> bool:
@@ -122,10 +125,53 @@ func _reach(xf: Transform3D, n: String) -> void:
 	for c: Vector3 in (flood.get(&"cells") as Dictionary).values():
 		var y := snappedf((home * c).y, 1.0)
 		levels[y] = int(levels.get(y, 0)) + 1
+	var top: Vector3 = Vector3.DOWN
+	for c: Vector3 in (flood.get(&"cells") as Dictionary).values():
+		top = home * c if (home * c).y > top.y else top
+	print("  %s höchster Punkt %s" % [n, top])
+	_what_stops(xf, top)
 	var keys := levels.keys()
 	keys.sort()
 	var text := keys.map(func(y: float) -> String: return "%d m: %d" % [y, levels[y]])
-	print("  %s erreichbar (Höhe: Felder zu 0,3 m) %s" % [n, ", ".join(text)])
+	print("  %s erreichbar (Höhe: Felder zu 12 cm) %s" % [n, ", ".join(text)])
+
+
+## What the figure touches a little further on and higher than at [param top].
+func _what_stops(xf: Transform3D, top: Vector3) -> void:
+	var space := _modes.avatar.get_world_3d().direct_space_state
+	var up := PhysicsRayQueryParameters3D.create(
+		xf * (top + Vector3.UP * 0.3), xf * (top + Vector3.UP * 4.0)
+	)
+	up.hit_back_faces = true
+	var roof := space.intersect_ray(up)
+	if not roof.is_empty():
+		var body := roof["collider"] as CollisionObject3D
+		var owner_id := body.shape_find_owner(int(roof["shape"]))
+		var shape := body.shape_owner_get_owner(owner_id) as Node
+		var y: float = (xf.affine_inverse() * roof["position"]).y
+		var faces := ((shape as CollisionShape3D).shape as ConcavePolygonShape3D).get_faces()
+		var f := int(roof["face_index"]) * 3
+		print("    darüber bei %.2f: %s" % [y, faces.slice(f, f + 3)])
+	var ball := SphereShape3D.new()
+	ball.radius = 0.29
+	for d: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = ball
+		q.transform = Transform3D(Basis(), xf * (top + d * 0.3 + Vector3.UP * 0.8))
+		var hits := []
+		for h: Dictionary in space.intersect_shape(q, 6):
+			var node := h["collider"] as Node
+			hits.append("%s/%s" % [node.get_parent().name, node.name])
+		var home := xf.affine_inverse()
+		var at := Array(space.collide_shape(q, 6)).map(
+			func(p: Vector3) -> String: return str((home * p).snappedf(0.01))
+		)
+		var ray := PhysicsRayQueryParameters3D.create(
+			q.transform.origin, q.transform.origin + Vector3.DOWN * 3.0
+		)
+		var ground := space.intersect_ray(ray)
+		var y: Variant = null if ground.is_empty() else (home * ground["position"]).y
+		print("    %s Boden %s trifft %s %s" % [d, y, hits, at.slice(0, 6)])
 
 
 ## Up to the rim and down again, standing in the cabin all the way.
@@ -138,13 +184,30 @@ func _aufzug() -> void:
 		return
 	var hoist := room.lifts[0] as InteriorHoist
 	_check(hoist != null, "Kabine fährt wirklich")
+	var core := _host.server_core()
+	print("  Server kennt %s, Anlage %s" % [core.get_meta(WorksDesk.COUNT, "nichts"), hoist.site])
+	await _walk_to(xf * Vector3(0, 0, -36.0))
+	await _wait(0.5)
+	print("  drin %s, Innenraum %s" % [room.contains(_modes.avatar.position), room.model.inside])
 	_stand(xf, Vector3(0, 1.05, 10.0))
 	await _wait(1.0)
+	print("  drin %s, Figur %s" % [room.contains(_modes.avatar.position), _here(xf)])
 	await _walk_to(xf * Vector3(0, 0, 15.2))
 	await _wait(1.5)
 	for stop: int in [2, 1, 0]:
 		await _walk_to(xf * Vector3(0, 0, 17.25))
+		print("  Figur %s, Raum noch da %s" % [_here(xf), is_instance_valid(hoist)])
+		if not is_instance_valid(hoist):
+			_check(false, "Raum neu geladen, während die Figur darin steht")
+			return
 		_check(hoist.contains(_here(xf)), "in der Kabine %s" % _here(xf))
+		var seen := _host.server_core().record(GameMessage.LOCAL_PLAYER)
+		print(
+			(
+				"  Server sieht %s %.2f, Figur %s"
+				% [seen.position, seen.height, _modes.avatar.position]
+			)
+		)
 		hoist.call_to(stop)
 		var jump := 0.0
 		var last := _modes.avatar.position.y
@@ -193,11 +256,17 @@ func _tor() -> void:
 	await _save("tor_zu")
 	var from := xf * Vector3(5.05, 0, -24)
 	var yaw := xf.basis.get_euler().y
-	drive.own.place(Vector2(from.x, from.z), yaw)
-	_stand(xf, Vector3(7.4, 0, -24))
+	var own := drive.own.position
+	var side := Vector3(cos(drive.own.physics.yaw), 0, -sin(drive.own.physics.yaw)) * 1.9
+	_stand(Transform3D(Basis(), own - side), Vector3.ZERO)
+	await _wait(3.0)
+	print("  Auto %s, einsteigen %s" % [own, _modes.can_enter()])
+	_press(KEY_E)
 	await _wait(2.0)
-	_key(KEY_E)
-	await _wait(1.5)
+	if drive.car != null:
+		_use.client.jump_next = true
+		_modes.put(Vector2(from.x, from.z), yaw, PlayerModeSwitch.Mode.AUTO)
+		await _wait(2.0)
 	var car := drive.car
 	if car == null or _modes.mode != PlayerModeSwitch.Mode.AUTO:
 		_check(false, "im Auto")
@@ -283,7 +352,7 @@ func _zeit() -> void:
 		print(line % [v, full, without, tris, hidden.size()])
 
 
-func _key(code: Key) -> void:
+func _press(code: Key) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventKey.new()
 		event.physical_keycode = code

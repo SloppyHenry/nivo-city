@@ -121,10 +121,12 @@ impl Works {
             return "Diesen Aufzug gibt es nicht";
         };
         let flat = (p[0] - axis[0]).hypot(p[2] - axis[1]);
-        let level = (lift.stops.iter().copied())
-            .chain([lift.pose().y])
-            .any(|y| (y - p[1]).abs() <= REACH_Y);
-        // The comparison is turned around so that a broken position (NaN) is refused as well.
+        // Of a figure on dry land the server knows no height: then the place on the map decides.
+        let level = p[1].is_nan()
+            || (lift.stops.iter().copied())
+                .chain([lift.pose().y])
+                .any(|y| (y - p[1]).abs() <= REACH_Y);
+        // The comparison is turned around so that a broken place (NaN) is refused as well.
         if !(flat <= REACH && level) {
             return "Dafür bist du zu weit weg";
         }
@@ -144,7 +146,8 @@ impl Works {
                 let along = |p: &[f64; 3]| {
                     let q = site.place.local(*p);
                     let beside = (q[0] - boom.at[0]).abs() <= boom.half + BESIDE;
-                    (beside && q[1].abs() < 4.0).then_some((q[2] - boom.at[1]).abs())
+                    (beside && (q[1].is_nan() || q[1].abs() < 4.0))
+                        .then_some((q[2] - boom.at[1]).abs())
                 };
                 let closest =
                     |list: &[[f64; 3]]| list.iter().filter_map(along).fold(f64::INFINITY, f64::min);

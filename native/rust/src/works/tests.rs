@@ -67,6 +67,8 @@ fn only_somebody_at_the_hoist_can_call_it() {
     let at = |y: f64, z: f64| [100.0, 6.0 + y, 50.0 + z];
     assert_eq!(w.call("t", 1, at(1.0, 15.0)), "");
     assert_eq!(w.call("t", 2, at(88.0, 19.0)), "");
+    let dry = [at(1.0, 17.0)[0], f64::NAN, at(1.0, 17.0)[2]];
+    assert_eq!(w.call("t", 0, dry), "", "no height on dry land");
     for bad in [at(1.0, 30.0), at(50.0, 17.0), [f64::NAN, 7.0, 67.0]] {
         assert!(!w.call("t", 1, bad).is_empty());
     }

@@ -8,13 +8,17 @@ const WALL := 0.6
 ## Up to this height one stands on the street, above on a floor or a roof of the house (m).
 const STREET := 2.0
 const HEADS := 2.4
+## A room higher than this is a hall with galleries: there the lid lies on its ceiling (m).
+const HALL := 4.5
 
 
 ## Lid for the house [param bounds] above the heads on its topmost floor: the last one at
 ## [param last] m or a room of [param rooms] far above it (a tower).
 static func lid(bounds: AABB, rooms: Array, last: float) -> PackedVector3Array:
 	for r: Dictionary in rooms:
-		last = maxf(last, float(r.get("boden_z", 0.0)))
+		var high := float(r.get("hoehe_m", 0.0))
+		var up := high - HEADS if high > HALL and not r.get("offen", false) else 0.0
+		last = maxf(last, float(r.get("boden_z", 0.0)) + up)
 	return InteriorBoxes.lid(bounds, last + HEADS)
 
 
@@ -53,14 +57,16 @@ static func outdoors(rooms: Array, p: Vector3) -> bool:
 
 ## [param inner] (model local) and the closed rooms that reach beyond it, such as the bridges of a
 ## pier to its aircraft. Only for a [param model] with open ground in its outline (`hof`): there
-## the list of rooms tells what is inside.
+## the list of rooms tells what is inside. So it does in a tower with a riding cabin
+## ([InteriorHoist]), whose walls belong to the shell; there the open walk on top counts as well.
 static func around(model: InteriorModel, inner: AABB) -> AABB:
 	var out := inner
-	if not bool(model.entry.get("hof", false)):
+	var hoist := not InteriorHoist.layout(model.key).is_empty()
+	if not hoist and not bool(model.entry.get("hof", false)):
 		return out
 	for v: Variant in model.rooms():
 		var r := v as Dictionary
-		if bool(r.get("offen", false)) or not r.has("x") or not r.has("y"):
+		if (bool(r.get("offen", false)) and not hoist) or not r.has("x") or not r.has("y"):
 			continue
 		for i: int in 2:
 			var y := float(r.get("boden_z", 0.0))

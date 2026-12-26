@@ -161,6 +161,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 	if host != null:
 		host.share_mobil(view.net, scene.get_node_or_null("CityLife") as CityLife)
 		ParkingDesk.share(host.server_core(), buildings)
+		WorksDesk.share(host.server_core(), buildings)
 	OwnCar.wire(world, view.net, client)
 
 
