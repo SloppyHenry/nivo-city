@@ -22,7 +22,7 @@ static func auto(mesh: ArrayMesh) -> ArrayMesh:
 	for s: int in mesh.get_surface_count():
 		tool.add_surface(
 			mesh.surface_get_primitive_type(s),
-			mesh.surface_get_arrays(s),
+			indexed(mesh.surface_get_arrays(s)),
 			[],
 			{},
 			mesh.surface_get_material(s),
@@ -30,6 +30,18 @@ static func auto(mesh: ArrayMesh) -> ArrayMesh:
 		)
 	tool.generate_lods(MERGE_ANGLE, SPLIT_ANGLE, [])
 	return tool.get_mesh()
+
+
+## [param arrays] of a triangle surface with equal corners shared: the same picture from fewer
+## vertices. [method ImporterMesh.generate_lods] silently skips surfaces without an index list.
+static func indexed(arrays: Array) -> Array:
+	var had: Variant = arrays[Mesh.ARRAY_INDEX]
+	if had != null and not (had as PackedInt32Array).is_empty():
+		return arrays
+	var tool := SurfaceTool.new()
+	tool.create_from_arrays(arrays)
+	tool.index()
+	return tool.commit_to_arrays()
 
 
 ## Copy of the flattened street model [param near] whose plain surface switches to the coarse

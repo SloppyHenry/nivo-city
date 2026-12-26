@@ -77,3 +77,25 @@ func test_street_models_switch_inside_one_mesh() -> void:
 		)
 	assert_eq(staged, 1, "nur die unbeleuchtete Fläche bekommt die grobe Stufe")
 	root.free()
+
+
+## The generated far stages come without an index list: they must get shared corners and coarser
+## stages all the same, with every triangle in its place.
+func test_far_stage_without_index_gets_stages() -> void:
+	var raw := load(FarMatch.generated("altstadt/haus_hoch")) as ArrayMesh
+	var out := MeshLods.auto(raw)
+	var before := RenderingServer.mesh_get_surface(raw.get_rid(), 0)
+	var after := RenderingServer.mesh_get_surface(out.get_rid(), 0)
+	assert_true(int(before.get("index_count", 0)) == 0, "the file has no index list")
+	assert_true(int(after["vertex_count"]) < int(before["vertex_count"]) * 0.8, "shared corners")
+	assert_true((after.get("lods", []) as Array).size() > 0, "coarser stages")
+	var a := raw.surface_get_arrays(0)
+	var b := out.surface_get_arrays(0)
+	var index: PackedInt32Array = b[Mesh.ARRAY_INDEX]
+	var want: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	assert_true(index.size() == want.size(), "all triangles at full detail")
+	var far_off := 0
+	for i: int in want.size():
+		if want[i].distance_to((b[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index[i]]) > 0.001:
+			far_off += 1
+	assert_true(far_off == 0, "corners in place: %d moved" % far_off)
