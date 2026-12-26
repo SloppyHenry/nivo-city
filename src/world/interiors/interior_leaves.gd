@@ -16,7 +16,7 @@ const PATTERN := (
 const ANY_PATTERN := "(?<!_griff)_tuer_(?:treppe_e(\\d+)|e(\\d+)|(dach$))?"
 const ANGLE := "oeffnen_grad"
 ## Elevator parts ([InteriorLift] shows them); the near stage leaves them out as well.
-const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+_[lr]|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
+const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+(?:_[lr])?|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
 ## Doors of the cinema: between its rooms and of the toilets; its exits and the lift stay shut.
 const CINEMA_PATTERN := "_kino_(?:tuer_\\w+|kabine_\\d+_\\d+)$"
 const SHUT_PATTERN := "_kino_(?:notausgang_\\w+|aufzugtuer_\\w+|aufzug)$"

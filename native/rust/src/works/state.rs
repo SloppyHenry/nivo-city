@@ -1,0 +1,186 @@
+//! All hoists and gates of a map.
+
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+use super::lift::Lift;
+use crate::parking::barrier::Barrier;
+
+/// Someone calls the hoist from this close to its middle (m, on the ground) …
+const REACH: f64 = 5.0;
+/// … standing at most this far from the height of a stop or of the cabin.
+const REACH_Y: f64 = 3.0;
+/// A car this close in front of or behind a boom opens it (m).
+const NEAR: f64 = 9.0;
+/// Room beside the boom that still counts as the lane (m).
+const BESIDE: f64 = 0.6;
+/// Below this distance somebody is under the boom (m): half a car, or a person.
+const UNDER_CAR: f64 = 3.2;
+const UNDER_WALKER: f64 = 1.0;
+const DRIVER: &str = "auto";
+
+#[derive(Clone, Debug, Deserialize)]
+struct RawLift {
+    at: [f64; 2],
+    #[serde(rename = "halte")]
+    stops: Vec<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct RawBoom {
+    at: [f64; 2],
+    #[serde(rename = "breite_m")]
+    width: f64,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Layout {
+    #[serde(default, rename = "aufzug")]
+    lift: Option<RawLift>,
+    #[serde(default, rename = "schranken")]
+    booms: Vec<RawBoom>,
+}
+
+/// Where a model stands: origin and its x and z axes on the ground.
+#[derive(Clone, Copy, Debug, Deserialize)]
+pub struct Place {
+    pub o: [f64; 3],
+    pub x: [f64; 3],
+    pub z: [f64; 3],
+}
+
+impl Place {
+    fn local(&self, p: [f64; 3]) -> [f64; 3] {
+        let d = [p[0] - self.o[0], p[1] - self.o[1], p[2] - self.o[2]];
+        [
+            d[0] * self.x[0] + d[2] * self.x[2],
+            d[1],
+            d[0] * self.z[0] + d[2] * self.z[2],
+        ]
+    }
+}
+
+struct Boom {
+    at: [f64; 2],
+    half: f64,
+    barrier: Barrier,
+}
+
+struct Site {
+    id: String,
+    place: Place,
+    lift: Option<([f64; 2], Lift)>,
+    booms: Vec<Boom>,
+}
+
+#[derive(Default)]
+pub struct Works {
+    sites: Vec<Site>,
+    changed: bool,
+}
+
+impl Works {
+    /// Sites keep their state when they are placed again.
+    pub fn place(&mut self, list: Vec<(String, Layout, Place)>) {
+        let mut old = std::mem::take(&mut self.sites);
+        for (id, layout, place) in list {
+            let kept = old.iter().position(|s| s.id == id);
+            let mut site = match kept {
+                Some(i) => old.swap_remove(i),
+                None => Site {
+                    id,
+                    place,
+                    lift: (layout.lift.filter(|l| !l.stops.is_empty()))
+                        .map(|l| (l.at, Lift::new(l.stops))),
+                    booms: (layout.booms.iter())
+                        .map(|b| Boom {
+                            at: b.at,
+                            half: b.width * 0.5,
+                            barrier: Barrier::default(),
+                        })
+                        .collect(),
+                },
+            };
+            site.place = place;
+            self.sites.push(site);
+        }
+        self.changed = true;
+    }
+
+    pub fn len(&self) -> usize {
+        self.sites.len()
+    }
+
+    /// Empty if it worked, else what to tell the player at `at`.
+    pub fn call(&mut self, id: &str, stop: usize, at: [f64; 3]) -> &'static str {
+        let Some(site) = self.sites.iter_mut().find(|s| s.id == id) else {
+            return "Diesen Aufzug gibt es nicht";
+        };
+        let p = site.place.local(at);
+        let Some((axis, lift)) = site.lift.as_mut() else {
+            return "Diesen Aufzug gibt es nicht";
+        };
+        let flat = (p[0] - axis[0]).hypot(p[2] - axis[1]);
+        let level = (lift.stops.iter().copied())
+            .chain([lift.pose().y])
+            .any(|y| (y - p[1]).abs() <= REACH_Y);
+        // The comparison is turned around so that a broken position (NaN) is refused as well.
+        if !(flat <= REACH && level) {
+            return "Dafür bist du zu weit weg";
+        }
+        if lift.call(stop) {
+            ""
+        } else {
+            "Diesen Halt gibt es nicht"
+        }
+    }
+
+    pub fn step(&mut self, dt: f64, cars: &[[f64; 3]], walkers: &[[f64; 3]]) {
+        for site in &mut self.sites {
+            if let Some((_, lift)) = site.lift.as_mut() {
+                self.changed |= lift.step(dt);
+            }
+            for boom in &mut site.booms {
+                let along = |p: &[f64; 3]| {
+                    let q = site.place.local(*p);
+                    let beside = (q[0] - boom.at[0]).abs() <= boom.half + BESIDE;
+                    (beside && q[1].abs() < 4.0).then_some((q[2] - boom.at[1]).abs())
+                };
+                let closest =
+                    |list: &[[f64; 3]]| list.iter().filter_map(along).fold(f64::INFINITY, f64::min);
+                let car = closest(cars);
+                let under = car <= UNDER_CAR || closest(walkers) <= UNDER_WALKER;
+                let was = boom.barrier.wants_open();
+                if car <= NEAR {
+                    boom.barrier.open_for(DRIVER);
+                } else {
+                    boom.barrier.passed(DRIVER);
+                }
+                boom.barrier.step(dt, under);
+                self.changed |= was != boom.barrier.wants_open();
+            }
+        }
+    }
+
+    pub fn take_changed(&mut self) -> bool {
+        std::mem::take(&mut self.changed)
+    }
+
+    /// `[{id, von, nach, seit, schranken: [1 = up]}]`; `seit` = seconds since the ride began.
+    pub fn view(&self) -> Value {
+        (self.sites.iter())
+            .map(|s| {
+                let (from, to, t) = s
+                    .lift
+                    .as_ref()
+                    .map_or((0, 0, 0.0), |(_, l)| (l.from, l.to, l.t));
+                let up: Vec<i64> = s
+                    .booms
+                    .iter()
+                    .map(|b| i64::from(b.barrier.wants_open()))
+                    .collect();
+                json!({ "id": s.id, "von": from, "nach": to, "seit": t, "schranken": up })
+            })
+            .collect()
+    }
+}

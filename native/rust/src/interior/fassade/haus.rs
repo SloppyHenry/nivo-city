@@ -18,7 +18,9 @@ pub const MOEBEL: u8 = 2;
 /// The colour of a face is stored above its part.
 const FARBE: u8 = 4;
 /// Far stages, snow, lettering, lamps and moving leaves are no part of a wall.
-const OHNE: [&str; 17] = [
+const OHNE: [&str; 18] = [
+    // Dark plates behind unlit panes: part of the city shell, gone when the figure is inside.
+    "_blenden",
     "_fern",
     "_mitte",
     "_schnee",
@@ -47,6 +49,8 @@ pub struct Raum {
     /// x0, z0, x1, z1.
     pub rect: [f64; 4],
     pub boden: f64,
+    /// Clear height, if the house names it (`hoehe_m`).
+    pub hoehe: Option<f64>,
     /// Only a bay of a room listed before.
     pub nische: bool,
 }
@@ -164,6 +168,21 @@ impl Haus {
         })
     }
 
+    /// Room of a storey below that reaches up to `p`: a hall over two storeys, or a roof light
+    /// that is open down into its room.
+    pub fn hoher_raum(&self, p: V3) -> Option<&Raum> {
+        self.raeume.iter().find(|r| {
+            let [x0, z0, x1, z1] = r.rect;
+            let decke = r.boden + r.hoehe.unwrap_or(0.0);
+            r.hoehe.is_some()
+                && p[1] >= r.boden
+                && (x0..x1).contains(&p[0])
+                && (z0..z1).contains(&p[2])
+                && (p[1] < decke
+                    || self.wand(p, [0.0, -1.0, 0.0], p[1] - decke + 0.3).0 > p[1] - decke + 0.25)
+        })
+    }
+
     pub fn etage(&self, y: f64) -> usize {
         self.boeden.iter().rposition(|b| y >= b - 0.13).unwrap_or(0)
     }
@@ -194,6 +213,7 @@ impl Haus {
                 einheit: text("einheit"),
                 rect: [x.0.min(x.1), -y.0.max(y.1), x.0.max(x.1), -y.0.min(y.1)],
                 boden,
+                hoehe: d["hoehe_m"].as_f64(),
                 nische: d["nische"].as_bool().unwrap_or(false),
             };
             roh.push((etage, raum));

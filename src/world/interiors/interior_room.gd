@@ -224,6 +224,14 @@ func lift_count() -> int:
 
 ## Put the cabins (built once) on the floor of the current floor level.
 func _place_lifts() -> void:
+	if not model.hoist.is_empty():
+		if lifts.is_empty():
+			var hoist := InteriorHoist.new()
+			hoist.name = "Aufzug1"
+			hoist.set_up(model.key, model.hoist, str(model.entry.get("art", "")))
+			lifts.append(hoist)
+			add_child(hoist)
+		return
 	if lifts.is_empty():
 		for i: int in model.lifts.size():
 			var lift := InteriorLift.new()
@@ -246,6 +254,8 @@ func _place_lifts() -> void:
 ## Cabin floor per elevator on this floor (we don't build the cabins themselves;
 ## without a slab the shaft would be a hole).
 func _add_lift_floors(body: StaticBody3D) -> void:
+	if not model.hoist.is_empty():  # its cabin has a floor of its own
+		return
 	for l: Vector3 in model.lifts:
 		var plate := CollisionShape3D.new()
 		var box := BoxShape3D.new()

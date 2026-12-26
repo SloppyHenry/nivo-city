@@ -20,6 +20,7 @@ const FOLDERS: PackedStringArray = [
 	"flughafen",
 	"gewerbe",
 	"haushalt",
+	"kraftwerk",
 ]
 ## Pieces from outdoors that stand in houses, car parks and their yards.
 const OUTDOOR_ROOT := "res://assets/models/"

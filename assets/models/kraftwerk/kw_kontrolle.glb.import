@@ -1,0 +1,189 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://dh4akgba1oppt"
+path="res://.godot/imported/kw_kontrolle.glb-9e49eedd757e5ff5454f14f405b2b970.scn"
+
+[deps]
+
+source_file="res://assets/models/kraftwerk/kw_kontrolle.glb"
+dest_files=["res://.godot/imported/kw_kontrolle.glb-9e49eedd757e5ff5454f14f405b2b970.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"vx_flaeche_alt_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/alt_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/alt_boden_linoleum.tres"
+},
+"vx_flaeche_bad_boden_sechseck": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_sechseck.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_sechseck.tres"
+},
+"vx_flaeche_bad_boden_terrazzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_terrazzo.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_terrazzo.tres"
+},
+"vx_flaeche_bad_borte_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_borte_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_borte_petrol.tres"
+},
+"vx_flaeche_bad_wand_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_petrol.tres"
+},
+"vx_flaeche_boden_dielen_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_dielen_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_dielen_eiche.tres"
+},
+"vx_flaeche_buero_decke_raster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_decke_raster.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_decke_raster.tres"
+},
+"vx_flaeche_buero_teppich_blau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_teppich_blau.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_teppich_blau.tres"
+},
+"vx_flaeche_buero_teppich_grau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_teppich_grau.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_teppich_grau.tres"
+},
+"vx_flaeche_buero_wand_akustik": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_wand_akustik.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_wand_akustik.tres"
+},
+"vx_flaeche_buero_wand_raufaser": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_wand_raufaser.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_wand_raufaser.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_klinik_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/klinik_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/klinik_boden_linoleum.tres"
+},
+"vx_flaeche_kueche_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres"
+},
+"vx_flaeche_kueche_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_putz.tres"
+},
+"vx_flaeche_kueche_wand_creme": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_wand_creme.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_wand_creme.tres"
+},
+"vx_flaeche_kw_halle_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_halle_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_halle_boden.tres"
+},
+"vx_flaeche_kw_halle_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_halle_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_halle_wand.tres"
+},
+"vx_flaeche_kw_leitwarte_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_leitwarte_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_leitwarte_boden.tres"
+},
+"vx_flaeche_kw_leitwarte_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_leitwarte_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_leitwarte_wand.tres"
+},
+"vx_flaeche_kw_schleuse_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_schleuse_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_schleuse_wand.tres"
+},
+"vx_flaeche_laden_wand_lamellen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_lamellen.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_lamellen.tres"
+},
+"vx_flaeche_laden_wand_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_putz.tres"
+},
+"vx_flaeche_lager_boden_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_boden_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_boden_beton.tres"
+},
+"vx_flaeche_lager_wand_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_wand_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_wand_beton.tres"
+},
+"vx_flaeche_lobby_boden_band": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lobby_boden_band.tres",
+"use_external/path": "res://assets/materials/surfaces/lobby_boden_band.tres"
+},
+"vx_flaeche_wohn_paneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_paneel.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_paneel.tres"
+},
+"vx_flaeche_wohn_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_putz.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

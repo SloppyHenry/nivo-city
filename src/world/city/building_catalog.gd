@@ -153,6 +153,7 @@ const CATEGORY_OF_GROUP := {
 	"justiz": "Öffentlich",
 	"wachen": "Öffentlich",
 	"flughafen": "Öffentlich",
+	"kraftwerk": "Industrie",
 	"fahrzeughandel": "Gewerbe",
 	"nachtleben": "Gewerbe",
 	ParkingModels.GROUP: ParkingModels.CATEGORY,
