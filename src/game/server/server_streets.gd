@@ -29,7 +29,7 @@ static func create(plan_path: String, terrain := true) -> ServerStreets:
 	var map := MapSource.map_for(plan_path)
 	if terrain and map != null and not map.terrain.is_empty():
 		out._follow(map)
-	var key := PlanCache.key_for(plan_path) + str(out.is_lifted())
+	var key := PlanCache.street_key(plan_path) + str(out.is_lifted())
 	if not out._decode(PlanCache.read(PlanCache.active_map(), key, KIND)):
 		out._build()
 		PlanCache.write(PlanCache.active_map(), key, out._encode(), KIND)

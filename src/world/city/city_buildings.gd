@@ -12,10 +12,8 @@ const ISLAND_FAR := 2.0
 const FERN := "_fern"
 ## Cell edge (m) for shared MultiMeshes: view distance and culling act per cell.
 const CELL := 120.0
-## This many stacks per progress report.
-const BATCHES_PER_REPORT := 150
-## Half width of the building-free strip around a track (m).
-const TRACK_CLEAR := 4.0
+const BATCHES_PER_REPORT := 150  # stacks per progress report
+const TRACK_CLEAR := 4.0  # half width of the building-free strip around a track (m)
 
 ## After [method build]: placements, kit, fence lines, screens (game only), island roots, LOD.
 var placements: Array[GlbPlacement] = []
@@ -24,6 +22,8 @@ var fences: Array[PackedVector2Array] = []
 var ground: CityGround = null
 var clips: BroadwayClips = null
 var islands: Array[Node3D] = []
+## File with a finished plan ([method CityPlan.load_ready]); empty = the active map is planned.
+var ready_plan := ""
 var _lod := LodSwitch.new()
 
 ## The game also reads the map's building and planting data.
@@ -61,7 +61,7 @@ func build() -> void:
 	clips = BroadwayClips.new()
 	add_child(clips)
 	var t0 := Time.get_ticks_msec()
-	var result := CityPlan.load_or_plan(PLAN)
+	var result := CityPlan.load_or_plan(PLAN, true, ready_plan)
 	placements = result.placements
 	kit = result.kit
 	fences = result.fences

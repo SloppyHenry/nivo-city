@@ -67,3 +67,46 @@ func test_key_is_stable_and_nonempty() -> void:
 	var k1 := PlanCache.key_for(CityBuildings.PLAN)
 	assert_eq(k1.length(), 64)
 	assert_eq(k1, PlanCache.key_for(CityBuildings.PLAN))
+
+
+## Houses, plants and names leave the streets' key alone; a moved node changes it.
+func test_street_key_follows_streets_only() -> void:
+	var map := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var before := MapSource.active_dir
+	MapSource.active_dir = "user://karten/_test_street_key"
+	assert_true(MapStore.save_map(map, MapSource.active_dir))
+	var city := PlanCache.key_for(CityBuildings.PLAN)
+	var streets := PlanCache.street_key(CityBuildings.PLAN)
+	map.building_seed += 1
+	map.start_seed += 1
+	assert_true(MapStore.save_map(map, MapSource.active_dir))
+	assert_true(PlanCache.key_for(CityBuildings.PLAN) != city)
+	assert_eq(PlanCache.street_key(CityBuildings.PLAN), streets)
+	map.nodes[0]["x"] = float(map.nodes[0]["x"]) + 0.5
+	assert_true(MapStore.save_map(map, MapSource.active_dir))
+	assert_true(PlanCache.street_key(CityBuildings.PLAN) != streets)
+	DirAccess.remove_absolute(MapSource.active_dir.path_join(MapData.FILE))
+	DirAccess.remove_absolute(MapSource.active_dir)
+	MapSource.active_dir = before
+
+
+## The city's cache notes every model it placed, and a changed one makes it stale.
+func test_models_of_a_plan_are_checked() -> void:
+	ModelUse.begin()
+	assert_true(BuildingAssets.exists("wolkenkratzer/" + _tower()))
+	BuildingMeta.lettering("gibt/es_nicht")
+	var used := ModelUse.finish()
+	assert_eq(used.size(), 2)
+	assert_true(ModelUse.is_current(used))
+	used["gibt/es_nicht"] = 1
+	assert_false(ModelUse.is_current(used), "ein neues Modell plant neu")
+	assert_false(ModelUse.is_current(null))
+	BuildingAssets.exists("wolkenkratzer/" + _tower())
+	assert_eq(ModelUse.finish().size(), 0, "außerhalb eines Laufs wird nichts notiert")
+
+
+func _tower() -> String:
+	for key: String in BuildingMeta.keys():
+		if key.begins_with("wolkenkratzer/"):
+			return key.get_file()
+	return ""

@@ -11,20 +11,47 @@ var ground := CityGround.new()
 var from_cache: bool = false
 
 
-## Loads or plans. [use_cache] false forces replanning (without saving).
-static func load_or_plan(plan_path: String, use_cache: bool = true) -> CityPlan:
+## Loads or plans. [use_cache] false forces replanning (without saving); [param ready] is a
+## file with a finished plan ([method load_ready]) that goes first.
+static func load_or_plan(plan_path: String, use_cache: bool = true, ready: String = "") -> CityPlan:
+	var given := load_ready(ready) if not ready.is_empty() else null
+	return given if given != null else _cached_or_new(plan_path, use_cache)
+
+
+static func _cached_or_new(plan_path: String, use_cache: bool) -> CityPlan:
 	var map_name := MapSource.active_dir.get_file()
 	if map_name.is_empty():
 		map_name = "neontal"
 	var key := PlanCache.key_for(plan_path) if use_cache else ""
 	if use_cache:
-		var hit := _decode(PlanCache.read(map_name, key))
+		var data := PlanCache.read(map_name, key)
+		var hit := _decode(data) if ModelUse.is_current(data.get("m")) else null
 		if hit != null:
 			return hit
+	ModelUse.begin()
 	var plan := plan_fresh(plan_path)
-	if use_cache and not PlanCache.write(map_name, key, plan._encode()):
-		push_warning("CityPlan: Cache nicht schreibbar")
+	var models := ModelUse.finish()
+	if use_cache:
+		var fresh := plan._encode()
+		fresh["m"] = models
+		if not PlanCache.write(map_name, key, fresh):
+			push_warning("CityPlan: Cache nicht schreibbar")
 	return plan
+
+
+## Finished plan from [param file] (JSON with "plan"); null if it is missing or outdated.
+## Models that no longer exist are left out.
+static func load_ready(file: String) -> CityPlan:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not raw is Dictionary:
+		return null
+	var data: Variant = Marshalls.base64_to_variant(str((raw as Dictionary).get("plan", "")))
+	var out := _decode(data as Dictionary) if data is Dictionary else null
+	if out != null:
+		var there := func(p: GlbPlacement) -> bool: return ResourceLoader.exists(p.path())
+		out.placements.assign(out.placements.filter(there))
+		out.kit.assign(out.kit.filter(there))
+	return out
 
 
 ## Plans without the cache.

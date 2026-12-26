@@ -2,7 +2,7 @@ class_name StreetMeshCache
 extends RefCounted
 ## Disk cache per map for the street graph, street surfaces (mesher +
 ## markings) and lamp layout.
-## Key as in [PlanCache] (map, plan files, street source code);
+## Key: [method PlanCache.street_key] (street part of the map, plan files);
 ## on a hit the expensive meshing is skipped on a warm start.
 
 const KIND := "streets"
@@ -28,7 +28,7 @@ const NAMES: Array[String] = [
 static func load_or_build(
 	plan: StreetPlanData, plan_path: String, ground: GroundHeight
 ) -> Dictionary:
-	var key := PlanCache.key_for(plan_path)
+	var key := PlanCache.street_key(plan_path)
 	var hit := _decode(PlanCache.read(PlanCache.active_map(), key, KIND))
 	if not hit.is_empty():
 		return hit

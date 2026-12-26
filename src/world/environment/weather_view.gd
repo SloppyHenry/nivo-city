@@ -79,6 +79,8 @@ var _caps := SnowCapSwitch.new()
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	SnowCapQueue.on_demand = true
+	SnowCapQueue.wanted = false
 	add_child(_trails)
 	add_child(_shelter)
 	add_child(waves)
@@ -100,6 +102,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	SnowCapSwitch.shown = true
+	SnowCapQueue.on_demand = false
+	SnowCapQueue.wanted = true
 
 
 func _process(delta: float) -> void:
@@ -177,6 +181,9 @@ func _apply() -> void:
 	)
 	_trails.cover = float(now["schneedecke"])
 	_trails.snowfall = float(now["schnee"])
+	if snow_now > SnowCapQueue.FIRST_FLAKES:
+		SnowCapQueue.wanted = true  # stays on: it may snow again
+	SnowCapQueue.pump()
 	if is_inside_tree():
 		var all := get_tree().get_nodes_in_group.bind(SnowCapSwitch.GROUP)
 		_caps.update(float(now["schneedecke"]), all)

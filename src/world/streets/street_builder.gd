@@ -120,7 +120,8 @@ func _add(label: String, surf: StreetMesher.Surface, mat: Material) -> void:
 					bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					inst.add_child(bank)
 					SnowCapSwitch.add(bank),
-			SnowCaps.BANK
+			SnowCaps.BANK,
+			inst
 		)
 
 

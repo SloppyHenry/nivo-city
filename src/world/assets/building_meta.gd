@@ -34,11 +34,18 @@ static func keys() -> Array:
 
 ## Whether [param key] carries its own lettering; false if unknown.
 static func lettering(key: String) -> bool:
+	ModelUse.note(key)
 	return bool((_all().get(key, {}) as Dictionary).get("schrift", false))
 
 
 ## The stored record of [param key] as it is; {} if unknown ([BuildingPlaces] reads its part).
 static func record_of(key: String) -> Dictionary:
+	ModelUse.note(key)
+	return _all().get(key, {})
+
+
+## Like [method record_of], without counting as a use ([ModelUse]).
+static func stored(key: String) -> Dictionary:
 	return _all().get(key, {})
 
 

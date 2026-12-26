@@ -84,6 +84,7 @@ static func path(key: String) -> String:
 
 ## Whether the model can be planned with: its GLB is there or [BuildingMeta] knows it.
 static func exists(key: String) -> bool:
+	ModelUse.note(key)
 	return ResourceLoader.exists(path(key)) or BuildingMeta.has(key)
 
 
@@ -95,6 +96,7 @@ static func aabb(key: String) -> AABB:
 ## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
 ## or the fixed one of [PlanRects], [AirportModels] or [HarbourModels].
 static func rect(key: String) -> Rect2:
+	ModelUse.note(key)
 	if PlanRects.has(key):
 		return PlanRects.of(key)
 	if AirportModels.WALLS.has(key):
@@ -173,6 +175,7 @@ static func _mean_color(mesh: ArrayMesh) -> Color:
 
 
 static func _entry(key: String) -> Dictionary:
+	ModelUse.note(key)
 	if not _cache.has(key):
 		var glb := ResourceLoader.exists(path(key))
 		_cache[key] = _load(key) if glb or not BuildingMeta.has(key) else _meta_only(key)

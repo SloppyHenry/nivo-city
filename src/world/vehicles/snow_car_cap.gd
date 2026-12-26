@@ -37,7 +37,8 @@ static func attach(car: Node3D, body: Mesh, far_m: float, parked := false) -> vo
 			car.add_child(cap)
 			cap.set_instance_shader_parameter(&"snow_keep", cap.keep)
 			SnowCapSwitch.add(cap),
-		SnowCaps.VEHICLE
+		SnowCaps.VEHICLE,
+		car
 	)
 
 
@@ -58,7 +59,8 @@ static func attach_merged(cell: Node3D, parts: Array, far_m: float) -> void:
 				left[0] -= 1
 				if left[0] == 0 and is_instance_valid(cell):
 					_merge_into(cell, parts, caps, far_m),
-			SnowCaps.VEHICLE
+			SnowCaps.VEHICLE,
+			cell
 		)
 
 
