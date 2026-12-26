@@ -86,6 +86,8 @@ func poll() -> void:
 	flush(tiles.keys())
 	for mi: MeshInstance3D in _originals:
 		mi.visible = false
+		if mi.name != BoatDecks.RAIL_MARK:  # the boats read it later
+			mi.mesh = null  # the cells hold the same surfaces, a big map saves 200 MB
 	_originals.clear()
 	_ready_flag = true
 

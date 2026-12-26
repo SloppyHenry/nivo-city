@@ -69,6 +69,12 @@ func _ready() -> void:
 	DistrictAmbience.attach(self)
 
 
+## The next scene shows other houses: the models of this city (gigabytes on a big map) go.
+func _exit_tree() -> void:
+	BuildingAssets.clear_cache()
+	SnowCapQueue.forget()
+
+
 ## Put lamps, traffic lights, furniture and signs onto the finished street network.
 func _build_life() -> void:
 	var scene: Node3D = $PixelViewport/SubViewport/Scene3D

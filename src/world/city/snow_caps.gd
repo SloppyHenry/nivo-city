@@ -36,61 +36,15 @@ const PLANT := 2
 const BANK := 3
 const PROP := 4
 
-static var _cache: Dictionary = {}
-## Main-thread time spent on caps since start (µs), for the load report.
-static var build_usec := 0
-static var _waiting: Dictionary = {}
-## Running worker tasks by the ids of [member _waiting].
-static var _tasks: Dictionary = {}
 
-
-## True while worker threads are still building snow cap meshes.
+## True while snow cap meshes are still being built.
 static func is_busy() -> bool:
-	return not _waiting.is_empty()
+	return SnowCapQueue.is_busy()
 
 
-## Calls [param done] with the cap mesh of [param mesh] (null if it has no
-## snowy faces; callers check). The caps are built on a worker thread, so loading does not
-## wait for them; they appear a moment later. Cached per mesh.
-## [param mode]: [constant BUILDING], [constant VEHICLE] or [constant PLANT].
+## Calls [param done] with the cap mesh of [param mesh], see [method SnowCapQueue.request].
 static func request(mesh: Mesh, done: Callable, mode := BUILDING) -> void:
-	if mesh == null:
-		return
-	var id := mesh.get_instance_id() * 4 + mode
-	if _cache.has(id):
-		done.call(_cache[id])
-		return
-	if _waiting.has(id):
-		(_waiting[id] as Array).append(done)
-		return
-	_waiting[id] = [done]
-	var t0 := Time.get_ticks_usec()
-	var surfaces: Array = []
-	for s: int in mesh.get_surface_count():
-		surfaces.append(mesh.surface_get_arrays(s))
-	build_usec += Time.get_ticks_usec() - t0
-	_tasks[id] = WorkerThreadPool.add_task(
-		func() -> void:
-			var arrays := build_arrays(surfaces, mode)
-			(func() -> void: _finish(id, arrays, mode)).call_deferred()
-	)
-
-
-static func _finish(id: int, arrays: Array, mode: int) -> void:
-	# The pool keeps a task with everything it holds (here the copied mesh data, over 1 GB for a
-	# city) until someone waits for it.
-	if _tasks.has(id):
-		WorkerThreadPool.wait_for_task_completion(int(_tasks[id]))
-		_tasks.erase(id)
-	var caps: ArrayMesh = null
-	if not arrays.is_empty():
-		caps = _to_mesh(arrays, SnowCapMaterials.for_mode(mode))
-	_cache[id] = caps
-	var calls: Array = _waiting.get(id, [])
-	_waiting.erase(id)
-	for c: Callable in calls:
-		if c.is_valid():
-			c.call(caps)
+	SnowCapQueue.request(mesh, done, mode)
 
 
 ## Synchronous variant (small meshes).

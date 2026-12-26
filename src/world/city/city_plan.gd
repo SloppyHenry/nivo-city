@@ -27,6 +27,21 @@ static func load_or_plan(plan_path: String, use_cache: bool = true) -> CityPlan:
 	return plan
 
 
+## Finished plan from [param file] (JSON with "plan"); null if it is missing or outdated.
+## Models that no longer exist are left out.
+static func load_ready(file: String) -> CityPlan:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not raw is Dictionary:
+		return null
+	var data: Variant = Marshalls.base64_to_variant(str((raw as Dictionary).get("plan", "")))
+	var out := _decode(data as Dictionary) if data is Dictionary else null
+	if out != null:
+		var there := func(p: GlbPlacement) -> bool: return ResourceLoader.exists(p.path())
+		out.placements.assign(out.placements.filter(there))
+		out.kit.assign(out.kit.filter(there))
+	return out
+
+
 ## Plans without the cache.
 static func plan_fresh(plan_path: String) -> CityPlan:
 	var out := CityPlan.new()

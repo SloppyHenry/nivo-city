@@ -108,5 +108,7 @@ static func _footprint() -> int:
 	OS.execute("footprint", ["-f", "bytes", "-p", str(OS.get_process_id())], out)
 	for line: String in str(out[0]).split("\n"):
 		if line.contains("Footprint:"):
-			return int(line.get_slice("Footprint:", 1).strip_edges().get_slice(" ", 0).to_int() / 1048576)
+			return int(
+				line.get_slice("Footprint:", 1).strip_edges().get_slice(" ", 0).to_int() / 1048576
+			)
 	return -1
