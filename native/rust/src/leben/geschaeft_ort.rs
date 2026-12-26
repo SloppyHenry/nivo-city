@@ -26,6 +26,8 @@ const HAEUSER: [Kind; 7] = [
     Kind::Bar,
     Kind::Club,
 ];
+/// Fenced works: no shop and no vending machine moves in, however few houses a map has.
+const WERKE: &str = "kraftwerk/";
 /// Smallest sales room (m²) of a free shop room for kinds without a building of their own.
 const LADENLOKAL_M2: f64 = 14.0;
 /// Rounds in which the special shops pick free shop rooms.
@@ -161,7 +163,12 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     // Pubs and clubs sell at their own counters and take no other shop.
     let nachts = |i: &usize| nightlife::house(&g[*i].modell).is_some();
     let mut reihe: Vec<usize> = (0..g.len())
-        .filter(|i| da(i) && !nachts(i) && classify(&g[*i].modell).is_some())
+        .filter(|i| {
+            da(i)
+                && !nachts(i)
+                && !g[*i].modell.starts_with(WERKE)
+                && classify(&g[*i].modell).is_some()
+        })
         .collect();
     reihe.sort_by(|&a, &b| {
         (g[a].modell.as_str(), g[a].x, g[a].z)

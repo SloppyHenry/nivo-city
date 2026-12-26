@@ -1,14 +1,10 @@
-extends "res://tools/dev/npc/nacht_haeuser_lauf.gd"
+extends "res://tools/dev/kraftwerk/kraftwerk_lauf.gd"
 ## Sequence for [code]kraftwerk_probe.gd[/code].
 
-const OUT := "res://.tmp/shots/kraftwerk/"
 const PARTS: Array[String] = ["fenster", "tueren", "aufzug", "tor", "bilder", "zeit"]
 const HOUSES: Array[String] = [
 	"reaktor", "kontrolle", "halle", "einlauf", "wachturm", "werkstor", "kuehlturm"
 ]
-## Seconds of the clock (a day starts at 21:00, 1 h = 60 s).
-const NIGHT := 150.0
-const NOON := 930.0
 const FLOOR_CELLS := 120
 
 var _only: Array = []
@@ -32,56 +28,6 @@ func start() -> void:
 			print("== " + part)
 			await call("_" + part)
 	print("KRAFTWERK ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
-
-
-func _site(model: String) -> Transform3D:
-	var world := get_tree().current_scene
-	var city := world.get_node("PixelViewport/SubViewport/Scene3D/Buildings") as CityBuildings
-	for p: GlbPlacement in city.placements:
-		if p.model in ["kw_" + model, model]:
-			return p.transform
-	_check(false, model + " steht auf der Karte")
-	return Transform3D.IDENTITY
-
-
-func _clock(seconds: float) -> void:
-	_host.server_core().clock.seconds = seconds
-	await _wait(8.0)
-
-
-func _stand(xf: Transform3D, at: Vector3) -> void:
-	var p := xf * at
-	_use.client.jump_next = true
-	_modes.avatar.position.y = p.y
-	_modes.avatar.place(Vector2(p.x, p.z), xf.basis.get_euler().y)
-	_modes.avatar.position.y = p.y
-
-
-func _here(xf: Transform3D) -> Vector3:
-	return xf.affine_inverse() * _modes.avatar.position
-
-
-func _room(xf: Transform3D) -> InteriorRoom:
-	var s := _use.life.streamer
-	for i: int in s.site_count():
-		if s.site_transform(i).origin.distance_to(xf.origin) < 1.0:
-			return s.room_of(i)
-	return null
-
-
-## In front of the first door until the room is there (rooms are only loaded near a door).
-func _arrive(xf: Transform3D, key: String) -> InteriorRoom:
-	var door: Dictionary = InteriorCatalog.load_file().entry(key)["tueren"][0]
-	_stand(xf, (door["pos"] as Vector3) + (door["richtung"] as Vector3) * 2.0)
-	return await _load_room(xf)
-
-
-func _load_room(xf: Transform3D) -> InteriorRoom:
-	var from := Time.get_ticks_msec()
-	while _room(xf) == null and Time.get_ticks_msec() - from < 60000:
-		await get_tree().process_frame
-	await _wait(5.0)
-	return _room(xf)
 
 
 ## In at every door, then how much of the floor one can reach from there.
@@ -132,49 +78,10 @@ func _reach(xf: Transform3D, n: String) -> void:
 	for c: Vector3 in (flood.get(&"cells") as Dictionary).values():
 		top = home * c if (home * c).y > top.y else top
 	print("  %s höchster Punkt %s" % [n, top])
-	_what_stops(xf, top)
 	var keys := levels.keys()
 	keys.sort()
 	var text := keys.map(func(y: float) -> String: return "%d m: %d" % [y, levels[y]])
 	print("  %s erreichbar (Höhe: Felder zu 12 cm) %s" % [n, ", ".join(text)])
-
-
-## What the figure touches a little further on and higher than at [param top].
-func _what_stops(xf: Transform3D, top: Vector3) -> void:
-	var space := _modes.avatar.get_world_3d().direct_space_state
-	var up := PhysicsRayQueryParameters3D.create(
-		xf * (top + Vector3.UP * 0.3), xf * (top + Vector3.UP * 4.0)
-	)
-	up.hit_back_faces = true
-	var roof := space.intersect_ray(up)
-	if not roof.is_empty():
-		var body := roof["collider"] as CollisionObject3D
-		var owner_id := body.shape_find_owner(int(roof["shape"]))
-		var shape := body.shape_owner_get_owner(owner_id) as Node
-		var y: float = (xf.affine_inverse() * roof["position"]).y
-		var faces := ((shape as CollisionShape3D).shape as ConcavePolygonShape3D).get_faces()
-		var f := int(roof["face_index"]) * 3
-		print("    darüber bei %.2f: %s" % [y, faces.slice(f, f + 3)])
-	var ball := SphereShape3D.new()
-	ball.radius = 0.29
-	for d: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-		var q := PhysicsShapeQueryParameters3D.new()
-		q.shape = ball
-		q.transform = Transform3D(Basis(), xf * (top + d * 0.3 + Vector3.UP * 0.8))
-		var hits := []
-		for h: Dictionary in space.intersect_shape(q, 6):
-			var node := h["collider"] as Node
-			hits.append("%s/%s" % [node.get_parent().name, node.name])
-		var home := xf.affine_inverse()
-		var at := Array(space.collide_shape(q, 6)).map(
-			func(p: Vector3) -> String: return str((home * p).snappedf(0.01))
-		)
-		var ray := PhysicsRayQueryParameters3D.create(
-			q.transform.origin, q.transform.origin + Vector3.DOWN * 3.0
-		)
-		var ground := space.intersect_ray(ray)
-		var y: Variant = null if ground.is_empty() else (home * ground["position"]).y
-		print("    %s Boden %s trifft %s %s" % [d, y, hits, at.slice(0, 6)])
 
 
 ## Up to the rim and down again, standing in the cabin all the way.
@@ -253,6 +160,10 @@ func _tor() -> void:
 	if gates == null or gates.gates.is_empty():
 		return
 	var booms: Array[ParkingBoom] = gates.gates[0]["booms"]
+	var hall := _site("reaktor")
+	_look(hall * Vector3(18.0, 2, -14), hall * Vector3(19.5, 3, -8))
+	await _wait(4.0)
+	await _save("tuer_reaktor")
 	_look(xf * Vector3(14, 6, -20), xf * Vector3(0, 1, 0))
 	await _wait(3.0)
 	_check(booms.all(func(b: ParkingBoom) -> bool: return b.opening() < 0.01), "Schranken unten")
@@ -276,7 +187,7 @@ func _tor() -> void:
 		return
 	var most := 0.0
 	var there := false
-	for k: int in 1200:
+	for k: int in 4000:
 		var p := xf.affine_inverse() * car.position
 		most = maxf(most, booms.map(func(b: ParkingBoom) -> float: return b.opening()).max())
 		if p.z > 12.0:
@@ -299,6 +210,9 @@ func _tor() -> void:
 func _bilder() -> void:
 	var tower := _site("kuehlturm")
 	var gate := _site("werkstor")
+	if _modes.mode == PlayerModeSwitch.Mode.AUTO:
+		_press(KEY_E)
+		await _wait(2.0)
 	_stand(gate, Vector3(0, 0, -30))
 	var views := {
 		"tor": [gate * Vector3(16, 2.2, -24), gate * Vector3(0, 5, 10)],
@@ -353,17 +267,3 @@ func _zeit() -> void:
 		full = minf(full, await _frame_ms())
 		var line := "  ZEIT %-6s mit %.2f ms, ohne Türme %.2f ms, %d Dreiecke, %d Knoten"
 		print(line % [v, full, without, tris, hidden.size()])
-
-
-func _press(code: Key) -> void:
-	for down: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code
-		event.keycode = code
-		event.pressed = down
-		Input.parse_input_event(event)
-
-
-func _save(label: String) -> void:
-	await get_tree().process_frame
-	get_tree().root.get_texture().get_image().save_png(OUT + label + ".png")
