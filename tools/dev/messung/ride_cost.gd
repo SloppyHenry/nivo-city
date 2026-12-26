@@ -15,6 +15,8 @@ var _way := PackedVector3Array()
 var _leg := 0
 var _along := 0.0
 var _walker: Node = null
+## Nodes added in the current frame: path above and class or script -> count.
+var _added := {}
 
 
 func _initialize() -> void:
@@ -29,6 +31,7 @@ func _run() -> void:
 		await process_frame
 	while WorldLoadScreen.is_active():
 		await process_frame
+	node_added.connect(_note)
 	print("RIDE playable after %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
@@ -68,6 +71,25 @@ func _plan_way(graph: StreetGraph, from: Vector3) -> void:
 		at = points[-1]
 		if used.size() > 60:
 			break
+
+
+func _note(n: Node) -> void:
+	var script := n.get_script() as Script
+	var kind := n.get_class() if script == null else script.resource_path.get_file()
+	var up := n.get_parent()
+	var above := up.get_script() as Script if up != null else null
+	var key := "%s<%s" % [kind, up.name if above == null else above.resource_path.get_file()]
+	_added[key] = int(_added.get(key, 0)) + 1
+
+
+## The three kinds of nodes most often added in this frame.
+func _top() -> String:
+	var keys := _added.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return _added[a] > _added[b])
+	var out := ""
+	for k: String in keys.slice(0, 3):
+		out += "; %d %s" % [_added[k], k]
+	return out
 
 
 func _get_a_car() -> void:
@@ -132,6 +154,8 @@ func _part(label: String, speed: float, seconds: float) -> void:
 					]
 				)
 			)
+			slow[-1] += _top()
+		_added.clear()
 		before = seen
 		if speed > 0.0:
 			_move(speed * minf(ms, 100.0) / 1000.0)

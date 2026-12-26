@@ -24,6 +24,9 @@ static var build_usec := 0
 static var _waiting: Dictionary = {}
 ## Running worker tasks by the ids of [member _waiting].
 static var _tasks: Dictionary = {}
+## Mesh arrays of the car caps by the id of their mesh: reading a mesh back makes the main
+## thread wait for the graphics card, once per parked car.
+static var _car_arrays: Dictionary = {}
 
 
 ## True while worker threads are still building snow cap meshes.
@@ -50,6 +53,7 @@ static func pump() -> void:
 static func forget() -> void:
 	_later.clear()
 	_cache.clear()
+	_car_arrays.clear()
 	for id: int in _waiting.keys():
 		if not _tasks.has(id):
 			_waiting.erase(id)
@@ -80,6 +84,12 @@ static func request(
 		_start(mesh, id, mode)
 
 
+## Mesh arrays of the car cap [param caps].
+static func car_arrays(caps: ArrayMesh) -> Array:
+	var known: Array = _car_arrays.get(caps.get_instance_id(), [])
+	return known if not known.is_empty() else caps.surface_get_arrays(0)
+
+
 ## Copies the mesh data and builds the caps on a worker thread.
 static func _start(mesh: Mesh, id: int, mode: int) -> void:
 	var t0 := Time.get_ticks_usec()
@@ -103,6 +113,8 @@ static func _finish(id: int, arrays: Array, mode: int) -> void:
 	var caps: ArrayMesh = null
 	if not arrays.is_empty():
 		caps = SnowCaps._to_mesh(arrays, SnowCapMaterials.for_mode(mode))
+		if mode == SnowCaps.VEHICLE:
+			_car_arrays[caps.get_instance_id()] = arrays
 	_cache[id] = caps
 	var calls: Array = _waiting.get(id, [])
 	_waiting.erase(id)

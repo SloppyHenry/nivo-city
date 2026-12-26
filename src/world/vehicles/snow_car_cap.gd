@@ -64,21 +64,57 @@ static func attach_merged(cell: Node3D, parts: Array, far_m: float) -> void:
 		)
 
 
+## Puts the caps together on a worker thread, then adds them.
 static func _merge_into(cell: Node3D, parts: Array, caps: Dictionary, far_m: float) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var any := false
+	var pieces: Array = []
 	for p: Array in parts:
 		var cap: ArrayMesh = caps.get((p[0] as Mesh).get_instance_id())
 		if cap != null:
-			st.append_from(cap, 0, p[1] as Transform3D)
-			any = true
-	if not any:
+			pieces.append([SnowCapQueue.car_arrays(cap), p[1]])
+	if pieces.is_empty():
 		return
+	var id := cell.get_instance_id()
+	var task := [-1]
+	task[0] = WorkerThreadPool.add_task(
+		func() -> void:
+			var arrays := merged(pieces)
+			(
+				(func() -> void:
+					WorkerThreadPool.wait_for_task_completion(int(task[0]))
+					if is_instance_id_valid(id):
+						_add_merged(instance_from_id(id) as Node3D, arrays, far_m))
+				. call_deferred()
+			)
+	)
+
+
+## One surface from [param pieces], pairs [mesh arrays, Transform3D]. Runs on worker threads.
+static func merged(pieces: Array) -> Array:
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+	for p: Array in pieces:
+		var from: Array = p[0]
+		var at: Transform3D = p[1]
+		verts.append_array(at * (from[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+		var turn := Transform3D(at.basis.orthonormalized(), Vector3.ZERO)
+		normals.append_array(turn * (from[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+		uvs.append_array(from[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+		uv2s.append_array(from[Mesh.ARRAY_TEX_UV2] as PackedVector2Array)
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = verts
+	out[Mesh.ARRAY_NORMAL] = normals
+	out[Mesh.ARRAY_TEX_UV] = uvs
+	out[Mesh.ARRAY_TEX_UV2] = uv2s
+	return out
+
+
+static func _add_merged(cell: Node3D, arrays: Array, far_m: float) -> void:
 	var mi := SnowCarCap.new()
 	mi.name = "Schnee"
-	mi.mesh = st.commit()
-	mi.mesh.surface_set_material(0, SnowCapMaterials.car())
+	mi.mesh = SnowCaps._to_mesh(arrays, SnowCapMaterials.car())
 	mi.visibility_range_end = far_m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.keep = 1.0
