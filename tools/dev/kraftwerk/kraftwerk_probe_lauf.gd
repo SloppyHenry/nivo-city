@@ -1,7 +1,7 @@
 extends "res://tools/dev/kraftwerk/kraftwerk_lauf.gd"
 ## Sequence for [code]kraftwerk_probe.gd[/code].
 
-const PARTS: Array[String] = ["fenster", "tueren", "aufzug", "tor", "bilder", "zeit"]
+const PARTS: Array[String] = ["fenster", "tueren", "aufzug", "tor", "bilder", "licht", "zeit"]
 const HOUSES: Array[String] = [
 	"reaktor", "kontrolle", "halle", "einlauf", "wachturm", "werkstor", "kuehlturm"
 ]
@@ -232,6 +232,26 @@ func _bilder() -> void:
 			await _wait(4.0)
 			await _save("%s_%s" % [v, time])
 	WeatherView.forced = ""
+	_modes.avatar.visible = true
+
+
+## The works from afar, without and with their dots of light.
+func _licht() -> void:
+	var tower := _site("kuehlturm").origin
+	var dots := get_tree().current_scene.find_child(WorksLights.NAME, true, false) as Node3D
+	_check(dots != null, "Werk hat Lichtpunkte")
+	if dots == null:
+		return
+	await _clock(NIGHT)
+	_modes.avatar.visible = false
+	for far: int in [300, 1500]:
+		var eye := tower + Vector3(-0.8, 0.0, -0.6) * far
+		_stand(Transform3D(Basis(), Vector3(-60, 0, 8)), Vector3.ZERO)
+		_look(Vector3(eye.x, 3.0, eye.z), tower + Vector3(0, 40, 0))
+		for on: bool in [false, true]:
+			dots.visible = on
+			await _wait(4.0)
+			await _save("licht_%d_%s" % [far, "nachher" if on else "vorher"])
 	_modes.avatar.visible = true
 
 

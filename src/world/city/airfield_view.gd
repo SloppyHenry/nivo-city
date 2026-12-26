@@ -65,7 +65,7 @@ func _fill(placed: Array[GlbPlacement], ground: Callable) -> void:
 			_add_lamp(_standing(p, ground), LAMPS[key])
 	var all := dots(placed, ground)
 	if not all.is_empty():
-		_add_dots(all)
+		add_child(dots_node(all))
 
 
 ## The lights of [param placed] as [place, colour with the size as alpha].
@@ -97,7 +97,8 @@ static func _color(color: Color) -> Color:
 	return color
 
 
-func _add_dots(all: Array[Array]) -> void:
+## Dots at [param all] ([method dots]) that stay visible from afar.
+static func dots_node(all: Array[Array]) -> MultiMeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * 2.0
 	var mat := ShaderMaterial.new()
@@ -116,7 +117,7 @@ func _add_dots(all: Array[Array]) -> void:
 	node.multimesh = many
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.extra_cull_margin = 8.0
-	add_child(node)
+	return node
 
 
 func _add_lamp(at: Transform3D, lamp: Array) -> void:

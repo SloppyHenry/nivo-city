@@ -10953,7 +10953,7 @@
     "kraftwerk/kw_einlauf.glb": {
       "file": "kw_einlauf.glb",
       "group": "kraftwerk",
-      "sha256": "67e00e97963b3e66c68aee4557666ab7e1787f56731ee4291e3be96a3c0413b3",
+      "sha256": "b6a3e0648900268926f71a5fb671a7051eeecb804e970259aeddb719bcb88182",
       "source_package": "nivocity-kraftwerk-cozy"
     },
     "kraftwerk/kw_halle.glb": {
@@ -10971,7 +10971,7 @@
     "kraftwerk/kw_kuehlturm.glb": {
       "file": "kw_kuehlturm.glb",
       "group": "kraftwerk",
-      "sha256": "7127794fda57df232f3d225705a0f8bdcf221920da72d9211be40e7e81386409",
+      "sha256": "d553ed80e008e98e4f810f835a079938c04d758b1d6146323c289cfcd9512ba7",
       "source_package": "nivocity-kraftwerk-cozy"
     },
     "kraftwerk/kw_mauer_ecke.glb": {
