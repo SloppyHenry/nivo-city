@@ -100,8 +100,12 @@ static func _mb(what: Performance.Monitor) -> int:
 	return int(Performance.get_monitor(what) / 1048576.0)
 
 
-## MB; -1 where the tool is missing.
+## MB; Linux: resident memory; -1 elsewhere.
 static func _footprint() -> int:
+	if OS.get_name() == "Linux":
+		for line: String in FileAccess.get_file_as_string("/proc/self/status").split("\n"):
+			if line.begins_with("VmRSS:"):
+				return int(line.trim_prefix("VmRSS:").strip_edges().to_int() / 1024.0)
 	if OS.get_name() != "macOS":
 		return -1
 	var out: Array = []
