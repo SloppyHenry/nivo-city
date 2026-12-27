@@ -7,7 +7,8 @@ extends RefCounted
 
 const ERR := "bewohner"
 const REACH := 6.0
-const UNUSABLE := "Dieser Bewohner ist nicht in der Nähe"
+const NOT_FOUND := "Dieser Bewohner wurde nicht gefunden"
+const TOO_FAR := "Dieser Bewohner ist zu weit weg"
 const NO_GIFT := "Das ist kein Geschenk"
 const THANKS := "Für mich? Danke, das ist lieb!"
 const NOT_HERE := "Hier gibt es keine Bewohner"
@@ -34,8 +35,10 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [GameMessage.error(ERR, NOT_HERE, msg)]
 	var i: int = crowd.call(&"resident_index", key)
 	var card: Variant = null if i < 0 else JSON.parse_string(str(crowd.call(&"resident_card", i)))
-	if not card is Dictionary or not _near(card, player):
-		return [GameMessage.error(ERR, UNUSABLE, msg)]
+	if not card is Dictionary:
+		return [GameMessage.error(ERR, NOT_FOUND, msg)]
+	if not _near(card, player):
+		return [GameMessage.error(ERR, TOO_FAR, msg)]
 	var fresh := RelationRules.know(player.beziehungen, key, core.wall_clock.call())
 	var given := gift(core, msg, player, key)
 	if not given.is_empty() and given[-1]["typ"] == GameMessage.FEHLER:
@@ -92,7 +95,11 @@ static func contact_news(core: ServerCore, player: PlayerRecord) -> Dictionary:
 ## True if the resident of [param card] stands within [constant REACH] of [param player].
 static func _near(card: Dictionary, player: PlayerRecord) -> bool:
 	var pos: Array = card.get("pos", [])
-	return pos.size() == 2 and Vector2(pos[0], pos[1]).distance_to(player.position) <= REACH
+	return (
+		player.has_position
+		and pos.size() == 2
+		and Vector2(pos[0], pos[1]).distance_to(player.position) <= REACH
+	)
 
 
 ## Known residents of [param player] as contacts in the section [param view] sent to the apps.
