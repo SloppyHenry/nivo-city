@@ -39,6 +39,8 @@ static func sweep(dir: String, keep: Dictionary) -> int:
 	for old: String in OLD_DIRS:
 		removed += remove_tree(dir.path_join(old))
 	removed += BuildingMeshCache.sweep()
+	removed += SnowCapFiles.sweep()
+	removed += BuildingNear.sweep()
 	return removed
 
 

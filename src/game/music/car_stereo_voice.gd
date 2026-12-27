@@ -21,9 +21,9 @@ var _quiet := 0.0
 
 
 func setup(index: int) -> void:
-	_bus(MIX, &"Master")
+	AudioBuses.bare(MIX, &"Master")
 	bus = StringName("%s%d" % [MIX, index + 1])
-	var at := _bus(bus, MIX)
+	var at := AudioBuses.bare(bus, MIX)
 	_bass.cutoff_hz = CarStereo.BASS_HZ
 	_low.cutoff_hz = CarStereo.OPEN.x
 	for effect: AudioEffect in [_bass, _low]:
@@ -31,19 +31,6 @@ func setup(index: int) -> void:
 	volume_db = CarStereo.SILENT_DB
 	add_child(_cache)
 	_cache.fetched.connect(_on_track)
-
-
-## Index of bus [param name] into [param target]; made if missing, without effects.
-static func _bus(name: StringName, target: StringName) -> int:
-	var at := AudioServer.get_bus_index(name)
-	if at < 0:
-		AudioServer.add_bus()
-		at = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(at, name)
-		AudioServer.set_bus_send(at, target)
-	while AudioServer.get_bus_effect_count(at) > 0:
-		AudioServer.remove_bus_effect(at, 0)
-	return at
 
 
 ## Plays [param music] where it is at [param now_ms] of the server.

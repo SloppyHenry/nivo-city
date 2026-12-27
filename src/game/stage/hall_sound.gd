@@ -35,14 +35,7 @@ var _room := AudioEffectReverb.new()
 
 
 func _ready() -> void:
-	if AudioServer.get_bus_index(BUS) < 0:
-		AudioServer.add_bus()
-		var i := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(i, BUS)
-		AudioServer.set_bus_send(i, DIRECT)
-	var bus := AudioServer.get_bus_index(BUS)
-	while AudioServer.get_bus_effect_count(bus) > 0:
-		AudioServer.remove_bus_effect(bus, 0)
+	var bus := AudioBuses.bare(BUS, DIRECT)
 	_echo.feedback_active = true
 	_echo.tap2_active = false
 	_echo.tap1_delay_ms = 340.0
@@ -74,7 +67,7 @@ func _process(delta: float) -> void:
 		player.use_bus(BUS if through and not inside.is_empty() else DIRECT)
 	var front := AudioServer.get_bus_index(NightMusic.BUS)
 	if front >= 0:
-		AudioServer.set_bus_send(front, BUS if through and inside.is_empty() else DIRECT)
+		AudioBuses.send(front, BUS if through and inside.is_empty() else DIRECT)
 
 
 func _apply() -> void:

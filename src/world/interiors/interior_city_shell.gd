@@ -11,8 +11,13 @@ extends RefCounted
 const META_XFS := &"platzierungen"
 ## Indices of the instances that are switched off right now (index -> true).
 const META_OFF := &"ausgeblendet"
+## MultiMeshes with the same instances (weak references, see [method follow]).
+const META_FOLLOWERS := &"folgt"
 ## A hidden instance moves this far away (below the map).
 const AWAY := Vector3(0.0, -2000.0, 0.0)
+
+## Stacks whose middle is this near (m) get their near stage before the search.
+const NEAR_M := 120.0
 
 ## Searched only when hiding: build mode rebuilds stacks.
 var _buildings: Node = null
@@ -54,6 +59,9 @@ func _find() -> void:
 	_nodes.clear()
 	if _buildings == null or not is_instance_valid(_buildings):
 		return
+	var stages: Variant = _buildings.get(&"stages")
+	if stages is NearStages:
+		(stages as NearStages).require(_xf.origin, NEAR_M)
 	if _box.has_volume():
 		_find_in_box()
 		return
@@ -106,10 +114,19 @@ func set_shown(on: bool) -> void:
 		var xf: Transform3D = h[2]
 		if not on:
 			xf = Transform3D(Basis.from_scale(Vector3.ONE * 0.001), AWAY)
-		(h[0] as MultiMesh).set_instance_transform(int(h[1]), xf)
-		_note(h[0], int(h[1]), on)
+		_place(h[0], int(h[1]), xf, on)
 	for n: Node3D in _nodes:
 		n.visible = on
+
+
+## Moves instance [param index] of [param mm] and of everything that follows it.
+static func _place(mm: MultiMesh, index: int, xf: Transform3D, on: bool) -> void:
+	mm.set_instance_transform(index, xf)
+	_note(mm, index, on)
+	for ref: WeakRef in mm.get_meta(META_FOLLOWERS, []):
+		var follower := ref.get_ref() as MultiMesh
+		if follower != null:
+			_place(follower, index, xf, on)
 
 
 ## Remembers on [param mm] which instances are switched off.
@@ -123,8 +140,14 @@ static func _note(mm: MultiMesh, index: int, on: bool) -> void:
 
 
 ## Switches off in [param to] what is off in [param from]: snow caps are built in the
-## background and may arrive while the player already stands inside.
+## background and may arrive while the player already stands inside. Later changes of
+## [param from] reach [param to] as well.
 static func follow(from: MultiMesh, to: MultiMesh) -> void:
+	var alive: Array = (from.get_meta(META_FOLLOWERS, []) as Array).filter(
+		func(ref: WeakRef) -> bool: return ref.get_ref() != null
+	)
+	alive.append(weakref(to))
+	from.set_meta(META_FOLLOWERS, alive)
 	for index: int in from.get_meta(META_OFF, {}):
 		to.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), AWAY))
 		_note(to, index, false)

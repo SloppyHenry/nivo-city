@@ -1,21 +1,25 @@
 class_name BuildingMeshCache
 extends Resource
-## Disk cache per building model (`user://cache/modelle/`): merged near and
-## far meshes plus metadata. On a warm start this saves reading back the GLB meshes
-## ([method Mesh.surface_get_arrays]), which costs seconds with a window (Metal).
+## Disk cache per building model (`user://cache/modelle/`): merged far mesh
+## plus metadata; near and mid meshes lie in [BuildingNear]. On a warm start this saves
+## reading back the GLB meshes ([method Mesh.surface_get_arrays]), which costs seconds with a window (Metal).
 ## Key: [constant PlanCache.CACHE_VERSION], model path, GLB size, outside tiles,
 ## corner stones and far match.
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 13
+const MESH_VERSION := 14
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
-@export var near: ArrayMesh = null
+## Near and mid mesh; null after reading (they come from [BuildingNear] when needed).
+var meshes: BuildingNearMeshes = null
+## File of [member meshes], empty if it could not be stored.
+var near_file := ""
 @export var far: Mesh = null
-## Hand-built mid stage (`_mitte` nodes), else null.
-@export var mid: ArrayMesh = null
+## Bounds of the near mesh, and whether there is a mid stage.
+@export var box: AABB = AABB()
+@export var has_mid := false
 @export var lod: Dictionary = {}
 @export var foot: PackedVector2Array = PackedVector2Array()
 ## Near-mesh bounds cut to the generator plot ([method GlbMeta.plot]), used for placement.
@@ -31,14 +35,13 @@ const SEP := "~"
 ## Stored entry for [glb] and [language] or null (missing, outdated, broken).
 static func read(glb: String, language: String = "") -> BuildingMeshCache:
 	var p := _path(glb, language)
-	if not FileAccess.file_exists(p):
+	if not FileAccess.file_exists(p) or not FileAccess.file_exists(BuildingNear.file_of(p)):
 		return null
 	var res := ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE) as BuildingMeshCache
-	if res == null or res.near == null or res.far == null:
+	if res == null or res.far == null:
 		DirAccess.remove_absolute(p)
 		return null
-	SurfaceMerger.share_material(res.near)
-	SurfaceMerger.share_material(res.mid)
+	res.near_file = BuildingNear.file_of(p)
 	return res
 
 
@@ -50,9 +53,12 @@ static func write(glb: String, entry: BuildingMeshCache, language: String = "") 
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var p := _path(glb, language)
 	var tmp := p.get_basename() + ".tmp.res"
-	if ResourceSaver.save(entry, tmp) != OK:
+	if not BuildingNear.write(p, entry.meshes) or ResourceSaver.save(entry, tmp) != OK:
 		return false
-	return DirAccess.rename_absolute(tmp, p) == OK
+	if DirAccess.rename_absolute(tmp, p) != OK:
+		return false
+	entry.near_file = BuildingNear.file_of(p)
+	return true
 
 
 static func _path(glb: String, language: String = "") -> String:

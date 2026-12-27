@@ -16,6 +16,8 @@ const META_FAR := &"lod_far"
 ## away below the map (windows of the own apartment); INF = the player's camera counts.
 static var watch_from := Vector3.INF
 
+## Builds near stages only around the camera; null: all stand.
+var stages: NearStages = null
 var _nodes: Array[Node3D] = []
 var _centers: PackedVector3Array = []
 var _limits: PackedFloat32Array = []
@@ -41,6 +43,21 @@ func add(node: Node3D, center: Vector3, limit: float, far: bool) -> void:
 func add_band(node: Node3D, center: Vector3, inner: float, outer: float) -> void:
 	add(node, center, outer, false)
 	_inner[-1] = inner
+
+
+## The nodes [param near] were just built for [param far] (null: none), which stood alone. They
+## share its state inside the hysteresis band, so exactly one half shows.
+func joined(far: Node3D, near: Array[Node3D]) -> void:
+	if far == null or not far.has_meta(NearStages.META_ALONE):
+		return
+	far.remove_meta(NearStages.META_ALONE)
+	if not far.has_meta(&"lod_is_far"):
+		_last = Vector3.INF
+		return
+	var is_far: bool = far.get_meta(&"lod_is_far")
+	far.visible = is_far
+	for node: Node3D in near:
+		node.set_meta(&"lod_is_far", is_far)
 
 
 ## Hangs [param mesh] as far half under [param root] (islands) and registers it.
@@ -114,15 +131,25 @@ func clear() -> void:
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	var cam := get_viewport().get_camera_3d()
+	if _locked_far and stages != null:
+		stages.update(Vector3.INF)
+	var eye := eye_of(self)
+	if eye != Vector3.INF:
+		update(eye)
+
+
+## Where somebody looks at the city from, INF without a camera.
+static func eye_of(node: Node) -> Vector3:
 	if watch_from != Vector3.INF:
-		update(watch_from)
-	elif cam != null:
-		update(cam.global_position)
+		return watch_from
+	var cam := node.get_viewport().get_camera_3d()
+	return Vector3.INF if cam == null else cam.global_position
 
 
 ## Adapts all stacks to camera position [param eye]; new ones at once, others only after [constant STEP].
 func update(eye: Vector3) -> void:
+	if stages != null and not _locked_far:
+		stages.update(eye)
 	for i: int in _fresh:
 		_apply(i, eye, true)
 	_fresh.clear()
@@ -149,10 +176,10 @@ func _apply(i: int, eye: Vector3, initial: bool) -> void:
 		return
 	var d := eye.distance_to(_centers[i])
 	var now_far := d > _limits[i]
-	if not initial:
+	if not initial or node.has_meta(&"lod_is_far"):
 		now_far = wants_far(d, _limits[i], node.get_meta(&"lod_is_far", now_far))
 	node.set_meta(&"lod_is_far", now_far)
-	node.visible = now_far == far
+	node.visible = now_far == far or node.has_meta(NearStages.META_ALONE)
 	if _inner[i] >= 0.0:
 		var past := d > _inner[i]
 		if not initial:

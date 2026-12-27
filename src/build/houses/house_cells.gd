@@ -24,6 +24,8 @@ var ground: GroundHeight
 func setup(city: CityBuildings) -> void:
 	_city = city
 	_plants.setup(city)
+	if city.stages != null:
+		city.stages.built.connect(_near_built)
 	for p: GlbPlacement in city.placements:
 		_put(_houses, p)
 	for p: GlbPlacement in city.kit:
@@ -178,7 +180,7 @@ static func cell_of(p: GlbPlacement) -> Vector2i:
 
 ## Name of the stack in the scene (like [CityBuildings] and [BuildingHider]).
 static func label_of(batch: String) -> String:
-	return batch.replace("/", "_").replace("@", "_").replace(",", "_")
+	return BuildingBatch.label_of(batch)
 
 
 func _put(dict: Dictionary, p: GlbPlacement) -> void:
@@ -234,9 +236,20 @@ func _batches(c: Vector2i) -> Array[String]:
 	return out
 
 
+## A hidden house stays hidden in the near stage of [param batch] built later.
+func _near_built(batch: String) -> void:
+	if hider == null:
+		return
+	for p: GlbPlacement in hider.hidden_list():
+		if BuildingBatch.batch_key(p, CityBuildings.CELL) == batch:
+			hider.extend(p)
+
+
 func _rebuild_cell(c: Vector2i) -> void:
 	for b: String in _built.get(c, [] as Array[String]):
 		var label := label_of(b)
+		if _city.stages != null:
+			_city.stages.forget(b)
 		for n: String in BuildingBatch.names(label):
 			var node := _city.get_node_or_null(n)
 			if node != null:

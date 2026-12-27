@@ -7,7 +7,9 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/messung/ride_cost.gd \
 ##     <map folder or "nivo"> <x> <z>
 
-const PARTS := {"stand": [0.0, 15.0], "walk": [4.0, 60.0], "ride": [18.0, 75.0]}
+const PARTS := {
+	"stand": [0.0, 15.0], "walk": [4.0, 60.0], "ride": [18.0, 75.0], "fast": [50.0, 40.0]
+}
 const SLOW_MS := 70.0
 const Tour := preload("res://tools/dev/messung/memory_tour.gd")
 
@@ -15,6 +17,9 @@ var _way := PackedVector3Array()
 var _leg := 0
 var _along := 0.0
 var _walker: Node = null
+var _stages: NearStages = null
+## Nodes added in the current frame: path above and class or script -> count.
+var _added := {}
 
 
 func _initialize() -> void:
@@ -29,6 +34,8 @@ func _run() -> void:
 		await process_frame
 	while WorldLoadScreen.is_active():
 		await process_frame
+	node_added.connect(_note)
+	_stages = (current_scene.find_child("Buildings", true, false) as CityBuildings).stages
 	print("RIDE playable after %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
@@ -70,6 +77,25 @@ func _plan_way(graph: StreetGraph, from: Vector3) -> void:
 			break
 
 
+func _note(n: Node) -> void:
+	var script := n.get_script() as Script
+	var kind := n.get_class() if script == null else script.resource_path.get_file()
+	var up := n.get_parent()
+	var above := up.get_script() as Script if up != null else null
+	var key := "%s<%s" % [kind, up.name if above == null else above.resource_path.get_file()]
+	_added[key] = int(_added.get(key, 0)) + 1
+
+
+## The three kinds of nodes most often added in this frame.
+func _top() -> String:
+	var keys := _added.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return _added[a] > _added[b])
+	var out := ""
+	for k: String in keys.slice(0, 3):
+		out += "; %d %s" % [_added[k], k]
+	return out
+
+
 func _get_a_car() -> void:
 	var drive: DriveController = current_scene.get_node("DriveController")
 	var life := current_scene.find_child("CityLife", true, false) as CityLife
@@ -108,6 +134,7 @@ func _part(label: String, speed: float, seconds: float) -> void:
 	var before := _seen()
 	var began := Time.get_ticks_usec()
 	var last := began
+	var coarse := [0, 0]
 	while last - began < seconds * 1e6:
 		await process_frame
 		var now := Time.get_ticks_usec()
@@ -132,7 +159,11 @@ func _part(label: String, speed: float, seconds: float) -> void:
 					]
 				)
 			)
+			slow[-1] += _top()
+		_added.clear()
 		before = seen
+		var missing := _coarse()
+		coarse = [coarse[0] + int(missing > 0), maxi(coarse[1], missing)]
 		if speed > 0.0:
 			_move(speed * minf(ms, 100.0) / 1000.0)
 	times.sort()
@@ -143,8 +174,14 @@ func _part(label: String, speed: float, seconds: float) -> void:
 		for i: int in 3:
 			over[i] += int(t > [50.0, 100.0, 200.0][i])
 	_print(label, times, sum, over)
+	print("RIDE    frames with a close house still coarse: %d, at most %d stacks" % coarse)
 	for s: String in slow:
 		print("RIDE    ", s)
+
+
+## Stacks of houses that should show their near stage but do not have it yet.
+func _coarse() -> int:
+	return 0 if _stages == null else _stages.coarse()
 
 
 func _print(label: String, times: PackedFloat64Array, sum: float, over: Array) -> void:

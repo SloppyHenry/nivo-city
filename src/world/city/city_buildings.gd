@@ -1,9 +1,8 @@
 @tool
 class_name CityBuildings
 extends Node3D
-## GLB city buildings on the street network: Broadway islands ([IslandPlanner],
-## scene instances for [BroadwayScreens]) and blocks ([BlockBuildingPlanner],
-## one near and one far MultiMesh per model).
+## GLB city buildings on the street network: Broadway islands ([IslandPlanner], scenes for
+## [BroadwayScreens]) and blocks ([BlockBuildingPlanner], a near and a far MultiMesh per model).
 
 const PLAN := "res://resources/city/street_plan.json"
 const SEED := 5151
@@ -26,10 +25,10 @@ var islands: Array[Node3D] = []
 var ready_plan := ""
 ## true: the stacks come from the first terrain sync ([HouseCells]), built once at their heights.
 var stacks_later := false
+var stages: NearStages = null  # near stages only around the camera; null: all at once
 var _lod := LodSwitch.new()
 
-## The game also reads the map's building and planting data.
-const GAME_USES_EDITOR_DATA: bool = true
+const GAME_USES_EDITOR_DATA: bool = true  # the map's building and planting data
 @export var editor_preview: bool = true:
 	set(v):
 		editor_preview = v
@@ -52,6 +51,8 @@ func _ready() -> void:
 		return
 	var built := owner != null and owner.has_node("BuildMode")  # there the terrain lifts all
 	stacks_later = built and MapSource.has_terrain(PLAN)
+	stages = NearStages.create(self, _lod) if built else null
+	_lod.stages = stages
 	build()
 
 
@@ -80,10 +81,8 @@ func build() -> void:
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
 			_add_island(p)
-			continue
-		_collect(near, p, CELL)
-	if stacks_later:
-		near.clear()
+		elif not stacks_later:
+			_collect(near, p, CELL)
 	for board: GlbPlacement in RoofBillboards.of_map(PLAN, placements):
 		_add_island(board)
 	var done := 0
@@ -297,4 +296,4 @@ func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 
 ## [batch]: "group/model@zx,zz" (model and cell). Also used by the build mode ([HouseCells]).
 func add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
-	BuildingBatch.add(self, _lod, batch, xfs, far)
+	BuildingBatch.add(self, _lod, batch, xfs, far, stages)

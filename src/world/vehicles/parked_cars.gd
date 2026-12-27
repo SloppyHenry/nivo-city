@@ -2,7 +2,8 @@ class_name ParkedCars
 extends Node3D
 ## Cars parked at the kerb ([MobilNet.parked_cars], Rust `parken.rs`): the same on every machine,
 ## lights off. Per [constant CELL] square one near and one far mesh ([ParkedCarBake]) that hand
-## over at [constant NEAR_END], so a cell costs one draw call; built a few cells per frame.
+## over at [constant NEAR_END], so a cell costs one draw call; built a few cells per frame, the
+## near ones only around the camera ([ParkedNear]).
 ## They are locked ([PlayerModeSwitch.LOCKED_CAR]) and solid for the player's car.
 
 ## Edge of a cell in m.
@@ -28,6 +29,7 @@ var _grid: Dictionary[Vector2i, PackedInt32Array] = {}
 ## Cell -> list of [car index, type, paint] still to build.
 var _todo: Dictionary[Vector2i, Array] = {}
 var _far_end := 400.0
+var _near := ParkedNear.new(self)
 
 
 func _enter_tree() -> void:
@@ -57,6 +59,7 @@ func build(spots: Array) -> void:
 	poses.clear()
 	_grid.clear()
 	_todo.clear()
+	_near.clear()
 	_far_end = far_end()
 	var kinds := ParkedCarBake.types()
 	for s: Variant in spots:
@@ -80,6 +83,7 @@ static func cell_of(at: Vector2) -> Vector2i:
 
 
 func _process(_delta: float) -> void:
+	_near.update(LodSwitch.eye_of(self))
 	for n: int in CELLS_PER_FRAME:
 		if _todo.is_empty():
 			return
@@ -115,26 +119,18 @@ func _build_cell(cell: Vector2i, cars: Array) -> void:
 	for entry: Array in cars:
 		var xf := _transform(poses[int(entry[0])])
 		var m := VehicleModels.model(entry[1])
-		if m != null:
-			snow_parts.append([m.body_near, xf])
-		var n := ParkedCarBake.variant(entry[1], int(entry[2]), true)
-		var f := ParkedCarBake.variant(entry[1], int(entry[2]), false)
-		if n != null:
-			near_parts.append([n, xf])
-		if f != null:
-			far_parts.append([f, xf])
-	var near := _add(ParkedCarBake.merge(near_parts), "Nah_%d_%d" % [cell.x, cell.y], 0.0, NEAR_END)
-	if near != null:
-		# Parked cars carry the full snow cushion on roof, bonnet and boot.
-		SnowCarCap.attach_merged(near, snow_parts, NEAR_END)
-	var far := _add(
-		ParkedCarBake.merge(far_parts), "Fern_%d_%d" % [cell.x, cell.y], NEAR_END, _far_end
-	)
+		if m == null:
+			continue
+		snow_parts.append([m.body_near, xf])
+		near_parts.append([ParkedCarBake.variant(entry[1], int(entry[2]), true), xf])
+		far_parts.append([ParkedCarBake.variant(entry[1], int(entry[2]), false), xf])
+	var label := "%d_%d" % [cell.x, cell.y]
+	var far := add_mesh(ParkedCarBake.merge(far_parts), "Fern_" + label, 0.0, _far_end)
 	if far != null:
-		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_near.put(far, "Nah_" + label, near_parts, snow_parts)
 
 
-func _add(mesh: ArrayMesh, label: String, begin: float, end: float) -> MeshInstance3D:
+func add_mesh(mesh: ArrayMesh, label: String, begin: float, end: float) -> MeshInstance3D:
 	if mesh.get_surface_count() == 0:
 		return null
 	var mi := MeshInstance3D.new()

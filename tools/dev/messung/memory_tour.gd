@@ -2,7 +2,7 @@ extends SceneTree
 ## Load time and memory along a play session: main menu, first map, second map, main menu.
 ## Call (window, own HOME so that saves and caches stay untouched):
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/messung/memory_tour.gd \
-##     [map folder or "nivo"] ...
+##     [census] [map folder or "nivo"] ...
 ## Prints one row per step; `footprint` (macOS) counts the memory of the whole process.
 
 const CALM_MS := 4000
@@ -29,6 +29,9 @@ func _run() -> void:
 	_row("menu, calm")
 	var args := OS.get_cmdline_user_args()
 	args.remove_at(0)
+	var census := args.has("census")
+	if census:
+		args.remove_at(args.find("census"))
 	for map: String in args:
 		_last = Time.get_ticks_msec()
 		_seen = ""
@@ -37,6 +40,8 @@ func _run() -> void:
 		_row("%s, playable" % map.get_file())
 		await _calm()
 		_row("%s, calm" % map.get_file())
+		if census:
+			load("res://tools/dev/messung/memory_census.gd").call(&"print_all", root)
 		_last = Time.get_ticks_msec()
 		router.call(&"go_to", router.get("MAIN_MENU"))
 		while current_scene == null or current_scene.name != &"MainMenu" or router.call(&"is_busy"):
