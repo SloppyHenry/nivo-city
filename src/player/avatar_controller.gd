@@ -77,10 +77,10 @@ func show_profile(profile: Dictionary) -> void:
 	body.apply(AvatarProfile.config(profile))
 
 
-## Puts the figure at [param pos] (xz) facing [param p_yaw], camera behind it.
-func place(pos: Vector2, p_yaw: float) -> void:
+## Puts the figure at [param pos] (xz) facing [param p_yaw], near [param near_y], camera behind it.
+func place(pos: Vector2, p_yaw: float, near_y: float = NAN) -> void:
 	yaw = p_yaw
-	var at := Vector3(pos.x, position.y, pos.y)
+	var at := Vector3(pos.x, position.y if is_nan(near_y) else near_y, pos.y)
 	if solids != null and not _indoors(at):
 		var near := _ground_y(pos, at.y)
 		var free := solids.free_spot(pos, near, CarReach.boxes_near(cars, standing, pos))
@@ -90,6 +90,7 @@ func place(pos: Vector2, p_yaw: float) -> void:
 	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if camera != null:
+		AvatarWaterFrame._camera(self, 0.0)
 		camera.reset_behind(yaw)
 		_follow(0.0)
 

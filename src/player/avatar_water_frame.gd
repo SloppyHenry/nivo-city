@@ -89,7 +89,7 @@ static func clip_to_water(pivot: Vector3, at: Vector3, ceiling: float) -> Vector
 	return at
 
 
-## Swimming the camera stays above the surface, diving below it; on land as before.
+## Swimming the camera stays above the surface, diving below it; on land it follows the terrain.
 static func _camera(c: AvatarController, delta: float) -> void:
 	var cam := c.camera
 	if cam == null:
@@ -97,13 +97,17 @@ static func _camera(c: AvatarController, delta: float) -> void:
 	var w := c.swim.water
 	match c.swim.posture:
 		AvatarSwim.Posture.SWIM, AvatarSwim.Posture.WADE:
+			cam.ground = Callable()
 			cam.floor_y = w.level + SURFACE_GAP - OrbitCamera.MIN_HEIGHT
 			cam.ceiling_y = INF
 			if c.swim.posture == AvatarSwim.Posture.SWIM and cam.pitch > SWIM_PITCH:
 				cam.pitch = lerpf(cam.pitch, SWIM_PITCH, 1.0 - exp(-PITCH_RATE * delta))
 		AvatarSwim.Posture.DIVE:
+			cam.ground = Callable()
 			cam.floor_y = w.bed
 			cam.ceiling_y = w.level - SURFACE_GAP
 		_:
-			cam.floor_y = 0.0 if c.position.y >= 0.0 else c.position.y
+			var outdoor := c.ground.is_valid() and not cam.enclosed and not c._indoors(c.position)
+			cam.ground = c.ground if outdoor else Callable()
+			cam.floor_y = -INF if outdoor else (0.0 if c.position.y >= 0.0 else c.position.y)
 			cam.ceiling_y = INF

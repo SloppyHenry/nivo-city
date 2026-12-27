@@ -74,3 +74,104 @@ func test_a_new_contact_reaches_the_apps_at_once() -> void:
 	assert_eq(GameMessage.problem(news), "")
 	assert_eq(news["typ"], LifeMessage.LEBEN_GEAENDERT)
 	assert_true(JSON.stringify(news).contains(KEY))
+
+
+func _spawn_city(count: int = 20) -> CityLife:
+	var life := CityLife.new()
+	var spawner := CitizenSpawner.new()
+	spawner.bodiless = true
+	spawner.headless = true
+	spawner.recycle = false
+	life.add_child(spawner)
+	life.citizens = spawner
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	spawner.spawn(count, TestRealCity.walks().graph, TestRealCity.controller(), rng)
+	return life
+
+
+func _move_player(core: ServerCore, pos: Vector2, place: Dictionary = {}) -> void:
+	var msg := GameMessage.movement(99, ID, pos, 0.0, PlayerModeSwitch.Mode.FUSS)
+	msg["sprung"] = 1
+	if not place.is_empty():
+		msg["ort"] = place
+	core.handle(msg)
+
+
+func test_talk_answers_for_ten_different_citizens() -> void:
+	if not RelationRules.available() or not ClassDB.class_exists(&"CrowdSimNative"):
+		return
+	var life := _spawn_city(20)
+	ResidentDesk.life = life
+	var core := _core()
+	var talk := ResidentTalk.new()
+	talk.life = life
+	var answered := 0
+	for i: int in 10:
+		var c := life.citizens.citizens[i]
+		var who := talk.key_of(i)
+		_move_player(core, Vector2(c.position.x, c.position.z))
+		var out := core.handle(ResidentMessage.ask(10 + i, ID, who))
+		if out[0]["typ"] == ResidentMessage.BEWOHNER_ANTWORT:
+			answered += 1
+			assert_false(str(out[0]["name"]).is_empty())
+			assert_false(str(out[0]["tut"]).is_empty())
+	assert_eq(answered, 10, "all ten citizens should answer")
+	ResidentDesk.life = null
+	talk.free()
+	life.free()
+
+
+func test_talk_uses_walker_id_and_splits_not_found_and_too_far() -> void:
+	if not RelationRules.available() or not ClassDB.class_exists(&"CrowdSimNative"):
+		return
+	var life := _spawn_city(12)
+	ResidentDesk.life = life
+	var core := _core()
+	var talk := ResidentTalk.new()
+	talk.life = life
+	var c := life.citizens.citizens[0]
+	var saved_id := c.brain.walker_id
+	c.brain.walker_id = 42
+	assert_eq(talk.key_of(0), "bew:42", "must use walker_id, not list index")
+	c.brain.walker_id = saved_id
+	_move_player(core, Vector2(c.position.x, c.position.z))
+	var missing := core.handle(ResidentMessage.ask(30, ID, "bew:999999"))
+	assert_eq(missing[0]["typ"], GameMessage.FEHLER)
+	assert_eq(missing[0]["text"], ResidentDesk.NOT_FOUND)
+	_move_player(core, Vector2(c.position.x + 25.0, c.position.z))
+	var far := core.handle(ResidentMessage.ask(31, ID, talk.key_of(0)))
+	assert_eq(far[0]["typ"], GameMessage.FEHLER)
+	assert_eq(far[0]["text"], ResidentDesk.TOO_FAR)
+	assert_true(ResidentDesk.NOT_FOUND != ResidentDesk.TOO_FAR)
+	ResidentDesk.life = null
+	talk.free()
+	life.free()
+
+
+func test_talk_works_after_subway_ride_and_leaving_house() -> void:
+	if not RelationRules.available() or not ClassDB.class_exists(&"CrowdSimNative"):
+		return
+	var life := _spawn_city(12)
+	ResidentDesk.life = life
+	var core := _core()
+	var talk := ResidentTalk.new()
+	talk.life = life
+	var c := life.citizens.citizens[3]
+	var at := Vector2(c.position.x, c.position.z)
+	_move_player(core, at + Vector2(80.0, 0.0), MetroPlace.in_train(1, 0, 0, Vector3.ZERO))
+	_move_player(
+		core,
+		at + Vector2(20.0, 0.0),
+		MetroPlace.in_station(Vector3(at.x, 0.0, at.y), Vector3(at.x, -4.0, at.y))
+	)
+	_move_player(core, at)
+	var after_metro := core.handle(ResidentMessage.ask(40, ID, talk.key_of(3)))
+	assert_eq(after_metro[0]["typ"], ResidentMessage.BEWOHNER_ANTWORT)
+	_move_player(core, at + Vector2(1.0, 0.0), {"gebaeude": "haus@10,10", "stock": 0})
+	_move_player(core, at)
+	var after_house := core.handle(ResidentMessage.ask(41, ID, talk.key_of(3)))
+	assert_eq(after_house[0]["typ"], ResidentMessage.BEWOHNER_ANTWORT)
+	ResidentDesk.life = null
+	talk.free()
+	life.free()

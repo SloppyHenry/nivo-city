@@ -65,6 +65,7 @@ func setup(sources: Array[Vector3], colors: Array[Color], heights: Array[float] 
 	_sources.assign(sources.duplicate())
 	_colors.assign(colors.duplicate())
 	_heights.assign(heights.duplicate())
+	_signs.clear()
 	_rebuild_pool()
 	_index_buckets()
 	_refresh()
@@ -85,8 +86,23 @@ func add_sources(
 	_refresh()
 
 
-## Sources of neon signs, given at the place of the light; see [constant SIGN_RANGE].
+## Sources of neon signs, given at the place of the light; replaces any previous sign sources.
 func add_signs(sources: Array[Vector3], colors: Array[Color]) -> void:
+	if not _signs.is_empty():
+		var kept_src: Array[Vector3] = []
+		var kept_col: Array[Color] = []
+		var kept_h: Array[float] = []
+		for i: int in _sources.size():
+			if not _signs.has(i):
+				kept_src.append(_sources[i])
+				kept_col.append(_colors[i])
+				kept_h.append(_heights[i] if i < _heights.size() else LIGHT_HEIGHT)
+		_sources = kept_src
+		_colors = kept_col
+		_heights = kept_h
+		_signs.clear()
+		_assigned.fill(-1)
+		_pending.fill(-1)
 	for i: int in sources.size():
 		_signs[_sources.size() + i] = true
 	add_sources(sources, colors, 0.0)

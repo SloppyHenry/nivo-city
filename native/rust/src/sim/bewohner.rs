@@ -26,6 +26,12 @@ pub fn id_of(key: &str) -> Option<i64> {
         .filter(|&n: &i64| n >= 0)
 }
 
+/// Walker index of contact id `key` (`bew:<id>`); `None` if unknown or parked.
+pub fn index_of(c: &Crowd, key: &str) -> Option<usize> {
+    let id = id_of(key)?;
+    c.walkers.iter().position(|w| w.id == id && !w.parked)
+}
+
 /// Name of resident `id` (the same everywhere, nothing stored).
 pub fn name(id: i64) -> String {
     crate::namen::person(&key(id), 0)

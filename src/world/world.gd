@@ -12,14 +12,15 @@ const DRIVE_HINT: Array = [
 	["W/S", "Gas"],
 	["A/D", "lenken"],
 	["Leertaste", "Bremse"],
+	["Q/E", "umsehen"],
 	["V", "Innen/Außen"],
-	["E", "aussteigen"]
+	["F", "aussteigen"]
 ]
 const WALK_HINT: Array = [
 	["WASD", "laufen"],
 	["Shift", "rennen"],
 	["Leertaste", "springen"],
-	["E", "einsteigen"],
+	["F", "einsteigen"],
 	["X", "Taxi rufen"],
 	["Maus L/R", "schlagen/schubsen"],
 	["V", "Ich/3. Person"],
@@ -34,12 +35,12 @@ const PAD_DRIVE_HINT: Array = [
 	["Y", "aussteigen"]
 ]
 const BOAT_HINT: Array = [
-	["W/S", "Gas"], ["A/D", "lenken"], ["V", "Innen/Außen"], ["E", "aussteigen"]
+	["W/S", "Gas"], ["A/D", "lenken"], ["Q/E", "umsehen"], ["V", "Innen/Außen"], ["F", "aussteigen"]
 ]
 const PAD_BOAT_HINT: Array = [
 	["RT/LT", "Gas"], ["L-Stick", "lenken"], ["View", "Innen/Außen"], ["Y", "aussteigen"]
 ]
-const TAXI_HINT: Array = [["V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
+const TAXI_HINT: Array = [["V", "Innen/Außen"], ["F/ESC", "aussteigen"]]
 const PAD_TAXI_HINT: Array = [["View", "Innen/Außen"], ["Y/B", "aussteigen"]]
 const PAD_WALK_HINT: Array = [
 	["L-Stick", "laufen"],

@@ -34,14 +34,32 @@ var _alive: Array[ShaderMaterial] = []
 
 
 ## Hangs the neon of [param houses] into [param scene]; its signs shine through the lamps'
-## [param budget]. Nothing happens without the native library.
+## [param budget]. Replaces any existing neon node. Nothing happens without the native library.
 static func attach(scene: Node3D, houses: Array[GlbPlacement], budget: LightBudget) -> void:
+	var old := scene.get_node_or_null("CityNeon")
+	if old != null:
+		scene.remove_child(old)
+		old.queue_free()
 	var neon := build(houses)
 	if neon == null:
+		if budget != null:
+			budget.add_signs([], [])
 		return
 	scene.add_child(neon)
 	if budget != null:
 		budget.add_signs(neon.light_points, neon.light_colors)
+
+
+## Rebuilds the neon in [param scene] from the current building heights and updates sign lights.
+static func refresh_scene(scene: Node3D) -> void:
+	if scene == null:
+		return
+	var buildings := scene.get_node_or_null("Buildings") as CityBuildings
+	if buildings == null:
+		return
+	var life := scene.get_node_or_null("CityLife") as CityLife
+	var budget := life.lamps.budget if life != null and life.lamps != null else null
+	attach(scene, buildings.placements, budget)
 
 
 func _ready() -> void:
