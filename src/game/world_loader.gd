@@ -53,6 +53,7 @@ func _run() -> void:
 		await _finish_world(build)
 		screen.world_ready = true
 		await _enter_game(build)
+		await _near_city(build)
 		await _warm_up(build)
 		await _settle()
 	screen.finish()
@@ -63,6 +64,7 @@ func _switch_to_play(build: BuildMode) -> void:
 	await get_tree().process_frame
 	build.enter_play()
 	await _finish_world(build)
+	await _near_city(build)
 	await _warm_up(build)
 	await _settle()
 	screen.finish()
@@ -134,6 +136,19 @@ func _enter_game(build: BuildMode) -> void:
 		await get_tree().process_frame
 	# Switching to play can redistribute traffic.
 	await _finish_world(build)
+
+
+## Full models around the player ([NearStages]); the rest follows while moving.
+func _near_city(build: BuildMode) -> void:
+	var stages := build.houses.cells.city().stages
+	if stages == null:
+		return
+	for _i: int in 3:  # the camera reaches the player's place first
+		await get_tree().process_frame
+	while stages.pending() > 0:
+		screen.set_step("Häuser in der Nähe", 0.87)
+		stages.work(BUDGET_MS * 1000)
+		await get_tree().process_frame
 
 
 func _warm_up(build: BuildMode) -> void:

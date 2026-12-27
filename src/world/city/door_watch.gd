@@ -66,7 +66,31 @@ func _near(i: int) -> bool:
 
 
 func _wake() -> void:
+	var dead := false
 	for i: int in _holders.size():
-		if _near(i) and is_instance_valid(_holders[i]):
+		if not is_instance_valid(_holders[i]):
+			dead = true
+		elif _near(i):
 			_holders[i].set_process(true)
 			_awake[i] = _holders[i]
+	if dead:
+		_compact()
+
+
+## Forgets holders that are gone ([NearStages] drops those far away).
+func _compact() -> void:
+	var awake: Dictionary[int, Node3D] = {}
+	var keep := 0
+	for i: int in _holders.size():
+		if not is_instance_valid(_holders[i]):
+			continue
+		_holders[keep] = _holders[i]
+		_centers[keep] = _centers[i]
+		_reach[keep] = _reach[i]
+		if _awake.has(i):
+			awake[keep] = _holders[i]
+		keep += 1
+	_holders.resize(keep)
+	_centers.resize(keep)
+	_reach.resize(keep)
+	_awake = awake
