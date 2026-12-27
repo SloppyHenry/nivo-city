@@ -131,3 +131,79 @@ func test_pick_prefers_enterable_cars() -> void:
 	assert_eq(PlayerModeRules.pick(INF, INF, INF, 1.0, 6.0), kind.LOCKED, "only locked")
 	assert_eq(PlayerModeRules.pick(9.0, INF, 7.0, 8.0, 6.0), kind.NONE, "nothing in reach")
 	assert_eq(PlayerModeRules.pick(2.0, INF, 2.0, INF, 6.0), kind.OWN, "tie: the own car")
+
+
+func _road_quad(y0: float, y1: float) -> StreetMesher.Surface:
+	var s := StreetMesher.Surface.new()
+	s.verts = PackedVector3Array(
+		[
+			Vector3(-12, y0, -12),
+			Vector3(12, y0, -12),
+			Vector3(12, y1, 12),
+			Vector3(-12, y1, 12),
+		]
+	)
+	s.indices = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	return s
+
+
+func _stacked_decks(y_lo: float, y_hi: float) -> StreetMesher.Surface:
+	var s := StreetMesher.Surface.new()
+	s.verts = PackedVector3Array(
+		[
+			Vector3(-12, y_lo, -12),
+			Vector3(12, y_lo, -12),
+			Vector3(12, y_lo, 12),
+			Vector3(-12, y_lo, 12),
+			Vector3(-12, y_hi, -12),
+			Vector3(12, y_hi, -12),
+			Vector3(12, y_hi, 12),
+			Vector3(-12, y_hi, 12),
+		]
+	)
+	s.indices = PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
+	return s
+
+
+func test_exit_height_on_bridge_ramp_parkhaus_tunnel_and_flat() -> void:
+	var cases: Array = [
+		["bridge", _road_quad(6.0, 6.0), 6.0],
+		["ramp", _road_quad(2.0, 6.0), 4.0],
+		["parkhaus", _stacked_decks(0.0, 3.5), 3.5],
+		["tunnel", _road_quad(-4.0, -4.0), -4.0],
+		["flat", _road_quad(0.0, 0.0), 0.0],
+	]
+	for entry: Array in cases:
+		var road := RoadHeight.new()
+		road.use_surfaces({"Asphalt": entry[1]}, GroundHeight.new())
+		var a := AvatarController.new()
+		a.setup([] as Array[Rect2])
+		a.ground = AvatarSwim.ground_at.bind(road)
+		a.place(Vector2.ZERO, 0.0, float(entry[2]))
+		assert_almost_eq(a.position.y, float(entry[2]), 0.05, str(entry[0]))
+		a.free()
+
+
+func test_end_ride_keeps_vehicle_height_for_taxi_and_boat() -> void:
+	var root := Node3D.new()
+	var city := CityLife.new()
+	city.road = RoadHeight.new()
+	city.road.use_surfaces({"Asphalt": _road_quad(6.0, 6.0)}, GroundHeight.new())
+	root.add_child(city)
+	var cam := DebugCamera.new()
+	root.add_child(cam)
+	var drive := DriveController.new()
+	root.add_child(drive)
+	var modes := PlayerModeSwitch.new()
+	root.add_child(modes)
+	modes.setup(cam, city, drive)
+	var ride := Node3D.new()
+	ride.position = Vector3(0.0, 6.0, 0.0)
+	var ride_cam := Camera3D.new()
+	ride.add_child(ride_cam)
+	root.add_child(ride)
+	for as_mode: PlayerModeSwitch.Mode in [M.TAXI, M.BOOT]:
+		modes.start_ride(ride, ride_cam, as_mode)
+		modes.end_ride(Vector2.ZERO, 0.0)
+		assert_almost_eq(modes.avatar.position.y, 6.0, 0.05, "mode %d keeps height" % int(as_mode))
+	root.free()
