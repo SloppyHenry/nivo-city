@@ -206,6 +206,8 @@ func _on_phase_changed(intersection: int) -> void:
 ## seconds; rebuild the near list every [constant NEAR_REFRESH] seconds;
 ## vehicle lamps only switch on a phase change.
 func _process(delta: float) -> void:
+	if _controller == null:
+		return  # the light models follow later ([method CityLife.finish_step])
 	_blink_time += delta
 	_near_time += delta
 	if _near_time >= NEAR_REFRESH:

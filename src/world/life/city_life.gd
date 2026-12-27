@@ -183,13 +183,13 @@ func _process(_delta: float) -> void:
 	if _hold > 0:
 		_hold -= 1  # only after the first image (or after 3 frames without drawing)
 		return
+	if WorldLoadScreen.is_active():  # the loader does it after the terrain, which renews the net
+		return
 	if not _deferred.is_empty():
 		_deferred.pop_front().call()
 	if _lights_pending != null:
 		_build_pending_lights()
-	if _spread_left <= 0 or vehicles == null or not vehicles.is_processing():
-		return
-	if not WorldLoadScreen.is_active():  # otherwise after the terrain by the loader (not twice)
+	if _spread_left > 0 and vehicles != null and vehicles.is_processing():
 		_spawn_cars()
 
 
