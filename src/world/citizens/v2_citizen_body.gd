@@ -14,6 +14,8 @@ const UMBRELLA_SHARE := 55
 ## Rain at which the first and the last umbrellas open.
 const UMBRELLA_RAIN := Vector2(0.08, 0.45)
 
+## Path -> [PackedScene]; without it every citizen would read its models from disk again.
+static var _scenes := {}
 var _player: AnimationPlayer
 var _current_clip: String = ""
 var _gesture: V2GestureModifier
@@ -285,9 +287,9 @@ static func _arm_scale(sk: Skeleton3D) -> float:
 
 
 static func _spawn(path: String) -> Node3D:
-	if path.is_empty():
-		return null
-	var packed := load(path) as PackedScene
+	if not _scenes.has(path):
+		_scenes[path] = null if path.is_empty() else load(path) as PackedScene
+	var packed: PackedScene = _scenes[path]
 	return packed.instantiate() as Node3D if packed != null else null
 
 

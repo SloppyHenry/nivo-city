@@ -11,6 +11,10 @@ const STABLE_FRAMES := 30
 const MIN_SETTLE_MS := 1200
 ## Released anyway after this many ms at the latest.
 const SETTLE_LIMIT_MS := 12000
+## Once nothing is being built any more, waiting longer than this does not make a slow machine
+## faster; a single slow frame only costs [constant SETBACK] calm ones.
+const CALM_LIMIT_MS := 3000
+const SETBACK := 5
 const BUILD_LIMIT_MS := 60000
 ## The first start after an update builds all models anew; giving up early would drop the
 ## player into an unfinished world.
@@ -168,6 +172,7 @@ func _settle() -> void:
 	var t0 := Time.get_ticks_msec()
 	var last := Time.get_ticks_usec()
 	var calm := 0
+	var built := t0
 	while Time.get_ticks_msec() - t0 < SETTLE_LIMIT_MS:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
@@ -176,12 +181,15 @@ func _settle() -> void:
 		var elapsed := Time.get_ticks_msec() - t0
 		if SnowCaps.is_busy():
 			calm = 0
+			built = Time.get_ticks_msec()
 			screen.set_step("Details werden fertiggestellt", 0.96)
 			continue
-		calm = calm + 1 if ms < STABLE_MS else 0
+		calm = calm + 1 if ms < STABLE_MS else maxi(calm - SETBACK, 0)
 		var ratio := minf(float(calm) / STABLE_FRAMES, float(elapsed) / MIN_SETTLE_MS)
 		screen.set_step("Bildrate wird geprüft", lerpf(0.96, 0.99, clampf(ratio, 0.0, 1.0)))
 		if calm >= STABLE_FRAMES and elapsed >= MIN_SETTLE_MS:
+			break
+		if Time.get_ticks_msec() - built > CALM_LIMIT_MS:
 			break
 
 
