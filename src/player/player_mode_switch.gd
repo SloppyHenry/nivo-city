@@ -178,8 +178,10 @@ func _enter(target: Mode) -> void:
 	var from: Mode = mode
 	var spot := Vector2(_camera.target.x, _camera.target.z)
 	var yaw: float = _camera.yaw + PI
+	var near_y := NAN
 	if from == Mode.AUTO:
 		spot = Vector2(_drive.car.position.x, _drive.car.position.z)
+		near_y = _drive.car.position.y
 		yaw = _drive.car.physics.yaw
 		first_person = _drive.inside_view
 		mode = target
@@ -188,10 +190,12 @@ func _enter(target: Mode) -> void:
 		car_left.emit(own, spot, yaw)
 	elif from == Mode.FUSS and avatar != null:
 		spot = Vector2(avatar.position.x, avatar.position.z)
+		near_y = avatar.position.y
 		yaw = avatar.yaw
 	match target:
 		Mode.FUSS:
-			_spawn_avatar(_drive.exit_spot(spot, yaw) if from == Mode.AUTO else spot, yaw)
+			var at := _drive.exit_spot(spot, yaw) if from == Mode.AUTO else spot
+			_spawn_avatar(at, yaw, near_y)
 		Mode.AUTO:
 			_enter_car(from)
 	_set_mode(from, target)
@@ -206,10 +210,11 @@ func start_ride(car: Node3D, camera: Camera3D, as_mode := Mode.TAXI) -> void:
 	mode_changed.emit(mode)
 
 
-## Out of the taxi or boat at [param pos] facing [param yaw], on foot.
-func end_ride(pos: Vector2, yaw: float) -> void:
+## Out of the taxi or boat at [param pos] facing [param yaw], on foot, near [param near_y].
+func end_ride(pos: Vector2, yaw: float, near_y: float = NAN) -> void:
+	var y := taxi_car.position.y if is_nan(near_y) and is_instance_valid(taxi_car) else near_y
 	taxi_car = null
-	_spawn_avatar(pos, yaw)
+	_spawn_avatar(pos, yaw, y)
 	mode = Mode.FUSS
 	mode_changed.emit(mode)
 
@@ -229,8 +234,8 @@ func _enter_car(from: Mode) -> void:
 		_drive.start(_city.vehicles.vehicles[i])
 
 
-## Puts the figure at [param pos] and activates its camera.
-func _spawn_avatar(pos: Vector2, yaw: float) -> void:
+## Puts the figure at [param pos] near [param near_y] and activates its camera.
+func _spawn_avatar(pos: Vector2, yaw: float, near_y: float = NAN) -> void:
 	avatar = AvatarController.new()
 	avatar.name = "Avatar"
 	avatar.setup(_city.lots, _profile)
@@ -243,7 +248,7 @@ func _spawn_avatar(pos: Vector2, yaw: float) -> void:
 	_city.get_parent().add_child(avatar)
 	avatar.camera.set_first_person(first_person)
 	avatar.perspective_changed.connect(func(on: bool) -> void: first_person = on)
-	avatar.place(pos, yaw)
+	avatar.place(pos, yaw, near_y)
 	PlayerMood.wire(self)
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED
 	avatar.camera.make_current()
