@@ -203,12 +203,12 @@ func apply(data: Dictionary) -> void:
 
 
 ## Puts the player figure at spot [param s] {x, z, yaw, modus}.
-func place(s: Dictionary) -> void:
+func place(s: Dictionary, exact := false) -> void:
 	var pos := Vector2(float(s["x"]), float(s["z"]))
 	var yaw := float(s["yaw"])
-	# In multiplayer the server's spot applies, even away from the streets.
+	# With [param exact], as in multiplayer, the server's spot applies, even off the streets.
 	var inside: Dictionary = s.get("ort", {})
-	if net == null and inside.is_empty() and _off_street(pos):
+	if net == null and not exact and inside.is_empty() and _off_street(pos):
 		var start := MapGeometry.nearest_street(
 			_build.map, BuildPlayer.start_point(_build.map, pos)
 		)

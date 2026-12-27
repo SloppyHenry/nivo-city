@@ -17,6 +17,9 @@ static func attach(build: BuildMode, world: Node, parts: Array) -> GameSession:
 		game.net.name = "NetSession"
 		game.net.setup(game, world.get_node("GameClient") as GameClient)
 		game.add_child(game.net)
+	elif game.client != null:
+		var recall := SoloRecall.new(game.place.bind(true))
+		game.client.corrected.connect(func(spot: Dictionary) -> void: recall.refused(spot))
 	_show_status_in_play(build, world.get_node("Hud/HudView") as HudView)
 	if GameContext.open_new_map:
 		GameContext.open_new_map = false

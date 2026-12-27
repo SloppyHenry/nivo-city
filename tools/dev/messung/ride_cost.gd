@@ -101,6 +101,7 @@ func _get_a_car() -> void:
 	var life := current_scene.find_child("CityLife", true, false) as CityLife
 	current_scene.get_node("PlayerModeSwitch").call(&"_remove_avatar")
 	drive.start(life.vehicles.vehicles[0])
+	current_scene.get_node("PlayerModeSwitch").emit_signal(&"jumped")  # the server lets it jump
 
 
 func _move(meters: float) -> void:
