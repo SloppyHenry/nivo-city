@@ -27,7 +27,7 @@ fn rahmen_setzen(teil: &str, z: f64) -> Value {
 fn every_frame_has_a_motif_of_its_format() {
     let k = katalog();
     let ids: BTreeSet<&str> = motive().iter().map(|m| m.id.as_str()).collect();
-    assert_eq!(ids.len(), 48, "ids are unique");
+    assert_eq!(ids.len(), 64, "ids are unique");
     for (teil, r) in k["rahmen"].as_object().expect("frames") {
         assert!(kat::moebel_by_id(teil).is_some(), "{teil}");
         assert!(
