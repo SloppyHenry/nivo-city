@@ -62,6 +62,8 @@ var enclosed := false
 ## never rises above [member ceiling_y] (below the surface while diving).
 var floor_y := 0.0
 var ceiling_y := INF
+## Terrain/road height `func(x: float, z: float, near: float) -> float` outdoors on land.
+var ground: Callable = Callable()
 ## Where [method turn_to] turns the view: (yaw, pitch); INF = nowhere.
 var _goal := Vector2.INF
 
@@ -149,6 +151,10 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 		free = minf(
 			free, maxf(wanted * grid_share(walls, pivot, pivot + back * wanted), MIN_CLIPPED)
 		)
+		if ground.is_valid():
+			free = minf(
+				free, maxf(free * ground_share(ground, pivot, pivot + back * free), MIN_CLIPPED)
+			)
 	if clip.is_valid() and is_inside_tree():
 		var clipped: Vector3 = clip.call(pivot, pivot + back * free)
 		free = minf(free, maxf(pivot.distance_to(clipped), MIN_CLIPPED))
@@ -157,6 +163,8 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	else:
 		_current = lerpf(_current, free, 1.0 - exp(-GROW_RATE * delta))
 	var at := pivot + back * _current
+	if not indoors and ground.is_valid():
+		at.y = maxf(at.y, float(ground.call(at.x, at.z, at.y)) + MIN_HEIGHT)
 	at.y = minf(at.y, ceiling_y)
 	if is_inside_tree():
 		global_position = at
@@ -243,4 +251,24 @@ static func grid_share(grid: FootprintGrid, from: Vector3, to: Vector3) -> float
 		var t := float(i) / float(steps)
 		if grid.blocks(from.lerp(to, t)):
 			return maxf(t - WALL_GAP / length, 0.0)
+	return 1.0
+
+
+## Fraction of the path from [param from] to [param to] that stays [constant MIN_HEIGHT]
+## above [param g] (`func(x, z, near) -> float`); 1 if clear.
+static func ground_share(g: Callable, from: Vector3, to: Vector3) -> float:
+	if not g.is_valid():
+		return 1.0
+	var length := from.distance_to(to)
+	if length < 1e-4:
+		return 1.0
+	var steps := maxi(ceili(length / 0.2), 1)
+	var prev_clear := from.y - (float(g.call(from.x, from.z, from.y)) + MIN_HEIGHT)
+	for i: int in range(1, steps + 1):
+		var p := from.lerp(to, float(i) / float(steps))
+		var clear := p.y - (float(g.call(p.x, p.z, p.y)) + MIN_HEIGHT)
+		if clear < 0.0:
+			var frac := clampf(prev_clear / maxf(prev_clear - clear, 1e-6), 0.0, 1.0)
+			return (float(i - 1) + frac) / float(steps)
+		prev_clear = clear
 	return 1.0
