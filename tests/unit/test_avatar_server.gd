@@ -153,3 +153,16 @@ func test_remote_figures_wear_received_profiles() -> void:
 	others.set_profile("ben", "Ben", {"quatsch": 1})
 	assert_eq(figure.body.config.to_dict(), second, "Ungültiges ignoriert")
 	others.free()
+
+
+## A state arrives every game minute (one second): checking the figure must not read the disk.
+func test_states_do_not_list_the_model_folder_again() -> void:
+	var look := AvatarProfile.generate(5)
+	look.accessories.assign(AvatarCheck.catalog().options("accessoires").slice(0, 3))
+	assert_eq(look.accessories.size(), 3, "Figur mit Zubehör")
+	var before := AvatarCatalog.listings
+	assert_eq(before, 1, "einmal gelesen")
+	for i: int in 20:
+		var profile := ServerSections.profile({"avatar": look.to_dict()})
+		assert_eq(profile["avatar"], look.to_dict())
+	assert_eq(AvatarCatalog.listings, before)

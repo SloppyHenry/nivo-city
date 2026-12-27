@@ -140,6 +140,12 @@ const WORK_HATS: Array[String] = ["helm", "polizeimuetze", "sturmhaube", "maske"
 ## comparison figure for the difference is the one four places further. Matched by name.
 const NO_ACCESSORY: Array[String] = []
 
+## How often the folder was listed (tests).
+static var listings := 0
+## Sorted model names of [constant DIR], listed once: every state of the server checks the figure
+## with them, and on macOS listing the folder takes tens of milliseconds.
+static var _models: PackedStringArray = _list_models()
+
 var _options: Dictionary = {}
 
 
@@ -272,8 +278,17 @@ static func _accessory_files() -> Dictionary:
 
 static func _files(prefix: String) -> Array[String]:
 	var out: Array[String] = []
+	for f: String in _models:
+		if f.begins_with(prefix):
+			out.append(f)
+	return out
+
+
+static func _list_models() -> PackedStringArray:
+	listings += 1
+	var out := PackedStringArray()
 	for f: String in ResourceLoader.list_directory(DIR):
-		if f.begins_with(prefix) and f.ends_with(".glb"):
+		if f.ends_with(".glb"):
 			out.append(f.get_basename())
 	out.sort()
 	return out
