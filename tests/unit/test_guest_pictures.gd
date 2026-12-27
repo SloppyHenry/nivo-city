@@ -28,14 +28,14 @@ func test_swap_changes_one_frame_and_keeps_the_rest() -> void:
 	assert_true(not GuestPictures.swap(after, 7, Vector2.ZERO, "koi"), "no such floor")
 
 
-func test_museum_shows_all_six_with_their_titles() -> void:
+func test_museum_shows_all_eighteen_with_their_titles() -> void:
 	var groups := GuestPictures.hung("wahrzeichen/museum", [])
 	var motifs := groups.map(func(g: Dictionary) -> String: return g["motiv"])
 	for m: String in motifs:
 		if not m.begins_with("schild_"):
 			assert_true(motifs.has("schild_" + m.trim_suffix("_museum")), "title of %s" % m)
 	var found := motifs.filter(func(m: String) -> bool: return m.begins_with("fund_"))
-	assert_eq(found.size(), 6)
+	assert_eq(found.size(), 18)
 	assert_eq(GuestPictures.hung("wahrzeichen/konzerthaus", []).size(), 0, "other houses: none")
 
 

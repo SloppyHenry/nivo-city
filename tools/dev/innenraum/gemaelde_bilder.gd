@@ -15,10 +15,14 @@ const VIEWS: Array = [
 		Vector3(-1.5, 1.9, -17.5),
 		Vector3(-14, 2.2, -8.9)
 	],
+	["wahrzeichen/museum", "museum_saal_rechts", Vector3(15, 1.9, 13.5), Vector3(15, 2.1, 24.1)],
+	["wahrzeichen/museum", "museum_saal_links", Vector3(-15, 1.9, 13.5), Vector3(-15, 2.1, 24.1)],
 	["wahrzeichen/museum", "museum_nah", Vector3(4.4, 1.9, -13.0), Vector3(4.4, 2.0, -8.9)],
 	["wahrzeichen/museum", "museum_fresko", Vector3(-14.2, 1.9, -12.4), Vector3(-14.2, 2.0, -8.9)],
 	["wahrzeichen/museum", "museum_saal", Vector3(1.0, 1.9, 14.0), Vector3(0, 2.2, 24.1)],
-	["wahrzeichen/museum", "museum_saal_tuer", Vector3(0, 1.9, -7.5), Vector3(0, 2.0, 24.1)],
+	["wahrzeichen/museum", "museum_tuer_rechts", Vector3(14, 1.9, 1.0), Vector3(14, 2.0, -8.6)],
+	["wahrzeichen/museum", "museum_tuer_links", Vector3(-14, 1.9, 1.0), Vector3(-14, 2.0, -8.6)],
+	["wahrzeichen/museum", "museum_saal_tuer", Vector3(0, 1.9, 2.5), Vector3(0, 2.0, -8.6)],
 ]
 ## Distance and offset of the camera to a swapped frame (m).
 const AWAY := Vector3(0.5, 0.2, -1.9)
@@ -101,7 +105,8 @@ func _home() -> void:
 	var steps: Array = []
 	var next := int(stand["naechste_id"])
 	for f: Array in [
-		["bild_poster_neon", 0.9, "fund_kubismus"], ["wandbild_solide", 2.4, "fund_sternennacht"]
+		["bild_poster_neon", 0.9, "fund_huendin_kubismus"],
+		["wandbild_solide", 2.4, "fund_huendin_weizenfeld"]
 	]:
 		var put := {"art": "setzen", "teil": f[0], "x": -3.41, "y": 1.4, "z": f[1], "rot": 3}
 		put["wand"] = "-x"

@@ -25,7 +25,39 @@
 		["wandbild_luxus", "polarlicht", 0, -7.0, -24.015, 1.2, 0, 2.2],
 		["planrahmen_klein", "schild_polarlicht", 0, -9.38, -24.095, 1.45, 0, 0.6],
 		["wandbild_luxus", "sturm", 0, 7.0, -24.015, 1.2, 0, 2.2],
-		["planrahmen_klein", "schild_sturm", 0, 4.62, -24.095, 1.45, 0, 0.6]
+		["planrahmen_klein", "schild_sturm", 0, 4.62, -24.095, 1.45, 0, 0.6],
+		["bild_poster_neon", "fund_huendin_renaissance_museum", 0, -2.6, 8.51, 1.25, 180, 2.3],
+		["planrahmen_klein", "schild_fund_huendin_renaissance", 0, -1.326, 8.595, 1.45, 180, 0.6],
+		["bild_poster_neon", "falter", 0, 3.0, 8.51, 1.25, 180, 2.3],
+		["planrahmen_klein", "schild_falter", 0, 4.274, 8.595, 1.45, 180, 0.6],
+		["bild_poster_neon", "fund_huendin_fresko_museum", 0, 6.4, 8.51, 1.25, 180, 2.3],
+		["planrahmen_klein", "schild_fund_huendin_fresko", 0, 7.674, 8.595, 1.45, 180, 0.6],
+		["wandbild_luxus", "fund_huendin_mohnfeld_museum", 0, 10.4, 8.55, 1.35, 180, 1.5],
+		["planrahmen_klein", "schild_fund_huendin_mohnfeld", 0, 12.15, 8.595, 1.45, 180, 0.6],
+		["wandbild_luxus", "birken", 0, 14.9, 8.55, 1.35, 180, 1.5],
+		["planrahmen_klein", "schild_birken", 0, 16.65, 8.595, 1.45, 180, 0.6],
+		["bild_poster_neon", "fund_huendin_kubismus_museum", 0, 18.4, 8.51, 1.25, 180, 2.3],
+		["planrahmen_klein", "schild_fund_huendin_kubismus", 0, 19.674, 8.595, 1.45, 180, 0.6],
+		["bild_poster_neon", "reiher", 0, -6.0, 8.51, 1.25, 180, 2.3],
+		["planrahmen_klein", "schild_reiher", 0, -4.726, 8.595, 1.45, 180, 0.6],
+		["wandbild_luxus", "fund_huendin_weizenfeld_museum", 0, -10.2, 8.55, 1.35, 180, 1.5],
+		["planrahmen_klein", "schild_fund_huendin_weizenfeld", 0, -8.45, 8.595, 1.45, 180, 0.6],
+		["wandbild_luxus", "neonfluss", 0, -14.7, 8.55, 1.35, 180, 1.5],
+		["planrahmen_klein", "schild_neonfluss", 0, -12.95, 8.595, 1.45, 180, 0.6],
+		["bild_poster_neon", "fund_huendin_helldunkel_museum", 0, -18.3, 8.51, 1.25, 180, 2.3],
+		["planrahmen_klein", "schild_fund_huendin_helldunkel", 0, -17.026, 8.595, 1.45, 180, 0.6],
+		["bild_poster_neon", "fund_zwinkern_renaissance_museum", 0, 11.4, -24.01, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_zwinkern_renaissance", 0, 10.126, -24.095, 1.45, 0, 0.6],
+		["wandbild_luxus", "fund_zwinkern_seerosen_museum", 0, 16.0, -24.015, 1.2, 0, 2.2],
+		["planrahmen_klein", "schild_fund_zwinkern_seerosen", 0, 13.62, -24.095, 1.45, 0, 0.6],
+		["bild_poster_neon", "fund_zwinkern_helldunkel_museum", 0, 20.6, -24.01, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_zwinkern_helldunkel", 0, 19.326, -24.095, 1.45, 0, 0.6],
+		["bild_poster_neon", "fund_zwinkern_fresko_museum", 0, -11.4, -24.01, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_zwinkern_fresko", 0, -12.674, -24.095, 1.45, 0, 0.6],
+		["wandbild_luxus", "fund_zwinkern_sternennacht_museum", 0, -16.0, -24.015, 1.2, 0, 2.2],
+		["planrahmen_klein", "schild_fund_zwinkern_sternennacht", 0, -18.38, -24.095, 1.45, 0, 0.6],
+		["bild_poster_neon", "fund_zwinkern_kubismus_museum", 0, -20.6, -24.01, 1.25, 0, 2.3],
+		["planrahmen_klein", "schild_fund_zwinkern_kubismus", 0, -21.874, -24.095, 1.45, 0, 0.6]
 	]},
 	"stadtbauten/diner": {"tausch": [
 		[0, -2.045, -1.405, "fund_seerosen"]
@@ -38,5 +70,14 @@
 	]},
 	"wachen/bld_polizei": {"tausch": [
 		[0, 7.905, 0.295, "fund_helldunkel"]
+	]},
+	"nachtleben/irish_pub": {"tausch": [
+		[0, 3.41, 3.075, "fund_huendin_weizenfeld"]
+	]},
+	"bahnhofsviertel/motel": {"tausch": [
+		[0, -4.03, -1.83, "fund_huendin_mohnfeld"]
+	]},
+	"stadtbauten/kino": {"tausch": [
+		[0, 6.555, -7.93, "fund_zwinkern_sternennacht_gross"]
 	]}
 }
