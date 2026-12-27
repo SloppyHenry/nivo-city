@@ -12,6 +12,8 @@ var _xfs: Array[Transform3D] = []
 
 
 func before_each() -> void:
+	SnowCapQueue.on_demand = true  # no snow caps: quitting in the middle of one can crash
+	SnowCapQueue.wanted = false
 	_city = Node3D.new()
 	_lod = LodSwitch.new()
 	_city.add_child(_lod)
@@ -24,6 +26,18 @@ func before_each() -> void:
 
 func after_each() -> void:
 	_city.free()
+	SnowCapQueue.on_demand = false
+	SnowCapQueue.wanted = true
+
+
+## The camera stands at [param eye] until the models around it are loaded.
+func _look(eye: Vector3) -> void:
+	_lod.update(eye)
+	for _i: int in 500:
+		if _stages.pending() == 0:
+			return
+		OS.delay_msec(2)
+		_lod.update(eye)
 
 
 func _part(suffix: String = "") -> MultiMeshInstance3D:
@@ -34,7 +48,7 @@ func test_near_comes_and_goes_and_one_half_always_shows() -> void:
 	var limit := BuildingAssets.fern_ab(KEY)
 	var seen: Array[bool] = []
 	for d: float in [900.0, limit + 160.0, limit + 90.0, limit - 40.0, 0.0, limit + 60.0, 900.0]:
-		_lod.update(Vector3(50.0 + d, 0.0, 50.0))
+		_look(Vector3(50.0 + d, 0.0, 50.0))
 		var near := _part()
 		seen.append(near != null)
 		var mid := _part(BuildingBatch.MITTE)
@@ -45,7 +59,7 @@ func test_near_comes_and_goes_and_one_half_always_shows() -> void:
 
 
 func test_a_locked_city_has_no_near_stages() -> void:
-	_lod.update(Vector3(50, 0, 50))
+	_look(Vector3(50, 0, 50))
 	assert_true(_part() != null)
 	_lod.lock_far(true)
 	_stages.update(Vector3.INF)
@@ -56,7 +70,7 @@ func test_a_locked_city_has_no_near_stages() -> void:
 func test_a_house_switched_off_stays_off_and_comes_back() -> void:
 	var shell := InteriorCityShell.lazy(_city, KEY, _xfs[0])
 	shell.set_shown(false)
-	_lod.update(Vector3(50, 0, 50))
+	_look(Vector3(50, 0, 50))
 	var mm := _part().multimesh
 	assert_eq(mm.get_meta(InteriorCityShell.META_OFF, {}), {0: true})
 	shell.set_shown(true)
@@ -65,5 +79,5 @@ func test_a_house_switched_off_stays_off_and_comes_back() -> void:
 
 func test_a_stack_removed_in_build_mode_is_forgotten() -> void:
 	_stages.forget(BATCH)
-	_lod.update(Vector3(50, 0, 50))
+	_look(Vector3(50, 0, 50))
 	assert_true(_part() == null, "no near stage")

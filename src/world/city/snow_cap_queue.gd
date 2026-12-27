@@ -13,6 +13,8 @@ const LOADING_MS := 25
 const SHOW_USEC := 2000
 ## Worker tasks at a time: each holds a copy of its mesh.
 const MOST_TASKS := 8
+## Modes of [SnowCaps] share four ids per mesh.
+const MODES := 4
 
 static var _cache: Dictionary = {}
 ## true: a weather view calls [method pump], and without snow no caps are built at all (on a big
@@ -56,6 +58,12 @@ static func pump() -> void:
 		n += 1
 		if Time.get_ticks_msec() - t0 >= LOADING_MS if loading else n >= PER_FRAME:
 			break
+
+
+## Drops the caps of [param mesh], which is about to go ([BuildingNear]).
+static func forget_mesh(mesh: Mesh) -> void:
+	for mode: int in MODES:
+		_cache.erase(mesh.get_instance_id() * 4 + mode)
 
 
 ## Calls [param show] in one of the next frames, a few per frame: dozens of groups of parked cars
@@ -157,9 +165,11 @@ static func _finish(id: int, arrays: Array, mode: int) -> void:
 		caps = SnowCaps._to_mesh(arrays, SnowCapMaterials.for_mode(mode))
 		if mode == SnowCaps.VEHICLE:
 			_car_arrays[caps.get_instance_id()] = arrays
-	_cache[id] = caps
 	var calls: Array = _waiting.get(id, [])
 	_waiting.erase(id)
+	# Everybody who asked is gone, the mesh maybe too: nobody could find or free the caps.
+	if calls.any(func(e: Array) -> bool: return e[1] == 0 or is_instance_id_valid(e[1])):
+		_cache[id] = caps
 	for entry: Array in calls:
 		var done: Callable = entry[0]
 		var who: int = entry[1]

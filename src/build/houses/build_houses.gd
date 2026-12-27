@@ -105,7 +105,6 @@ func _warm_step() -> void:
 	var t0 := Time.get_ticks_usec()
 	while not _warm.is_empty() and Time.get_ticks_usec() - t0 < 5000:
 		var k: String = _warm.pop_back()
-		BuildingAssets.near_mesh(k)
 		BuildingAssets.far_mesh(k)
 
 

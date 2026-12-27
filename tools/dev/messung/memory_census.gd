@@ -1,7 +1,7 @@
 extends RefCounted
 ## Which meshes and MultiMeshes hold the graphics memory: MB per part of the scene
 ## ([method print_all]). A mesh counts for the first part that uses it; last come the meshes only
-## kept by [BuildingAssets].
+## kept by [BuildingNear].
 
 const DEPTH := 4
 
@@ -26,12 +26,12 @@ static func print_all(root: Node) -> void:
 		if mesh != null and not seen.has(mesh):
 			seen[mesh] = true
 			_add(sums, _part(n, root), size_of(mesh))
-	for key: String in BuildingAssets._cache:
-		var e: Dictionary = BuildingAssets._cache[key]
-		for part: String in e:
-			if e[part] is Mesh and not seen.has(e[part]):
-				seen[e[part]] = true
-				_add(sums, "cached only: " + part, size_of(e[part]))
+	for key: String in BuildingNear._held:
+		var held: BuildingNearMeshes = BuildingNear._held[key]
+		for mesh: Mesh in [held.near, held.mid]:
+			if mesh != null and not seen.has(mesh):
+				seen[mesh] = true
+				_add(sums, "near meshes only cached", size_of(mesh))
 	var names := sums.keys()
 	names.sort_custom(func(a: String, b: String) -> bool: return sums[a][0] > sums[b][0])
 	for name: String in names.slice(0, 40):

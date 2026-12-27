@@ -69,7 +69,6 @@ const MITTE := "_mitte"
 const FAR_AND_MID: PackedStringArray = ["_fern", MITTE]
 
 static var _cache: Dictionary = {}
-static var _tints: Dictionary = {}
 
 
 ## True for folders that hold characters or goods rather than city buildings.
@@ -125,7 +124,9 @@ static func anchor(key: String) -> Variant:
 
 
 static func near_mesh(key: String) -> ArrayMesh:
-	return _entry(key)["near"]
+	_entry(key)
+	var meshes := BuildingNear.of(key)
+	return null if meshes == null else meshes.near
 
 
 static func far_mesh(key: String) -> Mesh:
@@ -134,7 +135,7 @@ static func far_mesh(key: String) -> Mesh:
 
 ## Hand-built mid stage or null.
 static func mid_mesh(key: String) -> ArrayMesh:
-	return _entry(key)["mid"]
+	return BuildingNear.of(key).mid if _entry(key)["has_mid"] else null
 
 
 ## Mid stage from this distance to the model center (m); only with [method mid_mesh].
@@ -145,33 +146,6 @@ static func mitte_ab(key: String) -> float:
 
 static func fern_ab(key: String) -> float:
 	return _entry(key)["fern_ab"]
-
-
-## Mean wall color of the model (vertex colors of the non-glowing surfaces of the near mesh).
-## The far stage colors its boxes with it so the transition doesn't jump to dark.
-static func far_tint(key: String) -> Color:
-	if not _tints.has(key):
-		_tints[key] = _mean_color(near_mesh(key))
-	return _tints[key]
-
-
-static func _mean_color(mesh: ArrayMesh) -> Color:
-	var sum := Vector3.ZERO
-	var count := 0
-	for i: int in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat != null and mat.emission_enabled:
-			continue
-		var cols: Variant = mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]
-		if not cols is PackedColorArray:
-			continue
-		for c: Color in cols as PackedColorArray:
-			sum += Vector3(c.r, c.g, c.b)
-			count += 1
-	if count == 0:
-		return NeonPalette.BUILDING_BASE[0]
-	sum /= float(count)
-	return Color(sum.x, sum.y, sum.z)
 
 
 static func _entry(key: String) -> Dictionary:
@@ -192,18 +166,18 @@ static func use_meta_only() -> void:
 ## Planning data from [BuildingMeta] for a model the package lacks (dedicated server).
 static func _meta_only(key: String) -> Dictionary:
 	var m := BuildingMeta.entry(key)
-	m.merge({"near": null, "far": null, "mid": null, "mitte_ab": 0.0, "fern_ab": DEFAULT_FERN_AB})
+	m.merge({"far": null, "has_mid": false, "mitte_ab": 0.0, "fern_ab": DEFAULT_FERN_AB})
 	return m
 
 
 static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
 	var gates := not StationCars.gate_names(key).is_empty()
+	BuildingNear.put(key, raw.meshes, raw.near_file)
 	return {
-		"aabb": raw.plot if raw.plot.has_volume() else raw.near.get_aabb(),
-		"near": raw.near,
+		"aabb": raw.plot if raw.plot.has_volume() else raw.box,
 		"far": raw.far,
-		"mid": null if gates else raw.mid,  # its gates never open
+		"has_mid": raw.has_mid and not gates,  # its gates never open
 		"mitte_ab": float(raw.lod.get("mitte_ab_m", 0.0)),
 		"fern_ab":
 		StationGates.SHOW_M if gates else float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
@@ -215,10 +189,10 @@ static func _load(key: String) -> Dictionary:
 	}
 
 
-## Clears the in-memory model and tint caches.
+## Clears the in-memory model cache.
 static func clear_cache() -> void:
 	_cache.clear()
-	_tints.clear()
+	BuildingNear.clear()
 
 
 ## Boxes inside the shell for [HouseOccluder]: low corner, high corner, low corner ...
@@ -235,46 +209,58 @@ static func neon_spots(key: String) -> PackedFloat32Array:
 static func _raw(key: String) -> BuildingMeshCache:
 	var lang: String = AssetLanguage.active()
 	var hit := BuildingMeshCache.read(path(key), lang)
-	if hit != null:
-		return hit
+	return hit if hit != null else _build(key, lang)
+
+
+## The near meshes of [param key] built anew because their file is broken.
+static func rebuild(key: String) -> BuildingNearMeshes:
+	var raw := _build(key, AssetLanguage.active())
+	BuildingNear.put(key, raw.meshes, raw.near_file)
+	return raw.meshes
+
+
+static func _build(key: String, lang: String) -> BuildingMeshCache:
 	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
 	if key.begins_with("strasse/"):
 		FurnitureMeshFix.apply(root, key.get_file())
 	HarbourModels.pose(key, root)
 	var out := BuildingMeshCache.new()
+	out.meshes = BuildingNearMeshes.new()
 	out.entrances = BuildingEntrances.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
 	doors += BuildingEntrances.door_suffixes(out.entrances)
 	if AirportModels.EQUIPMENT.has(key):
 		doors += AirportModels.SIGNALS
-	out.near = GlbFlattener.flatten(
+	out.meshes.near = GlbFlattener.flatten(
 		root, SKIP + LEAVES + LEFT_OPEN + doors, true, lang, FacadeTiles.of(key)
 	)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
-	WindowGlow.brighten(out.near, key)
+	WindowGlow.brighten(out.meshes.near, key)
 	var shop := GlbMeta.extras(root).has(SHOP)
-	var plain := SurfaceMerger.merge(out.near, FacadeTiles.has(key), shop)
-	out.near = plain if AirportModels.is_paving(key) else MeshLods.auto(plain)
-	out.mid = _mid(root, key, lang)
+	var plain := SurfaceMerger.merge(out.meshes.near, FacadeTiles.has(key), shop)
+	out.meshes.near = plain if AirportModels.is_paving(key) else MeshLods.auto(plain)
+	out.meshes.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
-		out.far = FarMatch.box_mesh(out.near.get_aabb())
+		out.far = FarMatch.box_mesh(out.meshes.near.get_aabb())
 	else:
 		WindowGlow.far(far, key)
 		out.far = FarMerger.merge(far)
-	out.far = FarMatch.stage(key, out.near, out.mid, out.far)
+	out.far = FarMatch.stage(key, out.meshes.near, out.meshes.mid, out.far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = GlbMeta.footprint(root)
-	out.plot = GlbMeta.plot(root, out.near.get_aabb(), out.foot)
+	out.plot = GlbMeta.plot(root, out.meshes.near.get_aabb(), out.foot)
 	out.anchor = GlbMeta.anchor(root)
 	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
-	out.cores = HouseOccluder.bake(out.near, shut, out.far)
-	out.neon = CityNeon.bake(out.near)
+	out.cores = HouseOccluder.bake(out.meshes.near, shut, out.far)
+	out.neon = CityNeon.bake(out.meshes.near)
 	# Last, so that all measures above come from the model alone.
 	if not CornerStones.of(key).is_empty():
-		out.near = MeshLods.auto(CornerStones.added(plain, root, key))
+		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key))
+	out.box = out.meshes.near.get_aabb()
+	out.has_mid = out.meshes.mid != null
 	root.free()
 	if BuildingMeshCache.write(path(key), out, lang):
-		SnowCapFiles.bake(out.near, SnowCaps.PLANT if BuildingBatch.is_plant(key) else 0)
+		SnowCapFiles.bake(out.meshes.near, SnowCaps.PLANT if BuildingBatch.is_plant(key) else 0)
 	return out
 
 

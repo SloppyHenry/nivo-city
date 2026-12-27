@@ -12,6 +12,8 @@ const META_ALONE := &"ohne_nah"
 const STEP := 8.0
 ## Work time (µs) per frame: normally, and while something close is still coarse.
 const BUDGET := 1500
+## Models loaded ahead at a time.
+const LOADS := 8
 const BUDGET_URGENT := 6000
 ## After a jump of this many m the surroundings are built with that much time per frame.
 const JUMP := 150.0
@@ -26,6 +28,8 @@ var _field: RefCounted
 ## Stack id -> [batch, Array[Transform3D]], and batch -> id.
 var _stacks := {}
 var _ids := {}
+## Model key -> number of its near stages that stand.
+var _users := {}
 var _next := 0
 var _build := PackedInt32Array()
 var _drop := PackedInt32Array()
@@ -54,6 +58,7 @@ func put(batch: String, xfs: Array[Transform3D], center: Vector3, limit: float) 
 	_stacks[_next] = [batch, xfs]
 	_field.call(&"put", _next, center, limit)
 	_looked = false
+	_use(batch, 0)
 
 
 ## The stack is gone (build mode removed its nodes).
@@ -61,6 +66,8 @@ func forget(batch: String) -> void:
 	if not _ids.has(batch):
 		return
 	var id: int = _ids[batch]
+	if _city.has_node(BuildingBatch.label_of(batch)):
+		_use(batch, -1)
 	_ids.erase(batch)
 	_stacks.erase(id)
 	_field.call(&"erase", id)
@@ -79,15 +86,23 @@ func pending() -> int:
 	return _build.size()
 
 
-## Builds and drops for up to [param usec] µs, at least one stack.
+## Stacks so close that they should show their near stage but do not have it yet.
+func coarse() -> int:
+	return maxi(_urgent, 0)
+
+
+## Builds and drops for up to [param usec] µs, at least one stack; what is not loaded yet waits.
 func work(usec: int) -> void:
 	var until := Time.get_ticks_usec() + usec
 	while not (_build.is_empty() and _drop.is_empty()):
-		if not _build.is_empty():
-			var id := _build[0]
-			_build.remove_at(0)
+		var next := _loaded()
+		if next >= 0:
+			var id := _build[next]
+			_build.remove_at(next)
 			_urgent -= 1
 			_make(id)
+		elif _drop.is_empty():
+			return
 		else:
 			_remove(_drop[-1])
 			_drop.remove_at(_drop.size() - 1)
@@ -115,18 +130,42 @@ func _look(eye: Vector3) -> void:
 	_urgent = _field.call(&"urgent")
 
 
+## Place in [member _build] of the most urgent stack whose model is in memory, -1 without one.
+func _loaded() -> int:
+	for i: int in mini(LOADS, _build.size()):
+		var stack: Array = _stacks.get(_build[i], [])
+		if stack.is_empty() or BuildingNear.is_ready(_key(stack[0])):
+			return i
+	return -1
+
+
+static func _key(batch: String) -> String:
+	return batch.get_slice("@", 0)
+
+
+## [param change] more near stages of the model of [param batch] stand; the last one gone, its
+## meshes go too.
+func _use(batch: String, change: int) -> void:
+	var key := _key(batch)
+	_users[key] = int(_users.get(key, 0)) + change
+	if _users[key] <= 0:
+		BuildingNear.let_go(key)
+
+
 func _make(id: int) -> void:
 	var stack: Array = _stacks.get(id, [])
 	if stack.is_empty() or _city.has_node(BuildingBatch.label_of(stack[0])):
 		return
 	BuildingBatch.add_near(_city, _lod, stack[0], stack[1])
 	_field.call(&"set_built", id, true)
+	_use(stack[0], 1)
 	built.emit(stack[0])
 
 
 func _remove(id: int) -> void:
 	var stack: Array = _stacks.get(id, [])
-	if stack.is_empty():
+	if stack.is_empty() or not _city.has_node(BuildingBatch.label_of(stack[0])):
 		return
 	BuildingBatch.drop_near(_city, stack[0])
+	_use(stack[0], -1)
 	_field.call(&"set_built", id, false)
