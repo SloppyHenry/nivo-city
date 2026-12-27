@@ -247,6 +247,7 @@ func _changed(area: Rect2, near: Vector2) -> void:
 	_houses.cells.lift_area(area.grow(LIFT_REACH))
 	_houses.cells.flush()
 	_follow_roads(area, near, QUICK_CELLS)
+	CityNeon.refresh_scene(view.get_parent() as Node3D)
 	view.hold = false
 	view.refresh(field.take_dirty())
 
@@ -278,6 +279,7 @@ func _enqueue(area: Rect2) -> void:
 	queue.add(
 		func() -> void:
 			_follow_roads(area, area.get_center(), 0)
+			CityNeon.refresh_scene(view.get_parent() as Node3D)
 			view.hold = false
 	)
 
