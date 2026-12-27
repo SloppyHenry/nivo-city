@@ -131,13 +131,19 @@ func clear() -> void:
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	var cam := get_viewport().get_camera_3d()
 	if _locked_far and stages != null:
 		stages.update(Vector3.INF)
+	var eye := eye_of(self)
+	if eye != Vector3.INF:
+		update(eye)
+
+
+## Where somebody looks at the city from, INF without a camera.
+static func eye_of(node: Node) -> Vector3:
 	if watch_from != Vector3.INF:
-		update(watch_from)
-	elif cam != null:
-		update(cam.global_position)
+		return watch_from
+	var cam := node.get_viewport().get_camera_3d()
+	return Vector3.INF if cam == null else cam.global_position
 
 
 ## Adapts all stacks to camera position [param eye]; new ones at once, others only after [constant STEP].

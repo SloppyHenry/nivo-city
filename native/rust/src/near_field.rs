@@ -27,9 +27,20 @@ struct Plan {
     drop: Vec<i32>,
 }
 
-#[derive(Default)]
 struct Field {
     stacks: HashMap<i32, Stack>,
+    ahead: f32,
+    keep: f32,
+}
+
+impl Default for Field {
+    fn default() -> Self {
+        Self {
+            stacks: HashMap::new(),
+            ahead: AHEAD,
+            keep: KEEP,
+        }
+    }
 }
 
 impl Field {
@@ -43,10 +54,10 @@ impl Field {
             } else {
                 f32::INFINITY
             };
-            if !s.built && over < AHEAD {
+            if !s.built && over < self.ahead {
                 build.push((over, id));
                 out.urgent += i32::from(over < 0.0);
-            } else if s.built && over > AHEAD + KEEP {
+            } else if s.built && over > self.ahead + self.keep {
                 out.drop.push(id);
             }
         }
@@ -91,6 +102,13 @@ impl NearFieldNative {
                 built,
             },
         );
+    }
+
+    /// Other distances than for houses.
+    #[func]
+    fn set_reach(&mut self, ahead: f32, keep: f32) {
+        self.field.ahead = ahead;
+        self.field.keep = keep;
     }
 
     #[func]
