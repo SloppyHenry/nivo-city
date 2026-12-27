@@ -252,14 +252,40 @@ mod tests {
     }
 
     #[test]
-    fn full_at_night_empty_by_day() {
+    fn busy_every_hour_with_staff_guests_and_free_seats() {
         for m in nightlife::models() {
-            let night = guests(m, 5, at(180.0), &[]);
-            let all = night_stands::of(m).iter().filter(|s| !s.private).count();
-            assert!(night.len() * 5 > all * 2, "{m}: {} of {all}", night.len());
-            let mut noon = at(180.0);
-            noon.hours = 8.0;
-            assert!(guests(m, 5, noon, &[]).is_empty(), "{m}");
+            let list = night_stands::of(m);
+            let has_staff = list.iter().any(|s| !s.private && s.role == Role::Staff);
+            let player_stands = list.iter().filter(|s| !s.private && for_players(s)).count();
+            for h in 0..24 {
+                let mut now = at(180.0);
+                now.hours = h as f32;
+                let people = guests(m, 5, now, &[]);
+                if has_staff {
+                    assert!(
+                        people.iter().any(|g| list[g.stand].role == Role::Staff),
+                        "{m} at {h}h has no staff"
+                    );
+                }
+                let guest_count = people
+                    .iter()
+                    .filter(|g| list[g.stand].role != Role::Staff)
+                    .count();
+                assert!(
+                    guest_count >= 2,
+                    "{m} at {h}h has only {guest_count} guests"
+                );
+                if player_stands > 0 {
+                    let taken_player = people
+                        .iter()
+                        .filter(|g| for_players(&list[g.stand]))
+                        .count();
+                    assert!(
+                        taken_player < player_stands,
+                        "{m} at {h}h leaves no free player seats"
+                    );
+                }
+            }
         }
     }
 

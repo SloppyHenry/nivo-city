@@ -77,9 +77,10 @@ func test_no_stand_of_guests_or_staff_and_no_dancing_when_closed() -> void:
 	var free := _stand(core, "tanzflaeche", false)
 	_go(core, "anna", free)
 	core.clock.seconds = 60.0 * 15.0
-	assert_true(_refused(_use(core, "anna", free)), "noon")
+	assert_false(_refused(_use(core, "anna", free)), "clubs stay open at noon")
 	assert_true(_refused(_use(core, "anna", 9999)))
 	assert_true(_refused(_use(core, "anna", free, "nowhere@1,2")))
+	_use(core, "anna", -1, "")
 	assert_eq(_use(core, "anna", -1, "").size(), 0, "nothing to leave")
 
 
@@ -116,6 +117,65 @@ func test_an_order_at_the_counter_is_drunk_at_once_and_everybody_sees_it() -> vo
 	assert_eq(seen.size(), 2)
 	for m: Dictionary in seen:
 		assert_eq([m["trinkt"], m["was"]], ["anna", "bier"])
+
+
+func test_every_venue_has_staff_guests_and_free_seats_at_all_24_hours() -> void:
+	var dir := DirAccess.open("res://resources/karten")
+	var venues := NightVenues.new()
+	if dir != null:
+		for folder: String in dir.get_directories():
+			var map := MapStore.load_map("res://resources/karten/" + folder)
+			if map == null:
+				continue
+			for item: Variant in map.buildings_placed:
+				if item is Dictionary and str(item.get("key", "")).begins_with("nachtleben/"):
+					var key := str(item["key"])
+					var at := Vector3(float(item.get("x", 0.0)), 0.0, float(item.get("z", 0.0)))
+					venues.add(key, Transform3D(Basis.IDENTITY, at))
+	assert_true(venues.list.size() > 0, "shipped maps contain nightlife venues")
+	for v: NightVenues.Venue in venues.list:
+		var has_staff := false
+		var free_total := 0
+		for s: Dictionary in v.stands:
+			if str(s["art"]) in ["theke", "kasse", "dj", "tuersteher", "koch", "garderobe"]:
+				has_staff = true
+			if bool(s["frei"]):
+				free_total += 1
+		for h: int in 24:
+			var list := v.guests(180.0, float(h), 0.0, PackedInt32Array())
+			var count := list.size() / 4
+			assert_true(count >= 3, "%s at %dh has only %d people" % [v.model, h, count])
+			if has_staff:
+				var staff_here := false
+				for k: int in range(0, list.size(), 4):
+					if not bool(v.stands[int(list[k])]["frei"]):
+						staff_here = true
+				assert_true(staff_here, "%s at %dh missing staff" % [v.model, h])
+			if free_total > 0:
+				var taken_free := 0
+				for k: int in range(0, list.size(), 4):
+					if bool(v.stands[int(list[k])]["frei"]):
+						taken_free += 1
+				assert_true(taken_free < free_total, "%s at %dh has no free seat" % [v.model, h])
+
+
+func test_night_life_matches_open_room_on_hill_and_nearby_site_id() -> void:
+	var p := GlbPlacement.new()
+	p.group = "nachtleben"
+	p.model = "kneipe_ecke"
+	p.transform = Transform3D(Basis.IDENTITY, Vector3(10.0, 0.0, 20.0))
+	var venues := NightVenues.of([p])
+	p.transform.origin.y = 30.0
+	var v := venues.list[0]
+	var rooms := {"nachtleben/kneipe_ecke": [Vector2(11.0, 20.0)]}
+	assert_true(NightLife._room_open(v, rooms), "nearby model origin matches open room")
+	var life := NightLife.new()
+	life.venues = venues
+	var list := v.guests(180.0, 12.15, 0.0, PackedInt32Array())
+	var eye := v.spot(int(list[0])) + Vector3(0.0, 1.5, 0.0)
+	var shown := life._one(v, list, 0, eye, rooms)
+	assert_false(shown.is_empty(), "barkeeper/guest shown on hill at 12:09")
+	life.free()
 
 
 func test_the_bar_card_offers_only_what_is_consumed_there() -> void:

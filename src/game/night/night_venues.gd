@@ -13,6 +13,8 @@ class Venue:
 	var id := ""
 	var model := ""
 	var xf := Transform3D.IDENTITY
+	## Source placement when built from the city (stays in sync after terrain lifts).
+	var placement: GlbPlacement = null
 	var at := Vector2.ZERO
 	## {art, innen, pos (model space, feet), rot (degrees), clips, frei (for players), privat
 	## (in a flat), polster (point on the cushion or mattress, only of [HouseSeats])}.
@@ -20,13 +22,18 @@ class Venue:
 	## Radius around [member at] that covers all stands (m).
 	var reach := 0.0
 
+	## Current world transform of this venue (follows terrain lifts of [member placement]).
+	func current_xf() -> Transform3D:
+		return placement.transform if placement != null else xf
+
 	## Feet of a figure at stand [param i] in the world.
 	func spot(i: int) -> Vector3:
-		return xf * (stands[i]["pos"] as Vector3)
+		return current_xf() * (stands[i]["pos"] as Vector3)
 
 	## Facing of a figure there ([member AvatarController.yaw]).
 	func yaw(i: int) -> float:
-		return wrapf(xf.basis.get_euler().y + deg_to_rad(float(stands[i]["rot"])) + PI, -PI, PI)
+		var t := current_xf()
+		return wrapf(t.basis.get_euler().y + deg_to_rad(float(stands[i]["rot"])) + PI, -PI, PI)
 
 	## How much further off (m) than others stand [param i] can be taken: wide beds, and the
 	## middle of a sofa behind its table.
@@ -98,18 +105,19 @@ static func of(buildings: Array[GlbPlacement]) -> NightVenues:
 	if not ClassDB.class_exists(NATIVE):
 		return out
 	for b: GlbPlacement in buildings:
-		out.add(b.group + "/" + b.model, b.transform)
+		out.add(b.group + "/" + b.model, b.transform, b)
 	return out
 
 
 ## Takes in the house [param model] at [param xf] if it has stands.
-func add(model: String, xf: Transform3D) -> void:
+func add(model: String, xf: Transform3D, placement: GlbPlacement = null) -> void:
 	var night := model.begins_with(NightlifeModels.GROUP + "/") or model == PartyShip.MODEL
 	if not night and BuildingPlaces.seats(model).is_empty():
 		return
 	var v := Venue.new() if night else HouseSeats.new()
 	v.model = model
 	v.xf = xf
+	v.placement = placement
 	v.id = InteriorGame.site_id(model, xf)
 	v.at = Vector2(xf.origin.x, xf.origin.z)
 	v.stands = stands_of(model) if night else HouseSeats.stands_of(model)

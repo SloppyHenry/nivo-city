@@ -64,19 +64,51 @@ pub fn is_venue(k: Kind) -> bool {
 }
 
 /// How busy a venue of `kind` is at `hours` (0..1); `None` for other places.
+/// Bars and clubs never close (at least 0.5 at every hour, up to 1.0 at night);
+/// outdoor door crowds (`PubDoor`) stay quiet by day.
 pub fn busy(kind: Kind, hours: f32) -> Option<f32> {
     // Counted from noon on, so the night is one stretch.
     let h = (hours - 12.0).rem_euclid(24.0);
     let steps: &[(f32, f32)] = match kind {
-        Kind::Bar => &[(0.0, 0.1), (5.0, 0.4), (7.0, 0.7), (9.0, 1.0), (14.0, 0.5)],
-        Kind::PubDoor => &[(0.0, 0.0), (6.0, 0.3), (7.0, 0.6), (9.0, 1.0), (14.0, 0.5)],
-        Kind::Club => &[(0.0, 0.0), (10.0, 0.6), (11.0, 1.0), (16.0, 0.4)],
+        Kind::Bar => &[
+            (0.0, 0.5),
+            (5.0, 0.6),
+            (7.0, 0.8),
+            (9.0, 1.0),
+            (14.0, 0.65),
+            (17.0, 0.5),
+        ],
+        Kind::PubDoor => &[
+            (0.0, 0.0),
+            (6.0, 0.3),
+            (7.0, 0.6),
+            (9.0, 1.0),
+            (14.0, 0.5),
+            (17.0, 0.0),
+        ],
+        Kind::Club => &[
+            (0.0, 0.5),
+            (10.0, 0.8),
+            (11.0, 1.0),
+            (16.0, 0.65),
+            (17.5, 0.5),
+        ],
         _ => return None,
     };
-    if h >= 17.5 || (h >= 17.0 && kind != Kind::Club) {
-        return Some(0.0);
-    }
     steps.iter().rev().find(|s| h >= s.0).map(|s| s.1)
+}
+
+/// Outdoor club queue activity: quiet by day so street crowds stay calm.
+fn door_club_busy(hours: f32) -> f32 {
+    let h = (hours - 12.0).rem_euclid(24.0);
+    if h >= 17.5 {
+        return 0.0;
+    }
+    [(0.0, 0.0), (10.0, 0.6), (11.0, 1.0), (16.0, 0.4)]
+        .iter()
+        .rev()
+        .find(|s| h >= s.0)
+        .map_or(0.0, |s| s.1)
 }
 
 /// People wanted in the open per group spot and per club queue at the busiest hour.
@@ -90,12 +122,12 @@ const APPEAR: f32 = 8.0;
 /// People place `k` wants in front of it right now (none in the rain).
 pub fn guests(p: &Places, k: usize) -> f32 {
     let kind = p.list[k].kind;
-    let most = match kind {
-        Kind::PubDoor => AT_DOOR,
-        Kind::Club => IN_LINE,
+    let (most, factor) = match kind {
+        Kind::PubDoor => (AT_DOOR, busy(Kind::PubDoor, p.hours).unwrap_or(0.0)),
+        Kind::Club => (IN_LINE, door_club_busy(p.hours)),
         _ => return 0.0,
     };
-    most * busy(kind, p.hours).unwrap_or(0.0) * (1.0 - p.rain).max(0.0)
+    most * factor * (1.0 - p.rain).max(0.0)
 }
 
 /// People the night life within `radius` of `at` adds to the budget there.
@@ -232,9 +264,12 @@ mod tests {
 
     #[test]
     fn quiet_by_day_busy_at_night() {
+        for h in 0..24 {
+            assert!(busy(Kind::Bar, h as f32).unwrap() >= 0.5, "Bar {h} h");
+            assert!(busy(Kind::Club, h as f32).unwrap() >= 0.5, "Club {h} h");
+        }
         for h in 6..17 {
             assert_eq!(busy(Kind::PubDoor, h as f32), Some(0.0), "{h} h");
-            assert_eq!(busy(Kind::Club, h as f32), Some(0.0), "{h} h");
         }
         assert_eq!(busy(Kind::Bar, 23.0), Some(1.0));
         assert_eq!(busy(Kind::Club, 2.0), Some(1.0));
