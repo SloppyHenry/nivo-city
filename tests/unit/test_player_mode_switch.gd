@@ -131,3 +131,70 @@ func test_pick_prefers_enterable_cars() -> void:
 	assert_eq(PlayerModeRules.pick(INF, INF, INF, 1.0, 6.0), kind.LOCKED, "only locked")
 	assert_eq(PlayerModeRules.pick(9.0, INF, 7.0, 8.0, 6.0), kind.NONE, "nothing in reach")
 	assert_eq(PlayerModeRules.pick(2.0, INF, 2.0, INF, 6.0), kind.OWN, "tie: the own car")
+
+
+func _assert_no_shared_keys(state: String, actions: Array[StringName]) -> void:
+	var seen := {}
+	for action: StringName in actions:
+		for code: int in _keys(action):
+			assert_false(
+				seen.has(code),
+				(
+					"%s: key %s shared by %s and %s"
+					% [state, OS.get_keycode_string(code), seen.get(code, &""), action]
+				)
+			)
+			seen[code] = action
+
+
+## No two actions in the same state share a key; Q/E look left/right in the car, F enters/exits.
+func test_no_duplicate_keys_in_same_state() -> void:
+	assert_eq(_keys(&"enter_car"), [KEY_F], "F enters and exits car")
+	assert_eq(_keys(&"camera_orbit_left"), [KEY_Q], "Q looks left")
+	assert_eq(_keys(&"camera_orbit_right"), [KEY_E], "E looks right")
+	_assert_no_shared_keys(
+		"drive",
+		[
+			&"car_forward",
+			&"car_back",
+			&"car_left",
+			&"car_right",
+			&"car_brake",
+			&"camera_orbit_left",
+			&"camera_orbit_right",
+			&"enter_car",
+			&"toggle_drive",
+			&"car_horn",
+			&"car_stereo",
+			&"car_view",
+			&"toggle_view",
+			&"radio_prev",
+			&"radio_next",
+		]
+	)
+	_assert_no_shared_keys(
+		"walk",
+		[
+			&"move_forward",
+			&"move_back",
+			&"move_left",
+			&"move_right",
+			&"avatar_run",
+			&"jump",
+			&"interact",
+			&"toggle_drive",
+			&"taxi_call",
+			&"car_view",
+			&"toggle_view",
+			&"open_settings",
+			&"chat_open",
+			&"swim_dive",
+		]
+	)
+	var cfg := ControlsSettings.new()
+	cfg.pad_buttons = {JOY_BUTTON_Y: JOY_BUTTON_X, JOY_BUTTON_X: JOY_BUTTON_Y}
+	var copy := ControlsSettings.new()
+	var file := ConfigFile.new()
+	cfg.write_to(file)
+	copy.read_from(file)
+	assert_eq(copy.pad_buttons, cfg.pad_buttons, "user pad bindings preserved")

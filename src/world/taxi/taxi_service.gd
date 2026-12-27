@@ -106,7 +106,7 @@ func _phone_order(trip: Dictionary) -> void:
 	if state in [Phase.IDLE, Phase.LEAVING]:
 		_hail()
 	if state == Phase.WAITING:
-		_say("Fahrt bezahlt: %s · E: einsteigen" % TaxiMap.offer_text(trip))
+		_say("Fahrt bezahlt: %s · F: einsteigen" % TaxiMap.offer_text(trip))
 	elif state == Phase.IDLE:
 		_say("Fahrt bezahlt · am Straßenrand X: Taxi rufen")
 
@@ -153,7 +153,7 @@ func _physics_process(delta: float) -> void:
 			if _trip.arrived:
 				state = Phase.WAITING
 				_wait = WAIT_SECONDS
-				_say("Dein Taxi ist da · E: einsteigen")
+				_say("Dein Taxi ist da · F: einsteigen")
 		Phase.WAITING:
 			_wait -= delta
 			# A paid ride keeps its taxi waiting.
@@ -210,7 +210,7 @@ func _ride(trip: Dictionary) -> void:
 		_obstacle = _city.vehicles.obstacle
 		_city.vehicles.obstacle = _trip.car
 	state = Phase.RIDING
-	_say("Fahrt bezahlt: %s · V: Innen/Außen · E: aussteigen" % TaxiMap.offer_text(trip))
+	_say("Fahrt bezahlt: %s · V: Innen/Außen · F: aussteigen" % TaxiMap.offer_text(trip))
 
 
 func _get_out() -> void:
