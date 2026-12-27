@@ -1,8 +1,7 @@
 class_name PlayerModeSwitch
 extends Node
 ## Switches between on foot ([AvatarController]) and car ([DriveController]).
-## C or E: get in and out. G / View button / V switch first ↔ third person (on foot and in the car).
-## In a taxi ([TaxiService]) the player only rides along; the taxi decides when to get out.
+## C/F: get in and out. G/View/V: perspective. In a taxi ([TaxiService]) the taxi decides exit.
 
 ## The mode changed.
 signal mode_changed(mode: Mode)
@@ -18,30 +17,21 @@ signal car_left(own: bool, at: Vector2, yaw: float)
 enum Mode { FUSS = 1, AUTO = 2, TAXI = 3, BOOT = 4 }
 enum Wish { NONE, CAR }
 
-## Largest figure–car body-edge distance for getting in, in m.
-const ENTER_RADIUS: float = 2.4
-## Return values of [method near_car] without an AI car index.
+const ENTER_RADIUS: float = 2.4  # Max figure–car edge distance for getting in (m).
 const NO_CAR := -1
 const PARKED_CAR := -2
 const OWN_CAR := -3
 const LOCKED_CAR := -4
-## Sideways distance of the figure to the car when getting out, in m.
-const EXIT_SIDE: float = 2.5
+const EXIT_SIDE: float = 2.5  # Sideways exit distance from the car (m).
 
 var mode: Mode = Mode.FUSS
-## First person on foot; kept for the next figure.
-var first_person: bool = false
+var first_person: bool = false  # First person on foot; kept for the next figure.
 var avatar: AvatarController = null
-## The own phone while the app is open ([PhonePresence]); {} = put away.
-var phone: Dictionary = {}
-## Top speed of the driven car (m/s), lower with an empty battery.
-var car_limit: float = CarPhysics.MAX_SPEED
-## The taxi the player rides in (mode TAXI) or the boat they steer (BOOT, [BoatController]).
-var taxi_car: Node3D = null
-## On foot without a car in reach, E asks this first; true = taken (a taxi to board).
-var board: Callable = Callable()
-## Build plan of the own car ([TuningRules]).
-var car_plan: Dictionary = {}
+var phone: Dictionary = {}  # Own phone while app is open ([PhonePresence]); {} = put away.
+var car_limit: float = CarPhysics.MAX_SPEED  # Top speed of the driven car (m/s).
+var taxi_car: Node3D = null  # Taxi (TAXI) or boat (BOOT, [BoatController]).
+var board: Callable = Callable()  # On foot without a car in reach, F asks this first.
+var car_plan: Dictionary = {}  # Build plan of the own car ([TuningRules]).
 var locked_near: Callable = Callable()  # Distance from a point to the nearest locked car.
 var boat_near: Callable = Callable()  # Distance to a boat in reach: cars further off don't count.
 var indoors := false  # Inside a building/apartment: cars outside are unreachable.
@@ -158,18 +148,23 @@ func put(pos: Vector2, yaw: float, wanted: int) -> void:
 		_city.citizens.bumper = avatar
 
 
-## Keys C or E: in and out.
+## Keys C or F: in and out; on foot without a nearby vehicle F passes through to `interact`.
 func _unhandled_input(event: InputEvent) -> void:
 	var car_key := event.is_action_pressed("toggle_drive") or event.is_action_pressed("enter_car")
 	if not car_key or mode >= Mode.TAXI:
 		return
-	get_viewport().set_input_as_handled()
-	var near := near_car() not in [NO_CAR, LOCKED_CAR]
-	PlayerMood.locked(self)
+	var kind := near_car()
+	var near := kind not in [NO_CAR, LOCKED_CAR]
+	if mode == Mode.FUSS and kind == LOCKED_CAR:
+		PlayerMood.locked(self)
+		get_viewport().set_input_as_handled()
+		return
 	if mode == Mode.FUSS and not near and board.is_valid() and board.call():
+		get_viewport().set_input_as_handled()
 		return
 	var target: Mode = next(mode, Wish.CAR, near)
 	if target != mode:
+		get_viewport().set_input_as_handled()
 		_enter(target)
 
 
