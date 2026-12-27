@@ -81,8 +81,7 @@ static func _merge_into(cell: Node3D, parts: Array, caps: Dictionary, far_m: flo
 			(
 				(func() -> void:
 					WorkerThreadPool.wait_for_task_completion(int(task[0]))
-					if is_instance_id_valid(id):
-						_add_merged(instance_from_id(id) as Node3D, arrays, far_m))
+					SnowCapQueue.show_soon(_add_merged.bind(id, arrays, far_m)))
 				. call_deferred()
 			)
 	)
@@ -111,7 +110,9 @@ static func merged(pieces: Array) -> Array:
 	return out
 
 
-static func _add_merged(cell: Node3D, arrays: Array, far_m: float) -> void:
+static func _add_merged(cell_id: int, arrays: Array, far_m: float) -> void:
+	if not is_instance_id_valid(cell_id):
+		return
 	var mi := SnowCarCap.new()
 	mi.name = "Schnee"
 	mi.mesh = SnowCaps._to_mesh(arrays, SnowCapMaterials.car())
@@ -120,7 +121,7 @@ static func _add_merged(cell: Node3D, arrays: Array, far_m: float) -> void:
 	mi.keep = 1.0
 	mi._parked = true
 	SnowShelter.skip(mi)
-	cell.add_child(mi)
+	(instance_from_id(cell_id) as Node3D).add_child(mi)
 	SnowCapSwitch.add(mi)
 
 

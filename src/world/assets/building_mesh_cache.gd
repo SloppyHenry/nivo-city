@@ -39,6 +39,7 @@ static func read(glb: String, language: String = "") -> BuildingMeshCache:
 		return null
 	SurfaceMerger.share_material(res.near)
 	SurfaceMerger.share_material(res.mid)
+	SnowCapFiles.tag(res.near, p)
 	return res
 
 
@@ -52,6 +53,7 @@ static func write(glb: String, entry: BuildingMeshCache, language: String = "") 
 	var tmp := p.get_basename() + ".tmp.res"
 	if ResourceSaver.save(entry, tmp) != OK:
 		return false
+	SnowCapFiles.tag(entry.near, p)
 	return DirAccess.rename_absolute(tmp, p) == OK
 
 

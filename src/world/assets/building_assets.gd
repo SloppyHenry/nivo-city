@@ -273,7 +273,8 @@ static func _raw(key: String) -> BuildingMeshCache:
 	if not CornerStones.of(key).is_empty():
 		out.near = MeshLods.auto(CornerStones.added(plain, root, key))
 	root.free()
-	BuildingMeshCache.write(path(key), out, lang)
+	if BuildingMeshCache.write(path(key), out, lang):
+		SnowCapFiles.bake(out.near, SnowCaps.PLANT if BuildingBatch.is_plant(key) else 0)
 	return out
 
 
