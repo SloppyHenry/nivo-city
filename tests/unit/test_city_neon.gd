@@ -142,3 +142,74 @@ func test_a_smaller_pool_still_starts_at_the_wall() -> void:
 	assert_almost_eq(small.basis.z.length(), 2.5, 0.001)
 	var green := CityNeon._shine(NeonPalette.NEON_GREEN)
 	assert_true(green.g < NeonPalette.NEON_GREEN.g * 0.6, "green shines weaker")
+
+
+func _hilly_houses(heights: Array[float]) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	for i: int in heights.size():
+		var p := GlbPlacement.new()
+		p.group = "altstadt"
+		p.model = "haus_bar"
+		p.area_name = "BAHNHOFSVIERTEL"
+		var x := i * 20.0
+		p.transform = Transform3D(Basis.IDENTITY, Vector3(x, heights[i], 0.0))
+		p.footprint = PackedVector2Array(
+			[Vector2(x - 5, -5), Vector2(x + 5, -5), Vector2(x + 5, 5), Vector2(x - 5, 5)]
+		)
+		out.append(p)
+	return out
+
+
+func _assert_neon_in_house_heights(
+	buildings: CityBuildings, neon: CityNeon, house_h: float
+) -> void:
+	var n := buildings.placements.size()
+	for pt: Vector3 in neon.light_points:
+		var idx := clampi(roundi(pt.x / 20.0), 0, n - 1)
+		var base_y := buildings.placements[idx].transform.origin.y
+		assert_true(
+			pt.y >= base_y - 1.0 and pt.y <= base_y + house_h + 1.0,
+			"sign light at %s outside [%.1f..%.1f]" % [pt, base_y, base_y + house_h]
+		)
+	var plan := CityNeon._plan(buildings.placements, FileAccess.get_file_as_string(CityNeon.CONFIG))
+	for t: Transform3D in plan["signs"]["transforms"]:
+		var idx := clampi(roundi(t.origin.x / 20.0), 0, n - 1)
+		var base_y := buildings.placements[idx].transform.origin.y
+		assert_true(
+			t.origin.y >= base_y and t.origin.y <= base_y + house_h + 4.0,
+			"sign at %s outside [%.1f..%.1f]" % [t.origin, base_y, base_y + house_h]
+		)
+	for t: Transform3D in plan["pools"]["transforms"]:
+		var idx := clampi(roundi(t.origin.x / 20.0), 0, n - 1)
+		var base_y := buildings.placements[idx].transform.origin.y
+		assert_almost_eq(t.origin.y, base_y, 0.05, "pool follows house base height")
+
+
+func test_neon_follows_house_heights_on_hills_and_terrain_edits() -> void:
+	var scene := Node3D.new()
+	var buildings := CityBuildings.new()
+	buildings.name = "Buildings"
+	scene.add_child(buildings)
+	buildings.placements = _hilly_houses([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+	var budget := LightBudget.new()
+	budget.setup([Vector3(0, 0, 0)], [Color.WHITE])
+	CityNeon.attach(scene, buildings.placements, budget)
+	var first_count := (scene.get_node("CityNeon") as CityNeon).signs
+	assert_true(first_count > 0, "houses should receive signs")
+	var hill_y: Array[float] = [6.0, 12.0, 18.0, 4.0, 15.0, 9.0]
+	var field := HeightField.create(Rect2(-40, -40, 220, 80))
+	for z: int in field.rows:
+		for x: int in field.cols:
+			var wx := field.origin.x + x * field.cell
+			field.heights[z * field.cols + x] = hill_y[clampi(roundi(wx / 20.0), 0, 5)]
+	var cells := HouseCells.new()
+	cells.setup(buildings)
+	cells.ground = field
+	assert_eq(cells.lift_area(Rect2(-40, -40, 220, 80)), hill_y.size())
+	CityNeon.attach(scene, buildings.placements, budget)
+	var neon := scene.get_node("CityNeon") as CityNeon
+	assert_eq(neon.signs, first_count, "same sign count after lifting")
+	assert_eq(budget._sources.size(), 1 + neon.light_points.size(), "old sign lights replaced")
+	_assert_neon_in_house_heights(buildings, neon, BuildingAssets.aabb("altstadt/haus_bar").size.y)
+	budget.free()
+	scene.free()
