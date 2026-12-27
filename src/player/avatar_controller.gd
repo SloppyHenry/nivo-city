@@ -90,6 +90,7 @@ func place(pos: Vector2, p_yaw: float) -> void:
 	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
 	if camera != null:
+		AvatarWaterFrame._camera(self, 0.0)
 		camera.reset_behind(yaw)
 		_follow(0.0)
 
