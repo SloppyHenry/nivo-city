@@ -82,6 +82,14 @@ func hall(id: int) -> Hall:
 	return null
 
 
+## Name of the first line that stops at station [param id], "" without one.
+func line_at(id: int) -> String:
+	for l: Line in lines:
+		if id in l.stops:
+			return l.name
+	return ""
+
+
 ## Station nearest to [param p] (xz); null without stations.
 func nearest(p: Vector2) -> Hall:
 	var best: Hall = null

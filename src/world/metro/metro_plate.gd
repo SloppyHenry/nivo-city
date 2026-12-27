@@ -1,9 +1,9 @@
 class_name MetroPlate
 extends Node3D
-## Neon plates at the entrance of a station: the line on the post, the name over the stairs.
+## Neon plates at the entrance of a station: the name of the station on the edge of the
+## roof and the line above it.
 ## Each is readable from both sides; its origin is the middle of the plate, it faces along z.
 
-const LINE := "res://assets/textures/neon/ubahn_u1.png"
 const NAME := "res://assets/textures/neon/ubahn_%s.png"
 const DEPTH := 0.12
 ## A little over white, so that the glow of the city takes the tubes up.
@@ -12,7 +12,12 @@ const ENERGY := 1.2
 
 ## Plate [param width] m wide with the name of [param station]; null if there is no picture.
 static func of_station(station: String, width: float) -> MetroPlate:
-	return create(NAME % station.to_lower().replace(" ", "_"), width)
+	return create(NAME % _file_name(station), width)
+
+
+## Plate with the "U" of line [param line], null if there is no picture.
+static func of_line(line: String, width: float) -> MetroPlate:
+	return create(NAME % _file_name(line), width)
 
 
 static func create(path: String, width: float) -> MetroPlate:
@@ -21,12 +26,7 @@ static func create(path: String, width: float) -> MetroPlate:
 	var picture := load(path) as Texture2D
 	var size := Vector2(width, width * picture.get_height() / picture.get_width())
 	var out := MetroPlate.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(size.x, size.y, DEPTH)
-	var back := StandardMaterial3D.new()
-	back.albedo_color = NeonPalette.METAL_DARK
-	box.material = back
-	out._add(box, Transform3D.IDENTITY)
+	out._back(size)
 	var sheet := QuadMesh.new()
 	sheet.size = size
 	var paper := StandardMaterial3D.new()
@@ -35,14 +35,49 @@ static func create(path: String, width: float) -> MetroPlate:
 	paper.albedo_color = Color(ENERGY, ENERGY, ENERGY)
 	paper.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	sheet.material = paper
-	for side: float in [0.0, PI]:
-		var turn := Basis(Vector3.UP, side)
+	for turn: Basis in _sides():
 		out._add(sheet, Transform3D(turn, turn * Vector3(0.0, 0.0, DEPTH * 0.5 + 0.006)))
+	return out
+
+
+## Plate of [param size] m with plain letters, for names without a picture.
+static func lettered(text: String, size: Vector2, color: Color) -> MetroPlate:
+	var out := MetroPlate.new()
+	out._back(size)
+	for turn: Basis in _sides():
+		var label := Label3D.new()
+		label.text = text
+		label.font = UiFonts.mono()
+		label.font_size = MetroSign.FONT_SIZE
+		var wide := (size.x - 0.2) / (maxi(text.length(), 1) * MetroSign.LETTER)
+		label.pixel_size = minf(size.y * 0.7, wide) / MetroSign.FONT_SIZE
+		label.outline_size = 0
+		label.modulate = color
+		label.shaded = false
+		label.transform = Transform3D(turn, turn * Vector3(0.0, 0.0, DEPTH * 0.5 + 0.01))
+		out.add_child(label)
 	return out
 
 
 func height() -> float:
 	return ((get_child(0) as MeshInstance3D).mesh as BoxMesh).size.y
+
+
+static func _file_name(text: String) -> String:
+	return text.to_lower().replace(" ", "_")
+
+
+static func _sides() -> Array[Basis]:
+	return [Basis.IDENTITY, Basis(Vector3.UP, PI)]
+
+
+func _back(size: Vector2) -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3(size.x, size.y, DEPTH)
+	var back := StandardMaterial3D.new()
+	back.albedo_color = NeonPalette.METAL_DARK
+	box.material = back
+	_add(box, Transform3D.IDENTITY)
 
 
 func _add(mesh: Mesh, xf: Transform3D) -> void:
