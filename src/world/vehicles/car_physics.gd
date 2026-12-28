@@ -123,6 +123,10 @@ func step(delta: float, throttle: float, steer_input: float, brake: bool) -> voi
 	if native != null:
 		native.call(&"sync", position, yaw, speed)
 		native.call(&"set_limits", limit, accel_factor, brake_factor, steer_factor)
+		if native.has_method(&"set_wet"):
+			native.call(
+				&"set_wet", clampf(maxf(WeatherView.rain_now, WeatherView.snow_now), 0.0, 1.0)
+			)
 		native.call(&"step", delta, throttle, steer_input, brake, ground)
 		_take_native()
 		return

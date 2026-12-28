@@ -105,6 +105,14 @@ impl Spec {
         table().types.contains_key(typ)
     }
 
+    /// All known vehicle type keys in `specs.json`.
+    #[cfg(test)]
+    pub fn all_types() -> Vec<String> {
+        let mut keys: Vec<String> = table().types.keys().cloned().collect();
+        keys.sort();
+        keys
+    }
+
     fn from_row(r: &Row, d: &Row) -> Spec {
         let f = |a: Option<f64>, b: Option<f64>, c: f64| a.or(b).unwrap_or(c);
         let mass = f(r.mass_kg, d.mass_kg, 1400.0).max(100.0);
@@ -118,7 +126,7 @@ impl Spec {
             cg: f(r.cg_m, d.cg_m, 0.55).clamp(0.2, 2.5),
             top: (top_kmh * TOP_SCALE).clamp(TOP_MIN, TOP_MAX),
             drive: r.drive.or(d.drive).unwrap_or(Drive::Front),
-            motor: r.motor.or(d.motor).unwrap_or(Motor::Petrol),
+            motor: r.motor.or(d.motor).unwrap_or(Motor::Electric),
             cylinders: r.cylinders.or(d.cylinders).unwrap_or(4).clamp(1, 12),
             susp_hz: f(r.susp_hz, d.susp_hz, 1.5).clamp(0.6, 3.0),
             eye: r.eye.unwrap_or([0.0; 3]),

@@ -232,21 +232,153 @@ fn an_electric_car_hums_quietly_and_whines_with_speed() {
 }
 
 #[test]
-fn revs_drop_when_shifting_up() {
-    let mut s = Synth::new(Motor::Petrol, 4, 44100.0);
+fn electric_sound_rises_smoothly_without_gear_shifts() {
+    let mut s = Synth::new(Motor::Electric, 4, 44100.0);
     let top = 20.0;
-    let at = |s: &mut Synth, v: f32| {
+    let mut prev = 0.0f32;
+    for step in 0..=40 {
+        let v = top * step as f32 / 40.0;
         s.set(Drive {
             speed: v,
             top,
             throttle: 1.0,
             ..Default::default()
         });
-        s.target_rpm()
+        let rpm = s.target_rpm();
+        assert!(rpm >= prev, "pitch dropped at v={v}: {prev} -> {rpm}");
+        prev = rpm;
+    }
+}
+
+fn time_to_wet(typ: &str, speed: f64, wet: f64) -> (f64, f64) {
+    let mut b = car(typ);
+    b.wet = wet;
+    let mut t = 0.0;
+    let mut max_spin = 0.0f64;
+    while b.u < speed && t < 60.0 {
+        b.step(DT, gas(), FLAT);
+        max_spin = max_spin.max(b.wheelspin);
+        t += DT;
+    }
+    (t, max_spin)
+}
+
+#[test]
+fn all_36_vehicles_are_electric_and_hit_dry_and_wet_targets() {
+    const FIFTY_KMH: f64 = 50.0 / 3.6;
+    let types = Spec::all_types();
+    assert_eq!(types.len(), 36, "all 36 vehicle types present");
+    for typ in &types {
+        let s = Spec::of(typ);
+        assert_eq!(s.motor, Motor::Electric, "{typ} must be electric");
+        let target = if s.top >= FIFTY_KMH + 0.5 {
+            FIFTY_KMH
+        } else {
+            s.top * 0.85
+        };
+        let (dry, _) = time_to_wet(typ, target, 0.0);
+        let (wet, wet_spin) = time_to_wet(typ, target, 1.0);
+        assert!(dry < 35.0, "{typ}: dry too slow ({dry:.2}s)");
+        assert!(wet < 45.0, "{typ}: wet too slow ({wet:.2}s)");
+        assert!(
+            wet >= dry - 0.02,
+            "{typ}: wet ({wet:.2}s) faster than dry ({dry:.2}s)"
+        );
+        assert!(
+            wet_spin <= 0.2,
+            "{typ}: wet traction control did not curb spin ({wet_spin:.2})"
+        );
+    }
+    // 0..50 km/h targets: small ~3.5s, sedan ~2.5s, sports <2.0s.
+    let small = time_to_wet("car_city_compact", FIFTY_KMH, 0.0).0;
+    let sedan = time_to_wet("car_ev_sedan", FIFTY_KMH, 0.0).0;
+    let sport = time_to_wet("car_neon_coupe", FIFTY_KMH, 0.0).0;
+    let roadster = time_to_wet("car_roadster", FIFTY_KMH, 0.0).0;
+    assert!(
+        (2.8..=4.2).contains(&small),
+        "small car 0-50 km/h = {small:.2}s (target ~3.5s)"
+    );
+    assert!(
+        (2.0..=3.0).contains(&sedan),
+        "sedan 0-50 km/h = {sedan:.2}s (target ~2.5s)"
+    );
+    assert!(
+        sport < 2.0 && roadster < 2.0,
+        "sports 0-50 km/h = coupe {sport:.2}s, roadster {roadster:.2}s (target <2.0s)"
+    );
+}
+
+#[test]
+#[ignore]
+fn export_three_electric_audio_samples() {
+    let Ok(dir) = std::env::var("NIVO_AUDIO_OUT_DIR") else {
+        return;
     };
-    let before = at(&mut s, top / 5.0 - 0.05);
-    let after = at(&mut s, top / 5.0 + 0.05);
-    assert!(after < before - 1000.0, "{before} {after}");
+    let rate = 32000u32;
+    let cases = [
+        ("hoerprobe_kleinwagen.wav", "car_city_compact"),
+        ("hoerprobe_limousine.wav", "car_ev_sedan"),
+        ("hoerprobe_sportwagen.wav", "car_neon_coupe"),
+    ];
+    for (file, typ) in cases {
+        let mut b = car(typ);
+        let mut s = Synth::new(b.spec.motor, b.spec.cylinders, rate as f32);
+        let mut pcm: Vec<i16> = Vec::new();
+        let chunk = (rate as f64 * DT).round() as usize;
+        let mut buf = vec![0.0f32; chunk];
+        for step in 0..(60 * 8) {
+            let t = step as f64 * DT;
+            let ctrl = if t < 0.5 {
+                Controls::default()
+            } else if t < 4.5 {
+                gas()
+            } else if t < 6.0 {
+                Controls::default()
+            } else {
+                Controls {
+                    brake: true,
+                    ..Default::default()
+                }
+            };
+            b.step(DT, ctrl, FLAT);
+            s.set(Drive {
+                speed: b.u.abs() as f32,
+                top: b.spec.top as f32,
+                throttle: ctrl.throttle.max(0.0) as f32,
+                braking: b.braking,
+                skid: b.skid as f32,
+                wheelspin: b.wheelspin as f32,
+                airborne: !b.lift.contact(),
+            });
+            s.fill(&mut buf);
+            for &v in &buf {
+                pcm.push((v.clamp(-1.0, 1.0) * 32767.0) as i16);
+            }
+        }
+        let path = std::path::Path::new(&dir).join(file);
+        write_wav(&path, rate, &pcm);
+    }
+}
+
+fn write_wav(path: &std::path::Path, rate: u32, pcm: &[i16]) {
+    let data_len = (pcm.len() * 2) as u32;
+    let mut out = Vec::with_capacity(44 + data_len as usize);
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&(36 + data_len).to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    out.extend_from_slice(&16u32.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    out.extend_from_slice(&1u16.to_le_bytes()); // mono
+    out.extend_from_slice(&rate.to_le_bytes());
+    out.extend_from_slice(&(rate * 2).to_le_bytes());
+    out.extend_from_slice(&2u16.to_le_bytes());
+    out.extend_from_slice(&16u16.to_le_bytes());
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&data_len.to_le_bytes());
+    for &sample in pcm {
+        out.extend_from_slice(&sample.to_le_bytes());
+    }
+    std::fs::write(path, out).expect("write wav");
 }
 
 #[test]
