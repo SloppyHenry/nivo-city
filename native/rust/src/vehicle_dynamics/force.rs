@@ -36,10 +36,11 @@ impl Body {
         if gas != 0.0 {
             // Electric motors deliver full launch torque from standstill.
             let want = gas * s.power / u.abs().max(2.0);
-            let wet = self.wet.clamp(0.0, 1.0);
-            if wet > 0.05 {
-                // Wet traction control trims excess torque to preserve lateral grip.
-                let tcs_cap = traction * (0.94 - 0.04 * wet);
+            let slip = self.wet.max(self.snow).clamp(0.0, 1.0);
+            if slip > 0.05 {
+                // Wet/snow traction control trims excess torque to preserve lateral grip.
+                let steer_frac = (self.steer.abs() / super::body::MAX_STEER).clamp(0.0, 1.0);
+                let tcs_cap = traction * (0.90 - 0.06 * slip - 0.14 * steer_frac * slip);
                 let excess = ((want.abs() / tcs_cap.max(1.0)) - 1.0).max(0.0);
                 self.wheelspin = (excess * 0.15).clamp(0.0, 0.15);
                 f += want.clamp(-tcs_cap, tcs_cap);

@@ -69,8 +69,9 @@ pub struct Body {
     pub wheelspin: f64,
     pub skid: f64,
     pub braking: bool,
-    /// Road wetness (0 = dry, 1 = heavy rain): lowers tyre grip and engages traction control.
+    /// Road wetness (0 = dry, 1 = heavy rain) and snow cover (0 = clear, 1 = snowed in).
     pub wet: f64,
+    pub snow: f64,
     /// 1 right after a crash, fades to 0: the tyres slide instead of following the wheels.
     loose: f64,
     pub chassis: Chassis,
@@ -97,6 +98,7 @@ impl Body {
             skid: 0.0,
             braking: false,
             wet: 0.0,
+            snow: 0.0,
             loose: 0.0,
             chassis: Chassis::default(),
             lift: Lift::default(),
@@ -228,8 +230,9 @@ impl Body {
     fn drive(&mut self, h: f64, c: Controls, grip: f64) -> [f64; 2] {
         let s = self.spec.clone();
         let (m, l, cg) = (s.mass, s.wheelbase, s.cg);
-        let wet_scale = 1.0 - 0.30 * self.wet.clamp(0.0, 1.0);
-        let mu = s.grip * grip * wet_scale;
+        let wet_scale = 1.0 - 0.22 * self.wet.clamp(0.0, 1.0);
+        let snow_scale = 1.0 - 0.38 * self.snow.clamp(0.0, 1.0);
+        let mu = s.grip * grip * wet_scale.min(snow_scale);
         // Weight on each axle, shifted by the last forward acceleration.
         let shift = (self.ax * cg / l).clamp(-0.4 * G, 0.4 * G);
         let nf = (m * (G * 0.5 - shift)).max(0.05 * m * G);
@@ -238,20 +241,41 @@ impl Body {
         self.steer_to(c.steer, h);
         let (a, b) = (l * 0.5, l * 0.5);
         let speed = self.u.abs();
-        let grip_at = |slip: f64, n: f64, used: f64| {
-            let room = (1.0 - (used / (mu * n).max(1.0)).powi(2)).max(0.05).sqrt();
-            -mu * n * room * (slip / PEAK_SLIP).tanh()
+        let grip_at = |slip: f64, n: f64, used: f64, bias: f64| {
+            let ratio = (used / (mu * n).max(1.0)).clamp(-0.94, 0.94);
+            let room = (1.0 - ratio * ratio).max(0.12).sqrt();
+            -mu * bias * n * room * (slip / PEAK_SLIP).tanh()
         };
         let cut = |x: f64| x.max(0.3);
         let slip_f = (self.v + a * self.r).atan2(cut(speed)) - self.steer * self.u.signum();
         let slip_r = (self.v - b * self.r).atan2(cut(speed));
-        let (share_f, share_r) = drive_shares(s.drive);
-        let fyf = grip_at(slip_f, nf, fx * share_f);
-        let fyr = grip_at(slip_r, nr, fx * share_r);
+        // Braking acts on all four wheels proportionally to axle load; drive acts on driven axles.
+        let (used_f, used_r) = if self.braking || (fx * self.u < 0.0) {
+            let total_n = (nf + nr).max(1.0);
+            (fx * (nf / total_n), fx * (nr / total_n))
+        } else {
+            let (share_f, share_r) = drive_shares(s.drive);
+            (fx * share_f, fx * share_r)
+        };
+        // Slight rear lateral bias keeps normal driving stable and progressive.
+        let fyf = grip_at(slip_f, nf, used_f, 0.98);
+        let fyr = grip_at(slip_r, nr, used_r, 1.06);
         let (sn, cs) = self.steer.sin_cos();
         let du = (fx - fyf * sn) / m + self.v * self.r;
-        let dv = (fyf * cs + fyr) / m - self.u * self.r;
-        let dr = (a * fyf * cs - b * fyr) / s.yaw_inertia();
+        let mut dv = (fyf * cs + fyr) / m - self.u * self.r;
+        let mut dr = (a * fyf * cs - b * fyr) / s.yaw_inertia();
+        // Gentle ESC: damp excess yaw rate and sideslip relative to the driver's intended turn so
+        // wet/snow slides stay progressive and easy to catch by countersteering.
+        if speed > KINEMATIC.0 && self.loose < 0.01 {
+            let r_kin = self.u * self.steer.tan() / l;
+            let r_cap = (mu * G * 0.95) / speed.max(2.0);
+            let r_want = r_kin.clamp(-r_cap, r_cap);
+            let r_err = self.r - r_want;
+            let slip_env = self.wet.max(self.snow).clamp(0.0, 1.0);
+            let esc_gain = 2.8 + 1.8 * slip_env;
+            dr -= r_err * esc_gain;
+            dv -= self.v * (0.9 + 0.8 * slip_env);
+        }
         self.u += du * h;
         self.v += dv * h;
         self.r += dr * h;

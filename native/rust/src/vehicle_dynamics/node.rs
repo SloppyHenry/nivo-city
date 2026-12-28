@@ -84,6 +84,12 @@ impl CarDynamicsNative {
         self.b().wet = wet.clamp(0.0, 1.0);
     }
 
+    /// Road snow cover (0 = clear, 1 = snowed in) for lower grip and stability control.
+    #[func]
+    fn set_snow(&mut self, snow: f64) {
+        self.b().snow = snow.clamp(0.0, 1.0);
+    }
+
     /// One frame. `ground`: road heights under the wheels (front +x, front -x, rear +x,
     /// rear -x), NAN where there is none.
     #[func]

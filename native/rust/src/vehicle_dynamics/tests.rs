@@ -423,3 +423,186 @@ fn hit_at_a_corner_the_car_turns_around_the_post() {
     assert!(b.u > 0.5 && b.u < 9.0, "keeps part of the speed: {}", b.u);
     assert!(b.r < -0.3, "{}", b.r);
 }
+
+fn run_normal_course(typ: &str, wet: f64, snow: f64) -> (f64, f64, f64, f64, bool) {
+    let mut b = car(typ);
+    b.wet = wet;
+    b.snow = snow;
+    // Normal city driving speed so fast sports cars and city cars drive the same course.
+    b.limit = b.spec.top.min(13.0);
+    let mut max_skid = 0.0f64;
+    let mut max_r = 0.0f64;
+    let mut upset = false;
+    let mut step_phase = |secs: f64, c: Controls| -> (f64, f64) {
+        let n = (secs / DT).round() as usize;
+        for _ in 0..n {
+            b.step(DT, c, FLAT);
+            max_skid = max_skid.max(b.skid);
+            max_r = max_r.max(b.r.abs());
+            upset |= b.lift.upset();
+        }
+        (b.v.abs(), b.r.abs())
+    };
+    // Phase 1: accelerate moderately straight
+    step_phase(
+        2.5,
+        Controls {
+            throttle: 0.65,
+            ..Default::default()
+        },
+    );
+    // Phase 2: gentle right curve
+    step_phase(
+        2.0,
+        Controls {
+            throttle: 0.45,
+            steer: 0.35,
+            ..Default::default()
+        },
+    );
+    // Phase 3: straighten out
+    let (settle_v, settle_r) = step_phase(
+        1.5,
+        Controls {
+            throttle: 0.45,
+            steer: 0.0,
+            ..Default::default()
+        },
+    );
+    // Phase 4: gentle left curve
+    step_phase(
+        2.0,
+        Controls {
+            throttle: 0.45,
+            steer: -0.35,
+            ..Default::default()
+        },
+    );
+    // Phase 5: moderate brake
+    step_phase(
+        1.5,
+        Controls {
+            throttle: -0.5,
+            steer: 0.0,
+            ..Default::default()
+        },
+    );
+    (max_skid, max_r, settle_v, settle_r, upset)
+}
+
+#[test]
+fn all_drivable_cars_stay_on_course_dry_wet_and_snowy() {
+    let conditions = [("dry", 0.0, 0.0), ("wet", 1.0, 0.0), ("snow", 0.0, 1.0)];
+    for typ in Spec::all_types() {
+        for &(label, wet, snow) in &conditions {
+            let (max_skid, max_r, settle_v, settle_r, upset) = run_normal_course(&typ, wet, snow);
+            assert!(!upset, "{typ} ({label}): tipped over during normal driving");
+            assert!(
+                max_skid < 2.2,
+                "{typ} ({label}): excessive slide {max_skid:.2} m/s in normal driving"
+            );
+            assert!(
+                max_r < 2.2,
+                "{typ} ({label}): excessive yaw rate {max_r:.2} rad/s in normal driving"
+            );
+            assert!(
+                settle_v < 0.6 && settle_r < 0.35,
+                "{typ} ({label}): did not straighten cleanly (v={settle_v:.2}, r={settle_r:.2})"
+            );
+        }
+    }
+}
+
+#[test]
+fn hard_maneuver_slides_gently_and_countersteer_recovers() {
+    let sample = [
+        "car_jdm_coupe",
+        "car_ev_sedan",
+        "car_hatchback",
+        "car_muscle_v8",
+    ];
+    for typ in sample {
+        for &(label, wet, snow) in &[("wet", 1.0, 0.0), ("snow", 0.0, 1.0)] {
+            let mut b = car(typ);
+            b.wet = wet;
+            b.snow = snow;
+            b.u = 15.0;
+            let mut peak_skid = 0.0f64;
+            let mut peak_r = 0.0f64;
+            // Full throttle + hard steering induces a gentle, controllable slide.
+            for _ in 0..48 {
+                b.step(
+                    DT,
+                    Controls {
+                        throttle: 1.0,
+                        steer: 1.0,
+                        brake: false,
+                    },
+                    FLAT,
+                );
+                peak_skid = peak_skid.max(b.skid);
+                peak_r = peak_r.max(b.r.abs());
+            }
+            assert!(
+                peak_skid > 0.25 && peak_skid < 7.0,
+                "{typ} ({label}): expected gentle slide, got {peak_skid:.2} m/s"
+            );
+            assert!(
+                peak_r < 3.0,
+                "{typ} ({label}): spun out under hard turn (r={peak_r:.2})"
+            );
+            // Countersteer and ease off throttle to catch the slide.
+            for _ in 0..30 {
+                b.step(
+                    DT,
+                    Controls {
+                        throttle: 0.2,
+                        steer: -0.4,
+                        brake: false,
+                    },
+                    FLAT,
+                );
+            }
+            for _ in 0..60 {
+                b.step(
+                    DT,
+                    Controls {
+                        throttle: 0.2,
+                        steer: 0.0,
+                        brake: false,
+                    },
+                    FLAT,
+                );
+            }
+            assert!(
+                b.v.abs() < 0.8 && b.r.abs() < 0.4,
+                "{typ} ({label}): failed to recover after countersteer (v={:.2}, r={:.2})",
+                b.v,
+                b.r
+            );
+
+            // Hard braking while steering stays controllable without spinning out.
+            let mut b2 = car(typ);
+            b2.wet = wet;
+            b2.snow = snow;
+            b2.u = 16.0;
+            let mut brake_r = 0.0f64;
+            for _ in 0..60 {
+                b2.step(
+                    DT,
+                    Controls {
+                        throttle: 0.0,
+                        steer: 0.8,
+                        brake: true,
+                    },
+                    FLAT,
+                );
+                brake_r = brake_r.max(b2.r.abs());
+            }
+            assert!(
+                brake_r < 2.5,
+                "{typ} ({label}): spun under hard braking (r={brake_r:.2})"
+            );
+        }
+    }
+}
