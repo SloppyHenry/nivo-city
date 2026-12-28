@@ -187,6 +187,7 @@ fn axes(map: &mut Map) -> Result<(), String> {
                 class: "MAIN".into(),
                 kind: "strasse".into(),
                 name: format!("{label} {}", i + 1),
+                name_en: String::new(),
                 bauart: None,
                 rel: Vec::new(),
             };
