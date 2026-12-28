@@ -108,7 +108,7 @@ func _build_decor(
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
-	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL))
+	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL, road))
 	return specs
 
 

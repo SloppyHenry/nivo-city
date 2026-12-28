@@ -139,7 +139,8 @@ func _lift(p: GlbPlacement, house: bool) -> bool:
 		return false
 	var o := Vector2(p.transform.origin.x, p.transform.origin.z)
 	var foot := p.footprint if house else PackedVector2Array()
-	var y := ParkingGround.of_building(p.group, ground, o, foot)
+	var drawn := NAN if house else DrawnGround.height_at(o.x, o.y)
+	var y := ParkingGround.of_building(p.group, ground, o, foot) if is_nan(drawn) else drawn
 	var old: float = p.get_meta(&"ty", 0.0)
 	if is_equal_approx(old, y):
 		return false
