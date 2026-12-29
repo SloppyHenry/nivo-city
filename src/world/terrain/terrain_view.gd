@@ -55,12 +55,15 @@ func _exit_tree() -> void:
 	DrawnGround.clear()
 
 
-## Rebuild coarse tiles (instantly); the fine stage follows in the background.
+## Rebuild coarse tiles (instantly); the fine stage follows in the background. The loading screen
+## waits for the fine stage, so behind it the coarse one is left out.
 func refresh(tiles: Array) -> void:
 	var t0 := Time.get_ticks_usec()
+	var unseen := WorldLoadScreen.is_active()
 	for t: Vector2i in tiles:
 		var flat := TerrainTileMesher.is_flat(field, t)
-		_set_tile(t, [] if flat else TerrainTileMesher.build(field, t, 1, field))
+		if flat or not unseen:
+			_set_tile(t, [] if flat else TerrainTileMesher.build(field, t, 1, field))
 		_pending[t] = true
 	last_coarse_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 
