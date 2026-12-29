@@ -169,26 +169,34 @@ def music() -> None:
 
 
 def engine_loop() -> None:
-    """Electric drive whine, one second, seamless (whole periods, integer Hz).
+    """A passing electric car, six seconds, seamless: tyres on the road, a trace of low hum.
 
-    Soft motor hum, the inverter whine on top and a little rolling noise.
-    The game raises the pitch with speed. The first period only warms up
-    the low-pass filter, the second is saved.
+    Whole periods of the hum fit the length; the noise fades from its end into its start with
+    constant power. The game raises pitch and level with speed.
     """
     rng = random.Random(11)
-    n = RATE
-    noise = [rng.random() * 2.0 - 1.0 for _ in range(n)]
+    n, fade = 6 * RATE, RATE
+    noise = [rng.uniform(-1.0, 1.0) for _ in range(n + fade)]
+
+    def band(lo: float, hi: float) -> list:
+        low = lowpass(lowpass(noise, 1.0 - math.exp(-TAU * hi / RATE)), 1.0 - math.exp(-TAU * hi / RATE))
+        cut = lowpass(low, 1.0 - math.exp(-TAU * lo / RATE))
+        out = [x - y for x, y in zip(low, cut)]
+        rms = math.sqrt(sum(v * v for v in out) / len(out))
+        return [v / rms for v in out]
+
+    roll = [0.8 * x + 0.5 * y + 0.12 * z
+            for x, y, z in zip(band(60, 180), band(180, 480), band(500, 1200))]
     out = []
-    for i in range(2 * n):
+    for i in range(n):
+        v = roll[i]
+        if i < fade:
+            a = 0.5 * math.pi * i / fade
+            v = v * math.sin(a) + roll[n + i] * math.cos(a)
         t = i / RATE
-        v = 0.35 * math.sin(TAU * 110 * t)
-        v += 0.25 * math.sin(TAU * 330 * t)
-        v += 0.30 * math.sin(TAU * 660 * t) * (0.85 + 0.15 * math.sin(TAU * 4 * t))
-        v += 0.08 * math.sin(TAU * 1320 * t)
-        v += 0.12 * noise[i % n]
-        out.append(v * 0.22)
-    warm = lowpass(out, 0.5)
-    save(ROOT / "sfx" / "engine_loop.wav", warm[n:2 * n])
+        hum = 0.30 * math.sin(TAU * 80 * t) + 0.12 * math.sin(TAU * 160.5 * t)
+        out.append(0.075 * (v + hum))
+    save(ROOT / "sfx" / "engine_loop.wav", out)
 
 
 def horn() -> None:
