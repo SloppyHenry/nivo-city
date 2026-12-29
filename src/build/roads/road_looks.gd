@@ -52,7 +52,7 @@ static func _flat(color: Color) -> StandardMaterial3D:
 	mat.albedo_color = color
 	mat.roughness = RoadTextures.ROUGHNESS
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.next_pass = RoadTextures.snow_pass()
+	SnowLayer.put_on(mat)
 	return mat
 
 

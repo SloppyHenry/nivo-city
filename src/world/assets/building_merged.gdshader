@@ -1,6 +1,6 @@
 shader_type spatial;
 // One material for all surfaces of a building: vertex alpha = emission strength / energy_scale.
-render_mode cull_disabled;
+render_mode cull_back;
 #include "res://assets/shaders/window_life.gdshaderinc"
 #include "res://assets/shaders/weather_snow.gdshaderinc"
 #include "res://assets/shaders/shop_room.gdshaderinc"

@@ -236,7 +236,7 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshIns
 	if label != "Wasser":
 		var cut := label.ends_with("Loch")
 		inst.material_override = _ground(color) if cut else _flat(color)
-		inst.material_override.next_pass = RoadTextures.snow_pass()
+		SnowLayer.put_on(inst.material_override)
 	else:
 		inst.material_override = _flat(color)
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

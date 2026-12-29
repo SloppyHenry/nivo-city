@@ -185,6 +185,9 @@ static func _load(key: String) -> Dictionary:
 		"entrances": raw.entrances,
 		"cores": raw.cores,
 		"neon": raw.neon,
+		"leaves": raw.leaves,
+		"wings": raw.wings,
+		"lamps": raw.lamps,
 		"lettering": raw.lettering,
 	}
 
@@ -203,6 +206,11 @@ static func cores(key: String) -> PackedVector3Array:
 ## Places for neon on the walls and roofs, see [CityNeon].
 static func neon_spots(key: String) -> PackedFloat32Array:
 	return _entry(key).get("neon", PackedFloat32Array())
+
+
+## What [BuildingMeshCache] keeps as [param what] ("leaves", "wings", "lamps"), else [param none].
+static func part(key: String, what: String, none: Variant) -> Variant:
+	return _entry(key).get(what, none)
 
 
 ## Where the shop [param key] had its own lettering, see [ShopLettering].
@@ -233,6 +241,9 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	var out := BuildingMeshCache.new()
 	out.meshes = BuildingNearMeshes.new()
 	out.entrances = BuildingEntrances.read(root)
+	out.leaves = EntranceDoors.read(root, key, out.entrances)
+	out.wings = RevolvingDoors.read(root, out.entrances)
+	out.lamps = LightRig.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
 	doors += BuildingEntrances.door_suffixes(out.entrances) + WorksMachines.part_names(key)
 	if AirportModels.EQUIPMENT.has(key):
@@ -242,8 +253,8 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	WindowGlow.brighten(out.meshes.near, key)
-	var plain := _merged(out.meshes.near, root, key, FacadeTiles.has(key))
-	out.meshes.near = plain if AirportModels.is_paving(key) else MeshLods.auto(plain)
+	var plain := ShopRooms.merged(out.meshes.near, root, key, FacadeTiles.has(key))
+	out.meshes.near = _stepped(plain, key)
 	out.meshes.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.meshes.near.get_aabb())
@@ -262,7 +273,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	out.neon = CityNeon.bake(out.meshes.near, ShopLettering.goes(key), out.lettering, out.far)
 	# Last, so that all measures above come from the model alone.
 	if not CornerStones.of(key).is_empty():
-		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key))
+		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key), MeshStages.NEAR)
 	out.box = _with(out.meshes.near, letters[1])
 	out.has_mid = out.meshes.mid != null
 	root.free()
@@ -272,12 +283,11 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 
 
 static func _with(mesh: ArrayMesh, letters: AABB) -> AABB:
-	var box := mesh.get_aabb()
-	return box if letters.size == Vector3.ZERO else box.merge(letters)
+	return mesh.get_aabb() if letters.size == Vector3.ZERO else mesh.get_aabb().merge(letters)
 
 
-static func _merged(mesh: ArrayMesh, root: Node, key: String, tiled: bool) -> ArrayMesh:
-	return SurfaceMerger.merge(mesh, tiled, ShopRooms.of(key, root), ShopRooms.has_guests(key))
+static func _stepped(mesh: ArrayMesh, key: String) -> ArrayMesh:
+	return mesh if AirportModels.is_paving(key) else MeshLods.auto(mesh, MeshStages.NEAR)
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.
@@ -286,5 +296,4 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	if mid.get_surface_count() == 0:
 		return null
 	WindowGlow.brighten(mid, key)
-	var out := _merged(mid, root, key, false)
-	return out if AirportModels.is_paving(key) else MeshLods.auto(out)
+	return _stepped(ShopRooms.merged(mid, root, key, false), key)

@@ -50,3 +50,9 @@ static func contains(rooms: Array[Rect2], v: Vector3) -> bool:
 ## Blender x and y ranges -> rectangle in x and z.
 static func _ground(x: Array, y: Array) -> Rect2:
 	return Rect2(x[0], -float(y[1]), float(x[1]) - float(x[0]), float(y[1]) - float(y[0]))
+
+
+## The surfaces of [param mesh] of model [param key] in one, with the panes of its rooms
+## ([method SurfaceMerger.merge]).
+static func merged(mesh: ArrayMesh, root: Node, key: String, tiled: bool) -> ArrayMesh:
+	return SurfaceMerger.merge(mesh, tiled, of(key, root), has_guests(key))
