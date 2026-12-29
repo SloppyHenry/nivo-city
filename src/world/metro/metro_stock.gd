@@ -7,7 +7,7 @@ extends RefCounted
 const MODEL := "res://assets/models/ubahn/zug_%s_%s.glb"
 const SHEET := "res://assets/textures/ubahn/zug_%s_%s.png"
 const SHADER := "res://assets/shaders/ubahn/%s.gdshader"
-const KINDS: Array[String] = ["stadtbahn", "nachtlinie"]
+const KINDS: Array[String] = ["stadtbahn", "nachtlinie", "modern"]
 const END := "endwagen"
 const MIDDLE := "mittelwagen"
 const BELLOWS := "balg"
@@ -19,7 +19,13 @@ const FAR := "_fern"
 const WALLS := "_stoss"
 ## Neon of a livery.
 const NEON: Dictionary[String, Color] = {
-	"stadtbahn": Color("14b8a8"), "nachtlinie": Color("f08a14")
+	"stadtbahn": Color("14b8a8"), "nachtlinie": Color("f08a14"), "modern": Color("4fe0c8")
+}
+
+## Sheets with moving pictures: LED ceiling and advertising screens.
+const FILMS: Dictionary[String, String] = {
+	"decke": "res://assets/textures/ubahn/zug_led_decke.png",
+	"werbung": "res://assets/textures/ubahn/zug_schirme.png",
 }
 
 static var _meshes: Dictionary[String, ArrayMesh] = {}
@@ -47,7 +53,9 @@ static func material(kind: String, role: String) -> ShaderMaterial:
 	if not _materials.has(key):
 		var out := ShaderMaterial.new()
 		out.shader = load(SHADER % ("zug" if role == "zug" else "zug_" + role))
-		if role == "anzeige":
+		if role in FILMS:
+			out.set_shader_parameter("sheet", load(FILMS[role]))
+		elif role == "anzeige":
 			out.set_shader_parameter("sheet", load(SHEET % [kind, "anzeige"]))
 		else:
 			out.set_shader_parameter("picture", load(SHEET % [kind, "bild"]))

@@ -43,7 +43,9 @@ func _kind_pictures(kind: String, at: Transform3D, x: float, side: float) -> voi
 		_old(root, "alt_endwagen", 0.0)
 		_old(root, "alt_mittelwagen", 15.0)
 	else:
-		_pair(root, kind, Transform3D(Basis.IDENTITY, Vector3(0, 0, 15)))
+		var cars := _pair(root, kind, Transform3D(Basis.IDENTITY, Vector3(0, 0, 15)))
+		if kind == "modern":
+			await _moods(at, x, cars)
 	await _seconds(1.0)
 	var n := kind + "_"
 	await _view(n + "1", null, at * Vector3(x + side * 2.0, 2.45, -6.9), at * Vector3(x + side * 0.45, 1.9, -3.0))
@@ -100,12 +102,28 @@ func _pair(root: Node3D, kind: String, second: Transform3D, open := 0.0) -> Arra
 		for z: float in [-3.2, 1.2, 5.4]:
 			var lamp := OmniLight3D.new()
 			lamp.position = Vector3(0, 2.75, z)
-			lamp.light_color = Color("ffd49a") if kind == "stadtbahn" else Color("ffb866")
-			lamp.light_energy = 0.32 if kind == "stadtbahn" else 0.26
+			lamp.light_color = Color("ffb866") if kind == "nachtlinie" else Color("ffd49a")
+			lamp.light_energy = 0.26 if kind == "nachtlinie" else 0.32
 			lamp.omni_range = 4.0
 			lamp.light_specular = 0.2
 			car.add_child(lamp)
 	return [a, b]
+
+
+## The four pictures of the ceiling, with the light of the car in their color.
+func _moods(at: Transform3D, x: float, cars: Array) -> void:
+	var tints: Array[Color] = [Color("9fc4cc"), Color("f0c08a"), Color("9fd8cc"), Color("e8c0a0")]
+	for mood: int in 4:
+		for car: Object in cars:
+			for n: Node in car.get_children():
+				if n is OmniLight3D:
+					n.light_color = tints[mood]
+				elif n is MeshInstance3D:
+					n.set_instance_shader_parameter(&"mood", mood)
+		await _seconds(0.5)
+		var from := Vector3(x + (0.25 if mood % 2 == 0 else -0.2), 2.3, 8.9)
+		await _view("modern_2%d" % mood, null, at * from, at * Vector3(x, 2.35, -1.0))
+	await _view("modern_24", null, at * Vector3(x - 0.55, 2.2, 5.2), at * Vector3(x + 1.0, 2.85, 6.9))
 
 
 func _old(root: Node3D, file: String, z: float) -> void:
