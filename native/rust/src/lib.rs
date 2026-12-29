@@ -23,6 +23,7 @@ mod einkauf;
 mod fern;
 mod greenery;
 mod ground_mix;
+mod hausart;
 mod house_core;
 mod house_snap;
 pub(crate) mod interior;

@@ -78,8 +78,13 @@ static func green_items(mixes: bool, models: bool, chosen: Dictionary = {}) -> A
 ## Thumbnail entry [label, group, key, path]; the kind is the readable group.
 static func _thumb_entry(e: Array) -> Dictionary:
 	var key := str(e[2])
+	var shop := HouseKind.shop_of_model(key, {})
+	var business: Dictionary = HouseKind.businesses().get(shop.get("geschaeft", ""), {})
 	return {
-		"name": str(e[0]),
+		# A shop is found by what it sells; its model name counts for the search.
+		"name": str(business.get("de", e[0])),
+		"words": str(e[0]),
+		"house": HouseKind.of(key),
 		"key": key,
 		"kind": _umlauts(BuildingCatalog.display_words(key.get_slice("/", 0))),
 		"tex_path": str(e[3]),
