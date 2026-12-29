@@ -7,14 +7,18 @@ extends Node3D
 const NEAR := 90.0
 ## Way of a door leaf (m).
 const SLIDE := 0.65
-## Head lamps: beside the middle, above the rail and before the middle of the car (m); reach (m),
-## energy and half angle (degrees).
+## Head lamps: beside the middle, above the rail and before the middle of the car (m); reach (m)
+## and half angle (degrees).
 const HEAD := Vector3(0.0, 1.1, 7.7)
-const HEAD_REACH := 45.0
-const HEAD_ENERGY := 15.0
-## How fast the light fades on its way: less than 1 reaches far ahead of the train.
-const HEAD_FADE := 0.5
+const HEAD_REACH := 36.0
 const HEAD_ANGLE := 34.0
+## Energy of a train that stands and of one that runs at [constant HEAD_SPEED] (m/s) or more.
+## What is right in front of the train must keep its colour.
+const HEAD_STANDING := 0.4
+const HEAD_ENERGY := 4.0
+const HEAD_SPEED := 6.0
+## How fast the light fades on its way: little, so that near things are not much brighter.
+const HEAD_FADE := 0.3
 const END_CAR := "alt_endwagen"
 const MIDDLE_CAR := "alt_mittelwagen"
 ## Values per train and per car from Rust.
@@ -33,6 +37,8 @@ var _nodes: Array[Node3D] = []
 ## Shines from the first car as the train runs; +1 if that is the first of [member cars].
 var _head: SpotLight3D
 var _heading := 1.0
+## Clock second of the last [method update].
+var _clock := 0.0
 
 
 static func create(p_line: MetroLayout.Line, p_index: int) -> MetroTrain:
@@ -69,11 +75,15 @@ func update(now: float, state: PackedFloat64Array, eye: Vector3) -> void:
 		var turn := Basis.from_euler(Vector3(v[k + 4], v[k + 3], 0.0))
 		cars[n] = Transform3D(turn, Vector3(v[k], v[k + 1], v[k + 2]))
 		_show_car(n, eye)
-	_shine(cars[0].origin - before, eye)
+	_shine(cars[0].origin - before, now - _clock, eye)
+	_clock = now
 
 
-## Puts the head lamps in front of a train that has moved by [param way].
-func _shine(way: Vector3, eye: Vector3) -> void:
+## Puts the head lamps in front of a train that has moved by [param way] in [param time] (s).
+func _shine(way: Vector3, time: float, eye: Vector3) -> void:
+	if time > 0.0:
+		var speed := way.length() / time
+		_head.light_energy = lerpf(HEAD_STANDING, HEAD_ENERGY, minf(speed / HEAD_SPEED, 1.0))
 	if way.length() > 0.01:
 		_heading = signf(way.dot(-cars[0].basis.z))
 	var first := cars[-1] if _heading > 0.0 else cars[0]
@@ -84,8 +94,8 @@ func _shine(way: Vector3, eye: Vector3) -> void:
 
 func _build_head() -> SpotLight3D:
 	var out := SpotLight3D.new()
-	out.light_color = NeonPalette.LAMP_SOFT
-	out.light_energy = HEAD_ENERGY
+	out.light_color = NeonPalette.LAMP_WARM
+	out.light_energy = HEAD_STANDING
 	out.spot_range = HEAD_REACH
 	out.spot_angle = HEAD_ANGLE
 	out.spot_attenuation = HEAD_FADE
