@@ -178,3 +178,31 @@ func test_station_walls_and_floors_keep_their_pictures() -> void:
 				assert_true(arrays[Mesh.ARRAY_TEX_UV] != null, key + " ohne Kachelmaß")
 			assert_true(seen.has("vx_flaeche_ubahn_boden_bahnsteig"), "Bahnsteig ohne Bild")
 			assert_true(seen.size() >= 4, "%s %s: %s" % [kind, wall, seen.keys()])
+
+
+func test_the_light_of_a_station_fades_through_its_openings() -> void:
+	assert_eq(MetroLight.share(-MetroLight.INWARDS), 1.0, "even inside")
+	assert_eq(MetroLight.share(MetroLight.SPILL), 0.0, "gone in the tunnel")
+	var last := 1.0
+	for i: int in 81:
+		var now := MetroLight.share(-MetroLight.INWARDS + i * 0.25)
+		assert_true(now <= last and last - now < 0.03, "no jump at %d" % i)
+		last = now
+
+
+func test_a_station_has_the_track_bed_of_the_tunnels() -> void:
+	var l := _layout()
+	var bed: Array = l.native.call(&"bed", l.halls[0].id)
+	var tiles: Array[int] = []
+	for i: int in range(1, bed.size(), 2):
+		tiles.append(bed[i])
+	for name: String in ["schotter", "schwelle_beton", "schienenkopf", "pfeiler"]:
+		assert_true(MetroTunnels.TILES.find(name) in tiles, "%s in the station" % name)
+	var to_hall := l.halls[0].xf.affine_inverse()
+	for p: Vector3 in bed[0]:
+		assert_true(absf((to_hall * p).z) < l.halls[0].length * 0.5 + 0.01, "within the station")
+	var open := Vector2.ZERO
+	var t: PackedFloat64Array = l.native.call(&"tracks")
+	for i: int in range(0, t.size(), 2):
+		open += l.native.call(&"mouths", int(t[i])) as Vector2
+	assert_eq(open, Vector2(2.0, 2.0), "both tunnels open into stations")

@@ -27,7 +27,8 @@ static var _field_dirty := false
 static var _city_rivers: Array[PackedVector3Array] = []
 static var _city_widths := PackedFloat32Array()
 static var _city_lakes: Array[PackedVector2Array] = []
-static var _has_harbours := false
+## Outlines and depths of the basins last sent as one number; 0 = none.
+static var _harbours := 0
 
 
 static func available() -> bool:
@@ -52,6 +53,15 @@ static func at_many(points: PackedVector2Array) -> PackedFloat32Array:
 	if n == null:
 		return HousePools.overlay(points, PackedFloat32Array())
 	return HousePools.overlay(points, n.call(&"sample_many", points))
+
+
+## Beds of the city water among the packed [param samples] ([method at_many]), NAN elsewhere;
+## empty if none of them lies in it.
+static func city_beds(samples: PackedFloat32Array) -> PackedFloat32Array:
+	var n := _lookup()
+	if n == null:
+		return PackedFloat32Array()
+	return n.call(&"city_beds", samples, WorldGround.Y_WATER)
 
 
 ## Mask of the water deeper than [param below] on a grid ([CityBed]); empty without the library.
@@ -148,7 +158,7 @@ static func reset() -> void:
 	_city_widths.clear()
 	_city_lakes.clear()
 	_native = null
-	_has_harbours = false
+	_harbours = 0
 	HousePools.clear()
 	bodies.clear()
 	stairs.clear()
@@ -219,10 +229,12 @@ static func _push_field() -> void:
 
 ## Harbour basins change the city water of the map ([TerrainCityWater] builds its tiles again).
 static func _push_harbours(h: HarbourBasins) -> void:
-	if h.is_empty() and not _has_harbours:
+	var shape := 0 if h.is_empty() else hash([h.outlines(), h.depths()])
+	if shape == 0 and _harbours == 0:
 		return
-	_has_harbours = not h.is_empty()
-	city_version += 1
+	if shape != _harbours:  # the field is sent often, mostly with the same basins
+		city_version += 1
+	_harbours = shape
 	_native.call(&"set_harbours", h.outlines(), h.depths(), WorldGround.Y_WATER)
 
 

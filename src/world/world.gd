@@ -74,6 +74,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	BuildingAssets.clear_cache()
 	SnowCapQueue.forget()
+	ParkedCarBake.forget()
 
 
 ## Put lamps, traffic lights, furniture and signs onto the finished street network.

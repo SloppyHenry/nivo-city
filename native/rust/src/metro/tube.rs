@@ -1,26 +1,12 @@
-//! Bends straight kit pieces (tunnel, rails) along a track. Longer pieces are sliced first,
-//! so they follow the curve; straight track takes the pieces as they are.
+//! The way of a tunnel between two stations, and where a line changes its lane in it.
 
 use super::line::{Line, Section};
 use super::route::{Route, blend};
-use crate::mesh_cut::soup::{Corner, Soup, split};
 
-/// Longest straight part in a curve in m.
-const SLICE: f32 = 2.0;
 /// Turn (rad per m) below which a track counts as straight.
 const STRAIGHT: f64 = 1e-6;
-/// Pillars stand this close to the middle; everything there above `FLOOR` belongs to them.
-const PILLAR: f32 = 0.6;
-const FLOOR: f32 = -0.4;
 /// Half length without pillars around the middle of a lane change in m.
 pub const OPEN: f64 = 24.0;
-
-/// A straight kit piece: it starts at `start` on the model's z axis and runs `len` m to -z.
-pub struct Piece {
-    pub soup: Soup,
-    pub start: f32,
-    pub len: f32,
-}
 
 pub struct Path {
     at: Vec<Section>,
@@ -49,7 +35,28 @@ impl Path {
         blend(&self.at[i - 1], &self.at[i], s)
     }
 
-    fn straight(&self, a: f64, b: f64) -> bool {
+    /// Place on the track beside `p` (xz) and how far right of it `p` is; None beyond its ends.
+    pub fn nearest(&self, p: [f64; 2]) -> Option<(Section, f64)> {
+        let mut best: Option<(Section, f64)> = None;
+        for w in self.at.windows(2) {
+            let (a, d) = (&w[0], [w[1].x - w[0].x, w[1].z - w[0].z]);
+            let long = (d[0] * d[0] + d[1] * d[1]).max(1e-12);
+            let t = ((p[0] - a.x) * d[0] + (p[1] - a.z) * d[1]) / long;
+            // A little more, else the outer side of a bend has gaps.
+            if !(-0.5..=1.5).contains(&t) {
+                continue;
+            }
+            let q = blend(a, &w[1], a.s + t.clamp(0.0, 1.0) * (w[1].s - a.s));
+            let across = (p[1] - q.z) * q.h.cos() - (p[0] - q.x) * q.h.sin();
+            let far = (p[0] - q.x).hypot(p[1] - q.z);
+            if best.is_none_or(|b| far < (p[0] - b.0.x).hypot(p[1] - b.0.z)) {
+                best = Some((q, across));
+            }
+        }
+        best
+    }
+
+    pub fn straight(&self, a: f64, b: f64) -> bool {
         let near = |q: &&Section| q.s >= a - 4.0 && q.s <= b + 4.0;
         let all: Vec<&Section> = self.at.iter().filter(near).collect();
         let grade = |w: &[&Section]| (w[1].y - w[0].y) / (w[1].s - w[0].s);
@@ -58,100 +65,6 @@ impl Path {
             .all(|w| (w[1].h - w[0].h).abs() < STRAIGHT * (w[1].s - w[0].s))
             && grades.windows(2).all(|g| (g[1] - g[0]).abs() < 1e-5)
     }
-}
-
-fn slices(p: &Piece) -> Soup {
-    let mut out = Soup::default();
-    let n = (p.len / SLICE).ceil().max(1.0);
-    for t in p.soup.triangles() {
-        let mut rest = t.to_vec();
-        for i in 1..n as usize {
-            let z = p.start - p.len * i as f32 / n;
-            let (front, behind) = split(&rest, |c| z - c.p[2]);
-            if behind.len() >= 3 {
-                out.add(&behind);
-            }
-            rest = front;
-            if rest.len() < 3 {
-                break;
-            }
-        }
-        if rest.len() >= 3 {
-            out.add(&rest);
-        }
-    }
-    out
-}
-
-fn pillar(t: &[Corner; 3]) -> bool {
-    t.iter().all(|c| c.p[0].abs() < PILLAR) && t.iter().any(|c| c.p[1] > FLOOR)
-}
-
-fn place(c: &Corner, at: &Section) -> Corner {
-    let (cos, sin) = (at.h.cos(), at.h.sin());
-    let n = c.n.map(f64::from);
-    let x = f64::from(c.p[0]);
-    Corner {
-        p: [
-            (at.x - sin * x) as f32,
-            (at.y + f64::from(c.p[1])) as f32,
-            (at.z + cos * x) as f32,
-        ],
-        n: [
-            (-sin * n[0] - cos * n[2]) as f32,
-            c.n[1],
-            (cos * n[0] - sin * n[2]) as f32,
-        ],
-        ..*c
-    }
-}
-
-/// Wall lamps of a tunnel piece: beside the middle and above the rail top in m.
-const LAMP: [f64; 2] = [4.4, 3.3];
-
-/// What the light needs: distance to the rows of lamps and the way along the tunnel in m.
-fn lit(c: &Corner, k: usize, piece: &Piece) -> [f32; 2] {
-    let (x, y) = (f64::from(c.p[0]).abs(), f64::from(c.p[1]));
-    let way = k as f64 * f64::from(piece.len) + f64::from(piece.start - c.p[2]);
-    [(x - LAMP[0]).hypot(y - LAMP[1]) as f32, way as f32]
-}
-
-/// Pieces `range` of `count` that fill the whole path, stretched a little to fit. Around the
-/// points `open` (xz) there are no pillars.
-pub fn tube(
-    path: &Path,
-    piece: &Piece,
-    range: std::ops::Range<usize>,
-    count: usize,
-    open: &[[f64; 2]],
-) -> Soup {
-    let len = path.length() / count.max(1) as f64;
-    let straight = path.straight(range.start as f64 * len, range.end as f64 * len);
-    let own = if straight {
-        piece.soup.clone()
-    } else {
-        slices(piece)
-    };
-    let mut out = Soup::default();
-    for k in range {
-        let base = out.corners.len() as i32;
-        let along = |c: &Corner| (k as f64 + f64::from((piece.start - c.p[2]) / piece.len)) * len;
-        out.corners.extend(own.corners.iter().map(|c| Corner {
-            uv: lit(c, k, piece),
-            ..place(c, &path.at(along(c)))
-        }));
-        for t in own.index.as_chunks::<3>().0 {
-            let tri = t.map(|i| own.corners[i as usize]);
-            if pillar(&tri) && !open.is_empty() {
-                let q = path.at(along(&tri[0]));
-                if open.iter().any(|o| (o[0] - q.x).hypot(o[1] - q.z) < OPEN) {
-                    continue;
-                }
-            }
-            out.index.extend(t.map(|i| i + base));
-        }
-    }
-    out
 }
 
 /// Middle of the lane changes of `route` (xz).
