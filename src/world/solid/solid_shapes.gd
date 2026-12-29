@@ -10,7 +10,7 @@ const FILE := "res://resources/world/solid_shapes.json"
 const NATIVE := &"SolidShapeNative"
 ## Model groups that block; from the plant groups only keys containing one of [constant EXTRA].
 const GROUPS: Array[String] = [
-	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten"
+	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten", "baustelle"
 ]
 const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"

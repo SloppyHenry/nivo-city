@@ -16,7 +16,7 @@ signal item_alt_pressed(tool_id: StringName, item_key: String)
 const CARD_LIMIT := 60
 ## With more kinds than [constant FEW_KINDS] only the largest ones get a chip.
 const MAX_CHIPS := 6
-const FEW_KINDS := 9
+const FEW_KINDS := 10
 const ALL := "Alle"
 
 ## Widest allowed width (set by [BuildDock] from the screen size).

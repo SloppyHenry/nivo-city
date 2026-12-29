@@ -80,7 +80,10 @@ func test_glass_stays_clear_and_snow_part_is_left_out() -> void:
 
 func test_everything_for_outdoors_can_be_placed() -> void:
 	var offered := GreeneryCatalog.all_keys()
-	for group: String in ["props", "pflanzen", "strasse", "park", "plaetze", "kleinkram", "garten"]:
+	var groups := [
+		"props", "pflanzen", "strasse", "park", "plaetze", "kleinkram", "garten", "baustelle"
+	]
+	for group: String in groups:
 		for file: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + group):
 			var name := file.trim_suffix(".import")
 			var key := group + "/" + name.get_basename()

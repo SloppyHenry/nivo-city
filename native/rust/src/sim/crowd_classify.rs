@@ -3,7 +3,8 @@
 use super::crowd_places::Kind;
 
 /// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
-const NOT_BUILDINGS: [&str; 19] = [
+const NOT_BUILDINGS: [&str; 20] = [
+    "baustelle",
     "baeume",
     "blumen",
     "buesche",
