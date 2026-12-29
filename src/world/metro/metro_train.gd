@@ -8,17 +8,19 @@ const NEAR := 90.0
 ## Way of a door leaf (m).
 const SLIDE := 0.65
 ## Head lamps: beside the middle, above the rail and before the middle of the car (m); reach (m)
-## and half angle (degrees).
+## and half angle (degrees). The rim is far out and soft, the middle bright.
 const HEAD := Vector3(0.0, 1.1, 7.7)
-const HEAD_REACH := 36.0
-const HEAD_ANGLE := 34.0
+const HEAD_REACH := 48.0
+const HEAD_ANGLE := 52.0
+const HEAD_RIM := 0.45
 ## Energy of a train that stands and of one that runs at [constant HEAD_SPEED] (m/s) or more.
 ## What is right in front of the train must keep its colour.
-const HEAD_STANDING := 0.4
-const HEAD_ENERGY := 4.0
+const HEAD_STANDING := 0.8
+const HEAD_ENERGY := 6.0
 const HEAD_SPEED := 6.0
-## How fast the light fades on its way: little, so that near things are not much brighter.
-const HEAD_FADE := 0.3
+## How the light fades on its way, and how fast its energy may change (1/s).
+const HEAD_FADE := 0.9
+const HEAD_CHANGE := 3.0
 const END_CAR := "alt_endwagen"
 const MIDDLE_CAR := "alt_mittelwagen"
 ## Values per train and per car from Rust.
@@ -81,15 +83,19 @@ func update(now: float, state: PackedFloat64Array, eye: Vector3) -> void:
 
 ## Puts the head lamps in front of a train that has moved by [param way] in [param time] (s).
 func _shine(way: Vector3, time: float, eye: Vector3) -> void:
-	if time > 0.0:
-		var speed := way.length() / time
-		_head.light_energy = lerpf(HEAD_STANDING, HEAD_ENERGY, minf(speed / HEAD_SPEED, 1.0))
 	if way.length() > 0.01:
-		_heading = signf(way.dot(-cars[0].basis.z))
+		var heading := signf(way.dot(-cars[0].basis.z))
+		if heading != _heading:
+			_heading = heading
+			_head.light_energy = 0.0
+	if time > 0.0:
+		var speed := minf(way.length() / time / HEAD_SPEED, 1.0)
+		var wanted := lerpf(HEAD_STANDING, HEAD_ENERGY, speed)
+		_head.light_energy = move_toward(_head.light_energy, wanted, HEAD_CHANGE * time)
 	var first := cars[-1] if _heading > 0.0 else cars[0]
 	var turn := Basis.IDENTITY if _heading > 0.0 else Basis(Vector3.UP, PI)
 	_head.transform = first * Transform3D(turn, turn * Vector3(HEAD.x, HEAD.y, -HEAD.z))
-	_head.visible = eye.distance_to(first.origin) < NEAR + HEAD_REACH
+	_head.visible = eye.distance_to(first.origin) < NEAR + 2.0 * HEAD_REACH
 
 
 func _build_head() -> SpotLight3D:
@@ -98,8 +104,13 @@ func _build_head() -> SpotLight3D:
 	out.light_energy = HEAD_STANDING
 	out.spot_range = HEAD_REACH
 	out.spot_angle = HEAD_ANGLE
+	out.spot_angle_attenuation = HEAD_RIM
 	out.spot_attenuation = HEAD_FADE
 	out.shadow_enabled = false
+	# Far away it fades out before it is switched off.
+	out.distance_fade_enabled = true
+	out.distance_fade_begin = NEAR
+	out.distance_fade_length = HEAD_REACH
 	add_child(out)
 	return out
 

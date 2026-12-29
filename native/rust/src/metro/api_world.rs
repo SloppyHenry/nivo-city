@@ -3,6 +3,7 @@
 
 use super::aboard::{Pose, aboard, calls};
 use super::api_map::MetroMapNative;
+use super::bed;
 use super::line::Line;
 use super::quads::Skin;
 use super::route::Route;
@@ -182,6 +183,23 @@ impl MetroMapNative {
         let open: Vec<[f64; 2]> = routes.flat_map(|r| open_spots(&r)).collect();
         let range = from.max(0) as usize..to.max(0) as usize;
         write(&skin::tunnel(path, id, range, &open))
+    }
+
+    /// Track bed of station `id`, see [`write`].
+    #[func]
+    fn bed(&self, id: u32) -> VarArray {
+        let hall = self.doc.halls.iter().find(|h| h.station.id == id);
+        hall.map_or_else(VarArray::new, |h| write(&bed::bed(&h.station)))
+    }
+
+    /// 1 where the tunnel of track `id` opens into a station, at its begin (x) and end (y).
+    #[func]
+    fn mouths(&self, id: u32) -> Vector2 {
+        let track = self.doc.stretches.iter().find(|t| t.track.id == id);
+        let open = |side: bool| if side { 1.0 } else { 0.0 };
+        track.map_or(Vector2::ZERO, |t| {
+            Vector2::new(open(t.track.a.is_some()), open(t.track.b.is_some()))
+        })
     }
 
     /// Track in whose tunnel lane change `which` of the started line lies; -1 without one.

@@ -91,6 +91,9 @@ static func looks() -> Array[ShaderMaterial]:
 			var mat := ShaderMaterial.new()
 			mat.shader = SHADER
 			mat.set_shader_parameter(&"lamp", NeonPalette.LAMP_SOFT)
+			mat.set_shader_parameter(&"even", MetroLight.AMBIENT)
+			mat.set_shader_parameter(&"spill", MetroLight.SPILL)
+			mat.set_shader_parameter(&"inwards", MetroLight.INWARDS)
 			mat.set_shader_parameter(&"escape", NeonPalette.SIGNAL_GREEN)
 			mat.set_shader_parameter(&"stop", NeonPalette.SIGNAL_RED)
 			if i < TILES.size():
@@ -134,8 +137,8 @@ func _build(c: Dictionary) -> MeshInstance3D:
 	return mi
 
 
-## Picture of [param parts] as Rust writes them, in the tunnel of [param track].
-func _show(parts: Array, track: int) -> MeshInstance3D:
+## Picture of [param parts] as Rust writes them.
+static func picture(parts: Array) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	for i: int in range(1, parts.size(), 2):
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts[i + 1], [], {}, FORMAT)
@@ -143,7 +146,14 @@ func _show(parts: Array, track: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Picture of [param parts] in the tunnel of [param track].
+func _show(parts: Array, track: int) -> MeshInstance3D:
+	var mi := picture(parts)
 	mi.set_instance_shader_parameter(&"track", float(track))
+	mi.set_instance_shader_parameter(&"mouths", _layout.native.call(&"mouths", track))
 	var long: int = _layout.native.call(&"pieces", track)
 	mi.set_instance_shader_parameter(&"whole", long * PIECE)
 	return mi

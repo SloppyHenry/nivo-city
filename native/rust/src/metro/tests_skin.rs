@@ -180,3 +180,40 @@ fn nobody_steps_off_the_walkway() {
         }
     }
 }
+
+#[test]
+fn the_track_bed_runs_through_the_openings() {
+    let doc = line_doc();
+    let ends = |skin: &Skin, tile: Tile, near: [f64; 2]| {
+        let all = skin.quads[tile as usize].iter().flatten();
+        let mut out: Vec<[i64; 3]> = all
+            .filter(|v| (f64::from(v.p[0]) - near[0]).hypot(f64::from(v.p[2]) - near[1]) < 3.0)
+            .map(|v| v.p.map(|k| (f64::from(k) * 100.0).round() as i64))
+            .collect();
+        out.sort_unstable();
+        out.dedup();
+        out
+    };
+    let mut met = 0;
+    for t in &doc.stretches {
+        let path = Path::new(&Line::stored(&doc.net(), &t.track, &t.profile), 2.0);
+        let n = pieces(path.length());
+        for (side, s) in [(t.track.a, 0.0), (t.track.b, path.length())] {
+            let Some((id, _)) = side else { continue };
+            let hall = doc.halls.iter().find(|h| h.station.id == id);
+            let bed = super::bed::bed(&hall.expect("a station").station);
+            let q = path.at(s);
+            let tunnel = tunnel(&path, t.track.id, 0..n, &[]);
+            let there = ends(&tunnel, Tile::RailHead, [q.x, q.z]);
+            let here = ends(&bed, Tile::RailHead, [q.x, q.z]);
+            let shared = here.iter().filter(|p| {
+                there
+                    .iter()
+                    .any(|o| (0..3).all(|k| (p[k] - o[k]).abs() <= 2))
+            });
+            assert_eq!(shared.count(), 8, "rails meet at station {id}");
+            met += 1;
+        }
+    }
+    assert!(met > 0);
+}

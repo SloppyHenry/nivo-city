@@ -19,9 +19,9 @@ pub const WALL: f64 = 4.5;
 pub const EDGE: f64 = 3.75;
 pub const WALK: f64 = 0.95;
 const TOP: f64 = 4.45;
-const BED: f64 = -0.25;
+pub const BED: f64 = -0.25;
 /// Track axis, half gauge, half width of a rail and height of the sleepers in m.
-const AXIS: f64 = 2.0;
+pub const AXIS: f64 = 2.0;
 const GAUGE: f64 = 0.72;
 const RAIL: f64 = 0.06;
 const SLEEPER: f64 = -0.12;
@@ -30,8 +30,8 @@ const CABLE: f64 = 4.4;
 const CABLES: [f64; 2] = [2.7, 3.1];
 /// Panels of the wall and distances of sleepers, pillars, lamps and exit plates in m.
 const PANEL: f64 = 4.0;
-const SLEEPERS: f64 = 0.8;
-const PILLARS: f64 = 4.0;
+pub const SLEEPERS: f64 = 0.8;
+pub const PILLARS: f64 = 4.0;
 pub const LAMPS: f64 = 12.0;
 pub const EXITS: f64 = 48.0;
 /// Signals stand this far before a station (m).
@@ -50,7 +50,15 @@ fn dice(a: u64, b: u64) -> u64 {
 impl Bend<'_> {
     /// Strip of the cross-section from (x, y) `a` to `b` between two ways; U runs along with
     /// `len` m per tile, V from `v[0]` at `a` to `v[1]` at `b`.
-    fn strip(&mut self, tile: Tile, w: [f64; 2], a: [f64; 2], b: [f64; 2], len: f64, v: [f64; 2]) {
+    pub fn strip(
+        &mut self,
+        tile: Tile,
+        w: [f64; 2],
+        a: [f64; 2],
+        b: [f64; 2],
+        len: f64,
+        v: [f64; 2],
+    ) {
         let n = if a[1] == b[1] {
             [0.0, if a[1] == TOP { -1.0 } else { 1.0 }, 0.0]
         } else {
@@ -67,7 +75,7 @@ impl Bend<'_> {
     }
 
     /// Rails and sleepers of one track at `x` across between two ways.
-    fn rails(&mut self, w: [f64; 2], x: f64) {
+    pub fn rails(&mut self, w: [f64; 2], x: f64) {
         for x in [x - GAUGE, x + GAUGE] {
             let (l, r) = (x - RAIL, x + RAIL);
             self.strip(Tile::RailHead, w, [l, 0.0], [r, 0.0], 1.0, [0.0, 1.0]);
@@ -84,7 +92,7 @@ impl Bend<'_> {
         }
     }
 
-    fn sleeper(&mut self, tile: Tile, w: f64, x: f64) {
+    pub fn sleeper(&mut self, tile: Tile, w: f64, x: f64) {
         let (half, l) = (0.125, 1.25);
         let u = [2.0 * l, 0.0, 0.0];
         self.quad(
@@ -103,32 +111,6 @@ impl Bend<'_> {
                 [0.0, BED - SLEEPER, 0.0],
                 [0.0, 0.0, out],
                 [[0.0, 0.0], [1.0, 0.5]],
-            );
-        }
-    }
-
-    fn pillar(&mut self, w: f64) {
-        let r = 0.25;
-        let uv = [[0.0, 1.0], [1.0, 0.0]];
-        let v = [0.0, TOP - BED, 0.0];
-        for s in [-1.0, 1.0] {
-            let along = [0.0, 0.0, 2.0 * r];
-            self.quad(
-                Tile::Pillar,
-                [s * r, BED, w - r],
-                along,
-                v,
-                [s, 0.0, 0.0],
-                uv,
-            );
-            let across = [2.0 * r, 0.0, 0.0];
-            self.quad(
-                Tile::Pillar,
-                [-r, BED, w + s * r],
-                across,
-                v,
-                [0.0, 0.0, s],
-                uv,
             );
         }
     }
@@ -187,7 +169,7 @@ fn is_brick(id: u64, w: f64) -> bool {
 }
 
 /// Places `first + i * gap` between two ways.
-fn each(w: [f64; 2], first: f64, gap: f64) -> impl Iterator<Item = (usize, f64)> {
+pub fn each(w: [f64; 2], first: f64, gap: f64) -> impl Iterator<Item = (usize, f64)> {
     let from = ((w[0] - first) / gap).ceil().max(0.0) as usize;
     (from..)
         .map(move |i| (i, first + i as f64 * gap))
@@ -223,13 +205,13 @@ pub fn tunnel(path: &Path, id: u32, range: std::ops::Range<usize>, open: &[[f64;
     }
     for (_, at) in each(w, 0.5 * SLEEPERS, SLEEPERS) {
         for x in [-AXIS, AXIS] {
-            b.sleeper(sleeper_of(id, at), at, x);
+            b.sleeper(sleeper_of(id, at, long), at, x);
         }
     }
     for (_, at) in each(w, 0.5 * PILLARS, PILLARS) {
         let q = spot(at);
         if open.iter().all(|o| (o[0] - q.x).hypot(o[1] - q.z) >= OPEN) {
-            b.pillar(at);
+            b.pillar(at, TOP);
         }
     }
     for (i, at) in each(w, 0.5 * LAMPS, LAMPS) {
@@ -246,8 +228,9 @@ pub fn tunnel(path: &Path, id: u32, range: std::ops::Range<usize>, open: &[[f64;
     b.skin
 }
 
-fn sleeper_of(id: u64, w: f64) -> Tile {
-    if is_brick(id, w) {
+/// Wood only in old parts away from both ends: the stations have concrete sleepers.
+fn sleeper_of(id: u64, w: f64, long: f64) -> Tile {
+    if is_brick(id, w) && w > ERA && w < long - ERA {
         Tile::WoodenSleeper
     } else {
         Tile::ConcreteSleeper

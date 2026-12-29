@@ -16,16 +16,30 @@ uniform float energy = 5.0;
 uniform float dark = 0.05;
 // 0 without flashing lights (setting): a failing lamp then only burns dimly.
 uniform float flicker = 1.0;
+// Even light of the stations and how far it fades before (inside) and behind their openings, in
+// m; the same as `MetroLight`, which lights figures and trains.
+uniform float even = 0.26;
+uniform float inwards = 3.0;
+uniform float spill = 17.0;
 // Number of the track and length of its tunnel in m.
 instance uniform float track = 0.0;
 instance uniform float whole = 64.0;
+// 1 where the tunnel opens into a station, at its begin and end.
+instance uniform vec2 mouths = vec2(0.0);
+// 1 for the track bed of a station; `whole` is the length of the station then.
+instance uniform float station = 0.0;
 
 const float LAMPS = 12.0;
 const float EXITS = 48.0;
 const float SIGNAL = 11.0;
 // Signals and exit plates only tint the wall around them.
 const float SPOT = 0.35;
-const float SPOT_REACH = 2.8;
+const float SPOT_REACH = 4.5;
+// The lamps of the tunnel take over from the station within this way (m).
+const float TAKE_OVER = 9.0;
+// Light that dust and walls throw back: how far it reaches around edges and what always comes.
+const float WRAP = 0.35;
+const float BOUNCE = 0.12;
 
 varying vec4 at;
 
@@ -63,8 +77,31 @@ float falls(vec3 from, vec3 p, vec3 n, float reach) {
 	return facing * fade * fade / (1.0 + 0.55 * d2);
 }
 
-vec3 glow_at(vec3 p, vec3 n) {
-	vec3 sum = vec3(dark);
+// Share of the light of a station `beyond` m behind its opening.
+float share(float beyond) {
+	float t = clamp((spill - beyond) / (spill + inwards), 0.0, 1.0);
+	return t * t;
+}
+
+// The same from one opening on a surface that faces it by `facing`; floor and ceiling (`flat_on`)
+// get a little more.
+float from_mouth(float beyond, float facing, float flat_on) {
+	float inside = smoothstep(0.0, 5.0, beyond);
+	return min(share(beyond) * (1.0 + inside * (0.35 * facing + 0.3 * flat_on)), 1.0);
+}
+
+// Light without lamps: that of the stations, and what is left in the dark between them.
+vec3 even_at(vec3 p, vec3 n) {
+	float lit = share(-min(p.z, whole - p.z));
+	if (station < 0.5) {
+		lit = mouths.x * from_mouth(p.z, -n.z, abs(n.y));
+		lit = max(lit, mouths.y * from_mouth(whole - p.z, n.z, abs(n.y)));
+	}
+	return mix(vec3(dark), lamp * even, lit);
+}
+
+vec3 lamps_at(vec3 p, vec3 n) {
+	vec3 sum = vec3(0.0);
 	float near = floor(p.z / LAMPS);
 	for (float i = near - 1.0; i <= near + 1.0; i += 1.0) {
 		if (i >= 0.0 && (i + 0.5) * LAMPS < whole) {
@@ -79,7 +116,8 @@ vec3 glow_at(vec3 p, vec3 n) {
 	}
 	sum += stop * SPOT * falls(vec3(-4.1, 3.42, SIGNAL), p, n, SPOT_REACH);
 	sum += stop * SPOT * falls(vec3(4.1, 3.42, whole - SIGNAL), p, n, SPOT_REACH);
-	return sum;
+	vec2 ends = smoothstep(0.0, TAKE_OVER, vec2(p.z, whole - p.z));
+	return sum * mix(1.0, ends.x, mouths.x) * mix(1.0, ends.y, mouths.y);
 }
 
 void fragment() {
@@ -101,6 +139,15 @@ void fragment() {
 		NORMAL = n;
 		ALBEDO = base;
 		ROUGHNESS = 1.0;
-		EMISSION = base * glow_at(at.xyz, own);
+		EMISSION = base * even_at(at.xyz, own);
+		if (station < 0.5) {
+			EMISSION += base * lamps_at(at.xyz, own);
+		}
 	}
+}
+
+// Head lamps of the trains and lamps of the stations.
+void light() {
+	float soft = clamp((dot(NORMAL, LIGHT) + WRAP) / (1.0 + WRAP), 0.0, 1.0);
+	DIFFUSE_LIGHT += mix(BOUNCE, 1.0, soft) * ATTENUATION * LIGHT_COLOR / PI;
 }

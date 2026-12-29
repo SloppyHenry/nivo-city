@@ -7,6 +7,7 @@ mod api_edit;
 mod api_map;
 mod api_site;
 mod api_world;
+mod bed;
 mod bend;
 #[allow(dead_code)] // the map server uses the rest
 mod build;
