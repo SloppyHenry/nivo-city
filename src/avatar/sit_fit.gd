@@ -18,7 +18,12 @@ static var _cache: Dictionary = {}
 ## Body offset (figure-local) that puts the seated hips at height [param seat_y] above the
 ## figure's feet origin and [param ahead] metres in front of it (negative: behind).
 static func offset(avatar: Avatar, seat_y: float, ahead := 0.0) -> Vector3:
-	var hips := end_hips(avatar)
+	return offset_for(avatar, AvatarMotion.SIT, seat_y, ahead)
+
+
+## Like [method offset], measured from a specific clip (e.g. barstool or pub chair clip).
+static func offset_for(avatar: Avatar, clip: StringName, seat_y: float, ahead := 0.0) -> Vector3:
+	var hips: Vector3 = _pose(avatar, clip).get("hips", end_hips(avatar))
 	return Vector3(-hips.x, seat_y + HIP_LIFT - hips.y, ahead - hips.z)
 
 
