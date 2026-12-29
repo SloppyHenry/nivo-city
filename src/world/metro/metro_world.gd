@@ -193,12 +193,14 @@ func _tick(delta: float) -> void:
 		now += off * minf(delta, 1.0)
 
 
+## From the street only the platform below the stairs can be seen, no tunnel.
 func _run_trains(eye: Vector3) -> void:
+	var reach := MetroTunnels.NEAR if walk.below() else MetroTrain.NEAR
 	var states := {}
 	for t: MetroTrain in trains:
 		if not states.has(t.line):
 			states[t.line] = t.line.native.call(&"trains", now)
-		t.update(now, states[t.line], eye)
+		t.update(now, states[t.line], eye, reach)
 
 
 func _carry() -> void:

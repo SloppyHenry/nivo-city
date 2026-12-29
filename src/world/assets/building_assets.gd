@@ -238,7 +238,9 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	WindowGlow.brighten(out.meshes.near, key)
 	var shop := GlbMeta.extras(root).has(SHOP)
 	var plain := SurfaceMerger.merge(out.meshes.near, FacadeTiles.has(key), shop)
-	out.meshes.near = plain if AirportModels.is_paving(key) else MeshLods.auto(plain)
+	out.meshes.near = (
+		plain if AirportModels.is_paving(key) else MeshLods.auto(plain, MeshStages.NEAR)
+	)
 	out.meshes.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.meshes.near.get_aabb())
@@ -255,7 +257,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	out.neon = CityNeon.bake(out.meshes.near)
 	# Last, so that all measures above come from the model alone.
 	if not CornerStones.of(key).is_empty():
-		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key))
+		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key), MeshStages.NEAR)
 	out.box = out.meshes.near.get_aabb()
 	out.has_mid = out.meshes.mid != null
 	root.free()
@@ -271,4 +273,4 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 		return null
 	WindowGlow.brighten(mid, key)
 	var out := SurfaceMerger.merge(mid, false, GlbMeta.extras(root).has(SHOP))
-	return out if AirportModels.is_paving(key) else MeshLods.auto(out)
+	return out if AirportModels.is_paving(key) else MeshLods.auto(out, MeshStages.NEAR)

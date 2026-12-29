@@ -40,7 +40,7 @@ func _ready() -> void:
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
 	TerrainGround.dress(_mat)
 	Settings.changed.connect(_on_settings_changed)
-	_mat.next_pass = RoadTextures.snow_pass()
+	SnowLayer.put_on(_mat)
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
 
@@ -202,8 +202,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	a[Mesh.ARRAY_NORMAL] = arrays[1]
 	a[Mesh.ARRAY_COLOR] = arrays[2]
 	a[Mesh.ARRAY_INDEX] = arrays[3]
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(a))
+	var mesh := TerrainStages.mesh(a)
 	if inst == null:
 		inst = MeshInstance3D.new()
 		inst.name = "T_%d_%d" % [t.x, t.y]

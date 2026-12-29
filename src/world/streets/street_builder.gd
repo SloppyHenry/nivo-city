@@ -129,7 +129,7 @@ func _flat(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = RoadTextures.ROUGHNESS
-	mat.next_pass = RoadTextures.snow_pass()
+	SnowLayer.put_on(mat)
 	return mat
 
 
