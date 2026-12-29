@@ -1,3 +1,4 @@
+use super::device;
 use super::lift::{self, GATE_S, Lift};
 use super::state::{Layout, Place, Works};
 
@@ -111,4 +112,97 @@ fn the_boom_opens_for_a_car_and_closes_behind_it() {
     }
     assert!(seen && w.take_changed());
     assert_eq!(up(&w), "[0,0]");
+}
+
+const HALL: &str = r#"{"geraete":[
+    {"name":"kran","at":[-28.0,7.0,8.0],"stellungen":[[0,0,0],[-4,-9,-9],[-20,-5,0]]},
+    {"name":"deckel","at":[-28.0,7.0,8.0],"stellungen":[[0,0,0],[2,-1,40]],"achse":[0,1,0],"sperre":"kran"},
+    {"name":"leistung","at":[0.0,0.0,0.0],"stellungen":[[0,0,0],[0,0,0],[0,0,0]],"start":2},
+    {"name":"aus","at":[2.0,0.0,0.0],"stellungen":[[0,0,0],[0,0,0]],"dauer_s":3,"setzt":["leistung",0]},
+    {"name":"tor","at":[4.0,0.0,0.0],"stellungen":[[0,0,0]],"schranken":true}]}"#;
+
+fn hall() -> Works {
+    let mut w = Works::default();
+    let gate = layout(r#"{"schranken":[{"at":[0.0,0.0],"breite_m":5.6}]}"#);
+    let away = Place {
+        o: [300.0, 6.0, 50.0],
+        ..HERE
+    };
+    w.place(vec![
+        ("h".into(), layout(HALL), HERE),
+        ("g".into(), gate, away),
+    ]);
+    w
+}
+
+fn stand(w: &Works, name: &str) -> (i64, i64) {
+    let v = &w.view()[0]["geraete"][name];
+    (v[0].as_i64().unwrap(), v[1].as_i64().unwrap())
+}
+
+#[test]
+fn a_crane_lifts_its_hook_before_it_travels() {
+    let plan = &layout(HALL).devices[0];
+    for (a, b) in [(0, 1), (1, 2), (2, 0)] {
+        let end = device::seconds(plan, a, b);
+        let mut last = device::pose(plan, a, b, 0.0);
+        assert_eq!(last[..3], plan.spots[a]);
+        let mut t = 0.0;
+        while t < end {
+            t += 0.05;
+            let p = device::pose(plan, a, b, t);
+            let flat = (p[0] - last[0]).hypot(p[2] - last[2]);
+            assert!(flat < 0.2 && (p[1] - last[1]).abs() < 0.11, "{a} {b} {t}");
+            // One step may hold the end of the way and the start of the lowering.
+            let low = p[1].max(last[1]) < -1e-6;
+            assert!(flat < 1e-9 || !low, "travels with the hook up");
+            last = p;
+        }
+        assert_eq!(device::pose(plan, a, b, end + 0.1)[..3], plan.spots[b]);
+    }
+}
+
+#[test]
+fn machines_answer_only_at_their_desk_and_one_after_the_other() {
+    let mut w = hall();
+    let desk = [72.0, 13.0, 58.5];
+    assert!(!w.work("h", "kran", [72.0, 6.0, 58.5]).is_empty());
+    assert!(!w.work("h", "kran", [80.0, 13.0, 58.5]).is_empty());
+    assert!(!w.work("h", "gibtsnicht", desk).is_empty());
+    assert_eq!(w.work("h", "kran", desk), "");
+    assert_eq!(stand(&w, "kran"), (0, 1));
+    assert!(!w.work("h", "kran", desk).is_empty(), "still on its way");
+    w.step(60.0, &[], &[]);
+    assert!(!w.work("h", "deckel", desk).is_empty(), "locked");
+    for _ in 0..2 {
+        assert_eq!(w.work("h", "kran", desk), "");
+        w.step(60.0, &[], &[]);
+    }
+    assert_eq!(stand(&w, "kran"), (2, 0));
+    assert_eq!(w.work("h", "deckel", desk), "");
+}
+
+#[test]
+fn the_emergency_stop_shuts_the_power_down_and_goes_back() {
+    let mut w = hall();
+    assert_eq!(stand(&w, "leistung"), (2, 2));
+    assert_eq!(w.work("h", "aus", [102.0, f64::NAN, 50.0]), "");
+    assert_eq!(stand(&w, "leistung"), (2, 0));
+    w.take_changed();
+    w.step(3.1, &[], &[]);
+    assert!(w.take_changed());
+    assert_eq!(stand(&w, "aus"), (1, 0));
+}
+
+#[test]
+fn the_desk_opens_the_nearest_gate_for_a_while() {
+    let mut w = hall();
+    let up = |w: &Works| w.view()[1]["schranken"].to_string();
+    assert_eq!(w.work("h", "tor", [104.0, 6.0, 50.0]), "");
+    w.step(0.1, &[], &[]);
+    assert_eq!(up(&w), "[1]");
+    for _ in 0..300 {
+        w.step(0.1, &[], &[]);
+    }
+    assert_eq!(up(&w), "[0]");
 }

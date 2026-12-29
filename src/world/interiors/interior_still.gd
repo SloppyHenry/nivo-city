@@ -4,7 +4,7 @@ extends RefCounted
 ## game: gates of the halls, hangar doors, crane and the boarding bridges of the pier. From outside
 ## the near stage of the city shows them; inside they belong to the room and block like its walls.
 ## The same goes for cranes, lid and machines of the power station.
-## Gates of a bay ([StationCars]) move and are left out.
+## Gates of a bay ([StationCars]) and machines at work ([WorksMachines]) move and are left out.
 
 ## District (root extra `gebiet`) -> its parts.
 const PATTERNS: Dictionary[String, String] = {
@@ -34,7 +34,8 @@ static func nodes(root: Node, gates := PackedStringArray()) -> Array[MeshInstanc
 ## [param key].
 static func surfaces(root: Node3D, key: String, read: Dictionary) -> Array:
 	var out := []
-	for mi: MeshInstance3D in nodes(root, StationCars.gate_names(key)):
+	var moving := StationCars.gate_names(key) + WorksMachines.part_names(key)
+	for mi: MeshInstance3D in nodes(root, moving):
 		var at := InteriorModel._local_pos(root, mi)
 		var list := []
 		for surf: Array in InteriorMesh.surfaces(mi.mesh, read):

@@ -34,6 +34,8 @@ var card_size := BuildDockLayout.CARD
 var max_chips := MAX_CHIPS
 ## Kinds that always come first when present (e.g. "Favoriten").
 var pinned_kinds: Array = []
+## Tool -> own head instead of search and kind chips ([HouseCardHead]).
+var heads := {}
 
 var _tool: StringName = &""
 var _search_on := false
@@ -92,6 +94,16 @@ func add_bar(bar: Control) -> void:
 	bar.visibility_changed.connect(refit)
 
 
+## Gives tool [param id] a head of its own.
+func set_head(id: StringName, head: HouseCardHead) -> void:
+	heads[id] = head
+	head.visible = false
+	head.set_searchable(search_field)
+	head.changed.connect(_render_cards)
+	_head.get_parent().add_child(head)
+	_head.get_parent().move_child(head, 0)
+
+
 ## Shows the catalog parts of [param id]: cards (and search with kind chips).
 func show_tool(id: StringName, cards: bool, search: bool) -> void:
 	_tool = id
@@ -139,7 +151,11 @@ func mark(key: String) -> void:
 
 
 func _render() -> void:
-	_head.visible = _search_on
+	for id: StringName in heads:
+		(heads[id] as Control).visible = id == _tool
+	if heads.has(_tool):
+		(heads[_tool] as HouseCardHead).offer(_items())
+	_head.visible = _search_on and not heads.has(_tool)
 	_search.visible = search_field
 	_scroll.visible = _cards_on
 	if _search_on:
@@ -184,13 +200,9 @@ func _render_cards() -> void:
 		return
 	var shown := 0
 	for it: Dictionary in _items():
-		if _kind == ALL and shown >= CARD_LIMIT:
+		if _is_open() and shown >= CARD_LIMIT:
 			break
-		if _kind != ALL and not _kinds_of(it).has(_kind):
-			continue
-		var title := str(it["name"])
-		var words := "%s %s" % [title, it.get("words", "")]
-		if not _query.is_empty() and words.to_lower().find(_query) < 0:
+		if not _passes(it):
 			continue
 		_cards.add_child(_card(it, str(it["key"])))
 		shown += 1
@@ -200,23 +212,36 @@ func _render_cards() -> void:
 	refit()
 
 
+func _is_open() -> bool:
+	return (heads[_tool] as HouseCardHead).is_open() if heads.has(_tool) else _kind == ALL
+
+
+func _passes(it: Dictionary) -> bool:
+	if heads.has(_tool):
+		return (heads[_tool] as HouseCardHead).passes(it)
+	if _kind != ALL and not _kinds_of(it).has(_kind):
+		return false
+	var words := "%s %s" % [it["name"], it.get("words", "")]
+	return _query.is_empty() or words.to_lower().contains(_query)
+
+
 ## Shrinks or grows the bar to its content; hides it without content.
 func refit() -> void:
 	var any := _cards_on or _search_on
 	if _search_on:
 		var rest := max_width - (_search.size.x + 3.0 if _search.visible else 0.0)
-		_fit_flow(_chips, rest)
+		FlowFit.fit(_chips, rest)
 	for bar: Node in slot.get_children():
 		var c := bar as Control
 		if c == null or not c.visible:
 			continue
 		any = true
 		if c is FlowContainer:
-			_fit_flow(c, max_width)
+			FlowFit.fit(c, max_width)
 		elif c is BoxContainer:
 			for n: Node in c.get_children():
 				if n is FlowContainer:
-					_fit_flow(n as Control, max_width)
+					FlowFit.fit(n as Control, max_width)
 	slot.visible = slot.get_children().any(func(n: Node) -> bool: return (n as Control).visible)
 	visible = any
 	reset_size()
@@ -228,25 +253,6 @@ func refit() -> void:
 			strip.offset_right = -span.y
 
 
-## A flow is as wide as its row, at most [param w]; flows inside it first.
-static func _fit_flow(c: Control, w: float) -> void:
-	for n: Node in c.get_children():
-		if n is FlowContainer:
-			_fit_flow(n as Control, w)
-	c.custom_minimum_size.x = minf(_row_width(c), w)
-
-
-## Width of all visible children of [param c] side by side.
-static func _row_width(c: Control) -> float:
-	var w := 0.0
-	var sep := float(c.get_theme_constant("h_separation"))
-	for n: Node in c.get_children():
-		var k := n as Control
-		if k != null and k.visible:
-			w += k.get_combined_minimum_size().x + sep
-	return w
-
-
 func _card(it: Dictionary, key: String) -> Button:
 	var on := key == _active_key
 	var card: Button
@@ -256,6 +262,8 @@ func _card(it: Dictionary, key: String) -> Button:
 		card = BuildDockLayout.item_card(
 			str(it["name"]), BuildDockItems.tex(it), on, _on_card.bind(key)
 		)
+	if heads.has(_tool):
+		ShopUi.flatten(card, on)
 	var tid := _tool
 	card.mouse_entered.connect(func() -> void: item_hovered.emit(tid, key))
 	card.mouse_exited.connect(func() -> void: item_hovered.emit(tid, ""))

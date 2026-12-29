@@ -69,6 +69,7 @@ static func from_scene(
 	m.key = model_key
 	m.entry = catalog_entry
 	var root := scene.instantiate() as Node3D
+	ShopLettering.take(root, model_key, "")
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
 	var extras := GlbMeta.extras(root)

@@ -72,8 +72,15 @@ pub struct House {
     pub area: String,
 }
 
-impl House {
-    fn world(&self, p: V) -> V {
+/// Where a house stands: its foot and the axes of the model in the world.
+#[derive(Clone, Copy)]
+pub struct Frame {
+    pub at: V,
+    pub axes: [V; 3],
+}
+
+impl Frame {
+    pub fn world(&self, p: V) -> V {
         let mut out = self.at;
         for (axis, len) in self.axes.iter().zip(p) {
             for k in 0..3 {
@@ -83,9 +90,18 @@ impl House {
         out
     }
 
-    fn turn(&self, p: V) -> V {
+    pub fn turn(&self, p: V) -> V {
         let q = self.world(p);
         unit([q[0] - self.at[0], q[1] - self.at[1], q[2] - self.at[2]])
+    }
+}
+
+impl House {
+    fn frame(&self) -> Frame {
+        Frame {
+            at: self.at,
+            axes: self.axes,
+        }
     }
 
     /// Whether ground point (x, z) lies inside the footprint.
@@ -102,7 +118,7 @@ fn unit(v: V) -> V {
     v.map(|c| c / l)
 }
 
-fn times(v: V, f: f32) -> V {
+pub fn times(v: V, f: f32) -> V {
     v.map(|c| c * f)
 }
 
@@ -201,9 +217,9 @@ struct Work<'a> {
 impl Work<'_> {
     /// Point on the wall of `side`, and the wall's directions along and outward.
     fn wall(&self, side: Side, q: V) -> (V, V, V) {
-        let at = self.house.world(side.solid(q));
-        let along = self.house.turn(side.solid([1.0, 0.0, 0.0]));
-        let out = self.house.turn(side.solid([0.0, 0.0, 1.0]));
+        let at = self.house.frame().world(side.solid(q));
+        let along = self.house.frame().turn(side.solid([1.0, 0.0, 0.0]));
+        let out = self.house.frame().turn(side.solid([0.0, 0.0, 1.0]));
         (at, along, out)
     }
 

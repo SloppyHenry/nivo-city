@@ -127,6 +127,24 @@ static func footprint_of(xf: Transform3D, rect: Rect2) -> PackedVector2Array:
 	return out
 
 
+## Changes to the shop of [param entry]; empty = its standard.
+static func shop_of(entry: Dictionary) -> Dictionary:
+	var changes: Variant = entry.get(HouseKind.FIELD, {})
+	return changes if changes is Dictionary else {}
+
+
+## Map entry for model [param key] where [param p] stands.
+static func entry_at(p: GlbPlacement, key: String) -> Dictionary:
+	var o := p.transform.origin
+	var rot := fposmod(rad_to_deg(p.transform.basis.get_euler().y), 360.0)
+	return {
+		"key": key,
+		"x": snappedf(o.x, 0.01),
+		"z": snappedf(o.z, 0.01),
+		"rot": snappedf(rot, 0.01),
+	}
+
+
 ## Builds a [GlbPlacement] from an entry.
 static func to_placement(entry: Dictionary, rect: Rect2) -> GlbPlacement:
 	var p := GlbPlacement.new()
@@ -136,6 +154,7 @@ static func to_placement(entry: Dictionary, rect: Rect2) -> GlbPlacement:
 	p.transform = transform_of(entry, YardModels.lift(key))
 	p.footprint = footprint_of(p.transform, rect)
 	p.area_name = "HANDARBEIT"
+	p.shop = shop_of(entry)
 	return p
 
 

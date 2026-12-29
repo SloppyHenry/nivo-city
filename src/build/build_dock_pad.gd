@@ -28,7 +28,7 @@ static func button(dock: BuildDock, index: JoyButton) -> bool:
 		JOY_BUTTON_B:
 			if dock.pad_focus != null:
 				leave(dock)
-			elif not dock.props.close():
+			elif not dock.close_side():
 				return false
 		_:
 			return false
@@ -105,6 +105,8 @@ static func enter(dock: BuildDock) -> bool:
 	var target: Control = null
 	if dock.context.visible:
 		target = dock.context
+	elif dock.shop != null and dock.shop.visible:
+		target = dock.shop
 	elif dock.props.visible:
 		target = dock.props
 	if target == null or items(target).is_empty():

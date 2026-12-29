@@ -71,6 +71,7 @@ static func finish(job: Dictionary) -> Array[Dictionary]:
 			_note(out, &"ungueltig", &"fehler", "Karte ungültig: %s" % err[0])
 		_check_size(doc, int(job.get("extra", 0)), out)
 		_check_features(doc, job.get("needs", []) as Array, MapFeatures.KNOWN, out)
+		_check_shops(doc, out)
 	if job.has("input"):
 		var raw: PackedFloat32Array = ClassDB.class_call_static(NATIVE, &"run", job["input"])
 		out.append_array(_beyond_yards(MapCheckText.findings(raw), doc))
@@ -78,6 +79,17 @@ static func finish(job: Dictionary) -> Array[Dictionary]:
 		_check_metro(job["metro"] as String, job["around"] as Dictionary, out)
 	out.append_array(job["pre"] as Array[Dictionary])
 	return sorted(out)
+
+
+## Changes to shops that do not fit; the game shows the standard instead.
+static func _check_shops(doc: Dictionary, out: Array[Dictionary]) -> void:
+	for b: Dictionary in (doc.get("gebaeude", {}) as Dictionary).get("gesetzt", []):
+		var changes := BuildingOverrides.shop_of(b)
+		if changes.is_empty():
+			continue
+		for text: String in HouseKind.check(str(b["key"]), changes):
+			var where := Vector2(float(b["x"]), float(b["z"]))
+			_note(out, &"laden", &"hinweis", "Laden: %s" % text, where)
 
 
 ## [param found] without halls in the yard of an industrial business: the whole block is one
