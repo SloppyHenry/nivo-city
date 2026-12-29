@@ -186,7 +186,7 @@ func _aim(at: Vector3) -> void:
 func _in_reach(v: NightVenues.Venue, at: Vector3) -> Dictionary[int, float]:
 	var out: Dictionary[int, float] = {}
 	var away := bool(elsewhere.call())
-	var here := v.xf.affine_inverse() * at
+	var here := v.current_xf().affine_inverse() * at
 	for i: int in v.around(here):
 		if away and v.in_flat(i):
 			continue

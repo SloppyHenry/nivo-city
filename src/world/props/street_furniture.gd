@@ -20,8 +20,28 @@ const SNOW_SUFFIX := "_schnee"
 static var _meshes: Dictionary = {}
 
 
+## Snaps every furniture spec's Y coordinate onto the visible street or terrain surface.
+static func snap_to_ground(
+	specs: Array[StreetFurniturePlanner.FurnitureSpec], road: RoadHeight
+) -> void:
+	if road == null:
+		return
+	for spec: StreetFurniturePlanner.FurnitureSpec in specs:
+		var p := spec.position
+		var h := road.height_at(p.x, p.z, p.y)
+		if is_nan(h):
+			var g := road.ground_at(p.x, p.z)
+			h = road.height_at(p.x, p.z, g)
+			if is_nan(h):
+				h = g
+		spec.position.y = h
+
+
 ## Builds the GLB batches from finished specs (city: [GraphFurniturePlanner]).
-func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: float) -> void:
+func build_specs(
+	specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: float, road: RoadHeight = null
+) -> void:
+	snap_to_ground(specs, road)
 	for child: Node in get_children():
 		child.queue_free()
 	var by_model := placements_of(specs)

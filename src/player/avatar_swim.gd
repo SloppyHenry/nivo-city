@@ -71,7 +71,10 @@ static func ground_at(x: float, z: float, near: float, road: RoadHeight) -> floa
 	if not is_nan(deck):
 		return deck
 	var h := road.height_at(x, z, near)
-	var w := WaterQuery.at(Vector3(x, near, z))
+	if is_nan(h) and not is_inf(near):
+		var g := road.ground_at(x, z)
+		h = road.height_at(x, z, g)
+	var w := WaterQuery.at(Vector3(x, near if is_nan(h) else h, z))
 	if w.wet() and (is_nan(h) or h > near + STEP_UP):
 		return w.bed
 	return road.ground_at(x, z) if is_nan(h) else h

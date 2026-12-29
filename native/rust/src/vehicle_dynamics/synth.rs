@@ -7,12 +7,9 @@
 use super::spec::Motor;
 use std::f32::consts::TAU;
 
-/// Engine speeds (rpm) of petrol and diesel engines.
+/// Engine speeds (rpm) for smooth gearless electric scaling.
 const PETROL_RPM: (f32, f32) = (850.0, 6500.0);
 const DIESEL_RPM: (f32, f32) = (750.0, 4300.0);
-/// Gears of the virtual gearbox and the share of the rev band each gear uses.
-const GEARS: usize = 5;
-const GEAR_LOW: f32 = 0.38;
 /// Control values glide over this time (s).
 const GLIDE: f32 = 0.06;
 /// Electric whine (Hz) per m/s, and the inverter tone's ratio to it.
@@ -58,13 +55,11 @@ pub struct Synth {
     brake: f32,
     skid: f32,
     // Phases and noise.
-    fire: f32,
     whine: f32,
     squeal: f32,
     screech: f32,
     lfo: f32,
     seed: u32,
-    rough: f32,
     lp: [Lp; 8],
 }
 
@@ -80,13 +75,11 @@ impl Synth {
             speed: 0.0,
             brake: 0.0,
             skid: 0.0,
-            fire: 0.0,
             whine: 0.0,
             squeal: 0.0,
             screech: 0.0,
             lfo: 0.0,
             seed: 0x1234_5678,
-            rough: 1.0,
             lp: [Lp::default(); 8],
         }
     }
@@ -95,7 +88,7 @@ impl Synth {
         self.want = d;
     }
 
-    /// Engine speed (rpm) for the current drive: gear by speed, revs within the gear.
+    /// Smooth gearless electric motor speed (rpm equivalent): rises continuously with speed.
     pub fn target_rpm(&self) -> f32 {
         let (lo, hi) = band(self.motor);
         let d = self.want;
@@ -103,16 +96,8 @@ impl Synth {
         if d.airborne || d.wheelspin > 0.3 {
             return lerp(lo, hi * 0.95, d.throttle.max(d.wheelspin));
         }
-        let g = ((s * GEARS as f32) as usize).min(GEARS - 1);
-        let within = (s * GEARS as f32 - g as f32).clamp(0.0, 1.2);
-        let rev = if g == 0 {
-            within
-        } else {
-            GEAR_LOW + (1.0 - GEAR_LOW) * within
-        };
-        let rpm = lerp(lo * 1.15, hi * 0.92, rev);
-        // Standing with throttle: the engine still revs a little.
-        rpm.max(lo + (hi - lo) * 0.25 * d.throttle)
+        let rpm = lerp(lo, hi * 0.92, s);
+        rpm.max(lo + (hi - lo) * 0.15 * d.throttle)
     }
 
     fn noise(&mut self) -> f32 {
@@ -142,54 +127,29 @@ impl Synth {
             self.speed += (w.speed - self.speed) * k;
             self.brake += (brake_to - self.brake) * k * 0.6;
             self.skid += (skid_to - self.skid) * k;
-            let motor = match self.motor {
-                Motor::Electric => self.electric(),
-                _ => self.combustion(),
-            };
+            let motor = self.electric();
             *o = (motor + self.road() + self.brakes() + self.tyres()).clamp(-1.0, 1.0);
         }
     }
 
-    /// Firing pulses: harmonics of the firing frequency, rough and raspy under load.
-    fn combustion(&mut self) -> f32 {
-        let f = self.rpm / 60.0 * self.cylinders as f32 * 0.5;
-        let before = self.fire;
-        self.fire = (self.fire + f / self.rate).fract();
-        if self.fire < before {
-            // A new firing: each one a little different.
-            self.rough = 1.0 + self.noise() * (0.08 + 0.12 * self.load);
-        }
-        let p = self.fire * TAU;
-        let mut tone = 0.0;
-        for h in 1..=6 {
-            let hf = h as f32;
-            let amp = 1.0 / hf.powf(1.3 - 0.5 * self.load);
-            tone += amp * (p * hf + 0.3 * hf).sin();
-        }
-        // Exhaust rasp: noise in bursts at each firing.
-        let pulse = (1.0 - self.fire).powi(6);
-        let n = self.noise();
-        let rasp = self.lp[0].run(n, 600.0 + self.rpm * 0.3, self.rate) * pulse;
-        let diesel = if self.motor == Motor::Diesel {
-            1.6
-        } else {
-            1.0
-        };
-        let level = 0.10 + 0.16 * self.load + 0.05 * (self.rpm / 6000.0);
-        let body = self.lp[1].run(tone * self.rough, 900.0 + 1800.0 * self.load, self.rate);
-        level * (body * 0.6 + rasp * 1.6 * diesel)
-    }
-
-    /// Electric motor: whine and inverter tone with the speed, a soft hum standing.
+    /// Electric motor: smooth continuous hum rising with speed, warm sub-tone under load,
+    /// silky inverter shimmer, no gear shifts.
     fn electric(&mut self) -> f32 {
-        let f = 45.0 + self.speed * WHINE_PER_MS;
+        let tone_scale = 0.88 + 0.03 * (self.cylinders as f32).clamp(2.0, 8.0);
+        let f = (48.0 + self.speed * WHINE_PER_MS) * tone_scale;
         self.whine = (self.whine + f / self.rate).fract();
         let p = self.whine * TAU;
-        let whine = p.sin() + 0.35 * (2.0 * p).sin() + 0.12 * (INVERTER * p).sin();
-        let level = 0.015 + 0.05 * self.load + 0.02 * (self.speed / 20.0).min(1.0);
+        let sub = (0.5 * p).sin() * (0.20 + 0.35 * self.load);
+        let raw = p.sin() + 0.28 * (2.0 * p).sin() + 0.08 * (INVERTER * p).sin();
+        let body = self.lp[1].run(
+            raw + sub,
+            900.0 + 1400.0 * self.load + self.speed * 45.0,
+            self.rate,
+        );
+        let level = 0.014 + 0.065 * self.load + 0.025 * (self.speed / 20.0).min(1.0);
         let n = self.noise();
-        let air = self.lp[2].run(n, 250.0, self.rate) * 0.3 * self.load;
-        level * whine + air * 0.1
+        let air = self.lp[2].run(n, 260.0, self.rate) * 0.25 * self.load;
+        level * body + air * 0.08
     }
 
     /// Tyres on the road and wind: rumbling noise that brightens with speed.

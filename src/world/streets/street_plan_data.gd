@@ -12,8 +12,10 @@ class Poly:
 	extends RefCounted
 	## Class from [enum StreetGraph.Class]; tracks have -1.
 	var cls: int = -1
-	## Name of the street (empty = unnamed).
+	## Name of the street in German (empty = unnamed).
 	var name: String = ""
+	## Name of the street in English (empty = auto-derived or unnamed).
+	var name_en: String = ""
 	## Points as Vector3 (x, y, z), y from the file or [GroundHeight].
 	var points: Array[Vector3] = []
 	## Index of the map segment (-1 = not from a map).

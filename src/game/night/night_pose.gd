@@ -45,9 +45,10 @@ func update(seconds: float) -> void:
 		if seconds < sip_until and str(venue.stands[stand]["art"]) == STOOL:
 			clip = STOOL_DRINK
 			since = length_of(clip) - (sip_until - seconds)
-		_pin()
 	if clip != _clip or _on != body.player or _again:
 		_start(clip, maxf(since, 0.0))
+	if stand >= 0:
+		_pin(clip)
 	_hands.at(body.player.current_animation_position)
 
 
@@ -108,5 +109,6 @@ func _rest() -> void:
 
 
 ## The body is exactly at the stand, wherever walls push the player's own position.
-func _pin() -> void:
-	body.global_transform = venue.place(stand, body)
+func _pin(clip := "") -> void:
+	var lib_clip := NightClips.library_name(clip) if not clip.is_empty() else &""
+	body.global_transform = venue.place(stand, body, lib_clip)
