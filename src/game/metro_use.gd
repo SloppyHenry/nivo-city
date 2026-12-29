@@ -11,7 +11,7 @@ const AISLE := 0.35
 const WAIT_S := 0.6
 const NOTICE_S := 3.0
 ## The camera looks along the car past somebody sitting (rad).
-const LOOK := 2.2
+const LOOK := 1.65
 
 var client: GameClient
 var modes: PlayerModeSwitch

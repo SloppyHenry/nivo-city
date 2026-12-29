@@ -3,7 +3,7 @@ shader_type spatial;
 
 #include "zug_flaeche.gdshaderinc"
 
-const vec2 FADE = vec2(0.4, 0.75);
+const vec2 FADE = vec2(0.7, 1.15);
 
 void fragment() {
 	float near = clamp((length(VERTEX) - FADE.x) / (FADE.y - FADE.x), 0.0, 1.0);

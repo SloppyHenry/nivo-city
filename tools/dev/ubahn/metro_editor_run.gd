@@ -145,7 +145,29 @@ func _lines() -> void:
 	await _click(_screen(HALLS[2]))
 	_check("Bahnhof wieder drin", _stops() == 3, str(_stops()))
 	_tool.pick_line(_tool.line)
+	await _frames(4)
+	for kind: String in ["nachtlinie", "modern", "stadtbahn"]:
+		await _press("Anderer Zug")
+		_check("Knopf stellt auf " + kind, _train() == kind, _train())
+		await _shot("9_linie_" + kind)
+	await _key(KEY_Z, true)
+	await _frames(4)
+	_check("Strg+Z holt den Zug zurück", _train() == "modern", _train())
 	await _shot("9_linie")
+
+
+func _train() -> String:
+	return str(_list("linien")[0]["zug"])
+
+
+## Clicks the button [param text] of the dock where it is on the screen.
+func _press(text: String) -> void:
+	for b: Button in _bm.dock.find_children("*", "Button", true, false):
+		if b.text == text and b.is_visible_in_tree():
+			await _click(b.get_global_transform_with_canvas() * (b.size * 0.5))
+			await _frames(6)
+			return
+	_check("Knopf " + text, false, "nicht zu sehen")
 
 
 func _speed() -> void:

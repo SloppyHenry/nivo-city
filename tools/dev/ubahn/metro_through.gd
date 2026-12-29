@@ -10,9 +10,8 @@ func _use_map() -> String:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("art="):
 			kind = a.trim_prefix("art=")
-	if kind.is_empty():
-		return super()
-	return Maps.use(60.0, kind)
+	# Closer together the trains would meet on the points of this short line.
+	return Maps.use(90.0, "alt" if kind.is_empty() else kind)
 
 
 func _travel() -> void:

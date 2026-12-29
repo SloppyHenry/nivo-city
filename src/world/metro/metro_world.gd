@@ -122,12 +122,23 @@ func _physics_process(delta: float) -> void:
 		light.clear()
 
 
+## On a seat the camera looks past a point this share of the way to the middle of the car.
+const SEAT_ASIDE := 0.7
+
+
 ## In a car the camera looks past the shoulder, and the figure is not in its way.
 func _look_in_train(riding: bool) -> void:
 	var camera := _avatar.camera
 	if riding != camera.riding:
 		camera.near = NEAR_RIDING if riding else NEAR
 	camera.riding = riding
+	camera.head_y = INF
+	camera.aside = Vector3.ZERO
+	if riding:
+		var car := walk.train.cars[walk.car]
+		camera.head_y = (car * Vector3(0.0, MetroWalk.HEAD, walk.local.z)).y
+		if walk.seat >= 0:
+			camera.aside = car.basis * Vector3(-walk.local.x * SEAT_ASIDE, 0.0, 0.0)
 
 
 ## Replaces a step of the figure; null on the street ([member AvatarController.blocker]).

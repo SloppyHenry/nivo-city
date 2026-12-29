@@ -32,7 +32,9 @@ var train: MetroTrain = null
 var car := 0
 var local := Vector3.ZERO
 ## Room around the camera in a car (m).
-const LENS := 0.16
+const LENS := 0.22
+## Highest place of the camera in a car: below the screens, the lamps and the slopes (m).
+const HEAD := 2.54
 static var _lens: SphereShape3D
 ## Seat the figure is on, -1 without one.
 var seat := -1
@@ -73,9 +75,10 @@ func clip(space: PhysicsDirectSpaceState3D, pivot: Vector3, at: Vector3) -> Vect
 	var room := _room()
 	var to_car := train.cars[car].affine_inverse()
 	var a := room.to_global(_flip(to_car * pivot))
-	var b := room.to_global(_flip(to_car * at))
-	var hit := room.to_local(a + (b - a) * _free_way(space, a, b))
-	return train.cars[car] * _flip(hit)
+	var end := to_car * at
+	end.y = minf(end.y, HEAD)  # the camera is held there ([member OrbitCamera.head_y])
+	var b := room.to_global(_flip(end))
+	return pivot + (at - pivot) * _free_way(space, a, b)
 
 
 ## Share of the way from [param a] to [param b] for a camera with some room around it: between
