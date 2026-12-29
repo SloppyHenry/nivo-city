@@ -154,6 +154,7 @@ const CATEGORY_OF_GROUP := {
 	"wachen": "Öffentlich",
 	"flughafen": "Öffentlich",
 	"kraftwerk": "Industrie",
+	"ruine": "Industrie",
 	"fahrzeughandel": "Gewerbe",
 	"nachtleben": "Gewerbe",
 	"ortsbau": "Wohnen",
