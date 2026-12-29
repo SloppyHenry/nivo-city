@@ -37,9 +37,13 @@ static func snap_to_ground(
 		spec.position.y = h
 
 
-## Builds the GLB batches from finished specs (city: [GraphFurniturePlanner]).
+## Builds the GLB batches from finished specs (city: [GraphFurniturePlanner]). [param named]:
+## street plan and objects placed on the map, for the names on the signs.
 func build_specs(
-	specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: float, road: RoadHeight = null
+	specs: Array[StreetFurniturePlanner.FurnitureSpec],
+	spacing: float,
+	road: RoadHeight = null,
+	named: Array = []
 ) -> void:
 	snap_to_ground(specs, road)
 	for child: Node in get_children():
@@ -62,6 +66,27 @@ func build_specs(
 		var prints := StreetPrints.batch("Furn_%s" % key.get_slice("/", 1), key, transforms)
 		if prints != null:
 			add_child(prints)
+	if not named.is_empty():
+		_name_streets(specs, named[0], named[1], road)
+
+
+## Names on the street name signs: those among [param specs] (already on the ground) and those
+## somebody placed on the map ([param placed]).
+func _name_streets(
+	specs: Array[StreetFurniturePlanner.FurnitureSpec],
+	plan: StreetPlanData,
+	placed: Array[GlbPlacement],
+	road: RoadHeight
+) -> void:
+	var at: Array[Transform3D] = []
+	at.assign(placements_of(specs).get(StreetNameSigns.MODEL, []))
+	for p: GlbPlacement in placed:
+		if p.group + "/" + p.model == StreetNameSigns.MODEL:
+			var x := p.transform
+			var ground := road.ground_at(x.origin.x, x.origin.z)
+			x.origin.y = ground if not p.on_profile and not is_nan(ground) else x.origin.y
+			at.append(x)
+	add_child(StreetNameSigns.create(at, plan))
 
 
 ## Model ("group/model", see [method PropModels.street_key]) -> placements of [param specs].

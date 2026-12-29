@@ -5,6 +5,7 @@ use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
+use super::device;
 use super::lift;
 use super::state::{Layout, Place, Works};
 
@@ -69,6 +70,13 @@ impl WorksNative {
         GString::from(self.state.call(&id.to_string(), stop, at))
     }
 
+    /// Somebody at `at` works the machine `name` of a site; "" or the reason why not.
+    #[func]
+    fn work(&mut self, id: GString, name: GString, at: Vector3) -> GString {
+        let at = [f64::from(at.x), f64::from(at.y), f64::from(at.z)];
+        GString::from(self.state.work(&id.to_string(), &name.to_string(), at))
+    }
+
     /// Steps everything; `cars` are the driven cars, `walkers` people on foot.
     #[func]
     fn tick(&mut self, delta: f64, cars: PackedVector3Array, walkers: PackedVector3Array) {
@@ -94,5 +102,20 @@ impl WorksNative {
         [p.y, p.gate_from, p.gate_to, f64::from(u8::from(p.there))]
             .into_iter()
             .collect()
+    }
+
+    /// `[x, height, z or degrees, share done]` of machine number `index` of a model, `t` seconds
+    /// after it left position `from` for `to`; empty if there is none.
+    #[func]
+    fn device_pose(model: GString, index: i64, from: i64, to: i64, t: f64) -> PackedFloat64Array {
+        let plan = (LAYOUTS.get(&model.to_string()))
+            .and_then(|l| l.devices.get(usize::try_from(index).ok()?));
+        let spot = |i: i64| usize::try_from(i).ok();
+        match (plan, spot(from), spot(to)) {
+            (Some(p), Some(a), Some(b)) if a < p.spots.len() && b < p.spots.len() => {
+                device::pose(p, a, b, t).into_iter().collect()
+            }
+            _ => PackedFloat64Array::new(),
+        }
     }
 }

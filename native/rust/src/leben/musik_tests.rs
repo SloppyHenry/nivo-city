@@ -311,6 +311,8 @@ fn oeffentliche_gebaeude_haben_passende_musik() {
     );
     assert_eq!(ort_sender("altstadt/eckhaus_90@0,0"), None);
     assert_eq!(ort_sender("wohnung:k1"), None);
+    assert_eq!(ort_sender("kraftwerk/kw_kontrolle@0,0"), None);
+    assert_eq!(ort_sender("wachen/bld_klinik@0,0"), Some("klavierbar"));
 }
 
 #[test]

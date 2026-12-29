@@ -234,7 +234,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	out.meshes = BuildingNearMeshes.new()
 	out.entrances = BuildingEntrances.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
-	doors += BuildingEntrances.door_suffixes(out.entrances)
+	doors += BuildingEntrances.door_suffixes(out.entrances) + WorksMachines.part_names(key)
 	if AirportModels.EQUIPMENT.has(key):
 		doors += AirportModels.SIGNALS
 	out.meshes.near = GlbFlattener.flatten(

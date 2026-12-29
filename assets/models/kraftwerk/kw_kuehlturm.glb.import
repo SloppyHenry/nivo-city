@@ -42,10 +42,35 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_7f9677__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres"
+},
+"vx_8c877d__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8c877d__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8c877d__moebel_blech_lack.tres"
+},
+"vx_9db094__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres"
+},
+"vx_e0ae3c__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres"
+},
 "vx_flaeche_kw_gitterrost": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/surfaces/kw_gitterrost.tres",
 "use_external/path": "res://assets/materials/surfaces/kw_gitterrost.tres"
+},
+"vx_flaeche_kw_schale": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_schale.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_schale.tres"
 },
 "vx_flaeche_kw_turm_innen": {
 "use_external/enabled": true,

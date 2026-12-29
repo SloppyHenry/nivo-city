@@ -42,6 +42,26 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_383a42__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_383a42__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_383a42__moebel_blech_lack.tres"
+},
+"vx_7f9677__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres"
+},
+"vx_9db094__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres"
+},
+"vx_b4c3a9__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b4c3a9__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b4c3a9__moebel_blech_lack.tres"
+},
 "vx_bild_kw_anzeige_1": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/pictures/kw_anzeige_1.tres",

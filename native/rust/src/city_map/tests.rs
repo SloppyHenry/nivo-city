@@ -138,3 +138,18 @@ fn flat_houses_have_no_shift_and_grown_ones_have_windows() {
     assert!(grown.scale.chunks(4).any(|c| c[3] == 1.0));
     assert!(grown.scale.chunks(4).all(|c| c[2] <= 0.0));
 }
+
+#[test]
+fn a_sign_at_a_corner_names_the_street_along_its_plate() {
+    let lines = vec![
+        vec![[-100.0, 0.0], [0.0, 0.0], [100.0, 0.0]],
+        vec![[0.0, -100.0], [0.0, 100.0]],
+        vec![[0.0, 300.0], [100.0, 300.0]],
+    ];
+    let signs = [
+        [12.0, 6.0, 1.0, 0.0],
+        [8.0, 11.0, 0.0, -1.0],
+        [50.0, 200.0, 1.0, 0.0],
+    ];
+    assert_eq!(super::signs::beside(&lines, &signs), [0, 1, -1]);
+}

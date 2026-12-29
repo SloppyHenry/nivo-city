@@ -7,7 +7,9 @@ const NATIVE := &"WorksNative"
 
 ## `func(site: String, stop: int)` asks the server; invalid without one.
 static var wish := Callable()
-## Site id -> {von, nach, start (s, own clock), schranken}.
+## `func(site: String, device: String)` works a machine through the server; invalid without one.
+static var wish_work := Callable()
+## Site id -> {von, nach, start (s, own clock), schranken, geraete: {name: [von, nach, start]}}.
 static var _sites: Dictionary[String, Dictionary] = {}
 static var _layouts: Dictionary = {}
 
@@ -16,11 +18,22 @@ static func known(key: String) -> bool:
 	return layouts().has(key)
 
 
-## Model key -> {aufzug: {at, halte}, schranken: [{at, breite_m}]} in model space.
+## Model key -> {aufzug: {at, halte}, schranken: [{at, breite_m}], geraete: [{name, at, …}]} in
+## model space; what a machine can say stands in `native/rust/src/works/device.rs` and
+## [WorksMachines].
 static func layouts() -> Dictionary:
 	if _layouts.is_empty() and ClassDB.class_exists(NATIVE):
 		_layouts = JSON.parse_string(str(ClassDB.class_call_static(NATIVE, &"layouts")))
 	return _layouts
+
+
+## The machines of the model [param key].
+static func plans(key: String) -> Array:
+	return (layouts().get(key, {}) as Dictionary).get("geraete", [])
+
+
+static func vec(raw: Array) -> Vector3:
+	return Vector3(raw[0], raw[1], raw[2])
 
 
 static func key_of(p: GlbPlacement) -> String:
@@ -48,12 +61,22 @@ static func take(list: Array) -> void:
 				"nach": int(s.get("nach", 0)),
 				"start": _now() - float(s.get("seit", 0.0)),
 				"schranken": s.get("schranken", []),
+				"geraete": _dated(s.get("geraete", {})),
 			}
+
+
+static func _dated(raw: Dictionary) -> Dictionary:
+	var out := {}
+	for name: String in raw:
+		var d: Array = raw[name]
+		out[name] = [int(d[0]), int(d[1]), _now() - float(d[2])]
+	return out
 
 
 static func forget() -> void:
 	_sites.clear()
 	wish = Callable()
+	wish_work = Callable()
 
 
 ## {von, nach, start, schranken} of [param site]; a hoist stands at the bottom until news come.
@@ -72,6 +95,40 @@ static func pose(site: String, stops: Array) -> PackedFloat64Array:
 	var a := float(stops[clampi(int(s["von"]), 0, stops.size() - 1)])
 	var b := float(stops[clampi(int(s["nach"]), 0, stops.size() - 1)])
 	return ClassDB.class_call_static(NATIVE, &"pose", a, b, _now() - float(s["start"]))
+
+
+## [position it left, position it goes to, when (own clock)] of the machine [param name].
+static func device(site: String, key: String, name: String) -> Array:
+	var known: Dictionary = of(site).get("geraete", {})
+	if known.has(name):
+		return known[name]
+	for plan: Dictionary in plans(key):
+		if str(plan["name"]) == name:
+			var start := int(plan.get("start", 0))
+			return [start, start, -INF]
+	return [0, 0, -INF]
+
+
+## [x, height, z or degrees, share of the move done] of machine [param index] of [param key].
+static func device_pose(site: String, key: String, index: int) -> PackedFloat64Array:
+	var d := device(site, key, str(plans(key)[index]["name"]))
+	var age := minf(_now() - float(d[2]), 1.0e6)
+	return ClassDB.class_call_static(NATIVE, &"device_pose", key, index, d[0], d[1], age)
+
+
+## Works the machine [param name]: it goes on to its next position.
+static func work(site: String, key: String, name: String) -> void:
+	if wish_work.is_valid():
+		wish_work.call(site, name)
+		return
+	for plan: Dictionary in plans(key):
+		if str(plan["name"]) == name:
+			var to := int(device(site, key, name)[1])
+			var state := of(site).duplicate(true)
+			var all: Dictionary = state.get("geraete", {})
+			all[name] = [to, (to + 1) % (plan["stellungen"] as Array).size(), _now()]
+			state["geraete"] = all
+			_sites[site] = state
 
 
 static func send(site: String, stop: int) -> void:
