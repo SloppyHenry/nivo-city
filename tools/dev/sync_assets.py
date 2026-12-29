@@ -36,6 +36,7 @@ PACKAGE_GROUPS = {
     "neonpixel-bahnhofsviertel-wohnen": "bahnhofsviertel",
     "neonpixel-chinatown-wohnen": "chinatown",
     "neonpixel-haeuser-wohnen": "haeuser",
+    "neonpixel-hochhaeuser-wohnen": "hochhaeuser",
     "neonpixel-koreatown-wohnen": "koreatown",
     "neonpixel-kulturmeile-wohnen": "kulturmeile",
     "neonpixel-little-italy-wohnen": "little_italy",

@@ -515,6 +515,13 @@
 			1.89
 		]
 	},
+	"hochhaeuser/mt_kasten_wohnen": {
+		"hell": [
+			0.62,
+			0.86,
+			1.89
+		]
+	},
 	"hochhaeuser/mt_loft": {
 		"hell": [
 			0.52,
@@ -571,6 +578,13 @@
 			2.34
 		]
 	},
+	"hochhaeuser/schlank_wohnen": {
+		"hell": [
+			0.48,
+			0.91,
+			2.34
+		]
+	},
 	"hochhaeuser/versetzt": {
 		"hell": [
 			2.59,
@@ -579,6 +593,13 @@
 		]
 	},
 	"hochhaeuser/wohnturm": {
+		"hell": [
+			0.5,
+			0.75,
+			1.46
+		]
+	},
+	"hochhaeuser/wohnturm_wohnen": {
 		"hell": [
 			0.5,
 			0.75,

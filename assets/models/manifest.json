@@ -2880,6 +2880,12 @@
       "sha256": "7870ac2c56922936c88681158b3133a18f3b2341f28968032b9439302ed046b2",
       "source_package": "neonpixel-hochhaeuser-cozy"
     },
+    "hochhaeuser/mt_kasten_wohnen.glb": {
+      "file": "mt_kasten_wohnen.glb",
+      "group": "hochhaeuser",
+      "sha256": "db34f921991455e88902c5c9768b57c6f160e715d4dd240ba3505b121b3f5339",
+      "source_package": "neonpixel-hochhaeuser-wohnen"
+    },
     "hochhaeuser/mt_loft.glb": {
       "file": "mt_loft.glb",
       "group": "hochhaeuser",
@@ -2928,6 +2934,12 @@
       "sha256": "fd6e6d63c3a804526f675bad92013c9cfc7e4248816c9dbb4a02d132267f3f3d",
       "source_package": "neonpixel-hochhaeuser-cozy"
     },
+    "hochhaeuser/schlank_wohnen.glb": {
+      "file": "schlank_wohnen.glb",
+      "group": "hochhaeuser",
+      "sha256": "5ea8c5b4665ffeb6eea8ba44d3a4e4ff1eb89f262b10dc5fed41713e8b3b0e20",
+      "source_package": "neonpixel-hochhaeuser-wohnen"
+    },
     "hochhaeuser/versetzt.glb": {
       "file": "versetzt.glb",
       "group": "hochhaeuser",
@@ -2939,6 +2951,12 @@
       "group": "hochhaeuser",
       "sha256": "f0134eaccec734257803ce6d70a6e3a728181c203397793fdbffeae7f0931307",
       "source_package": "neonpixel-hochhaeuser-cozy"
+    },
+    "hochhaeuser/wohnturm_wohnen.glb": {
+      "file": "wohnturm_wohnen.glb",
+      "group": "hochhaeuser",
+      "sha256": "6cf6673a7e389521b595ed3eb6a2b2ab2cde93991e6d8c8c05455bca9d3f7e40",
+      "source_package": "neonpixel-hochhaeuser-wohnen"
     },
     "industrie/chemiewerk.glb": {
       "file": "chemiewerk.glb",
@@ -11051,6 +11069,12 @@
       "group": "koreatown",
       "sha256": "b0e33eaaeb70f78514a516e8037e5481fe08faa012cc6b00cee253823bac06ab",
       "source_package": "neonpixel-koreatown-cozy"
+    },
+    "koreatown/wohnturm_wohnen.glb": {
+      "file": "wohnturm_wohnen.glb",
+      "group": "koreatown",
+      "sha256": "d904a7a39b354e653ad4e7208f218e4a9cfaca69a03f44bcb3be659357b5cbd5",
+      "source_package": "neonpixel-koreatown-wohnen"
     },
     "kraftwerk/kw_einlauf.glb": {
       "file": "kw_einlauf.glb",
