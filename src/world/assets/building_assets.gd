@@ -186,6 +186,9 @@ static func _load(key: String) -> Dictionary:
 		"entrances": raw.entrances,
 		"cores": raw.cores,
 		"neon": raw.neon,
+		"leaves": raw.leaves,
+		"wings": raw.wings,
+		"lamps": raw.lamps,
 	}
 
 
@@ -203,6 +206,21 @@ static func cores(key: String) -> PackedVector3Array:
 ## Places for neon on the walls and roofs, see [CityNeon].
 static func neon_spots(key: String) -> PackedFloat32Array:
 	return _entry(key).get("neon", PackedFloat32Array())
+
+
+## Door leaves for [EntranceDoors].
+static func leaves(key: String) -> Array[Dictionary]:
+	return _entry(key).get("leaves", [] as Array[Dictionary])
+
+
+## Wings of the revolving door for [RevolvingDoors], empty without one.
+static func wings(key: String) -> Dictionary:
+	return _entry(key).get("wings", {})
+
+
+## Stage lamps for [LightRig].
+static func lamps(key: String) -> Dictionary:
+	return _entry(key).get("lamps", {})
 
 
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
@@ -227,6 +245,9 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	var out := BuildingMeshCache.new()
 	out.meshes = BuildingNearMeshes.new()
 	out.entrances = BuildingEntrances.read(root)
+	out.leaves = EntranceDoors.read(root, out.entrances)
+	out.wings = RevolvingDoors.read(root, out.entrances)
+	out.lamps = LightRig.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
 	doors += BuildingEntrances.door_suffixes(out.entrances)
 	if AirportModels.EQUIPMENT.has(key):

@@ -8,7 +8,7 @@ extends Resource
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 15
+const MESH_VERSION := 18
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
@@ -30,6 +30,14 @@ var near_file := ""
 @export var cores: PackedVector3Array = PackedVector3Array()
 ## Places for neon ([method CityNeon.bake]).
 @export var neon: PackedFloat32Array = PackedFloat32Array()
+## Door leaves ([method EntranceDoors.read]) and the wings of a revolving door
+## ([method RevolvingDoors.read], empty without one). They are tiny and stay in memory: loading
+## the model for them stopped the picture, and loaded anew with each near stage they left the
+## video memory full of holes.
+@export var leaves: Array[Dictionary] = []
+@export var wings: Dictionary = {}
+## Stage lamps ([method LightRig.read]).
+@export var lamps: Dictionary = {}
 
 
 ## Stored entry for [glb] and [language] or null (missing, outdated, broken).

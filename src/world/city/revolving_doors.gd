@@ -23,7 +23,6 @@ static var focus := Vector3(INF, INF, INF)
 static var others := PackedVector3Array()
 ## Push of the turning wings on the figure, collected until the figure is moved (then zero).
 static var nudge := Vector3.ZERO
-static var _parts: Dictionary = {}
 
 ## true while every door stands still ([DoorWatch]).
 var idle := true
@@ -84,19 +83,17 @@ func _process(delta: float) -> void:
 
 ## Wing mesh, its transform in the model and its settings; null without a revolving door.
 static func parts(key: String) -> Variant:
-	if not _parts.has(key):
-		_parts[key] = _load(key)
-	return _parts[key]
+	var wings := BuildingAssets.wings(key)
+	return null if wings.is_empty() else wings
 
 
-static func _load(key: String) -> Variant:
+## The wings below [param root], kept in [member BuildingMeshCache.wings].
+static func read(root: Node3D, entrances: Array[Dictionary]) -> Dictionary:
 	var has_door := false
-	for e: Dictionary in BuildingAssets.entrances(key):
+	for e: Dictionary in entrances:
 		has_door = has_door or (e["doors"] as PackedStringArray).has("drehtuer")
 	if not has_door:
-		return null
-	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
-	var out: Variant = null
+		return {}
 	for node: Node in root.find_children("*_drehtuer", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		var xf := Transform3D.IDENTITY
@@ -104,10 +101,8 @@ static func _load(key: String) -> Variant:
 		while n != root:
 			xf = (n as Node3D).transform * xf
 			n = n.get_parent()
-		out = {"mesh": mi.mesh, "xf": xf, "cfg": _config(mi)}
-		break
-	root.free()
-	return out
+		return {"mesh": mi.mesh, "xf": xf, "cfg": _config(mi)}
+	return {}
 
 
 static func _config(mi: Node) -> Dictionary:
