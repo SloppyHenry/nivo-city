@@ -5,6 +5,8 @@ extends Node3D
 
 const LIGHT_RANGE := 11.0
 const LIGHT_ENERGY := 1.0
+## Half width and height in which the light of the station is even (m).
+const GLOW_ROOM := Vector2(12.0, 6.0)
 ## Lights hang this far beside the axis and above the rail (m).
 const LIGHT_AT := Vector2(5.4, 4.2)
 ## Slabs over unused shafts: size, height above the rail, place of the lift in its module (m).
@@ -25,6 +27,7 @@ var hall: MetroLayout.Hall
 var mouths := Node3D.new()
 var inside := Node3D.new()
 var _body := StaticBody3D.new()
+var _glow := ReflectionProbe.new()
 
 
 static func create(p_hall: MetroLayout.Hall, layout: MetroLayout, color: Color) -> MetroStation:
@@ -36,6 +39,8 @@ static func create(p_hall: MetroLayout.Hall, layout: MetroLayout, color: Color) 
 	out.add_child(out.mouths)
 	out.add_child(out._body)
 	out._build_modules(color)
+	out._build_bed(layout)
+	out._build_glow()
 	for side: float in [-1.0, 1.0]:
 		out._build_signs(side, layout.signs(p_hall.id, side))
 	var line := layout.line_at(p_hall.id)
@@ -63,13 +68,45 @@ func _build_modules(color: Color) -> void:
 		var kind := "kopf" if ends else "mittel"
 		var mesh := MetroKit.module(kind, hall.wall, color)
 		_show(inside, mesh, xf)
-		_show(inside, MetroKit.mesh("flach_" + kind, Color.WHITE, MetroKit.RAILS), xf)
 		_solid(MetroKit.shape(mesh), xf)
 		for side: float in [-1.0, 1.0]:
 			_light(xf * Vector3(side * LIGHT_AT.x, LIGHT_AT.y, 0.0))
 			_board(xf * Vector3(side * BOARD_AT.x, BOARD_AT.y, -4.0 if ends else 0.0))
 		if ends:
 			_close_lifts(xf)
+
+
+## Rails, ballast and pillars; Rust lays them in the world like those of the tunnels.
+func _build_bed(layout: MetroLayout) -> void:
+	var parts: Array = layout.native.call(&"bed", hall.id)
+	var mi := MetroTunnels.picture(parts)
+	mi.transform = hall.xf.affine_inverse()
+	mi.set_instance_shader_parameter(&"whole", hall.length)
+	mi.set_instance_shader_parameter(&"station", 1.0)
+	inside.add_child(mi)
+	_solid(InteriorCollision.shape(parts[0]), mi.transform)
+
+
+## The even light of the station as a field that fades out through both openings, for all that
+## is there or passes. It mirrors nothing (no layer is drawn into it).
+func _build_glow() -> void:
+	var room := Vector3(GLOW_ROOM.x, GLOW_ROOM.y, hall.length * 0.5 - MetroLight.INWARDS)
+	var fade := MetroLight.SPILL + MetroLight.INWARDS
+	_glow.size = 2.0 * (room + Vector3.ONE * fade)
+	_glow.blend_distance = fade
+	_glow.interior = true
+	_glow.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	_glow.ambient_color = NeonPalette.LAMP_SOFT
+	_glow.ambient_color_energy = MetroLight.AMBIENT
+	_glow.cull_mask = 0
+	_glow.visible = false
+	inside.add_child(_glow)
+
+
+## Only while the figure is down here ([method MetroLight.is_steady]), else the street above
+## would be lit as well.
+func set_glow(on: bool) -> void:
+	_glow.visible = on
 
 
 ## Hanging direction signs above platform [param side].
