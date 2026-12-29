@@ -7,7 +7,15 @@ const HOME := "altstadt/haus_erker_wohnen"
 var _city: CityBuildings
 
 
+func before_each() -> void:
+	SnowCapQueue.on_demand = true  # no snow caps: quitting in the middle of one can crash
+	SnowCapQueue.wanted = false
+
+
 func after_each() -> void:
+	SnowCapQueue.forget()
+	SnowCapQueue.on_demand = false
+	SnowCapQueue.wanted = true
 	if _city != null:
 		_city.free()
 		_city = null
