@@ -47,7 +47,7 @@ func _run() -> void:
 	RenderingServer.viewport_set_measure_render_time(_view.get_viewport_rid(), true)
 	_scene = _view.get_node("Scene3D")
 	await create_timer(12.0).timeout
-	await _go_out()
+	await MapPick.go_out(self)
 	for arg: String in args.slice(2):
 		if arg == "parts":
 			_parts_too = true
@@ -130,25 +130,8 @@ func _to_stairs(a: AvatarController, at: Vector2, down: float) -> void:
 	await create_timer(4.0).timeout
 
 
-## Out of the own apartment, where a new player starts: its window would go on drawing the city
-## and keep the full models of the houses around itself.
-func _go_out() -> void:
-	var home := _indoors().home
-	while home.busy:
-		await process_frame
-	if home.is_inside():
-		await home.leave(_figure(), home.entrance_door(_figure().global_position))
-
-
-func _indoors() -> InteriorGame:
-	for g: Node in current_scene.find_children("*", "", true, false):
-		if g is InteriorGame:
-			return g
-	return null
-
-
 func _to_room(a: AvatarController, at: Vector2, stock: int) -> void:
-	var game := _indoors()
+	var game := MapPick.indoors(self)
 	var id := MapPick.house_near(game, at)
 	game.enter_saved({"gebaeude": id, "stock": stock})
 	var site: int = game._by_id.get(id, -1)

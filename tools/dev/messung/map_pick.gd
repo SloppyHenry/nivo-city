@@ -52,3 +52,21 @@ static func free_spot(room: InteriorRoom, stock: int, at: Vector2) -> Vector3:
 				best = p
 				best_d = d
 	return best
+
+
+## Out of the own apartment, where a new player starts: its window would go on drawing the city
+## and keep the full models of the houses around itself.
+static func go_out(tree: SceneTree) -> void:
+	var home := indoors(tree).home
+	var figure := (tree.current_scene.get_node("PlayerModeSwitch") as PlayerModeSwitch).avatar
+	while home.busy:
+		await tree.process_frame
+	if home.is_inside():
+		await home.leave(figure, home.entrance_door(figure.global_position))
+
+
+static func indoors(tree: SceneTree) -> InteriorGame:
+	for g: Node in tree.current_scene.find_children("*", "", true, false):
+		if g is InteriorGame:
+			return g
+	return null
