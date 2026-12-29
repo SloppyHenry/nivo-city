@@ -71,6 +71,7 @@ static func _path(glb: String, language: String = "") -> String:
 		",".join(BuildingAssets.LEAVES) + InteriorLeaves.PATTERN + InteriorLeaves.ANY_PATTERN
 	)
 	leaves += ",".join(StationCars.gate_names(key))
+	leaves += ",".join(WorksMachines.part_names(key))
 	leaves += str(FacadeTiles.of(key))
 	var stones := CornerStones.of(key)
 	leaves += "" if stones.is_empty() else str(CornerStones.PROUD_M) + str(stones)

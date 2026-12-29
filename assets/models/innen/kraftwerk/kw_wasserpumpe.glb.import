@@ -40,7 +40,45 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_383a42__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_383a42__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_383a42__moebel_blech_lack.tres"
+},
+"vx_7f9677__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres"
+},
+"vx_9db094__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres"
+},
+"vx_b4c3a9__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b4c3a9__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b4c3a9__moebel_blech_lack.tres"
+},
+"vx_bdb7a9__moebel_stahl_gebuerstet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_bdb7a9__moebel_stahl_gebuerstet.tres",
+"use_external/path": "res://assets/materials/furniture/vx_bdb7a9__moebel_stahl_gebuerstet.tres"
+},
+"vx_d8cdb8__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d8cdb8__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d8cdb8__moebel_stoff_fein.tres"
+},
+"vx_e0ae3c__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

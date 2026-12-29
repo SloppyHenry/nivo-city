@@ -9,7 +9,8 @@ x, y, degrees] for people who stand (`steh`) or sit in an armchair (`sofa`). Onl
 the extras change, never the geometry. `etage` says which floor the pieces belong to (-1 = below
 the street, 0 without it) and `sitze` [x, y, z of the cushion, degrees] where people may sit
 down on the new pieces. `weg` [piece, floor, x, y] takes a piece of the model out of the list,
-with the seats and beds on it, to leave room for furniture of the owner. A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model: entries that
+with the seats and beds on it, to leave room for furniture of the owner. `anker` {name: [x, y, z]}
+moves named places (axes of the game). A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model: entries that
 are there already stay single. Afterwards: import, tools/dev/karten/nachtleben_punkte.gd.
 """
 
@@ -61,6 +62,9 @@ def furnish(extras: dict, wish: dict) -> None:
         if row not in pieces["orte"]:
             pieces["orte"].append(row)
     extras["einrichtung_json"] = json.dumps(pieces, ensure_ascii=False)
+    if wish.get("anker"):
+        places = json.loads(extras["anker_json"]) | wish["anker"]
+        extras["anker_json"] = json.dumps(places, ensure_ascii=False)
     seats = json.loads(extras["plaetze_json"])
     for x, y, z, turn in wish.get("sitze", []):
         seat = {"art": "sitz", "e": level, "x": x, "y": y, "z": z, "grad": float(turn)}
