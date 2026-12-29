@@ -48,6 +48,8 @@ const DECK_SCALE := 1.5
 var tools: BuildToolList
 var context: BuildContextBar
 var props: BuildPropsPanel
+## Window of a shop ([BuildShops]); null in editors without shops.
+var shop: ShopPanel
 var minimap: PanelContainer
 ## Panel holding the gamepad focus ([BuildDockPad]); null = the pad works on the map.
 var pad_focus: Control
@@ -193,6 +195,11 @@ func toggle_minimap() -> void:
 	_fit()
 
 
+## Closes what is open on the right (a page of the shop window first); true if anything was.
+func close_side() -> bool:
+	return (shop != null and shop.close()) or props.close()
+
+
 func current_tool() -> StringName:
 	return _current_tool
 
@@ -203,6 +210,8 @@ func set_tool(id: StringName) -> void:
 	context.show_tool(id, CATALOG.has(id), bool(CATALOG.get(id, false)))
 	if id != &"select":
 		props.close()
+	if shop != null:
+		shop.shut()
 	if pad_focus != null:
 		BuildDockPad.leave(self)
 	hints.show()

@@ -78,7 +78,7 @@ func build(
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
-	furniture_plan = _build_decor(graph, blocked, rng)
+	furniture_plan = _build_decor(graph, blocked, rng, [plan, _with_kit(buildings)])
 	ground = null if server else CityGroundView.attach(self, road, buildings)
 	CitySolids.build(self, graph, plan, _with_kit(buildings))
 	PartyShipView.attach(self)
@@ -98,9 +98,9 @@ func build(
 	RenderingServer.frame_post_draw.connect(_release, CONNECT_ONE_SHOT)
 
 
-## Street furniture (visuals only, planned on server too to keep RNG in sync).
+## Street furniture, planned on server too to keep RNG in sync; [param named]: plan, objects.
 func _build_decor(
-	graph: StreetGraph, blocked: Array[Vector3], rng: RandomNumberGenerator
+	graph: StreetGraph, blocked: Array[Vector3], rng: RandomNumberGenerator, named: Array
 ) -> Array[StreetFurniturePlanner.FurnitureSpec]:
 	var specs := GraphFurniturePlanner.plan(graph, blocked, rng, _doors)
 	if server:
@@ -108,7 +108,7 @@ func _build_decor(
 	var furniture := StreetFurniture.new()
 	furniture.name = "StreetFurniture"
 	add_child(furniture)
-	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL))
+	_deferred.append(furniture.build_specs.bind(specs, BATCH_CELL, road, named))
 	return specs
 
 

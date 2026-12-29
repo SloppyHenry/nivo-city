@@ -240,6 +240,23 @@ static func set_class(map: MapData, seg_id: int, cls: String) -> Dictionary:
 	}
 
 
+## Sets German and English names on segment [seg_id]; empty dict if unchanged.
+static func set_names(map: MapData, seg_id: int, name_de: String, name_en: String) -> Dictionary:
+	var seg := segment_by_id(map, seg_id)
+	if seg.is_empty():
+		return {}
+	var de := name_de.strip_edges().left(200)
+	var en := name_en.strip_edges().left(200)
+	if str(seg.get("name", "")) == de and str(seg.get("name_en", "")) == en:
+		return {}
+	seg["name"] = de
+	if en.is_empty():
+		seg.erase("name_en")
+	else:
+		seg["name_en"] = en
+	return {"lines": []}
+
+
 ## Intersections of line [line] with existing streets (for the label, new junctions).
 static func crossings(map: MapData, line: PackedVector2Array) -> Array[Vector2]:
 	var out: Array[Vector2] = []

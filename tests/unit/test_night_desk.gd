@@ -118,6 +118,72 @@ func test_an_order_at_the_counter_is_drunk_at_once_and_everybody_sees_it() -> vo
 		assert_eq([m["trinkt"], m["was"]], ["anna", "bier"])
 
 
+func test_barstool_sit_fit_for_small_medium_and_tall_avatars() -> void:
+	var venues := NightVenues.new()
+	venues.add("nachtleben/kneipe_ecke", Transform3D(Basis(Vector3.UP, 0.5), Vector3(10, 4, 20)))
+	var v := venues.list[0]
+	var stool := 0
+	assert_eq(str(v.stands[stool]["art"]), "barhocker")
+	var seat_h := float(v.stands[stool]["hoehe"])
+	assert_true(seat_h > 0.8, "barstool carries seat height")
+	var clip := "barhocker_sitzen-loop"
+	for h: float in [0.85, 1.0, 1.15]:
+		var av := Avatar.new()
+		var cfg := AvatarProfile.generate(1)
+		cfg.height = h
+		av.apply(cfg)
+		var ln := NightClips.ensure(av.player, clip)
+		av.player.play(ln)
+		av.player.seek(av.player.get_animation(ln).length, true)
+		av.skeleton.force_update_all_bone_transforms()
+		var placed := v.place(stool, av, ln)
+		var hips := placed * av.bone_position("Hips")
+		var foot: Vector3 = v.stands[stool]["pos"]
+		var target := v.current_xf() * Vector3(foot.x, seat_h + SitFit.HIP_LIFT, foot.z)
+		assert_true(
+			hips.distance_to(target) < 0.08, "height=%.2f hips=%s target=%s" % [h, hips, target]
+		)
+		av.free()
+
+
+func test_head_present_in_every_bar_clip() -> void:
+	var av := Avatar.new()
+	av.apply(AvatarProfile.generate(1))
+	for clip: String in ["barhocker_sitzen-loop", "barhocker_trinken", "sitzen-loop", "essen-loop"]:
+		var ln := NightClips.ensure(av.player, clip)
+		assert_true(ln != &"", "clip loaded: %s" % clip)
+		av.player.play(ln)
+		av.player.seek(0.5, true)
+		av.skeleton.force_update_all_bone_transforms()
+		var head := av.bone_position("Head")
+		var hips := av.bone_position("Hips")
+		assert_true(head.is_finite() and head.y > hips.y, "head above hips in %s" % clip)
+		assert_true(av._v2_rig.head_mesh != null and av._v2_rig.head_mesh.visible, clip)
+	av.free()
+
+
+func test_every_chair_in_kneipe_ecke_is_reachable_after_terrain_lift() -> void:
+	var p := GlbPlacement.new()
+	p.group = "nachtleben"
+	p.model = "kneipe_ecke"
+	p.transform = Transform3D(Basis.IDENTITY, Vector3(10.0, 0.0, 20.0))
+	var venues := NightVenues.of([p])
+	p.transform.origin.y = 12.0  # lifted onto a hill after NightVenues.of
+	var use := NightUse.new()
+	use.venues = venues
+	var v := venues.list[0]
+	var chairs := 0
+	for i: int in v.stands.size():
+		if str(v.stands[i]["art"]) in ["sitz", "barhocker"]:
+			chairs += 1
+			var at := v.spot(i) + Vector3(0.9, 0.0, 0.0)
+			assert_true(
+				use._in_reach(v, at).has(i), "stand %d (%s) reachable" % [i, v.stands[i]["art"]]
+			)
+	assert_true(chairs >= 12, "kneipe_ecke has chairs and barstools")
+	use.free()
+
+
 func test_the_bar_card_offers_only_what_is_consumed_there() -> void:
 	for kind: Dictionary in ShopRules.catalog():
 		if str(kind["id"]) in NightDesk.COUNTERS:

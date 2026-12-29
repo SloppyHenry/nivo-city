@@ -79,7 +79,7 @@ static func _ease(t: float) -> float:
 
 ## Leaves of model [key]: [{mesh, xf, center, slide}] in model space; empty without leaves.
 static func parts(key: String) -> Array:
-	return BuildingAssets.leaves(key)
+	return BuildingAssets.part(key, "leaves", [])
 
 
 ## The leaves below [param root], kept in [member BuildingMeshCache.leaves].

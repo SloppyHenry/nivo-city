@@ -71,8 +71,13 @@ static func plan(
 		_sidewalks(out, e, sp, doors)
 		if e.cls == StreetGraph.Class.BOULEVARD:
 			_median(out, e, sp, doors)
+		var lift := StreetMesher.Y_OFFSET + StreetMesher.SIDEWALK_LIFT
 		for i: int in range(first, out.size()):
 			out[i].on_profile = heights.at(_on_line(e, out[i].transform.origin))
+			if out[i].on_profile:
+				out[i].transform.origin.y += lift
+			else:
+				out[i].transform.origin.y = lift
 	return out if cover == null else cover.keep_off(out)
 
 

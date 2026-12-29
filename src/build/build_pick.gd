@@ -6,6 +6,9 @@ extends RefCounted
 
 ## Distance (m) within which a click still hits a street.
 const STREET_RADIUS := 6.0
+const KINDS: Dictionary[String, String] = {
+	HouseKind.HOME: "Wohnhaus", HouseKind.SPECIAL: "Sonderbau"
+}
 
 
 ## Left click with the select tool; true if something was picked.
@@ -29,6 +32,8 @@ static func try(
 	var hit := RoadEdit.nearest_segment(roads.editor.map, pos, STREET_RADIUS)
 	if hit.is_empty():
 		dock.props.close()
+		if dock.shop != null:
+			dock.shop.shut()
 		return false
 	_open_street(dock, roads, hit["seg"] as Dictionary)
 	return true
@@ -36,8 +41,15 @@ static func try(
 
 static func _open_house(dock: BuildDock, houses: BuildHouses, house: GlbPlacement) -> void:
 	var key := house.group + "/" + house.model
+	if dock.shop != null and HouseKind.is_shop(key):
+		dock.props.close()
+		dock.shop.open_house(houses.actions, house)
+		return
+	if dock.shop != null:
+		dock.shop.shut()
+	var kind: String = KINDS.get(HouseKind.of(key), "")
 	var rows := [
-		["Art", BuildingCatalog.area_label(house.group)],
+		["Art", kind if not kind.is_empty() else BuildingCatalog.area_label(house.group)],
 		["Gebiet", BuildingCatalog.area_label(house.area_name)],
 		["Grundfläche", "%d m²" % roundi(absf(_area(house.footprint)))],
 	]
@@ -47,6 +59,8 @@ static func _open_house(dock: BuildDock, houses: BuildHouses, house: GlbPlacemen
 
 
 static func _open_street(dock: BuildDock, roads: BuildRoads, seg: Dictionary) -> void:
+	if dock.shop != null:
+		dock.shop.shut()
 	var cls := str(seg["class"])
 	var line := MapGeometry.polyline(seg, MapGeometry.node_index(roads.editor.map))
 	var length := 0.0

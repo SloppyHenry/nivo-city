@@ -1,7 +1,7 @@
 class_name WorksDesk
 extends RefCounted
-## Server counter of the machinery in the works: hoists and gate barriers are the same for all
-## players. The rules are in Rust (`WorksNative`, `works/`); nothing of it is saved.
+## Server counter of the machinery in the works: hoists, gate barriers and machines are the
+## same for all players. The rules are in Rust (`WorksNative`, `works/`); nothing of it is saved.
 
 const ERR_WORKS := "werk"
 const META := &"werkanlagen"
@@ -48,17 +48,26 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return [none]
 	if native == null:
 		return [GameMessage.error(ERR_WORKS, LifeDesk.UNAVAILABLE_TEXT, msg)]
-	if str(msg["typ"]) == WorksMessage.AUFZUG_RUFEN:
-		var site := str(msg["anlage"])
-		if site.length() > MAX_ID:
-			return [GameMessage.error(ERR_WORKS, "Diesen Aufzug gibt es nicht", msg)]
-		var at := Vector3(player.position.x, player.height, player.position.y)
-		var refused: String = native.call(&"call_lift", site, int(msg["halt"]), at)
-		if not refused.is_empty():
-			return [GameMessage.error(ERR_WORKS, refused, msg)]
+	var refused := _do(native, msg, Vector3(player.position.x, player.height, player.position.y))
+	if not refused.is_empty():
+		return [GameMessage.error(ERR_WORKS, refused, msg)]
 	var out := WorksMessage.state(player.id, _view(native))
 	out["anfrage_id"] = msg["anfrage_id"]
 	return [out]
+
+
+## Rides or works what [param msg] of somebody at [param at] asks for; "" or why not.
+static func _do(native: RefCounted, msg: Dictionary, at: Vector3) -> String:
+	var site := str(msg.get("anlage", ""))
+	var device := str(msg.get("geraet", ""))
+	if site.length() > MAX_ID or device.length() > MAX_ID:
+		return "Das gibt es hier nicht"
+	match str(msg["typ"]):
+		WorksMessage.AUFZUG_RUFEN:
+			return native.call(&"call_lift", site, int(msg["halt"]), at)
+		WorksMessage.GERAET_BEDIENEN:
+			return native.call(&"work", site, device, at)
+	return ""
 
 
 static func tick(core: ServerCore, delta: float) -> Array[Dictionary]:

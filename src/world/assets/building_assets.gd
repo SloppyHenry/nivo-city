@@ -189,6 +189,7 @@ static func _load(key: String) -> Dictionary:
 		"leaves": raw.leaves,
 		"wings": raw.wings,
 		"lamps": raw.lamps,
+		"lettering": raw.lettering,
 	}
 
 
@@ -208,19 +209,14 @@ static func neon_spots(key: String) -> PackedFloat32Array:
 	return _entry(key).get("neon", PackedFloat32Array())
 
 
-## Door leaves for [EntranceDoors].
-static func leaves(key: String) -> Array[Dictionary]:
-	return _entry(key).get("leaves", [] as Array[Dictionary])
+## What [BuildingMeshCache] keeps as [param what] ("leaves", "wings", "lamps"), else [param none].
+static func part(key: String, what: String, none: Variant) -> Variant:
+	return _entry(key).get(what, none)
 
 
-## Wings of the revolving door for [RevolvingDoors], empty without one.
-static func wings(key: String) -> Dictionary:
-	return _entry(key).get("wings", {})
-
-
-## Stage lamps for [LightRig].
-static func lamps(key: String) -> Dictionary:
-	return _entry(key).get("lamps", {})
+## Where the shop [param key] had its own lettering, see [ShopLettering].
+static func lettering(key: String) -> AABB:
+	return _entry(key).get("lettering", AABB())
 
 
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
@@ -242,6 +238,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	if key.begins_with("strasse/"):
 		FurnitureMeshFix.apply(root, key.get_file())
 	HarbourModels.pose(key, root)
+	var letters := ShopLettering.take(root, key, lang)
 	var out := BuildingMeshCache.new()
 	out.meshes = BuildingNearMeshes.new()
 	out.entrances = BuildingEntrances.read(root)
@@ -249,7 +246,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	out.wings = RevolvingDoors.read(root, out.entrances)
 	out.lamps = LightRig.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
-	doors += BuildingEntrances.door_suffixes(out.entrances)
+	doors += BuildingEntrances.door_suffixes(out.entrances) + WorksMachines.part_names(key)
 	if AirportModels.EQUIPMENT.has(key):
 		doors += AirportModels.SIGNALS
 	out.meshes.near = GlbFlattener.flatten(
@@ -271,20 +268,26 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	out.far = FarMatch.stage(key, out.meshes.near, out.meshes.mid, out.far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = GlbMeta.footprint(root)
-	out.plot = GlbMeta.plot(root, out.meshes.near.get_aabb(), out.foot)
+	# The letters count for the measures, so that houses keep their places.
+	out.plot = GlbMeta.plot(root, _with(out.meshes.near, letters[1]), out.foot)
+	out.lettering = letters[0]
 	out.anchor = GlbMeta.anchor(root)
 	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
 	out.cores = HouseOccluder.bake(out.meshes.near, shut, out.far)
-	out.neon = CityNeon.bake(out.meshes.near)
+	out.neon = CityNeon.bake(out.meshes.near, ShopLettering.goes(key), out.lettering, out.far)
 	# Last, so that all measures above come from the model alone.
 	if not CornerStones.of(key).is_empty():
 		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key), MeshStages.NEAR)
-	out.box = out.meshes.near.get_aabb()
+	out.box = _with(out.meshes.near, letters[1])
 	out.has_mid = out.meshes.mid != null
 	root.free()
 	if BuildingMeshCache.write(path(key), out, lang):
 		SnowCapFiles.bake(out.meshes.near, SnowCaps.PLANT if BuildingBatch.is_plant(key) else 0)
 	return out
+
+
+static func _with(mesh: ArrayMesh, letters: AABB) -> AABB:
+	return mesh.get_aabb() if letters.size == Vector3.ZERO else mesh.get_aabb().merge(letters)
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.

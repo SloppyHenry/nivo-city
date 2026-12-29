@@ -46,6 +46,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/pictures/kw_schild_zeichen.tres",
 "use_external/path": "res://assets/materials/pictures/kw_schild_zeichen.tres"
+},
+"vx_e0ae3c__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres"
 }
 }
 }

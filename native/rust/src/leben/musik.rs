@@ -493,11 +493,17 @@ static INNENRAEUME: LazyLock<std::collections::HashMap<String, (String, String)>
         out
     });
 
+/// The power station: machines are at work there, no music.
+const WERKE: &str = "kraftwerk/";
+
 /// The station that plays quietly in a public building, None for homes and stairwells.
 pub fn ort_sender(gebaeude: &str) -> Option<&'static str> {
     let key = gebaeude.split('@').next().unwrap_or("");
     if let Some(id) = crate::sim::nightlife::station(key) {
         return Some(id);
+    }
+    if key.starts_with(WERKE) {
+        return None;
     }
     let (art, moebel) = INNENRAEUME.get(key)?;
     let name = key.rsplit('/').next().unwrap_or("");

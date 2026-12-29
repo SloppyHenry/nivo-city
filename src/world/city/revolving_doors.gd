@@ -83,7 +83,7 @@ func _process(delta: float) -> void:
 
 ## Wing mesh, its transform in the model and its settings; null without a revolving door.
 static func parts(key: String) -> Variant:
-	var wings := BuildingAssets.wings(key)
+	var wings: Dictionary = BuildingAssets.part(key, "wings", {})
 	return null if wings.is_empty() else wings
 
 

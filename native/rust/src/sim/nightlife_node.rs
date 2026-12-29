@@ -59,6 +59,7 @@ impl NightlifeNative {
                 "innen" => s.inside,
                 "pos" => Vector3::new(s.pos[0], s.pos[1], s.pos[2]),
                 "rot" => s.rot,
+                "hoehe" => s.seat_y,
                 "clips" => &clips,
                 "frei" => night_guests::for_players(s),
                 "privat" => s.private,

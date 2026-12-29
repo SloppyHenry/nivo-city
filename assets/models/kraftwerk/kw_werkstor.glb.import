@@ -40,7 +40,25 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_b9cbb9__aussen_putz_glatt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b9cbb9__aussen_putz_glatt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b9cbb9__aussen_putz_glatt.tres"
+},
+"vx_ecebe2__aussen_putz_glatt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ecebe2__aussen_putz_glatt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ecebe2__aussen_putz_glatt.tres"
+},
+"vx_f2eee5__aussen_putz_glatt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_f2eee5__aussen_putz_glatt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_f2eee5__aussen_putz_glatt.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

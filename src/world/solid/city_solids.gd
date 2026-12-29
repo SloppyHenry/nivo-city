@@ -43,6 +43,7 @@ static func build(
 	ParkingDecks.raise(out, placed)  # last: people do not walk in there
 	ParkingWorld.attach(life, placed)
 	WorksGates.attach(life, placed)
+	WorksMachines.attach(life, placed)
 
 
 ## Same streets with [param placed] (houses changed), or same houses with new streets.

@@ -81,7 +81,7 @@ static func walls_of(model: String, list: String) -> Array:
 static func of(model: String, seed_value: int) -> LightRig:
 	if not ClassDB.class_exists(NATIVE):
 		return null
-	var lamps := BuildingAssets.lamps(model)
+	var lamps: Dictionary = BuildingAssets.part(model, "lamps", {})
 	var list := list_of(model, str(lamps.get("liste", "")))
 	if list.is_empty():
 		return null

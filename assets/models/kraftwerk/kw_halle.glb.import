@@ -42,6 +42,101 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_39454f__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_39454f__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_39454f__moebel_blech_lack.tres"
+},
+"vx_453f38__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_453f38__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_453f38__moebel_blech_lack.tres"
+},
+"vx_5a6168__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_5a6168__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_5a6168__moebel_blech_lack.tres"
+},
+"vx_5b4a3b__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_5b4a3b__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_5b4a3b__moebel_holz_ruhig.tres"
+},
+"vx_6b6357__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_6b6357__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_6b6357__aussen_sichtbeton.tres"
+},
+"vx_6b665d__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_6b665d__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_6b665d__moebel_blech_lack.tres"
+},
+"vx_6e665a__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_6e665a__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_6e665a__aussen_sichtbeton.tres"
+},
+"vx_71695d__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_71695d__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_71695d__aussen_sichtbeton.tres"
+},
+"vx_7f9677__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7f9677__moebel_blech_lack.tres"
+},
+"vx_98917f__moebel_stahl_gebuerstet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_98917f__moebel_stahl_gebuerstet.tres",
+"use_external/path": "res://assets/materials/furniture/vx_98917f__moebel_stahl_gebuerstet.tres"
+},
+"vx_9db094__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_9db094__moebel_blech_lack.tres"
+},
+"vx_a59a86__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_a59a86__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_a59a86__aussen_sichtbeton.tres"
+},
+"vx_afa48f__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_afa48f__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_afa48f__aussen_sichtbeton.tres"
+},
+"vx_beb098__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_beb098__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_beb098__aussen_sichtbeton.tres"
+},
+"vx_c9bca4__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c9bca4__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c9bca4__aussen_sichtbeton.tres"
+},
+"vx_e0ae3c__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e0ae3c__moebel_blech_lack.tres"
+},
+"vx_e2d3b5__aussen_sichtbeton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e2d3b5__aussen_sichtbeton.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e2d3b5__aussen_sichtbeton.tres"
+},
+"vx_e9e2d2__aussen_putz_glatt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e9e2d2__aussen_putz_glatt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e9e2d2__aussen_putz_glatt.tres"
+},
+"vx_f1eee7__aussen_putz_glatt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_f1eee7__aussen_putz_glatt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_f1eee7__aussen_putz_glatt.tres"
+},
 "vx_flaeche_decke_putz": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",

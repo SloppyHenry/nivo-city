@@ -4,8 +4,19 @@ extends RefCounted
 ## from ([RoadStore] in build mode, otherwise the areas of the [StreetBuilder]). For each 32 m cell,
 ## a 4 m grid of the triangles is created on the first query.
 
-## Areas a car can stand on.
-const LABELS: Array[String] = ["Asphalt", "Pflaster", "Gehweg", "Kantstein"]
+## Areas AI cars drive on.
+const DRIVE_LABELS: Array[String] = ["Asphalt", "Pflaster", "Gehweg", "Kantstein"]
+## All walkable and drivable street surfaces (including footpaths, trails and stairs).
+const LABELS: Array[String] = [
+	"Asphalt",
+	"Pflaster",
+	"Gehweg",
+	"Kantstein",
+	"Parkweg",
+	"Schotterweg",
+	"Waldweg",
+	"Treppe",
+]
 ## How far the surface may lie below or above the reference height (m): separates a bridge from
 ## the street below.
 const BELOW := 2.5
@@ -74,7 +85,7 @@ func merged_surfaces() -> Array:
 		return []
 	var verts := PackedVector3Array()
 	var indices := PackedInt32Array()
-	for label: String in LABELS:
+	for label: String in DRIVE_LABELS:
 		var surf := _surface(label)
 		if surf == null:
 			continue
@@ -85,8 +96,11 @@ func merged_surfaces() -> Array:
 	return [] if indices.is_empty() else [verts, indices]
 
 
-## Terrain next to the road surface.
+## Terrain next to the road surface (drawn conformed terrain when available).
 func ground_at(x: float, z: float) -> float:
+	var drawn := DrawnGround.height_at(x, z)
+	if not is_nan(drawn):
+		return drawn
 	if _editor != null:
 		return _editor.ground.height_at(x, z)
 	var beside := terrain()

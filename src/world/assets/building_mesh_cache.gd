@@ -8,7 +8,7 @@ extends Resource
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 18
+const MESH_VERSION := 20
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 
@@ -32,12 +32,13 @@ var near_file := ""
 @export var neon: PackedFloat32Array = PackedFloat32Array()
 ## Door leaves ([method EntranceDoors.read]) and the wings of a revolving door
 ## ([method RevolvingDoors.read], empty without one). They are tiny and stay in memory: loading
-## the model for them stopped the picture, and loaded anew with each near stage they left the
-## video memory full of holes.
+## the whole model for them stopped the picture.
 @export var leaves: Array[Dictionary] = []
 @export var wings: Dictionary = {}
 ## Stage lamps ([method LightRig.read]).
 @export var lamps: Dictionary = {}
+## Where a shop's model had its lettering ([ShopLettering]); no volume = nowhere.
+@export var lettering: AABB = AABB()
 
 
 ## Stored entry for [glb] and [language] or null (missing, outdated, broken).
@@ -79,6 +80,7 @@ static func _path(glb: String, language: String = "") -> String:
 		",".join(BuildingAssets.LEAVES) + InteriorLeaves.PATTERN + InteriorLeaves.ANY_PATTERN
 	)
 	leaves += ",".join(StationCars.gate_names(key))
+	leaves += ",".join(WorksMachines.part_names(key))
 	leaves += str(FacadeTiles.of(key))
 	var stones := CornerStones.of(key)
 	leaves += "" if stones.is_empty() else str(CornerStones.PROUD_M) + str(stones)
