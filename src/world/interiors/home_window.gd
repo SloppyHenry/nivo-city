@@ -17,6 +17,8 @@ const FAR := 1200.0
 var _view := SubViewport.new()
 var _cam := Camera3D.new()
 var _since := INF
+## Bounds of the panes (local to this node, which stands where the room does).
+var _panes: Array[AABB] = []
 
 
 ## Gives the panes of [param room] the view from [param from]: eye in front of the facade,
@@ -56,11 +58,31 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_since += delta
-	if _since < REFRESH_S:
+	if _since < REFRESH_S or not _seen():
 		return
 	_since = 0.0
 	_copy_air()
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Whether a pane is in the picture of the player's camera.
+func _seen() -> bool:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	var planes := cam.get_frustum()
+	for pane: AABB in _panes:
+		if in_frustum(global_transform * pane, planes):
+			return true
+	return false
+
+
+## Whether [param box] reaches inside [param planes] (they face outward).
+static func in_frustum(box: AABB, planes: Array[Plane]) -> bool:
+	for p: Plane in planes:
+		if p.is_point_over(box.get_support(-p.normal)):
+			return false
+	return true
 
 
 ## The city's air for the window camera. Without the effects that build up over many frames
@@ -99,5 +121,14 @@ func _dress(room: InteriorRoom) -> int:
 			var base := mi.mesh.surface_get_material(s)
 			if base != null and base.resource_name == PANE:
 				mi.set_surface_override_material(s, mat)
+				_panes.append(mi.transform * _bounds(mi.mesh, s))
 				count += 1
 	return count
+
+
+static func _bounds(mesh: Mesh, surface: int) -> AABB:
+	var points: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+	var out := AABB(points[0], Vector3.ZERO)
+	for p: Vector3 in points:
+		out = out.expand(p)
+	return out
