@@ -21,6 +21,7 @@ mod decks;
 mod editor_fast;
 mod einkauf;
 mod fern;
+mod free_memory;
 mod greenery;
 mod ground_mix;
 mod hausart;
@@ -45,6 +46,7 @@ mod metro;
 mod mobil;
 mod namen;
 mod near_field;
+mod nearest_street;
 mod neon;
 mod parking;
 #[allow(dead_code)] // the map server uses the rest

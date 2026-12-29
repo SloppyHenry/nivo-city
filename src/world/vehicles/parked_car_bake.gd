@@ -13,6 +13,11 @@ const PAINTS := 5
 static var _variants: Dictionary = {}
 
 
+## The next scene parks no cars, or bakes them again (80 MB).
+static func forget() -> void:
+	_variants.clear()
+
+
 ## The car types that park: AI traffic without buses.
 static func types() -> Array[StringName]:
 	var out: Array[StringName] = []

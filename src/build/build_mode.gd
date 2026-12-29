@@ -45,8 +45,8 @@ var _layer := CanvasLayer.new()
 
 
 func _exit_tree() -> void:
-	for n: Object in [roads, houses, terrain, maps]:
-		n.shutdown()
+	BuildRelease.stop([roads, houses, terrain, maps])
+	BuildRelease.cut.call_deferred([input_handler, plans, visuals])
 
 
 func _ready() -> void:
