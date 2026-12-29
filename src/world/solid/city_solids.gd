@@ -34,6 +34,7 @@ static func build(
 	GroundOpenings.add_solids(out)
 	PartyShip.raise(out, life.road.ground_at)
 	HarbourModels.raise(out, placed)
+	WorksStairs.raise(placed)
 	HarbourSights.raise(out)
 	Arena.raise(out, life.road.ground_at)
 	if life.citizens != null and life.citizens.crowd != null:

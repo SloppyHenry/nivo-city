@@ -46,6 +46,7 @@ func _ready() -> void:
 		p.stream = stream
 		p.volume_db = HORN_DB
 		p.max_distance = HEAR_M
+		p.bus = &"SFX"
 		add_child(p)
 		_horns.append(p)
 	_siren = AudioStreamPlayer3D.new()

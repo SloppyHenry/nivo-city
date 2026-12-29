@@ -181,8 +181,9 @@ fn a_light_side_hit_only_rocks() {
 
 fn biggest_jump(s: &mut Synth, d: Drive, frames: usize) -> (f32, f32) {
     s.set(d);
-    let mut buf = vec![0.0f32; frames];
-    s.fill(&mut buf);
+    let mut both = vec![[0.0f32; 2]; frames];
+    s.fill(&mut both);
+    let buf: Vec<f32> = both.iter().map(|v| v[0]).collect();
     let jump = buf
         .windows(2)
         .map(|w| (w[1] - w[0]).abs())
@@ -194,14 +195,10 @@ fn biggest_jump(s: &mut Synth, d: Drive, frames: usize) -> (f32, f32) {
 #[test]
 fn the_engine_glides_without_clicks() {
     let mut s = Synth::new(Motor::Petrol, 4, 44100.0);
-    let idle = Drive {
-        top: 20.0,
-        ..Default::default()
-    };
+    let idle = Drive::default();
     let (_, quiet) = biggest_jump(&mut s, idle, 4410);
     let full = Drive {
         speed: 18.0,
-        top: 20.0,
         throttle: 1.0,
         ..Default::default()
     };
@@ -215,14 +212,10 @@ fn the_engine_glides_without_clicks() {
 #[test]
 fn an_electric_car_hums_quietly_and_whines_with_speed() {
     let mut s = Synth::new(Motor::Electric, 1, 44100.0);
-    let stand = Drive {
-        top: 20.0,
-        ..Default::default()
-    };
+    let stand = Drive::default();
     let (_, a) = biggest_jump(&mut s, stand, 8820);
     let fast = Drive {
         speed: 18.0,
-        top: 20.0,
         throttle: 1.0,
         ..Default::default()
     };
@@ -232,22 +225,77 @@ fn an_electric_car_hums_quietly_and_whines_with_speed() {
 }
 
 #[test]
-fn electric_sound_rises_smoothly_without_gear_shifts() {
-    let mut s = Synth::new(Motor::Electric, 4, 44100.0);
-    let top = 20.0;
-    let mut prev = 0.0f32;
-    for step in 0..=40 {
-        let v = top * step as f32 / 40.0;
-        s.set(Drive {
-            speed: v,
-            top,
-            throttle: 1.0,
-            ..Default::default()
-        });
-        let rpm = s.target_rpm();
-        assert!(rpm >= prev, "pitch dropped at v={v}: {prev} -> {rpm}");
-        prev = rpm;
+fn the_hum_rises_without_gears_and_stays_low() {
+    for cylinders in [1, 4, 12] {
+        let s = Synth::new(Motor::Electric, cylinders, 44100.0);
+        let mut last = 0.0f32;
+        for step in 0..=120 {
+            let hz = s.hum_hz(step as f32 * 0.5);
+            assert!(hz > last, "pitch dropped: {last} -> {hz}");
+            last = hz;
+        }
+        assert!(last < 300.0, "{last} Hz at 60 m/s");
     }
+}
+
+/// Share of the power above `hz` in the sound of `d` after it has settled.
+fn share_above(d: Drive, hz: f32) -> f32 {
+    let rate = 32000.0;
+    let mut s = Synth::new(Motor::Electric, 4, rate);
+    s.set(d);
+    let mut buf = vec![[0.0f32; 2]; 64000];
+    s.fill(&mut buf);
+    let a = 1.0 - (-std::f32::consts::TAU * hz / rate).exp();
+    let (mut lows, mut all, mut high) = ([0.0f32; 4], 0.0, 0.0);
+    for v in &buf[32000..] {
+        let mut x = v[0];
+        for l in &mut lows {
+            *l += a * (x - *l);
+            x -= *l;
+        }
+        all += v[0] * v[0];
+        high += x * x;
+    }
+    high / all
+}
+
+#[test]
+fn nothing_whistles_at_any_speed() {
+    for speed in [5.0, 14.0, 28.0] {
+        for (throttle, braking, skid) in [(1.0, false, 0.0), (0.2, false, 0.0), (0.0, true, 6.0)] {
+            let part = share_above(
+                Drive {
+                    speed,
+                    throttle,
+                    braking,
+                    skid,
+                    ..Default::default()
+                },
+                2000.0,
+            );
+            assert!(
+                part < 0.02,
+                "{part} above 2 kHz at {speed} m/s, skid {skid}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_standing_car_is_silent_and_cruising_is_quieter_than_pulling() {
+    let mut s = Synth::new(Motor::Electric, 4, 44100.0);
+    let at = |speed, throttle| Drive {
+        speed,
+        throttle,
+        ..Default::default()
+    };
+    let (_, stand) = biggest_jump(&mut s, at(0.0, 0.0), 44100);
+    assert!(stand < 1e-4, "{stand}");
+    biggest_jump(&mut s, at(8.0, 1.0), 44100);
+    let (_, pull) = biggest_jump(&mut s, at(8.0, 1.0), 88200);
+    biggest_jump(&mut s, at(8.0, 0.1), 44100);
+    let (_, cruise) = biggest_jump(&mut s, at(8.0, 0.1), 88200);
+    assert!(cruise < pull * 0.6, "{cruise} {pull}");
 }
 
 fn time_to_wet(typ: &str, speed: f64, wet: f64) -> (f64, f64) {
@@ -308,55 +356,61 @@ fn all_36_vehicles_are_electric_and_hit_dry_and_wet_targets() {
     );
 }
 
+/// Writes the same ride (stand, 50, 100 km/h, braking, a slide) as WAV files to listen to.
 #[test]
 #[ignore]
-fn export_three_electric_audio_samples() {
+fn export_rides_to_listen_to() {
     let Ok(dir) = std::env::var("NIVO_AUDIO_OUT_DIR") else {
         return;
     };
     let rate = 32000u32;
-    let cases = [
-        ("hoerprobe_kleinwagen.wav", "car_city_compact"),
-        ("hoerprobe_limousine.wav", "car_ev_sedan"),
-        ("hoerprobe_sportwagen.wav", "car_neon_coupe"),
+    // Time, speed, throttle, sideways slide; straight lines between them.
+    let ride = [
+        [0.0, 0.0, 0.0, 0.0],
+        [2.5, 0.0, 0.0, 0.0],
+        [2.8, 0.6, 0.75, 0.0],
+        [8.0, 14.0, 0.75, 0.0],
+        [8.4, 14.0, 0.18, 0.0],
+        [14.0, 14.0, 0.18, 0.0],
+        [14.3, 14.8, 0.9, 0.0],
+        [19.0, 28.0, 0.9, 0.0],
+        [19.4, 28.0, 0.25, 0.0],
+        [23.4, 28.0, 0.25, 0.0],
+        [23.6, 27.0, 0.0, 0.0],
+        [30.0, 0.0, 0.0, 0.0],
+        [32.0, 0.0, 0.0, 0.0],
+        [36.0, 12.0, 1.0, 0.0],
+        [36.4, 12.0, 0.3, 5.0],
+        [37.6, 10.0, 0.3, 4.0],
+        [38.0, 10.0, 0.2, 0.0],
+        [40.0, 10.0, 0.2, 0.0f32],
     ];
-    for (file, typ) in cases {
-        let mut b = car(typ);
-        let mut s = Synth::new(b.spec.motor, b.spec.cylinders, rate as f32);
+    for typ in ["car_city_compact", "car_ev_sedan", "car_neon_coupe"] {
+        let spec = car(typ).spec;
+        let mut s = Synth::new(spec.motor, spec.cylinders, rate as f32);
+        let mut buf = vec![[0.0f32; 2]; rate as usize / 100];
         let mut pcm: Vec<i16> = Vec::new();
-        let chunk = (rate as f64 * DT).round() as usize;
-        let mut buf = vec![0.0f32; chunk];
-        for step in 0..(60 * 8) {
-            let t = step as f64 * DT;
-            let ctrl = if t < 0.5 {
-                Controls::default()
-            } else if t < 4.5 {
-                gas()
-            } else if t < 6.0 {
-                Controls::default()
-            } else {
-                Controls {
-                    brake: true,
-                    ..Default::default()
-                }
-            };
-            b.step(DT, ctrl, FLAT);
+        for step in 0..4000 {
+            let t = step as f32 / 100.0;
+            let n = ride.iter().rposition(|p| p[0] <= t).unwrap_or(0);
+            let (a, b) = (ride[n], ride[(n + 1).min(ride.len() - 1)]);
+            let u = (t - a[0]) / (b[0] - a[0]).max(1e-3);
+            let at = |i: usize| a[i] + (b[i] - a[i]) * u;
             s.set(Drive {
-                speed: b.u.abs() as f32,
-                top: b.spec.top as f32,
-                throttle: ctrl.throttle.max(0.0) as f32,
-                braking: b.braking,
-                skid: b.skid as f32,
-                wheelspin: b.wheelspin as f32,
-                airborne: !b.lift.contact(),
+                speed: at(1),
+                throttle: at(2),
+                braking: (23.5..30.0).contains(&t),
+                skid: at(3),
+                ..Default::default()
             });
             s.fill(&mut buf);
-            for &v in &buf {
-                pcm.push((v.clamp(-1.0, 1.0) * 32767.0) as i16);
-            }
+            pcm.extend(buf.iter().flatten().map(|v| (v * 32767.0) as i16));
         }
-        let path = std::path::Path::new(&dir).join(file);
-        write_wav(&path, rate, &pcm);
+        write_wav(
+            &std::path::Path::new(&dir).join(format!("{typ}.wav")),
+            rate,
+            &pcm,
+        );
     }
 }
 
@@ -368,10 +422,10 @@ fn write_wav(path: &std::path::Path, rate: u32, pcm: &[i16]) {
     out.extend_from_slice(b"WAVEfmt ");
     out.extend_from_slice(&16u32.to_le_bytes());
     out.extend_from_slice(&1u16.to_le_bytes()); // PCM
-    out.extend_from_slice(&1u16.to_le_bytes()); // mono
+    out.extend_from_slice(&2u16.to_le_bytes()); // stereo
     out.extend_from_slice(&rate.to_le_bytes());
-    out.extend_from_slice(&(rate * 2).to_le_bytes());
-    out.extend_from_slice(&2u16.to_le_bytes());
+    out.extend_from_slice(&(rate * 4).to_le_bytes());
+    out.extend_from_slice(&4u16.to_le_bytes());
     out.extend_from_slice(&16u16.to_le_bytes());
     out.extend_from_slice(b"data");
     out.extend_from_slice(&data_len.to_le_bytes());

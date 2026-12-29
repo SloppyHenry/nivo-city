@@ -561,6 +561,19 @@
 					"ortsbau/reihenhaus_schmal_a",
 					"ortsbau/reihenhaus_schmal_b",
 					"ortsbau/zeilenbau_riegel",
+					"ruine/ruine_einlauf",
+					"ruine/ruine_halle",
+					"ruine/ruine_kontrolle",
+					"ruine/ruine_kuehlturm_1",
+					"ruine/ruine_kuehlturm_2",
+					"ruine/ruine_mauer_ecke",
+					"ruine/ruine_mauer_gerade",
+					"ruine/ruine_reaktor",
+					"ruine/ruine_schutzbau",
+					"ruine/ruine_wachturm",
+					"ruine/ruine_werkstor",
+					"ruine/ruine_zaun_ecke",
+					"ruine/ruine_zaun_gerade",
 					"stadtbauten/altbau_eck",
 					"stadtbauten/buero_flach",
 					"stadtbauten/tankstelle",
@@ -4203,6 +4216,123 @@
 					59.7
 				]
 			},
+			"ruine/ruine_einlauf": {
+				"height": 18.08,
+				"rect": [
+					-16.75,
+					-9.5,
+					33.5,
+					18.5
+				]
+			},
+			"ruine/ruine_halle": {
+				"height": 19.32,
+				"rect": [
+					-30.25,
+					-14.25,
+					60.75,
+					27.0
+				]
+			},
+			"ruine/ruine_kontrolle": {
+				"height": 17.01,
+				"rect": [
+					-15.25,
+					-11.19,
+					30.71,
+					20.44
+				]
+			},
+			"ruine/ruine_kuehlturm_1": {
+				"height": 92.65,
+				"rect": [
+					-35.72,
+					-38.75,
+					71.22,
+					74.25
+				]
+			},
+			"ruine/ruine_kuehlturm_2": {
+				"height": 47.0,
+				"rect": [
+					-35.5,
+					-39.17,
+					78.24,
+					75.49
+				]
+			},
+			"ruine/ruine_mauer_ecke": {
+				"height": 7.11,
+				"rect": [
+					-1.25,
+					-1.25,
+					2.5,
+					2.5
+				]
+			},
+			"ruine/ruine_mauer_gerade": {
+				"height": 5.18,
+				"rect": [
+					-3.0,
+					-0.75,
+					6.0,
+					1.5
+				]
+			},
+			"ruine/ruine_reaktor": {
+				"height": 45.57,
+				"rect": [
+					-22.75,
+					-22.67,
+					45.25,
+					45.17
+				]
+			},
+			"ruine/ruine_schutzbau": {
+				"height": 50.37,
+				"rect": [
+					-28.97,
+					-25.9,
+					58.03,
+					51.8
+				]
+			},
+			"ruine/ruine_wachturm": {
+				"height": 15.4,
+				"rect": [
+					-3.5,
+					-3.5,
+					7.0,
+					7.0
+				]
+			},
+			"ruine/ruine_werkstor": {
+				"height": 7.67,
+				"rect": [
+					-9.25,
+					-3.43,
+					18.5,
+					6.8
+				]
+			},
+			"ruine/ruine_zaun_ecke": {
+				"height": 3.38,
+				"rect": [
+					-0.25,
+					-0.25,
+					0.5,
+					0.5
+				]
+			},
+			"ruine/ruine_zaun_gerade": {
+				"height": 3.5,
+				"rect": [
+					-3.0,
+					-0.25,
+					6.0,
+					0.5
+				]
+			},
 			"slums/budenzeile": {
 				"height": 4.0,
 				"rect": [
@@ -5530,6 +5660,37 @@
 			"baeume/wuerfelbaum_orange": "Wuerfelbaum Orange",
 			"baeume/wuerfelbaum_rosa": "Wuerfelbaum Rosa",
 			"baeume/wuerfelbaum_winter": "Wuerfelbaum Winter",
+			"baustelle/abrissbagger": "Abrissbagger",
+			"baustelle/abrissbirne": "Abrissbirne",
+			"baustelle/absperrbake": "Absperrbake",
+			"baustelle/bagger": "Bagger",
+			"baustelle/baugrube_rand": "Baugrube Rand",
+			"baustelle/bauschild": "Bauschild",
+			"baustelle/bauzaun_modul": "Bauzaun Modul",
+			"baustelle/betonmischer": "Betonmischer",
+			"baustelle/betonpumpe": "Betonpumpe",
+			"baustelle/bewehrung": "Bewehrung",
+			"baustelle/bruchkante_beton": "Bruchkante Beton",
+			"baustelle/bruchkante_stahl": "Bruchkante Stahl",
+			"baustelle/bruchkante_ziegel": "Bruchkante Ziegel",
+			"baustelle/container_buero": "Container Buero",
+			"baustelle/container_schutt": "Container Schutt",
+			"baustelle/geruest_ecke": "Geruest Ecke",
+			"baustelle/geruest_leiter": "Geruest Leiter",
+			"baustelle/geruest_modul": "Geruest Modul",
+			"baustelle/geruest_netz": "Geruest Netz",
+			"baustelle/kipper": "Kipper",
+			"baustelle/kran_oberbau": "Kran Oberbau",
+			"baustelle/kran_turmstueck": "Kran Turmstueck",
+			"baustelle/paletten": "Paletten",
+			"baustelle/radlader": "Radlader",
+			"baustelle/schutt_gross": "Schutt Gross",
+			"baustelle/schutt_klein": "Schutt Klein",
+			"baustelle/schutt_mittel": "Schutt Mittel",
+			"baustelle/stahltraeger": "Stahltraeger",
+			"baustelle/toilettenhaeuschen": "Toilettenhaeuschen",
+			"baustelle/truemmer_balken": "Truemmer Balken",
+			"baustelle/truemmer_platten": "Truemmer Platten",
 			"blumen/balkonkasten_s0": "Balkonkasten S 0",
 			"blumen/beet_lang_s0": "Beet Lang S 0",
 			"blumen/beet_neon_s0": "Beet Neon S 0",
@@ -5963,6 +6124,45 @@
 			}
 		},
 		"tabs": {
+			"Baustelle": [
+				"baustelle/abrissbagger",
+				"baustelle/abrissbirne",
+				"baustelle/absperrbake",
+				"baustelle/bagger",
+				"baustelle/baugrube_rand",
+				"baustelle/bauschild",
+				"baustelle/bauzaun_modul",
+				"baustelle/betonmischer",
+				"baustelle/betonpumpe",
+				"baustelle/bewehrung",
+				"baustelle/bruchkante_beton",
+				"baustelle/bruchkante_stahl",
+				"baustelle/bruchkante_ziegel",
+				"baustelle/container_buero",
+				"baustelle/container_schutt",
+				"baustelle/geruest_ecke",
+				"baustelle/geruest_leiter",
+				"baustelle/geruest_modul",
+				"baustelle/geruest_netz",
+				"baustelle/kipper",
+				"baustelle/kran_oberbau",
+				"baustelle/kran_turmstueck",
+				"baustelle/paletten",
+				"baustelle/radlader",
+				"baustelle/schutt_gross",
+				"baustelle/schutt_klein",
+				"baustelle/schutt_mittel",
+				"baustelle/stahltraeger",
+				"baustelle/toilettenhaeuschen",
+				"baustelle/truemmer_balken",
+				"baustelle/truemmer_platten",
+				"props/baustelle_barke",
+				"props/baustelle_barke_neon",
+				"props/baustelle_pylone",
+				"props/baustelle_pylone_neon",
+				"props/bauzaun_modul",
+				"props/bauzaun_modul_neon"
+			],
 			"Blumen & Wiese": [
 				"blumen/balkonkasten_s0",
 				"blumen/beet_lang_s0",
@@ -6243,10 +6443,6 @@
 				"props/asthaufen_neon",
 				"props/baumstumpf_moos",
 				"props/baumstumpf_moos_neon",
-				"props/baustelle_barke",
-				"props/baustelle_barke_neon",
-				"props/baustelle_pylone",
-				"props/baustelle_pylone_neon",
 				"props/bootsanleger",
 				"props/bootsanleger_neon",
 				"props/enten_gruppe",
@@ -6471,8 +6667,6 @@
 				"garten/zaun_mauer",
 				"garten/zaun_metall",
 				"garten/zaun_neon",
-				"props/bauzaun_modul",
-				"props/bauzaun_modul_neon",
 				"props/gitterzaun_halb",
 				"props/gitterzaun_halb_neon",
 				"props/gitterzaun_hoch",

@@ -20,6 +20,7 @@ func _ready() -> void:
 	_place_sound = load(SoundPaths.BUILD_PLACE) as AudioStream
 	_demolish_sound = load(SoundPaths.BUILD_DEMOLISH) as AudioStream
 	_player.volume_db = SoundPaths.BUILD_DB
+	_player.bus = &"SFX"
 	add_child(_player)
 
 

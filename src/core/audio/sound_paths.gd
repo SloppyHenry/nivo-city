@@ -27,6 +27,9 @@ const BUILD_DEMOLISH: String = "res://assets/audio/sfx/build_demolish.wav"
 ## Pegel in dB.
 const MUSIC_DB: float = -6.0
 const AMBIENCE_DB: float = -12.0
+## Loops of the districts on top of the quiet city loop, a little below it: up to three of them
+## play at once.
+const AMB_LAYER_DB: float = -16.5
 ## Weather at full strength (rain, wind, thunder).
 const RAIN_DB: float = -10.0
 const WIND_DB: float = -14.0

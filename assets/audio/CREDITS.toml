@@ -118,7 +118,7 @@ source_url  = "https://freesound.org/people/kyles/sounds/454072/"
 license     = "CC0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 downloaded  = "2026-12-17"
-changes     = "60 s seamless loop from 10 s (3 s crossfade), loudness -20 LUFS"
+changes     = "58 s loop from 10 s, ends crossfaded over 2 s, loudness -20 LUFS"
 usage       = "weather"
 credit      = false
 
@@ -131,7 +131,7 @@ source_url  = "https://freesound.org/people/unfa/sounds/177479/"
 license     = "CC0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 downloaded  = "2026-12-17"
-changes     = "loudness -20 LUFS, converted to WAV"
+changes     = "loudness -20 LUFS, converted to WAV, ends crossfaded over 2 s"
 usage       = "weather"
 credit      = false
 

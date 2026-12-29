@@ -28,7 +28,9 @@ Measured on the GLBs (Godot import, near triangles):
 - All floors of a tower are in **one** `_innen` mesh (floor height `etagenhoehe_m` = 3 m, floor of
   each level at `n · 3 + 0.25`).
 - Root extras provide `etagen`, `aufzuege` (cabin, position, stop heights), `raeume` (`etage`,
-  `typ`, rectangle, `boden_z`), `eingang` (`vorn`), `nutzung`, `dienst`.
+  `typ`, rectangle, `boden_z`), `eingang` (`vorn`), `nutzung`, `dienst`, and `dach_offen` for
+  ruins: no lid above the top storey, so scaffolds lead out through the broken roof.
+  `strom_aus`: no power, screens and lamps of the furniture stay dark.
 - Door leaves have no translation in the GLB (their hinge sits at the origin), so door positions
   cannot be read from the door nodes. Instead, openings are detected in the outer shell (section 4)
   and stored as data.
