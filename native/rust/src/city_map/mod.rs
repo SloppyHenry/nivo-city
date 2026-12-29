@@ -6,6 +6,7 @@ pub mod fill;
 pub mod houses;
 pub mod names;
 pub mod shore;
+pub mod signs;
 pub mod strokes;
 #[cfg(test)]
 mod tests;
@@ -153,5 +154,13 @@ impl CityMapNative {
     fn straights(lines: Array<PackedVector2Array>, least: f32) -> PackedFloat32Array {
         let all: Vec<Vec<P>> = lines.iter_shared().map(|l| poly(&l)).collect();
         PackedFloat32Array::from(names::straights(&all, least))
+    }
+
+    /// Line each sign belongs to, see [`signs::beside`]; four floats per sign: x, z and the
+    /// direction of its plate.
+    #[func]
+    fn beside(lines: Array<PackedVector2Array>, signs: PackedFloat32Array) -> PackedInt32Array {
+        let lines: Vec<Vec<P>> = lines.iter_shared().map(|l| poly(&l)).collect();
+        PackedInt32Array::from(signs::beside(&lines, signs.as_slice().as_chunks::<4>().0))
     }
 }
