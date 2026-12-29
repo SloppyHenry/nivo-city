@@ -69,7 +69,7 @@ static func from_scene(
 	m.key = model_key
 	m.entry = catalog_entry
 	var root := scene.instantiate() as Node3D
-	ShopLettering.take(root, model_key, "")
+	ShopLettering.take(root, model_key, SettingsOptions.DEFAULT_LANGUAGE)  # any: all letters go
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
 	var extras := GlbMeta.extras(root)
@@ -176,6 +176,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"moebel": _furniture if index == 0 else [],
 		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
+		"waende": RoomOccluder.walls(solid, doors),
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
 
