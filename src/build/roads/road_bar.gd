@@ -14,6 +14,7 @@ signal spacing_changed(meters: float)
 signal lift_step(direction: int)
 signal finish_pressed
 signal back_pressed
+signal names_submitted(name_de: String, name_en: String)
 ## Buttons came or went: the context bar measures again.
 signal resized_content
 
@@ -31,6 +32,11 @@ const MODES: Array = [
 		"Verschieben",
 		"Kreuzung oder Ende anklicken, bewegen, klicken (Umschalt+5)"
 	],
+	[
+		RoadTool.Mode.RENAME,
+		"Namen",
+		"Straße anklicken und deutsche/englische Namen ändern (Umschalt+6)"
+	],
 ]
 
 var _buttons := {}
@@ -44,6 +50,9 @@ var _draw_btns: Array[Button] = []
 var _height_box: Array[Control] = []
 ## Construction kind and underground view.
 var kind_row := RoadKindRow.new()
+var _name_de: LineEdit
+var _name_en: LineEdit
+var _name_box: Array[Control] = []
 
 
 func _ready() -> void:
@@ -81,6 +90,7 @@ func _ready() -> void:
 	add_child(_types)
 	_height()
 	add_child(kind_row)
+	_name_inputs()
 	_spacing()
 	_actions()
 	_status = Label.new()
@@ -168,7 +178,55 @@ func _show_options(mode: int) -> void:
 	spacing.visible = mode == RoadTool.Mode.GRID
 	for c: Control in _height_box:
 		c.visible = RoadTool.HEIGHT_MODES.has(mode)
+	for c: Control in _name_box:
+		c.visible = mode == RoadTool.Mode.RENAME
 	kind_row.show_kinds(RoadTool.HEIGHT_MODES.has(mode))
+
+
+func _name_inputs() -> void:
+	_name_de = _name_field("Deutsch")
+	_name_en = _name_field("English")
+	var apply_btn := ToolModes.action(&"check", "OK", "Straßennamen übernehmen", _emit_names)
+	_name_box = [_name_de, _name_en, apply_btn]
+	for c: Control in _name_box:
+		c.visible = false
+		add_child(c)
+
+
+func _name_field(hint: String) -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = hint
+	e.custom_minimum_size = Vector2(96.0, 0.0)
+	e.add_theme_font_size_override("font_size", 6)
+	e.text_submitted.connect(func(_t: String) -> void: _emit_names())
+	return e
+
+
+func _emit_names() -> void:
+	names_submitted.emit(_name_de.text, _name_en.text)
+
+
+func show_segment_names(de: String, en: String) -> void:
+	if _name_de != null:
+		_name_de.text = de
+	if _name_en != null:
+		_name_en.text = en
+
+
+func wire_names(tool: RoadTool) -> void:
+	tool.segment_picked.connect(
+		func(_id: int, de: String, en: String) -> void: show_segment_names(de, en)
+	)
+	names_submitted.connect(
+		func(de: String, en: String) -> void:
+			if tool.selected_seg < 0 or tool.editor == null:
+				return
+			var res := tool.editor.apply(
+				"Straßenname", RoadEdit.set_names.bind(tool.editor.map, tool.selected_seg, de, en)
+			)
+			if not res.is_empty():
+				tool.committed.emit(res)
+	)
 
 
 ## Shift+digit: the [param i]-th form; false if there is none.

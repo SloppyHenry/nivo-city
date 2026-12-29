@@ -18,6 +18,7 @@ const PATHS: [&str; 3] = ["FOOTPATH", "GRAVEL", "FOREST"];
 pub struct Change<'a> {
     pub class: Option<&'a str>,
     pub name: Option<&'a str>,
+    pub name_en: Option<&'a str>,
     /// `auto`, `bruecke` or `tunnel`.
     pub bauart: Option<&'a str>,
     /// `auto`, `beton` or `naturstein` (`TunnelPortal`).
@@ -54,6 +55,16 @@ pub fn change(map: &mut Map, ids: &[i64], c: &Change) -> Result<usize, String> {
         }
         if let Some(name) = c.name {
             s["name"] = json!(name.chars().take(200).collect::<String>());
+        }
+        if let Some(name_en) = c.name_en {
+            let clean: String = name_en.trim().chars().take(200).collect();
+            if clean.is_empty() {
+                if let Some(o) = s.as_object_mut() {
+                    o.remove("name_en");
+                }
+            } else {
+                s["name_en"] = json!(clean);
+            }
         }
         if let Some(class) = c.class {
             if !matches!(kind(s), "strasse" | "parkweg") {
@@ -92,6 +103,44 @@ pub fn change(map: &mut Map, ids: &[i64], c: &Change) -> Result<usize, String> {
         return Err("no such segment".into());
     }
     Ok(n)
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::*;
+    use crate::street_add::{self, NewStreet};
+
+    #[test]
+    fn street_add_and_change_support_de_and_en_names_individually() {
+        let mut m = Map::blank("test", [200.0, 200.0], 1, 2000.0);
+        let added = street_add::add(
+            &mut m,
+            &NewStreet {
+                pts: vec![[0.0, 0.0], [0.0, 50.0]],
+                class: "MAIN".into(),
+                kind: "strasse".into(),
+                name: "Hafenstraße".into(),
+                name_en: "Harbor Street".into(),
+                bauart: None,
+                rel: Vec::new(),
+            },
+        )
+        .expect("add street");
+        let seg_id = added.segments[0];
+        assert_eq!(m.list("segmente")[0]["name"], "Hafenstraße");
+        assert_eq!(m.list("segmente")[0]["name_en"], "Harbor Street");
+        change(
+            &mut m,
+            &[seg_id],
+            &Change {
+                name_en: Some("Port Avenue"),
+                ..Default::default()
+            },
+        )
+        .expect("change name_en");
+        assert_eq!(m.list("segmente")[0]["name"], "Hafenstraße");
+        assert_eq!(m.list("segmente")[0]["name_en"], "Port Avenue");
+    }
 }
 
 /// Where a moved node ended up.

@@ -54,7 +54,7 @@ static func of(
 	var out := CityMapData.new()
 	if plan == null or not available():
 		return out
-	out._read_streets(plan)
+	out._read_streets(plan, map)
 	out._measure(houses)
 	var shapes := CityMapShapes.new(plan, map, out)
 	out.ground = shapes.ground()
@@ -81,12 +81,14 @@ func add_spots(kind: StringName, list: Array) -> void:
 			places.append({"kind": kind, "name": str(s.get("name", "")), "at": at})
 
 
-func _read_streets(plan: StreetPlanData) -> void:
+func _read_streets(plan: StreetPlanData, map: MapData = null) -> void:
+	StreetNames.fill_plan(plan, map)
+	var eng := MapWords.english()
 	for r: StreetPlanData.Poly in plan.roads:
 		if r.cls >= 0 and r.points.size() >= 2:
 			streets.append(flat(r.points))
 			classes.append(r.cls)
-			names.append(r.name)
+			names.append(StreetNames.display(r.name, r.name_en, eng))
 
 
 func _measure(houses: Array[GlbPlacement]) -> void:

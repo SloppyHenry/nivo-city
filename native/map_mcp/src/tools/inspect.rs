@@ -206,7 +206,7 @@ fn region(m: &Map, a: &Value) -> Out {
     let segs: Vec<Value> = m.list("segmente").iter()
         .filter(|s| polyline(s, &nodes).iter().any(|p| inside(b, *p)))
         .take(limit)
-        .map(|s| json!({"id": id(s), "a": s["a"], "b": s["b"], "class": s["class"], "kind": s["kind"], "name": s["name"], "bauart": s.get("bauart")}))
+        .map(|s| json!({"id": id(s), "a": s["a"], "b": s["b"], "class": s["class"], "kind": s["kind"], "name": s["name"], "name_en": s.get("name_en").and_then(Value::as_str).unwrap_or(""), "bauart": s.get("bauart")}))
         .collect();
     let polys = |list: &[Value], key: &str| -> Vec<Value> {
         list.iter()
@@ -267,7 +267,7 @@ fn network(m: &Map, a: &Value) -> Out {
         .collect();
     let ss: Vec<Value> = m.list("segmente").iter()
         .filter(|s| b.is_none_or(|b| polyline(s, &nodes).iter().any(|p| inside(b, *p))))
-        .map(|s| json!({"id": id(s), "a": s["a"], "b": s["b"], "class": s["class"], "kind": s["kind"], "name": s["name"],
+        .map(|s| json!({"id": id(s), "a": s["a"], "b": s["b"], "class": s["class"], "kind": s["kind"], "name": s["name"], "name_en": s.get("name_en").and_then(Value::as_str).unwrap_or(""),
             "length": geo::length(&polyline(s, &nodes)).round(), "bauart": s.get("bauart"), "portal": s.get("portal_stil"), "points": s["points"].as_array().map_or(0, Vec::len)}))
         .collect();
     text(json!({"nodes": ns, "segments": ss}))
