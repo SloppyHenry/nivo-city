@@ -9,14 +9,12 @@ extends AudioStreamPlayer
 ## Bytes per sample for 16-bit PCM.
 const BYTES_PER_SAMPLE: int = 2
 
-## Samples per second at which imported sound data is played.
-const MIX_RATE_HZ: float = 44100.0
-
 ## The format values of [class AudioStreamWAV]. Godot 4.7 doesn't expose these enum values
 ## as constants, so they are named numbers here.
+const FORMAT_PCM_8: int = 0
 const FORMAT_PCM_16: int = 1
-const FORMAT_PCM_8: int = 2
-const FORMAT_IMA_ADPCM: int = 3
+const FORMAT_IMA_ADPCM: int = 2
+const FORMAT_QOA: int = 3
 
 
 ## Loads the file, turns on looping and starts playback.
@@ -50,5 +48,6 @@ static func frame_count(wav: AudioStreamWAV) -> int:
 		FORMAT_PCM_8:
 			return wav.data.size() / channels
 		_:
-			# Compressed formats (IMA_ADPCM) count frames via the length.
-			return int(roundf(wav.get_length() * MIX_RATE_HZ))
+			# Compressed formats (IMA_ADPCM, QOA) count frames via the length, at the file's own
+			# rate: a loop end behind the last frame ends the playback instead of looping.
+			return roundi(wav.get_length() * wav.mix_rate)
