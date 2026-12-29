@@ -36,6 +36,7 @@ const NO_HOUSES: Array[String] = [
 	"kleinkram",
 	"garten",
 	"ubahn",
+	"baustelle",
 ]
 
 

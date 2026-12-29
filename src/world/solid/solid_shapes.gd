@@ -10,16 +10,23 @@ const FILE := "res://resources/world/solid_shapes.json"
 const NATIVE := &"SolidShapeNative"
 ## Model groups that block; from the plant groups only keys containing one of [constant EXTRA].
 const GROUPS: Array[String] = [
-	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten"
+	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten", "baustelle"
 ]
 const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"
 ## Groups whose models never block, whatever their footprint.
 const SOFT: Array[String] = ["buesche", "blumen", "gras", "pflanzen", "dachbausatz"]
 ## Houses one drives through or whose deck one walks on: cut like a street model, without the
-## booms (they move) and the middle stage (it has them down).
-const GATES: Array[String] = ["kraftwerk/kw_einlauf", "kraftwerk/kw_werkstor"]
-const BOOMS: PackedStringArray = ["_schranke_l", "_schranke_r", "_mitte"]
+## booms (they move), the middle stage (it has them down) and stairs ([WorksStairs]).
+const GATES: Array[String] = [
+	"kraftwerk/kw_einlauf",
+	"kraftwerk/kw_werkstor",
+	"ruine/ruine_einlauf",
+	"ruine/ruine_schutzbau",
+	"ruine/ruine_werkstor",
+	"ruine/ruine_zaun_gerade",
+]
+const BOOMS: PackedStringArray = ["_schranke_l", "_schranke_r", "_mitte", "_treppe"]
 ## Bridge pier foot ([BridgePierModel]).
 const PIER := "bruecke/fuss"
 const PIER_PATH := BridgePierModel.DIR + "fuss.glb"
