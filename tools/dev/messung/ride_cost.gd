@@ -7,6 +7,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/messung/ride_cost.gd \
 ##     <map folder or "nivo"> <x> <z>
 
+const MapPick := preload("res://tools/dev/messung/map_pick.gd")
 const PARTS := {
 	"stand": [0.0, 15.0], "walk": [4.0, 60.0], "ride": [18.0, 75.0], "fast": [50.0, 40.0]
 }
@@ -29,7 +30,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var t0 := Time.get_ticks_msec()
-	SaveLauncher.begin("" if args[1] == "nivo" else args[1])
+	if not MapPick.begin(args[1]):
+		quit(1)
+		return
 	while not WorldLoadScreen.is_active():
 		await process_frame
 	while WorldLoadScreen.is_active():

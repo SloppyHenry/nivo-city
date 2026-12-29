@@ -5,6 +5,7 @@ extends SceneTree
 ##     <map folder or "nivo"> <picture prefix> <x,z> <x,z> ...
 ## Prints per jump the frames and ms until every close house is fine, then "NEAR done".
 
+const MapPick := preload("res://tools/dev/messung/map_pick.gd")
 const LIMIT := 600
 
 var _view: SubViewport
@@ -19,7 +20,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	SaveLauncher.begin("" if args[1] == "nivo" else args[1])
+	if not MapPick.begin(args[1]):
+		quit(1)
+		return
 	await _loading()
 	_view = current_scene.get_node("PixelViewport/SubViewport")
 	_city = current_scene.find_child("Buildings", true, false) as CityBuildings
