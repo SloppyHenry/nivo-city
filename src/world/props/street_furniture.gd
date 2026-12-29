@@ -15,6 +15,8 @@ const GLB_YAW := PI
 const FERN_SUFFIX := "_fern"
 ## Snow part of the `props` models; the snow here comes from [SnowCapCover].
 const SNOW_SUFFIX := "_schnee"
+## Share of the usual quarter side: all pieces of a quarter show the stage of the nearest one.
+const CELL := 0.5
 
 ## Flattened GLB meshes per model ("group/model").
 static var _meshes: Dictionary = {}
@@ -57,7 +59,7 @@ func build_specs(
 			transforms,
 			PropInstancer.EMPTY_COLORS,
 			PropInstancer.EMPTY_CUSTOMS,
-			spacing,
+			spacing * CELL,
 			QuarterBatchNode.ROLE_MID
 		)
 		batch.disable_shadows()

@@ -58,6 +58,24 @@ impl HouseCoreNative {
             .collect()
     }
 
+    /// Triangles of a surface with an area of at least `least`, three points each.
+    #[func]
+    fn large(
+        verts: PackedVector3Array,
+        indices: PackedInt32Array,
+        least: f32,
+    ) -> PackedVector3Array {
+        let all = Self::corners(verts, indices, Transform3D::IDENTITY);
+        all.as_slice()
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .filter(|[a, b, c]| (*b - *a).cross(*c - *a).length() * 0.5 >= least)
+            .flatten()
+            .copied()
+            .collect()
+    }
+
     /// Boxes inside all of `shells` (each from `corners`): low corner, high corner, low corner
     /// and so on.
     #[func]

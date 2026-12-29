@@ -179,6 +179,7 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set(
 		&"weather", Vector4(wet, float(now["schneedecke"]), float(now["wind"]), flash)
 	)
+	SnowLayer.show_cover(float(now["schneedecke"]))
 	_trails.cover = float(now["schneedecke"])
 	_trails.snowfall = float(now["schnee"])
 	if snow_now > SnowCapQueue.FIRST_FLAKES:

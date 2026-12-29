@@ -22,8 +22,6 @@ const REVOLVING := "_drehtuer"
 ## Extra of a gate leaf: opens upwards by this much (m).
 const UP_KEY := "hochfahren_m"
 
-static var _parts: Dictionary = {}
-
 ## true while every leaf is shut and nobody stands near one ([DoorWatch]).
 var idle := true
 var _leaves: Array[Dictionary] = []
@@ -81,15 +79,12 @@ static func _ease(t: float) -> float:
 
 ## Leaves of model [key]: [{mesh, xf, center, slide}] in model space; empty without leaves.
 static func parts(key: String) -> Array:
-	if not _parts.has(key):
-		_parts[key] = _load(key)
-	return _parts[key]
+	return BuildingAssets.part(key, "leaves", [])
 
 
-static func _load(key: String) -> Array:
-	var out: Array = []
-	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
-	var entrances := BuildingAssets.entrances(key)
+## The leaves below [param root], kept in [member BuildingMeshCache.leaves].
+static func read(root: Node3D, entrances: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var suffixes := BuildingEntrances.door_suffixes(entrances)
 	suffixes.append_array(BuildingAssets.LEAVES)
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
@@ -109,7 +104,6 @@ static func _load(key: String) -> Array:
 		part["slide"] = Vector3.UP * up if up > 0.0 else _slide(box, entrances)
 		out.append(part)
 	_carry_handles(out)
-	root.free()
 	return out
 
 

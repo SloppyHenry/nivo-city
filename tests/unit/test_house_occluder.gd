@@ -132,3 +132,35 @@ func test_house_hides_until_someone_is_inside() -> void:
 	assert_eq(_corners(node).size(), 8, "open while someone is inside")
 	room.show_shell(false)
 	assert_eq(_corners(node).size(), 16)
+
+
+## A wall of 4 × 3 m with material [param mat], as [method InteriorMesh.surfaces] gives it.
+func _wall(mat: Material) -> Array:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(4, 3)
+	return [quad.get_mesh_arrays(), mat]
+
+
+func test_room_walls_hide_but_panes_and_doors_do_not() -> void:
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var lit := StandardMaterial3D.new()
+	lit.resource_name = "vx_glaslicht_ffd28a"
+	var solid := [[_wall(StandardMaterial3D.new()), _wall(glass), _wall(lit)]]
+	assert_eq(RoomOccluder.walls(solid, []).size(), 6, "only the wall")
+	var small := QuadMesh.new()
+	small.size = Vector2.ONE * 0.3
+	assert_true(RoomOccluder.walls([[[small.get_mesh_arrays(), null]]], []).is_empty())
+	var door := {"pos": Vector3(0.6, -1.5, 0), "richtung": Vector3.BACK}
+	assert_true(RoomOccluder.walls(solid, [door]).size() < 6, "open at the door")
+
+
+func test_room_walls_hide_only_from_inside() -> void:
+	var room := _add(InteriorRoom.new(true)) as InteriorRoom
+	room.model = InteriorModel.new()
+	room.model.bounds = AABB(Vector3(-5, 0, -4), Vector3(10, 10, 8))
+	room._walls = RoomOccluder.hang(PackedVector3Array(), room)
+	room.show_shell(false)
+	assert_false(room._walls.visible)
+	room.show_shell(true)
+	assert_true(room._walls.visible)

@@ -44,8 +44,9 @@ static func file_of(car: int, count: int) -> String:
 	return END_CAR if car == 0 or car == count - 1 else MIDDLE_CAR
 
 
-## Moves everything to clock second [param now], seen from [param eye].
-func update(now: float, state: PackedFloat64Array, eye: Vector3) -> void:
+## Moves everything to clock second [param now], seen from [param eye]; cars further away than
+## [param reach] (m) are hidden and keep only their place.
+func update(now: float, state: PackedFloat64Array, eye: Vector3, reach := INF) -> void:
 	var at := index * STATE
 	door = state[at + 3]
 	stop = int(state[at + 5])
@@ -55,15 +56,17 @@ func update(now: float, state: PackedFloat64Array, eye: Vector3) -> void:
 		var k := n * POSE
 		var turn := Basis.from_euler(Vector3(v[k + 4], v[k + 3], 0.0))
 		cars[n] = Transform3D(turn, Vector3(v[k], v[k + 1], v[k + 2]))
-		_show_car(n, eye)
+		var away := eye.distance_to(cars[n].origin)
+		_nodes[n].visible = away < reach
+		if away < reach:
+			_show_car(n, away < NEAR)
 
 
-func _show_car(n: int, eye: Vector3) -> void:
+func _show_car(n: int, near: bool) -> void:
 	var node := _nodes[n]
 	node.transform = cars[n]
 	if is_turned(n):
 		node.transform.basis = cars[n].basis * Basis(Vector3.UP, PI)
-	var near := eye.distance_to(cars[n].origin) < NEAR
 	(node.get_child(0) as Node3D).visible = near
 	(node.get_child(1) as Node3D).visible = not near
 	if not near:
