@@ -16,9 +16,9 @@ const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"
 ## Groups whose models never block, whatever their footprint.
 const SOFT: Array[String] = ["buesche", "blumen", "gras", "pflanzen", "dachbausatz"]
-## Houses one drives through: cut like a street model, without the booms (they move) and the
-## middle stage (it has them down).
-const GATES: Array[String] = ["kraftwerk/kw_werkstor"]
+## Houses one drives through or whose deck one walks on: cut like a street model, without the
+## booms (they move) and the middle stage (it has them down).
+const GATES: Array[String] = ["kraftwerk/kw_einlauf", "kraftwerk/kw_werkstor"]
 const BOOMS: PackedStringArray = ["_schranke_l", "_schranke_r", "_mitte"]
 ## Bridge pier foot ([BridgePierModel]).
 const PIER := "bruecke/fuss"

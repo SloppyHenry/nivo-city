@@ -136,3 +136,45 @@ func test_the_cabin_carries_the_figure() -> void:
 	assert_eq(hoist.stop_at(hoist.position + Vector3(0, 50, 2.0)), -1)
 	who.free()
 	room.free()
+
+
+func test_every_machine_has_its_parts_and_words() -> void:
+	for key: String in WorksState.layouts():
+		var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
+		for part: String in WorksMachines.part_names(key):
+			assert_eq(root.find_children("*" + part, "MeshInstance3D", true, false).size(), 1, part)
+		root.free()
+		for plan: Dictionary in WorksState.plans(key):
+			var name := key + " " + str(plan["name"])
+			assert_eq((plan["texte"] as Array).size(), (plan["stellungen"] as Array).size(), name)
+			assert_eq(plan.has("ton"), plan.has("tonort"), name)
+			if plan.has("ton"):
+				assert_true(WorksTones.tone(plan["ton"]).data.size() > 1000, name)
+
+
+func test_a_machine_is_worked_through_the_server() -> void:
+	var core := _core()
+	var site := WorksState.id_of(TOWER, Vector3(500, 0, 100))
+	var desk := Vector3(500, 0, 100) + Vector3(-7.6, 1.0, -2.875)
+	_put(core, "anna", desk, PlayerModeSwitch.Mode.FUSS)
+	var msg := WorksMessage.work(3, "anna", site, "kuehlpumpe")
+	assert_eq(GameMessage.problem(msg), "")
+	var out := WorksDesk.answer(core, msg, core.record("anna"))
+	assert_eq(str(out[0]["typ"]), WorksMessage.WERK_STAND, str(out[0]))
+	WorksState.take(out[0]["anlagen"])
+	assert_eq(int(WorksState.device(site, TOWER, "kuehlpumpe")[1]), 0)
+	_put(core, "anna", desk + Vector3(20, 0, 0), PlayerModeSwitch.Mode.FUSS)
+	out = WorksDesk.answer(core, msg, core.record("anna"))
+	assert_eq(str(out[0]["typ"]), GameMessage.FEHLER)
+
+
+func test_the_trolley_stays_on_the_turned_bridge() -> void:
+	var plan: Dictionary = {}
+	for p: Dictionary in WorksState.plans("kraftwerk/kw_reaktor"):
+		if str(p["name"]) == "hallenkran":
+			plan = p
+	var pose := PackedFloat64Array([11.5, 0.0, -55.6, 1.0])
+	var rest := Vector3(0, 25, -6.5)
+	var at := WorksMachines.part_place(plan, "hallenkran_katze", rest, pose, 0.0).origin
+	assert_almost_eq(at.x, 6.5, 0.1)
+	assert_almost_eq(at.z, 3.0, 0.1)

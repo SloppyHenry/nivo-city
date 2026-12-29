@@ -2,7 +2,8 @@ extends SceneTree
 ## Tries out the power station in the game on a small map of its own: every door on foot, the
 ## hoist to all stops, a car through the gate, pictures by day, night and snow, frame times.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/kraftwerk/kraftwerk_probe.gd [part …]
-## Parts: fenster, tueren, aufzug, tor, bilder, zeit (default: all).
+## Parts: fenster, tueren, geraete, raeume, aufzug, tor, bilder, licht, zeit (default: all).
+## Names of houses after them limit tueren and geraete.
 ## Pictures: `.tmp/shots/kraftwerk/`. End: "KRAFTWERK ERGEBNIS ok|FEHLER".
 
 

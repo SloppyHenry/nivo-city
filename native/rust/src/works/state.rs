@@ -3,6 +3,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use super::device::{Device, Plan};
 use super::lift::Lift;
 use crate::parking::barrier::Barrier;
 
@@ -18,6 +19,12 @@ const BESIDE: f64 = 0.6;
 const UNDER_CAR: f64 = 3.2;
 const UNDER_WALKER: f64 = 1.0;
 const DRIVER: &str = "auto";
+/// The desk opens the barriers of a gate this close (m) for so long (s).
+const GATE_REACH: f64 = 700.0;
+const GATE_S: f64 = 20.0;
+/// Somebody works a machine from this close to its desk (m).
+pub const DESK_REACH: f64 = 3.0;
+const TOO_FAR: &str = "Dafür bist du zu weit weg";
 
 #[derive(Clone, Debug, Deserialize)]
 struct RawLift {
@@ -39,6 +46,8 @@ pub struct Layout {
     lift: Option<RawLift>,
     #[serde(default, rename = "schranken")]
     booms: Vec<RawBoom>,
+    #[serde(default, rename = "geraete")]
+    pub devices: Vec<Plan>,
 }
 
 /// Where a model stands: origin and its x and z axes on the ground.
@@ -64,6 +73,8 @@ struct Boom {
     at: [f64; 2],
     half: f64,
     barrier: Barrier,
+    /// Seconds a desk still holds it open.
+    held: f64,
 }
 
 struct Site {
@@ -71,6 +82,7 @@ struct Site {
     place: Place,
     lift: Option<([f64; 2], Lift)>,
     booms: Vec<Boom>,
+    devices: Vec<Device>,
 }
 
 #[derive(Default)]
@@ -97,7 +109,11 @@ impl Works {
                             at: b.at,
                             half: b.width * 0.5,
                             barrier: Barrier::default(),
+                            held: 0.0,
                         })
+                        .collect(),
+                    devices: (layout.devices.into_iter())
+                        .filter_map(Device::new)
                         .collect(),
                 },
             };
@@ -128,7 +144,7 @@ impl Works {
                 .any(|y| (y - p[1]).abs() <= REACH_Y);
         // The comparison is turned around so that a broken place (NaN) is refused as well.
         if !(flat <= REACH && level) {
-            return "Dafür bist du zu weit weg";
+            return TOO_FAR;
         }
         if lift.call(stop) {
             ""
@@ -137,12 +153,67 @@ impl Works {
         }
     }
 
+    /// Somebody at `at` works a machine: it goes on to its next position. Empty if it worked,
+    /// else what to tell the player.
+    pub fn work(&mut self, id: &str, name: &str, at: [f64; 3]) -> &'static str {
+        const NONE: &str = "Dieses Gerät gibt es nicht";
+        let Some(site) = self.sites.iter_mut().find(|s| s.id == id) else {
+            return NONE;
+        };
+        let p = site.place.local(at);
+        let Some(i) = site.devices.iter().position(|d| d.plan.name == name) else {
+            return NONE;
+        };
+        let plan = site.devices[i].plan.clone();
+        let flat = (p[0] - plan.at[0]).hypot(p[2] - plan.at[2]);
+        let level = p[1].is_nan() || (p[1] - plan.at[1]).abs() <= REACH_Y;
+        if !(flat <= DESK_REACH && level) {
+            return TOO_FAR;
+        }
+        if site.devices[i].moving() {
+            return "Einen Moment, da bewegt sich noch etwas";
+        }
+        let free = |n: &String| (site.devices.iter()).all(|d| d.plan.name != *n || d.at_rest());
+        if !plan.lock.as_ref().is_none_or(free) {
+            return "Erst muss der andere Kran in die Ruhelage";
+        }
+        if let Some((other, to)) = &plan.sets {
+            for d in site.devices.iter_mut().filter(|d| d.plan.name == *other) {
+                d.go(*to);
+            }
+        }
+        if plan.gates {
+            let here = site.place.o;
+            self.open_gate(here);
+        }
+        if let Some(site) = self.sites.iter_mut().find(|s| s.id == id) {
+            site.devices[i].next();
+        }
+        self.changed = true;
+        ""
+    }
+
+    /// Holds the barriers of the gate nearest to `at` open for a while.
+    fn open_gate(&mut self, at: [f64; 3]) {
+        let far = |s: &Site| (s.place.o[0] - at[0]).hypot(s.place.o[2] - at[2]);
+        let near = (self.sites.iter_mut())
+            .filter(|s| !s.booms.is_empty() && far(s) <= GATE_REACH)
+            .min_by(|a, b| far(a).total_cmp(&far(b)));
+        for boom in near.into_iter().flat_map(|s| s.booms.iter_mut()) {
+            boom.held = GATE_S;
+        }
+    }
+
     pub fn step(&mut self, dt: f64, cars: &[[f64; 3]], walkers: &[[f64; 3]]) {
         for site in &mut self.sites {
             if let Some((_, lift)) = site.lift.as_mut() {
                 self.changed |= lift.step(dt);
             }
+            for device in &mut site.devices {
+                self.changed |= device.step(dt);
+            }
             for boom in &mut site.booms {
+                boom.held = (boom.held - dt.max(0.0)).max(0.0);
                 let along = |p: &[f64; 3]| {
                     let q = site.place.local(*p);
                     let beside = (q[0] - boom.at[0]).abs() <= boom.half + BESIDE;
@@ -154,7 +225,7 @@ impl Works {
                 let car = closest(cars);
                 let under = car <= UNDER_CAR || closest(walkers) <= UNDER_WALKER;
                 let was = boom.barrier.wants_open();
-                if car <= NEAR {
+                if car <= NEAR || boom.held > 0.0 {
                     boom.barrier.open_for(DRIVER);
                 } else {
                     boom.barrier.passed(DRIVER);
@@ -169,7 +240,8 @@ impl Works {
         std::mem::take(&mut self.changed)
     }
 
-    /// `[{id, von, nach, seit, schranken: [1 = up]}]`; `seit` = seconds since the ride began.
+    /// `[{id, von, nach, seit, schranken: [1 = up], geraete: {name: [von, nach, seit]}}]`; `seit` =
+    /// seconds since the ride or the move began.
     pub fn view(&self) -> Value {
         (self.sites.iter())
             .map(|s| {
@@ -182,7 +254,13 @@ impl Works {
                     .iter()
                     .map(|b| i64::from(b.barrier.wants_open()))
                     .collect();
-                json!({ "id": s.id, "von": from, "nach": to, "seit": t, "schranken": up })
+                let machines: serde_json::Map<String, Value> = (s.devices.iter())
+                    .map(|d| (d.plan.name.clone(), json!([d.from, d.to, d.t])))
+                    .collect();
+                json!({
+                    "id": s.id, "von": from, "nach": to, "seit": t,
+                    "schranken": up, "geraete": machines,
+                })
             })
             .collect()
     }

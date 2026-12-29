@@ -1,0 +1,18 @@
+{
+	"kraftwerk": {
+		"aussen_putz_glatt": ["a0b5a7", "a9bdb0", "efe6d6", "f2eee5", "ecebe2", "f1eee7", "e3d6bc", "e9e2d2", "b9cbb9"],
+		"aussen_sichtbeton": [
+			"afa48f", "b9ae99", "8f8573", "71695d", "6b6357", "6e665a", "beb098", "c9bca4", "a59a86", "dcccac", "e2d3b5",
+			"ada698"
+		],
+		"moebel_blech_lack": ["453f38", "6b665d", "39454f", "8c877d", "9db094", "7f9677", "e0ae3c", "5a6168", "a0a59b"],
+		"moebel_stahl_gebuerstet": ["bdb7a9", "98917f"],
+		"moebel_holz_ruhig": ["5b4a3b", "62422b"]
+	},
+	"innen/kraftwerk": {
+		"moebel_blech_lack": ["9db094", "b4c3a9", "7f9677", "383a42", "6a6e78", "e0ae3c", "3a3733"],
+		"moebel_stahl_gebuerstet": ["bdb7a9", "9c9586", "9ea2ac"],
+		"moebel_stoff_fein": ["d8cdb8", "ebe6dc"],
+		"moebel_holz_ruhig": ["967450"]
+	}
+}

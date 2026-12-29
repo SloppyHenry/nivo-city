@@ -1,4 +1,4 @@
-extends "res://tools/dev/kraftwerk/kraftwerk_probe_lauf.gd"
+extends "res://tools/dev/kraftwerk/kraftwerk_geraete_lauf.gd"
 ## The sequence with a look at windows from inside.
 
 const PLATES: Array[String] = [
