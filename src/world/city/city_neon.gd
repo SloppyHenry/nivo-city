@@ -3,7 +3,8 @@ extends Node3D
 ## Neon added to the finished houses: tubes along roof edges, signs, letters on roofs, billboards
 ## and their light on the ground. Which house gets what is decided in Rust (`CityNeonNative`)
 ## from the shape of the models and `resources/config/city_neon.json`; nothing is part of the
-## house models. The signs come from one atlas (`city_neon_signs.json`).
+## house models. The signs come from one atlas (`city_neon_signs.json`). The signs of the shops
+## follow from their business: [ShopSigns].
 
 const NATIVE := &"CityNeonNative"
 const CONFIG := "res://resources/config/city_neon.json"
@@ -29,6 +30,7 @@ var light_points: Array[Vector3] = []
 var light_colors: Array[Color] = []
 var tubes := 0
 var signs := 0
+var shops: ShopSigns
 ## Materials that swell slowly.
 var _alive: Array[ShaderMaterial] = []
 
@@ -46,8 +48,26 @@ static func attach(scene: Node3D, houses: Array[GlbPlacement], budget: LightBudg
 			budget.add_signs([], [])
 		return
 	scene.add_child(neon)
-	if budget != null:
-		budget.add_signs(neon.light_points, neon.light_colors)
+	neon._light_up(budget)
+
+
+## Hangs the signs of the shops in [param houses] anew where something changed (map editor).
+static func refresh_shops(scene: Node3D, houses: Array[GlbPlacement]) -> void:
+	var neon := scene.get_node_or_null("CityNeon") as CityNeon
+	if neon != null and neon.shops != null and neon.shops.sync(houses):
+		neon._light_up(_budget_of(scene))
+
+
+func _light_up(budget: LightBudget) -> void:
+	if budget == null:
+		return
+	var colors := light_colors
+	budget.add_signs(lamps(), colors if shops == null else colors + shops.light_colors())
+
+
+## Lamps in front of all signs, those of the shops included.
+func lamps() -> Array[Vector3]:
+	return light_points if shops == null else light_points + shops.light_points()
 
 
 ## Rebuilds the neon in [param scene] from the current building heights and updates sign lights.
@@ -57,9 +77,12 @@ static func refresh_scene(scene: Node3D) -> void:
 	var buildings := scene.get_node_or_null("Buildings") as CityBuildings
 	if buildings == null:
 		return
+	attach(scene, buildings.placements, _budget_of(scene))
+
+
+static func _budget_of(scene: Node3D) -> LightBudget:
 	var life := scene.get_node_or_null("CityLife") as CityLife
-	var budget := life.lamps.budget if life != null and life.lamps != null else null
-	attach(scene, buildings.placements, budget)
+	return life.lamps.budget if life != null and life.lamps != null else null
 
 
 func _ready() -> void:
@@ -85,6 +108,10 @@ static func build(houses: Array[GlbPlacement], config: String = "") -> CityNeon:
 	node.name = "CityNeon"
 	var text := config if not config.is_empty() else FileAccess.get_file_as_string(CONFIG)
 	node._fill(_plan(houses, text))
+	node.shops = ShopSigns.create(node._alive[1], _material(POOL_SHADER))
+	if node.shops != null:
+		node.add_child(node.shops)
+		node.shops.sync(houses)
 	return node
 
 

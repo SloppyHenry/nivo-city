@@ -9,6 +9,8 @@ signal config_changed(cfg: Dictionary)
 ## Action button: `turn`, `reroll` or `all` ([ToolKeys]).
 signal action_pressed(name: StringName)
 signal save_pressed
+## "Laden einrichten": the set-up of the shops placed next.
+signal shop_pressed
 ## Model chosen in the "House" list changed (for the preview image).
 signal model_changed(key: String)
 
@@ -34,15 +36,17 @@ static func green_modes() -> Array[String]:
 var _city: OptionButton
 var _quarter: OptionButton
 var _model: OptionButton
-var _house_modes := ToolModes.new(HOUSE_MODES, HOUSE_TIPS)
+var _house_modes := HouseModeRow.new(HOUSE_MODES, HOUSE_TIPS)
 var _green_modes := ToolModes.new(green_modes(), GREEN_TIPS)
 ## Chosen mix of the green tool and the single model instead of it ("" = the mix).
 var _preset := "park"
 var _object := ""
 var _values := {}
+var _shop := ToolModes.action(
+	&"gear", "Laden einrichten", "Geschäft und Schilder vor dem Setzen", shop_pressed.emit
+)
 var _turn_plant: Button
 var _whole_map: Button
-var _status: Label
 var _quarters: Array[String] = []
 ## Thumbnail window on the right; the build mode adds it to the dock.
 var browser := HouseBrowser.new()
@@ -57,10 +61,6 @@ func _ready() -> void:
 	_section("house", _house_row())
 	_section("district", _district_row())
 	_section("green", _green_row())
-	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 8)
-	_status.visible = false  # an empty label would take a line of its own when the bar wraps
-	add_child(_status)
 	show_section("")
 	browser.city_selected.connect(
 		func(i: int) -> void:
@@ -87,11 +87,6 @@ func show_section(id: String) -> void:
 	browser.visible = false
 	if not id.is_empty():
 		_emit()
-
-
-func set_status(text: String) -> void:
-	_status.text = text
-	_status.visible = not text.is_empty()
 
 
 ## Selects model [param key] ("group/model") from outside, e.g. picked in the world.
@@ -162,6 +157,7 @@ func nudge_size(direction: int) -> bool:
 func _section(id: String, nodes: Array) -> void:
 	var box := HFlowContainer.new()
 	box.add_theme_constant_override("h_separation", 6)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for n: Control in nodes:
 		box.add_child(n)
 	add_child(box)
@@ -183,7 +179,17 @@ func _house_row() -> Array:
 	# hidden as the selection state.
 	for o: OptionButton in [_city, _quarter, _model]:
 		o.visible = false
-	return [_city, _quarter, _model, _house_modes, turn]
+	_shop.visible = false
+	for b: Button in [turn, _shop]:
+		ShopUi.flatten(b, false)
+	var gap := Control.new()  # the shop button stands at the right end
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return [_city, _quarter, _model, _house_modes, turn, gap, _shop]
+
+
+## Whether the chosen model is a shop that can be set up before it is placed.
+func offer_shop(on: bool) -> void:
+	_shop.visible = on
 
 
 func _district_row() -> Array:
@@ -239,12 +245,8 @@ func _options(items: Array, cb: Callable) -> OptionButton:
 
 func _fill_models() -> void:
 	_model.clear()
-	var tab := (
-		_tabs[_quarter.selected]
-		if _quarter.selected >= 0 and _quarter.selected < _tabs.size()
-		else ""
-	)
-	_keys = HouseCatalog.keys_in(_city_name(), tab) if not tab.is_empty() else []
+	var i := _quarter.selected
+	_keys = HouseCatalog.keys_in(_city_name(), _tabs[i]) if i >= 0 and i < _tabs.size() else []
 	for k: String in _keys:
 		var tex := BuildHelp.thumb_of(k)
 		if tex != null:
