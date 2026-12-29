@@ -42,15 +42,15 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"vx_flaeche_ruine_becken_fliese": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/surfaces/ruine_becken_fliese.tres",
-"use_external/path": "res://assets/materials/surfaces/ruine_becken_fliese.tres"
-},
 "vx_flaeche_ruine_blech_lack": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/surfaces/ruine_blech_lack.tres",
 "use_external/path": "res://assets/materials/surfaces/ruine_blech_lack.tres"
+},
+"vx_flaeche_ruine_boden_platten": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/ruine_boden_platten.tres",
+"use_external/path": "res://assets/materials/surfaces/ruine_boden_platten.tres"
 },
 "vx_flaeche_ruine_gitterrost": {
 "use_external/enabled": true,
