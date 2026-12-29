@@ -1,7 +1,9 @@
 extends "res://tools/dev/kraftwerk/kraftwerk_lauf.gd"
 ## Sequence for [code]kraftwerk_probe.gd[/code].
 
-const PARTS: Array[String] = ["fenster", "tueren", "aufzug", "tor", "bilder", "licht", "zeit"]
+const PARTS: Array[String] = [
+	"fenster", "tueren", "geraete", "raeume", "aufzug", "tor", "bilder", "licht", "zeit"
+]
 const HOUSES: Array[String] = [
 	"reaktor", "kontrolle", "halle", "einlauf", "wachturm", "werkstor", "kuehlturm"
 ]
@@ -175,7 +177,7 @@ func _tor() -> void:
 	_stand(Transform3D(Basis(), own - side), Vector3.ZERO)
 	await _wait(3.0)
 	print("  Auto %s, einsteigen %s" % [own, _modes.can_enter()])
-	_press(KEY_E)
+	_press(KEY_F)
 	await _wait(2.0)
 	if drive.car != null:
 		_use.client.jump_next = true
@@ -211,7 +213,7 @@ func _bilder() -> void:
 	var tower := _site("kuehlturm")
 	var gate := _site("werkstor")
 	if _modes.mode == PlayerModeSwitch.Mode.AUTO:
-		_press(KEY_E)
+		_press(KEY_F)
 		await _wait(2.0)
 	_stand(gate, Vector3(0, 0, -30))
 	var views := {

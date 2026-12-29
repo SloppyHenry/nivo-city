@@ -153,7 +153,9 @@ fn a_crane_lifts_its_hook_before_it_travels() {
             let p = device::pose(plan, a, b, t);
             let flat = (p[0] - last[0]).hypot(p[2] - last[2]);
             assert!(flat < 0.2 && (p[1] - last[1]).abs() < 0.11, "{a} {b} {t}");
-            assert!(flat < 1e-9 || p[1] > -1e-6, "travels with the hook up");
+            // One step may hold the end of the way and the start of the lowering.
+            let low = p[1].max(last[1]) < -1e-6;
+            assert!(flat < 1e-9 || !low, "travels with the hook up");
             last = p;
         }
         assert_eq!(device::pose(plan, a, b, end + 0.1)[..3], plan.spots[b]);

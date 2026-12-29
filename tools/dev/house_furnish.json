@@ -240,7 +240,7 @@
 			["fw_werkbank", 28.9, 10.6, 0.0, 90],
 			["fw_werkbank", 28.9, 8.7, 0.0, 90],
 			["werkzeugwagen", 28.7, 6.9, 0.0, 90],
-			["kw_schautafel", -9.6, 11.92, 2.0, 180, "kw_schautafel_2"],
+			["kw_schautafel", -12.0, 11.92, 2.0, 180, "kw_schautafel_2"],
 			["kw_schautafel", -11.9, -11.92, 2.4, 0, "kw_schautafel_4"],
 			["feuerloescher", -22.6, -11.85, 0.5, 0],
 			["feuerloescher", 29.8, -0.9, 0.5, 90],
