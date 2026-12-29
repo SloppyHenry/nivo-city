@@ -7,6 +7,14 @@ extends Node3D
 const NEAR := 90.0
 ## Way of a door leaf (m).
 const SLIDE := 0.65
+## Head lamps: beside the middle, above the rail and before the middle of the car (m); reach (m),
+## energy and half angle (degrees).
+const HEAD := Vector3(0.0, 1.1, 7.7)
+const HEAD_REACH := 45.0
+const HEAD_ENERGY := 15.0
+## How fast the light fades on its way: less than 1 reaches far ahead of the train.
+const HEAD_FADE := 0.5
+const HEAD_ANGLE := 34.0
 const END_CAR := "alt_endwagen"
 const MIDDLE_CAR := "alt_mittelwagen"
 ## Values per train and per car from Rust.
@@ -22,6 +30,9 @@ var stop := -1
 var side := 1.0
 var cars: Array[Transform3D] = []
 var _nodes: Array[Node3D] = []
+## Shines from the first car as the train runs; +1 if that is the first of [member cars].
+var _head: SpotLight3D
+var _heading := 1.0
 
 
 static func create(p_line: MetroLayout.Line, p_index: int) -> MetroTrain:
@@ -32,6 +43,7 @@ static func create(p_line: MetroLayout.Line, p_index: int) -> MetroTrain:
 	out.cars.resize(p_line.cars)
 	for n: int in p_line.cars:
 		out._nodes.append(out._build_car(n))
+	out._head = out._build_head()
 	return out
 
 
@@ -51,11 +63,35 @@ func update(now: float, state: PackedFloat64Array, eye: Vector3) -> void:
 	stop = int(state[at + 5])
 	side = state[at + 8]
 	var v: PackedFloat64Array = line.native.call(&"cars", index, now)
+	var before := cars[0].origin
 	for n: int in cars.size():
 		var k := n * POSE
 		var turn := Basis.from_euler(Vector3(v[k + 4], v[k + 3], 0.0))
 		cars[n] = Transform3D(turn, Vector3(v[k], v[k + 1], v[k + 2]))
 		_show_car(n, eye)
+	_shine(cars[0].origin - before, eye)
+
+
+## Puts the head lamps in front of a train that has moved by [param way].
+func _shine(way: Vector3, eye: Vector3) -> void:
+	if way.length() > 0.01:
+		_heading = signf(way.dot(-cars[0].basis.z))
+	var first := cars[-1] if _heading > 0.0 else cars[0]
+	var turn := Basis.IDENTITY if _heading > 0.0 else Basis(Vector3.UP, PI)
+	_head.transform = first * Transform3D(turn, turn * Vector3(HEAD.x, HEAD.y, -HEAD.z))
+	_head.visible = eye.distance_to(first.origin) < NEAR + HEAD_REACH
+
+
+func _build_head() -> SpotLight3D:
+	var out := SpotLight3D.new()
+	out.light_color = NeonPalette.LAMP_SOFT
+	out.light_energy = HEAD_ENERGY
+	out.spot_range = HEAD_REACH
+	out.spot_angle = HEAD_ANGLE
+	out.spot_attenuation = HEAD_FADE
+	out.shadow_enabled = false
+	add_child(out)
+	return out
 
 
 func _show_car(n: int, eye: Vector3) -> void:

@@ -26,12 +26,14 @@ mod motion;
 mod mouths;
 mod net;
 mod profile;
+mod quads;
 mod read;
 pub(crate) mod rooms;
 mod route;
 mod shafts;
 mod shift;
 mod site;
+mod skin;
 mod snap;
 mod spots;
 mod store;
@@ -45,6 +47,8 @@ mod tests_feel;
 mod tests_map;
 #[cfg(test)]
 mod tests_site;
+#[cfg(test)]
+mod tests_skin;
 #[cfg(test)]
 mod tests_smooth;
 #[cfg(test)]
