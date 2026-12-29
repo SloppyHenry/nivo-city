@@ -3,6 +3,8 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://assets/shaders/window_life.gdshaderinc"
 #include "res://assets/shaders/weather_snow.gdshaderinc"
+#include "res://assets/shaders/shop_room.gdshaderinc"
+#include "res://assets/shaders/entrance_light.gdshaderinc"
 
 uniform float energy_scale = 4.0;
 // Foliage (green-dominant vertex colors, e.g. street trees in the kit): green
@@ -20,17 +22,8 @@ uniform float neon_peak = 1.25;
 uniform float window_level = 0.42;
 const float NEON_FROM = 1.5;
 
-// Panes of a shop (SurfaceMerger.SHOP_ENERGY): behind them stand a counter and a wall of shelves,
-// found along the line of sight, so they shift like a real room. Metres.
-uniform vec3 shop_warm : source_color;
-uniform vec3 shop_wood : source_color;
+// Panes of a shop (SurfaceMerger.SHOP_ENERGY): behind them stands its room, red = its kind.
 const vec2 SHOP = vec2(0.86, 0.94);
-const float SHOP_COUNTER = 1.3;
-const float SHOP_DEEP = 3.2;
-const float SHOP_FLOOR = 0.25;
-const float SHOP_CEILING = 2.95;
-const float SHOP_SHELF = 0.5;
-const vec2 SHOP_FADE = vec2(16.0, 32.0);
 
 // Tiles of the outside walls (FacadeTiles): layer + 1 of the walls in UV.x, of the tops in UV.y, laid
 // over the model in metres. Red light, green height, blue and alpha normal.
@@ -55,11 +48,16 @@ varying vec3 v_ray;
 varying flat vec2 v_shift;
 varying vec3 v_world;
 varying vec3 v_normal;
+varying vec3 v_side;
+// Lamps over the entrances (EntranceLamps): x and z of two places, 0 = none.
+varying flat vec4 v_lamps;
 
 void vertex() {
 	v_energy = COLOR.a * energy_scale;
 	v_model = VERTEX;
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_side = NORMAL;
+	v_lamps = INSTANCE_CUSTOM;
 	v_ray = (v_world - CAMERA_POSITION_WORLD) * mat3(MODEL_MATRIX);
 	// Big tiles start elsewhere on every house, in steps of a brick.
 	vec2 seat = floor(MODEL_MATRIX[3].xz * 4.0);
@@ -77,42 +75,6 @@ vec4 tile(int kind, vec2 at, vec2 lx, vec2 ly) {
 		return textureGrad(tiles_small, vec3(at, float(kind)), lx, ly);
 	}
 	return textureGrad(tiles_big, vec3(at, float(kind - tiles_small_count)), lx, ly);
-}
-
-float shop_hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-// Light from the room behind the pane at [at] (x along the wall, y up); [slope] = way per metre in.
-vec3 shop_room(vec2 at, vec2 slope, float away) {
-	vec3 mean = shop_warm * 0.2;
-	float blur = smoothstep(SHOP_FADE.x, SHOP_FADE.y, away);
-	if (blur >= 1.0) {
-		return mean;
-	}
-	vec2 wall = at + slope * SHOP_DEEP;
-	vec2 near = at + slope * SHOP_COUNTER;
-	vec3 seen;
-	if (near.y < 1.2 && fract(near.x / 6.0) < 0.6) {
-		seen = mix(shop_wood * 1.6, shop_warm * 0.3, step(1.12, near.y));
-	} else if (wall.y > SHOP_CEILING) {
-		float deep = (SHOP_CEILING - at.y) / max(slope.y, 0.001);
-		vec2 lamp = fract(vec2(at.x + slope.x * deep, deep) / vec2(1.6, 1.1)) - 0.5;
-		seen = shop_warm * mix(0.22, 1.0, 1.0 - smoothstep(0.1, 0.16, length(lamp)));
-	} else if (wall.y < SHOP_FLOOR) {
-		seen = shop_wood * 2.2;
-	} else {
-		float row = (wall.y - SHOP_FLOOR) / SHOP_SHELF;
-		vec2 place = vec2(floor(wall.x / 0.17), floor(row));
-		float pick = shop_hash(place);
-		float up = fract(row);
-		float gap = step(0.12, fract(wall.x / 0.17));
-		float ware = gap * step(0.12, up) * step(up, 0.35 + 0.45 * pick) * step(0.15, fract(pick * 7.0));
-		seen = shop_warm * 0.14;
-		seen = mix(seen, shop_warm * mix(vec3(0.45, 0.22, 0.1), vec3(0.4), fract(pick * 13.0)), ware);
-		seen = mix(shop_wood * 2.5, seen, step(0.12, up));
-	}
-	return mix(seen, mean, blur);
 }
 
 void fragment() {
@@ -180,10 +142,20 @@ void fragment() {
 		bool along_z = flat_side.x > flat_side.z;
 		float into = max(abs(along_z ? v_ray.x : v_ray.z), 0.12 * length(v_ray));
 		vec2 way = vec2(along_z ? v_ray.z : v_ray.x, v_ray.y) / into;
-		EMISSION = shop_room(vec2(along_z ? v_model.z : v_model.x, v_model.y), way, length(v_ray));
-		ALBEDO *= 0.1;
+		EMISSION = shop_room(vec2(along_z ? v_model.z : v_model.x, v_model.y), way, length(v_ray),
+				COLOR.r);
+		ALBEDO = vec3(0.02);
 	} else if (window) {
 		EMISSION = window_life(EMISSION, wl_room(v_world), TIME);
+	}
+	if (v_energy < 0.1 && v_model.y < ENTRANCE_UP + ENTRANCE_REACH) {
+		for (int i = 0; i < 2; i++) {
+			vec2 lamp = i == 0 ? v_lamps.xy : v_lamps.zw;
+			if (dot(lamp, lamp) > 0.0) {
+				vec3 to_lamp = vec3(lamp.x, ENTRANCE_UP + 0.25, lamp.y) - v_model;
+				EMISSION += ALBEDO * entrance_light(to_lamp, normalize(v_side));
+			}
+		}
 	}
 	ROUGHNESS = window ? 0.04 : 0.9;
 }

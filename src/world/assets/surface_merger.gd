@@ -20,8 +20,11 @@ static var _material: ShaderMaterial
 ## (texture, foreign type) or only one surface exists. Clear glass
 ## ([method PropModels.is_clear_glass]) and tiled pictures ([SurfaceRelief]) stay surfaces of their own.
 ## With [param tiled] the plain surface brings the tiles of its walls in the UVs ([FacadeTiles]),
-## with [param shop] one looks through the panes at street level.
-static func merge(mesh: ArrayMesh, tiled := false, shop := false) -> ArrayMesh:
+## with [param rooms] ([ShopRooms]) one looks through their panes at street level into a shop,
+## with [param guests] into a bar or restaurant.
+static func merge(
+	mesh: ArrayMesh, tiled := false, rooms: Array[Rect2] = [], guests := false
+) -> ArrayMesh:
 	if mesh.get_surface_count() < 2:
 		return mesh
 	var out := {
@@ -41,7 +44,7 @@ static func merge(mesh: ArrayMesh, tiled := false, shop := false) -> ArrayMesh:
 		var std := mat as StandardMaterial3D
 		if mat != GlbFlattener.plain_material() and (std == null or std.albedo_texture != null):
 			return mesh
-		_append(out, mesh.surface_get_arrays(i), std, shop)
+		_append(out, mesh.surface_get_arrays(i), std, _panes(std, rooms, guests))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	for k: int in out:
@@ -62,6 +65,7 @@ static func material() -> ShaderMaterial:
 		_material.set_shader_parameter("energy_scale", ENERGY_SCALE)
 		_material.set_shader_parameter("shop_warm", NeonPalette.LAMP_WARM)
 		_material.set_shader_parameter("shop_wood", NeonPalette.TREE_TRUNK)
+		_material.set_shader_parameter("entrance_warm", NeonPalette.LAMP_WARM)
 		FacadeTiles.dress(_material)
 	return _material
 
@@ -74,8 +78,18 @@ static func share_material(mesh: ArrayMesh) -> void:
 			mesh.surface_set_material(i, material())
 
 
-## Appends a surface; [param mat] null = the plain surface with its colors per vertex.
-static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D, shop: bool) -> void:
+## The shop panes among the faces with [param mat]: their rooms and their color, whose red tells the
+## shader what to show; empty for all other materials.
+static func _panes(mat: StandardMaterial3D, rooms: Array[Rect2], guests: bool) -> Dictionary:
+	if mat == null or not mat.emission_enabled or not mat.resource_name.contains(WindowGlow.NAME):
+		return {}
+	var color := Color(1.0 if guests else 0.0, 0.0, 0.0, SHOP_ENERGY / ENERGY_SCALE)
+	return {} if rooms.is_empty() else {"rooms": rooms, "color": color}
+
+
+## Appends a surface; [param mat] null = the plain surface with its colors per vertex. Vertices
+## in the rooms of [param panes] ([method _panes]) become panes of a shop.
+static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D, panes: Dictionary) -> void:
 	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var all_v: PackedVector3Array = out[ArrayMesh.ARRAY_VERTEX]
 	var base := all_v.size()
@@ -102,10 +116,11 @@ static func _append(out: Dictionary, a: Array, mat: StandardMaterial3D, shop: bo
 		if absf(energy - SHOP_ENERGY) < 0.05:
 			energy = SHOP_NEXT
 		var col := Color(tone, energy / ENERGY_SCALE)
-		var pane := Color(tone, SHOP_ENERGY / ENERGY_SCALE)
-		shop = shop and lit and mat.resource_name.contains(WindowGlow.NAME)
+		var rooms: Array[Rect2] = []
+		rooms.assign(panes.get("rooms", []))
 		for v: Vector3 in verts:
-			cols.append(pane if shop and v.y < SHOP_TOP else col)
+			var shop := v.y < SHOP_TOP and ShopRooms.contains(rooms, v)
+			cols.append(panes["color"] if shop else col)
 	var idx: PackedInt32Array = out[ArrayMesh.ARRAY_INDEX]
 	var src_idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	if base == 0:
