@@ -118,6 +118,7 @@ PACKAGE_GROUPS = {
     # The car park of the airport goes to parken (--group)
     "nivocity-flughafen": "flughafen",
     "nivocity-kraftwerk-cozy": "kraftwerk",
+    "nivocity-kraftwerk-rund": "ruine",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",

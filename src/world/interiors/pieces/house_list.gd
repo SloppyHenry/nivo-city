@@ -6,6 +6,9 @@ extends RefCounted
 ## [HouseFurniture] puts up what this class sorts. Thread-safe.
 
 const EXTRA := "einrichtung_json"
+## Root extra of a house without power, and the field it gives its groups: no screen and no lamp of
+## the furniture is lit.
+const DEAD := "strom_aus"
 ## Pieces are drawn together within cells of this size (m).
 const CELL := 8.0
 const FIELDS := 6
@@ -41,6 +44,7 @@ static func read(extras: Dictionary) -> Array[Dictionary]:
 		var sum := Vector3.ZERO
 		for xf: Transform3D in g["xfs"]:
 			sum += xf.origin
+		g[DEAD] = bool(extras.get(DEAD, false))
 		g["mid"] = sum / float((g["xfs"] as Array).size())
 		out.append(g)
 	return out

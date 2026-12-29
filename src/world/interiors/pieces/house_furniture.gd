@@ -171,18 +171,21 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, far_max)
 	var near_end := ends if piece.far != null else far_end
 	var hall := int(g.get(HallLights.FIELD, 0))
-	var plain := HallLights.look(hall)
+	var dead: bool = g.get(HouseList.DEAD, false)
+	var plain := InteriorPiece.dead_material() if dead else HallLights.look(hall)
 	if piece.near != null:
 		_mesh(piece.near, plain, xfs, 0.0, near_end)
 	for i: int in piece.extras.size():
 		var look := piece.extra_material(i, str(g["motiv"]))
+		if dead:
+			look = InteriorPiece.without_power(look)
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
 		_mesh(piece.far, plain, xfs, near_end, far_end)
 	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
 	if bodies and piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)
-	for xf: Transform3D in xfs:
+	for xf: Transform3D in xfs if not dead else []:
 		_light(piece, xf, g)
 
 

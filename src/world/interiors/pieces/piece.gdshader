@@ -6,6 +6,8 @@ render_mode cull_disabled;
 uniform float energy_scale = 4.0;
 // Neon in rooms: strong enough to glow without turning the room white.
 uniform float glow_max = 1.1;
+// No power in the house: what would glow is dark glass.
+uniform bool dead = false;
 
 varying flat float v_glow;
 
@@ -19,8 +21,11 @@ void vertex() {
 
 void fragment() {
 	vec3 tone = to_linear(COLOR.rgb);
+	if (dead && v_glow > 0.0) {
+		tone = vec3(dot(tone, vec3(0.3, 0.6, 0.1)) * 0.08 + 0.004);
+	}
 	ALBEDO = tone;
-	EMISSION = tone * v_glow;
+	EMISSION = dead ? vec3(0.0) : tone * v_glow;
 	ROUGHNESS = UV.x;
 	METALLIC = UV.y;
 }

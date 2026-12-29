@@ -561,6 +561,19 @@
 					"ortsbau/reihenhaus_schmal_a",
 					"ortsbau/reihenhaus_schmal_b",
 					"ortsbau/zeilenbau_riegel",
+					"ruine/ruine_einlauf",
+					"ruine/ruine_halle",
+					"ruine/ruine_kontrolle",
+					"ruine/ruine_kuehlturm_1",
+					"ruine/ruine_kuehlturm_2",
+					"ruine/ruine_mauer_ecke",
+					"ruine/ruine_mauer_gerade",
+					"ruine/ruine_reaktor",
+					"ruine/ruine_schutzbau",
+					"ruine/ruine_wachturm",
+					"ruine/ruine_werkstor",
+					"ruine/ruine_zaun_ecke",
+					"ruine/ruine_zaun_gerade",
 					"stadtbauten/altbau_eck",
 					"stadtbauten/buero_flach",
 					"stadtbauten/tankstelle",
@@ -4201,6 +4214,123 @@
 					-30.95,
 					60.0,
 					59.7
+				]
+			},
+			"ruine/ruine_einlauf": {
+				"height": 18.08,
+				"rect": [
+					-16.75,
+					-9.5,
+					33.5,
+					18.5
+				]
+			},
+			"ruine/ruine_halle": {
+				"height": 19.32,
+				"rect": [
+					-30.25,
+					-14.25,
+					60.75,
+					27.0
+				]
+			},
+			"ruine/ruine_kontrolle": {
+				"height": 17.01,
+				"rect": [
+					-15.25,
+					-11.19,
+					30.71,
+					20.44
+				]
+			},
+			"ruine/ruine_kuehlturm_1": {
+				"height": 92.65,
+				"rect": [
+					-35.72,
+					-38.75,
+					71.22,
+					74.25
+				]
+			},
+			"ruine/ruine_kuehlturm_2": {
+				"height": 47.0,
+				"rect": [
+					-35.5,
+					-39.17,
+					78.24,
+					75.49
+				]
+			},
+			"ruine/ruine_mauer_ecke": {
+				"height": 7.11,
+				"rect": [
+					-1.25,
+					-1.25,
+					2.5,
+					2.5
+				]
+			},
+			"ruine/ruine_mauer_gerade": {
+				"height": 5.18,
+				"rect": [
+					-3.0,
+					-0.75,
+					6.0,
+					1.5
+				]
+			},
+			"ruine/ruine_reaktor": {
+				"height": 45.57,
+				"rect": [
+					-22.75,
+					-22.67,
+					45.25,
+					45.17
+				]
+			},
+			"ruine/ruine_schutzbau": {
+				"height": 50.37,
+				"rect": [
+					-28.97,
+					-25.9,
+					58.03,
+					51.8
+				]
+			},
+			"ruine/ruine_wachturm": {
+				"height": 15.4,
+				"rect": [
+					-3.5,
+					-3.5,
+					7.0,
+					7.0
+				]
+			},
+			"ruine/ruine_werkstor": {
+				"height": 7.67,
+				"rect": [
+					-9.25,
+					-3.43,
+					18.5,
+					6.8
+				]
+			},
+			"ruine/ruine_zaun_ecke": {
+				"height": 3.38,
+				"rect": [
+					-0.25,
+					-0.25,
+					0.5,
+					0.5
+				]
+			},
+			"ruine/ruine_zaun_gerade": {
+				"height": 3.5,
+				"rect": [
+					-3.0,
+					-0.25,
+					6.0,
+					0.5
 				]
 			},
 			"slums/budenzeile": {

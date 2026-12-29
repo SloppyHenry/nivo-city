@@ -60,5 +60,98 @@
 		"geraete": [
 			{"name": "scheinwerfer", "at": [0, 9.0, -1.9], "start": 0, "stellungen": [[0, 0, 0], [0, 0, 60], [0, 0, -60]], "achse": [0, 1, 0], "pol": [0, 0, -1.5], "teile": {"scheinwerfer": [0, 0, 1]}, "licht": "scheinwerfer", "texte": ["Scheinwerfer nach links schwenken", "Scheinwerfer nach rechts schwenken", "Scheinwerfer nach vorn schwenken"]}
 		]
+	},
+	"ruine/ruine_kuehlturm_1": {
+		"aufzug": {"at": [0.0, 17.25], "halte": [1.0, 12.0, 88.0]},
+		"geraete": [
+			{"name": "kuehlpumpe", "at": [2.875, 1.0, -7.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Pumpenhebel ziehen", ""], "meldung": ["", "Der Hebel ist festgerostet, das Becken ist leer"]}
+		]
+	},
+	"ruine/ruine_werkstor": {
+		"schranken": [
+			{"at": [5.05, -3.575], "breite_m": 5.6}
+		],
+		"geraete": [
+			{"name": "schranke", "at": [0.0, 0.05, -1.0], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 20, "schranken": true, "texte": ["Schranke von Hand hochkurbeln", ""]}
+		]
+	},
+	"ruine/ruine_kontrolle": {
+		"geraete": [
+			{"name": "leistung", "at": [-9.1, 4.0, -4.75], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Reaktor anfahren", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "notabschaltung", "at": [-4.6, 4.0, -4.75], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Notabschaltung drücken", ""], "meldung": ["", "Der Knopf klemmt. Hier ist längst alles abgeschaltet"]},
+			{"name": "sirene", "at": [-10.1, 4.0, -2.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 5, "texte": ["Sirene auslösen", ""], "meldung": ["", "Die Sirene heult noch einmal auf, dann ist die Batterie leer"], "ton": "sirene", "tonort": [-9.25, 15.5, 5.0]},
+			{"name": "schranke", "at": [-10.1, 4.0, -6.9], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Werkstor öffnen", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "durchsage", "at": [-4.6, 4.0, -6.85], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Durchsage machen", ""], "meldung": ["", "Aus dem Mikrofon kommt nur Rauschen"]}
+		]
+	},
+	"ruine/ruine_halle": {
+		"geraete": [
+			{"name": "kranhaken", "at": [-28.25, 7.0, 8.0], "stellungen": [[0, 0, 0], [0, -6.0, 0]], "teile": {"kranhaken": [1, 1, 1]}, "texte": ["Kranhaken von Hand herunterkurbeln", "Kranhaken hochkurbeln"], "ton": "kran", "tonort": [19, 14, 0]},
+			{"name": "turbine", "at": [-26.25, 7.0, 8.0], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Turbine anfahren", ""], "meldung": ["", "Die Welle sitzt fest"]},
+			{"name": "notstrom_1", "at": [-25.2, 0, 0], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 9, "texte": ["Notstrom 1 starten", ""], "meldung": ["", "Der Diesel stottert kurz und geht wieder aus"], "ton": "diesel", "tonort": [-26, 1, 0]},
+			{"name": "notstrom_2", "at": [-25.2, 0, -6.0], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Notstrom 2 starten", ""], "meldung": ["", "Der Tank ist leer"]},
+			{"name": "generator", "at": [2.8, 0, -6.35], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Generator zuschalten", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "kuehlkreis", "at": [5.0, 0, -6.35], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Kühlkreis einschalten", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "lueftung", "at": [7.2, 0, -6.35], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Hallenlüftung einschalten", ""], "meldung": ["", "Lüftung? Im Dach ist ein Loch"]}
+		]
+	},
+	"ruine/ruine_einlauf": {
+		"geraete": [
+			{"name": "rechen_1", "fest": true, "at": [-12, 0, -5.6], "stellungen": [[0, 0, 0], [0, 1.4, 0]], "teile": {"rechen_1": [1, 1, 1]}, "texte": ["Rechen von Hand hochkurbeln", "Rechen herunterlassen"], "ton": "kran", "tonort": [-12, 1.5, -7.5]},
+			{"name": "rechen_2", "at": [-4, 0, -5.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Rechen hochkurbeln", ""], "meldung": ["", "Die Kurbel ist abgebrochen"], "fest": true, "teile": {"rechen_2": [1, 1, 1]}},
+			{"name": "rechen_3", "at": [4, 0, -5.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Rechen hochkurbeln", ""], "meldung": ["", "Die Kurbel ist abgebrochen"], "fest": true, "teile": {"rechen_3": [1, 1, 1]}},
+			{"name": "rechen_4", "at": [12, 0, -5.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Rechen hochkurbeln", ""], "meldung": ["", "Die Kurbel ist abgebrochen"], "fest": true, "teile": {"rechen_4": [1, 1, 1]}},
+			{"name": "pumpe_1", "at": [-9.0, 0, 2.25], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Pumpe einschalten", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "pumpe_2", "at": [-3.75, 0, 2.25], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Pumpe einschalten", ""], "meldung": ["", "Die Pumpe ist festgerostet"]},
+			{"name": "pumpe_3", "at": [1.5, 0, 2.25], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Pumpe einschalten", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "pumpe_4", "at": [6.0, 0, 2.25], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Pumpe einschalten", ""], "meldung": ["", "Die Pumpe ist festgerostet"]}
+		]
+	},
+	"ruine/ruine_wachturm": {
+		"geraete": [
+			{"name": "scheinwerfer", "at": [0, 9.0, -1.9], "start": 0, "stellungen": [[0, 0, 0], [0, 0, 60], [0, 0, -60]], "achse": [0, 1, 0], "pol": [0, 0, -1.5], "teile": {"scheinwerfer": [0, 0, 1]}, "texte": ["Scheinwerfer nach links schwenken", "Scheinwerfer nach rechts schwenken", "Scheinwerfer nach vorn schwenken"], "meldung": ["Der Scheinwerfer bleibt dunkel, dreht sich aber noch", "Der Scheinwerfer bleibt dunkel, dreht sich aber noch", "Der Scheinwerfer bleibt dunkel, dreht sich aber noch"]}
+		]
+	},
+	"ruine/ruine_reaktor": {
+		"geraete": [
+			{"name": "ladekran", "at": [11.6, 15.0, -7.4], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Ladekran fahren", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"], "teile": {"ladekran_bruecke": [1, 1, 1], "ladekran_katze": [1, 1, 1], "ladekran_mast": [1, 1, 1], "ladekran_hub": [1, 1, 1], "greifer_l": [1, 1, 1], "greifer_r": [1, 1, 1]}},
+			{"name": "hallenkran", "at": [-2.1, 8.0, -0.1], "stellungen": [[0, 0, 0], [0, -9.0, 0]], "teile": {"hallenkran_haken": [1, 1, 1]}, "texte": ["Rostigen Kranhaken herunterkurbeln", "Rostigen Kranhaken hochkurbeln"], "ton": "kran", "tonort": [0, 24, -6.5]},
+			{"name": "schuetz", "at": [-3.0, 8.0, -0.1], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Beckenschütz öffnen", ""], "meldung": ["", "Das Schütz ist festgerostet"], "fest": true, "teile": {"schuetz": [1, 1, 1]}}
+		]
+	},
+	"ruine/ruine_schutzbau": {
+		"stege": [
+			[-25.25, -22.95, 1.0, 2.7, 0.0, 1.714],
+			[-25.25, -20.25, 2.1, 1.1, 1.714, 1.714],
+			[-24.15, -22.95, 1.0, 2.7, 3.429, 1.714],
+			[-25.25, -24.05, 2.1, 1.1, 3.429, 3.429],
+			[-25.25, -22.95, 1.0, 2.7, 3.429, 5.143],
+			[-25.25, -20.25, 2.1, 1.1, 5.143, 5.143],
+			[-24.15, -22.95, 1.0, 2.7, 6.857, 5.143],
+			[-25.25, -24.05, 2.1, 1.1, 6.857, 6.857],
+			[-25.25, -22.95, 1.0, 2.7, 6.857, 8.571],
+			[-25.25, -20.25, 2.1, 1.1, 8.571, 8.571],
+			[-24.15, -22.95, 1.0, 2.7, 10.286, 8.571],
+			[-25.25, -24.05, 2.1, 1.1, 10.286, 10.286],
+			[-25.25, -22.95, 1.0, 2.7, 10.286, 12.0],
+			[-25.25, -20.25, 2.1, 1.1, 12.0, 12.0],
+			[-24.85, -19.15, 1.3, 44.1, 12.0, 12.0],
+			[23.15, -22.95, 1.0, 2.7, 0.0, 1.714],
+			[23.15, -20.25, 2.1, 1.1, 1.714, 1.714],
+			[24.25, -22.95, 1.0, 2.7, 3.429, 1.714],
+			[23.15, -24.05, 2.1, 1.1, 3.429, 3.429],
+			[23.15, -22.95, 1.0, 2.7, 3.429, 5.143],
+			[23.15, -20.25, 2.1, 1.1, 5.143, 5.143],
+			[24.25, -22.95, 1.0, 2.7, 6.857, 5.143],
+			[23.15, -24.05, 2.1, 1.1, 6.857, 6.857],
+			[23.15, -22.95, 1.0, 2.7, 6.857, 8.571],
+			[23.15, -20.25, 2.1, 1.1, 8.571, 8.571],
+			[24.25, -22.95, 1.0, 2.7, 10.286, 8.571],
+			[23.15, -24.05, 2.1, 1.1, 10.286, 10.286],
+			[23.15, -22.95, 1.0, 2.7, 10.286, 12.0],
+			[23.15, -20.25, 2.1, 1.1, 12.0, 12.0],
+			[23.55, -19.15, 1.3, 44.1, 12.0, 12.0],
+			[-24.85, 23.65, 49.7, 1.3, 12.0, 12.0]
+		]
 	}
 }
