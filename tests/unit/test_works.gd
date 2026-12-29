@@ -178,3 +178,17 @@ func test_the_trolley_stays_on_the_turned_bridge() -> void:
 	var at := WorksMachines.part_place(plan, "hallenkran_katze", rest, pose, 0.0).origin
 	assert_almost_eq(at.x, 6.5, 0.1)
 	assert_almost_eq(at.z, 3.0, 0.1)
+
+
+func test_the_board_of_the_control_room_follows_its_machines() -> void:
+	for key: String in WorksBoard.BOARDS:
+		assert_true(ResourceLoader.exists(WorksBoard.BOARDS[key]), key)
+		var names := WorksState.plans(key).map(func(p: Dictionary) -> String: return p["name"])
+		for name: String in [WorksBoard.POWER, WorksBoard.RODS, WorksBoard.LAMPS]:
+			assert_true(names.has(name), key + " has " + name)
+
+
+func test_lamps_next_door_end_at_the_wall() -> void:
+	var room := AABB(Vector3.ZERO, Vector3(10, 4, 6))
+	assert_almost_eq(WorksBoard.short_reach(room, Vector3(5, -3, 3), 9.0), 3.0 + WorksBoard.SPILL)
+	assert_almost_eq(WorksBoard.short_reach(room, Vector3(5, -3, 3), 2.0), 2.0)

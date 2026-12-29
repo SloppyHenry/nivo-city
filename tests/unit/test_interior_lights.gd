@@ -100,6 +100,9 @@ func test_homes_are_marked_for_softer_light() -> void:
 	assert_eq(InteriorLights.share(lights[1], true), InteriorLights.FURNISHED)
 	assert_eq(InteriorLights.share(lights[0], false), InteriorLights.EMPTY)
 	assert_eq(InteriorLights.share({}, true), 1.0, "lights without a room stay")
+	rooms[1]["licht"] = 0.5
+	var dimmed := InteriorLights.plan([], rooms, -1, HIGH)
+	assert_eq(InteriorLights.share(dimmed[1], true), InteriorLights.FURNISHED * 0.5)
 
 
 func test_lights_fade_and_never_more_than_allowed() -> void:
