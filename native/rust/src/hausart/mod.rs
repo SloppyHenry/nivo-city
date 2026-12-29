@@ -6,6 +6,7 @@
 //! shop is set up (key [`KEY`] of its map entry, [`Wunsch`]). Homes and special buildings take
 //! no such change, so a home can never carry advertising.
 
+mod auswahl;
 mod node;
 #[cfg(test)]
 mod tests;
@@ -44,6 +45,18 @@ pub struct Geschaeft {
     /// Fitting motif above the door and for the sign across the wall; "" = lettering only.
     pub vorne: String,
     pub seitlich: String,
+    /// Further names, handed out by place so that a street does not repeat itself.
+    #[serde(default)]
+    pub namen: Vec<Name>,
+}
+
+/// Name of a shop in both languages with the color of its signs.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Name {
+    pub de: String,
+    pub en: String,
+    pub farbe: String,
 }
 
 /// The preselected shop of a model.
@@ -60,6 +73,9 @@ pub struct Standard {
     /// Flats above; missing where the model has no floors for them.
     #[serde(default)]
     pub wohnungen: Option<bool>,
+    /// Frequent models: further kinds of business, one of them chosen by the place of the house.
+    #[serde(default)]
+    pub auswahl: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -131,13 +147,14 @@ pub fn art(modell: &str) -> Option<Art> {
 }
 
 /// The house `modell` with the changes `wunsch` of its map entry. Whatever does not fit is
-/// left out, so an old or edited map always gives a complete shop.
+/// left out, so an old or edited map always gives a complete shop. With its place
+/// ("group/model@x,z" in whole meters) a frequent model gets a business of its own there.
 pub fn haus(modell: &str, wunsch: &Wunsch) -> Option<Haus> {
     let art = art(modell)?;
     let laden = DATEI.laeden.get(ohne_ort(modell));
     Some(Haus {
         art,
-        laden: laden.map(|s| wunsch.anwenden(s)),
+        laden: laden.map(|s| wunsch.anwenden(&s.am_ort(modell, wunsch))),
     })
 }
 

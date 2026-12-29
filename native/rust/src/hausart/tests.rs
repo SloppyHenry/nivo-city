@@ -81,6 +81,10 @@ fn every_shop_is_complete() {
     }
     for (m, s) in &DATEI.laeden {
         assert!(geschaefte().contains_key(&s.geschaeft), "{m}");
+        for g in &s.auswahl {
+            let g = geschaefte().get(g).unwrap_or_else(|| panic!("{m}: {g}"));
+            assert!(!g.waren.is_empty() && !g.namen.is_empty(), "{m}: {}", g.de);
+        }
         assert!(FARBEN.contains(&s.farbe.as_str()), "{m}");
         assert!(s.vorne || s.seitlich, "{m}: a shop without any sign");
         for t in [&s.de, &s.en] {
@@ -192,4 +196,52 @@ fn the_upright_sign_shows_its_motif_or_the_kind_of_business() {
     assert_eq!((uhr.motiv.as_str(), uhr.de.as_str()), ("", "Uhrmacher"));
     let lang = json!({"seitlich": {"text": "Buchhandlung Seite 9"}});
     assert_eq!(pruefen("altstadt/haus_buch", &lang).len(), 1);
+}
+
+#[test]
+fn every_further_name_fits_on_the_sign_and_exists_once() {
+    let mut namen = BTreeSet::new();
+    for (id, g) in geschaefte() {
+        for n in &g.namen {
+            assert!(FARBEN.contains(&n.farbe.as_str()), "{id}: {}", n.farbe);
+            for t in [&n.de, &n.en] {
+                assert!((1..=MAX_TEXT).contains(&t.chars().count()), "{id}: {t}");
+            }
+            assert!(namen.insert(&n.de), "{id}: {} twice", n.de);
+        }
+    }
+}
+
+#[test]
+fn a_frequent_model_gets_different_shops_that_stay_at_their_place() {
+    let am = |x: i32, v: Value| laden(&format!("altstadt/haus_erker@{},{}", x * 14, -x), v);
+    let mut arten = std::collections::BTreeMap::new();
+    let mut namen = std::collections::BTreeMap::new();
+    for x in 0..450 {
+        let l = am(x, json!({}));
+        assert_eq!(l, am(x, json!({})));
+        *arten.entry(l.geschaeft).or_insert(0) += 1;
+        *namen.entry(l.vorne.unwrap().de).or_insert(0) += 1;
+    }
+    assert_eq!(arten.len(), 7);
+    assert!(arten.values().all(|n| *n > 35), "{arten:?}");
+    assert!(namen.values().all(|n| *n < 40), "{namen:?}");
+    // Without a place the model shows its own standard, for the catalog.
+    let ohne = laden("altstadt/haus_erker", json!({}));
+    assert_eq!(ohne.vorne.unwrap().de, "Uhrmacher Zeiger");
+    // Models with one fitting business keep it everywhere.
+    let buch = laden("altstadt/haus_buch@40,-7", json!({}));
+    assert_eq!(buch.vorne.unwrap().de, "Buchhandlung Seite 9");
+}
+
+#[test]
+fn a_chosen_business_stays_wherever_the_house_stands() {
+    for x in 0..60 {
+        for g in ["buchladen", "uhren", "blumen"] {
+            let modell = format!("altstadt/haus_erker@{x},3");
+            let l = laden(&modell, json!({"geschaeft": g, "vorne": {"text": "Eigen"}}));
+            assert_eq!(l.geschaeft, g);
+            assert_eq!(l.vorne.unwrap().de, "Eigen");
+        }
+    }
 }
