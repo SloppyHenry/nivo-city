@@ -134,6 +134,9 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 	view.build(streets.graph, buildings, streets.plan)
 	client.state_changed.connect(view.show_state)
 	if view.net != null:
+		var life := scene.get_node_or_null("CityLife") as CityLife
+		if life != null and life.road != null:
+			WaterQuery.use_field(life.road.terrain() as HeightField)
 		var minimap := Minimap.new()
 		world.get_node("Hud").add_child(minimap)
 		minimap.set_city(_city_map(streets.plan, city, view))
