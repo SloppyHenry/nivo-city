@@ -78,6 +78,12 @@ impl CarDynamicsNative {
         (b.accel_factor, b.brake_factor, b.steer_factor) = (accel, brake, steer);
     }
 
+    /// Road wetness (0 = dry, 1 = heavy rain) for reduced grip and traction control.
+    #[func]
+    fn set_wet(&mut self, wet: f64) {
+        self.b().wet = wet.clamp(0.0, 1.0);
+    }
+
     /// One frame. `ground`: road heights under the wheels (front +x, front -x, rear +x,
     /// rear -x), NAN where there is none.
     #[func]

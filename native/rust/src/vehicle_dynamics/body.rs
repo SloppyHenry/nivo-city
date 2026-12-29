@@ -69,6 +69,8 @@ pub struct Body {
     pub wheelspin: f64,
     pub skid: f64,
     pub braking: bool,
+    /// Road wetness (0 = dry, 1 = heavy rain): lowers tyre grip and engages traction control.
+    pub wet: f64,
     /// 1 right after a crash, fades to 0: the tyres slide instead of following the wheels.
     loose: f64,
     pub chassis: Chassis,
@@ -94,6 +96,7 @@ impl Body {
             wheelspin: 0.0,
             skid: 0.0,
             braking: false,
+            wet: 0.0,
             loose: 0.0,
             chassis: Chassis::default(),
             lift: Lift::default(),
@@ -225,7 +228,8 @@ impl Body {
     fn drive(&mut self, h: f64, c: Controls, grip: f64) -> [f64; 2] {
         let s = self.spec.clone();
         let (m, l, cg) = (s.mass, s.wheelbase, s.cg);
-        let mu = s.grip * grip;
+        let wet_scale = 1.0 - 0.30 * self.wet.clamp(0.0, 1.0);
+        let mu = s.grip * grip * wet_scale;
         // Weight on each axle, shifted by the last forward acceleration.
         let shift = (self.ax * cg / l).clamp(-0.4 * G, 0.4 * G);
         let nf = (m * (G * 0.5 - shift)).max(0.05 * m * G);
