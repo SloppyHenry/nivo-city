@@ -16,6 +16,7 @@ pub struct LineWish {
     pub stops: Option<Vec<u32>>,
     pub headway: Option<f64>,
     pub cars: Option<u32>,
+    pub train: Option<String>,
 }
 
 pub fn line_set(map: &mut Map, id: Option<u32>, c: LineWish) -> Result<Value, String> {
@@ -43,6 +44,7 @@ pub fn line_set(map: &mut Map, id: Option<u32>, c: LineWish) -> Result<Value, St
         l.name = n.chars().take(100).collect();
     }
     l.color = c.color.unwrap_or(std::mem::take(&mut l.color));
+    l.train = c.train.unwrap_or(std::mem::take(&mut l.train));
     l.headway = c.headway.unwrap_or(l.headway);
     l.cars = c
         .cars

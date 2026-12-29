@@ -49,4 +49,6 @@ func update(trains: Array[MetroTrain], eye: Vector3) -> void:
 		var night := t.line.kind == "nachtlinie"
 		lamp.light_energy = (0.26 if night else 0.32) * fade
 		var tint := AMBER if night else WARM
-		lamp.light_color = MOODS[t.mood] if t.line.kind == "modern" else tint
+		if t.line.kind == "modern":
+			tint = MOODS[t.mood_before].lerp(MOODS[t.mood], t.fade)
+		lamp.light_color = tint

@@ -99,6 +99,7 @@ func _sit(train: Object) -> void:
 		train, car, "9e_sitz", Vector3(-side * 0.7, 2.3, z - 1.7), Vector3(side * 0.8, 1.7, z)
 	)
 	await _view_in(train, car, "9f_schirm", Vector3(0.0, 2.5, 3.4), Vector3(0.3, 2.85, -2.0))
+	await _ceilings(train, car)
 	Input.action_press("move_forward")
 	await _seconds(0.4)
 	Input.action_release("move_forward")
@@ -177,3 +178,16 @@ func _shot(name: String, goal: Vector3) -> void:
 	var cam: Vector3 = car * _modes.avatar.camera.global_position
 	var inside := absf(cam.x) < 1.12 and cam.y > 1.0 and cam.y < 3.1
 	_check("Kamera im Wagen " + name, inside, [walk.car, walk.local, cam])
+
+
+## The pictures of the LED ceiling one after the other, the last one half way through a change.
+func _ceilings(train: Object, car: int) -> void:
+	if not _pictures or train.line.kind != "modern":
+		return
+	for k: int in 4:
+		for node: MetroCar in train._nodes:
+			node.set_mood(k, 0, 1.0 if k < 3 else 0.5)
+		await _view_in(
+			train, car, "9h_decke_%d" % k, Vector3(0.0, 2.3, 3.4), Vector3(0.0, 2.75, -2.0)
+		)
+	train._show_mood()

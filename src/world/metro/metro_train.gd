@@ -12,6 +12,8 @@ const SIGNS_NEAR := 60.0
 const SIGNS_EVERY := 0.25
 ## A window tilts within this time (s).
 const TILT_S := 0.5
+## The next picture of the LED ceiling comes up within this time (s).
+const FADE_S := 3.0
 ## Values per train and per car from Rust.
 const STATE := 9
 const POSE := 5
@@ -25,8 +27,10 @@ var stop := -1
 var side := 1.0
 var cars: Array[Transform3D] = []
 var _nodes: Array[MetroCar] = []
-## Picture of the LED ceiling.
+## Picture of the LED ceiling, the one before it and how far the change is (0 to 1).
 var mood := 0
+var mood_before := 0
+var fade := 1.0
 var _signs: MetroSigns = null
 var _look := 0.0
 ## How far the windows of each car are open.
@@ -95,6 +99,9 @@ func dress(now: float, delta: float, eye: Vector3, layout: MetroLayout) -> void:
 			var end := 1.0 if is_turned(n) else -1.0
 			_nodes[n].set_bellows(end, _nodes[n].transform.affine_inverse() * there)
 		_tilt(n, delta)
+	if fade < 1.0:
+		fade = minf(fade + delta / FADE_S, 1.0)
+		_show_mood()
 	_look -= delta
 	if _look > 0.0:
 		return
@@ -116,7 +123,8 @@ func _tilt(n: int, delta: float) -> void:
 
 
 func _paint(now: float, layout: MetroLayout) -> void:
-	if _signs == null:
+	var first := _signs == null
+	if first:
 		_signs = MetroSigns.create(line, layout)
 		add_child(_signs)
 		for node: MetroCar in _nodes:
@@ -124,9 +132,15 @@ func _paint(now: float, layout: MetroLayout) -> void:
 	var board: PackedInt32Array = line.native.call(&"board", line.id, index, now)
 	_signs.show_board(board)
 	if MetroSigns.mood(board) != mood:
+		mood_before = mood
 		mood = MetroSigns.mood(board)
-		for node: MetroCar in _nodes:
-			node.set_mood(mood)
+		fade = 1.0 if first else 0.0
+		_show_mood()
+
+
+func _show_mood() -> void:
+	for node: MetroCar in _nodes:
+		node.set_mood(mood, mood_before, fade)
 
 
 func _build_car(n: int) -> MetroCar:

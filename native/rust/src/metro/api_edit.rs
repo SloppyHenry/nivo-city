@@ -3,7 +3,7 @@
 use super::api_map::told;
 use super::api_site::site_of;
 use super::check::{Finding, check, place};
-use super::doc::{Doc, Hall};
+use super::doc::{Doc, Hall, TRAINS};
 use super::hall::apart;
 use super::line::bad_track;
 use super::mend::headway_step;
@@ -234,6 +234,18 @@ impl MetroNative {
             l.headway = headway_step(l.headway, headway);
         }
         l.cars = (i64::from(l.cars) + cars).clamp(1, i64::from(most)) as u32;
+        true
+    }
+
+    /// The line gets trains of kind `train` (`doc::TRAINS`).
+    #[func]
+    fn line_train(&mut self, id: u32, train: GString) -> bool {
+        let train = train.to_string();
+        let known = TRAINS.contains(&train.as_str());
+        let Some(l) = self.doc.line_mut(id).filter(|_| known) else {
+            return false;
+        };
+        l.train = train;
         true
     }
 

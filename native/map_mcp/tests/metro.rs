@@ -63,8 +63,14 @@ fn three_stations_become_a_line_that_is_saved() {
     assert_eq!(i["lines"][0]["stops"], json!([a, b, d]), "{i}");
     let l = c.ok(
         "metro_line_set",
-        json!({"map": M, "line": i["lines"][0]["id"], "name": "U7", "color": "#FF2FD0", "headway": 150}),
+        json!({"map": M, "line": i["lines"][0]["id"], "name": "U7", "color": "#FF2FD0", "headway": 150, "train": "modern"}),
     );
+    assert_eq!(l["line"]["train"], "modern", "{l}");
+    let e = c.err(
+        "metro_line_set",
+        json!({"map": M, "line": i["lines"][0]["id"], "train": "dampf"}),
+    );
+    assert!(e.contains("nachtlinie"), "{e}");
     assert_eq!(
         (&l["line"]["name"], &l["line"]["color"]),
         (&json!("U7"), &json!("ff2fd0")),

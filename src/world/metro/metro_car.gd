@@ -48,9 +48,11 @@ func set_signs(signs: Material) -> void:
 		_sign(mi, signs)
 
 
-## Picture of the LED ceiling.
-func set_mood(mood: int) -> void:
+## Picture of the LED ceiling, [param fade] 0 to 1 on the way from [param before] to [param mood].
+func set_mood(mood: int, before: int, fade: float) -> void:
 	_near[0].set_instance_shader_parameter(&"mood", mood)
+	_near[0].set_instance_shader_parameter(&"before", before)
+	_near[0].set_instance_shader_parameter(&"fade", fade)
 
 
 ## Doors on both sides of the model, 0 closed to 1 open.

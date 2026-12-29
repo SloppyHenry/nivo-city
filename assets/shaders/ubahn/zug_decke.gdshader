@@ -3,7 +3,10 @@ render_mode unshaded, shadows_disabled;
 // LED ceiling of the modern train. UV.x = metres along the train / 8, UV.y = 0..1 across.
 // Sheet zug_led_decke.png: 8 strips of 512 x 64 LED. Every movement ends after 60 s, so TIME may wrap at 3600.
 uniform sampler2D sheet : source_color, filter_nearest, repeat_enable;
-instance uniform int mood : hint_range(0, 3) = 0; // 0 stars, 1 skyline, 2 water, 3 waves
+// 0 stars, 1 skyline, 2 water, 3 waves; `fade` goes from picture `before` (0) to `mood` (1).
+instance uniform int mood : hint_range(0, 3), instance_index(9) = 0;
+instance uniform int before : hint_range(0, 3), instance_index(10) = 0;
+instance uniform float fade : hint_range(0.0, 1.0), instance_index(11) = 1.0;
 uniform float brightness = 1.0;
 const vec2 LED = vec2(512.0, 64.0);
 
@@ -22,12 +25,9 @@ float noise(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-void fragment() {
-	float t = mod(TIME, 60.0) / 60.0;
-	vec2 raw = vec2(UV.x * 512.0, clamp(UV.y, 0.0, 0.9999) * 64.0);
-	vec2 p = floor(raw);
+vec3 picture(int which, vec2 p, float t) {
 	vec3 f;
-	if (mood == 0) {
+	if (which == 0) {
 		f = led(0.0, p).rgb;
 		vec4 s = led(1.0, p);
 		float z = noise(vec2(mod(p.x, 512.0), p.y));
@@ -45,13 +45,13 @@ void fragment() {
 				}
 			}
 		}
-	} else if (mood == 1) {
+	} else if (which == 1) {
 		f = led(0.0, p + vec2(200.0, 0.0)).rgb * 0.9;
 		vec4 a = strip(2.0, p, -512.0 * t);
 		f = mix(f, a.rgb, a.a);
 		a = strip(3.0, p, -1024.0 * t);
 		f = mix(f, a.rgb, a.a);
-	} else if (mood == 2) {
+	} else if (which == 2) {
 		float w = sin(TAU * (p.x / 128.0 + t * 6.0)) * 2.0;
 		f = led(4.0, p + vec2(0.0, 0.0)).rgb;
 		float n = min(strip(5.0, p + vec2(0.0, floor(w)), 256.0 * t).a, strip(5.0, p + vec2(37.0, 29.0), -256.0 * t).a);
@@ -67,6 +67,17 @@ void fragment() {
 		h = u.x + 0.35 * u.y + 0.3 * h - t;
 		h = floor(fract(h) * 32.0) / 32.0;
 		f = texelFetch(sheet, ivec2(int(h * 256.0), 460), 0).rgb;
+	}
+	return f;
+}
+
+void fragment() {
+	float t = mod(TIME, 60.0) / 60.0;
+	vec2 raw = vec2(UV.x * 512.0, clamp(UV.y, 0.0, 0.9999) * 64.0);
+	vec2 p = floor(raw);
+	vec3 f = picture(mood, p, t);
+	if (fade < 1.0) {
+		f = mix(picture(before, p, t), f, fade);
 	}
 	// single LED dots, only from close up; from afar they melt into the mean brightness
 	vec2 e = fract(raw) - 0.5;

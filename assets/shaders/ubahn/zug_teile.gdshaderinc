@@ -7,18 +7,20 @@ const float TILT = 0.61;
 const vec2 HINGE = vec2(1.17, 2.49);
 const vec2 LEVER = vec2(1.70, -6.85);
 
+// All materials of a car share its instance values, so each one has a fixed place: here 0-7,
+// neon 8, LED ceiling 9-11.
 /// Doors left and right, 0 closed to 1 open.
-instance uniform vec2 doors = vec2(0.0);
+instance uniform vec2 doors : instance_index(0) = vec2(0.0);
 /// Sashes, 0 closed to 1 tilted: left 0-3, right 0-3, then left 4 and 5, right 4 and 5.
-instance uniform vec4 sashes_left = vec4(0.0);
-instance uniform vec4 sashes_right = vec4(0.0);
-instance uniform vec4 sashes_rest = vec4(0.0);
+instance uniform vec4 sashes_left : instance_index(1) = vec4(0.0);
+instance uniform vec4 sashes_right : instance_index(2) = vec4(0.0);
+instance uniform vec4 sashes_rest : instance_index(3) = vec4(0.0);
 /// Levers of the cab: power and brake (rad).
-instance uniform vec2 levers = vec2(0.0);
+instance uniform vec2 levers : instance_index(4) = vec2(0.0);
 /// Bellows: place of the next car's end seen from this one (rows of the matrix).
-instance uniform vec4 next_x = vec4(1.0, 0.0, 0.0, 0.0);
-instance uniform vec4 next_y = vec4(0.0, 1.0, 0.0, 0.0);
-instance uniform vec4 next_z = vec4(0.0, 0.0, 1.0, 0.0);
+instance uniform vec4 next_x : instance_index(5) = vec4(1.0, 0.0, 0.0, 0.0);
+instance uniform vec4 next_y : instance_index(6) = vec4(0.0, 1.0, 0.0, 0.0);
+instance uniform vec4 next_z : instance_index(7) = vec4(0.0, 0.0, 1.0, 0.0);
 
 vec2 turned(vec2 p, float a) {
 	float s = sin(a);

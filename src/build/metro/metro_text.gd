@@ -57,6 +57,12 @@ static func headway(seconds: float) -> String:
 	return "%d min" % (s / 60) if s % 60 == 0 else "%d:%02d min" % [s / 60, s % 60]
 
 
+## Name of the kind of trains [param kind] of the map.
+static func train(kind: String) -> String:
+	var names := {"nachtlinie": "Nachtlinie", "modern": "Modern"}
+	return names.get(MetroStock.kind_of(kind), "Standard")
+
+
 static func findings(list: Array[Dictionary]) -> String:
 	var errors := list.filter(func(f: Dictionary) -> bool: return bool(f["error"])).size()
 	if list.is_empty():

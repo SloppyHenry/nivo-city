@@ -164,8 +164,7 @@ func _add_line(d: Dictionary, json: String) -> void:
 		return
 	line.name = str(d.get("name", ""))
 	line.color = Color.from_string("#" + str(d.get("farbe", "")), NeonPalette.NEON_CYAN)
-	var kind := str(d.get("zug", ""))
-	line.kind = kind if kind in MetroStock.KINDS else MetroStock.KINDS[0]
+	line.kind = MetroStock.kind_of(str(d.get("zug", "")))
 	line.cars = int(d.get("wagen", 1))
 	line.stops.assign((d["halte"] as Array).map(func(v: Variant) -> int: return int(v)))
 	line.trains = line.native.call(&"train_count")

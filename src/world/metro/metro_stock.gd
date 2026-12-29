@@ -32,6 +32,11 @@ static var _meshes: Dictionary[String, ArrayMesh] = {}
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 
 
+## Kind of trains for what the map says; everything unknown is the standard one.
+static func kind_of(name: String) -> String:
+	return name if name in KINDS else KINDS[0]
+
+
 ## Mesh of [param part] of a car of [param kind].
 static func mesh(kind: String, car: String, part: String) -> ArrayMesh:
 	var key := "%s/%s/%s" % [kind, car, part]
