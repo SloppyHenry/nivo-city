@@ -85,8 +85,13 @@ func _write(at: Transform3D, both: PackedStringArray) -> void:
 func _show_names() -> void:
 	for i: int in _labels.size():
 		var label := _labels[i]
-		label.text = StreetNames.display(_names[i][0], _names[i][1]).to_upper()
+		label.text = lettering(StreetNames.display(_names[i][0], _names[i][1]))
 		label.pixel_size = letter_size(label.font, label.text)
+
+
+## [param text] in capital letters; there is none for the German sharp s.
+static func lettering(text: String) -> String:
+	return text.replace("ß", "ss").to_upper()
 
 
 ## Size of a font pixel (m) with which [param text] fits on the plate.

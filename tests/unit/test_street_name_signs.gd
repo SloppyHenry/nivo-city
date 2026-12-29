@@ -33,7 +33,25 @@ func test_the_model_has_an_empty_plate() -> void:
 		for s: int in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(s)
 			assert_false(mat.resource_name == "vx_neon_22e7ff", "letters in %s" % mi.name)
+			if mat.resource_name == "vx_1a2a50" and mi.name == "strassenschild":
+				var size := mi.mesh.get_aabb().size.x * 0.55
+				assert_almost_eq(_front(mi.mesh.surface_get_arrays(s)), size, 0.01, "no holes")
 	node.free()
+
+
+## Area (m²) of the triangles that face +Z.
+static func _front(arrays: Array) -> float:
+	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var out := 0.0
+	for i: int in range(0, index.size(), 3):
+		var a := at[index[i]]
+		out += maxf(0.0, (at[index[i + 2]] - a).cross(at[index[i + 1]] - a).z) * 0.5
+	return out
+
+
+func test_capital_letters_have_no_sharp_s() -> void:
+	assert_eq(StreetNameSigns.lettering("Hafenstraße"), "HAFENSTRASSE")
 
 
 func test_every_sign_shows_its_own_street() -> void:

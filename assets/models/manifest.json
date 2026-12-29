@@ -16114,7 +16114,7 @@
     "strasse/strassenschild.glb": {
       "file": "strassenschild.glb",
       "group": "strasse",
-      "sha256": "08021e92176f10c6d867872c81759e7f7b9b95d37370ddbbb201cb51103e7aef",
+      "sha256": "5e1c0feeb6a21ab718ce17de5cbb817ef386a4f60aa2ca1f097862a66eacfd23",
       "source_package": "neonpixel-strassenmoebel"
     },
     "strasse/telefonzelle.glb": {
