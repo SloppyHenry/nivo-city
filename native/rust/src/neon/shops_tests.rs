@@ -1,8 +1,9 @@
 use super::config::Motif;
-use super::depth::Side;
+use super::depth::{Side, Tri};
 use super::letters::Letters;
 use super::plan::Frame;
 use super::shops::{Hanger, Shop, Signs};
+use super::sign_place::{before_far, room};
 use super::spots::{Kind, Spot};
 
 fn letters() -> Letters {
@@ -145,4 +146,64 @@ fn every_letter_of_every_name_is_in_the_atlas() {
             assert!(t.chars().all(|c| l.glyphs.contains_key(&c)), "{t}");
         }
     }
+}
+
+/// Rectangle facing the street, `out` m in front of the origin.
+fn wall(u: [f32; 2], y: [f32; 2], out: f32) -> [Tri; 2] {
+    let p = |a: usize, b: usize| [u[a], y[b], -out];
+    [[p(0, 0), p(1, 0), p(1, 1)], [p(0, 0), p(1, 1), p(0, 1)]].map(|p| Tri { p, energy: 0.0 })
+}
+
+#[test]
+fn the_sign_above_the_door_keeps_clear_of_ledges() {
+    let letters = Some([-1.0, 1.0, 3.0, 3.9, 5.2]);
+    let house = |ledge: f32| -> Vec<Tri> {
+        wall([-4.0, 4.0], [0.0, 9.0], 5.0)
+            .into_iter()
+            .chain(wall([2.0, 3.0], [3.0, 4.0], ledge))
+            .collect()
+    };
+    let free = room(&house(5.0), letters, &[]).unwrap();
+    assert_eq!((free.u, free.out), ([-4.0, 4.0], 5.2));
+    let shallow = room(&house(5.6), letters, &[]).unwrap();
+    assert_eq!(
+        (shallow.u[0], shallow.out),
+        (-4.0, 5.2),
+        "room enough beside it"
+    );
+    assert!(shallow.u[1] <= 2.0);
+    let narrow = Some([1.0, 1.8, 3.0, 3.9, 5.2]);
+    let both: Vec<Tri> = (house(5.6).into_iter())
+        .chain(wall([-1.0, 0.0], [3.0, 4.0], 7.0))
+        .collect();
+    let forward = room(&both, narrow, &[]).unwrap();
+    assert!(
+        (forward.out - 5.6).abs() < 1e-3,
+        "in front of the shallow ledge"
+    );
+    assert!(forward.u[0] >= 0.0 && forward.u[1] >= 3.9);
+}
+
+#[test]
+fn the_sign_above_the_door_stays_in_front_of_the_far_stage() {
+    let near = wall([-4.0, 4.0], [0.0, 9.0], 5.0);
+    let door = room(&near, Some([-1.0, 1.0, 3.0, 3.9, 5.1]), &[]).unwrap();
+    let out = |far: f32| before_far(door, &wall([-4.0, 4.0], [0.0, 9.0], far)).out;
+    assert_eq!((out(4.8), out(9.0)), (5.1, 5.1));
+    assert!((out(5.5) - 5.5).abs() < 1e-3);
+}
+
+#[test]
+fn a_low_kiosk_carries_the_sign_at_its_upper_edge() {
+    let door = room(&wall([-1.75, 1.75], [0.0, 2.75], 2.1), None, &[]).unwrap();
+    assert!((door.out - 2.1).abs() < 1e-3 && (door.y[1] - 2.75).abs() < 1e-3);
+}
+
+#[test]
+fn a_tree_far_in_front_does_not_pull_the_sign_off_the_wall() {
+    let garden: Vec<Tri> = (wall([-4.0, 4.0], [0.0, 9.0], 5.0).into_iter())
+        .chain(wall([0.0, 0.75], [0.0, 5.0], 12.0))
+        .collect();
+    let door = room(&garden, Some([-1.0, 1.0, 3.0, 3.9, 5.2]), &[]).unwrap();
+    assert!((door.out - 5.2).abs() < 1e-3);
 }

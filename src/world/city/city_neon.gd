@@ -141,8 +141,12 @@ static func _plan(houses: Array[GlbPlacement], config: String) -> Dictionary:
 	)
 
 
-## Places for neon on [param mesh] (near stage), see `NeonModelNative.spots`.
-static func bake(mesh: ArrayMesh) -> PackedFloat32Array:
+## Places for neon on [param mesh] (near stage), see `NeonModelNative.spots`; for a shop also
+## the room above the door, in front of its [param far] stage as well; [param lettering] as in
+## [method BuildingAssets.lettering].
+static func bake(
+	mesh: ArrayMesh, shop := false, lettering := AABB(), far: Mesh = null
+) -> PackedFloat32Array:
 	var native: RefCounted = ClassDB.instantiate(&"NeonModelNative")
 	if native == null:
 		return PackedFloat32Array()
@@ -164,7 +168,8 @@ static func bake(mesh: ArrayMesh) -> PackedFloat32Array:
 			colors,
 			energy
 		)
-	return native.call(&"spots")
+	var faces := far.get_faces() if shop and far != null else PackedVector3Array()
+	return native.call(&"spots", shop, lettering, faces)
 
 
 ## The names under "colors" in the config stand in the order of [constant NeonPalette.NEON_COLORS].

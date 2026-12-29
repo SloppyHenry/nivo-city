@@ -51,8 +51,9 @@ static func _is_copy(node: Node) -> bool:
 	return String(node.name).contains("_kopie")
 
 
-## An upright sign and the line above the door in one mesh: only the line counts.
+## An upright sign and the line above the door in one mesh: only the line counts. A single
+## word in large letters is far wider than high and stays whole.
 static func _lowest_line(box: AABB) -> AABB:
-	if box.size.y > LINE_M * 2.0:
+	if box.size.y > LINE_M * 2.0 and box.size.x < box.size.y * 2.0:
 		box.size.y = LINE_M * 0.5
 	return box

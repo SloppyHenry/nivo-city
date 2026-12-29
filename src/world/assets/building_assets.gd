@@ -261,7 +261,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	out.anchor = GlbMeta.anchor(root)
 	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
 	out.cores = HouseOccluder.bake(out.meshes.near, shut, out.far)
-	out.neon = CityNeon.bake(out.meshes.near)
+	out.neon = CityNeon.bake(out.meshes.near, ShopLettering.goes(key), out.lettering, out.far)
 	# Last, so that all measures above come from the model alone.
 	if not CornerStones.of(key).is_empty():
 		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key))

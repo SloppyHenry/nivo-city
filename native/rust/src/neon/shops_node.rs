@@ -7,7 +7,7 @@ use super::letters::Letters;
 use super::lists;
 use super::plan::{Frame, Item};
 use super::shops::{Hanger, Shop, Signs};
-use super::{plain, read_spots};
+use super::{letter_box, plain, read_spots};
 
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
@@ -47,7 +47,6 @@ impl ShopSignsNative {
         spots: PackedFloat32Array,
         foot: Rect2,
     ) {
-        let (lo, hi) = (lettering.position, lettering.end());
         let end = foot.end();
         let shop = Shop {
             id: &id.to_string(),
@@ -60,7 +59,7 @@ impl ShopSignsNative {
                     plain(place.basis.col_c()),
                 ],
             },
-            lettering: (hi.x > lo.x).then_some([lo.x, hi.x, lo.y, hi.y, -lo.z]),
+            lettering: letter_box(lettering),
             spots: read_spots(spots.as_slice()),
             foot: [foot.position.x, end.x, foot.position.y, end.y],
         };
