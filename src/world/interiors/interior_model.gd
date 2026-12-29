@@ -151,7 +151,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
-	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
+	if stair_levels() > 0 and not room_meta["dach_offen"]:  # lid: no stairs onto the roof
 		faces.append_array(InteriorRooms.lid(bounds, _rooms, (_levels - 1) * floor_height))
 	# Shell of this floor for drawing while the figure is inside (the city shell
 	# is off then). Not in instances, there it is already in [visual].
@@ -243,6 +243,7 @@ func _read_meta(ex: Dictionary) -> void:
 		"hoehe_raum_m": float(ex.get("hoehe_raum_m", 2.6)),
 		"boden_hoehe_m": float(ex.get("boden_hoehe_m", 0.05)),
 		"wand_slots": _json(ex, "wand_slots_json"),
+		"dach_offen": bool(ex.get("dach_offen", false)),  # a ruin: one climbs out at the top
 		"lichtrollen": _json(ex, "lichtrollen"),
 	}
 	var rooms: Variant = _json(ex, "raeume")
