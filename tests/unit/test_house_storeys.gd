@@ -10,6 +10,7 @@ const OPEN: Array[String] = [
 	"altstadt/eckhaus_90",
 	"altstadt/haus_durchfahrt",
 	"altstadt/haus_erker",
+	"altstadt/haus_erker_wohnen",
 	"altstadt/haus_fachwerk",
 	"altstadt/haus_hoch",
 	"altstadt/haus_mansard",

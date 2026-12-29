@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 
 OUT = Path("assets/textures/facades/tiles.json")
+# The version of a shop house without a shop looks the same above the ground floor.
+HOME = "_wohnen"
 # Doors, shutters and carpets: painted wood and cloth, no wall.
 PLAIN = {"vx_46605e", "vx_6a5040", "vx_9c7650", "vx_522636", "vx_5a2a3a", "vx_52341f", "vx_5a3a24"}
 SKIP = ("_innen", "_moebel", "_fern", "_mitte", "_schnee")
@@ -380,7 +382,7 @@ def choose(key: str, sizes: dict) -> dict:
         if "class:" + kind in fixed:
             return fixed["class:" + kind]
         tiles = style.get(kind, [""])
-        return tiles[zlib.crc32(f"{key}|{kind}".encode()) % len(tiles)]
+        return tiles[zlib.crc32(f"{key.removesuffix(HOME)}|{kind}".encode()) % len(tiles)]
 
     for name, (walls, slopes, tops, low, _) in sizes.items():
         if name in fixed:

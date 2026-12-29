@@ -48,6 +48,13 @@
 			0.45
 		]
 	},
+	"altstadt/haus_erker_wohnen": {
+		"hell": [
+			0.74,
+			0.48,
+			0.45
+		]
+	},
 	"altstadt/haus_fachwerk": {
 		"hell": [
 			0.56,

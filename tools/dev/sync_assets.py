@@ -32,6 +32,7 @@ PACKAGE_GROUPS = {
     "nivocity-kino": "freizeit",
     "nivocity-ortsbau-cozy": "ortsbau",
     "neonpixel-altstadt": "altstadt",
+    "neonpixel-altstadt-wohnen": "altstadt",
     "neonpixel-bahnhofsviertel": "bahnhofsviertel",
     "neonpixel-baeume": "baeume",
     "neonpixel-dachbausatz": "dachbausatz",

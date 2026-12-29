@@ -78,6 +78,12 @@
       "sha256": "fe25f46bd1b95c7a95cf2f809bfc1dd2eda2b6c6944243a5c4e2f13019df1b32",
       "source_package": "neonpixel-altstadt-cozy"
     },
+    "altstadt/haus_erker_wohnen.glb": {
+      "file": "haus_erker_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "14f515b3e6291129d7933230da8d10255a38d40c75807833d03f75abbe947048",
+      "source_package": "neonpixel-altstadt-wohnen"
+    },
     "altstadt/haus_fachwerk.glb": {
       "file": "haus_fachwerk.glb",
       "group": "altstadt",

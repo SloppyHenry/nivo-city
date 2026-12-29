@@ -6,6 +6,7 @@
 	"altstadt/haus_buch": {"art":"wohnhaus","ganz":true,"moebel":"laden","tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.37}]},
 	"altstadt/haus_durchfahrt": {"art":"wohnhaus","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":-2.37,"z":-5.25}]},
 	"altstadt/haus_erker": {"art":"wohnhaus","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.87}]},
+	"altstadt/haus_erker_wohnen": {"art":"wohnhaus","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.87}]},
 	"altstadt/haus_fachwerk": {"art":"wohnhaus","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-4.37}]},
 	"altstadt/haus_hoch": {"art":"wohnhaus","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-6.37}]},
 	"altstadt/haus_mansard": {"art":"wohnhaus","ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.37}]},
