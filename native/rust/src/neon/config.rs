@@ -1,6 +1,7 @@
 //! How much neon a house gets: levels, which building group has which level, and the quarters
 //! with their factor and colors (`resources/config/city_neon.json`).
 
+use crate::hausart;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -51,14 +52,25 @@ pub struct Motif {
 }
 
 impl Config {
+    /// Homes keep their tubes but get no advertising, whatever their group has.
     pub fn level(&self, model: &str) -> Level {
         let group = model.split('/').next().unwrap_or("");
-        [model, group, ""]
+        let level = [model, group, ""]
             .iter()
             .find_map(|k| self.houses.get(*k))
             .and_then(|n| self.levels.get(n))
             .copied()
-            .unwrap_or_default()
+            .unwrap_or_default();
+        if hausart::reklame_erlaubt(model) {
+            return level;
+        }
+        Level {
+            blade: 0.0,
+            band: 0.0,
+            board: 0.0,
+            roof: 0.0,
+            ..level
+        }
     }
 
     /// Factor and color indices of an area.

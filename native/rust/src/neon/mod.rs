@@ -9,6 +9,8 @@ mod spots;
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+pub use config::Config;
 use depth::Tri;
 use godot::prelude::*;
 use plan::{House, Item, Model};
