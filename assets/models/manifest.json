@@ -42,11 +42,23 @@
       "sha256": "4b005fbd60ef4075aab02704047d853b9173b3b22cd727d9ffe01b17186eea3f",
       "source_package": "neonpixel-altstadt-cozy"
     },
+    "altstadt/eckhaus_63_wohnen.glb": {
+      "file": "eckhaus_63_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "418dbb3d6672004d0855ff79d0407761c5097696b5fa86974972099a9e217945",
+      "source_package": "neonpixel-altstadt-wohnen"
+    },
     "altstadt/eckhaus_90.glb": {
       "file": "eckhaus_90.glb",
       "group": "altstadt",
       "sha256": "1df4bec9e0b13265cd8b5878154f14cbc68d613d88704ae24c8aae4ed3c469f6",
       "source_package": "neonpixel-altstadt-cozy"
+    },
+    "altstadt/eckhaus_90_wohnen.glb": {
+      "file": "eckhaus_90_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "7815365369785315f0f9b6147128ccbf46344fb2955b257c544ffba5abb1d8a6",
+      "source_package": "neonpixel-altstadt-wohnen"
     },
     "altstadt/haus_baecker.glb": {
       "file": "haus_baecker.glb",
@@ -54,17 +66,35 @@
       "sha256": "8477408974f661c54fb9cdaed26fb5641495364674a6adeb7ef5d75a06511b05",
       "source_package": "neonpixel-altstadt-cozy"
     },
+    "altstadt/haus_baecker_wohnen.glb": {
+      "file": "haus_baecker_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "1fcfb076d978a85f89c7ce4b465d51732cb1584bd71f03ba89ce18a842877b05",
+      "source_package": "neonpixel-altstadt-wohnen"
+    },
     "altstadt/haus_bar.glb": {
       "file": "haus_bar.glb",
       "group": "altstadt",
       "sha256": "24b40bf57367ef0a84c572d46633bfc47c89b2f79bd2d07512b2e40ec4a3107a",
       "source_package": "neonpixel-altstadt-cozy"
     },
+    "altstadt/haus_bar_wohnen.glb": {
+      "file": "haus_bar_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "89caf631647550275768441a3540803df0d5ac6bce58d1c90481b68d6c1a20c9",
+      "source_package": "neonpixel-altstadt-wohnen"
+    },
     "altstadt/haus_buch.glb": {
       "file": "haus_buch.glb",
       "group": "altstadt",
       "sha256": "432a79fbafbaa9236318c13ccd40e99ca128c8b5d877874f0b9dfcf078ae9fda",
       "source_package": "neonpixel-altstadt-cozy"
+    },
+    "altstadt/haus_buch_wohnen.glb": {
+      "file": "haus_buch_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "c8e385947c312aa8ff312fb63ab69f8505458021332c3f0b1a6fe303b4dee821",
+      "source_package": "neonpixel-altstadt-wohnen"
     },
     "altstadt/haus_durchfahrt.glb": {
       "file": "haus_durchfahrt.glb",
@@ -90,17 +120,35 @@
       "sha256": "fd8bc03db8536f96626ac3702fd4a501d585b0fa084dc359dd14da354fc5f737",
       "source_package": "neonpixel-altstadt-cozy"
     },
+    "altstadt/haus_fachwerk_wohnen.glb": {
+      "file": "haus_fachwerk_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "0bc246bf96a2bef70e7d7dad64773b7af00e2631f1e4f07d874b4c81f6d35ea7",
+      "source_package": "neonpixel-altstadt-wohnen"
+    },
     "altstadt/haus_hoch.glb": {
       "file": "haus_hoch.glb",
       "group": "altstadt",
       "sha256": "085b64e3e63f1a09ec149e0e1187106b6011643650695dfdefe501c7d8743e3f",
       "source_package": "neonpixel-altstadt-cozy"
     },
+    "altstadt/haus_hoch_wohnen.glb": {
+      "file": "haus_hoch_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "655133306337ae0529ce9e4b07b68d6b673b4cba8626b8a665ddf3cd56c8e73c",
+      "source_package": "neonpixel-altstadt-wohnen"
+    },
     "altstadt/haus_mansard.glb": {
       "file": "haus_mansard.glb",
       "group": "altstadt",
       "sha256": "a06fbe9fcfc723c32762df4437adafb0c2378085e62a75c3e18d499d973f907c",
       "source_package": "neonpixel-altstadt-cozy"
+    },
+    "altstadt/haus_mansard_wohnen.glb": {
+      "file": "haus_mansard_wohnen.glb",
+      "group": "altstadt",
+      "sha256": "a4490d1ca57a379d0b3e9b5fad2908818e3ddcc807abf8b9b5abae0a81102621",
+      "source_package": "neonpixel-altstadt-wohnen"
     },
     "altstadt/haus_schmal.glb": {
       "file": "haus_schmal.glb",
@@ -281,6 +329,12 @@
       "group": "bahnhofsviertel",
       "sha256": "8c68d4b26070cbd89d9c4874b1128e3c4fb9bd39401ed57650638b0a3628e903",
       "source_package": "neonpixel-bahnhofsviertel-cozy"
+    },
+    "bahnhofsviertel/pfandhaus_wohnen.glb": {
+      "file": "pfandhaus_wohnen.glb",
+      "group": "bahnhofsviertel",
+      "sha256": "f2a4c029fea8a770b3c226552a91884cbf1792786db2f08f01485464cfcc278b",
+      "source_package": "neonpixel-bahnhofsviertel-wohnen"
     },
     "bahnhofsviertel/spielhalle.glb": {
       "file": "spielhalle.glb",
@@ -1392,11 +1446,23 @@
       "sha256": "b017f4c6f16044e876cb755afc3849b78c6731e8b6f0cbd08f514e14770e6579",
       "source_package": "neonpixel-chinatown-cozy"
     },
+    "chinatown/dimsum_wohnen.glb": {
+      "file": "dimsum_wohnen.glb",
+      "group": "chinatown",
+      "sha256": "447a89d1d51cd0fff425b0254ed0f1d1494a58afdde578d5d102a125d0c00048",
+      "source_package": "neonpixel-chinatown-wohnen"
+    },
     "chinatown/kraeuterladen.glb": {
       "file": "kraeuterladen.glb",
       "group": "chinatown",
       "sha256": "424a6f3fe3ba9e94151e129b12dbde2022cc3771bbd609811d1d8467170bb337",
       "source_package": "neonpixel-chinatown-cozy"
+    },
+    "chinatown/kraeuterladen_wohnen.glb": {
+      "file": "kraeuterladen_wohnen.glb",
+      "group": "chinatown",
+      "sha256": "61ed44d75bba5b410ce853c56138c773904e556e131baed8dae71b2d030ab319",
+      "source_package": "neonpixel-chinatown-wohnen"
     },
     "chinatown/laternenkette.glb": {
       "file": "laternenkette.glb",
@@ -1434,11 +1500,23 @@
       "sha256": "dc7a7f3b30139548d95476c9362b00fcbdc30a12ba9657a83d4fdea8a7b5bd9c",
       "source_package": "neonpixel-chinatown-cozy"
     },
+    "chinatown/teehaus_wohnen.glb": {
+      "file": "teehaus_wohnen.glb",
+      "group": "chinatown",
+      "sha256": "0ce0183dc0b4950b3e9f213bd2f5b9e58e3cb768b0248553a74c492556f5fd67",
+      "source_package": "neonpixel-chinatown-wohnen"
+    },
     "chinatown/wohnhaus_schilder.glb": {
       "file": "wohnhaus_schilder.glb",
       "group": "chinatown",
       "sha256": "a76dbedd4104ca4928a10e39e23b6fe61821547b37193817322a61523b844240",
       "source_package": "neonpixel-chinatown-cozy"
+    },
+    "chinatown/wohnhaus_schilder_wohnen.glb": {
+      "file": "wohnhaus_schilder_wohnen.glb",
+      "group": "chinatown",
+      "sha256": "09011be6d7b12b5ea75a246f712862ef8461548fb9fc5bd6353b82a4bfd7a01d",
+      "source_package": "neonpixel-chinatown-wohnen"
     },
     "dachbausatz/antennenwald.glb": {
       "file": "antennenwald.glb",
@@ -2615,6 +2693,12 @@
       "group": "haeuser",
       "sha256": "b97e0bf33ce0bda7273026650885c07a5f4de76d03356ce79b2c47294c544cf6",
       "source_package": "neonpixel-haeuser-cozy"
+    },
+    "haeuser/stadthaus_laden_wohnen.glb": {
+      "file": "stadthaus_laden_wohnen.glb",
+      "group": "haeuser",
+      "sha256": "b063ef3023ca37f00ac0577a46fc9f7f0dfccf5c5b8951d42bf9fdc02745c2e6",
+      "source_package": "neonpixel-haeuser-wohnen"
     },
     "haeuser/stadthaus_wohnen.glb": {
       "file": "stadthaus_wohnen.glb",
@@ -10926,6 +11010,12 @@
       "sha256": "0da734b8ca3b9441a707a7d95ec801f52f9576a99d5642ed14efdd5684f693e1",
       "source_package": "neonpixel-koreatown-cozy"
     },
+    "koreatown/bbq_wohnen.glb": {
+      "file": "bbq_wohnen.glb",
+      "group": "koreatown",
+      "sha256": "0ee10d021522fb611e5c255c8f80db2733666c74db405c0d388cd34ffcd48993",
+      "source_package": "neonpixel-koreatown-wohnen"
+    },
     "koreatown/hanok_tor.glb": {
       "file": "hanok_tor.glb",
       "group": "koreatown",
@@ -10937,6 +11027,12 @@
       "group": "koreatown",
       "sha256": "febffcea2c6f3917f3d31016ffd0e6f05e8f9b046dab3d20465504991d58ae22",
       "source_package": "neonpixel-koreatown-cozy"
+    },
+    "koreatown/kosmetik_wohnen.glb": {
+      "file": "kosmetik_wohnen.glb",
+      "group": "koreatown",
+      "sha256": "6c7633d524b24150fffddb5cec05ddb1aa5e8e7cdcbdffc17556a55b6ea71a82",
+      "source_package": "neonpixel-koreatown-wohnen"
     },
     "koreatown/noraebang.glb": {
       "file": "noraebang.glb",
@@ -11058,6 +11154,12 @@
       "sha256": "53d9d15abcf12b6fd593d5b7f4b800b14d95b9bf8777c25b68fb86870af9d4d3",
       "source_package": "neonpixel-kulturmeile-cozy"
     },
+    "kulturmeile/plattenladen_wohnen.glb": {
+      "file": "plattenladen_wohnen.glb",
+      "group": "kulturmeile",
+      "sha256": "44745ad87633e480c12c1c3b595d23d3c52db5fd919b415f5c870a06a9702f01",
+      "source_package": "neonpixel-kulturmeile-wohnen"
+    },
     "kulturmeile/rathaus_klein.glb": {
       "file": "rathaus_klein.glb",
       "group": "kulturmeile",
@@ -11136,11 +11238,23 @@
       "sha256": "b90dbfb00f4f1dade69a1ed082831041447ab704d45d5ae98e0b3dc0f33c2f1f",
       "source_package": "neonpixel-little-italy-cozy"
     },
+    "little_italy/pizzeria_wohnen.glb": {
+      "file": "pizzeria_wohnen.glb",
+      "group": "little_italy",
+      "sha256": "2338188669890b98bd03d26e346617434ee3973a651fbe7b73be154b6fb28f91",
+      "source_package": "neonpixel-little-italy-wohnen"
+    },
     "little_italy/tenement_breit.glb": {
       "file": "tenement_breit.glb",
       "group": "little_italy",
       "sha256": "238a2e502deb7a163c7575622ede9d4e18dad2c40b491783dc87849c3c73b0bb",
       "source_package": "neonpixel-little-italy-cozy"
+    },
+    "little_italy/tenement_breit_wohnen.glb": {
+      "file": "tenement_breit_wohnen.glb",
+      "group": "little_italy",
+      "sha256": "5ff16f5ba762c510e461ef9c0a31922f5865b150ecdd9e5c01d0ae772c07e9e7",
+      "source_package": "neonpixel-little-italy-wohnen"
     },
     "little_italy/tenement_eck.glb": {
       "file": "tenement_eck.glb",
@@ -11148,17 +11262,35 @@
       "sha256": "31f11987b8bed92b8026b6697c258e9b506dda3577f100f0bf051d8beed89399",
       "source_package": "neonpixel-little-italy-cozy"
     },
+    "little_italy/tenement_eck_wohnen.glb": {
+      "file": "tenement_eck_wohnen.glb",
+      "group": "little_italy",
+      "sha256": "893446dc5c7ce00f4e46cf27bf6ece4be19ca974beb7e6fed2e1de1e316efaea",
+      "source_package": "neonpixel-little-italy-wohnen"
+    },
     "little_italy/tenement_schmal.glb": {
       "file": "tenement_schmal.glb",
       "group": "little_italy",
       "sha256": "168153c784c3a6d98acd98806cfbf025c799c406f57fdf25ca3dca608c806f20",
       "source_package": "neonpixel-little-italy-cozy"
     },
+    "little_italy/tenement_schmal_wohnen.glb": {
+      "file": "tenement_schmal_wohnen.glb",
+      "group": "little_italy",
+      "sha256": "0cdb2ad0fab128c7dda60ea48995c4293574bf13b3b60db7c75e637b5ae59a70",
+      "source_package": "neonpixel-little-italy-wohnen"
+    },
     "little_italy/trattoria.glb": {
       "file": "trattoria.glb",
       "group": "little_italy",
       "sha256": "441808933366538938dfcc14e848ddb0cb6ecea647640a475daef9b0eb02bf91",
       "source_package": "neonpixel-little-italy-cozy"
+    },
+    "little_italy/trattoria_wohnen.glb": {
+      "file": "trattoria_wohnen.glb",
+      "group": "little_italy",
+      "sha256": "23895d75f845f75ac3106c4e4fc0c361079b56dcc75c63c5efaa36c71475096e",
+      "source_package": "neonpixel-little-italy-wohnen"
     },
     "menschen/anwalt.glb": {
       "file": "anwalt.glb",
@@ -15894,6 +16026,12 @@
       "group": "stadtbauten",
       "sha256": "7cbc0cfbd62eb961bb0a2645a7a29f4f372b39397e5ed95d1ab7c7a17e5fa231",
       "source_package": "neonpixel-stadtbauten-cozy"
+    },
+    "stadtbauten/gruenderzeit_wohnen.glb": {
+      "file": "gruenderzeit_wohnen.glb",
+      "group": "stadtbauten",
+      "sha256": "31e32137916f9ed3945e2c99bbdd30ede92dde545ae112a366ca32915b6dbd82",
+      "source_package": "neonpixel-stadtbauten-wohnen"
     },
     "stadtbauten/halle_kuehl.glb": {
       "file": "halle_kuehl.glb",

@@ -29,14 +29,18 @@ use crate::interior::wohnung::{self, Adresse};
 
 /// Houses whose rooms are open. Opening one sends the furniture of its owners into their storage,
 /// so no tool adds to this list and no new model gets in by itself: every house is a decision.
-pub const FREIGEGEBEN: [&str; 12] = [
+pub const FREIGEGEBEN: [&str; 16] = [
     "altstadt/eckhaus_90",
+    "altstadt/eckhaus_90_wohnen",
     "altstadt/haus_durchfahrt",
     "altstadt/haus_erker",
     "altstadt/haus_erker_wohnen",
     "altstadt/haus_fachwerk",
+    "altstadt/haus_fachwerk_wohnen",
     "altstadt/haus_hoch",
+    "altstadt/haus_hoch_wohnen",
     "altstadt/haus_mansard",
+    "altstadt/haus_mansard_wohnen",
     "altstadt/haus_schmal",
     "hinterhoefe/hinterhaus",
     "villen/villa_artdeco",

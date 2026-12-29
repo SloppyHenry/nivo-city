@@ -373,7 +373,8 @@ def colour_class(name: str, group: str) -> str:
 def choose(key: str, sizes: dict) -> dict:
     group = key.split("/")[0]
     style = STYLES[group]
-    fixed = FIXED.get(group + "/", {}) | FIXED.get(key, {})
+    shop = key.removesuffix(HOME) if Path(f"assets/models/{key.removesuffix(HOME)}.glb").exists() else key
+    fixed = FIXED.get(group + "/", {}) | FIXED.get(shop, {})
     total = sum(sum(e[:3]) for e in sizes.values()) or 1.0
     top = max((e[4] for e in sizes.values()), default=1.0)
     out = {}
@@ -382,7 +383,7 @@ def choose(key: str, sizes: dict) -> dict:
         if "class:" + kind in fixed:
             return fixed["class:" + kind]
         tiles = style.get(kind, [""])
-        return tiles[zlib.crc32(f"{key.removesuffix(HOME)}|{kind}".encode()) % len(tiles)]
+        return tiles[zlib.crc32(f"{shop}|{kind}".encode()) % len(tiles)]
 
     for name, (walls, slopes, tops, low, _) in sizes.items():
         if name in fixed:
