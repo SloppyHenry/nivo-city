@@ -99,7 +99,7 @@ static func plain() -> StandardMaterial3D:
 	if _plain == null:
 		_plain = StandardMaterial3D.new()
 		_plain.vertex_color_use_as_albedo = true
-		_plain.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_plain.cull_mode = BaseMaterial3D.CULL_BACK
 		_plain.roughness = 0.9
 	return _plain
 
