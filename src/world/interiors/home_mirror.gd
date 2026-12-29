@@ -103,7 +103,15 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var main := get_viewport().get_camera_3d()
-	var on := main != null and update_camera(main.global_position)
+	var box := (
+		global_transform
+		* AABB(Vector3(-glass.x, -glass.y, 0.0) * 0.5, Vector3(glass.x, glass.y, 0.0))
+	)
+	var on := (
+		main != null
+		and HomeWindow.in_frustum(box, main.get_frustum())
+		and update_camera(main.global_position)
+	)
 	_view.render_target_update_mode = (
 		SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	)

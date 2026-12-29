@@ -24,6 +24,8 @@ var _shell_node: Node3D = null
 var _ceiling_node: Node3D = null
 var _floor_node: Node3D = null
 var _picker: InteriorLightPicker = null
+## Hides the city behind the walls while the figure is inside.
+var _walls: RoomOccluder = null
 ## Stands in a house of the city that still looks closed from outside.
 var _walk_in := false
 
@@ -80,6 +82,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	_add_lights(data["lichter"], furnished)
 	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
 	InteriorLeaves.hang(m, current_floor, _floor_node)
+	_walls = RoomOccluder.hang(data.get("waende", PackedVector3Array()), _floor_node)
 	add_child(_floor_node)
 	_place_lifts()
 	_open_house()
@@ -153,7 +156,10 @@ func show_shell(on: bool) -> void:
 ## From inside one looks out through the windows, so the house hides nothing. From outside only
 ## the interior shows, through open doors: its parts are drawn, whatever the house hides.
 func _open_house() -> void:
-	if model != null and (shell_shown or not _walk_in):
+	var inside := shell_shown or not _walk_in
+	if _walls != null:
+		_walls.visible = inside
+	if model != null and inside:
 		HouseOccluder.open(self, transform * model.bounds)
 	else:
 		HouseOccluder.close(self)
@@ -164,6 +170,7 @@ func _open_house() -> void:
 func set_ceiling_visible(on: bool) -> void:
 	if _ceiling_node != null:
 		_ceiling_node.visible = on
+		_walls.visible = on and (shell_shown or not _walk_in)  # the editor looks in through them
 
 
 func floor_node() -> Node3D:

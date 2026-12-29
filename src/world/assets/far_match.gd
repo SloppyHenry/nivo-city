@@ -53,7 +53,10 @@ static func stage(key: String, near: ArrayMesh, mid: ArrayMesh, far: Mesh) -> Me
 	if AirportModels.has_no_far(key):
 		return close
 	var out := apply(key, close, far)
-	return out if out == close or not out is ArrayMesh else MeshLods.auto(out as ArrayMesh)
+	if out == close or not out is ArrayMesh:
+		return out
+	var steps := MeshStages.PLANT if BuildingBatch.is_plant(key) else MeshStages.FAR
+	return MeshLods.auto(out as ArrayMesh, steps)
 
 
 ## Copy of [param far] whose colors and emission are scaled per channel by [param gain].

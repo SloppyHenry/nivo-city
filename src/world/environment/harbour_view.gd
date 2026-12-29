@@ -102,7 +102,7 @@ func _add(
 	inst.mesh = mesh
 	inst.material_override = mat
 	if snow:
-		mat.next_pass = RoadTextures.snow_pass()
+		SnowLayer.put_on(mat)
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
 

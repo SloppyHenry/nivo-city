@@ -99,3 +99,16 @@ func test_far_stage_without_index_gets_stages() -> void:
 		if want[i].distance_to((b[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index[i]]) > 0.001:
 			far_off += 1
 	assert_true(far_off == 0, "corners in place: %d moved" % far_off)
+
+
+## Voxel houses need stages between all their steps and a bare box, or a street a kilometre away
+## costs as much as the one in front of the camera.
+func test_far_houses_thin_out_with_the_distance() -> void:
+	for key: String in ["altstadt/haus_hoch", "stadtbauten/gruenderzeit"]:
+		var data := RenderingServer.mesh_get_surface(BuildingAssets.far_mesh(key).get_rid(), 0)
+		var wide := 2 if int(data["vertex_count"]) <= 65536 else 4
+		var least := int(data["index_count"])
+		for stage: Dictionary in data.get("lods", []):
+			if float(stage["edge_length"]) <= 3.01:
+				least = mini(least, (stage["index_data"] as PackedByteArray).size() / wide)
+		assert_true(least < int(data["index_count"]) / 5, "%s: %d" % [key, least])
