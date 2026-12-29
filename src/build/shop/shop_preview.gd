@@ -49,10 +49,10 @@ func _ready() -> void:
 
 ## Shows the shop of [param edit]; [param side] "" = the whole front.
 func show_shop(edit: ShopEdit, side: String) -> void:
-	_model.mesh = BuildingAssets.near_mesh(edit.key)
+	_model.mesh = BuildingAssets.near_mesh(edit.model())
 	var p := GlbPlacement.new()
 	p.group = edit.key.get_slice("/", 0)
-	p.model = edit.key.get_slice("/", 1)
+	p.model = edit.model().get_slice("/", 1)
 	# The house stands at the origin; what its place decides is written out.
 	p.shop = edit.shop_as_changes()
 	if _signs != null:

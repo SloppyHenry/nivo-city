@@ -8,6 +8,10 @@ signal changed
 
 const FRONT := ShopMotifs.FRONT
 const SIDE := ShopMotifs.SIDE
+## Field that fixes shop or home by hand.
+const KIND := "art"
+const KINDS: Array[String] = ["", HouseKind.SHOP, HouseKind.HOME]
+const KIND_NAMES: Array[String] = ["Nach Lage", "Laden", "Wohnhaus"]
 const COLORS: Array[String] = ["pink", "cyan", "yellow", "green", "orange", "violet"]
 
 var key := ""
@@ -22,7 +26,7 @@ static var _letters := {}
 func open_house(actions: HouseActions, p: GlbPlacement) -> void:
 	_actions = actions
 	house = p
-	key = p.group + "/" + p.model
+	key = HouseKind.stem(p.group + "/" + p.model)
 	changes = p.shop.duplicate(true)
 
 
@@ -38,6 +42,22 @@ func shop() -> Dictionary:
 	if house == null:
 		return HouseKind.shop_of_model(key, changes)
 	return HouseKind.shop(key, house.transform, changes)
+
+
+## Model as it stands: the shop or its home version ([HouseStand]).
+func model() -> String:
+	if house != null:
+		return house.group + "/" + house.model
+	return key + HouseKind.HOME_END if changes.get(KIND) == HouseKind.HOME else key
+
+
+func is_home() -> bool:
+	return model() != key
+
+
+## Shop or home fixed by hand; "" = its place decides.
+func set_kind(kind: String) -> void:
+	_store(KIND, null if kind.is_empty() else kind)
 
 
 ## Sign on [param side] or {} while it is switched off.
@@ -116,7 +136,7 @@ func _store(field: String, value: Variant) -> void:
 		next.erase(field)
 	else:
 		# The business is kept with the first change, so the signs keep matching it.
-		if not next.has("geschaeft"):
+		if field != KIND and not next.has("geschaeft"):
 			next["geschaeft"] = shop()["geschaeft"]
 		next[field] = value
 	if next.keys() == ["geschaeft"] and field != "geschaeft":

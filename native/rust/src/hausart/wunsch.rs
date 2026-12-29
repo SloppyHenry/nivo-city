@@ -3,6 +3,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
+use super::standort::{LADEN, WOHNHAUS, hat_wohnfassung};
 use super::{
     Art, FARBEN, KEY, Laden, MAX_TEXT, MAX_TEXT_SEITLICH, Schild, Standard, art, geschaefte,
 };
@@ -21,6 +22,8 @@ pub struct Schildwunsch {
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct Wunsch {
+    /// `laden` or `wohnhaus` where the model exists as both; missing = the place decides.
+    pub art: Option<String>,
     pub geschaeft: Option<String>,
     pub wohnungen: Option<bool>,
     pub vorne: Schildwunsch,
@@ -132,6 +135,10 @@ pub fn pruefen(modell: &str, v: &Value) -> Vec<String> {
         Err(e) => return vec![format!("{KEY}: {e}")],
     };
     let mut out = Vec::new();
+    let bekannt = |a: &String| hat_wohnfassung(modell) && [LADEN, WOHNHAUS].contains(&a.as_str());
+    if w.art.as_ref().is_some_and(|a| !bekannt(a)) {
+        out.push(format!("{KEY}.art: bei diesem Haus nicht wählbar"));
+    }
     if (w.geschaeft.as_ref()).is_some_and(|g| !geschaefte().contains_key(g)) {
         out.push(format!("{KEY}.geschaeft: unbekannt"));
     }

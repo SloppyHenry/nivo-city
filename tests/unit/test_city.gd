@@ -99,6 +99,12 @@ func test_roof_parts_stay_on_roof() -> void:
 			assert_true(absf(o.x) <= 7.5 and absf(o.z) <= 5.5, "innerhalb des Dachs: %s" % o)
 
 
+## Homes carry no signs and shops have their own.
+func test_banners_only_on_special_buildings() -> void:
+	for key: String in RoofKitPlanner.FACADE_HOSTS:
+		assert_eq(HouseKind.of(key), HouseKind.SPECIAL, key)
+
+
 func test_real_city_uses_new_packages() -> void:
 	var b := TestRealCity.placements()
 	var groups := {}

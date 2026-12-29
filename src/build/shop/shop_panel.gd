@@ -141,7 +141,7 @@ func _title() -> void:
 	mark.add_theme_stylebox_override("panel", sb)
 	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_head.add_child(mark)
-	BuildDockLayout.label(mark, "Laden", 5, NeonPalette.UI_TEXT)
+	BuildDockLayout.label(mark, "Wohnhaus" if edit.is_home() else "Laden", 5, NeonPalette.UI_TEXT)
 	var x := BuildDockLayout.flat_icon(&"close", "Schließen (Esc)", Vector2(11.0, 11.0))
 	x.name = "Schliessen"
 	x.pressed.connect(shut)
@@ -171,8 +171,22 @@ func _switch_sign(on: bool) -> void:
 
 
 func _overview() -> void:
+	if HouseKind.has_home(edit.key):
+		var on := ShopEdit.KINDS.find(str(edit.changes.get(ShopEdit.KIND, "")))
+		var take := func(i: int) -> void: edit.set_kind(ShopEdit.KINDS[i])
+		var row := ShopUi.segments(ShopEdit.KIND_NAMES, on, (W - 2.0 * PAD) / 3.0, take)
+		row.name = ShopEdit.KIND
+		_body.add_child(row)
+	if not edit.is_home():
+		_shop_lines()
+	if edit.house != null:
+		var row := ShopUi.line(_body, "")
+		ShopUi.link(row, "Haus ändern", func() -> void: house_wanted.emit(edit.key))
+
+
+func _shop_lines() -> void:
 	var shop := edit.shop()
-	var what := _business_name(str(shop.get("geschaeft", "")))
+	var what := HouseKind.business_name(str(shop.get("geschaeft", "")))
 	if bool(shop.get("wohnungen", false)):
 		what += " mit Wohnungen"
 	ShopUi.entry(_body, "Geschäft", null, what, _go.bind(BUSINESS)).name = BUSINESS
@@ -186,9 +200,6 @@ func _overview() -> void:
 		var pic := null if motif.is_empty() else ShopMotifs.view(motif, Vector2(wide, 13.0))
 		var title := TITLES[side].get_slice(" ", 1).capitalize()
 		ShopUi.entry(_body, title, pic, text, _go.bind(side)).name = side
-	if edit.house != null:
-		var row := ShopUi.line(_body, "")
-		ShopUi.link(row, "Haus ändern", func() -> void: house_wanted.emit(edit.key))
 
 
 func _businesses() -> void:
@@ -202,19 +213,15 @@ func _businesses() -> void:
 	var ids: Array = HouseKind.businesses().keys()
 	ids.sort_custom(
 		func(a: String, b: String) -> bool:
-			return _business_name(a).naturalnocasecmp_to(_business_name(b)) < 0
+			return HouseKind.business_name(a).naturalnocasecmp_to(HouseKind.business_name(b)) < 0
 	)
 	for id: String in ids:
 		var on: bool = id == shop.get("geschaeft", "")
-		var b := ShopUi.button(_business_name(id), on, edit.set_business.bind(id))
+		var b := ShopUi.button(HouseKind.business_name(id), on, edit.set_business.bind(id))
 		b.name = id
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(b)
-
-
-static func _business_name(id: String) -> String:
-	return str((HouseKind.businesses().get(id, {}) as Dictionary).get("de", id))
 
 
 func _list(columns: int) -> GridContainer:

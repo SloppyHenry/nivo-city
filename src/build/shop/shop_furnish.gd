@@ -14,7 +14,7 @@ static func apply(actions: HouseActions, p: GlbPlacement, shop: Dictionary) -> G
 	var entry := actions.sync.entry_of(map, p)
 	if not entry.is_empty():
 		return p if actions.commit(LABEL, _store.bind(entry, shop)) else null
-	entry = BuildingOverrides.entry_at(p, p.group + "/" + p.model)
+	entry = BuildingOverrides.entry_at(p, HouseKind.stem(p.group + "/" + p.model))
 	_store(entry, shop)
 	var take_over := func() -> void:
 		var gone := {"houses": [p], "kit": [], "props": [], "green": []}

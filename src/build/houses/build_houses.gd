@@ -40,6 +40,7 @@ func setup(
 	cells.hider = hider
 	cells.setup(city)
 	sync.setup(cells, map, city)
+	sync.stand_of = func() -> HouseStand: return HouseStand.of(editor.plan)
 	sync.changed.connect(roads.places_changed.bind(cells))
 	sync.applied.connect(func() -> void: CityNeon.refresh_shops(scene, city.placements))
 	actions.setup(map, history, cells, sync, editor)

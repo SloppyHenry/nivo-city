@@ -1,0 +1,174 @@
+//! Where a house with a shop is one: along the larger streets and at corners. In quiet side
+//! streets the same house stands in its home version, a model of its own named like the shop
+//! with [`ZUSATZ`]. Only the streets and the place decide, so every start and every machine
+//! agree; what the map says about a house ([`Wunsch::art`]) goes first. Models without a home
+//! version (bars, clubs, market halls) are shops everywhere.
+
+use std::collections::{BTreeSet, HashMap};
+use std::sync::LazyLock;
+
+use super::{DATEI, Wunsch, ohne_ort};
+
+/// End of the name of a home version.
+pub const ZUSATZ: &str = "_wohnen";
+/// Kinds of `Wunsch::art`.
+pub const LADEN: &str = "laden";
+pub const WOHNHAUS: &str = "wohnhaus";
+/// A street counts for a wall up to this far behind its curb (m).
+const NAH: f32 = 13.0;
+/// Share of the way to the street that must lead straight away from the wall.
+const GERADE: f32 = 0.8;
+/// Edge of a cell of the index (m).
+const ZELLE: f32 = 32.0;
+
+/// Classes of `StreetGraph.Class` that houses stand at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Klasse {
+    Main,
+    Boulevard,
+    Collector,
+    Grid,
+    Residential,
+    Lane,
+}
+
+impl Klasse {
+    /// From the number in `StreetGraph.Class`; `None` for paths, highways and stairs.
+    pub fn aus(nummer: i32) -> Option<Self> {
+        use Klasse::*;
+        let alle = [Main, Boulevard, Collector, Grid, Residential, Lane];
+        usize::try_from(nummer)
+            .ok()
+            .and_then(|i| alle.get(i).copied())
+    }
+
+    /// Half of the roadway (m).
+    fn halb(self) -> f32 {
+        match self {
+            Klasse::Main => 8.0,
+            Klasse::Boulevard => 11.0,
+            Klasse::Collector => 4.5,
+            Klasse::Grid => 4.0,
+            Klasse::Residential => 3.0,
+            Klasse::Lane => 2.2,
+        }
+    }
+
+    fn gross(self) -> bool {
+        matches!(self, Klasse::Main | Klasse::Boulevard | Klasse::Collector)
+    }
+}
+
+/// Outside walls of a house on the ground: middle of the wall and the way out of it.
+#[derive(Clone, Copy, Debug)]
+pub struct Wand {
+    pub mitte: [f32; 2],
+    pub hinaus: [f32; 2],
+}
+
+struct Stueck {
+    a: [f32; 2],
+    b: [f32; 2],
+    klasse: Klasse,
+}
+
+/// The streets of a map.
+#[derive(Default)]
+pub struct Strassen {
+    stuecke: Vec<Stueck>,
+    zellen: HashMap<(i32, i32), Vec<usize>>,
+}
+
+fn zelle(v: f32) -> i32 {
+    (v / ZELLE).floor() as i32
+}
+
+impl Strassen {
+    pub fn dazu(&mut self, klasse: Klasse, linie: &[[f32; 2]]) {
+        let rand = klasse.halb() + NAH;
+        for p in linie.windows(2) {
+            let (a, b) = (p[0], p[1]);
+            let nr = self.stuecke.len();
+            self.stuecke.push(Stueck { a, b, klasse });
+            let bereich = |i: usize| zelle(a[i].min(b[i]) - rand)..=zelle(a[i].max(b[i]) + rand);
+            for x in bereich(0) {
+                for z in bereich(1) {
+                    self.zellen.entry((x, z)).or_default().push(nr);
+                }
+            }
+        }
+    }
+
+    /// Class of the street in front of `w`, the one with the nearest curb.
+    fn vor(&self, w: Wand) -> Option<Klasse> {
+        let ort = (zelle(w.mitte[0]), zelle(w.mitte[1]));
+        let nah = self.zellen.get(&ort)?.iter().map(|&i| &self.stuecke[i]);
+        nah.filter_map(|s| s.abstand(w).map(|d| (d - s.klasse.halb(), s.klasse)))
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|t| t.1)
+    }
+
+    /// Whether a house with its door in `vorn` and side walls `seiten` is a shop here: at a
+    /// large street, or at a corner with a street of the grid in front or a large one beside.
+    pub fn laden(&self, vorn: Wand, seiten: [Wand; 2]) -> bool {
+        let klasse = self.vor(vorn);
+        if klasse.is_some_and(Klasse::gross) {
+            return true;
+        }
+        seiten
+            .into_iter()
+            .filter_map(|w| self.vor(w))
+            .any(|k| k.gross() || klasse == Some(Klasse::Grid))
+    }
+}
+
+impl Stueck {
+    /// Way from the wall to the middle of the street, if it lies in front of that wall.
+    fn abstand(&self, w: Wand) -> Option<f32> {
+        let sub = |p: [f32; 2], q: [f32; 2]| [p[0] - q[0], p[1] - q[1]];
+        let mal = |p: [f32; 2], q: [f32; 2]| p[0] * q[0] + p[1] * q[1];
+        let lang = sub(self.b, self.a);
+        let t = mal(sub(w.mitte, self.a), lang) / mal(lang, lang).max(1e-6);
+        let t = t.clamp(0.0, 1.0);
+        let hin = sub([self.a[0] + lang[0] * t, self.a[1] + lang[1] * t], w.mitte);
+        let d = mal(hin, hin).sqrt();
+        (d <= self.klasse.halb() + NAH && mal(hin, w.hinaus) >= GERADE * d).then_some(d)
+    }
+}
+
+/// Shops that have a home version, without the end of its name.
+static FASSUNGEN: LazyLock<BTreeSet<&'static str>> = LazyLock::new(|| {
+    (DATEI.wohnhaeuser.iter())
+        .filter_map(|m| m.strip_suffix(ZUSATZ))
+        .filter(|m| DATEI.laeden.contains_key(*m))
+        .collect()
+});
+
+/// Whether the shop `modell` ("group/model") also exists as a home.
+pub fn hat_wohnfassung(modell: &str) -> bool {
+    FASSUNGEN.contains(ohne_ort(modell))
+}
+
+/// The model the map knows: the shop of a home version, any other model itself.
+pub fn stamm(modell: &str) -> &str {
+    match modell.strip_suffix(ZUSATZ) {
+        Some(m) if FASSUNGEN.contains(m) => m,
+        _ => modell,
+    }
+}
+
+/// Model that stands for the map entry `modell`, `laden_hier` as in [`Strassen::laden`].
+pub fn fassung(modell: &str, wunsch: &Wunsch, laden_hier: impl FnOnce() -> bool) -> String {
+    let basis = stamm(modell);
+    let laden = match wunsch.art.as_deref() {
+        _ if !hat_wohnfassung(basis) => true,
+        Some(LADEN) => true,
+        Some(WOHNHAUS) => false,
+        _ => laden_hier(),
+    };
+    if laden {
+        basis.to_string()
+    } else {
+        format!("{basis}{ZUSATZ}")
+    }
+}

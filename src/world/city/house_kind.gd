@@ -6,6 +6,8 @@ extends RefCounted
 const NATIVE := &"HouseKindNative"
 ## Field of a placed building on the map with the changes to its shop.
 const FIELD := "laden"
+## End of the name of a home version.
+const HOME_END := "_wohnen"
 const SHOP := "laden"
 const HOME := "wohnhaus"
 const SPECIAL := "sonderbau"
@@ -21,6 +23,19 @@ static func of(key: String) -> String:
 			return ""
 		_kinds[key] = str(ClassDB.class_call_static(NATIVE, &"kind", key))
 	return _kinds[key]
+
+
+## The model a map names for [param key]: the shop of a home version ([HouseStand]), any other
+## model itself.
+static func stem(key: String) -> String:
+	if not ClassDB.class_exists(NATIVE):
+		return key
+	return str(ClassDB.class_call_static(NATIVE, &"stem", key))
+
+
+## Whether the shop [param key] also exists as a home, so that its place or the map decides.
+static func has_home(key: String) -> bool:
+	return ClassDB.class_exists(NATIVE) and ClassDB.class_call_static(NATIVE, &"has_home", key)
 
 
 static func is_shop(key: String) -> bool:
@@ -59,3 +74,8 @@ static func businesses() -> Dictionary:
 		var text: String = ClassDB.class_call_static(NATIVE, &"businesses")
 		_businesses = JSON.parse_string(text)
 	return _businesses
+
+
+## Name of business [param id] in German.
+static func business_name(id: String) -> String:
+	return str((businesses().get(id, {}) as Dictionary).get("de", id))

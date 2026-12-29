@@ -12,6 +12,9 @@ signal applied
 ## back unchanged.
 
 var cells: HouseCells
+## Gives the [HouseStand] of the streets as they are now; invalid = houses keep their model.
+var stand_of := Callable()
+var _stand: HouseStand
 ## Signature → GlbPlacement of the placed houses and plants from the map.
 var _manual := {}
 var _green := {}
@@ -25,7 +28,8 @@ func setup(c: HouseCells, map: MapData, city: CityBuildings) -> void:
 	cells = c
 	for e: Dictionary in map.buildings_placed:
 		for p: GlbPlacement in cells.houses_near(Vector2(float(e["x"]), float(e["z"])), 2.0):
-			if p.group + "/" + p.model == str(e["key"]) and p.area_name == "HANDARBEIT":
+			var same := HouseKind.stem(p.group + "/" + p.model) == HouseKind.stem(str(e["key"]))
+			if same and p.area_name == "HANDARBEIT":
 				_manual[house_sig(e)] = p
 				_is_manual[p] = true
 	for p: GlbPlacement in city.kit:
@@ -82,6 +86,7 @@ func entry_of(map: MapData, p: GlbPlacement) -> Dictionary:
 ## Applies the difference between states [before] and [after] to the scene.
 func apply(before: Dictionary, after: Dictionary) -> void:
 	changed.emit()
+	_stand = null
 	_diff_placed(before["buildings_placed"], after["buildings_placed"])
 	_diff_removed(before["buildings_removed"], after["buildings_removed"])
 	_diff_green(before["greenery_objects"], after["greenery_objects"])
@@ -101,7 +106,28 @@ func _diff_placed(old: Array, now: Array) -> void:
 		if not old_s.has(sig):
 			_add_placed(sig, now_s[sig])
 		if _manual.has(sig):
-			(_manual[sig] as GlbPlacement).shop = BuildingOverrides.shop_of(now_s[sig])
+			_set_shop(_manual[sig], BuildingOverrides.shop_of(now_s[sig]))
+
+
+## Other changes to the shop of [param p] may make it a home or a shop again.
+func _set_shop(p: GlbPlacement, shop: Dictionary) -> void:
+	if p.shop == shop:
+		return
+	p.shop = shop
+	var model := _model_for(p)
+	if model != p.model:
+		cells.remove_house(p)
+		p.model = model
+		cells.add_house(p)
+
+
+## Shop or home by place ([HouseStand]).
+func _model_for(p: GlbPlacement) -> String:
+	if not stand_of.is_valid():
+		return p.model
+	if _stand == null:
+		_stand = stand_of.call()
+	return _stand.model_for(p)
 
 
 func _add_placed(sig: String, e: Dictionary) -> void:
@@ -115,6 +141,7 @@ func _add_placed(sig: String, e: Dictionary) -> void:
 	else:
 		p = BuildingOverrides.to_placement(e, BuildingAssets.rect(str(e["key"])))
 		extra = CityBuildings.plan_kit([p]) + CityBuildings.plan_yards([p])
+		p.model = _model_for(p)
 	cells.add_house(p)
 	for k: GlbPlacement in extra:
 		cells.add_kit(k)

@@ -93,6 +93,7 @@ static func aabb(key: String) -> AABB:
 ## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
 ## or the fixed one of [PlanRects], [AirportModels] or [HarbourModels].
 static func rect(key: String) -> Rect2:
+	key = HouseKind.stem(key)  # a home version stands on the ground of its shop
 	ModelUse.note(key)
 	if PlanRects.has(key):
 		return PlanRects.of(key)

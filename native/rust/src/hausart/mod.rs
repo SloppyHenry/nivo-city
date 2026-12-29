@@ -8,6 +8,9 @@
 
 mod auswahl;
 mod node;
+pub mod standort;
+#[cfg(test)]
+mod standort_tests;
 #[cfg(test)]
 mod tests;
 mod wunsch;
