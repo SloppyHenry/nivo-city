@@ -22,6 +22,7 @@ pub struct NewStreet {
     pub class: String,
     pub kind: String,
     pub name: String,
+    pub name_en: String,
     /// `bruecke` / `tunnel` or None (automatic).
     pub bauart: Option<String>,
     /// Height above (+) or below (-) the terrain per point; None = no height given there.
@@ -203,6 +204,9 @@ fn piece(
         "class": if st.kind == "gleis" { "" } else { st.class.as_str() },
         "kind": st.kind, "name": st.name, "points": inner,
     });
+    if !st.name_en.is_empty() {
+        seg["name_en"] = json!(st.name_en);
+    }
     if let Some(k) = &st.bauart {
         seg["bauart"] = json!(k);
     }

@@ -18,7 +18,8 @@ pub fn specs() -> Vec<Value> {
             json!({"map": p_map(), "segments": {"type": "array", "items": {"type": "integer"}},
                 "x": p_num("x"), "z": p_num("z"), "radius": p_num("m (default 5)"),
                 "class": p_enum("New street class; path classes turn it into a path.", &cls),
-                "name": p_str("New name (empty = none)."),
+                "name": p_str("New German name (empty = none)."),
+                "name_en": p_str("New English name (empty = none)."),
                 "bauart": p_enum("auto = back to automatic.", &["auto", "bruecke", "tunnel"]),
                 "portal": p_enum("Look of the tunnel portals: beton (concrete), naturstein (natural stone), auto = by hill height. Only seen where the street is a tunnel.", &["auto", "beton", "naturstein"])}),
             &["map"],
@@ -132,11 +133,17 @@ fn street_change(m: &mut Map, a: &Value) -> Result<Value, String> {
     let c = Change {
         class: get("class"),
         name: get("name"),
+        name_en: get("name_en"),
         bauart: get("bauart"),
         portal: get("portal"),
     };
-    if c.class.is_none() && c.name.is_none() && c.bauart.is_none() && c.portal.is_none() {
-        return Err("give class, name, bauart or portal".into());
+    if c.class.is_none()
+        && c.name.is_none()
+        && c.name_en.is_none()
+        && c.bauart.is_none()
+        && c.portal.is_none()
+    {
+        return Err("give class, name, name_en, bauart or portal".into());
     }
     let ids = segments(m, a)?;
     Ok(json!({"changed": street_edit::change(m, &ids, &c)?}))

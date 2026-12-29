@@ -34,6 +34,8 @@ pub struct Stand {
     /// Feet (model coordinates) and turn in degrees, 0 looks to the front.
     pub pos: [f32; 3],
     pub rot: f32,
+    /// Seat cushion height in model space (0 if none).
+    pub seat_y: f32,
     pub clips: &'static [String],
 }
 
@@ -97,6 +99,7 @@ fn build(model: &'static str) -> Vec<Stand> {
             private: s.privat,
             pos,
             rot,
+            seat_y: s.hoehe,
             clips: &s.clips,
         };
         if s.art == "tanzflaeche" {
@@ -141,6 +144,7 @@ fn dance_floor(s: &'static nightlife::Spot, out: &mut Vec<Stand>) {
                 private: s.privat,
                 pos,
                 rot,
+                seat_y: 0.0,
                 clips: &s.clips,
             });
         };

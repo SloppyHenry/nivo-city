@@ -33,4 +33,7 @@ static func _place(map: MapData, p: Vector2) -> String:
 
 static func _street(map: MapData, p: Vector2) -> String:
 	var hit := RoadEdit.nearest_segment(map, p, STREET_REACH)
-	return "" if hit.is_empty() else str((hit["seg"] as Dictionary).get("name", "")).strip_edges()
+	if hit.is_empty():
+		return ""
+	var seg: Dictionary = hit["seg"]
+	return StreetNames.display(str(seg.get("name", "")), str(seg.get("name_en", "")))

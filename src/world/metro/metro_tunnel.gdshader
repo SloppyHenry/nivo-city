@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode ambient_light_disabled, specular_disabled, cull_disabled;
+render_mode ambient_light_disabled, specular_disabled;
 // Tunnel in the dark: only the wall lamps light it, one every 8 m. Rust puts the distance to
 // the nearest row of lamps into UV.x and the way along the tunnel into UV.y (both in m).
 

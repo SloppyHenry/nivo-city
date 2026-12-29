@@ -24,6 +24,7 @@ const STEPS := {
 		["Klick: zwei Ecken", "f", "Abstand"],
 		["Klick: Straßentyp ändern", "", ""],
 		["Klick: Kreuzung greifen, ablegen", "f", ""],
+		["Klick: Straße benennen", "", ""],
 	],
 	&"house": [["Klick: setzen", "tg", ""], ["Klick: Haus tauschen", "", ""]],
 	&"district": [["Ziehen: Blöcke füllen", "n", ""]],

@@ -76,9 +76,9 @@ func setup(
 	bar.finish_pressed.connect(func() -> void: act(&"finish", 0))
 	bar.back_pressed.connect(func() -> void: act(&"back", 0))
 	bar.kind_row.kind_selected.connect(_set_kind)
+	bar.wire_names(tool)
 
 
-## Draw the street far stage on the terrain (null = flat).
 func set_far_ground(g: GroundHeight) -> void:
 	_far.ground = g
 
