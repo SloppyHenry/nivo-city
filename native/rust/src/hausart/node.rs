@@ -4,7 +4,7 @@ use godot::prelude::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::{Wunsch, art, geschaefte, haus, pruefen};
+use super::{MAX_TEXT, MAX_TEXT_SEITLICH, Wunsch, art, geschaefte, haus, pruefen};
 
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -38,6 +38,12 @@ impl HouseKindNative {
             Err(e) => vec![e.to_string()],
         };
         errors.iter().map(GString::from).collect()
+    }
+
+    /// Longest text above the door (x) and on the upright sign (y) in characters.
+    #[func]
+    fn limits() -> Vector2i {
+        Vector2i::new(MAX_TEXT as i32, MAX_TEXT_SEITLICH as i32)
     }
 
     /// All kinds of business as JSON object.

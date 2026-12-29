@@ -115,6 +115,7 @@ fn city(houses: &[House], amount: f32) -> super::plan::Plan {
     ))
     .unwrap();
     let motif = |kind: &str| Motif {
+        name: kind.into(),
         kind: kind.into(),
         houses: vec![],
     };

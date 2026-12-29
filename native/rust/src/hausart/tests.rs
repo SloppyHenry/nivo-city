@@ -193,7 +193,11 @@ fn the_upright_sign_shows_its_motif_or_the_kind_of_business() {
     assert_eq!((buch.motiv.as_str(), buch.de.as_str()), ("hoch_buch", ""));
     let uhr = laden("altstadt/haus_erker", json!({"seitlich": {"an": true}}));
     let uhr = uhr.seitlich.unwrap();
-    assert_eq!((uhr.motiv.as_str(), uhr.de.as_str()), ("", "Uhrmacher"));
+    assert_eq!((uhr.motiv.as_str(), uhr.de.as_str()), ("hoch_uhren", ""));
+    let ohne = json!({"geschaeft": "baeckerei", "seitlich": {"an": true}});
+    let ohne = laden("altstadt/haus_erker", ohne).seitlich.unwrap();
+    let de = geschaefte()["baeckerei"].de.as_str();
+    assert_eq!((ohne.motiv.as_str(), ohne.de.as_str()), ("", de));
     let lang = json!({"seitlich": {"text": "Buchhandlung Seite 9"}});
     assert_eq!(pruefen("altstadt/haus_buch", &lang).len(), 1);
 }

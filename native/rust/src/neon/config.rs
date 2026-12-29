@@ -45,7 +45,8 @@ pub struct Config {
 #[derive(Deserialize, Clone, Default, Debug)]
 #[serde(default)]
 pub struct Motif {
-    /// "band", "blade", "roof" or "board".
+    pub name: String,
+    /// "band", "blade", "roof", "board" or "panel" (dark, behind lettering).
     pub kind: String,
     /// Building groups or models it fits; empty = everywhere.
     pub houses: Vec<String>,
@@ -61,6 +62,14 @@ impl Config {
             .and_then(|n| self.levels.get(n))
             .copied()
             .unwrap_or_default();
+        if hausart::art(model) == Some(hausart::Art::Laden) {
+            // Its signs come from its business ([`super::shops`]), not from the dice.
+            return Level {
+                blade: 0.0,
+                band: 0.0,
+                ..level
+            };
+        }
         if hausart::reklame_erlaubt(model) {
             return level;
         }
