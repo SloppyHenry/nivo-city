@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use super::geschaeft::{ARTEN, AUTOMAT, Art, BAR, CLUB};
 use crate::einkauf;
+use crate::hausart;
 use crate::sim::crowd_classify::classify;
 use crate::sim::crowd_places::Kind;
 use crate::sim::nightlife;
@@ -179,7 +180,11 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     let mut alle: Vec<usize> = Vec::new();
     let mut out = Vec::new();
     let name = |i: usize| g[i].modell.rsplit('/').next().unwrap_or("").to_string();
-    let passt = |i: usize, art: &Art| art.modelle.iter().any(|w| name(i).contains(w.as_str()));
+    // No shop opens in a home, whatever its name says (`haus_baecker_wohnen`).
+    let wohnhaus = |i: usize| hausart::art(&g[i].modell) == Some(hausart::Art::Wohnhaus);
+    let passt = |i: usize, art: &Art| {
+        !wohnhaus(i) && art.modelle.iter().any(|w| name(i).contains(w.as_str()))
+    };
     let arten: Vec<&Art> = ARTEN
         .iter()
         .filter(|a| ![AUTOMAT, BAR, CLUB].contains(&a.id.as_str()))
@@ -214,7 +219,7 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
             }
         })
     };
-    let lokal = |i: usize| flaeche(i) >= LADENLOKAL_M2;
+    let lokal = |i: usize| !wohnhaus(i) && flaeche(i) >= LADENLOKAL_M2;
     // ... then a kind without one takes a free shop room, a shop or a building no kind asks
     // for ...
     let laden = [Kind::Shop, Kind::Snack, Kind::Food, Kind::Bar];

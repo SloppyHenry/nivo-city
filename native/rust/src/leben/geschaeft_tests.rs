@@ -262,6 +262,23 @@ fn no_shop_moves_into_the_power_station() {
     assert!(verteilen(&g).is_empty());
 }
 
+/// The home version of a shop keeps its name on the model, but nothing is sold there.
+#[test]
+fn no_shop_opens_in_a_home() {
+    let g: Vec<Gebaeude> = [
+        "altstadt/haus_baecker_wohnen",
+        "altstadt/haus_buch_wohnen",
+        "kulturmeile/plattenladen_wohnen",
+        "koreatown/kosmetik_wohnen",
+        "haeuser/stadthaus_laden_wohnen",
+    ]
+    .iter()
+    .enumerate()
+    .map(|(i, m)| haus(m, 40.0 * i as f64))
+    .collect();
+    assert!(verteilen(&g).iter().all(|o| o.art == AUTOMAT));
+}
+
 fn stadt() -> Vec<Gebaeude> {
     let mut g = vec![
         haus("laeden/friseur", 0.0),
