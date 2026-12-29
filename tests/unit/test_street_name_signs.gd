@@ -73,7 +73,7 @@ func test_names_fit_on_both_sides_of_the_plate() -> void:
 
 
 func test_every_street_of_the_city_has_a_name_for_its_signs() -> void:
-	var plan := MapPlan.to_plan(MapStore.load_map(MapSource.NEONTAL_DIR), null)
+	var plan := MapPlan.to_plan(MapStore.load_map(MapSource.NEONTAL_DIR), GroundHeight.new())
 	StreetNames.fill_plan(plan)
 	for r: StreetPlanData.Poly in plan.roads:
 		assert_false(r.cls >= 0 and (r.name.is_empty() or r.name_en.is_empty()), "road %d" % r.seg)
