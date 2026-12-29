@@ -15,7 +15,7 @@ func test_poles_at_the_edge_of_a_quarter_are_drawn() -> void:
 
 
 func _check_poles() -> void:
-	var quarter := SPACING * QuarterBatchNode.CELLS
+	var quarter := SPACING * StreetLamps.POLE_CELL * QuarterBatchNode.CELLS
 	var layout := LampLayout.new()
 	var step := quarter / 8.0
 	for x: int in range(-8, 8):

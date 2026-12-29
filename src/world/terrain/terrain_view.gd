@@ -40,7 +40,7 @@ func _ready() -> void:
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
 	TerrainGround.dress(_mat)
 	Settings.changed.connect(_on_settings_changed)
-	_mat.next_pass = RoadTextures.snow_pass()
+	SnowLayer.put_on(_mat)
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
 
@@ -55,12 +55,15 @@ func _exit_tree() -> void:
 	DrawnGround.clear()
 
 
-## Rebuild coarse tiles (instantly); the fine stage follows in the background.
+## Rebuild coarse tiles (instantly); the fine stage follows in the background. The loading screen
+## waits for the fine stage, so behind it the coarse one is left out.
 func refresh(tiles: Array) -> void:
 	var t0 := Time.get_ticks_usec()
+	var unseen := WorldLoadScreen.is_active()
 	for t: Vector2i in tiles:
 		var flat := TerrainTileMesher.is_flat(field, t)
-		_set_tile(t, [] if flat else TerrainTileMesher.build(field, t, 1, field))
+		if flat or not unseen:
+			_set_tile(t, [] if flat else TerrainTileMesher.build(field, t, 1, field))
 		_pending[t] = true
 	last_coarse_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 
@@ -202,8 +205,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	a[Mesh.ARRAY_NORMAL] = arrays[1]
 	a[Mesh.ARRAY_COLOR] = arrays[2]
 	a[Mesh.ARRAY_INDEX] = arrays[3]
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(a))
+	var mesh := TerrainStages.mesh(a)
 	if inst == null:
 		inst = MeshInstance3D.new()
 		inst.name = "T_%d_%d" % [t.x, t.y]

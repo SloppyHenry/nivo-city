@@ -13,6 +13,8 @@ const SNAP := 0.7
 ## Nothing closer to the camera than this (m) is drawn, in a car more: its poles and walls.
 const NEAR := 0.05
 const NEAR_RIDING := 0.35
+## Getting on or off, the light in the tunnels changes this much per second at most.
+const LIGHT_SPEED := 0.8
 
 var layout: MetroLayout
 var walk: MetroWalk
@@ -28,6 +30,8 @@ var clock: Callable = Callable()
 var _interiors: InteriorGame
 var _avatar: AvatarController = null
 var _started := false
+## How much the light of a car counts, 0 outside of it.
+var _riding := 0.0
 ## Streets of the city; null once the entrances lie on their terrain.
 var _road: RoadHeight = null
 
@@ -117,7 +121,11 @@ func _physics_process(delta: float) -> void:
 		_look_in_train(walk.where == MetroWalk.Where.TRAIN)
 		var street := layout.nearest(Vector2(eye.x, eye.z)).xf.origin.y + MetroLayout.STREET
 		var depth := street - _avatar.position.y if walk.below() else 0.0
-		light.update(_avatar.camera, depth, near > SEALED)
+		var riding := float(walk.where == MetroWalk.Where.TRAIN)
+		_riding = move_toward(_riding, riding, LIGHT_SPEED * delta)
+		light.update(_avatar.camera, depth, near > SEALED, _riding)
+		for s: MetroStation in stations:
+			s.set_glow(MetroLight.is_steady(depth))
 	else:
 		light.clear()
 
@@ -215,12 +223,14 @@ func _tick(delta: float) -> void:
 		now += off * minf(delta, 1.0)
 
 
+## From the street only the platform below the stairs can be seen, no tunnel.
 func _run_trains(eye: Vector3) -> void:
+	var reach := MetroTunnels.NEAR if walk.below() else MetroTrain.NEAR
 	var states := {}
 	for t: MetroTrain in trains:
 		if not states.has(t.line):
 			states[t.line] = t.line.native.call(&"trains", now)
-		t.update(now, states[t.line], eye)
+		t.update(now, states[t.line], eye, reach)
 
 
 ## Close to the camera, which may be another one than the figure's.

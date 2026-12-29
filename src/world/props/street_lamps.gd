@@ -10,6 +10,9 @@ extends Node3D
 
 ## Up to here (m) the pole shows its GLB model, beyond that only the rod inside its shaft.
 const POLE_DETAIL_END := 140.0
+## Share of the usual quarter side for the GLB poles: all poles of a quarter show the stage of the
+## nearest one, so smaller quarters leave fewer full poles around the player.
+const POLE_CELL := 0.5
 ## Edge length of the far rod (m), at most the shaft minus [constant STICK_INSET].
 const POLE_STICK_WIDTH := 0.2
 ## The far rod stays this much thinner than the shaft (m).
@@ -141,12 +144,12 @@ func _build_poles(layout: LampLayout) -> Node3D:
 				EMPTY_COLORS,
 				QuarterBatchNode.EMPTY_CUSTOMS,
 				null,
-				_spacing,
+				_spacing * POLE_CELL,
 				QuarterBatchNode.ROLE_MID
 			)
 		)
 		var near := parent.get_child(-1) as QuarterBatchNode
-		near.end_override = pole_end(_spacing, QuarterBatchNode.CELLS)
+		near.end_override = pole_end(_spacing * POLE_CELL, QuarterBatchNode.CELLS)
 		var stick := _pole_stick(kind)
 		parent.add_child(
 			FarBatchNode.build(

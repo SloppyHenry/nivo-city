@@ -1,7 +1,7 @@
 shader_type spatial;
 // Far stage of a building in one surface: vertex alpha = emission strength / energy_scale,
 // UV2.x = kind (0 vertex color linear, 1 facade texture, 2 material color sRGB).
-render_mode cull_disabled;
+render_mode cull_back;
 #include "res://assets/shaders/window_life.gdshaderinc"
 #include "res://assets/shaders/weather_snow.gdshaderinc"
 

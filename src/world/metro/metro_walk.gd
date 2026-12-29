@@ -22,6 +22,8 @@ const OUT := 1.72
 const CLEAR := 0.72
 ## A closing door pushes this far in one physics step (m).
 const PUSH := 0.03
+## In a tunnel the middle of the figure stays this far behind the edge of the walkway (m).
+const TUNNEL_ROOM := 0.12
 
 var where := Where.STREET
 var layout: MetroLayout
@@ -169,9 +171,15 @@ func _leaves(at: Vector3) -> bool:
 	return false
 
 
-## Nobody steps off the platform, except through an open door ([member train] is set then).
+## Nobody steps off the platform, except through an open door ([member train] is set then), or
+## off the walkway of a tunnel.
 func _at_edge(at: Vector3) -> Vector3:
 	var p := _hall.xf.affine_inverse() * at
+	if absf(p.z) > _hall.length * 0.5:
+		_hall = layout.nearest(Vector2(at.x, at.z))
+		p = _hall.xf.affine_inverse() * at
+		if absf(p.z) > _hall.length * 0.5:
+			return layout.native.call(&"on_walkway", at, TUNNEL_ROOM)
 	var side := signf(p.x)
 	var edge := MetroLayout.EDGE + InteriorBody.RADIUS
 	if absf(p.x) >= edge or p.y > MetroLayout.PLATFORM + 2.0:

@@ -98,6 +98,7 @@ func floor_data(index: int, _with_shell: bool) -> Dictionary:
 		"lichter": _lights_of(plan.get("lights", PackedVector3Array())),
 		"moebel": furniture,
 		"dreiecke": faces.size() / 3,
+		"waende": RoomOccluder.walls([_surfaces(by_role)], doors),
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
 
@@ -113,6 +114,17 @@ func _plan(index: int) -> Dictionary:
 	if not ClassDB.class_exists(NATIVE):
 		return {}
 	return ClassDB.class_call_static(NATIVE, &"floor", _rect, _door_x, floors, HEIGHT, index)
+
+
+## The surfaces by role as in [method InteriorMesh.surfaces].
+static func _surfaces(by_role: Dictionary) -> Array:
+	var out := []
+	for role: int in by_role:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = by_role[role][0]
+		out.append([arrays, _materials[role] if role < _materials.size() else null])
+	return out
 
 
 static func _mesh(by_role: Dictionary) -> ArrayMesh:

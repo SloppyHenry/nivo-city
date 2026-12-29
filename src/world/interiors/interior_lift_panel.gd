@@ -123,6 +123,8 @@ const GROUP_FROM := 60
 const GROUP := 10
 enum Kind { FLOOR, HOME, GROUP, BACK, NONE }
 
+static var _discs: Dictionary[Vector2, Mesh] = {}
+
 var style: Dictionary = STYLES[""]
 var _home := false
 ## Shown group in grouped mode, -1 = the group overview.
@@ -226,8 +228,16 @@ func build(floor_count: int, home := false, art := "") -> void:
 	_refresh()
 
 
-## Cylinder facing +Z (round key or socket).
+## Cylinder facing +Z (round key or socket), one mesh for all keys of that size: a tall house has
+## over a hundred keys, and a mesh for each stopped the picture while one walked past.
 static func _disc(radius: float, depth: float) -> Mesh:
+	var size := Vector2(radius, depth)
+	if not _discs.has(size):
+		_discs[size] = _turned_cylinder(radius, depth)
+	return _discs[size]
+
+
+static func _turned_cylinder(radius: float, depth: float) -> Mesh:
 	var c := CylinderMesh.new()
 	c.top_radius = radius
 	c.bottom_radius = radius

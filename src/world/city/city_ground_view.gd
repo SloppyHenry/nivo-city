@@ -166,7 +166,7 @@ func _material(kind: int) -> Material:
 		lawn.emission = NeonPalette.TREE_LEAF
 		lawn.emission_energy_multiplier = LAWN_GLOW
 		lawn.roughness = RoadTextures.ROUGHNESS
-		lawn.next_pass = RoadTextures.snow_pass()
+		SnowLayer.put_on(lawn)
 		var gravel := PathTextures.material(PathTextures.gravel(rng))
 		_mats = [null, lawn, RoadTextures.wet_slabs(), gravel, RoadTextures.tile_material()]
 	return _mats[kind]

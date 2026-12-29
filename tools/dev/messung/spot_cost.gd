@@ -7,6 +7,7 @@ extends SceneTree
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/messung/spot_cost.gd \
 ##     <map folder or "nivo"> <x> <z> [picture prefix [pictures: nothing else]]
 
+const MapPick := preload("res://tools/dev/messung/map_pick.gd")
 const FRAMES := 40
 const SETTLE := 25
 const PARTS: Array[String] = [
@@ -27,7 +28,9 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	SaveLauncher.begin("" if args[1] == "nivo" else args[1])
+	if not MapPick.begin(args[1]):
+		quit(1)
+		return
 	while not WorldLoadScreen.is_active():
 		await process_frame
 	while WorldLoadScreen.is_active():

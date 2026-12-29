@@ -176,6 +176,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"moebel": _furniture if index == 0 else [],
 		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
+		"waende": RoomOccluder.walls(solid, doors),
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
 

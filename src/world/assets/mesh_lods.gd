@@ -15,7 +15,8 @@ const FERN := "_fern"
 
 
 ## Copy of [param mesh] with coarser stages per surface; the mesh itself if none is worth it.
-static func auto(mesh: ArrayMesh) -> ArrayMesh:
+## [param steps]: also the stages of [MeshStages] for these grids (m).
+static func auto(mesh: ArrayMesh, steps := PackedFloat32Array()) -> ArrayMesh:
 	if mesh == null or _heaviest(mesh) < MIN_TRIS:
 		return mesh
 	var tool := ImporterMesh.new()
@@ -29,7 +30,7 @@ static func auto(mesh: ArrayMesh) -> ArrayMesh:
 			mesh.surface_get_name(s)
 		)
 	tool.generate_lods(MERGE_ANGLE, SPLIT_ANGLE, [])
-	return tool.get_mesh()
+	return tool.get_mesh() if steps.is_empty() else MeshStages.mesh(tool, steps)
 
 
 ## [param arrays] of a triangle surface with equal corners shared: the same picture from fewer

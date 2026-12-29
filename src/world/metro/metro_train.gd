@@ -5,6 +5,20 @@ extends Node3D
 
 ## From this distance on the coarse model without doors and inside is shown (m).
 const NEAR := 90.0
+## Head lamps: beside the middle, above the rail and before the middle of the car (m); reach (m)
+## and half angle (degrees). The rim is far out and soft, the middle bright.
+const HEAD := Vector3(0.0, 1.1, 7.7)
+const HEAD_REACH := 48.0
+const HEAD_ANGLE := 52.0
+const HEAD_RIM := 0.45
+## Energy of a train that stands and of one that runs at [constant HEAD_SPEED] (m/s) or more.
+## What is right in front of the train must keep its colour.
+const HEAD_STANDING := 0.8
+const HEAD_ENERGY := 6.0
+const HEAD_SPEED := 6.0
+## How the light fades on its way, and how fast its energy may change (1/s).
+const HEAD_FADE := 0.9
+const HEAD_CHANGE := 3.0
 const END_CAR := MetroStock.END
 const MIDDLE_CAR := MetroStock.MIDDLE
 ## Screens are painted for a train nearer than this (m) and looked at this often (s).
@@ -26,6 +40,11 @@ var door := 0.0
 var stop := -1
 var side := 1.0
 var cars: Array[Transform3D] = []
+## Shines from the first car as the train runs; +1 if that is the first of [member cars].
+var _head: SpotLight3D
+var _heading := 1.0
+## Clock second of the last [method update].
+var _clock := 0.0
 var _nodes: Array[MetroCar] = []
 ## Picture of the LED ceiling, the one before it and how far the change is (0 to 1).
 var mood := 0
@@ -48,6 +67,7 @@ static func create(p_line: MetroLayout.Line, p_index: int) -> MetroTrain:
 		var closed := PackedFloat32Array()
 		closed.resize(MetroCar.SASHES)
 		out._sashes.append(closed)
+	out._head = out._build_head()
 	return out
 
 
@@ -60,26 +80,67 @@ static func file_of(car: int, count: int) -> String:
 	return END_CAR if car == 0 or car == count - 1 else MIDDLE_CAR
 
 
-## Moves everything to clock second [param now], seen from [param eye].
-func update(now: float, state: PackedFloat64Array, eye: Vector3) -> void:
+## Moves everything to clock second [param now], seen from [param eye]; cars further away than
+## [param reach] (m) are hidden and keep only their place.
+func update(now: float, state: PackedFloat64Array, eye: Vector3, reach := INF) -> void:
 	var at := index * STATE
 	door = state[at + 3]
 	stop = int(state[at + 5])
 	side = state[at + 8]
 	var v: PackedFloat64Array = line.native.call(&"cars", index, now)
+	var before := cars[0].origin
 	for n: int in cars.size():
 		var k := n * POSE
 		var turn := Basis.from_euler(Vector3(v[k + 4], v[k + 3], 0.0))
 		cars[n] = Transform3D(turn, Vector3(v[k], v[k + 1], v[k + 2]))
-		_show_car(n, eye)
+		var away := eye.distance_to(cars[n].origin)
+		_nodes[n].visible = away < reach
+		if away < reach:
+			_show_car(n, away)
+	_shine(cars[0].origin - before, now - _clock, eye)
+	_clock = now
 
 
-func _show_car(n: int, eye: Vector3) -> void:
+## Puts the head lamps in front of a train that has moved by [param way] in [param time] (s).
+func _shine(way: Vector3, time: float, eye: Vector3) -> void:
+	if way.length() > 0.01:
+		var heading := signf(way.dot(-cars[0].basis.z))
+		if heading != _heading:
+			_heading = heading
+			_head.light_energy = 0.0
+	if time > 0.0:
+		var speed := minf(way.length() / time / HEAD_SPEED, 1.0)
+		var wanted := lerpf(HEAD_STANDING, HEAD_ENERGY, speed)
+		_head.light_energy = move_toward(_head.light_energy, wanted, HEAD_CHANGE * time)
+	var first := cars[-1] if _heading > 0.0 else cars[0]
+	var turn := Basis.IDENTITY if _heading > 0.0 else Basis(Vector3.UP, PI)
+	_head.transform = first * Transform3D(turn, turn * Vector3(HEAD.x, HEAD.y, -HEAD.z))
+	_head.visible = eye.distance_to(first.origin) < NEAR + 2.0 * HEAD_REACH
+
+
+func _build_head() -> SpotLight3D:
+	var out := SpotLight3D.new()
+	out.light_color = NeonPalette.LAMP_WARM
+	out.light_energy = HEAD_STANDING
+	out.spot_range = HEAD_REACH
+	out.spot_angle = HEAD_ANGLE
+	out.spot_angle_attenuation = HEAD_RIM
+	out.spot_attenuation = HEAD_FADE
+	out.shadow_enabled = false
+	# Far away it fades out before it is switched off.
+	out.distance_fade_enabled = true
+	out.distance_fade_begin = NEAR
+	out.distance_fade_length = HEAD_REACH
+	add_child(out)
+	return out
+
+
+func _show_car(n: int, away: float) -> void:
 	var node := _nodes[n]
 	node.transform = cars[n]
 	if is_turned(n):
 		node.transform.basis = cars[n].basis * Basis(Vector3.UP, PI)
-	node.show_for(eye.distance_to(cars[n].origin))
+	node.show_for(away)
 	var right := (side > 0.0) != is_turned(n)
 	node.set_doors(0.0 if right else door, door if right else 0.0)
 

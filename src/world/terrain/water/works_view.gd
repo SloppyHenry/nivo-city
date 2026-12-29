@@ -48,7 +48,7 @@ func _ready() -> void:
 	# Deck plate behind walls: drawn like the terrain (same shader, patterns and snow).
 	_deck.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
 	TerrainGround.dress(_deck)
-	_deck.next_pass = RoadTextures.snow_pass()
+	SnowLayer.put_on(_deck)
 	add_child(_pieces)
 
 

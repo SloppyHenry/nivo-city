@@ -5,6 +5,7 @@ extends SceneTree
 ## audio thread. Window, own HOME:
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/messung/swap_loop.gd \
 ##     <map folder or "nivo"> <rounds>
+const MapPick := preload("res://tools/dev/messung/map_pick.gd")
 
 
 func _initialize() -> void:
@@ -13,7 +14,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	SaveLauncher.begin("" if args[1] == "nivo" else args[1])
+	if not MapPick.begin(args[1]):
+		quit(1)
+		return
 	while not WorldLoadScreen.is_active():
 		await process_frame
 	while WorldLoadScreen.is_active():

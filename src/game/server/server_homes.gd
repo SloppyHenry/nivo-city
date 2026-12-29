@@ -26,19 +26,28 @@ const DOOR_ROOM := 3.0
 static func of(placements: Array[GlbPlacement], map: MapData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var walls := FootprintGrid.from([], placements)
+	var houses: Array[GlbPlacement] = []
+	var centers := PackedVector2Array()
 	for p: GlbPlacement in placements:
 		if not SEATS.has(p.group) or p.footprint.size() < 3:
 			continue
 		if not FlatDoors.has_flats("%s/%s" % [p.group, p.model]):
 			continue
-		var c := BuildingOverrides.centroid_of(p.footprint)
+		houses.append(p)
+		centers.append(BuildingOverrides.centroid_of(p.footprint))
+	var streets: Array[Dictionary] = []
+	if map != null:
+		streets = MapGeometry.nearest_streets(map, centers)
+	for i: int in houses.size():
+		var p := houses[i]
+		var c := centers[i]
 		var home := {
 			"id": "%s/%s@%d,%d" % [p.group, p.model, roundi(c.x), roundi(c.y)],
 			"x": c.x,
 			"z": c.y,
 			"plaetze": int(SEATS[p.group]),
 		}
-		home.merge(door(p.footprint, c, map))
+		home.merge(_door_to({} if map == null else streets[i], p.footprint, c))
 		home["start"] = not POOR_START.has(p.group) and _door_free(home, walls)
 		out.append(home)
 	return out
@@ -62,7 +71,10 @@ static func starts(homes: Array[Dictionary]) -> Array[Dictionary]:
 
 ## Door point in front of the facade towards the nearest street: {tuer_x, tuer_z, yaw}.
 static func door(footprint: PackedVector2Array, c: Vector2, map: MapData) -> Dictionary:
-	var street := {} if map == null else MapGeometry.nearest_street(map, c)
+	return _door_to({} if map == null else MapGeometry.nearest_street(map, c), footprint, c)
+
+
+static func _door_to(street: Dictionary, footprint: PackedVector2Array, c: Vector2) -> Dictionary:
 	var toward: Vector2 = street["pos"] if not street.is_empty() else c + Vector2(0, 1)
 	var best := c
 	var best_d := INF
@@ -106,10 +118,9 @@ static func solo_start_of(world: Node, map: MapData, life: Dictionary = {}) -> D
 	var buildings := world.get_node_or_null(path) as CityBuildings
 	if buildings == null or map == null:
 		return {}
-	var own := spot_of(life, of(buildings.placements, map), GameMessage.LOCAL_PLAYER)
-	if not own.is_empty():
-		return own
-	return solo_start(buildings.placements, map, Vector2.INF, GameMessage.LOCAL_PLAYER)
+	var homes := of(buildings.placements, map)
+	var own := spot_of(life, homes, GameMessage.LOCAL_PLAYER)
+	return own if not own.is_empty() else _solo_home(homes, Vector2.INF, GameMessage.LOCAL_PLAYER)
 
 
 ## Single player: start in an apartment of a random house (same rule as in multiplayer,
@@ -118,7 +129,10 @@ static func solo_start_of(world: Node, map: MapData, life: Dictionary = {}) -> D
 static func solo_start(
 	placements: Array[GlbPlacement], map: MapData, near: Vector2, player_id: String
 ) -> Dictionary:
-	var homes := of(placements, map)
+	return _solo_home(of(placements, map), near, player_id)
+
+
+static func _solo_home(homes: Array[Dictionary], near: Vector2, player_id: String) -> Dictionary:
 	if homes.is_empty():
 		return {}
 	if near == Vector2.INF:

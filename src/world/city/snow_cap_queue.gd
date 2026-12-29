@@ -60,10 +60,15 @@ static func pump() -> void:
 			break
 
 
-## Drops the caps of [param mesh], which is about to go ([BuildingNear]).
+## Drops the caps of [param mesh], which is about to go ([BuildingNear]), and the requests for it:
+## without snow they wait for good and would keep the mesh of every house ever passed in memory.
 static func forget_mesh(mesh: Mesh) -> void:
 	for mode: int in MODES:
-		_cache.erase(mesh.get_instance_id() * 4 + mode)
+		var id := mesh.get_instance_id() * MODES + mode
+		_cache.erase(id)
+		if not _tasks.has(id):
+			_waiting.erase(id)
+	_later = _later.filter(func(e: Array) -> bool: return e[0] != mesh)
 
 
 ## Calls [param show] in one of the next frames, a few per frame: dozens of groups of parked cars

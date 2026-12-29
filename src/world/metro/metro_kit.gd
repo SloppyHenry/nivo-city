@@ -12,6 +12,9 @@ const TOP := 5.5
 const LINE := "linie"
 const SIGN := "schild_text"
 const RAILS := "_gleis"
+## Pillars between the tracks: these materials within this distance of the axis (m).
+const PILLARS: Array[String] = ["vx_4c4a54", "vx_3a3842", "vx_5a5862"]
+const PILLAR_HALF := 0.52
 const FAR := "_fern"
 const DOOR := "_tuer_"
 ## Poles, rails and straps of a car: no collision, and they fade right in front of the camera.
@@ -26,7 +29,8 @@ static var _grips: StandardMaterial3D = null
 static var _shapes: Dictionary[String, ConcavePolygonShape3D] = {}
 
 
-## Station module ([param kind] `kopf` or `mittel`) with wall [param wall], without rails.
+## Station module ([param kind] `kopf` or `mittel`) with wall [param wall], without rails
+## and pillars: those come from Rust with the tiles of the tunnels.
 static func module(kind: String, wall: String, color: Color) -> ArrayMesh:
 	var key := "%s/%s/%s" % [kind, wall, color.to_html()]
 	if not _meshes.has(key):
@@ -34,6 +38,8 @@ static func module(kind: String, wall: String, color: Color) -> ArrayMesh:
 		_load(root, "flach_" + kind, color)
 		_load(root, "wand_%s_flach_%s" % [wall, kind], color)
 		_drop(root, func(n: String) -> bool: return n.ends_with(RAILS))
+		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			mi.mesh = _without_pillars(mi.mesh)
 		_meshes[key] = _below(_flat(root), TOP)
 	return _meshes[key]
 
@@ -175,6 +181,27 @@ static func _drop(root: Node3D, rule: Callable) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if rule.call(String(mi.name)):
 			mi.mesh = ArrayMesh.new()
+
+
+static func _without_pillars(from: Mesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for i: int in from.get_surface_count():
+		var arrays := from.surface_get_arrays(i)
+		var mat := from.surface_get_material(i)
+		if mat != null and mat.resource_name in PILLARS:
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var kept := PackedInt32Array()
+			for k: int in range(0, index.size(), 3):
+				var part := index.slice(k, k + 3)
+				if Array(part).any(func(n: int) -> bool: return absf(points[n].x) > PILLAR_HALF):
+					kept.append_array(part)
+			if kept.is_empty():
+				continue
+			arrays[Mesh.ARRAY_INDEX] = kept
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(out.get_surface_count() - 1, mat)
+	return out
 
 
 ## [param from] with everything above [param top] pressed down to it.
