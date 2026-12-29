@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Houses or greenery changed (the places people visit may differ now).
 signal changed
+## The scene shows the new state.
+signal applied
 ## Syncs the scene ([HouseCells]) with a change of the map data: from two states
 ## ([MapState]) it tells placed from removed houses and plants and only adds those
 ## to or takes them out of the cells. Works the same for building, undo and
@@ -68,6 +70,15 @@ func placed(e: Dictionary) -> GlbPlacement:
 	return _manual.get(house_sig(e)) as GlbPlacement
 
 
+## Map entry of house [param p]; empty for houses of the generator.
+func entry_of(map: MapData, p: GlbPlacement) -> Dictionary:
+	if _is_manual.has(p):
+		for e: Dictionary in map.buildings_placed:
+			if placed(e) == p:
+				return e
+	return {}
+
+
 ## Applies the difference between states [before] and [after] to the scene.
 func apply(before: Dictionary, after: Dictionary) -> void:
 	changed.emit()
@@ -75,6 +86,7 @@ func apply(before: Dictionary, after: Dictionary) -> void:
 	_diff_removed(before["buildings_removed"], after["buildings_removed"])
 	_diff_green(before["greenery_objects"], after["greenery_objects"])
 	cells.flush()
+	applied.emit()
 
 
 func _diff_placed(old: Array, now: Array) -> void:
@@ -88,6 +100,8 @@ func _diff_placed(old: Array, now: Array) -> void:
 	for sig: String in now_s:
 		if not old_s.has(sig):
 			_add_placed(sig, now_s[sig])
+		if _manual.has(sig):
+			(_manual[sig] as GlbPlacement).shop = BuildingOverrides.shop_of(now_s[sig])
 
 
 func _add_placed(sig: String, e: Dictionary) -> void:

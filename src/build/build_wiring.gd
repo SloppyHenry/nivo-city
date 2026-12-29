@@ -33,7 +33,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.overlay = m.visuals.set_visible
 	h.save = m.roads.save
 	h.choose_tool = m.dock.choose_index
-	h.close_props = m.dock.props.close
+	h.close_props = m.dock.close_side
 	h.leave_tool = func() -> bool:
 		return m.dock.current_tool() != &"select" and m.dock.take_tool(&"select")
 	h.toggle_debug = m.dock.hints.toggle_debug
@@ -93,6 +93,7 @@ static func dock(m: BuildMode) -> void:
 	m.dock.daylight_toggled.connect(toggle_light.bind(m))
 	m.dock.map_action.connect(func(key: String) -> void: map_action(m, key))
 	_green_cards(m)
+	BuildShops.setup(m.dock, m.houses)
 	m.dock.catalog_item_chosen.connect(
 		func(tool_id: StringName, key: String) -> void: catalog_item(m, tool_id, key)
 	)

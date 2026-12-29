@@ -4,11 +4,19 @@
 
 mod config;
 mod depth;
+mod letters;
 mod plan;
+mod shops;
+mod shops_node;
+#[cfg(test)]
+mod shops_tests;
+mod sign_place;
 mod spots;
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+pub use config::Config;
 use depth::Tri;
 use godot::prelude::*;
 use plan::{House, Item, Model};
@@ -58,9 +66,21 @@ impl NeonModelNative {
     }
 
     /// Neon area the model brings along (m²), then the places, [`STRIDE`] numbers each.
+    /// For a shop also the room for the sign above its door; `lettering`: the model's own,
+    /// `far`: corners of the triangles of its far stage.
     #[func]
-    fn spots(&self) -> PackedFloat32Array {
-        let (spots, lit) = spots::find(&self.tris);
+    fn spots(&self, shop: bool, lettering: Aabb, far: PackedVector3Array) -> PackedFloat32Array {
+        let (mut spots, lit) = spots::find(&self.tris);
+        if shop {
+            let far: Vec<Tri> = (far.as_slice().as_chunks::<3>().0.iter())
+                .map(|t| Tri {
+                    p: t.map(plain),
+                    energy: 0.0,
+                })
+                .collect();
+            let door = sign_place::room(&self.tris, letter_box(lettering), &spots);
+            spots.extend(door.map(|d| sign_place::before_far(d, &far)));
+        }
         std::iter::once(lit)
             .chain(spots.iter().flat_map(Spot::write))
             .collect()
@@ -142,16 +162,26 @@ fn read_model(key: &GString, rows: &[f32], foot: Rect2) -> Model {
     Model {
         key: key.to_string(),
         lit: rows.first().copied().unwrap_or(0.0),
-        spots: rows
-            .get(1..)
-            .unwrap_or(&[])
-            .as_chunks::<STRIDE>()
-            .0
-            .iter()
-            .filter_map(|r| Spot::read(r))
-            .collect(),
+        spots: read_spots(rows),
         foot: [foot.position.x, end.x, foot.position.y, end.y],
     }
+}
+
+/// The places in the flat list of [`NeonModelNative::spots`].
+fn read_spots(rows: &[f32]) -> Vec<Spot> {
+    rows.get(1..)
+        .unwrap_or(&[])
+        .as_chunks::<STRIDE>()
+        .0
+        .iter()
+        .filter_map(|r| Spot::read(r))
+        .collect()
+}
+
+/// Lettering of a model as [`shops::Shop`] wants it; None without volume.
+fn letter_box(b: Aabb) -> Option<[f32; 5]> {
+    let (lo, hi) = (b.position, b.end());
+    (hi.x > lo.x).then_some([lo.x, hi.x, lo.y, hi.y, -lo.z])
 }
 
 fn plain(v: Vector3) -> [f32; 3] {

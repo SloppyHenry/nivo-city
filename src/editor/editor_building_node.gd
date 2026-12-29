@@ -13,6 +13,9 @@ const PREVIEW_NODE := "_PreviewMesh"
 		if Engine.is_editor_hint() and is_inside_tree():
 			refresh_preview()
 
+## Changes to the shop in this house, see [HouseKind]; empty = its standard.
+@export var shop: Dictionary = {}
+
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
@@ -42,17 +45,21 @@ func refresh_preview() -> void:
 
 ## Serializes this node to the `karte.json` `buildings_placed` entry format.
 func to_entry() -> Dictionary:
-	return {
+	var entry := {
 		"key": model_key,
 		"x": snappedf(position.x, 0.01),
 		"z": snappedf(position.z, 0.01),
 		"rot": snappedf(rad_to_deg(rotation.y), 0.01),
 	}
+	if not shop.is_empty():
+		entry[HouseKind.FIELD] = shop.duplicate(true)
+	return entry
 
 
 ## Applies a `karte.json` `buildings_placed` entry to this node.
 func apply_entry(entry: Dictionary) -> void:
 	model_key = str(entry.get("key", ""))
+	shop = BuildingOverrides.shop_of(entry).duplicate(true)
 	position = Vector3(float(entry.get("x", 0.0)), 0.0, float(entry.get("z", 0.0)))
 	rotation = Vector3(0.0, deg_to_rad(float(entry.get("rot", 0.0))), 0.0)
 

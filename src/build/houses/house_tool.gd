@@ -10,6 +10,10 @@ var tool := Tool.HOUSE
 var key := ""
 var quarter := ""
 var swap_mode := false
+## Set-up of the shop for the houses placed next ([ShopEdit]); empty = the standard.
+var shop := {}
+## Model that [member shop] belongs to.
+var shop_key := ""
 var actions: HouseActions
 var cells: HouseCells
 var blocks: HouseBlocks
@@ -101,7 +105,7 @@ func _press_house() -> bool:
 		if swapped and juice != null:
 			juice.pulse(_pos, NeonPalette.NEON_CYAN, 8.0)
 		return swapped
-	var ok := actions.place(key, _pos, turn, _free)
+	var ok := actions.place(key, _pos, turn, _free, shop)
 	if ok and juice != null:
 		juice.pulse(_pos, NeonPalette.NEON_CYAN, 8.0)
 	_refresh()

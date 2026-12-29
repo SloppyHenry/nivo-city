@@ -164,7 +164,7 @@ func _assert_neon_in_house_heights(
 	buildings: CityBuildings, neon: CityNeon, house_h: float
 ) -> void:
 	var n := buildings.placements.size()
-	for pt: Vector3 in neon.light_points:
+	for pt: Vector3 in neon.lamps():
 		var idx := clampi(roundi(pt.x / 20.0), 0, n - 1)
 		var base_y := buildings.placements[idx].transform.origin.y
 		assert_true(
@@ -194,7 +194,7 @@ func test_neon_follows_house_heights_on_hills_and_terrain_edits() -> void:
 	var budget := LightBudget.new()
 	budget.setup([Vector3(0, 0, 0)], [Color.WHITE])
 	CityNeon.attach(scene, buildings.placements, budget)
-	var first_count := (scene.get_node("CityNeon") as CityNeon).signs
+	var first_count := (scene.get_node("CityNeon") as CityNeon).lamps().size()
 	assert_true(first_count > 0, "houses should receive signs")
 	var hill_y: Array[float] = [6.0, 12.0, 18.0, 4.0, 15.0, 9.0]
 	var field := HeightField.create(Rect2(-40, -40, 220, 80))
@@ -208,8 +208,8 @@ func test_neon_follows_house_heights_on_hills_and_terrain_edits() -> void:
 	assert_eq(cells.lift_area(Rect2(-40, -40, 220, 80)), hill_y.size())
 	CityNeon.attach(scene, buildings.placements, budget)
 	var neon := scene.get_node("CityNeon") as CityNeon
-	assert_eq(neon.signs, first_count, "same sign count after lifting")
-	assert_eq(budget._sources.size(), 1 + neon.light_points.size(), "old sign lights replaced")
+	assert_eq(neon.lamps().size(), first_count, "same sign count after lifting")
+	assert_eq(budget._sources.size(), 1 + neon.lamps().size(), "old sign lights replaced")
 	_assert_neon_in_house_heights(buildings, neon, BuildingAssets.aabb("altstadt/haus_bar").size.y)
 	budget.free()
 	scene.free()
