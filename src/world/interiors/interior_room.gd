@@ -295,6 +295,6 @@ static func _light(l: Dictionary) -> OmniLight3D:
 	light.light_energy = float(l["energie"])
 	light.omni_range = float(l["weite"])
 	light.omni_attenuation = 1.0
-	light.shadow_enabled = false
 	HallLights.join(light, l)
+	WorksBoard.join(light, l)
 	return light

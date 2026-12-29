@@ -9,7 +9,7 @@ const MAX_LIGHTS := 8
 const MAX_FILL := 20
 const ROOM := "raum"
 const FILL := "fuell"
-## Lights whose strength follows their room.
+## Lights whose strength follows their room; `licht` of a room (share) dims it, as in a control room.
 const FITTED := "passend"
 const HOME := "wohnlich"
 const FRONT: Array[String] = ["_licht_neon", "_licht_blau"]
@@ -112,6 +112,7 @@ static func plan(
 	for l: Dictionary in out:
 		var room := boxes.find(l[ROOM])
 		l[HOME] = room >= 0 and HOME_KINDS.has(str(here[room].get(KIND, "")))
+		l["licht"] = float(here[room].get("licht", 1.0)) if room >= 0 else 1.0
 	_even_out(out)
 	return out
 
@@ -122,7 +123,7 @@ static func share(light: Dictionary, furnished: bool) -> float:
 		return 1.0
 	if not furnished:
 		return EMPTY
-	return HOMELY if light.get(HOME, false) else FURNISHED
+	return (HOMELY if light.get(HOME, false) else FURNISHED) * float(light.get("licht", 1.0))
 
 
 ## How many of the [param lights] of a [method plan] are lit at once.

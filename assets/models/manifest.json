@@ -4020,6 +4020,102 @@
       "sha256": "23f97d8c90e6985273e5841607fc67845dfcf24b03a5c80438adeb5d5caaf104",
       "source_package": "nivocity-kraftwerkmoebel"
     },
+    "innen/kraftwerk/kw_warte_anzeige.glb": {
+      "file": "kw_warte_anzeige.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "afb4c14a4713ceef887342a43aa42d62365f42d1774694b3547bc15aa12d8c4b",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_decke.glb": {
+      "file": "kw_warte_decke.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9f3a831739126f77cd179009a30d144fa867c83200ea5dcf9997a099ae9b3349",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_kern.glb": {
+      "file": "kw_warte_kern.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "5f3d590862a08bf13a65480d61d9e0f5b1b3dd3bd0a883ef6aecbed58606e564",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_pfeiler.glb": {
+      "file": "kw_warte_pfeiler.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "5419e9fe5da30ca6020e5e685824615cf4561ec6299fa58c42c22e02361d3313",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_pult_kreislauf.glb": {
+      "file": "kw_warte_pult_kreislauf.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "4c5c5567c5daf691105e9e59e63797fbfcf8e814ef01edf1df5b768b68672395",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_pult_kreislauf2.glb": {
+      "file": "kw_warte_pult_kreislauf2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "ebfa4ccae6957739f0c31ab4f14a7ed46e16bb6628f1d06d967523e1121595d8",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_pult_reaktor.glb": {
+      "file": "kw_warte_pult_reaktor.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "c49645dd9f753545c11dad1ed104f4735357ae8f31b9959b8c1c9d79dd5aafd1",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_pult_reaktor2.glb": {
+      "file": "kw_warte_pult_reaktor2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "0f84b77b9318d8590ddf2b541468fc9f5c9454790a9a21e858d1fa90282d30a4",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_pult_turbine.glb": {
+      "file": "kw_warte_pult_turbine.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "f4df9c6d7a751749f747c76396c902edf922eb73e56e570ce68914fea99a8515",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_pult_turbine2.glb": {
+      "file": "kw_warte_pult_turbine2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9f4c705130496b20b3d98be1b69de13f2927e1d5be7f5cebe25f50e17cdad60a",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_schrank.glb": {
+      "file": "kw_warte_schrank.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "be546c384862fbb8689543bf3e3a844c4097847bd8b12212135b61b1bf7b3463",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_stab.glb": {
+      "file": "kw_warte_stab.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "52cd51e58c8b2f6b95794f021178fdf121d4b3bf685389a4132b8f0640db05c9",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_tisch.glb": {
+      "file": "kw_warte_tisch.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "808341efebb183c83a2f5c657399ce1239ba2b125457e4a4c9749a0e740ae257",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_wand_a.glb": {
+      "file": "kw_warte_wand_a.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9b060c0a8a8f6f34a0d6cc9e6bd87bb2983669ea854637667bc6f8ebf17afbb0",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_wand_b.glb": {
+      "file": "kw_warte_wand_b.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "49884864c52c30250adeb144ddbdcd5892f9649f0cd5dfea8e641511b6833a27",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_wand_c.glb": {
+      "file": "kw_warte_wand_c.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "aa86bf7d669433b9c7e9a01ee7fa00d34c819422c544091b3afd266094c728b3",
+      "source_package": "nivocity-blockwarte"
+    },
     "innen/kraftwerk/kw_wasserpumpe.glb": {
       "file": "kw_wasserpumpe.glb",
       "group": "innen/kraftwerk",
