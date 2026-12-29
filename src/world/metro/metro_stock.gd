@@ -32,19 +32,12 @@ static var _meshes: Dictionary[String, ArrayMesh] = {}
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 
 
-## Mesh of [param part] of a car of [param kind]; its screens get [param signs] as material.
-static func mesh(kind: String, car: String, part: String, signs: Material = null) -> ArrayMesh:
+## Mesh of [param part] of a car of [param kind].
+static func mesh(kind: String, car: String, part: String) -> ArrayMesh:
 	var key := "%s/%s/%s" % [kind, car, part]
 	if not _meshes.has(key):
 		_load(kind, car)
-	var from: ArrayMesh = _meshes.get(key)
-	if from == null or signs == null:
-		return from
-	var out := from.duplicate() as ArrayMesh
-	for i: int in out.get_surface_count():
-		if out.surface_get_material(i) == material(kind, "anzeige"):
-			out.surface_set_material(i, signs)
-	return out
+	return _meshes.get(key)
 
 
 ## Shared material [param role]: `zug`, `griffe`, `glas` or `anzeige` (screens as in the model).

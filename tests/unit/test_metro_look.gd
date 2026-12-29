@@ -78,7 +78,7 @@ func test_one_walks_upright_below_the_roof() -> void:
 
 func test_poles_do_not_stop_anyone() -> void:
 	for file: String in [MetroTrain.END_CAR, MetroTrain.MIDDLE_CAR]:
-		var grips := MetroKit.mesh(file, Color.WHITE, MetroKit.GRIPS)
+		var grips := MetroStock.mesh(MetroStock.KINDS[0], file, MetroStock.GRIPS)
 		assert_true(grips.get_surface_count() > 0, file)
 		var chamber := MetroChamber.create(file, 0)
 		for shape: CollisionShape3D in chamber.find_children("*", "CollisionShape3D", true, false):

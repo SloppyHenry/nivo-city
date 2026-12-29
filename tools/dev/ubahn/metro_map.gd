@@ -30,10 +30,13 @@ static func make(headway := 60.0) -> MapData:
 	return m
 
 
-## Saves the map and makes it the one the game loads; returns its folder.
-static func use(headway := 60.0) -> String:
+## Saves the map with trains of [param kind] and makes it the one the game loads; returns its
+## folder.
+static func use(headway := 60.0, kind := "alt") -> String:
 	var dir := MapStore.user_dir("ubahn_probe")
-	if not MapStore.save_map(make(headway), dir):
+	var map := make(headway)
+	map.metro["linien"][0]["zug"] = kind
+	if not MapStore.save_map(map, dir):
 		push_error("; ".join(MapStore.last_errors))
 		return ""
 	MapSource.active_dir = dir

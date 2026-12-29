@@ -66,6 +66,7 @@ func _together() -> void:
 	_check("sieht den anderen am Bahnsteig", _sees_other())
 	if await _board(hall, side):
 		await _note(_metro.walk.train)
+		await _share(_metro.walk.train)
 	_check("Server lehnt nichts ab", refused.is_empty(), refused)
 
 
@@ -87,7 +88,10 @@ func _note(train: Object) -> void:
 		var next := floorf(now * 2.0 + 1.0) / 2.0
 		# Only the finished picture counts: trains move before the figures do.
 		while Time.get_unix_time_from_system() < next:
-			await RenderingServer.frame_post_draw
+			if DisplayServer.get_name() == "headless":
+				await process_frame
+			else:
+				await RenderingServer.frame_post_draw
 		var car: Transform3D = train.cars[1]
 		var note := {"t": next, "train": train.index, "v": _speed(train)}
 		note["zug"] = [car.origin.x, car.origin.y, car.origin.z]
@@ -108,6 +112,66 @@ func _note(train: Object) -> void:
 	file.store_string(JSON.stringify(notes))
 	file.close()
 	_check("mitgefahren", train.stop != from, notes.size())
+
+
+## The first one sits down and tilts a window, the second one walks into another car; both have
+## to see the same.
+func _share(train: Object) -> void:
+	var use: Node = _world.get_node("UBahnNutzen")
+	var walk: Object = _metro.walk
+	while train.stop >= 0:
+		await physics_frame
+	var worst := 0.0
+	if _spot == 0:
+		for goal: Vector3 in [Vector3(0.0, 0.95, 2.4), Vector3(0.45, 0.95, 2.4)]:
+			await _walk_in(train, goal, 6.0)
+		use.press()
+		await _seconds(1.5)
+		use.press()
+		_check("sitzt", use.seated(), walk.seat)
+	else:
+		_goal = 0 if walk.car > 0 else 1
+		var before := _place(train, _at())
+		await _walk_in(train, Vector3(0.0, 0.95, 0.0), 14.0)
+		_check("im anderen Wagen", walk.car == _goal, [before, _place(train, _at())])
+	var last: Array = []
+	for i: int in 120:
+		await process_frame
+		if _sees_other():
+			var at := _place(train, _other().position)
+			worst = maxf(worst, 0.0 if last.is_empty() else absf(at[2] - last[2]))
+			last = at
+	_check("der andere springt nicht", worst < 0.4, worst)
+	await _seconds(3.0)
+	var open := {}
+	for n: int in train.cars.size():
+		open[n] = MetroCabin.mask(train.line.id, train.index, n)
+	_check("Fenster offen", open.values().any(func(m: int) -> bool: return m != 0), open)
+	var sitting: bool = _other().body.motion.is_sitting()
+	_check("Haltung des anderen", sitting == (_spot == 1), _place(train, _other().position))
+	if _spot == 0:
+		await _seconds(10.0)  # the other one still looks
+
+
+var _goal := -1
+
+
+func _walk_in(train: Object, goal: Vector3, most: float) -> void:
+	var walk: Object = _metro.walk
+	var until := Time.get_ticks_msec() + most * 1000.0
+	Input.action_press("move_forward")
+	while Time.get_ticks_msec() < until and walk.train == train:
+		var aim := goal
+		if _goal >= 0 and walk.car != _goal:
+			aim.z = walk.local.z - 2.0 * signf(_goal - walk.car)
+			aim.x = 0.0
+		var d: Vector3 = train.cars[walk.car] * aim - _at()
+		if Vector2(d.x, d.z).length() < 0.15:
+			break
+		_modes.avatar.camera.yaw = atan2(d.x, d.z)
+		await physics_frame
+	Input.action_release("move_forward")
+	await physics_frame
 
 
 func _speed(train: Object) -> float:

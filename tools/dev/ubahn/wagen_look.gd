@@ -48,37 +48,61 @@ func _kind_pictures(kind: String, at: Transform3D, x: float, side: float) -> voi
 			await _moods(at, x, cars)
 	await _seconds(1.0)
 	var n := kind + "_"
-	await _view(n + "1", null, at * Vector3(x + side * 2.0, 2.45, -6.9), at * Vector3(x + side * 0.45, 1.9, -3.0))
+	await _view(
+		n + "1",
+		null,
+		at * Vector3(x + side * 2.0, 2.45, -6.9),
+		at * Vector3(x + side * 0.45, 1.9, -3.0)
+	)
 	await _view(n + "2", null, at * Vector3(x + side * 4.6, 2.55, -1.6), at * Vector3(x, 2.0, 2.4))
 	await _view(n + "3", null, at * Vector3(x + 0.25, 2.55, 8.9), at * Vector3(x, 2.08, -1.0))
-	await _view(n + "4", null, at * Vector3(x + 0.72, 2.66, -1.76), at * Vector3(x - 0.25, 1.72, -3.0))
+	await _view(
+		n + "4", null, at * Vector3(x + 0.72, 2.66, -1.76), at * Vector3(x - 0.25, 1.72, -3.0)
+	)
 	if kind != "alt":
-		await _view(n + "5", null, at * Vector3(x + 0.1, 2.0, 5.3), at * Vector3(x - 0.15, 3.0, 0.4))
+		await _view(
+			n + "5", null, at * Vector3(x + 0.1, 2.0, 5.3), at * Vector3(x - 0.15, 3.0, 0.4)
+		)
 		await _view(n + "6", null, at * Vector3(x + 0.12, 2.42, 9.75), at * Vector3(x, 2.0, 12.6))
-		await _view(n + "8", null, at * Vector3(x + 0.42, 2.76, 3.4), at * Vector3(x + 0.53, 2.89, 2.74))
-		await _view(n + "11", null, at * Vector3(x - 0.45, 2.35, 4.6), at * Vector3(x + 1.1, 2.0, 2.0))
+		await _view(
+			n + "8", null, at * Vector3(x + 0.42, 2.76, 3.4), at * Vector3(x + 0.53, 2.89, 2.74)
+		)
+		await _view(
+			n + "11", null, at * Vector3(x - 0.45, 2.35, 4.6), at * Vector3(x + 1.1, 2.0, 2.0)
+		)
 		for c: Node in root.get_children():
 			c.queue_free()
 		var bend := Transform3D(Basis(Vector3.UP, BEND), Vector3(0, 0, 7.5))
 		_pair(root, kind, bend * Transform3D(Basis.IDENTITY, Vector3(0, 0, 7.5)), 1.0)
 		await _seconds(0.5)
 		await _view(n + "7", null, at * Vector3(x + 0.12, 2.42, 9.75), at * Vector3(x, 2.0, 12.6))
-		await _view(n + "10", null, at * Vector3(x + 0.45, 2.5, 2.86), at * Vector3(x + 1.2, 2.5, 2.2))
-		await _view(n + "12", null, at * Vector3(x + side * 3.2, 2.5, 8.6), at * Vector3(x + side * 1.2, 1.7, 11.8))
+		await _view(
+			n + "10", null, at * Vector3(x + 0.45, 2.5, 2.86), at * Vector3(x + 1.2, 2.5, 2.2)
+		)
+		await _view(
+			n + "12",
+			null,
+			at * Vector3(x + side * 3.2, 2.5, 8.6),
+			at * Vector3(x + side * 1.2, 1.7, 11.8)
+		)
 		for c: Node in root.get_children():
 			c.queue_free()
 		# Into a curve: the ends also move sideways, here as far as the tightest track allows.
 		var shift := Transform3D(Basis(Vector3.UP, 0.129), Vector3(0.40, 0, 7.5))
 		_pair(root, kind, shift * Transform3D(Basis.IDENTITY, Vector3(0, 0, 7.5)))
 		await _seconds(0.5)
-		await _view(n + "9", null, at * Vector3(x + 0.0, 2.42, 9.75), at * Vector3(x + 0.2, 1.9, 12.6))
+		await _view(
+			n + "9", null, at * Vector3(x + 0.0, 2.42, 9.75), at * Vector3(x + 0.2, 1.9, 12.6)
+		)
 		for c: Node in root.get_children():
 			c.queue_free()
 		var far := _pair(root, kind, Transform3D(Basis.IDENTITY, Vector3(0, 0, 15)))
 		for car: Object in far:
 			car.show_for(100.0)
 		await _seconds(0.5)
-		await _view(n + "13", null, at * Vector3(x + side * 4.6, 2.55, -9.0), at * Vector3(x, 2.0, 2.4))
+		await _view(
+			n + "13", null, at * Vector3(x + side * 4.6, 2.55, -9.0), at * Vector3(x, 2.0, 2.4)
+		)
 	root.queue_free()
 	await _seconds(0.3)
 
@@ -86,8 +110,8 @@ func _kind_pictures(kind: String, at: Transform3D, x: float, side: float) -> voi
 ## End car and middle car at [param second], sashes open by [param open].
 func _pair(root: Node3D, kind: String, second: Transform3D, open := 0.0) -> Array:
 	var signs: Material = MetroStock.material(kind, "anzeige")
-	var a := MetroCar.create(kind, MetroStock.END, signs, MetroStock.NEON[kind])
-	var b := MetroCar.create(kind, MetroStock.MIDDLE, signs, MetroStock.NEON[kind])
+	var a := MetroCar.create(kind, MetroStock.END, null, MetroStock.NEON[kind])
+	var b := MetroCar.create(kind, MetroStock.MIDDLE, null, MetroStock.NEON[kind])
 	root.add_child(a)
 	root.add_child(b)
 	b.transform = second
@@ -123,7 +147,9 @@ func _moods(at: Transform3D, x: float, cars: Array) -> void:
 		await _seconds(0.5)
 		var from := Vector3(x + (0.25 if mood % 2 == 0 else -0.2), 2.3, 8.9)
 		await _view("modern_2%d" % mood, null, at * from, at * Vector3(x, 2.35, -1.0))
-	await _view("modern_24", null, at * Vector3(x - 0.55, 2.2, 5.2), at * Vector3(x + 1.0, 2.85, 6.9))
+	await _view(
+		"modern_24", null, at * Vector3(x - 0.55, 2.2, 5.2), at * Vector3(x + 1.0, 2.85, 6.9)
+	)
 
 
 func _old(root: Node3D, file: String, z: float) -> void:

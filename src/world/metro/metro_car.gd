@@ -8,7 +8,6 @@ const SMALL_TO := 18.0
 const NEAR_TO := 55.0
 ## Coupling: distance from the middle of the car (m).
 const COUPLING := 7.5
-## Seats of the sashes in the shader's three vectors.
 const SASHES := 12
 
 var kind := ""
@@ -43,6 +42,17 @@ func show_for(distance: float) -> void:
 		_bellows.visible = near
 
 
+## Paints the screens with [param signs]; null: as in the model.
+func set_signs(signs: Material) -> void:
+	for mi: MeshInstance3D in [_near[0], _small, _far]:
+		_sign(mi, signs)
+
+
+## Picture of the LED ceiling.
+func set_mood(mood: int) -> void:
+	_near[0].set_instance_shader_parameter(&"mood", mood)
+
+
 ## Doors on both sides of the model, 0 closed to 1 open.
 func set_doors(left: float, right: float) -> void:
 	for mi: MeshInstance3D in [_near[0], _small]:
@@ -59,9 +69,11 @@ func set_sashes(open: PackedFloat32Array) -> void:
 
 
 ## Bellows from end [param end] of the model (1 = +z, -1) to the neighbour's end at [param to]:
-## its coupling with -z away from this car, seen from the model.
+## its coupling with +z away from this car, seen from the model.
 func set_bellows(end: float, to: Transform3D) -> void:
-	var own := Transform3D(Basis(Vector3.UP, 0.0 if end > 0.0 else PI), Vector3(0, 0, end * COUPLING))
+	var own := Transform3D(
+		Basis(Vector3.UP, 0.0 if end > 0.0 else PI), Vector3(0, 0, end * COUPLING)
+	)
 	if _bellows == null:
 		_bellows = _add(MetroStock.BELLOWS, "_balgen", null)
 		_bellows.extra_cull_margin = 0.6
@@ -79,7 +91,15 @@ static func _four(v: PackedFloat32Array, from: int) -> Vector4:
 
 func _add(car: String, part: String, signs: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = MetroStock.mesh(kind, car, part, signs)
+	mi.mesh = MetroStock.mesh(kind, car, part)
+	if signs != null:
+		_sign(mi, signs)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	return mi
+
+
+func _sign(mi: MeshInstance3D, signs: Material) -> void:
+	for i: int in mi.mesh.get_surface_count():
+		if mi.mesh.surface_get_material(i) == MetroStock.material(kind, "anzeige"):
+			mi.set_surface_override_material(i, signs)

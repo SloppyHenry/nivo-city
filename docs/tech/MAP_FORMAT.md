@@ -315,7 +315,7 @@ from 1, unique per list.
 
 | List | Entry | Limit |
 |---|---|---|
-| `linien` | `{id, name, farbe, halte, takt, wagen, zug}`: `farbe` six hex digits, `halte` station ids in order, `takt` seconds between trains (30–3600), `wagen` 1–4, `zug` `alt` | 32 |
+| `linien` | `{id, name, farbe, halte, takt, wagen, zug}`: `farbe` six hex digits, `halte` station ids in order, `takt` seconds between trains (30–3600), `wagen` 1–4, `zug` `stadtbahn`, `nachtlinie`, `modern` or `alt` (the same as `stadtbahn`) | 32 |
 | `bahnhoefe` | `{id, name, x, z, y, h, art, module, wand, aufgaenge}`: middle and heading of the axis, `art` `flach`, `module` 2–4 of 16 m, `wand` `fliesen`/`beton`/`glas`, `aufgaenge` `[{platz, art}]` with `platz` `a`/`b` (left/right at the start of the axis) or `c`/`d` (at its end) and `art` `treppe` | 200 |
 | `strecken` | `{id, a, b, punkte, profil}`: `a`/`b` = `[station, 0 or 1]` (start or end of its axis) or null for an open end | 400 |
 
