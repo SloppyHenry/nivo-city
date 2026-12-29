@@ -105,44 +105,6 @@ pub fn change(map: &mut Map, ids: &[i64], c: &Change) -> Result<usize, String> {
     Ok(n)
 }
 
-#[cfg(test)]
-mod name_tests {
-    use super::*;
-    use crate::street_add::{self, NewStreet};
-
-    #[test]
-    fn street_add_and_change_support_de_and_en_names_individually() {
-        let mut m = Map::blank("test", [200.0, 200.0], 1, 2000.0);
-        let added = street_add::add(
-            &mut m,
-            &NewStreet {
-                pts: vec![[0.0, 0.0], [0.0, 50.0]],
-                class: "MAIN".into(),
-                kind: "strasse".into(),
-                name: "Hafenstraße".into(),
-                name_en: "Harbor Street".into(),
-                bauart: None,
-                rel: Vec::new(),
-            },
-        )
-        .expect("add street");
-        let seg_id = added.segments[0];
-        assert_eq!(m.list("segmente")[0]["name"], "Hafenstraße");
-        assert_eq!(m.list("segmente")[0]["name_en"], "Harbor Street");
-        change(
-            &mut m,
-            &[seg_id],
-            &Change {
-                name_en: Some("Port Avenue"),
-                ..Default::default()
-            },
-        )
-        .expect("change name_en");
-        assert_eq!(m.list("segmente")[0]["name"], "Hafenstraße");
-        assert_eq!(m.list("segmente")[0]["name_en"], "Port Avenue");
-    }
-}
-
 /// Where a moved node ended up.
 pub struct Moved {
     pub node: i64,
@@ -285,5 +247,43 @@ fn reshape(map: &mut Map, sid: i64, line: &[P], start: bool, to: P) {
         .flatten()
     {
         e[0] = json!(e[0].as_f64().unwrap_or(0.0) * scale);
+    }
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::*;
+    use crate::street_add::{self, NewStreet};
+
+    #[test]
+    fn street_add_and_change_support_de_and_en_names_individually() {
+        let mut m = Map::blank("test", [200.0, 200.0], 1, 2000.0);
+        let added = street_add::add(
+            &mut m,
+            &NewStreet {
+                pts: vec![[0.0, 0.0], [0.0, 50.0]],
+                class: "MAIN".into(),
+                kind: "strasse".into(),
+                name: "Hafenstraße".into(),
+                name_en: "Harbor Street".into(),
+                bauart: None,
+                rel: Vec::new(),
+            },
+        )
+        .expect("add street");
+        let seg_id = added.segments[0];
+        assert_eq!(m.list("segmente")[0]["name"], "Hafenstraße");
+        assert_eq!(m.list("segmente")[0]["name_en"], "Harbor Street");
+        change(
+            &mut m,
+            &[seg_id],
+            &Change {
+                name_en: Some("Port Avenue"),
+                ..Default::default()
+            },
+        )
+        .expect("change name_en");
+        assert_eq!(m.list("segmente")[0]["name"], "Hafenstraße");
+        assert_eq!(m.list("segmente")[0]["name_en"], "Port Avenue");
     }
 }
