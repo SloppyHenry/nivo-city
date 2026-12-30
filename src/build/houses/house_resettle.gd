@@ -38,9 +38,7 @@ var _field: HeightField
 var _terrain := {}
 
 
-func setup(
-	map: MapData, editor: RoadEditor, sync: HouseSync, history: BuildHistory
-) -> void:
+func setup(map: MapData, editor: RoadEditor, sync: HouseSync, history: BuildHistory) -> void:
 	_map = map
 	_history = history
 	_editor = editor
