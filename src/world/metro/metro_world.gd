@@ -6,6 +6,10 @@ extends Node3D
 
 ## This near to stairs the station below them is shown (m).
 const STAIRS_NEAR := 40.0
+## Streets count as finished once they stay the same for so long (s).
+const CALM := 1.0
+## State of streets without a [RoadStore]; they never change.
+const NO_STORE := -2
 ## Further away from all stairs than this the street cannot be seen from below (m).
 const SEALED := 11.0
 ## Nothing closer to the camera than this (m) is drawn, in a car more: its poles and walls.
@@ -30,8 +34,12 @@ var _avatar: AvatarController = null
 var _time := MetroClock.new()
 ## How much the light of a car counts, 0 outside of it.
 var _riding := 0.0
-## Streets of the city; null once the entrances lie on their terrain.
+## Streets of the city, the state of them the entrances were put on, how long it lasts (s) and
+## how many stations are done.
 var _road: RoadHeight = null
+var _stamp := -1
+var _calm := 0.0
+var _settled := 0
 
 
 ## Adds the subway of the running map to [param scene]; null if there is none.
@@ -78,13 +86,21 @@ func _build() -> void:
 		add_child(walk.chambers[file])
 
 
-## The terrain of a map only arrives with its street editor, after the subway.
-func _settle() -> void:
-	if _road == null or not _road.terrain() is HeightField:
+## Terrain and streets of a map only arrive with its street editor, after the subway: once the
+## streets stay as they are, all entrances are put on them, one station per call.
+func _settle(delta: float) -> void:
+	var store := _road.store() if _road != null else null
+	if _road == null or store != null and not store.is_ready():
 		return
-	for station: MetroStation in stations:
-		station.settle(_road.terrain())
-	_road = null
+	var stamp := NO_STORE if store == null else store.stamp
+	if stamp != _stamp:
+		_stamp = stamp
+		_calm = 0.0
+		_settled = 0
+	_calm += delta
+	if _calm >= CALM and _settled < stations.size():
+		stations[_settled].settle(_road)
+		_settled += 1
 
 
 func _color_of(h: MetroLayout.Hall) -> Color:
@@ -101,7 +117,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	_time.step(delta, float(clock.call()) if clock.is_valid() else _time.now + delta)
 	now = _time.now
-	_settle()
+	_settle(delta)
 	var avatar := _interiors.avatar()
 	if not is_same(avatar, _avatar):
 		_avatar = avatar

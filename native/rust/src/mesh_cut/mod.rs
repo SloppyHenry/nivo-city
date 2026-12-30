@@ -1,6 +1,7 @@
 //! Openings in finished ground meshes (stairs of the subway): streets, pavements, lawns and
 //! terrain keep their own meshers and are cut right before they are shown.
 
+pub mod lining;
 pub mod soup;
 #[cfg(test)]
 mod tests;
@@ -117,5 +118,27 @@ impl MeshCutNative {
         }
         hit.into_iter().for_each(|h| s.cut(h));
         write(&s, &arrays)
+    }
+
+    /// Mesh arrays of a wall below `rim` down to height `low`, seen from `middle`; empty if
+    /// there is nothing to close.
+    #[func]
+    fn lining(rim: PackedVector3Array, low: f32, middle: Vector3) -> VarArray {
+        let rim: Vec<[f32; 3]> = rim.as_slice().iter().map(|p| [p.x, p.y, p.z]).collect();
+        let (points, normals) = lining::wall(&rim, low, [middle.x, middle.y, middle.z]);
+        let mut out = VarArray::new();
+        if points.is_empty() {
+            return out;
+        }
+        let v3 = |a: &[f32; 3]| Vector3::new(a[0], a[1], a[2]);
+        out.resize(ArrayType::MAX.ord() as usize, &Variant::nil());
+        let mut set = |t: ArrayType, v: Variant| out.set(t.ord() as usize, &v);
+        let all: PackedVector3Array = points.iter().map(v3).collect();
+        set(ArrayType::VERTEX, all.to_variant());
+        let all: PackedVector3Array = normals.iter().map(v3).collect();
+        set(ArrayType::NORMAL, all.to_variant());
+        let index = PackedInt32Array::from(lining::index(points.len()).as_slice());
+        set(ArrayType::INDEX, index.to_variant());
+        out
     }
 }

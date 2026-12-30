@@ -52,8 +52,10 @@ func test_entrances_lie_on_the_ground() -> void:
 	var before: Array[float] = []
 	for m: MetroMouth in mouths:
 		before.append((station.transform * m.transform).origin.y)
+	var road := RoadHeight.new()
+	road.use_surfaces({}, Slope.new())
 	for i: int in 2:  # settling twice must not add up
-		station.settle(Slope.new())
+		station.settle(road)
 	for i: int in mouths.size():
 		var xf := station.transform * (mouths[i] as MetroMouth).transform
 		assert_almost_eq(before[i], 0.0, 0.001)
