@@ -4314,6 +4314,192 @@
       "sha256": "9d8cf0f2cb189b2cd315c660cc807774a9543daa093207fbe5a085f708ee98c7",
       "source_package": "nivocity-kraftwerkmoebel"
     },
+    "innen/kraftwerk/ruine_lose_birke.glb": {
+      "file": "ruine_lose_birke.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "d69e66c6502eb3787ce63b02d3519ae10068e70be06708501bc01eead859db95",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_gruen_1.glb": {
+      "file": "ruine_lose_gruen_1.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "6bf7ace3357080f6d6cb1dc4cb77efb80f3a69a3566ece3ab111f7bda627fbd5",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_gruen_2.glb": {
+      "file": "ruine_lose_gruen_2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "c3ccc6e5763cdb2e6292a6bb1c1bc32cb45925b35593acd43fc6a4063812745a",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_kabel.glb": {
+      "file": "ruine_lose_kabel.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9bd06e5e6a257b07904af434012546b9a882161765d6431f3e28b994c76e6144",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_papier_1.glb": {
+      "file": "ruine_lose_papier_1.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9ddf3d92ef1455030c4b1d008404e1e82ef6c6d9dae5f9abe9ac4e5bc29f0e99",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_papier_2.glb": {
+      "file": "ruine_lose_papier_2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "24ad086d87614fe131dfc6e5a09df190da3fad533524d07c053c5d4696fd1218",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_truemmer_1.glb": {
+      "file": "ruine_lose_truemmer_1.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "01e8ddf5dad7422959f1a9dccff91220b3e529c2b94926491e7f7b15eabce8d8",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_truemmer_2.glb": {
+      "file": "ruine_lose_truemmer_2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "278d35487f38304fe52ce0693e4dca9e215d480b52808a450472ceba34008b6f",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_lose_truemmer_3.glb": {
+      "file": "ruine_lose_truemmer_3.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "8107d0c7e454527a90ef5cb38984cd65690af119627cc4992cb05d1fc79a9e80",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_akten.glb": {
+      "file": "ruine_warte_akten.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "ff37f0187689dd2a4316d47ffe29f5fd718e62a59a7eff516bbdda4f288ff49b",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_akten_liegt.glb": {
+      "file": "ruine_warte_akten_liegt.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "c9647bd796a304f91c1df745ab9b8283a20b5a06a5d6efc3fc254050a2ea2f9b",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_besprechung.glb": {
+      "file": "ruine_warte_besprechung.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "87207e937fd653a2228f2ffb773924c94785f06183546bcba3d5dabbf19d4136",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_decke.glb": {
+      "file": "ruine_warte_decke.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "2188ab67ebd4cec18e7044915aa09d07ed2c35a4da53b74e42a5b89807f8fb1f",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_kern.glb": {
+      "file": "ruine_warte_kern.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "edcf4edbb5511a0238fc2432ba74c3a5925cfe1a7488e1393bb861544baf164a",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_pult_kreislauf.glb": {
+      "file": "ruine_warte_pult_kreislauf.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "d6bc75ba35bbd3ca0a6d986ca6d7bb2f555208a7554113845c499e915efc12bc",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_pult_kreislauf2.glb": {
+      "file": "ruine_warte_pult_kreislauf2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "35adfb4777c0ec4b2e3929b96ed4df79fceeeecb5e9ba5ce3ec46e1a65d280d1",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_pult_reaktor.glb": {
+      "file": "ruine_warte_pult_reaktor.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "dca5f225d875aa3ed268280713db096d232b1677bfbf10efcdc398ab6cb4366b",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_pult_reaktor2.glb": {
+      "file": "ruine_warte_pult_reaktor2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "fc66f41004d4ccba4c471c28ce3665f37242e2fb04850ef53e7a6c61a15faff8",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_pult_turbine.glb": {
+      "file": "ruine_warte_pult_turbine.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "8ead0cae718922c20f3d3079ba9883bc7d6b195838263ae05ae03bfbd8034ad6",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_pult_turbine2.glb": {
+      "file": "ruine_warte_pult_turbine2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "9a2e1081791ace938268e850b2c8dca1ae79edf00bf360b8e07ab90c6ab6b9b9",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_schrank.glb": {
+      "file": "ruine_warte_schrank.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "e87f2ef57d03b14b700d3c6c62fbf28f538d8d76727fd615dba8a3b19e46de9b",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_stab.glb": {
+      "file": "ruine_warte_stab.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "0608533536f536eb69aa9690f68cdd0ea7a1e01629a5b8dcef52cff6674993ca",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_stuhl.glb": {
+      "file": "ruine_warte_stuhl.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "a53b24b5cb51a1a7d2c558aa306cd7cd18dec34681f33c9252fa920922e2a9c5",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_stuhl_liegt.glb": {
+      "file": "ruine_warte_stuhl_liegt.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "bfcc3484bd852c34d7548482879fc955181e1add57869d45174867a99c905c39",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_tisch.glb": {
+      "file": "ruine_warte_tisch.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "ba08502f6a167aa076ecca697dd2c6310dd43bb4ff41bec7921925d8ef562cf4",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_wand_a1.glb": {
+      "file": "ruine_warte_wand_a1.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "82ae35866ac544b715016d6bd8dc4ecfcc44ccf551c4e96ddae66baf1ed7c200",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_wand_a2.glb": {
+      "file": "ruine_warte_wand_a2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "016c6d3c5c5c26fac49fa39b815546366b44be7a1b6100697461ee1af50048cd",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_wand_b1.glb": {
+      "file": "ruine_warte_wand_b1.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "f88da24271d1c1d18cc870598a49d249433ea4580be91e83f8a666c9a4fd1c6f",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_wand_b2.glb": {
+      "file": "ruine_warte_wand_b2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "8eab5509b5b7733725b71c3e25617be3b1d1d14d15443ffeaa6b96dd0719f1c0",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_wand_c1.glb": {
+      "file": "ruine_warte_wand_c1.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "75ada996f8e18c275d913213a89b30351476e55f43acc5ad3281f6aa22dbb0d3",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
+    "innen/kraftwerk/ruine_warte_wand_c2.glb": {
+      "file": "ruine_warte_wand_c2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "7f65166c7ec796aa9d0eed167d0da7e09bb3b6934d29ae3287bf51614eb4592c",
+      "source_package": "nivocity-blockwarte-ruine"
+    },
     "innen/laden/aktionspalette.glb": {
       "file": "export/laden/aktionspalette.glb",
       "group": "innen/laden",

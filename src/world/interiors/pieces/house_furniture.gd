@@ -31,7 +31,8 @@ const LIGHT_GAP := 4.0
 const LIGHT_GAP_UP := 2.0
 ## Outdoor models with an outline at body height ([SolidShapes]), by folder.
 const OUTLINED: Array[String] = ["props/", "strasse/", "park/", "pflanzen/"]
-## Nobody bumps into these: lamps and signs on walls, wheel stops, the throwing line of darts.
+## Nobody bumps into these: lamps and signs on walls, wheel stops, the throwing line of darts,
+## rubble, plants and the torn ceiling in the control room of the ruin.
 const PASSABLE: Array[String] = [
 	"wandleuchte_",
 	"radstopper",
@@ -40,6 +41,8 @@ const PASSABLE: Array[String] = [
 	"parkanzeige_wand",
 	"spursignal_",
 	"nacht_dartscheibe",
+	"ruine_lose_",
+	"ruine_warte_decke",
 ]
 ## Of a barrier only box and foot block; the bar is the third piece of its outline.
 const BARRIER := "parkschranke"
