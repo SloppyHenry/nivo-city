@@ -56,6 +56,8 @@ var far_max := FAR_MAX
 var reach := REACH
 ## Without bodies of their own where the grid of the city knows the pieces ([SolidWorld]).
 var bodies := true
+var _hides := false
+var _hiders: Array[PieceOccluder] = []
 var _waiting: Array[Dictionary] = []
 var _pieces: Dictionary[String, InteriorPiece] = {}
 var _loading: Dictionary[String, bool] = {}
@@ -67,12 +69,15 @@ var _sort_in := 0.0
 
 
 ## New node with the [param groups] under [param parent], null without any. [param lights]: what
-## the house lights itself ([InteriorLights]).
-static func hang(groups: Array, parent: Node3D, lights: Array = []) -> HouseFurniture:
+## the house lights itself ([InteriorLights]); [param in_room]: tall ones hide what is behind.
+static func hang(
+	groups: Array, parent: Node3D, lights: Array = [], in_room := false
+) -> HouseFurniture:
 	if groups.is_empty():
 		return null
 	var node := HouseFurniture.new()
 	node.name = "Moebel"
+	node._hides = in_room
 	for l: Dictionary in lights:
 		node._lights.append(l["pos"])
 	node._own_lights = node._lights.size()
@@ -101,7 +106,7 @@ func _process(delta: float) -> void:
 		_sort()
 	step(BUDGET_USEC)
 	if _waiting.is_empty():
-		set_process(false)
+		set_process(not _hiders.is_empty())
 		_pieces.clear()
 
 
@@ -132,6 +137,8 @@ func _sort() -> void:
 	if cam == null:
 		return
 	var at := to_local(cam.global_position)
+	for h: PieceOccluder in _hiders:
+		h.look(at)
 	for g: Dictionary in _waiting:
 		g["weit"] = at.distance_to(g["mid"])
 	_waiting.sort_custom(
@@ -182,6 +189,9 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
 		_mesh(piece.far, plain, xfs, near_end, far_end)
+	if _hides:
+		var hidden := PieceHides.table().of(str(g["teil"]), piece)
+		_hiders.append_array(PieceOccluder.hang(hidden, piece.box, xfs, far_end, self))
 	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
 	if bodies and piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)
