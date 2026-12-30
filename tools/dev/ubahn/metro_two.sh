@@ -2,6 +2,7 @@
 # Two games on one server ride the same subway train. Afterwards metro_two.py compares the notes:
 # same train at the same second, the other passenger where they really stand.
 #   tools/dev/ubahn/metro_two.sh [--headless]
+#   HITCH=1000 tools/dev/ubahn/metro_two.sh   the first game stands still for 1 s on the way
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
 GODOT="${GODOT:-godot}"

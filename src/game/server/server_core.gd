@@ -182,7 +182,7 @@ func state_of(player_id: String, with_life: bool = true) -> Dictionary:
 		out["leben"] = LifeDesk.view(self, player)
 	out["uhr"] = clock.to_dict()
 	var flags := {TakenCar.NUMBERS: int(city != null), BoatMessage.FLAG: int(boats.count() > 0)}
-	out.merge({SwimRules.FLAG: 1, TakenCar.FLAG: 1}.merged(flags))
+	out.merge({SwimRules.FLAG: 1, JumpRules.FLAG: 1, TakenCar.FLAG: 1}.merged(flags))
 	return MusicDesk.with_view(out, self, player) if with_life else out
 
 

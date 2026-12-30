@@ -1,7 +1,8 @@
 class_name MovementExtras
 extends RefCounted
-## Optional fields of a movement report: place, announced jump, and swimming (posture and
-## height of the feet) for a server that takes them ([member ClientState.swim_net]).
+## Optional fields of a movement report: place, announced jump to another spot, and for a server
+## that takes them swimming (posture and height of the feet, [member ClientState.swim_net]) and
+## the number of the last jump on foot ([member ClientState.jump_net]).
 
 
 ## [param msg] with the extras of [param report] ([MovementThrottle]).
@@ -17,6 +18,8 @@ static func add(
 		msg["haltung"] = int(swim["haltung"])
 		if swim.has("hoehe"):
 			msg["hoehe"] = snappedf(float(swim["hoehe"]), 0.01)
+	if state.jump_net and swim.has(JumpRules.FLAG):
+		msg[JumpRules.FLAG] = int(swim[JumpRules.FLAG])
 	return msg
 
 
@@ -29,6 +32,7 @@ static func of(avatar: AvatarController, car: PlayerCar = null) -> Dictionary:
 		return {}
 	var p := int(avatar.swim.posture)
 	var at := avatar.position
-	if p == AvatarSwim.Posture.DRY and not SwimRules.on_deck(at.y, Vector2(at.x, at.z)):
-		return {"haltung": p}
-	return {"haltung": p, "hoehe": avatar.position.y}
+	var out := {"haltung": p, JumpRules.FLAG: avatar.jump.count}
+	if p != AvatarSwim.Posture.DRY or SwimRules.on_deck(at.y, Vector2(at.x, at.z)):
+		out["hoehe"] = at.y
+	return out

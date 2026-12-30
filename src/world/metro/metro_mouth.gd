@@ -18,6 +18,8 @@ const PLATE_GAP := 0.05
 const FLOOR := Vector2(4.0, 3.0)
 const FLOOR_THICK := 0.3
 
+## Closes the edge of the pavement; stays with the stairs, wherever the entrance moves.
+var lining := MetroLining.new()
 var _shaft := Transform3D.IDENTITY
 ## Own height before the first [method settle]; NAN until then.
 var _level := NAN
@@ -35,15 +37,25 @@ static func create(
 	board.position = Vector3(0.0, SIGN_HEIGHT, MetroLayout.OPENING.y * 0.5)
 	out.add_child(board)
 	out._plates(station, line, color)
+	out.add_child(out.lining)
+	out.lining.fit(s.xf, func(_x: float, _z: float) -> float: return NAN)
 	return out
 
 
-## Puts the entrance on [param ground]: the station lies level, the pavement above may slope.
-func settle(ground: GroundHeight) -> void:
+## Puts the entrance on the ground beside [param road]: the station lies level, the pavement
+## above may slope.
+func settle(road: RoadHeight) -> void:
+	var ground := road.terrain()
 	var front := _shaft * Vector3(0.0, 0.0, -MetroLayout.OPENING.y * 0.5 - 1.0)
 	if is_nan(_level):
 		_level = position.y
-	position.y = _level + ground.height_at(front.x, front.z) - _shaft.origin.y
+	var up := ground.height_at(front.x, front.z) - _shaft.origin.y
+	position.y = _level + up
+	lining.position.y = -up
+	var pavement := func(x: float, z: float) -> float:
+		var y := road.height_at(x, z, _shaft.origin.y + up)
+		return road.ground_at(x, z) if is_nan(y) else y
+	lining.fit(_shaft, pavement, up + MetroLining.IN_WALL)
 
 
 func _build(color: Color) -> void:

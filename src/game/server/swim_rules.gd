@@ -41,6 +41,7 @@ static func move(
 	if mode == PlayerModeSwitch.Mode.AUTO:
 		player.car_y = player.drive_y
 		player.height = RoadLevels.of(city, pos, player.drive_y)
+	JumpRules.take(player, msg, mode, time)
 
 
 ## Whether feet at height [param y] stand on a deck above the water ([WalkDecks]).
