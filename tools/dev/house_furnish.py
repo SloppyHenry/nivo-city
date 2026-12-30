@@ -10,8 +10,9 @@ the extras change, never the geometry. `etage` says which floor the pieces belon
 the street, 0 without it) and `sitze` [x, y, z of the cushion, degrees] where people may sit
 down on the new pieces. `weg` [piece, floor, x, y] takes a piece of the model out of the list,
 with the seats and beds on it, to leave room for furniture of the owner. `anker` {name: [x, y, z]}
-moves named places (axes of the game). A list of such entries furnishes several floors. A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model: entries that
-are there already stay single. Afterwards: import, tools/dev/karten/nachtleben_punkte.gd.
+moves named places (axes of the game). `weitere` holds more wishes of this kind, one per floor.
+A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model:
+entries that are there already stay single. Afterwards: import, tools/dev/karten/nachtleben_punkte.gd.
 """
 
 import json
@@ -95,7 +96,9 @@ def rewrite(path: Path, wish: dict) -> None:
     data = path.read_bytes()
     length = struct.unpack("<I", data[12:16])[0]
     gltf = json.loads(data[20 : 20 + length])
-    furnish(next(n for n in gltf["nodes"] if n["name"] == path.stem)["extras"], wish)
+    extras = next(n for n in gltf["nodes"] if n["name"] == path.stem)["extras"]
+    for level in [wish, *wish.get("weitere", [])]:
+        furnish(extras, level)
     text = json.dumps(gltf, ensure_ascii=False, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     rest = data[20 + length :]
@@ -106,6 +109,5 @@ def rewrite(path: Path, wish: dict) -> None:
 if __name__ == "__main__":
     wishes = json.loads(Path(__file__).with_suffix(".json").read_text())
     for house, wish in wishes.items():
-        for part in wish if isinstance(wish, list) else [wish]:
-            rewrite(REPO / "assets/models" / f"{house}.glb", part)
-            print(house, len(part.get("teile", [])), "pieces,", len(part.get("gaeste", [])), "people")
+        rewrite(REPO / "assets/models" / f"{house}.glb", wish)
+        print(house, len(wish.get("teile", [])), "pieces,", len(wish.get("gaeste", [])), "people")

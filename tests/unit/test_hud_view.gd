@@ -189,12 +189,23 @@ func test_lamp_and_mission_reach_the_body() -> void:
 
 func test_speedometer_texts_and_battery_colour() -> void:
 	var car := {"akku": 82, "reichweite_m": 12345, "laedt": false}
-	assert_eq(Speedometer.battery_text(car, "de_DE"), "82 % · 12,3 km")
+	assert_eq(Speedometer.range_text(car, "de_DE"), "12,3 km")
+	assert_eq(Speedometer.range_text(car, "en"), "12.3 km")
 	car["laedt"] = true
-	assert_eq(Speedometer.battery_text(car, "en"), "82 % · 12.3 km · charging")
-	assert_eq(Speedometer.battery_color(19), NeonPalette.TUNNEL_SHOW)
-	assert_eq(Speedometer.battery_color(20), NeonPalette.NEON_GREEN)
+	assert_eq(Speedometer.range_text(car, "en"), "charging")
 	assert_eq(Speedometer.kmh(-10.0), 36, "rückwärts ohne Vorzeichen")
+
+
+func test_every_speed_display_style_draws_with_and_without_battery() -> void:
+	for id: String in SpeedoStyles.IDS:
+		var face := SpeedoStyles.make(id)
+		face.set_values(188, 1.0, 5, "1,0 km")
+		assert_eq(face.battery_color(), NeonPalette.TUNNEL_SHOW, id)
+		var with_battery := face.custom_minimum_size
+		face.set_values(0, 0.0, -1, "")
+		assert_true(face.custom_minimum_size.y <= with_battery.y and not face.is_low(), id)
+		face.free()
+	assert_eq(SpeedoStyles.names("en").size(), SpeedoStyles.IDS.size())
 
 
 func test_menu_list_height_fits_the_window() -> void:

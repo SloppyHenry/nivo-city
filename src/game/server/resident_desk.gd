@@ -30,6 +30,8 @@ static func crowd_of(city: CityLife) -> Object:
 
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var key := str(msg["bewohner"])
+	if key.begins_with(StaffPlan.KEY):
+		return StaffDesk.answer(core, msg, player)
 	var crowd := crowd_of(life)
 	if crowd == null or not RelationRules.available() or player == null:
 		return [GameMessage.error(ERR, NOT_HERE, msg)]

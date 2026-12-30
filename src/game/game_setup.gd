@@ -105,6 +105,7 @@ static func attach(world: Node) -> void:
 	CinemaVisit.attach(world, client)
 	ParkingUse.attach(world, client)
 	WorksUse.attach(world, client)  # after the seats, which leave the key to a desk
+	StaffTalk.attach(world, client, interiors, modes)
 	var talk := ResidentTalk.new()
 	talk.name = "Ansprechen"
 	world.add_child(talk)
@@ -160,6 +161,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 		host.share_mobil(view.net, scene.get_node_or_null("CityLife") as CityLife)
 		ParkingDesk.share(host.server_core(), buildings)
 		WorksDesk.share(host.server_core(), buildings)
+		StaffDesk.share(host.server_core(), buildings)
 	OwnCar.wire(world, view.net, client)
 
 

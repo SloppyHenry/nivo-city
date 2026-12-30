@@ -59,6 +59,7 @@ func _build_rows() -> void:
 	_route_band_row.toggled.connect(_on_route_band)
 	_speedo_row = _add_toggle("Tacho beim Fahren")
 	_speedo_row.toggled.connect(_on_speedometer)
+	add_child(SpeedoStyleRow.new())
 	_flashing_row = _add_toggle("Blitzlicht reduzieren")
 	_flashing_row.toggled.connect(_on_reduce_flashing)
 	_language_row = _add_option("Sprache (Neustart)")
@@ -226,7 +227,6 @@ func _on_route_band(value: bool) -> void:
 	Settings.commit(&"display")
 
 
-## Safe: the light show reads it every frame.
 func _on_reduce_flashing(value: bool) -> void:
 	Settings.data.display.reduce_flashing = value
 	Settings.commit(&"display")

@@ -115,6 +115,7 @@ func _process(delta: float) -> void:
 	var alarm := alarmed()
 	var lamps: float = _now.get(LAMPS, 1.0)
 	_look.set_shader_parameter(&"power", _now.get(POWER, 1.0))
+	LivePicture.show_power(_now.get(POWER, 1.0))
 	_look.set_shader_parameter(&"rods", _now.get(RODS, 0.5))
 	_look.set_shader_parameter(&"lamps", lamps)
 	_look.set_shader_parameter(&"alarm", 1.0 if alarm else 0.0)
