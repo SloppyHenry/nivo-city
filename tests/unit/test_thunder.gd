@@ -48,6 +48,7 @@ func test_thunder_waits_for_the_sound() -> void:
 	thunder.add_strike(_strike(1715.0))
 	thunder._process(4.9)
 	assert_eq(thunder.rolling(), 0, "Noch unterwegs.")
+	thunder._mixer.wait_all()
 	thunder._process(0.2)
 	assert_eq(thunder.rolling(), 1, "Nach fünf Sekunden da.")
 	thunder.free()
@@ -58,6 +59,7 @@ func test_no_thunder_is_cut_off() -> void:
 	var streams: Array[AudioStream] = []
 	for i in Thunder.VOICES + 3:
 		thunder.add_strike(_strike(10.0, i))
+		thunder._mixer.wait_all()
 		thunder._process(0.1)
 		if i == Thunder.VOICES - 1:
 			for voice: AudioStreamPlayer3D in thunder._voices:
@@ -73,9 +75,33 @@ func test_no_thunder_is_cut_off() -> void:
 func test_walls_dampen_a_rolling_thunder() -> void:
 	var thunder := Thunder.new()
 	thunder.add_strike(_strike(10.0))
+	thunder._mixer.wait_all()
 	thunder._process(0.1)
 	var open: float = thunder._voices[0].volume_db
 	thunder.outside = 0.0
 	thunder._process(0.1)
 	assert_almost_eq(thunder._voices[0].volume_db, open + Thunder.WALLS_DB, 0.01)
 	thunder.free()
+
+
+func test_every_thunder_is_mixed_anew() -> void:
+	var mixer := ThunderMixer.new()
+	var near := mixer.order(_strike(200.0, 1))
+	var other := mixer.order(_strike(200.0, 2))
+	mixer.wait_all()
+	assert_true(mixer.is_done(near) and mixer.is_done(other))
+	var a := mixer.collect(near)
+	var b := mixer.collect(other)
+	assert_true(a != null and b != null, "Beide gemischt.")
+	assert_true(a.get_length() > 6.0, "Lang genug zum Ausrollen.")
+	assert_true(a.data != b.data, "Kein Donner wie der andere.")
+
+
+func test_blocks_are_raw_mono() -> void:
+	for path: String in ThunderMixer.block_paths():
+		var block := load(path) as AudioStreamWAV
+		assert_true(block != null, path)
+		if block != null:
+			assert_eq(block.format, AudioStreamWAV.FORMAT_16_BITS, path)
+			assert_false(block.stereo, path)
+			assert_eq(block.mix_rate, 22050, path)

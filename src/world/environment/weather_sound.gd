@@ -31,6 +31,11 @@ func show_weather(rain: float, wind: float) -> void:
 	_wind.volume_db = level(wind * wind * _outside, SoundPaths.WIND_DB)
 
 
+## Lightning is possible now or soon.
+func expect_thunder() -> void:
+	_thunder.prepare()
+
+
 ## A flash was seen: its thunder follows with the speed of sound.
 func thunder(strike: Dictionary) -> void:
 	_thunder.add_strike(strike)

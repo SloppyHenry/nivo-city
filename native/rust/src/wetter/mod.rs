@@ -3,12 +3,15 @@
 //! and clients compute the same weather; only the settings travel.
 
 mod blitz;
+mod donner;
 mod einstellung;
 mod lage;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_blitz;
+#[cfg(test)]
+mod tests_donner;
 mod verlauf;
 
 pub use einstellung::{Einstellung, Jahreszeit, Manuell};

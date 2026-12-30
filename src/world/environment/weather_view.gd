@@ -174,6 +174,8 @@ func _update_flash(delta: float) -> void:
 	if _calm:
 		_lightning.skip()
 		return
+	if float(now["blitze"]) > 0.001:
+		_sound.expect_thunder()
 	var ear := _ear()
 	for strike: Dictionary in _lightning.advance(_seconds() + _own_seconds, _settings(), ear):
 		var bright := float(strike["helligkeit"])
