@@ -3,6 +3,13 @@ extends RefCounted
 ## Paths and levels of all sound files in one place.
 
 const MUSIC: String = "res://assets/audio/music/chill_lofi.wav"
+## Guitar pieces of the buskers.
+const BUSKER: Array[String] = [
+	"res://assets/audio/music/busker_cold_and_damp.ogg",
+	"res://assets/audio/music/busker_comfy_cozy.ogg",
+	"res://assets/audio/music/busker_east_coast_autumn.ogg",
+	"res://assets/audio/music/busker_november_lullaby.ogg",
+]
 const AMBIENCE: String = "res://assets/audio/sfx/ambience_city.wav"
 const ENGINE: String = "res://assets/audio/sfx/engine_loop.wav"
 const HORN: String = "res://assets/audio/sfx/horn.wav"
