@@ -88,3 +88,5 @@ func apply_to_environment(env: Environment) -> void:
 	env.fog_light_color = fog_color
 	env.volumetric_fog_albedo = volumetric_albedo
 	env.volumetric_fog_density = volumetric_density
+	# The mist lights the street only; on the sky it would tint the night red.
+	env.volumetric_fog_sky_affect = 0.0
