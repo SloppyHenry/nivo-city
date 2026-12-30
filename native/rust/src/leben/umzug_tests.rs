@@ -431,3 +431,19 @@ fn a_flat_in_a_hotel_stays_when_the_map_has_no_other() {
     assert_eq!(s["anna"].leben.eigentum[0].adresse, alt);
     assert!(b.log[0].starts_with("FEHLER"));
 }
+
+/// A shop that stands as a home now (or the other way round) is still the same house: the flat
+/// upstairs stays where it is, even beside others of its model.
+#[test]
+fn a_flat_stays_when_its_house_changes_between_shop_and_home() {
+    let mut s = leute(&[("a", besitzer_von(&["altstadt/haus_erker@0,0#2.1"]))]);
+    let heute = [
+        bau("altstadt/haus_mansard@1,0", &[0, 1, 1, 1]),
+        bau("altstadt/haus_erker_wohnen@0,0", &[2, 1, 1, 1]),
+        bau("altstadt/haus_erker@30,0", &[0, 1, 1, 1]),
+    ];
+    let mut w = Wohnungen::default();
+    umziehen(&mut s, &mut w, &[], &heute);
+    let da = &s["a"].leben.eigentum[0].adresse;
+    assert_eq!(da, "altstadt/haus_erker_wohnen@0,0#2.1");
+}

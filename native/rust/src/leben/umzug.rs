@@ -25,6 +25,7 @@ use super::einpassen;
 use super::einrichtung::Wohnungen;
 use super::wohnen::{self, Haus};
 use super::{Leben, wohnung_raum};
+use crate::hausart::standort::stamm;
 use crate::interior::nutzung;
 use crate::interior::wohnung::{self, Adresse, Stil};
 
@@ -170,8 +171,11 @@ fn verschobene<'a>(
 ) -> BTreeMap<String, String> {
     let mut paare = Vec::new();
     for (id, x, z) in heute.filter(|h| !bewohnt.contains(h.0)) {
-        let modell = teile(id).map(|t| t.0);
-        for alt in weg.iter().filter(|a| teile(a).map(|t| t.0) == modell) {
+        let modell = teile(id).map(|t| stamm(t.0));
+        for alt in weg
+            .iter()
+            .filter(|a| teile(a).map(|t| stamm(t.0)) == modell)
+        {
             let d = abstand(alt, x, z);
             if d <= VIERTEL {
                 paare.push((d, alt, id));

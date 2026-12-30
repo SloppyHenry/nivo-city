@@ -5,13 +5,13 @@ use serde_json::{Value, json};
 
 use super::*;
 
-fn projekt(pfad: &str) -> PathBuf {
+pub(super) fn projekt(pfad: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
         .join(pfad)
 }
 
-fn lesen(pfad: &Path) -> Value {
+pub(super) fn lesen(pfad: &Path) -> Value {
     let text = std::fs::read_to_string(pfad).unwrap_or_else(|e| panic!("{pfad:?}: {e}"));
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("{pfad:?}: {e}"))
 }
@@ -25,7 +25,7 @@ fn laden(modell: &str, v: Value) -> Laden {
 }
 
 /// The maps that ship with the game.
-fn karten() -> Vec<PathBuf> {
+pub(super) fn karten() -> Vec<PathBuf> {
     let mut out = vec![
         projekt("resources/menu/city/karte.json"),
         projekt("tests/data/map_mcp_sample/karte.json"),

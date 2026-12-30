@@ -87,8 +87,11 @@ static func houses() -> PackedStringArray:
 	lists.append(islands)
 	for list: Array in lists:
 		for key: String in list:
-			if not NOT_HOUSES.has(key) and BuildingAssets.exists(key):
-				seen[key] = true
+			if NOT_HOUSES.has(key) or not BuildingAssets.exists(key):
+				continue
+			seen[key] = true
+			if HouseKind.has_home(key):
+				seen[key + HouseKind.HOME_END] = true
 	var out := PackedStringArray(seen.keys())
 	out.sort()
 	return out

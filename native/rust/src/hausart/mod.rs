@@ -7,7 +7,11 @@
 //! no such change, so a home can never carry advertising.
 
 mod auswahl;
+mod lage;
 mod node;
+pub mod standort;
+#[cfg(test)]
+mod standort_tests;
 #[cfg(test)]
 mod tests;
 mod wunsch;
@@ -45,6 +49,9 @@ pub struct Geschaeft {
     /// Fitting motif above the door and for the sign across the wall; "" = lettering only.
     pub vorne: String,
     pub seitlich: String,
+    /// Guests sit here (bar, restaurant): behind the panes stand tables, not shelves.
+    #[serde(default)]
+    pub gaeste: bool,
     /// Further names, handed out by place so that a street does not repeat itself.
     #[serde(default)]
     pub namen: Vec<Name>,

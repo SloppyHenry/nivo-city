@@ -1,6 +1,7 @@
 //! Sorts the models standing in the city into the [`Kind`]s of places people use.
 
 use super::crowd_places::Kind;
+use crate::hausart::{self, Art};
 
 /// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
 const NOT_BUILDINGS: [&str; 20] = [
@@ -43,6 +44,10 @@ pub fn classify(model: &str) -> Option<Kind> {
     }
     if BARRIERS.iter().any(|b| name.starts_with(b)) {
         return None;
+    }
+    // Before any word in the name: the home version of a bar is no bar.
+    if hausart::art(model) == Some(Art::Wohnhaus) {
+        return Some(Kind::Home);
     }
     if let Some(venue) = super::crowd_venue::classify(model) {
         return Some(venue);
@@ -112,6 +117,8 @@ mod tests {
     fn models_are_sorted_into_kinds() {
         assert_eq!(classify("haeuser/stadthaus_laden"), Some(Kind::Shop));
         assert_eq!(classify("altstadt/haus_bar"), Some(Kind::Bar));
+        assert_eq!(classify("altstadt/haus_bar_wohnen"), Some(Kind::Home));
+        assert_eq!(classify("altstadt/haus_baecker_wohnen"), Some(Kind::Home));
         assert_eq!(classify("kulturmeile/cafe"), Some(Kind::Food));
         assert_eq!(classify("pommesbude/pommesbude_aussen"), Some(Kind::Snack));
         assert_eq!(classify("bahnhofsviertel/imbiss_zeile"), Some(Kind::Snack));

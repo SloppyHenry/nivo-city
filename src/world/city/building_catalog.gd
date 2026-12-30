@@ -30,7 +30,8 @@ static func tabs() -> Dictionary:
 	var city_groups := CityCatalog.city_groups()
 	var keys: Array[String] = []
 	for key: String in scan_keys():
-		if not city_groups.has(key.get_slice("/", 0)):
+		# A home version comes from its shop, by place or by hand ([HouseStand]).
+		if not city_groups.has(key.get_slice("/", 0)) and HouseKind.stem(key) == key:
 			keys.append(key)
 	return tabs_from(known_lists(), keys)
 

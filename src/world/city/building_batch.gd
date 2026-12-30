@@ -65,7 +65,9 @@ static func add(
 	if far:
 		var c := LodSwitch.center_of(xfs)
 		var limit := _limit(key, xfs, c)
-		var node := _add(city, label + FERN, BuildingAssets.far_mesh(key), xfs)
+		var node := _add(
+			city, label + FERN, BuildingAssets.far_mesh(key), xfs, EntranceLamps.of(key)
+		)
 		if stages != null:
 			node.set_meta(NearStages.META_ALONE, true)
 		lod.add(node, c, limit, true)
@@ -95,7 +97,7 @@ static func add_near(city: Node3D, lod: LodSwitch, batch: String, xfs: Array[Tra
 	var label := label_of(batch)
 	var c := LodSwitch.center_of(xfs)
 	var limit := _limit(key, xfs, c)
-	var inst := _add(city, label, BuildingAssets.near_mesh(key), xfs)
+	var inst := _add(city, label, BuildingAssets.near_mesh(key), xfs, EntranceLamps.of(key))
 	var near: Array[Node3D] = [inst]
 	var far := city.get_node_or_null(label + FERN) as MultiMeshInstance3D
 	if far != null:  # a house switched off while someone is inside stays off
@@ -105,7 +107,7 @@ static func add_near(city: Node3D, lod: LodSwitch, batch: String, xfs: Array[Tra
 	var mid := BuildingAssets.mid_mesh(key)
 	var inner := BuildingAssets.mitte_ab(key) + LodSwitch.radius_of(xfs, c)
 	if mid != null and inner < limit:
-		var band := _add(city, label + MITTE, mid, xfs)
+		var band := _add(city, label + MITTE, mid, xfs, EntranceLamps.of(key))
 		if far != null:
 			InteriorCityShell.follow(far.multimesh, band.multimesh)
 		lod.add_band(band, c, inner, limit)
@@ -176,15 +178,18 @@ static func _add_doors(city: Node3D, name: String, key: String, xfs: Array[Trans
 
 
 static func _add(
-	city: Node3D, label: String, mesh: Mesh, xfs: Array[Transform3D]
+	city: Node3D, label: String, mesh: Mesh, xfs: Array[Transform3D], lamps := EntranceLamps.NONE
 ) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
+	mm.use_custom_data = lamps != EntranceLamps.NONE
 	mm.instance_count = xfs.size()
 	mm.set_meta(InteriorCityShell.META_XFS, xfs)  # read back from the GPU costs up to 19 ms
 	for i: int in xfs.size():
 		mm.set_instance_transform(i, xfs[i])
+		if mm.use_custom_data:
+			mm.set_instance_custom_data(i, lamps)
 	var inst := MultiMeshInstance3D.new()
 	inst.name = label
 	inst.multimesh = mm
@@ -230,7 +235,7 @@ static func _add_plant(city: Node3D, label: String, key: String, xfs: Array[Tran
 	var end := float(PLANT_END[key.get_slice("/", 0)]) + spread
 	var far: MultiMeshInstance3D = null
 	if switch < end:
-		far = _add(city, label + FERN, BuildingAssets.far_mesh(key), xfs)
+		far = _add(city, label + FERN, BuildingAssets.far_mesh(key), xfs, EntranceLamps.of(key))
 		_range(far, switch, end)
 	var holder := Node3D.new()
 	holder.name = label

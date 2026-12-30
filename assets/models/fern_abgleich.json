@@ -6,7 +6,21 @@
 			2.13
 		]
 	},
+	"altstadt/eckhaus_63_wohnen": {
+		"hell": [
+			0.76,
+			1.44,
+			2.13
+		]
+	},
 	"altstadt/eckhaus_90": {
+		"hell": [
+			0.76,
+			0.62,
+			1.42
+		]
+	},
+	"altstadt/eckhaus_90_wohnen": {
 		"hell": [
 			0.76,
 			0.62,
@@ -20,6 +34,13 @@
 			1.24
 		]
 	},
+	"altstadt/haus_baecker_wohnen": {
+		"hell": [
+			0.4,
+			0.69,
+			1.24
+		]
+	},
 	"altstadt/haus_bar": {
 		"hell": [
 			0.43,
@@ -27,7 +48,21 @@
 			0.91
 		]
 	},
+	"altstadt/haus_bar_wohnen": {
+		"hell": [
+			0.43,
+			1.49,
+			0.91
+		]
+	},
 	"altstadt/haus_buch": {
+		"hell": [
+			0.77,
+			0.91,
+			0.88
+		]
+	},
+	"altstadt/haus_buch_wohnen": {
 		"hell": [
 			0.77,
 			0.91,
@@ -48,7 +83,21 @@
 			0.45
 		]
 	},
+	"altstadt/haus_erker_wohnen": {
+		"hell": [
+			0.74,
+			0.48,
+			0.45
+		]
+	},
 	"altstadt/haus_fachwerk": {
+		"hell": [
+			0.56,
+			0.7,
+			0.88
+		]
+	},
+	"altstadt/haus_fachwerk_wohnen": {
 		"hell": [
 			0.56,
 			0.7,
@@ -62,7 +111,21 @@
 			0.81
 		]
 	},
+	"altstadt/haus_hoch_wohnen": {
+		"hell": [
+			0.49,
+			0.5,
+			0.81
+		]
+	},
 	"altstadt/haus_mansard": {
+		"hell": [
+			0.52,
+			0.7,
+			0.66
+		]
+	},
+	"altstadt/haus_mansard_wohnen": {
 		"hell": [
 			0.52,
 			0.7,
@@ -112,6 +175,13 @@
 		]
 	},
 	"bahnhofsviertel/pfandhaus": {
+		"hell": [
+			0.4,
+			0.5,
+			2.41
+		]
+	},
+	"bahnhofsviertel/pfandhaus_wohnen": {
 		"hell": [
 			0.4,
 			0.5,
@@ -376,6 +446,13 @@
 			3.5
 		]
 	},
+	"haeuser/stadthaus_laden_wohnen": {
+		"hell": [
+			3.5,
+			3.5,
+			3.5
+		]
+	},
 	"haeuser/stadthaus_wohnen": {
 		"hell": [
 			3.5,
@@ -438,6 +515,13 @@
 			1.89
 		]
 	},
+	"hochhaeuser/mt_kasten_wohnen": {
+		"hell": [
+			0.62,
+			0.86,
+			1.89
+		]
+	},
 	"hochhaeuser/mt_loft": {
 		"hell": [
 			0.52,
@@ -494,6 +578,13 @@
 			2.34
 		]
 	},
+	"hochhaeuser/schlank_wohnen": {
+		"hell": [
+			0.48,
+			0.91,
+			2.34
+		]
+	},
 	"hochhaeuser/versetzt": {
 		"hell": [
 			2.59,
@@ -502,6 +593,13 @@
 		]
 	},
 	"hochhaeuser/wohnturm": {
+		"hell": [
+			0.5,
+			0.75,
+			1.46
+		]
+	},
+	"hochhaeuser/wohnturm_wohnen": {
 		"hell": [
 			0.5,
 			0.75,
@@ -596,6 +694,13 @@
 		]
 	},
 	"kulturmeile/plattenladen": {
+		"hell": [
+			0.4,
+			0.97,
+			0.59
+		]
+	},
+	"kulturmeile/plattenladen_wohnen": {
 		"hell": [
 			0.4,
 			0.97,
@@ -895,6 +1000,13 @@
 		]
 	},
 	"stadtbauten/gruenderzeit": {
+		"hell": [
+			0.59,
+			0.72,
+			1.51
+		]
+	},
+	"stadtbauten/gruenderzeit_wohnen": {
 		"hell": [
 			0.59,
 			0.72,

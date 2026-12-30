@@ -41,7 +41,7 @@ static func try(
 
 static func _open_house(dock: BuildDock, houses: BuildHouses, house: GlbPlacement) -> void:
 	var key := house.group + "/" + house.model
-	if dock.shop != null and HouseKind.is_shop(key):
+	if dock.shop != null and HouseKind.is_shop(HouseKind.stem(key)):
 		dock.props.close()
 		dock.shop.open_house(houses.actions, house)
 		return

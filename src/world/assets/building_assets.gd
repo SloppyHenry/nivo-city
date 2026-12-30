@@ -21,8 +21,6 @@ const FIGURE_GROUPS: Array[String] = [
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
 ## Entrance door leaves, not in the near mesh: [EntranceDoors] slides them open near the figure.
-## Extra of a house with a furnished shop at street level.
-const SHOP := "laden_json"
 const LEAVES: PackedStringArray = [
 	"_tuer_eingang_l",
 	"_tuer_eingang_r",
@@ -95,6 +93,7 @@ static func aabb(key: String) -> AABB:
 ## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
 ## or the fixed one of [PlanRects], [AirportModels] or [HarbourModels].
 static func rect(key: String) -> Rect2:
+	key = HouseKind.stem(key)  # a home version stands on the ground of its shop
 	ModelUse.note(key)
 	if PlanRects.has(key):
 		return PlanRects.of(key)
@@ -242,7 +241,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	var out := BuildingMeshCache.new()
 	out.meshes = BuildingNearMeshes.new()
 	out.entrances = BuildingEntrances.read(root)
-	out.leaves = EntranceDoors.read(root, out.entrances)
+	out.leaves = EntranceDoors.read(root, key, out.entrances)
 	out.wings = RevolvingDoors.read(root, out.entrances)
 	out.lamps = LightRig.read(root)
 	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
@@ -254,11 +253,8 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	WindowGlow.brighten(out.meshes.near, key)
-	var shop := GlbMeta.extras(root).has(SHOP)
-	var plain := SurfaceMerger.merge(out.meshes.near, FacadeTiles.has(key), shop)
-	out.meshes.near = (
-		plain if AirportModels.is_paving(key) else MeshLods.auto(plain, MeshStages.NEAR)
-	)
+	var plain := ShopRooms.merged(out.meshes.near, root, key, FacadeTiles.has(key))
+	out.meshes.near = _stepped(plain, key)
 	out.meshes.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.meshes.near.get_aabb())
@@ -290,11 +286,14 @@ static func _with(mesh: ArrayMesh, letters: AABB) -> AABB:
 	return mesh.get_aabb() if letters.size == Vector3.ZERO else mesh.get_aabb().merge(letters)
 
 
+static func _stepped(mesh: ArrayMesh, key: String) -> ArrayMesh:
+	return mesh if AirportModels.is_paving(key) else MeshLods.auto(mesh, MeshStages.NEAR)
+
+
 ## The `_mitte` nodes merged like the near stage, or null without them.
 static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang)
 	if mid.get_surface_count() == 0:
 		return null
 	WindowGlow.brighten(mid, key)
-	var out := SurfaceMerger.merge(mid, false, GlbMeta.extras(root).has(SHOP))
-	return out if AirportModels.is_paving(key) else MeshLods.auto(out, MeshStages.NEAR)
+	return _stepped(ShopRooms.merged(mid, root, key, false), key)

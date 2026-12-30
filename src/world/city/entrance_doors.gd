@@ -44,7 +44,9 @@ func add_for(key: String, xfs: Array[Transform3D]) -> void:
 			var mi := MeshInstance3D.new()
 			mi.mesh = part["mesh"]
 			mi.visibility_range_end = SHOW_M
-			if str(part["name"]).contains(GLASS_DOOR):
+			if part.has("style"):
+				mi.material_override = DoorLeaf.material(part["style"], xf.origin)
+			elif str(part["name"]).contains(GLASS_DOOR):
 				InteriorLook.apply(mi)
 			mi.transform = xf * (part["xf"] as Transform3D)
 			add_child(mi)
@@ -82,8 +84,8 @@ static func parts(key: String) -> Array:
 	return BuildingAssets.part(key, "leaves", [])
 
 
-## The leaves below [param root], kept in [member BuildingMeshCache.leaves].
-static func read(root: Node3D, entrances: Array[Dictionary]) -> Array[Dictionary]:
+## The leaves below [param root] of model [param key], kept in [member BuildingMeshCache.leaves].
+static func read(root: Node3D, key: String, entrances: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var suffixes := BuildingEntrances.door_suffixes(entrances)
 	suffixes.append_array(BuildingAssets.LEAVES)
@@ -104,6 +106,7 @@ static func read(root: Node3D, entrances: Array[Dictionary]) -> Array[Dictionary
 		part["slide"] = Vector3.UP * up if up > 0.0 else _slide(box, entrances)
 		out.append(part)
 	_carry_handles(out)
+	DoorLeaf.dress(out, key, entrances)
 	return out
 
 

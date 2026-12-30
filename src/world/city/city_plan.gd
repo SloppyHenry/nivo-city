@@ -79,6 +79,8 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 	out.kit = Forecourts.keep_off(out.kit, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
 	out.ground = CityGround.plan(basis.graph, basis.plan, basis.blocks(), b)
+	# last: both versions have the same outline
+	HouseStand.of(basis.plan, HouseStand.field_of(plan_path)).settle_all(b)
 	PlanBasis.finish()
 	return out
 
@@ -101,7 +103,8 @@ static func _pack(list: Array[GlbPlacement]) -> Array:
 				p.addon_offset,
 				p.setback,
 				p.pave,
-				p.on_profile
+				p.on_profile,
+				p.shop
 			]
 		)
 	return out
@@ -127,7 +130,7 @@ static func _decode(data: Dictionary) -> CityPlan:
 
 static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 	for r: Variant in rows:
-		if not (r is Array and r.size() == 10):
+		if not (r is Array and r.size() == 11):
 			return false
 		var ok: bool = (
 			r[0] is String
@@ -140,6 +143,7 @@ static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 			and (r[7] is float)
 			and r[8] is PackedVector2Array
 			and r[9] is bool
+			and r[10] is Dictionary
 		)
 		if not ok:
 			return false
@@ -154,5 +158,6 @@ static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 		p.setback = r[7]
 		p.pave = r[8]
 		p.on_profile = r[9]
+		p.shop = r[10]
 		into.append(p)
 	return true
