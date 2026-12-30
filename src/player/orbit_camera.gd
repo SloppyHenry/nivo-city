@@ -32,6 +32,8 @@ const GROW_RATE := 6.0
 const SHOULDER_SIDE := 0.62
 const SHOULDER_DIST := 2.1
 const RIDING_UP := 0.2
+## Between the seats of a car there is less room beside the figure (m).
+const RIDING_SIDE := 0.38
 ## Closer to the figure than this (m) it would fill the picture and is not drawn.
 const CROWDED := 0.65
 const CROWDED_RIDING := 1.0
@@ -55,6 +57,10 @@ var first_person: bool = false
 var shoulder: bool = false
 ## In a car of the subway: past the shoulder as well, a little higher ([MetroWorld]).
 var riding: bool = false
+## In a car: the camera glides along below this height instead of being stopped by the ceiling.
+var head_y := INF
+## Look-at point beside the figure (on a seat: towards the aisle).
+var aside := Vector3.ZERO
 var _side: float = 0.0
 ## Below the ground: only the rooms' own walls count ([method follow], `clip`).
 var enclosed := false
@@ -138,6 +144,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 		return
 	if riding:
 		pivot.y += RIDING_UP
+		pivot += aside
 	pivot += _shoulder_offset(pivot, delta, clip if is_inside_tree() else Callable())
 	var back := -view_direction()
 	# Apartments lie below the map: the houses above them are no walls there.
@@ -165,7 +172,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	var at := pivot + back * _current
 	if not indoors and ground.is_valid():
 		at.y = maxf(at.y, float(ground.call(at.x, at.z, at.y)) + MIN_HEIGHT)
-	at.y = minf(at.y, ceiling_y)
+	at.y = minf(at.y, minf(ceiling_y, head_y))
 	if is_inside_tree():
 		global_position = at
 		look_at(at - back, Vector3.UP)
@@ -174,7 +181,8 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 ## Step to the right of [param pivot] for [member shoulder], as far as walls allow.
 func _shoulder_offset(pivot: Vector3, delta: float, clip: Callable) -> Vector3:
 	# In a tight spot the camera is close to the figure: straight behind, not inside an arm.
-	var goal := SHOULDER_SIDE * clampf(_current / SHOULDER_DIST, 0.0, 1.0)
+	var side := RIDING_SIDE if riding else SHOULDER_SIDE
+	var goal := side * clampf(_current / SHOULDER_DIST, 0.0, 1.0)
 	goal = goal if shoulder or riding else 0.0
 	_side = goal if delta <= 0.0 else lerpf(_side, goal, 1.0 - exp(-GROW_RATE * delta))
 	if _side < 0.01:

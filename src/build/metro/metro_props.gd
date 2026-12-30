@@ -55,12 +55,14 @@ func show_line(t: BuildMetro, id: int) -> void:
 		["Bahnhöfe", str(stops.size())],
 		["Takt", MetroText.headway(float(l["takt"]))],
 		["Wagen je Zug", str(int(l["wagen"]))],
+		["Zug", MetroText.train(str(l["zug"]))],
 	]
 	var actions := [
 		["Öfter", func() -> void: _run(t, id, -1, 0)],
 		["Seltener", func() -> void: _run(t, id, 1, 0)],
 		["Wagen +", func() -> void: _run(t, id, 0, 1)],
 		["Wagen −", func() -> void: _run(t, id, 0, -1)],
+		["Anderer Zug", func() -> void: _change_train(t, id, str(l["zug"]))],
 		["Linie löschen", func() -> void: _delete_line(t, id)],
 	]
 	var box := VBoxContainer.new()
@@ -153,6 +155,13 @@ static func _run(t: BuildMetro, id: int, headway: int, cars: int) -> void:
 	t.session.native.call(&"line_run", id, headway, cars)
 	if not t.store("Linie ändern"):
 		t.say("Mehr geht hier nicht", true)
+
+
+## The next kind of trains for line [param id].
+static func _change_train(t: BuildMetro, id: int, now: String) -> void:
+	var next := (MetroStock.KINDS.find(MetroStock.kind_of(now)) + 1) % MetroStock.KINDS.size()
+	t.session.native.call(&"line_train", id, MetroStock.KINDS[next])
+	t.store("Linie ändern")
 
 
 static func _look(t: BuildMetro, id: int, text: String, html: String) -> void:

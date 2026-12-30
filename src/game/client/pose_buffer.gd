@@ -41,6 +41,14 @@ func add(time: float, pos: Vector2, yaw: float) -> void:
 		_samples.pop_front()
 
 
+## The reports count from another origin now, [param by] further (next car of a train).
+func shift(by: Vector2) -> void:
+	for s: Dictionary in _samples:
+		s["pos"] = (s["pos"] as Vector2) + by
+	if not _shown.is_empty():
+		_shown["pos"] = (_shown["pos"] as Vector2) + by
+
+
 func is_empty() -> bool:
 	return _samples.is_empty()
 

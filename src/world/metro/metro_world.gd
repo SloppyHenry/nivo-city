@@ -22,6 +22,7 @@ var trains: Array[MetroTrain] = []
 var stations: Array[MetroStation] = []
 var tunnels: MetroTunnels
 var light := MetroLight.new()
+var lamps := MetroLamps.new()
 ## Second shown right now.
 var now := 0.0
 ## `func() -> float`: the server's clock.
@@ -72,6 +73,7 @@ func _build() -> void:
 		for i: int in line.trains:
 			trains.append(MetroTrain.create(line, i))
 			add_child(trains[-1])
+	add_child(lamps)
 	walk.trains = trains
 	for file: String in [MetroTrain.END_CAR, MetroTrain.MIDDLE_CAR]:
 		walk.chambers[file] = MetroChamber.create(file, walk.chambers.size())
@@ -111,6 +113,7 @@ func _physics_process(delta: float) -> void:
 	_show(eye, shown)
 	if shown:
 		_run_trains(eye)
+		_dress_trains(delta)
 	if _avatar != null:
 		_carry()
 		_avatar.swim.off = walk.below()
@@ -127,12 +130,23 @@ func _physics_process(delta: float) -> void:
 		light.clear()
 
 
+## On a seat the camera looks past a point this share of the way to the middle of the car.
+const SEAT_ASIDE := 0.7
+
+
 ## In a car the camera looks past the shoulder, and the figure is not in its way.
 func _look_in_train(riding: bool) -> void:
 	var camera := _avatar.camera
 	if riding != camera.riding:
 		camera.near = NEAR_RIDING if riding else NEAR
 	camera.riding = riding
+	camera.head_y = INF
+	camera.aside = Vector3.ZERO
+	if riding:
+		var car := walk.train.cars[walk.car]
+		camera.head_y = (car * Vector3(0.0, MetroWalk.HEAD, walk.local.z)).y
+		if walk.seat >= 0:
+			camera.aside = car.basis * Vector3(-walk.local.x * SEAT_ASIDE, 0.0, 0.0)
 
 
 ## Replaces a step of the figure; null on the street ([member AvatarController.blocker]).
@@ -181,6 +195,14 @@ func yaw_at(p: Dictionary) -> float:
 	return MetroWalk.yaw_of(_car_of(p)) if MetroPlace.is_train(p) else 0.0
 
 
+## Whether [param player] sits in the train of [param p].
+func is_seated(p: Dictionary, player: String) -> bool:
+	if not MetroPlace.is_train(p):
+		return false
+	var id := MetroPlace.numbers(p)
+	return not MetroCabin.seat_of(id.x, id.y, player).is_empty()
+
+
 func _car_of(p: Dictionary) -> Transform3D:
 	var id := MetroPlace.numbers(p)
 	for t: MetroTrain in trains:
@@ -209,6 +231,16 @@ func _run_trains(eye: Vector3) -> void:
 		if not states.has(t.line):
 			states[t.line] = t.line.native.call(&"trains", now)
 		t.update(now, states[t.line], eye, reach)
+
+
+## Close to the camera, which may be another one than the figure's.
+func _dress_trains(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var eye := _eye() if cam == null else cam.global_position
+	for t: MetroTrain in trains:
+		t.dress(now, delta, eye, layout)
+	lamps.update(trains, eye)
+	walk.now = now
 
 
 func _carry() -> void:

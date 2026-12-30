@@ -23,6 +23,7 @@ static func of(type: String) -> Dictionary:
 		ParkingMessage.FIELDS,
 		WorksMessage.FIELDS,
 		CinemaMessage.FIELDS,
+		MetroMessage.FIELDS,
 	]:
 		if fields.has(type):
 			return fields[type]

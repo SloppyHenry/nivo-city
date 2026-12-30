@@ -72,6 +72,7 @@ func _process(delta: float) -> void:
 	_hub.deliver(StoreDesk.tick(_core, delta))
 	_hub.deliver(ParkingDesk.tick(_core, delta))
 	_hub.deliver(WorksDesk.tick(_core, delta))
+	_hub.deliver(MetroDesk.tick(_core, delta))
 	ServerProfil.end("feed")
 	if service != null:
 		service.tick(delta, (Time.get_ticks_usec() - start) / 1000.0)

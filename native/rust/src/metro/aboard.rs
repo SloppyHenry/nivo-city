@@ -5,7 +5,7 @@ use super::route::{Route, Spot};
 use super::timetable::{Timetable, Train};
 
 /// Room inside a car around its middle: half width, half length, height above the rail.
-const HALF: [f64; 2] = [1.3, 7.3];
+const HALF: [f64; 2] = [1.3, 7.5];
 const HEIGHT: [f64; 2] = [0.6, 3.2];
 
 /// Pose of a car: middle on the rail top and its axes.

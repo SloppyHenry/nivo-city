@@ -22,6 +22,8 @@ const BOARD_AT := Vector2(7.04, 2.45)
 ## Direction signs: width, upper edge beside the axis and above the rail (m).
 const SIGN_WIDTH := 3.0
 const SIGN_AT := Vector2(5.4, 3.9)
+## Ceiling above the platforms (m above the rail).
+const CEILING := 5.2
 
 var hall: MetroLayout.Hall
 var mouths := Node3D.new()
@@ -113,7 +115,7 @@ func set_glow(on: bool) -> void:
 func _build_signs(side: float, rows: PackedStringArray) -> void:
 	var n := roundi(hall.length / MetroKit.MODULE)
 	for i: int in range(1, n):
-		var board := MetroSign.create(rows, SIGN_WIDTH)
+		var board := MetroSign.create(rows, SIGN_WIDTH, CEILING - SIGN_AT.y)
 		var z := i * MetroKit.MODULE - hall.length * 0.5
 		board.position = Vector3(side * SIGN_AT.x, SIGN_AT.y, z)
 		inside.add_child(board)
