@@ -209,11 +209,17 @@ func follow(road: RoadHeight) -> void:
 	LampSpots.attach(self, layout, road, _show_ground)
 
 
+## The next scene has its own lamps.
+func _exit_tree() -> void:
+	LampLight.clear()
+
+
 func _show_ground(places: Array[Transform3D]) -> void:
 	if _ground != null:
 		_ground.queue_free()
 	_ground = _build_ground(places)
 	add_child(_ground)
+	LampLight.show(places, layout.colors)
 
 
 ## Light spots on the ground: one instance per lamp, casts no shadow.
