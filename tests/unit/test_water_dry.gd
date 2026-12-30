@@ -62,6 +62,10 @@ func test_nothing_stands_in_a_harbour_basin() -> void:
 	assert_eq(kept.size(), 2, "Baum und Haus im Becken weg")
 	assert_eq(kept[0].transform.origin.x, -4.0, "Baum am Kai bleibt")
 	assert_eq(kept[1].transform.origin.x, 50.0, "Haus am Kai bleibt")
+	var rail := _at(39.75, 20, 0)
+	rail.group = "props"
+	rail.model = "kanalgelaender"
+	assert_eq(WaterDry.drop_wet([rail], f).size(), 1, "the railing stands at the edge")
 
 
 ## Small map: a street on the ground across the river (z = 0), a tunnel (z = 30) and a bridge

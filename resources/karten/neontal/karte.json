@@ -16415,6 +16415,12 @@
 				"x": -128.71,
 				"z": 315.42,
 				"rot": 333.43
+			},
+			{
+				"key": "hafen/kanalbruecke",
+				"x": -132.0,
+				"z": -446.0,
+				"rot": 0.0
 			}
 		],
 		"entfernt": [
@@ -16539,6 +16545,1665 @@
 				"z": 96.51,
 				"rot": 78.7038514803196,
 				"scale": 1.01218046686512
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -448.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -440.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -432.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -424.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -416.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -408.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -400.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -392.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -384.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -376.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -368.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -360.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -352.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -344.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -336.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -328.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -320.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -312.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -304.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -296.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -288.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -280.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -272.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -264.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -256.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -248.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -240.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -232.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -224.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -216.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -208.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -200.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -192.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -184.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -176.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -168.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -160.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -152.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -144.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -138.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": -134.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -125.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -117.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -109.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -101.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -93.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -85.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -77.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -69.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -61.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -53.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -45.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -37.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -29.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -21.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -13.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -5.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 2.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 10.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 18.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 26.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 34.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 42.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 50.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 58.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 66.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 74.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 82.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 90.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 98.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 106.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 114.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 122.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 130.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 138.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 146.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 154.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 162.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 170.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 178.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 186.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 194.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 202.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 205,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 209,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 245,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 253,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 261,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 269,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 277,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 285,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 293,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 301,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 309,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 317,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 325,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 333,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 341,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 349,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 357,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 365,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 373,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 381,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 384,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 388,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 392,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 400,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 408,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 416,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 424,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 432,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 440,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 452.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -448.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -440.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -432.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -424.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -416.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -408.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -400.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -392.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -384.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -376.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -368.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -360.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -352.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -344.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -336.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -328.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -320.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -312.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -304.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -296.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -288.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -280.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -272.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -264.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -256.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -248.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -240.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -232.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -224.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -216.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -208.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -200.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -192.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -184.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -176.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -168.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -160.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -152.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -144.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -138.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": -134.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -125.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -117.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -109.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -101.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -93.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -85.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -77.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -69.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -61.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -53.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -45.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -37.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -29.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -21.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -13.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -5.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 2.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 10.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 18.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 26.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 34.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 42.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 50.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 58.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 66.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 74.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 82.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 90.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 98.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 106.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 114.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 122.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 130.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 138.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 146.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 154.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 162.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 170.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 178.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 186.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 194.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 202.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 205,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 209,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 245,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 253,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 261,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 269,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 277,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 285,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 293,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 301,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 309,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 317,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 325,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 333,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 341,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 349,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 357,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 365,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 373,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 381,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 389,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 397,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 405,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 408,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 412,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 416,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 424,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 428,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 432,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 440,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 452.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -452.25,
+				"z": -448.25,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -452.25,
+				"z": -443.75,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": -452.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 452.25,
+				"z": -448.25,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 452.25,
+				"z": -443.75,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 452.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
 			}
 		]
 	},
@@ -16680,6 +18345,27 @@
 					]
 				],
 				"tiefe": 4.5
+			},
+			{
+				"punkte": [
+					[
+						-452.0,
+						-452.0
+					],
+					[
+						452.0,
+						-452.0
+					],
+					[
+						452.0,
+						-440.0
+					],
+					[
+						-452.0,
+						-440.0
+					]
+				],
+				"tiefe": 2.5
 			}
 		]
 	},

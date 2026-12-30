@@ -9,6 +9,8 @@ extends RefCounted
 const MARGIN := 1.0
 ## Half size of the probe square for things without a footprint (trees, benches) in m.
 const POINT_HALF := 0.75
+## Made for the edge of the water: these stay where the map puts them.
+const AT_EDGE: PackedStringArray = ["props/kanalgelaender", "props/kanalgelaender_pfosten"]
 
 ## Switches the filter off (before/after comparisons in tests and tools).
 static var off := false
@@ -49,7 +51,8 @@ static func drop_wet(list: Array[GlbPlacement], f: HeightField) -> Array[GlbPlac
 	var basins := _basins(f)
 	var out: Array[GlbPlacement] = []
 	for i: int in list.size():
-		if wet[i] == 0 and not _in_basin(shapes[i], basins):
+		var stays := AT_EDGE.has(list[i].group + "/" + list[i].model)
+		if stays or (wet[i] == 0 and not _in_basin(shapes[i], basins)):
 			out.append(list[i])
 	return out
 

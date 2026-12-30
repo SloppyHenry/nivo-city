@@ -73,6 +73,29 @@ func test_the_platform_edge_is_solid() -> void:
 	assert_true(solids.is_open(Vector2(-12.0, 17.5), 0.0), "the gangway")
 
 
+## The footbridge over the canal: one walks across on it, its parapets keep one from the water.
+func test_across_the_canal() -> void:
+	WalkDecks.clear()
+	var key := HarbourModels.CANAL_BRIDGE
+	assert_true(YardModels.has(key), "not solid as a whole")
+	var y := 0.0
+	for i: int in 57:
+		var next := WalkDecks.height_at(0.5, -7.0 + i * 0.25, y)
+		assert_true(is_nan(next), "nothing before it is placed")
+	HarbourModels.raise(null, [_placed(key)])
+	for i: int in 55:
+		var next := WalkDecks.height_at(0.5, -6.75 + i * 0.25, y)
+		assert_false(is_nan(next), "deck at %d" % i)
+		assert_true(absf(next - y) < 0.07, "no step at %d" % i)
+		y = next
+	assert_almost_eq(y, 0.03, 0.02, "down to the path")
+	assert_true(is_nan(WalkDecks.height_at(3.0, 0.0, 0.0)), "water beside it")
+	var edges := SolidShapes.of(key)
+	assert_true(edges.size() >= 10, "both parapets are solid")
+	for i: int in range(0, edges.size(), 5):
+		assert_true(absf(edges[i + 1]) - edges[i + 3] > 2.2, "the path stays free")
+
+
 func test_ships_lie_in_the_water() -> void:
 	assert_eq(YardModels.lift("fahrzeuge/ship_container"), WorldGround.Y_WATER)
 	assert_false(HarbourModels.is_afloat("fahrzeuge/car_city_taxi"))

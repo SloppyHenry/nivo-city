@@ -3006,6 +3006,12 @@
       "sha256": "72bf5b0ecf0c551ca33b59b7b20a8ca75b14a832690aec9671d85b87d62d8ec7",
       "source_package": "neonpixel-hafen-cozy"
     },
+    "hafen/kanalbruecke.glb": {
+      "file": "export/kanalbruecke.glb",
+      "group": "hafen",
+      "sha256": "a8dbefdb06544fdbe05d2770dbf39b42e168064cb4eae2fa3e6a5812ce3a60be",
+      "source_package": "nivocity-kanalteile"
+    },
     "hafen/kuehlhaus.glb": {
       "file": "kuehlhaus.glb",
       "group": "hafen",
@@ -15774,6 +15780,18 @@
       "group": "props",
       "sha256": "de2ef4edb6626c1544a4ec611c5ba5b0ec7ba716e758c52a7fa6316ad78d460e",
       "source_package": "nivocity-props-park"
+    },
+    "props/kanalgelaender.glb": {
+      "file": "export/kanalgelaender.glb",
+      "group": "props",
+      "sha256": "556528692c485853c72f2cd7cfc77aed5928e523634280f73f6bd3ba06a07c06",
+      "source_package": "nivocity-kanalteile"
+    },
+    "props/kanalgelaender_pfosten.glb": {
+      "file": "export/kanalgelaender_pfosten.glb",
+      "group": "props",
+      "sha256": "0344f7bd737f42d6dab5abe5635943fccf06264e75b7e43b5756f6f3950b93d9",
+      "source_package": "nivocity-kanalteile"
     },
     "props/kiesel_fleck.glb": {
       "file": "kiesel_fleck.glb",
