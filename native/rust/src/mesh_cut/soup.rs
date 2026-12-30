@@ -134,16 +134,6 @@ pub fn overlap(t: &[Corner; 3], b: &[f32; 4]) -> bool {
 
 /// Parts of `tri` outside of `hole`; None if they do not touch.
 fn outside(tri: &[Corner; 3], hole: &[[f32; 2]], turn: f32) -> Option<Vec<Vec<Corner>>> {
-    divide(tri, hole, turn).map(|(out, _)| out)
-}
-
-/// Parts of `tri` outside of the convex outline `hole` and the part inside; None if they do
-/// not touch. Works in space, so faces that stand upright are cut like all others.
-pub fn divide(
-    tri: &[Corner; 3],
-    hole: &[[f32; 2]],
-    turn: f32,
-) -> Option<(Vec<Vec<Corner>>, Vec<Corner>)> {
     if !overlap(tri, &bounds(hole.iter().copied())) {
         return None;
     }
@@ -163,16 +153,30 @@ pub fn divide(
         }
         inside = within;
     }
-    Some((out, inside))
+    Some(out)
 }
 
 /// Adds what of `tri` lies inside the rectangle `r` (x0, z0, x1, z1), or what lies outside.
+/// Faces that stand upright are cut like all others; one right on the border is inside.
 pub fn by_rect(out: &mut Soup, tri: &[Corner; 3], r: [f32; 4], inside: bool) {
-    let hole = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
-    match (divide(tri, &hole, shoelace(&hole).signum()), inside) {
-        (Some((_, within)), true) => out.add(&within),
-        (Some((rest, _)), false) => rest.iter().for_each(|p| out.add(p)),
-        (None, false) => out.add(tri),
-        (None, true) => {}
+    let mut within = tri.to_vec();
+    for (axis, border, turn) in [
+        (0, r[0], -1.0),
+        (2, r[1], -1.0),
+        (0, r[2], 1.0),
+        (2, r[3], 1.0),
+    ] {
+        let beyond = |c: &Corner| turn * (c.p[axis] - border);
+        if within.iter().all(|c| beyond(c) <= 0.0) {
+            continue;
+        }
+        let (rest, left) = split(&within, beyond);
+        if !inside {
+            out.add(&rest);
+        }
+        within = left;
+    }
+    if inside {
+        out.add(&within);
     }
 }

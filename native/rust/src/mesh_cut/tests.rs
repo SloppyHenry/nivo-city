@@ -111,3 +111,20 @@ fn an_upright_face_is_cut_without_loss() {
     // Same sign as well: no part is turned round.
     assert!((sum - size(&whole)).abs() < 1e-3);
 }
+
+/// Streets often run right along the border of a cell.
+#[test]
+fn an_upright_face_on_the_border_belongs_inside() {
+    let at = |x: f32, y: f32| Corner {
+        p: [x, y, 64.0],
+        ..Default::default()
+    };
+    let face = [at(20.0, 0.0), at(50.0, 0.0), at(20.0, 0.08)];
+    let r = [32.0, 64.0, 64.0, 96.0];
+    let (mut inside, mut outside) = (Soup::default(), Soup::default());
+    by_rect(&mut inside, &face, r, true);
+    by_rect(&mut outside, &face, r, false);
+    assert!(!inside.index.is_empty() && !outside.index.is_empty());
+    assert!(inside.corners.iter().all(|c| c.p[0] >= 32.0));
+    assert!(outside.corners.iter().all(|c| c.p[0] <= 32.0));
+}
