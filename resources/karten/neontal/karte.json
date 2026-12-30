@@ -12937,30 +12937,6 @@
 				"rot": 63.43
 			},
 			{
-				"key": "hochhaeuser/schlank",
-				"x": 105.03,
-				"z": -237.52,
-				"rot": 63.43
-			},
-			{
-				"key": "hochhaeuser/artdeco",
-				"x": 74.42,
-				"z": -181.27,
-				"rot": 63.43
-			},
-			{
-				"key": "hochhaeuser/mt_kasten",
-				"x": 65.97,
-				"z": -167.51,
-				"rot": 63.43
-			},
-			{
-				"key": "hochhaeuser/mt_nadel",
-				"x": 61.49,
-				"z": -154.09,
-				"rot": 63.43
-			},
-			{
 				"key": "koeln_kirchen/koelner_dom",
 				"x": 114.0,
 				"z": 505.0,
@@ -16331,6 +16307,102 @@
 				"x": 1867.31,
 				"z": 507.11,
 				"rot": 195.0
+			},
+			{
+				"key": "broadway/insel_trapez_l_l",
+				"x": -143.02,
+				"z": 344.04,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_trapez_m_l",
+				"x": -172.78,
+				"z": 331.56,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_ms_l",
+				"x": 229.89,
+				"z": -401.78,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_keil_m",
+				"x": -177.66,
+				"z": 341.31,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_l",
+				"x": 63.41,
+				"z": -140.83,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_s_l",
+				"x": 189.71,
+				"z": -321.42,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_trapez_ms_l",
+				"x": -58.25,
+				"z": 174.5,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_keil_m",
+				"x": 147.49,
+				"z": -308.98,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_m_l",
+				"x": 145.7,
+				"z": -305.41,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_keil_s_l",
+				"x": 16.83,
+				"z": -47.68,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_flach_l",
+				"x": -96.96,
+				"z": 179.91,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_keil_l",
+				"x": 117.97,
+				"z": -249.95,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_s_l",
+				"x": 153.93,
+				"z": -249.86,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_trapez_l",
+				"x": 79.61,
+				"z": -173.21,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_keil_m",
+				"x": 107.24,
+				"z": -228.48,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_ms_l",
+				"x": -128.71,
+				"z": 315.42,
+				"rot": 333.43
 			}
 		],
 		"entfernt": [
