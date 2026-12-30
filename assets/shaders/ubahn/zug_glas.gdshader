@@ -1,6 +1,7 @@
 shader_type spatial;
-render_mode cull_disabled, depth_draw_never;
-// Panes of a subway car, clear or with an etched picture.
+render_mode cull_disabled, depth_draw_never, vertex_lighting;
+// Panes of a subway car, clear or with an etched picture. Light per corner is enough for them:
+// one looks through many panes at once.
 
 #include "zug_teile.gdshaderinc"
 
@@ -12,6 +13,9 @@ void vertex() {
 
 void fragment() {
 	vec4 c = texture(picture, UV);
+	if (c.a < 0.01) {
+		discard;
+	}
 	ALBEDO = c.rgb;
 	ALPHA = c.a;
 	ROUGHNESS = 0.1;
