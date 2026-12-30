@@ -36,3 +36,20 @@ func _check_poles() -> void:
 	for stick: MultiMeshInstance3D in lamps.get_node("Poles/PoleSticks0").get_children():
 		assert_eq(stick.visibility_range_begin, 0.0, "Stab ohne Lücke zwischen nah und fern")
 	lamps.free()
+
+
+## The drawn sidewalk rises and runs higher or lower than the foot of the pole: a light spot laid
+## level at the pole is cut off or hidden there.
+func test_light_spots_lie_on_the_drawn_sidewalk() -> void:
+	for up: float in [-0.3, 0.0, 0.5]:
+		var walk := StreetMesher.Surface.new()
+		var at := func(x: float, z: float) -> Vector3: return Vector3(x, 3.0 + up + 0.1 * z, z)
+		walk.add_quad(at.call(1, 1), at.call(20, 1), at.call(20, 30), at.call(1, 30))
+		var road := RoadHeight.new()
+		road.use_surfaces({"Gehweg": walk})
+		var into := LampSpots.place(road, Vector3(10, 4.5, 15), Vector3.LEFT).affine_inverse()
+		for way: float in [-6.0, 0.0, 6.0]:
+			var y: float = (into * (at.call(8, 15 + way) as Vector3)).y
+			assert_true(absf(y + LampSpots.CLEAR) < 0.01, "sidewalk %.2f m from the spot" % y)
+		var beside := Vector3(90, 4.5, 15)
+		assert_eq(LampSpots.place(road, beside, Vector3.LEFT), LampSpots.level(beside))
