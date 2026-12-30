@@ -95,6 +95,8 @@ struct Datei {
     laeden: BTreeMap<String, Standard>,
     wohnhaeuser: Vec<String>,
     sonderbauten: Vec<String>,
+    /// Towers of [`Art::Sonderbau`] with flats on their floors; all others have rooms only.
+    sonderbauten_mit_wohnungen: Vec<String>,
     #[cfg_attr(not(test), allow(dead_code))]
     keine_haeuser: Vec<String>,
     #[cfg_attr(not(test), allow(dead_code))]
@@ -169,6 +171,19 @@ pub fn haus(modell: &str, wunsch: &Wunsch) -> Option<Haus> {
 /// Whether signs may hang on `modell` that are not part of it: never on a home.
 pub fn reklame_erlaubt(modell: &str) -> bool {
     art(modell) != Some(Art::Wohnhaus)
+}
+
+/// Whether people can rent, buy or live in flats of `modell`: in homes, in shops with floors for
+/// them and in a few towers. Hotels, wards and offices have numbered rooms, but no flats. In a
+/// model this version does not know the homes of old saves stay.
+pub fn hat_wohnungen(modell: &str) -> bool {
+    let modell = ohne_ort(modell);
+    match art(modell) {
+        Some(Art::Wohnhaus) => true,
+        Some(Art::Laden) => (DATEI.laeden.get(modell)).is_some_and(|s| s.wohnungen.is_some()),
+        Some(Art::Sonderbau) => (DATEI.sonderbauten_mit_wohnungen.iter()).any(|m| m == modell),
+        None => true,
+    }
 }
 
 /// The kinds of business in alphabetical order of their ids.

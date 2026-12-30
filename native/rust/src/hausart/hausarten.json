@@ -1,5 +1,5 @@
 {
-	"_doc": "What every house is: a shop, a home or a special building (hausart/mod.rs). Every building model stands in exactly one list. 'geschaefte': kinds of business; 'waren' = shop kind in geschaefte.json ('' = no goods yet), 'vorne'/'seitlich' = motifs of city_neon_signs.json that fit ('' = lettering only). 'laeden': the preselected standard per model; 'wohnungen' only where there are upper floors to live in. 'keine_haeuser': parts and open ground among the building groups; 'gruppen_ohne_haeuser': whole groups without houses. 'gaeste': guests sit inside, seen through the panes. namen: further names of a business; auswahl: businesses a frequent model also gets, by place.",
+	"_doc": "What every house is: a shop, a home or a special building (hausart/mod.rs). Every building model stands in exactly one list. 'geschaefte': kinds of business; 'waren' = shop kind in geschaefte.json ('' = no goods yet), 'vorne'/'seitlich' = motifs of city_neon_signs.json that fit ('' = lettering only). 'laeden': the preselected standard per model; 'wohnungen' only where there are upper floors to live in. 'sonderbauten_mit_wohnungen': the special buildings with flats to rent or buy, all others only have rooms. 'keine_haeuser': parts and open ground among the building groups; 'gruppen_ohne_haeuser': whole groups without houses. 'gaeste': guests sit inside, seen through the panes. namen: further names of a business; auswahl: businesses a frequent model also gets, by place.",
 	"geschaefte": {
 		"baeckerei": {"de": "Bäckerei", "en": "Bakery", "waren": "baeckerei", "vorne": "quer_baeckerei", "seitlich": "", "namen": [{"de": "Bäckerei Ofenfrüh", "en": "Early Oven Bakery", "farbe": "orange"}, {"de": "Backhaus Krume", "en": "Crumb Bakehouse", "farbe": "yellow"}, {"de": "Bäckerei Mehlstaub", "en": "Flourdust Bakery", "farbe": "pink"}, {"de": "Brotwerk Sauerteig", "en": "Sourdough Works", "farbe": "green"}, {"de": "Backstube Mondhorn", "en": "Mooncroissant Bakery", "farbe": "cyan"}]},
 		"bar": {"de": "Bar", "en": "Bar", "waren": "bar", "vorne": "", "seitlich": "hoch_bar2", "gaeste": true, "namen": [{"de": "Bar Zwielicht", "en": "Twilight Bar", "farbe": "violet"}, {"de": "Bar Eiswürfel", "en": "Ice Cube Bar", "farbe": "cyan"}, {"de": "Bar Letzte Runde", "en": "Last Round Bar", "farbe": "orange"}, {"de": "Bar Glimmer", "en": "Glimmer Bar", "farbe": "yellow"}, {"de": "Bar Nordlicht", "en": "Northern Light Bar", "farbe": "green"}]},
@@ -501,6 +501,13 @@
 		"werkviertel/schornstein",
 		"werkviertel/silos",
 		"werkviertel/umspannwerk",
+		"wolkenkratzer/wk_antenne",
+		"wolkenkratzer/wk_glas",
+		"wolkenkratzer/wk_nadel",
+		"wolkenkratzer/wk_staffel",
+		"wolkenkratzer/wk_zwilling"
+	],
+	"sonderbauten_mit_wohnungen": [
 		"wolkenkratzer/wk_antenne",
 		"wolkenkratzer/wk_glas",
 		"wolkenkratzer/wk_nadel",

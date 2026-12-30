@@ -111,7 +111,7 @@ fn a_shifted_house_stays_the_home_of_everybody_in_it() {
     w.eintraege
         .insert("a".into(), standard_stand("innen/wohnen/einzimmer"));
     let alt = w.clone();
-    let hs = [haus("hochhaeuser/mt_eck@100,101", 20), haus(neu, 20)];
+    let hs = [haus("hochhaeuser/mt_schmal@100,101", 20), haus(neu, 20)];
     let b = umziehen(&mut s, &mut w, &hs, &[]);
     assert_eq!((heim(&s, "a"), heim(&s, "b")), (neu.into(), neu.into()));
     assert!(b.folgen["a"].verschoben && b.folgen["b"].verschoben);
@@ -136,7 +136,7 @@ fn a_house_next_door_that_was_there_before_is_not_the_shifted_one() {
 
 #[test]
 fn a_removed_house_gives_the_nearest_one_of_its_kind_with_room() {
-    let voll = "hochhaeuser/mt_eck@110,100";
+    let voll = "hochhaeuser/mt_schmal@110,100";
     let frei = "hochhaeuser/mt_kasten@160,100";
     let villa = "haeuser/villa@105,100";
     let mut s = leute(&[
@@ -158,7 +158,7 @@ fn a_removed_house_gives_the_nearest_one_of_its_kind_with_room() {
 
 #[test]
 fn without_a_free_house_the_home_is_kept_and_the_player_stands_outside() {
-    let voll = "hochhaeuser/mt_eck@110,100";
+    let voll = "hochhaeuser/mt_schmal@110,100";
     let mut a = mieter_in(TURM, 1);
     a.ort = "wohnung:a".into();
     let mut s = leute(&[("a", a), ("v", mieter_in(voll, 1))]);
@@ -167,9 +167,9 @@ fn without_a_free_house_the_home_is_kept_and_the_player_stands_outside() {
     assert_eq!(b.folgen["a"].ort, STRASSE);
     assert!(b.log[0].starts_with("FEHLER a"));
     // A later map with room solves it.
-    let hs = [haus(voll, 1), haus("hochhaeuser/mt_nadel@900,0", 3)];
+    let hs = [haus(voll, 1), haus("hochhaeuser/schlank@900,0", 3)];
     umziehen(&mut s, &mut Wohnungen::default(), &hs, &[]);
-    assert_eq!(heim(&s, "a"), "hochhaeuser/mt_nadel@900,0");
+    assert_eq!(heim(&s, "a"), "hochhaeuser/schlank@900,0");
 }
 
 #[test]
@@ -308,7 +308,7 @@ fn whole_houses_go_to_whole_houses() {
 
 #[test]
 fn a_full_target_house_and_an_old_furnishing_are_skipped() {
-    let ziel = "hochhaeuser/mt_eck@110,100";
+    let ziel = "hochhaeuser/mt_schmal@110,100";
     let mut s = leute(&[
         ("a", besitzer_von(&[&format!("{TURM}#1.1")])),
         ("b", besitzer_von(&[&format!("{ziel}#1.1")])),
@@ -317,7 +317,7 @@ fn a_full_target_house_and_an_old_furnishing_are_skipped() {
     let alt = format!("a|{ziel}#1.2");
     let stand = standard_stand(&wohnung_raum::typ_von(&format!("{ziel}#1.2")));
     w.eintraege.insert(alt.clone(), stand);
-    let fern = "hochhaeuser/mt_eck@400,100";
+    let fern = "hochhaeuser/mt_schmal@400,100";
     let bs = [bau(ziel, &[0, 2]), bau(fern, &[0, 1])];
     umziehen(&mut s, &mut w, &[], &bs);
     assert_eq!(s["a"].leben.eigentum[0].adresse, format!("{fern}#1.1"));
@@ -337,7 +337,7 @@ fn a_full_target_house_and_an_old_furnishing_are_skipped() {
 #[test]
 fn players_in_a_building_that_is_gone_stand_on_the_street() {
     let mut a = mieter_in(TURM, 1);
-    a.ort = "hochhaeuser/mt_eck@7,7".into();
+    a.ort = "hochhaeuser/mt_schmal@7,7".into();
     let mut b = mieter_in(TURM, 1);
     b.ort = TURM.into();
     let mut c = mieter_in(TURM, 1);
