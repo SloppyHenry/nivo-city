@@ -2,10 +2,13 @@
 //! pure function of the game clock and the server's weather settings. Server
 //! and clients compute the same weather; only the settings travel.
 
+mod blitz;
 mod einstellung;
 mod lage;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_blitz;
 mod verlauf;
 
 pub use einstellung::{Einstellung, Jahreszeit, Manuell};
@@ -76,6 +79,29 @@ impl WeatherNative {
         d.set("naesse", nass);
         d.set("schneedecke", decke);
         d
+    }
+
+    /// Lightning strikes after game second [from] up to [to] as heard and seen from [ear] (x, z):
+    /// ort (x, z), staerke, entfernung (m), verzoegerung (s from now), helligkeit 0..1, keim.
+    #[func]
+    fn strikes(from: f64, to: f64, settings: VarDictionary, ear: Vector2) -> VarArray {
+        let e = einstellung_aus(&settings);
+        let mut out = VarArray::new();
+        for b in blitz::blitze(from, to, &e) {
+            let weit = b.entfernung(f64::from(ear.x), f64::from(ear.y));
+            let mut d = VarDictionary::new();
+            d.set("ort", Vector2::new(b.x as f32, b.z as f32));
+            d.set("staerke", b.staerke);
+            d.set("entfernung", weit);
+            d.set(
+                "verzoegerung",
+                (blitz::verzoegerung(weit) - (to - b.zeit)).max(0.0),
+            );
+            d.set("helligkeit", blitz::helligkeit(b.staerke, weit));
+            d.set("keim", i64::from(b.keim));
+            out.push(&d.to_variant());
+        }
+        out
     }
 
     /// The healthy default preset as a `wetter` section.
