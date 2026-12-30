@@ -18,7 +18,7 @@ const PANEL: f64 = 0.035;
 /// Middles of the windows along the model, in the order of the shader.
 const WINDOWS: [f64; 6] = [-6.675, -3.0625, -1.9375, 1.9375, 3.0625, 6.675];
 /// Hips on a seat beside the middle of the car: well forward, as the heads are deep (m).
-const SEAT_X: f64 = 0.70;
+const SEAT_X: f64 = 0.68;
 /// The wall with its windows beside the middle of the car (m).
 const WALL_X: f64 = 1.12;
 /// One gets hold of a seat or a window from this close (m).

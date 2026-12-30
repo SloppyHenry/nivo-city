@@ -65,7 +65,8 @@ fn seats_and_windows_are_beside_the_middle() {
         assert_eq!(seats.len(), if n == 1 { 20 } else { 18 });
         assert_eq!(windows.len(), if n == 1 { 12 } else { 10 });
         for (k, a) in seats.iter().enumerate() {
-            assert!(a[0].abs() > 0.8 && a[1].abs() < 7.2);
+            // The cushions begin 0.66 m beside the middle; the heads need 0.42 m up to the wall.
+            assert!(a[0].abs() > 0.66 && a[0].abs() < 0.7 && a[1].abs() < 7.2);
             for b in &seats[k + 1..] {
                 assert!((a[0] - b[0]).hypot(a[1] - b[1]) > 0.4);
             }

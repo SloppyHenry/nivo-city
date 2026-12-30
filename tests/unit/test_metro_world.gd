@@ -199,8 +199,11 @@ func test_a_station_has_the_track_bed_of_the_tunnels() -> void:
 	for name: String in ["schotter", "schwelle_beton", "schienenkopf", "pfeiler"]:
 		assert_true(MetroTunnels.TILES.find(name) in tiles, "%s in the station" % name)
 	var to_hall := l.halls[0].xf.affine_inverse()
+	# Only the slanted curb stones reach into the tunnel (1.2 m).
+	var far := 0.0
 	for p: Vector3 in bed[0]:
-		assert_true(absf((to_hall * p).z) < l.halls[0].length * 0.5 + 0.01, "within the station")
+		far = maxf(far, absf((to_hall * p).z) - l.halls[0].length * 0.5)
+	assert_true(far > 1.1 and far < 1.21, "reaches %.2f m into the tunnel" % far)
 	var open := Vector2.ZERO
 	var t: PackedFloat64Array = l.native.call(&"tracks")
 	for i: int in range(0, t.size(), 2):
