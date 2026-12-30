@@ -1,7 +1,8 @@
 extends SceneTree
 ## Every map editor tool with real input: choosing, placing, cancelling, undo, size and turn on
 ## mouse and keyboard (part `bauen`), the one demolish tool for everything (`abriss`) and the
-## gamepad (`pad`). Without an argument all parts run. Pictures into .tmp/shots/werkzeug_*.png.
+## gamepad (`pad`). Without an argument all parts run; after each one everything is undone.
+## Pictures into .tmp/shots/werkzeug_*.png.
 ##   godot --path . --script tools/dev/start.gd -- \
 ##     res://tools/dev/abnahme/werkzeug_eingabe_test.gd [bauen|abriss|pad …]
 ## Output "WERKZEUG ok|FEHLER <Name>", final line "WERKZEUG ERGEBNIS n/m". Untyped (--script).
@@ -45,9 +46,20 @@ func _run() -> void:
 	check("freie Stelle", spot != Vector2.INF, str(spot))
 	for part: String in parts:
 		await load(PARTS[part]).run(self)
+		await _tidy(part)
 	TestKarte.cleanup()
 	print("WERKZEUG ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
+
+
+## All parts work at [member spot]: each finds it empty and nothing chosen.
+func _tidy(part: String) -> void:
+	for i: int in 4:
+		if tool() != "select":
+			await key(KEY_ESCAPE)
+	while bm.history.can_undo():
+		await undo()
+	check("%s: alles rückgängig" % part, tool() == "select", tool())
 
 
 func _free_spot() -> Vector2:

@@ -9,6 +9,7 @@ static func run(t: Object) -> void:
 	await _build(t, c)
 	await t.key(KEY_X)
 	t.check("X wählt Abreißen", t.tool() == "demolish", t.tool())
+	await t.key(KEY_1, true)  # the tool keeps the mode last used
 	var m: Object = t.map
 	var waters := func() -> int: return t.bm.terrain.field.waters.rivers.size()
 	await _gone(t, "Alles: Haus", _house_at(t), func() -> int: return m.buildings_placed.size())
