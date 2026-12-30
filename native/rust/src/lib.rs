@@ -69,6 +69,8 @@ mod terrain_views;
 mod underground;
 pub(crate) mod vehicle_dynamics;
 pub(crate) mod water;
+#[cfg(target_os = "linux")]
+mod wayland_end;
 mod wetter;
 mod works;
 mod world_fast;
@@ -77,4 +79,11 @@ mod world_fast;
 struct NivoCityNative;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for NivoCityNative {}
+unsafe impl ExtensionLibrary for NivoCityNative {
+    #[cfg(target_os = "linux")]
+    fn on_stage_deinit(stage: InitStage) {
+        if stage == InitStage::Scene {
+            wayland_end::keep_awake(); // the window goes next
+        }
+    }
+}
