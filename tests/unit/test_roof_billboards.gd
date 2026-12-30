@@ -49,13 +49,19 @@ func test_boards_of_neontal() -> void:
 		if house != null:
 			var top := BuildingAssets.aabb(house.group + "/" + house.model).end.y
 			assert_true(float(o["y"]) < house.transform.origin.y + top + 0.5, str(o["key"]))
-			assert_false(house.group.contains("wohn") or house.model.contains("wohn"), house.model)
+			assert_true(
+				HouseKind.of(house.group + "/" + house.model) != HouseKind.HOME, house.model
+			)
 
 
-## The house whose outline, a meter wider, holds [param at].
+## The highest house whose outline, a meter wider, holds [param at].
 func _house_at(houses: Array[GlbPlacement], at: Vector2) -> GlbPlacement:
+	var best: GlbPlacement = null
+	var top := -INF
 	for h: GlbPlacement in houses:
 		for wide: PackedVector2Array in Geometry2D.offset_polygon(h.footprint, 1.0):
-			if Geometry2D.is_point_in_polygon(at, wide):
-				return h
-	return null
+			var high := h.transform.origin.y + BuildingAssets.aabb(h.group + "/" + h.model).end.y
+			if high > top and Geometry2D.is_point_in_polygon(at, wide):
+				best = h
+				top = high
+	return best

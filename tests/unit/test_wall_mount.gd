@@ -99,7 +99,7 @@ func test_video_boards_hang_high_and_only_where_they_fit() -> void:
 	assert_true(s["ok"])
 	assert_true((s["pos"] as Vector2).distance_to(Vector2(15, 0)) < 0.05, str(s["pos"]))
 	var wide := WallMount.place(
-		"bildschirme/quer_24x12_wellen", Vector2(15, -2), houses, 0.0, false
+		"bildschirme/quer_24x16_wellen", Vector2(15, -2), houses, 0.0, false
 	)
 	assert_false(wide["ok"], "breiter als die Wand")
 	assert_eq(WallMount.next_height(board, 8.0, false), 8.0 + WallMount.BOARD_STEP)

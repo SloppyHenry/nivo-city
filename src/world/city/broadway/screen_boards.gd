@@ -14,7 +14,7 @@ const FORMS: Dictionary[String, String] = {
 	"quer_6x4": "Tafel 6 × 4 m",
 	"quer_10x6": "Tafel 10 × 6 m",
 	"quer_16x9": "Tafel 16 × 9 m",
-	"quer_24x12": "Tafel 24 × 12 m",
+	"quer_24x16": "Tafel 24 × 16 m",
 	"hoch_4x8": "Hochkant 4 × 8 m",
 	"hoch_6x12": "Hochkant 6 × 12 m",
 	"hoch_8x16": "Hochkant 8 × 16 m",
@@ -78,6 +78,12 @@ static func motif_of(key: String) -> String:
 static func form_of(key: String) -> String:
 	var motif := motif_of(key)
 	return "" if motif.is_empty() else key.trim_suffix("_" + motif)
+
+
+## Model behind [param key]: a board is the model of its form with a motif.
+static func model_of(key: String) -> String:
+	var form := form_of(key)
+	return key if form.is_empty() else form
 
 
 static func versions(form: String) -> Array[String]:
