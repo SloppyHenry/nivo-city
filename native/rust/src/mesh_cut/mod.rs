@@ -82,6 +82,20 @@ pub fn write(s: &Soup, like: &VarArray) -> VarArray {
     out
 }
 
+/// Corners of what is left of a triangle without `cutters` (xz); it keeps its direction.
+pub fn left_of(tri: [Vector3; 3], cutters: impl Iterator<Item = [Vector2; 3]>) -> Vec<Vector3> {
+    let corner = |p: Vector3| Corner {
+        p: [p.x, p.y, p.z],
+        ..Default::default()
+    };
+    let holes: Vec<_> = cutters.map(|t| t.map(|p| [p.x, p.y])).collect();
+    let left = Soup::left_of(tri.map(corner), &holes);
+    let corners = left.triangles().flatten();
+    corners
+        .map(|c| Vector3::new(c.p[0], c.p[1], c.p[2]))
+        .collect()
+}
+
 /// Static interface for GDScript.
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -117,6 +131,18 @@ impl MeshCutNative {
         }
         hit.into_iter().for_each(|h| s.cut(h));
         write(&s, &arrays)
+    }
+
+    /// The upright triangle `points` without the triangles `cutters` (three points each, xz).
+    #[func]
+    fn left_of(points: PackedVector3Array, cutters: PackedVector2Array) -> PackedVector3Array {
+        let &[a, b, c] = points.as_slice() else {
+            return points;
+        };
+        let holes = cutters.as_slice().as_chunks::<3>().0;
+        left_of([a, b, c], holes.iter().copied())
+            .into_iter()
+            .collect()
     }
 
     /// The triangle `points` with its `uvs` inside `rect` (xz) or outside of it, as
