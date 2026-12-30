@@ -18,6 +18,11 @@ func add(job: Callable) -> void:
 	_steps.append([job, false])
 
 
+## A step on the main thread before all others still open (called from within a step).
+func add_next(job: Callable) -> void:
+	_steps.push_front([job, false])
+
+
 ## A step on the main thread that is called again and again as long as it returns true.
 func add_while(job: Callable) -> void:
 	add(func() -> void: _again(job))

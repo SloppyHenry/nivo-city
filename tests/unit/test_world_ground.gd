@@ -22,3 +22,28 @@ func test_polygon_tris_square() -> void:
 	var tris := WorldGround.polygon_tris([[0, 0], [10, 0], [10, 10], [0, 10]], -0.4)
 	assert_eq(tris.size(), 6, "Quadrat = 2 Dreiecke")
 	assert_almost_eq(tris[0].y, -0.4, 1e-4, "Höhe der Schicht")
+
+
+## In a shown world the ground is cut in steps: the old plates stay until the new ones are all
+## there, and these are the same as when cut at once.
+func test_cuts_in_steps() -> void:
+	var blocks: Array[Rect2] = [Rect2(-300, -300, 600, 600)]
+	var mask := {"blocks": blocks}
+	var at_once := WorldGround.new()
+	at_once.build()
+	at_once.cut_for_map(mask)
+	var g := WorldGround.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(g)
+	var old := g.get_node("Grund")
+	g.cut_for_map(mask)
+	assert_true(is_instance_valid(old) and g.is_processing(), "alte Platten bleiben")
+	var frames := 0
+	while g.is_processing() and frames < 1000:
+		g._process(0.0)
+		frames += 1
+	assert_true(frames > 1 and not is_instance_valid(old), "in %d Bildern" % frames)
+	assert_eq(g.tri_counts, at_once.tri_counts, "gleiche Dreiecke")
+	for n: Node in at_once.get_children():
+		assert_true(g.has_node(NodePath(n.name)), n.name)
+	g.free()
+	at_once.free()

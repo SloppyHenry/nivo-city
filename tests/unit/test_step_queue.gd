@@ -63,3 +63,12 @@ func test_drop_forgets_the_rest() -> void:
 	q.add(func() -> void: _seen.append("e"))
 	q.finish()
 	assert_eq(_seen[-1], "e")
+
+
+func test_next_goes_first() -> void:
+	var order: Array[String] = []
+	var steps := StepQueue.new()
+	steps.add(func() -> void: steps.add_next(func() -> void: order.append("eins")))
+	steps.add(func() -> void: order.append("zwei"))
+	steps.finish()
+	assert_eq(order, ["eins", "zwei"] as Array[String], "eingeschoben")
