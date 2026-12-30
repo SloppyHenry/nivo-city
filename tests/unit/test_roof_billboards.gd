@@ -40,7 +40,8 @@ func test_boards_of_neontal() -> void:
 	assert_eq(boards.size(), wanted.size())
 	assert_true(boards.size() >= 2, "two boards at the opera square")
 	for p: GlbPlacement in plan.placements + plan.kit:
-		assert_true(p.group != IslandPlanner.GROUP, "the simulation must not see the boards")
+		var model := p.group + "/" + p.model
+		assert_false(model.begins_with(RoofBillboards.MODELS), "no boards in the simulation")
 	for board: GlbPlacement in boards:
 		var o := board.transform.origin
 		var house := RoofBillboards.house_at(plan.placements, Vector2(o.x, o.z))
