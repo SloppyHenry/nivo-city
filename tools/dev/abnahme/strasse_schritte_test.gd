@@ -2,8 +2,9 @@ extends "res://tools/dev/abnahme/werkzeug_eingabe_test.gd"
 ## Map editor: a rebuilt street, a new street, and a river drawn and undone follow in small steps
 ## (streets, bridge parts, terrain, houses, lights, sidewalks, lanes, solid things). The result
 ## must be what building everything at once gives, and the city a fresh load of the map shows.
-## Heights are left out of the second comparison and places may differ by [constant NEAR]: storing
-## the street profiles in the map rounds them, also without any change. Lamps and street furniture are only planned when a map loads.
+## Heights are left out of the second comparison and places may differ by [constant NEAR]:
+## storing the street profiles in the map rounds them, also without any change.
+## Lamps and street furniture are only planned when a map loads, so they are left out too.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/strasse_schritte_test.gd
 ## Output as in werkzeug_eingabe_test.gd; further argument: folder of the map. Untyped (--script).
 
@@ -147,7 +148,7 @@ func _state() -> Dictionary:
 
 func _places(people: CitizenSpawner) -> Array:
 	var out: Array = []
-	for i: int in bm.houses.cells.all_placed().size():
+	for i: int in people.place_models.size() - bm._life.furniture_plan.size():
 		out.append(Vector2(people.place_data[i * 4], people.place_data[i * 4 + 1]))
 	return out
 
