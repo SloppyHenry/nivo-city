@@ -11,6 +11,7 @@ signal applied
 ## redo. Removed houses and their small stuff stay in the "graveyard" so undo brings them
 ## back unchanged.
 
+## Up to this many differing entries only these are looked at ([method _differing]).
 const FEW := 64
 
 var cells: HouseCells

@@ -4,7 +4,7 @@ extends "res://tools/dev/abnahme/werkzeug_eingabe_test.gd"
 ## must be what building everything at once gives, and the city a fresh load of the map shows.
 ## Heights are left out of the second comparison and places may differ by [constant NEAR]:
 ## storing the street profiles in the map rounds them, also without any change.
-## Lamps and street furniture are only planned when a map loads, so they are left out too.
+## Lamps, street furniture and street trees are only planned when a map loads; left out too.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/strasse_schritte_test.gd
 ## Output as in werkzeug_eingabe_test.gd; further argument: folder of the map. Untyped (--script).
 
@@ -38,12 +38,16 @@ func _run() -> void:
 	await _reload()
 	var fresh := _state()
 	for part: String in ["Ampeln", "Fußgängerampeln", "Gehwegnetz", "Spuren", "Orte"]:
-		var off := _far(stepped[part], fresh[part]) + _far(fresh[part], stepped[part])
+		var gone := _far(stepped[part], fresh[part])
+		var off := gone + _far(fresh[part], stepped[part])
 		var names := off.map(func(p: String) -> String: return _names.get(p, p))
 		check(
 			part + " wie neu geladen",
 			off.is_empty(),
-			"%d anders %s" % [off.size(), names.slice(0, 8)]
+			(
+				"%d zu viel, %d zu wenig %s"
+				% [gone.size(), off.size() - gone.size(), names.slice(0, 8)]
+			)
 		)
 	for part: String in ["Häuser", "Gelände"]:
 		_compare(part + " wie neu geladen", stepped[part], fresh[part])
@@ -153,6 +157,8 @@ func _state() -> Dictionary:
 func _places(people: CitizenSpawner) -> Array:
 	var out: Array = []
 	for i: int in people.place_models.size() - bm._life.furniture_plan.size():
+		if people.place_models[i].begins_with("baeume/"):
+			continue
 		out.append(Vector2(people.place_data[i * 4], people.place_data[i * 4 + 1]))
 		_names[_points([out[-1]])[0]] = people.place_models[i]
 	return out
