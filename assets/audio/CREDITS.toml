@@ -433,3 +433,55 @@ downloaded  = "2026-12-18"
 changes     = "cut 1.4-3.4 s, mono, band-pass 200-6000 Hz, fades, peak -3 dBFS"
 usage       = "pet:hedgehog"
 credit      = false
+
+[[asset]]
+file        = "music/busker_comfy_cozy.ogg"
+source_file = "music/matthew_c_wright/Sweater Weather/05 - Comfy Cozy.ogg"
+title       = "Comfy Cozy (Sweater Weather)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/sweater-weather-%E2%80%94-17-calming-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true
+
+[[asset]]
+file        = "music/busker_east_coast_autumn.ogg"
+source_file = "music/matthew_c_wright/Sweater Weather/07 - East Coast Autumn.ogg"
+title       = "East Coast Autumn (Sweater Weather)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/sweater-weather-%E2%80%94-17-calming-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true
+
+[[asset]]
+file        = "music/busker_november_lullaby.ogg"
+source_file = "music/matthew_c_wright/Lakevale Drive/10 - November Lullaby.ogg"
+title       = "November Lullaby (Lakevale Drive)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/lakevale-drive-%E2%80%94-15-relaxing-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true
+
+[[asset]]
+file        = "music/busker_cold_and_damp.ogg"
+source_file = "music/matthew_c_wright/Lakevale Drive/04 - Cold and Damp.ogg"
+title       = "Cold and Damp (Lakevale Drive)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/lakevale-drive-%E2%80%94-15-relaxing-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true
