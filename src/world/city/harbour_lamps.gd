@@ -34,7 +34,7 @@ static func add_to(
 		return layout
 	var out := LampLayout.new()
 	for i: int in layout.count():
-		out.add(layout.positions[i], layout.facings[i], layout.kinds[i])
+		out.add(layout.positions[i], layout.facings[i], layout.kinds[i], layout.lies[i])
 	for s: Array in spots:
 		if not out.has_near(s[0], GraphLampLayout.MIN_SPACING):
 			out.add(s[0], s[1], LampLayout.Kind.STANDARD)

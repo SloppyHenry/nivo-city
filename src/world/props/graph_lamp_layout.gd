@@ -48,10 +48,12 @@ static func _add_edge(
 	for side: float in [-1.0, 1.0]:
 		var phase := 0.25 if side < 0.0 else 0.75
 		for k: int in n:
-			var f: Array = StreetSpans.frame_at(e, s0 + (float(k) + phase) * seg, side * off)
+			var s := s0 + (float(k) + phase) * seg
+			var f: Array = StreetSpans.frame_at(e, s, side * off)
 			var left: Vector3 = f[2]
 			if not layout.has_near(f[0], MIN_SPACING) and not _on_road(graph, f[0]):
-				layout.add(f[0], -left * side, kind_for(e.cls))
+				var lie := LampLayout.lie_of(e.points, s, StreetLamps.GROUND_RADIUS)
+				layout.add(f[0], -left * side, kind_for(e.cls), lie)
 
 
 ## Lamp type per street class: the box lantern of the look reference lines the
@@ -92,5 +94,5 @@ static func clear_of_doors(layout: LampLayout, doors: DoorClearance) -> LampLayo
 			continue
 		var q: Vector3 = at.call(ds)
 		if ds == 0.0 or not out.has_near(q, MIN_SPACING):
-			out.add(q, f, layout.kinds[i])
+			out.add(q, f, layout.kinds[i], layout.lies[i])
 	return out

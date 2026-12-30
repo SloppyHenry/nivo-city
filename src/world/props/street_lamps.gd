@@ -199,14 +199,28 @@ func _build_heads(layout: LampLayout) -> Node3D:
 func _build_ground(layout: LampLayout) -> QuarterBatchNode:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * GROUND_RADIUS * DIAMETER_FACTOR
-	var points: Array[Vector3] = []
-	for p: Vector3 in layout.positions:
-		points.append(p + Vector3.UP * GROUND_Y)
-	var node := _quarter(
-		"GroundGlow", plane, points, layout.colors, _ground_material(), QuarterBatchNode.ROLE_GLOW
+	var transforms: Array[Transform3D] = []
+	for i: int in layout.count():
+		transforms.append(spot_at(layout.positions[i], layout.lies[i]))
+	var node := QuarterBatchNode.build(
+		"GroundGlow",
+		plane,
+		transforms,
+		layout.colors,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		_ground_material(),
+		_spacing,
+		QuarterBatchNode.ROLE_GLOW
 	)
 	node.disable_shadows()
 	return node
+
+
+## Place of the light spot of a lamp at [param foot]: it leans with the street
+## ([method LampLayout.lie_of]), otherwise a rising sidewalk would cut it off in a straight line.
+static func spot_at(foot: Vector3, lie: Vector3) -> Transform3D:
+	var lean := Basis(Vector3(1.0, lie.x, 0.0), Vector3.UP, Vector3(0.0, lie.z, 1.0))
+	return Transform3D(lean, foot + Vector3.UP * (GROUND_Y + lie.y))
 
 
 ## Light cones: one open cylinder per light point, from the head to the ground.
@@ -256,28 +270,3 @@ func _light_sources(layout: LampLayout) -> Dictionary:
 			heights.append(w.y - base)
 			colors.append(layout.colors[i])
 	return {"points": points, "colors": colors, "heights": heights}
-
-
-## A quarter batch of identical meshes: one instance per point.
-## [colors] empty = no instance colors, otherwise same index as [points].
-func _quarter(
-	node_name: String,
-	mesh: Mesh,
-	points: Array[Vector3],
-	colors: Array[Color],
-	material: Material,
-	margin: float
-) -> QuarterBatchNode:
-	var transforms: Array[Transform3D] = []
-	for p: Vector3 in points:
-		transforms.append(Transform3D(Basis.IDENTITY, p))
-	return QuarterBatchNode.build(
-		node_name,
-		mesh,
-		transforms,
-		colors,
-		QuarterBatchNode.EMPTY_CUSTOMS,
-		material,
-		_spacing,
-		margin
-	)
