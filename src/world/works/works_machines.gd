@@ -94,6 +94,8 @@ func place(placed: Array[GlbPlacement]) -> void:
 		n.queue_free()
 	for p: GlbPlacement in mine:
 		_build(p)
+	WorksBoard.hang(self, mine)
+	WorksCrew.hang(self, mine)
 	_look = 0.0
 
 

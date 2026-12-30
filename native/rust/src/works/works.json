@@ -19,11 +19,13 @@
 	},
 	"kraftwerk/kw_kontrolle": {
 		"geraete": [
-			{"name": "leistung", "at": [-9.1, 4.0, -4.75], "start": 2, "stellungen": [[0, 0, 0], [0, 0, 0], [0, 0, 0]], "stufen": [0, 0.5, 1], "texte": ["Reaktor anfahren: halbe Leistung", "Reaktor auf volle Leistung", "Reaktor herunterfahren"], "meldung": ["Reaktor ist heruntergefahren", "Reaktor läuft mit halber Leistung", "Reaktor läuft mit voller Leistung"]},
-			{"name": "notabschaltung", "at": [-4.6, 4.0, -4.75], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 8, "setzt": ["leistung", 0], "texte": ["Notabschaltung auslösen", ""], "meldung": ["", "Notabschaltung! Der Reaktor fährt herunter"], "ton": "alarm", "tonort": [-5.0, 8.0, -4.75]},
-			{"name": "sirene", "at": [-10.1, 4.0, -2.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 14, "texte": ["Sirene auslösen", "Sirene abstellen"], "ton": "sirene", "tonort": [-9.25, 15.5, 5.0]},
-			{"name": "schranke", "at": [-10.1, 4.0, -6.9], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 20, "schranken": true, "texte": ["Werkstor öffnen", ""], "meldung": ["", "Die Schranken am Werkstor gehen auf"]},
-			{"name": "durchsage", "at": [-4.6, 4.0, -6.85], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 4, "texte": ["Gong für die Durchsage", ""], "ton": "gong", "tonort": [-5.0, 8.0, -4.75]}
+			{"name": "leistung", "at": [-10.397, 4.0, -2.764], "start": 2, "stellungen": [[0, 0, 0], [0, 0, 0], [0, 0, 0]], "stufen": [0, 0.5, 1], "texte": ["Reaktor anfahren: halbe Leistung", "Reaktor auf volle Leistung", "Reaktor herunterfahren"], "meldung": ["Reaktor ist heruntergefahren", "Reaktor läuft mit halber Leistung", "Reaktor läuft mit voller Leistung"]},
+			{"name": "notabschaltung", "at": [-10.068, 4.0, -3.438], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 45, "setzt": ["leistung", 0], "texte": ["Klappe auf: Notabschaltung auslösen", "Alarm quittieren"], "meldung": ["Alarm quittiert", "Notabschaltung! Der Reaktor fährt herunter"], "ton": "alarm", "tonort": [-5.0, 6.0, -4.75]},
+			{"name": "staebe", "at": [-9.233, 4.0, -4.452], "start": 1, "stellungen": [[0, 0, 0], [0, 0, 0], [0, 0, 0]], "stufen": [0.25, 0.5, 0.8], "texte": ["Steuerstäbe halb einfahren", "Steuerstäbe weit einfahren", "Steuerstäbe weit ausfahren"], "meldung": ["Die Steuerstäbe sind weit ausgefahren", "Die Steuerstäbe stehen in der Mitte", "Die Steuerstäbe sind weit eingefahren"]},
+			{"name": "durchsage", "at": [-5.557, 4.0, -5.43], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 4, "texte": ["Gong für die Durchsage", ""], "ton": "gong", "tonort": [-5.0, 6.0, -4.75]},
+			{"name": "schranke", "at": [-1.283, 4.0, -5.065], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 20, "schranken": true, "texte": ["Werkstor öffnen", ""], "meldung": ["", "Die Schranken am Werkstor gehen auf"]},
+			{"name": "sirene", "at": [0.126, 4.0, -4.74], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 14, "texte": ["Sirene auslösen", "Sirene abstellen"], "ton": "sirene", "tonort": [-9.25, 15.5, 5.0]},
+			{"name": "licht", "at": [-6.4, 4.0, -2.85], "stellungen": [[0, 0, 0], [0, 0, 0], [0, 0, 0]], "stufen": [1, 0.5, 0.12], "texte": ["Licht dimmen", "Licht ausschalten", "Licht einschalten"]}
 		]
 	},
 	"kraftwerk/kw_halle": {
