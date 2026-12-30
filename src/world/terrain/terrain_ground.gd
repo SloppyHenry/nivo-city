@@ -47,18 +47,23 @@ static var _mix: RefCounted
 static func dress(mat: ShaderMaterial, plain := false) -> void:
 	mat.set_shader_parameter(&"ground_patterns", PATTERNS)
 	mat.set_shader_parameter(&"ground_normals", NORMALS)
-	mat.set_shader_parameter(&"ground_noise", _noise_texture())
+	mat.set_shader_parameter(&"ground_noise", noise_texture())
 	mat.set_shader_parameter(&"ground_mean", MEANS)
 	mat.set_shader_parameter(&"ground_tint", TINTS)
 	mat.set_shader_parameter(&"sea_color", NeonPalette.WATER.lightened(0.25))
 	mat.set_shader_parameter(&"moon_color", NeonPalette.MOON)
-	mat.set_shader_parameter(&"shade_color", NeonPalette.MOON.lerp(NeonPalette.WATER_SPARK, 0.5))
+	mat.set_shader_parameter(&"shade_color", shade())
 	mat.set_shader_parameter(&"moon_dir", NightEnvironment.MOON_DIRECTION.normalized())
 	mat.set_meta(&"plain", plain)
 	_mats = _mats.filter(func(r: WeakRef) -> bool: return r.get_ref() != null)
 	_mats.append(weakref(mat))
 	_show_map(mat)
 	_show_detail(mat)
+
+
+## Color of the ground away from the moon.
+static func shade() -> Color:
+	return NeonPalette.MOON.lerp(NeonPalette.WATER_SPARK, 0.5)
 
 
 ## The graphics options changed.
@@ -155,7 +160,7 @@ static func _show_detail(mat: ShaderMaterial) -> void:
 
 
 ## Puddle noise with its slope in green (x) and blue (y), so the shader gets both in one read.
-static func _noise_texture() -> ImageTexture:
+static func noise_texture() -> ImageTexture:
 	if _noise != null:
 		return _noise
 	var src := RoadTextures.puddle_texture().get_image()
