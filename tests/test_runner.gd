@@ -48,6 +48,8 @@ func _initialize() -> void:
 			% [passed, failed, (Time.get_ticks_msec() - t_start) / 1000.0]
 		)
 	)
+	# Loaded here: naming the class would compile it before the autoloads are there.
+	(load("res://src/world/city/snow_cap_queue.gd") as GDScript).call("finish_all")
 	quit(1 if failed > 0 else 0)
 
 
