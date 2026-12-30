@@ -134,7 +134,8 @@ func _drop_current() -> Array:
 	var cells: Dictionary = _open[2] if not _open.is_empty() else {}
 	_open = []
 	if _planning != null:
-		_stale.append(_planning.forget)
+		var late := _planning  # a method alone would not keep the job alive
+		_stale.append(func(wait: bool) -> bool: return late.forget(wait))
 		_planning = null
 	if _job != null:
 		lines = lines + _job_lines

@@ -3,6 +3,8 @@
 //! At a counter (snack bar, kiosk) they queue one behind the other, order, and then eat
 //! standing face to face in little groups, sit on a bench nearby or walk on.
 
+use std::collections::HashMap;
+
 use super::crowd::{Crowd, Graph, State, Walker};
 use super::crowd_crowding::damp_at;
 use super::crowd_dogs;
@@ -78,9 +80,13 @@ const SEAT_RANGE: f32 = 16.0;
 /// [`Kind`] are skipped. Visitors stand on the sidewalk side of the place.
 pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
     let near = NodeGrid::new(&graph.nodes);
+    let mut kinds: HashMap<&str, Option<Kind>> = HashMap::new();
     let mut out = Vec::new();
     for (k, m) in models.iter().enumerate() {
-        let (Some(kind), Some(d)) = (classify(m), data.get(k * 4..k * 4 + 4)) else {
+        let (Some(kind), Some(d)) = (
+            *kinds.entry(m).or_insert_with(|| classify(m)),
+            data.get(k * 4..k * 4 + 4),
+        ) else {
             continue;
         };
         let pos = [d[0], d[1]];
