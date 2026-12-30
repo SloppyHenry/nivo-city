@@ -6,7 +6,7 @@ extends RefCounted
 ## Keys: `shown`, `clock`, `cash`, `bank` (texts), `name`, `has_rep`, `standing`, `street`
 ## (ints), `shift` (job name or ""), `shift_left` ("1:05"), `shift_progress` (0..1), `goal`
 ## (the taken order, "" without one), `offers` (ids of the open offers), `car` (battery text,
-## "" without a car), `navi` (route text), `sky` (icon of the clock: sun, moon, cloud, rain,
+## "" without a car), `navi` (route text), `sky` (icon of the clock: moon, cloud, rain,
 ## snow), `date` ("Di, 10. Dez. 2030"), `day` (true by day), `place` (where the player is),
 ## `slots` (first [constant SLOTS] item stacks {name, count}). [HudView] adds `lamp` (unseen
 ## offers) and `driving` (in the own car).
@@ -34,7 +34,7 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		"clock": SaveGame.clock_text(hours),
 		"date": date_text(state.clock_seconds),
 		"day": is_day(hours),
-		"sky": sky(hours, WeatherSettings.sample(state.clock_seconds, state.weather)),
+		"sky": sky(WeatherSettings.sample(state.clock_seconds, state.weather)),
 		"place": place(state.spot),
 		"slots": slots(state.life.get("inventar", [])),
 		"cash": cr(state.cash),
@@ -57,16 +57,16 @@ static func is_day(hours: float) -> bool:
 	return hours >= 6.0 and hours < 20.0
 
 
-## Icon of the clock: the weather (rain, snow, cloud) wins over sun or moon.
-## [param weather] is a [method WeatherSettings.sample] result.
-static func sky(hours: float, weather: Dictionary) -> StringName:
+## Icon of the clock: the weather (rain, snow, cloud) wins over the moon. The city is always
+## in the night, so there is no sun. [param weather] is a [method WeatherSettings.sample] result.
+static func sky(weather: Dictionary) -> StringName:
 	if float(weather.get("schnee", 0.0)) > 0.1:
 		return &"snow"
 	if float(weather.get("regen", 0.0)) > 0.1:
 		return &"rain"
 	if float(weather.get("wolken", 0.0)) > 0.7:
 		return &"cloud"
-	return &"sun" if is_day(hours) else &"moon"
+	return &"moon"
 
 
 ## "Di, 10. Dez. 2030" for the game day of [param play_seconds] (the clock starts at 21:00).

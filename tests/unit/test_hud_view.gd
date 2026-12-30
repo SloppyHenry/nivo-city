@@ -162,14 +162,12 @@ func test_battery_only_in_the_own_car() -> void:
 	view.free()
 
 
-func test_sky_icon_follows_hour_and_weather() -> void:
+func test_sky_icon_follows_weather() -> void:
 	var clear := {"wolken": 0.1, "regen": 0.0, "schnee": 0.0}
-	assert_eq(HudInfo.sky(12.0, clear), &"sun")
-	assert_eq(HudInfo.sky(21.3, clear), &"moon")
-	assert_eq(HudInfo.sky(1.8, clear), &"moon")
-	assert_eq(HudInfo.sky(12.0, {"wolken": 0.9}), &"cloud")
-	assert_eq(HudInfo.sky(22.0, {"regen": 0.5}), &"rain")
-	assert_eq(HudInfo.sky(12.0, {"schnee": 0.5}), &"snow")
+	assert_eq(HudInfo.sky(clear), &"moon")
+	assert_eq(HudInfo.sky({"wolken": 0.9}), &"cloud")
+	assert_eq(HudInfo.sky({"regen": 0.5}), &"rain")
+	assert_eq(HudInfo.sky({"schnee": 0.5}), &"snow")
 
 
 func test_lamp_and_battery_reach_the_body() -> void:
