@@ -4,6 +4,7 @@ use godot::prelude::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use super::aenderung::betroffen;
 use super::lage::{Rund, Wasser};
 use super::standort::{Klasse, Strassen, Wand, fassung, hat_wohnfassung, stamm};
 use super::{MAX_TEXT, MAX_TEXT_SEITLICH, Wunsch, art, geschaefte, haus, pruefen};
@@ -114,6 +115,14 @@ impl HousePlaceNative {
             wasser.fluss(&punkte.collect::<Vec<_>>());
         }
         self.strassen.wasser = wasser;
+    }
+
+    /// Squares with the edge `cell` (index x, z) in which houses may stand differently here than
+    /// with `old`.
+    #[func]
+    fn changed_since(&self, old: Gd<HousePlaceNative>, cell: f32) -> PackedVector2Array {
+        let orte = betroffen(&old.bind().strassen, &self.strassen, cell);
+        (orte.iter().map(|o| Vector2::new(o.0 as f32, o.1 as f32))).collect()
     }
 
     /// Model that stands for the map entry `model` at `place`; `ground` = its rectangle (local

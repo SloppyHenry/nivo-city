@@ -96,6 +96,26 @@ func house_at(pos: Vector2) -> GlbPlacement:
 	return null
 
 
+## Every cell with houses.
+func house_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	out.assign(_houses.keys())
+	return out
+
+
+## The houses of cell [param c], those hidden by a new street included.
+func houses_of(c: Vector2i) -> Array[GlbPlacement]:
+	var out: Array[GlbPlacement] = []
+	out.assign(_houses.get(c, []))
+	return out
+
+
+## [param p] stands as [param model] from now on (visible after the next flush).
+func set_model(p: GlbPlacement, model: String) -> void:
+	p.model = model
+	_mark(p)
+
+
 ## Footprints of all houses (islands too) around [pos] – the "taken" for snapping.
 func footprints_near(pos: Vector2, r: float) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []

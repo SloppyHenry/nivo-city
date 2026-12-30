@@ -15,20 +15,43 @@ var _native: RefCounted
 ## without the native library houses stay as they are.
 static func of(plan: StreetPlanData, field: HeightField = null) -> HouseStand:
 	var out := HouseStand.new()
+	out.fill(plan, water_of(field))
+	return out
+
+
+## Water of [param field] as [method fill] takes it: a copy, so a worker can read it.
+static func water_of(field: HeightField) -> Array:
+	if field == null:
+		return []
+	var rivers := field.waters.rivers.duplicate()
+	return [field.water.duplicate(), field.cols, field.origin, field.cell, rivers]
+
+
+## Reads the streets and squares of [param plan] and the water ([method water_of]).
+func fill(plan: StreetPlanData, water: Array) -> void:
 	if not ClassDB.class_exists(NATIVE):
-		return out
-	out._native = ClassDB.instantiate(NATIVE)
+		return
+	_native = ClassDB.instantiate(NATIVE)
 	for road: StreetPlanData.Poly in plan.roads:
 		var line := PackedVector2Array()
 		for v: Vector3 in road.points:
 			line.append(Vector2(v.x, v.z))
-		out._native.call(&"add_street", road.cls, road.name, line)
+		_native.call(&"add_street", road.cls, road.name, line)
 	for pl: StreetPlanData.Plaza in plan.plazas:
 		var center := Vector2(pl.center.x, pl.center.z)
-		out._native.call(&"add_square", center, maxf(pl.radius, maxf(pl.rx, pl.ry)))
-	if field != null:
-		var rivers := field.waters.rivers
-		out._native.call(&"set_water", field.water, field.cols, field.origin, field.cell, rivers)
+		_native.call(&"add_square", center, maxf(pl.radius, maxf(pl.rx, pl.ry)))
+	if not water.is_empty():
+		_native.callv(&"set_water", water)
+
+
+## Cells of the city ([constant CityBuildings.CELL]) in which houses may stand differently than
+## with [param old].
+func changed_since(old: HouseStand) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if _native == null or old._native == null:
+		return out
+	for c: Vector2 in _native.call(&"changed_since", old._native, CityBuildings.CELL):
+		out.append(Vector2i(c))
 	return out
 
 

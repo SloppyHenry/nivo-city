@@ -12,6 +12,7 @@ var cells := HouseCells.new()
 var sync := HouseSync.new()
 var actions := HouseActions.new()
 var blocks := HouseBlocks.new()
+var resettle := HouseResettle.new()
 var house := HouseTool.new()
 var green := GreenTool.new()
 var bar := HouseBar.new()
@@ -40,7 +41,7 @@ func setup(
 	cells.hider = hider
 	cells.setup(city)
 	sync.setup(cells, map, city)
-	sync.stand_of = func() -> HouseStand: return HouseStand.of(editor.plan, editor.follow.field)
+	resettle.setup(map, editor, sync, history)
 	sync.changed.connect(roads.places_changed.bind(cells))
 	sync.applied.connect(func() -> void: CityNeon.refresh_shops(scene, city.placements))
 	actions.setup(map, history, cells, sync, editor)
@@ -88,6 +89,7 @@ func process() -> void:
 		return
 	_warm_step()
 	actions.process()
+	resettle.process(actions.is_busy())
 	actions.band_cache.request(_editor.plan, _editor.edits)
 	if not active and not keep_blocks:
 		return
@@ -214,4 +216,5 @@ func _on_config(cfg: Dictionary) -> void:
 ## Finishes all background tasks (when leaving build mode or quitting).
 func shutdown() -> void:
 	actions.shutdown()
+	resettle.shutdown()
 	blocks.shutdown()

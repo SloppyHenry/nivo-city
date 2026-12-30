@@ -6,6 +6,7 @@
 //! shop is set up (key [`KEY`] of its map entry, [`Wunsch`]). Homes and special buildings take
 //! no such change, so a home can never carry advertising.
 
+mod aenderung;
 mod auswahl;
 mod lage;
 mod node;

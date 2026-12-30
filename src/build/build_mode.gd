@@ -191,7 +191,7 @@ func enter_play() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	var spot := BuildPreview.spot(self) if preview else cam.target
-	terrain.flush()
+	BuildWiring.settle(self)
 	maps.save_now()
 	daylight.set_on(false)
 	b6.set_build_visible(false)

@@ -50,6 +50,13 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 		return BuildPick.try(e, m.dock, m.pointer, m.houses, m.roads)
 
 
+## Nothing half done is left when the game begins: the last brush stroke, shops and homes.
+static func settle(m: BuildMode) -> void:
+	m.terrain.flush()
+	if m.history.can_undo():
+		m.houses.resettle.finish()
+
+
 ## The status line names the keys of the active tool's mode ([BuildHelp]).
 static func _hints(m: BuildMode) -> void:
 	var h := m.input_handler
