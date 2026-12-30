@@ -79,7 +79,8 @@ fn lagen<'a>(b: &'a Bausteine, entfernung: f64, w: &mut Wurf) -> Vec<Lage<'a>> {
     }
     // Sound from the far end of the channel arrives later: distant thunder is drawn out.
     let weite = 1.5 + 3.5 * (entfernung / 4000.0).min(1.0);
-    let mut ab = 0.15 * nah;
+    // Close by, the first rumble swells below the run-up of the crack.
+    let mut ab = 0.0;
     for _ in 0..w.zwischen(2.0, 4.99) as usize {
         out.push(Lage {
             klang: w.aus(&b.grollen),
