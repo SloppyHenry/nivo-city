@@ -17,6 +17,8 @@ const CELL := 8.0
 const EPS := 0.01
 ## Shrink (m) for pieces that don't triangulate ([method _emit_shrunk]).
 const SHRINK := 0.002
+## Share of its area an upright triangle shows from above at most (rounding).
+const UPRIGHT := 0.01
 
 
 ## New surface: [surf] minus all triangles (PackedVector2Array(3)) from [tris].
@@ -59,6 +61,10 @@ static func layered(
 			var tris_out := surface_tris(piece)
 			for qi: int in tris_out.size():
 				var q: PackedVector2Array = tris_out[qi]
+				if is_upright(
+					piece.verts[3 * qi], piece.verts[3 * qi + 1], piece.verts[3 * qi + 2]
+				):
+					continue  # covers nothing
 				cutters.append(q)
 				heights.append(piece_ys[qi])
 				for key: Vector2i in _keys(q):
@@ -106,7 +112,8 @@ static func _clip_tri(
 ) -> void:
 	var tri_y := (a.y + b.y + c.y) / 3.0
 	var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
-	if absf((tri[1] - tri[0]).cross(tri[2] - tri[0])) < 4e-4:
+	var upright := is_upright(a, b, c)
+	if not upright and absf((tri[1] - tri[0]).cross(tri[2] - tri[0])) < 4e-4:
 		return
 	var cutters: Array = []
 	for k: int in _candidates(tri, cells):
@@ -117,6 +124,9 @@ static func _clip_tri(
 	if cutters.is_empty():
 		out.add_tri(a, b, c)
 		return
+	if upright:
+		_clip_upright(out, a, b, c, cutters)
+		return
 	var parts: Array = [tri]
 	for cutter: PackedVector2Array in cutters:
 		var next: Array = []
@@ -124,6 +134,22 @@ static func _clip_tri(
 			next.append_array(Geometry2D.clip_polygons(part, cutter))
 		parts = next
 	emit_parts(out, parts, a, b, c)
+
+
+## The front of a curb has no area seen from above: it is cut in space.
+static func _clip_upright(
+	out: StreetMesher.Surface, a: Vector3, b: Vector3, c: Vector3, cutters: Array
+) -> void:
+	if not ClassDB.class_exists(SurfaceCells.NATIVE):
+		return
+	var flat := PackedVector2Array()
+	for t: PackedVector2Array in cutters:
+		flat.append_array(t)
+	var left: PackedVector3Array = ClassDB.class_call_static(
+		SurfaceCells.NATIVE, &"left_of", PackedVector3Array([a, b, c]), flat
+	)
+	for i: int in range(0, left.size(), 3):
+		out.add_tri(left[i], left[i + 1], left[i + 2])
 
 
 ## Triangles (xz) of a surface as a cutter.
@@ -263,3 +289,8 @@ static func _keys(tri: PackedVector2Array) -> Array[Vector2i]:
 
 static func _xz(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
+
+
+## True for a triangle without area seen from above, like the front of a curb.
+static func is_upright(a: Vector3, b: Vector3, c: Vector3) -> bool:
+	return absf(_xz(b - a).cross(_xz(c - a))) < UPRIGHT * (b - a).cross(c - a).length()

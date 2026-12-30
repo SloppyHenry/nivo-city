@@ -39,7 +39,8 @@ static func build(
 
 ## Smooth normals per corner from the triangles; turned upward, so roadway
 ## and terrain are lit regardless of the triangle direction. Flat surfaces
-## give exactly [constant Vector3.UP].
+## give exactly [constant Vector3.UP]. Upright ones, like the front of a curb, face the side
+## they are drawn on.
 static func normals(verts: PackedVector3Array, indices: PackedInt32Array) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	out.resize(verts.size())
@@ -47,7 +48,7 @@ static func normals(verts: PackedVector3Array, indices: PackedInt32Array) -> Pac
 	for t: int in range(0, indices.size() - 2, 3):
 		var a := verts[indices[t]]
 		var n := (verts[indices[t + 1]] - a).cross(verts[indices[t + 2]] - a)
-		if n.y < 0.0:
+		if n.y < 0.0 or n.y < StreetClip.UPRIGHT * n.length():
 			n = -n
 		for k: int in 3:
 			out[indices[t + k]] += n

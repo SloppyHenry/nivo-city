@@ -105,6 +105,16 @@ impl Soup {
         }
     }
 
+    /// A single triangle without all of the convex outlines `holes` (xz).
+    pub fn left_of(tri: [Corner; 3], holes: &[[[f32; 2]; 3]]) -> Self {
+        let mut out = Self {
+            corners: tri.to_vec(),
+            index: vec![0, 1, 2],
+        };
+        holes.iter().for_each(|h| out.cut(h));
+        out
+    }
+
     /// Whether [`cut`](Self::cut) with `hole` may change anything.
     pub fn touches(&self, hole: &[[f32; 2]]) -> bool {
         let b = bounds(hole.iter().copied());
@@ -154,4 +164,29 @@ fn outside(tri: &[Corner; 3], hole: &[[f32; 2]], turn: f32) -> Option<Vec<Vec<Co
         inside = within;
     }
     Some(out)
+}
+
+/// Adds what of `tri` lies inside the rectangle `r` (x0, z0, x1, z1), or what lies outside.
+/// Faces that stand upright are cut like all others; one right on the border is inside.
+pub fn by_rect(out: &mut Soup, tri: &[Corner; 3], r: [f32; 4], inside: bool) {
+    let mut within = tri.to_vec();
+    for (axis, border, turn) in [
+        (0, r[0], -1.0),
+        (2, r[1], -1.0),
+        (0, r[2], 1.0),
+        (2, r[3], 1.0),
+    ] {
+        let beyond = |c: &Corner| turn * (c.p[axis] - border);
+        if within.iter().all(|c| beyond(c) <= 0.0) {
+            continue;
+        }
+        let (rest, left) = split(&within, beyond);
+        if !inside {
+            out.add(&rest);
+        }
+        within = left;
+    }
+    if inside {
+        out.add(&within);
+    }
 }

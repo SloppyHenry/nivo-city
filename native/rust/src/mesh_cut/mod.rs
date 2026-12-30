@@ -83,6 +83,20 @@ pub fn write(s: &Soup, like: &VarArray) -> VarArray {
     out
 }
 
+/// Corners of what is left of a triangle without `cutters` (xz); it keeps its direction.
+pub fn left_of(tri: [Vector3; 3], cutters: impl Iterator<Item = [Vector2; 3]>) -> Vec<Vector3> {
+    let corner = |p: Vector3| Corner {
+        p: [p.x, p.y, p.z],
+        ..Default::default()
+    };
+    let holes: Vec<_> = cutters.map(|t| t.map(|p| [p.x, p.y])).collect();
+    let left = Soup::left_of(tri.map(corner), &holes);
+    let corners = left.triangles().flatten();
+    corners
+        .map(|c| Vector3::new(c.p[0], c.p[1], c.p[2]))
+        .collect()
+}
+
 /// Static interface for GDScript.
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -118,6 +132,52 @@ impl MeshCutNative {
         }
         hit.into_iter().for_each(|h| s.cut(h));
         write(&s, &arrays)
+    }
+
+    /// The upright triangle `points` without the triangles `cutters` (three points each, xz).
+    #[func]
+    fn left_of(points: PackedVector3Array, cutters: PackedVector2Array) -> PackedVector3Array {
+        let &[a, b, c] = points.as_slice() else {
+            return points;
+        };
+        let holes = cutters.as_slice().as_chunks::<3>().0;
+        left_of([a, b, c], holes.iter().copied())
+            .into_iter()
+            .collect()
+    }
+
+    /// The triangle `points` with its `uvs` inside `rect` (xz) or outside of it, as
+    /// [points, uvs] of triangles turned like the given one. For faces that stand upright:
+    /// seen from above they have no area, so cutting outlines there would lose them.
+    #[func]
+    fn by_rect(
+        points: PackedVector3Array,
+        uvs: PackedVector2Array,
+        rect: Rect2,
+        inside: bool,
+    ) -> VarArray {
+        let corner = |i: usize| {
+            let (p, uv) = (points[i], uvs[i]);
+            Corner {
+                p: [p.x, p.y, p.z],
+                uv: [uv.x, uv.y],
+                ..Default::default()
+            }
+        };
+        let mut out = Soup::default();
+        if points.len() == 3 && uvs.len() == 3 {
+            let tri = [corner(0), corner(1), corner(2)];
+            let (a, b) = (rect.position, rect.end());
+            soup::by_rect(&mut out, &tri, [a.x, a.y, b.x, b.y], inside);
+        }
+        let all: Vec<Corner> = out.triangles().flatten().collect();
+        let p: PackedVector3Array = (all.iter())
+            .map(|c| Vector3::new(c.p[0], c.p[1], c.p[2]))
+            .collect();
+        let uv: PackedVector2Array = (all.iter())
+            .map(|c| Vector2::new(c.uv[0], c.uv[1]))
+            .collect();
+        varray![&p, &uv]
     }
 
     /// Mesh arrays of a wall below `rim` down to height `low`, seen from `middle`; empty if
