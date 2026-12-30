@@ -34,6 +34,9 @@ pub struct Plan {
     /// Holds the barriers of the nearest gate open.
     #[serde(default, rename = "schranken")]
     pub gates: bool,
+    /// Stands in the nacelle of a wind turbine and turns with it.
+    #[serde(default, rename = "an_gondel")]
+    pub on_nacelle: bool,
 }
 
 /// Seconds of the three parts of a move: up, across, down.

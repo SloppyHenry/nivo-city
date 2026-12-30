@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 
 use super::device::{Device, Plan};
 use super::lift::Lift;
+use super::wind::{self, Levers, Names, Rotor};
 use crate::parking::barrier::Barrier;
 
 /// Someone calls the hoist from this close to its middle (m, on the ground) …
@@ -24,6 +25,8 @@ const GATE_REACH: f64 = 700.0;
 const GATE_S: f64 = 20.0;
 /// Somebody works a machine from this close to its desk (m).
 pub const DESK_REACH: f64 = 3.0;
+/// News of the wind turbines go out this often (s); between them the clients count on.
+const WIND_NEWS_S: f64 = 8.0;
 const TOO_FAR: &str = "Dafür bist du zu weit weg";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -48,6 +51,8 @@ pub struct Layout {
     booms: Vec<RawBoom>,
     #[serde(default, rename = "geraete")]
     pub devices: Vec<Plan>,
+    #[serde(default, rename = "windrad")]
+    pub wind: Option<Names>,
 }
 
 /// Where a model stands: origin and its x and z axes on the ground.
@@ -67,6 +72,11 @@ impl Place {
             d[0] * self.z[0] + d[2] * self.z[2],
         ]
     }
+
+    /// Turn of a nacelle here that faces the wind at game second `s`.
+    fn into_wind(&self, s: f64) -> f64 {
+        wind::direction(s) - self.z[0].atan2(self.z[2])
+    }
 }
 
 struct Boom {
@@ -83,12 +93,30 @@ struct Site {
     lift: Option<([f64; 2], Lift)>,
     booms: Vec<Boom>,
     devices: Vec<Device>,
+    wind: Option<(Names, Rotor)>,
+}
+
+impl Site {
+    fn levers(&self, names: &Names) -> Levers {
+        let at = |n: &String| {
+            (self.devices.iter().find(|d| d.plan.name == *n)).map_or(0, |d| d.to as i64)
+        };
+        Levers {
+            on: at(&names.main) == 1,
+            brake: at(&names.brake) == 1,
+            feather: at(&names.pitch) == 1,
+            yaw: at(&names.yaw),
+        }
+    }
 }
 
 #[derive(Default)]
 pub struct Works {
     sites: Vec<Site>,
     changed: bool,
+    /// Wind of the weather (0 to 1), the game second, and how old the last news are (s).
+    weather: [f64; 2],
+    news: f64,
 }
 
 impl Works {
@@ -102,6 +130,10 @@ impl Works {
                 None => Site {
                     id,
                     place,
+                    wind: layout.wind.map(|names| {
+                        let yaw = place.into_wind(self.weather[1]);
+                        (names, Rotor::from_list(&[0.0, 0.0, yaw]))
+                    }),
                     lift: (layout.lift.filter(|l| !l.stops.is_empty()))
                         .map(|l| (l.at, Lift::new(l.stops))),
                     booms: (layout.booms.iter())
@@ -165,6 +197,13 @@ impl Works {
             return NONE;
         };
         let plan = site.devices[i].plan.clone();
+        let yaw = site.wind.as_ref().map_or(0.0, |(_, r)| r.yaw);
+        let p = if plan.on_nacelle {
+            let (sin, cos) = yaw.sin_cos();
+            [p[0] * cos - p[2] * sin, p[1], p[0] * sin + p[2] * cos]
+        } else {
+            p
+        };
         let flat = (p[0] - plan.at[0]).hypot(p[2] - plan.at[2]);
         let level = p[1].is_nan() || (p[1] - plan.at[1]).abs() <= REACH_Y;
         if !(flat <= DESK_REACH && level) {
@@ -204,7 +243,29 @@ impl Works {
         }
     }
 
+    /// Wind of the weather (0 to 1) at game second `s`.
+    pub fn weather(&mut self, wind: f64, s: f64) {
+        self.weather = [wind, s];
+    }
+
+    fn turn(&mut self, dt: f64) {
+        let [wind, s] = self.weather;
+        self.news += dt.max(0.0);
+        for site in &mut self.sites {
+            let Some((names, mut rotor)) = site.wind.clone() else {
+                continue;
+            };
+            rotor.step(dt, wind, site.place.into_wind(s), site.levers(&names));
+            site.wind = Some((names, rotor));
+            self.changed |= self.news >= WIND_NEWS_S;
+        }
+        if self.news >= WIND_NEWS_S {
+            self.news = 0.0;
+        }
+    }
+
     pub fn step(&mut self, dt: f64, cars: &[[f64; 3]], walkers: &[[f64; 3]]) {
+        self.turn(dt);
         for site in &mut self.sites {
             if let Some((_, lift)) = site.lift.as_mut() {
                 self.changed |= lift.step(dt);
@@ -257,10 +318,14 @@ impl Works {
                 let machines: serde_json::Map<String, Value> = (s.devices.iter())
                     .map(|d| (d.plan.name.clone(), json!([d.from, d.to, d.t])))
                     .collect();
-                json!({
+                let mut out = json!({
                     "id": s.id, "von": from, "nach": to, "seit": t,
                     "schranken": up, "geraete": machines,
-                })
+                });
+                if let Some((_, rotor)) = &s.wind {
+                    out["wind"] = json!(rotor.list());
+                }
+                out
             })
             .collect()
     }

@@ -31,6 +31,7 @@ static func attach(game: Node, p_client: GameClient) -> void:
 	var life := game.get_node_or_null("PixelViewport/SubViewport/Scene3D/CityLife")
 	if life != null:
 		out.machines = life.get_node_or_null(WorksMachines.NAME) as WorksMachines
+		WorksLadder.attach(game, out.machines)
 	out.share_key(game.get_node_or_null("NachtNutzen") as NightUse)
 	game.add_child(out)
 	var hud := game.get_node_or_null("Hud")
@@ -54,10 +55,19 @@ func _ready() -> void:
 	WorksState.wish_work = _work
 	client.taxi_answered.connect(_on_answer)
 	client.rejected.connect(_on_rejected)
+	WindTurbine.weather = _weather
 	client.welcomed.connect(func(_s: ClientState) -> void: client.request(WorksMessage.ask))
 
 
+## Wind (0 to 1), game second and snow cover for the wind turbines.
+func _weather() -> Array:
+	var seconds := client.server_time.seconds
+	var now := WeatherSettings.sample(seconds, client.state.weather)
+	return [float(now["wind"]), seconds, float(now["schneedecke"])]
+
+
 func _exit_tree() -> void:
+	WindTurbine.weather = Callable()
 	WorksState.forget()
 
 
