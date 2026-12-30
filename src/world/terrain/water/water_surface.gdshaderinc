@@ -22,6 +22,10 @@ uniform vec3 mirror_at;
 uniform float mirror_on = 0.0;
 // false: flat city water without a bed below it, the depth comes from COLOR alone.
 uniform bool has_bed = true;
+// Cells where a map has a sea of its own instead of this water (size 0 = none).
+uniform sampler2D sea_cells : filter_nearest, repeat_disable;
+uniform vec2 sea_origin = vec2(0.0);
+uniform vec2 sea_size = vec2(0.0);
 uniform float wave_strength = 0.16;
 uniform float body_glow = 0.8;
 uniform sampler2D waves : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -51,6 +55,14 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	across = COLOR.b > 0.5 ? TANGENT : vec3(1.0, 0.0, 0.0);
 	NORMAL = vec3(0.0, 1.0, 0.0);
+}
+
+bool other_sea(vec2 p) {
+	if (sea_size.x <= 0.0) {
+		return false;
+	}
+	vec2 uv = (p - sea_origin) / sea_size;
+	return uv == clamp(uv, vec2(0.0), vec2(1.0)) && textureLod(sea_cells, uv, 0.0).r > 0.5;
 }
 
 vec2 wave(vec2 p) {

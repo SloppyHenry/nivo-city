@@ -53,7 +53,7 @@ static func build(w: Dictionary, f: HeightField) -> SurfaceTool:
 		a -= Vector2.ZERO if shut.call(i - 1) else d
 		b += Vector2.ZERO if shut.call(i + 1) else d
 		var mid := (a + b) * 0.5 + n * wide * 0.5
-		var c := TerrainTileMesher._color(_soil(f, mid), false, y, Vector3.UP)
+		var c := TerrainTileMesher._color(_soil(f, mid), y, Vector3.UP)
 		st.set_color(c)
 		st.set_normal(Vector3.UP)
 		for p: Vector2 in [a, b, b + ob, a, b + ob, a + oa]:

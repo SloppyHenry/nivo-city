@@ -3,19 +3,17 @@ extends RefCounted
 ## Grid mesh of a terrain tile ([constant HeightField.TILE] cells) as mesh arrays.
 ## Coarse: one vertex per cell center (fast, instant image). Fine: [param sub]-fold subdivision
 ## with any height function (e.g. [ConformedHeight] with slopes), in the background.
-## The grid lies [constant TerrainMesh.SINK] below the terrain. The sea and painted water are
-## part of the mesh, flat at [constant WATER_LEVEL]; below rivers, lakes and basins, which have
-## a surface of their own, the mesh shows the real bed (same rules as [WaterQuery]).
+## The grid lies [constant TerrainMesh.SINK] below the terrain. Below water, which has a surface
+## of its own ([WaterView], [SeaView]), it shows the real bed (same rules as [WaterQuery]).
 
-## Height below which a point is sea; the sea surface lies on it.
+## Height below which a point is sea ([SeaView] draws its surface).
 const WATER_LEVEL := -0.4
 
 ## Ground below map water drawn lower than this needs an opening in the layers of
 ## [WorldGround] (with a little reserve).
 const CUT_BELOW := WorldGround.Y_LAND + TerrainMesh.SINK + 0.02
-## Kinds of mesh points ([method _kinds]).
-const SEA := 1
-const DEEP := 2
+## Kind of the mesh points below water ([method _kinds]).
+const DEEP := 1
 
 ## Direction to the sun for the coloring (the tile is unlit, relief comes from the color).
 const SUN := Vector3(-0.35, 0.8, -0.3)
@@ -89,18 +87,16 @@ static func _arrays(
 			var dx := (hs[c + 1] - hs[c - 1]) / (2.0 * step)
 			var dz := (hs[c + w] - hs[c - w]) / (2.0 * step)
 			var ci := f.idx(cell0.x + roundi(float(j) / sub), cell0.y + roundi(float(k) / sub))
-			var wet := kinds[at] == SEA
-			var y := (WATER_LEVEL if wet else h) - TerrainMesh.SINK
-			verts[at] = Vector3(start.x + j * step, y, start.y + k * step)
-			norms[at] = Vector3.UP if wet else Vector3(-dx, 1.0, -dz).normalized()
-			cols[at] = _color(f.soil[ci], wet, h, norms[at])
+			verts[at] = Vector3(start.x + j * step, h - TerrainMesh.SINK, start.y + k * step)
+			norms[at] = Vector3(-dx, 1.0, -dz).normalized()
+			cols[at] = _color(f.soil[ci], h, norms[at])
 			at += 1
 	var open := _squares(kinds, n) if sub > 1 else PackedByteArray()
 	return [verts, norms, cols, indices(n), open]
 
 
-## Kind of every mesh point: 0 = as the height says, [constant SEA] = flat sea surface,
-## [constant DEEP] = bed of map water or a harbour basin below the layers of [WorldGround].
+## Kind of every mesh point: 0 = land, [constant DEEP] = bed of the sea, of map water or of a
+## harbour basin below the layers of [WorldGround].
 static func _kinds(
 	f: HeightField,
 	hs: PackedFloat32Array,
@@ -123,15 +119,13 @@ static func _kinds(
 		if port and f.waters.harbours.holds(start + Vector2(j, k) * step):
 			out[i] = DEEP
 			continue
-		var painted := f.water[ci] != 0
-		var low := hs[c] < CUT_BELOW
-		if not painted and not low:
+		if hs[c] >= CUT_BELOW:
 			continue
+		var painted := f.water[ci] != 0
 		var p := start + Vector2(j, k) * step
-		if bodies and _is_bed(f, p.x, p.y, painted, hs[c] < natural[c] - 0.01):
-			out[i] = DEEP if low else 0
-		elif painted or hs[c] < WATER_LEVEL:
-			out[i] = SEA
+		var wet := painted or hs[c] < WATER_LEVEL
+		if wet or (bodies and _is_bed(f, p.x, p.y, painted, hs[c] < natural[c] - 0.01)):
+			out[i] = DEEP
 	return out
 
 
@@ -160,9 +154,7 @@ static func _squares(kinds: PackedByteArray, n: int) -> PackedByteArray:
 	return out
 
 
-static func _color(kind: int, wet: bool, h: float, n: Vector3) -> Color:
-	if wet:
-		return NeonPalette.WATER.lightened(0.25)
+static func _color(kind: int, h: float, n: Vector3) -> Color:
 	var c := NeonPalette.GRASS
 	match kind:
 		HeightField.Soil.FELD:

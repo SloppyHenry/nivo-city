@@ -37,6 +37,8 @@ func publish(node: Node, f: HeightField) -> void:
 
 
 ## {"texture", "origin", "size", "blocks": Array[Rect2]} over all marked tiles; empty if none.
+## With a sea also "sea" (texture of its cells) with "sea_box" ("origin", "size") and "beyond"
+## (areas outside the map where it goes on).
 func mask(f: HeightField) -> Dictionary:
 	if _tiles.is_empty():
 		return {}
@@ -51,12 +53,22 @@ func mask(f: HeightField) -> Dictionary:
 		var part := _image(_tiles[t])
 		img.blit_rect(part, Rect2i(0, 0, PER, PER), (t - box.position) * PER)
 		_add_blocks(blocks, part, first + Vector2(t) * edge, edge / BLOCKS)
-	return {
+	var out := {
 		"texture": ImageTexture.create_from_image(img),
 		"origin": first + Vector2(box.position) * edge,
 		"size": Vector2(box.size) * edge,
 		"blocks": blocks,
 	}
+	if f.water.find(1) >= 0:
+		var bytes := f.water.duplicate()
+		for i: int in bytes.size():
+			bytes[i] = 255 if bytes[i] != 0 else 0
+		var sea := Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_L8, bytes)
+		out["sea"] = ImageTexture.create_from_image(sea)
+		out["sea_box"] = {"origin": f.origin, "size": f.area().size}
+	WaterQuery.follow(f)
+	out["beyond"] = WaterQuery.sea_beyond(SeaView.REACH)
+	return out
 
 
 static func _image(marks: PackedByteArray) -> Image:

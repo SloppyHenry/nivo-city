@@ -2,6 +2,7 @@
 
 use super::city::{City, CityLake, CityRiver, depth_for};
 use super::harbour::{Harbour, Harbours};
+use super::sea::Cells;
 use super::{Field, Sample, Scene};
 use crate::water::unpack;
 use crate::water::works::decode;
@@ -210,6 +211,53 @@ impl WaterQueryNative {
         self.scene.covered = on;
     }
 
+    /// Surface of the sea in the map cells `cells` at height `y`: [triangles of the wet cells,
+    /// triangles of the strip under the banks, one place per part of `spot` cells].
+    #[func]
+    fn sea_sheet(&self, cells: Rect2i, y: f32, spot: i32) -> Array<PackedVector3Array> {
+        let f = &self.scene.field;
+        let (p, q) = (cells.position, cells.end());
+        let b = self.scene.sea_block(
+            Cells {
+                x0: p.x,
+                z0: p.y,
+                x1: q.x,
+                z1: q.y,
+            },
+            spot,
+        );
+        let at = |ix: i32, iz: i32| {
+            Vector3::new(f.ox + ix as f32 * f.cell, y, f.oz + iz as f32 * f.cell)
+        };
+        let sheet = |list: &[Cells]| -> PackedVector3Array {
+            list.iter()
+                .flat_map(|c| {
+                    quad([
+                        at(c.x0, c.z0),
+                        at(c.x1, c.z0),
+                        at(c.x1, c.z1),
+                        at(c.x0, c.z1),
+                    ])
+                })
+                .collect()
+        };
+        let half = Vector3::new(f.cell * 0.5, 0.0, f.cell * 0.5);
+        let spots = b.spots.iter().map(|s| at(s.0, s.1) + half).collect();
+        [sheet(&b.open), sheet(&b.bank), spots]
+            .into_iter()
+            .collect()
+    }
+
+    /// Areas outside the map over which the sea at its border goes on, `reach` m far.
+    #[func]
+    fn sea_beyond(&self, reach: f32) -> Array<Rect2> {
+        self.scene
+            .sea_beyond(reach)
+            .iter()
+            .map(|r| Rect2::from_position_end(Vector2::new(r[0], r[1]), Vector2::new(r[2], r[3])))
+            .collect()
+    }
+
     /// true if anything wet is known.
     #[func]
     fn has_water(&self) -> bool {
@@ -225,6 +273,11 @@ impl WaterQueryNative {
                 .iter()
                 .any(|h| *h < crate::water::river::SEA)
     }
+}
+
+/// Two triangles of the corners `c` (around), front side up.
+fn quad(c: [Vector3; 4]) -> [Vector3; 6] {
+    [c[0], c[1], c[2], c[0], c[2], c[3]]
 }
 
 fn pack(s: Sample) -> [f32; SAMPLE] {

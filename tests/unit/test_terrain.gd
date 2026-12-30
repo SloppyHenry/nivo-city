@@ -163,7 +163,9 @@ func test_water_level_and_untouched_flat() -> void:
 	f.heights[0] = -3.0
 	var arr := TerrainTileMesher.build(f, Vector2i(0, 0), 1, f)
 	var v: PackedVector3Array = arr[0]
-	assert_true(absf(v[0].y - (TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK)) < 0.001, "Wasser")
+	assert_true(absf(v[0].y - (-3.0 - TerrainMesh.SINK)) < 0.001, "Meeresgrund")
+	var open: PackedByteArray = TerrainTileMesher.build(f, Vector2i(0, 0), 2, f)[4]
+	assert_true(not open.is_empty() and open[0] == 1, "Umgebung darüber offen")
 
 
 func test_queue_runs_in_order_and_reports_progress() -> void:
