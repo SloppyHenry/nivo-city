@@ -6,6 +6,7 @@ mod device;
 mod lift;
 mod node;
 mod state;
+mod wind;
 
 #[cfg(test)]
 mod tests;

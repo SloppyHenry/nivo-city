@@ -12,6 +12,8 @@ static var wish_work := Callable()
 ## Site id -> {von, nach, start (s, own clock), schranken, geraete: {name: [von, nach, start]}}.
 static var _sites: Dictionary[String, Dictionary] = {}
 static var _layouts: Dictionary = {}
+## Counts the news, so that whoever listens knows new ones.
+static var _number := 0
 
 
 static func known(key: String) -> bool:
@@ -53,6 +55,7 @@ static func entry(p: GlbPlacement) -> Dictionary:
 
 ## News of the server (`werk_stand`, `anlagen`).
 static func take(list: Array) -> void:
+	_number += 1
 	for v: Variant in list:
 		var s := v as Dictionary
 		if s != null and s.has("id"):
@@ -62,7 +65,10 @@ static func take(list: Array) -> void:
 				"start": _now() - float(s.get("seit", 0.0)),
 				"schranken": s.get("schranken", []),
 				"geraete": _dated(s.get("geraete", {})),
+				"folge": _number,
 			}
+			if s.has("wind"):
+				_sites[str(s["id"])]["wind"] = s["wind"]
 
 
 static func _dated(raw: Dictionary) -> Dictionary:
