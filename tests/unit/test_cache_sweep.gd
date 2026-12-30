@@ -60,16 +60,38 @@ func test_mesh_versions_per_model() -> void:
 	assert_eq(gone, ["a+haus~1.res", "alt.res", "c~1.res", "e~1.tmp.res"])
 
 
+func test_near_meshes_without_model() -> void:
+	var name := "test_cache_sweep~1.res"
+	var near := BuildingNear.DIR.path_join(name)
+	var model := BuildingMeshCache.DIR.path_join(name)
+	_touch(near)
+	_touch(model)
+	BuildingNear.sweep(0)
+	assert_true(FileAccess.file_exists(near), "mit Modell bleibt")
+	DirAccess.remove_absolute(model)
+	BuildingNear.sweep()
+	assert_true(FileAccess.file_exists(near), "frisch geschrieben bleibt")
+	BuildingNear.sweep(0)
+	assert_false(FileAccess.file_exists(near), "ohne Modell geht")
+
+
 func test_first_write_starts_sweep() -> void:
 	var old := BuildingMeshCache.DIR.path_join("ohne_trenner_test.res")
+	var caps := SnowCapFiles.DIR.path_join("test_cache_sweep~1" + SnowCapFiles.END)
 	_touch(old)
+	_touch(caps)
 	BuildingMeshCache._swept = false
 	var glb := "res://test_cache_sweep.glb"
-	BuildingMeshCache.write(glb, BuildingMeshCache.new())
-	for i: int in 200:
-		if not FileAccess.file_exists(old):
+	var entry := BuildingMeshCache.new()
+	entry.meshes = BuildingNearMeshes.new()
+	assert_true(BuildingMeshCache.write(glb, entry), "Eintrag geschrieben")
+	for i: int in 500:
+		if not FileAccess.file_exists(old) and not FileAccess.file_exists(caps):
 			break
 		OS.delay_msec(10)
 	assert_false(FileAccess.file_exists(old), "Schreiben räumt auf")
+	assert_false(FileAccess.file_exists(caps), "Schneekappen ohne Modell gehen mit")
 	assert_true(FileAccess.file_exists(BuildingMeshCache._path(glb)), "neuer Eintrag bleibt")
+	assert_true(FileAccess.file_exists(entry.near_file), "seine Nah-Meshes auch")
 	DirAccess.remove_absolute(BuildingMeshCache._path(glb))
+	DirAccess.remove_absolute(entry.near_file)

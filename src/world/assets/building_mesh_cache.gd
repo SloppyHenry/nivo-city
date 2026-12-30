@@ -141,4 +141,4 @@ static func _sweep_once() -> void:
 	if _swept:
 		return
 	_swept = true
-	WorkerThreadPool.add_task(sweep, false, "BuildingMeshCache")
+	WorkerThreadPool.add_task(CacheSweep.sweep_models, false, "BuildingMeshCache")
