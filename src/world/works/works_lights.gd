@@ -67,6 +67,11 @@ static func warning_dots(key: String, at: Transform3D) -> Array[Array]:
 	return out
 
 
+## Warning lights at the places of [param dots], for whoever moves them.
+static func warning_node(dots: Array[Array]) -> MultiMeshInstance3D:
+	return _dots(dots, WARNING_GROWTH)
+
+
 static func _circle(at: Transform3D, row: Array, color: Color) -> Array[Array]:
 	var out: Array[Array] = []
 	for i: int in int(row[2]):

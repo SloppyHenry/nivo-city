@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use super::device;
 use super::lift;
 use super::state::{Layout, Place, Works};
+use super::wind::{self, Levers, Rotor};
 
 /// Hoists and barriers of the known models; `tests/unit/test_works.gd` compares them with the GLBs.
 static LAYOUTS: std::sync::LazyLock<BTreeMap<String, Layout>> = std::sync::LazyLock::new(|| {
@@ -84,6 +85,12 @@ impl WorksNative {
         self.state.step(dt, &points(&cars), &points(&walkers));
     }
 
+    /// Wind of the weather (0 to 1) at game second `seconds`, before a tick.
+    #[func]
+    fn weather(&mut self, wind: f64, seconds: f64) {
+        self.state.weather(wind, seconds);
+    }
+
     #[func]
     fn take_changed(&mut self) -> bool {
         self.state.take_changed()
@@ -102,6 +109,36 @@ impl WorksNative {
         [p.y, p.gate_from, p.gate_to, f64::from(u8::from(p.there))]
             .into_iter()
             .collect()
+    }
+
+    /// The rotor `[angle, speed, yaw, pitch, turning]` of a wind turbine `dt` seconds later.
+    /// `levers`: running, brake, blades out of the wind (0 or 1), yaw lever (0 follows the wind);
+    /// `facing` is the turn of the whole model.
+    #[func]
+    fn wind_step(
+        rotor: PackedFloat64Array,
+        levers: PackedInt32Array,
+        dt: f64,
+        wind: f64,
+        seconds: f64,
+        facing: f64,
+    ) -> PackedFloat64Array {
+        let mut r = Rotor::from_list(rotor.as_slice());
+        let at = |i: usize| levers.get(i).unwrap_or(0);
+        let levers = Levers {
+            on: at(0) == 1,
+            brake: at(1) == 1,
+            feather: at(2) == 1,
+            yaw: i64::from(at(3)),
+        };
+        r.step(dt, wind, wind::direction(seconds) - facing, levers);
+        r.list().into_iter().collect()
+    }
+
+    /// `[wind in m/s, power in MW, turns a minute]` for the displays of a wind turbine.
+    #[func]
+    fn wind_values(speed: f64, wind: f64) -> PackedFloat64Array {
+        wind::values(speed, wind).into_iter().collect()
     }
 
     /// `[x, height, z or degrees, share done]` of machine number `index` of a model, `t` seconds
