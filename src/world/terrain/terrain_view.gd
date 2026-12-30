@@ -33,10 +33,12 @@ var _pending := {}
 var _t_fine := 0
 var _snapshot: HeightField
 var _cut := GroundCut.new()
+var _sea := SeaView.new()
 
 
 func _ready() -> void:
 	name = "TerrainView"
+	add_child(_sea)
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
 	TerrainGround.dress(_mat)
 	Settings.changed.connect(_on_settings_changed)
@@ -60,6 +62,7 @@ func _exit_tree() -> void:
 func refresh(tiles: Array) -> void:
 	var t0 := Time.get_ticks_usec()
 	var unseen := WorldLoadScreen.is_active()
+	WaterQuery.field_changed()
 	for t: Vector2i in tiles:
 		var flat := TerrainTileMesher.is_flat(field, t)
 		if flat or not unseen:
@@ -129,11 +132,8 @@ func shutdown() -> void:
 ## Waits for all pending fine tiles (benchmark, test).
 func settle() -> void:
 	while is_busy():
-		if _prep >= 0:
-			WorkerThreadPool.wait_for_task_completion(_prep)
-		elif _task >= 0:
-			WorkerThreadPool.wait_for_group_task_completion(_task)
 		process()
+		OS.delay_usec(500)
 
 
 func _start_fine() -> void:
@@ -182,6 +182,7 @@ func _finish_fine() -> void:
 			_set_tile(t, _results[i])
 			_cut.set_tile(t, _results[i][4])
 	_cut.publish(self, field)
+	_sea.finish()
 	_job_tiles = []
 	_results = []
 	last_fine_ms = float(Time.get_ticks_usec() - _t_fine) / 1000.0
@@ -196,6 +197,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 			tile_count = _tiles.size()
 		_cut.set_tile(t, PackedByteArray())
 		DrawnGround.set_tile(field, t, PackedVector3Array())
+		_sea.set_tile(field, t)
 		return
 	DrawnGround.set_tile(field, t, arrays[0])
 	arrays = TerrainCityWater.apply(field, arrays)
@@ -215,7 +217,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 		_tiles[t] = inst
 		tile_count = _tiles.size()
 	inst.mesh = mesh
-	_set_mist(inst, mesh, arrays[0], t)
+	_sea.set_tile(field, t)
 
 
 ## Tunnel mouths ([method TunnelPortal.of_line]) open the terrain; modelled portals stand
@@ -249,39 +251,10 @@ func materials() -> Array[ShaderMaterial]:
 	return [_mat, _layers.ghost]
 
 
+## Materials of the sea.
+func sea_materials() -> Array[ShaderMaterial]:
+	return _sea.materials()
+
+
 func is_underground() -> bool:
 	return _layers.underground
-
-
-## Ground mist over the sea and canal parts of a tile; tiles without them get none. A river or
-## lake bed lies at sea height too, but such water has its own mist: a second one would lie
-## in the same plane as its surface and flicker through it in patches.
-func _set_mist(inst: MeshInstance3D, mesh: Mesh, verts: PackedVector3Array, t: Vector2i) -> void:
-	var water_y := TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK
-	var mist: WaterMist = inst.get_node_or_null(^"WasserNebel")
-	var wet := false
-	for v: Vector3 in verts:
-		if absf(v.y - water_y) < 0.01:
-			wet = true
-			break
-	if wet and field.waters.touches(field.tile_rect(t)) and not _has_sea(t):
-		wet = false
-	if not wet:
-		if mist != null:
-			mist.queue_free()
-		return
-	if mist == null:
-		mist = WaterMist.new()
-		mist.name = "WasserNebel"
-		inst.add_child(mist)
-	mist.add_layers(mesh, water_y)
-
-
-## true if tile [param t] has painted sea or canal cells.
-func _has_sea(t: Vector2i) -> bool:
-	for iz: int in HeightField.TILE:
-		for ix: int in HeightField.TILE:
-			var c := t * HeightField.TILE + Vector2i(ix, iz)
-			if c.x < field.cols and c.y < field.rows and field.water[field.idx(c.x, c.y)] != 0:
-				return true
-	return false

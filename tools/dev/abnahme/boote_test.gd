@@ -84,7 +84,7 @@ func _second_player(boat: Node3D) -> void:
 	await load("res://tools/dev/abnahme/boote_gast.gd").new().run(self, boat)
 
 
-## The boat at rest, then in from the bank with E.
+## The boat at rest, then in from the bank with F.
 func _berth(boat: Node3D) -> void:
 	await _side(boat, "liegeplatz", Vector3(9, 4.5, 8))
 	var bank: Vector3 = boat.physics.exit_spot(Vector2(0.35, 0.3))
@@ -99,7 +99,7 @@ func _berth(boat: Node3D) -> void:
 	var fig: Node3D = _modes().get("avatar")
 	var why := [helm.can_board(), helm.call("_reachable") != null, _modes().call("near_car")]
 	print("BOOTE HELM kann, Boot in Reichweite, Auto: %s figur=%s" % [why, fig.position])
-	await _tap(KEY_E)
+	await _tap(KEY_F)
 	print("BOOTE HELM wartet=%.2f" % helm.get("_wait"))
 	await _until(func() -> bool: return int(_modes().get("mode")) == BOOT, 3.0)
 	check("eingestiegen", int(_modes().get("mode")) == BOOT, "")
@@ -137,7 +137,7 @@ func _drive(boat: Node3D) -> void:
 	_key(KEY_W, false)
 	await _wait(3.0)
 	check("auf dem Wasser", _query.call("at", boat.position).call("wet"), "%s" % boat.position)
-	await _tap(KEY_E)
+	await _tap(KEY_F)
 	await _frames(60)
 	check("ausgestiegen", int(_modes().get("mode")) == FUSS, "")
 	var helm := root.find_child("BoatController", true, false)

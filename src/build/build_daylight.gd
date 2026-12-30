@@ -60,6 +60,8 @@ func add_ground(view: TerrainView, water: WaterView, visuals: BuildVisuals) -> v
 	for mat: ShaderMaterial in view.materials():
 		_tweaks.add(mat, &"gain", TERRAIN_GAIN)
 		_tweaks.add(mat, &"vivid", TERRAIN_VIVID)
+	for mat: ShaderMaterial in view.sea_materials():
+		_tweaks.add(mat, &"gain", WATER_GAIN)
 	if water != null:
 		for mat: ShaderMaterial in water.materials():
 			_tweaks.add(mat, &"gain", WATER_GAIN)

@@ -43,6 +43,11 @@ pub struct Harbours {
 }
 
 impl Harbours {
+    /// true if a basin lies at (x, z).
+    pub fn holds(&self, x: f32, z: f32) -> bool {
+        self.list.iter().any(|h| h.holds(x, z))
+    }
+
     /// City water `hit` at (x, z) with the basins: the deepest bed counts.
     pub fn over(&self, hit: Option<Hit>, x: f32, z: f32) -> Option<Hit> {
         let depth = self

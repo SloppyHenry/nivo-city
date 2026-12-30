@@ -8,7 +8,6 @@ extends Node3D
 
 const GROUP := &"world_ground"
 const MAP := "res://resources/world/world_map.json"
-const HOLE_SHADER := preload("res://src/world/environment/ground_hole.gdshader")
 ## Edge length of the ground area (the world map spans -5000 to 5000 m).
 const SIZE := 10000.0
 ## Layer heights (gaps large enough against z-fighting in the distance).
@@ -37,13 +36,18 @@ static var harbours: HarbourBasins = null
 var tri_counts := {}
 
 var _fresh_water: MeshInstance3D
+## Triangles of the city water and the mist over them.
+var _water := PackedVector3Array()
+var _mist: WaterMist
 ## Mask of the deep city water ([CityBed.mask]); empty in the editor and without the library.
 var _holes := {}
 ## Land triangles per color name, kept for cutting them anew ([method cut_for_map]).
 var _land := {}
-## Tiles near openings ([method GroundTiles.merged]) and the materials that cut there.
+## Tiles near openings ([method GroundTiles.merged]) and the materials.
 var _tiles := {}
-var _cut_mats: Array[ShaderMaterial] = []
+var _mats := GroundMats.new()
+## Areas outside the map where its sea goes on ([method GroundCut.mask]).
+var _beyond: Array[PackedVector2Array] = []
 var _ground_parts: Array[Node] = []
 var _has_pools := false
 var _data := {}
@@ -65,6 +69,8 @@ func build() -> void:
 		WaterQuery.with_covered(
 			func() -> void:
 				_holes = CityBed.mask()
+				_mats.holes = _holes
+				_beyond = GroundCut.beyond(GroundCut.current)
 				_add_bed()
 		)
 	for lu: Dictionary in data.get("land_use", []):
@@ -83,15 +89,14 @@ func build() -> void:
 		water.append_array(ribbon_tris(river["points"], w, Y_WATER))
 	_add_tris("Wasser", water, NeonPalette.WATER)
 	if not Engine.is_editor_hint():
-		var mist := WaterMist.create(water)
-		mist.position.y = MIST_DROP
-		add_child(mist)
+		_water = water
+		_add_mist(GroundCut.current)
 		_add_fresh_water(data)
 
 
 ## Surface of the rivers and lakes without the harbour basins; null without water.
 func _surface() -> ArrayMesh:
-	var arrays := CityWater.build(_data, Y_WATER, MIN_RIVER, _basins())
+	var arrays := CityWater.build(_data, Y_WATER, MIN_RIVER, _basins() + _beyond)
 	if arrays.is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -114,6 +119,7 @@ func _add_fresh_water(data: Dictionary) -> void:
 	var mat := WaterMaterial.new(WaterMaterial.Kind.CITY)
 	_fresh_water.material_override = mat
 	_fresh_water.layers = 1 << (CityMirror.WATER_LAYER - 1)
+	_show_sea(GroundCut.current)
 	_fresh_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_fresh_water)
 	var places := CityWater.places(data, Y_WATER, WaterMesh.PLACE_STEP)
@@ -180,11 +186,18 @@ static func ribbon_tris(points: Array, width: float, y: float) -> PackedVector3A
 ## Called through the group [constant GROUP].
 func cut_for_map(mask: Dictionary) -> void:
 	var tiles := GroundTiles.merged(_holes, mask)
-	if tiles != _tiles:
+	var beyond := GroundCut.beyond(mask)
+	var moved := beyond != _beyond
+	_beyond = beyond
+	if moved:
+		dredge()
+	if _mist != null:
+		_add_mist(mask)
+	if moved or tiles != _tiles:
 		_tiles = tiles
 		_add_ground()
-	for mat: ShaderMaterial in _cut_mats:
-		_set_map_mask(mat, mask)
+	_mats.show_mask(mask)
+	_show_sea(mask)
 
 
 ## Opens the ground over the basins of the houses ([HousePools]) and the ramps of underground
@@ -201,7 +214,7 @@ func _add_ground() -> void:
 	for n: Node in _ground_parts:
 		n.free()
 	_ground_parts.clear()
-	_cut_mats.clear()
+	_mats.clear()
 	var parts := GroundTiles.base(SIZE, Y_BASE, _tiles)
 	_ground_parts.append(_add_tris("Grund", parts[0], NeonPalette.GRASS))
 	_ground_parts.append(_add_tris("GrundLoch", parts[1], NeonPalette.GRASS))
@@ -215,6 +228,8 @@ func _add_ground() -> void:
 func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshInstance3D:
 	if label != "Wasser":
 		tris = HousePools.cut(tris)
+		if not _beyond.is_empty():
+			tris = HarbourMesh.cut_triangles(tris, _beyond)
 	tri_counts[label] = tris.size() / 3
 	if tris.is_empty():
 		return null
@@ -235,10 +250,10 @@ func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshIns
 	# Snow on land, not on the water; the land is cut open over deep water.
 	if label != "Wasser":
 		var cut := label.ends_with("Loch")
-		inst.material_override = _ground(color) if cut else _flat(color)
+		inst.material_override = _mats.ground(color) if cut else GroundMats.flat(color)
 		SnowLayer.put_on(inst.material_override)
 	else:
-		inst.material_override = _flat(color)
+		inst.material_override = GroundMats.flat(color)
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
 	return inst
@@ -256,7 +271,7 @@ func dredge() -> void:
 func _add_bed() -> void:
 	if _bed != null:
 		_bed.free()
-	var arrays := CityBed.build(_data, MIN_RIVER, _basins())
+	var arrays := CityBed.build(_data, MIN_RIVER, _basins() + _beyond)
 	if arrays.is_empty():
 		return
 	var mesh := ArrayMesh.new()
@@ -265,34 +280,21 @@ func _add_bed() -> void:
 	_bed = inst
 	inst.name = "Gewaesserbett"
 	inst.mesh = mesh
-	inst.material_override = _flat(NeonPalette.WATER.darkened(0.55))
+	inst.material_override = _mats.bed(NeonPalette.WATER.darkened(0.55))
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
 
 
-## Ground material with holes over deep city water and the beds of map waters.
-func _ground(color: Color) -> Material:
-	var mat := ShaderMaterial.new()
-	mat.shader = HOLE_SHADER
-	mat.set_shader_parameter(&"color", color)
-	if not _holes.is_empty():
-		mat.set_shader_parameter(&"deep", _holes["texture"])
-		mat.set_shader_parameter(&"mask_origin", _holes["origin"])
-		mat.set_shader_parameter(&"mask_size", _holes["size"])
-	_set_map_mask(mat, GroundCut.current)
-	_cut_mats.append(mat)
-	return mat
+## The city rivers and their mist end where the map of [param mask] has a sea of its own.
+func _show_sea(mask: Dictionary) -> void:
+	if _fresh_water != null:
+		GroundCut.show_sea(_fresh_water.material_override as ShaderMaterial, mask)
 
 
-static func _set_map_mask(mat: ShaderMaterial, mask: Dictionary) -> void:
-	mat.set_shader_parameter(&"map_deep", mask.get("texture"))
-	mat.set_shader_parameter(&"map_origin", mask.get("origin", Vector2.ZERO))
-	mat.set_shader_parameter(&"map_size", mask.get("size", Vector2.ZERO))
-
-
-static func _flat(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 1.0
-	return mat
+func _add_mist(mask: Dictionary) -> void:
+	if _mist != null:
+		_mist.free()
+	_mist = WaterMist.create(HarbourMesh.cut_triangles(_water, _beyond))
+	_mist.leave_out(mask)
+	_mist.position.y = MIST_DROP
+	add_child(_mist)
