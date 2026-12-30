@@ -123,6 +123,7 @@ func share_homes() -> void:
 	ShopDesk.share(_core, ShopMap.of(PartyShip.with_ships(placements)))
 	ParkingDesk.share(_core, placements)
 	WorksDesk.share(_core, placements)
+	StaffDesk.share(_core, placements)
 
 
 ## Charging stations and routes on [param graph] (dedicated servers).
