@@ -78,6 +78,20 @@ impl Wasser {
         (nr < self.nass.len()).then_some(nr)
     }
 
+    /// Whether there is water at `p`.
+    pub fn nass(&self, p: [f32; 2]) -> bool {
+        self.stelle(p).is_some_and(|nr| self.nass[nr])
+    }
+
+    /// Middle of every cell with water.
+    pub fn nasse(&self) -> impl Iterator<Item = [f32; 2]> + '_ {
+        let nummern = (0..self.nass.len()).filter(|&nr| self.nass[nr]);
+        nummern.map(|nr| {
+            let ort = [nr % self.breite, nr / self.breite];
+            [0, 1].map(|i| self.ursprung[i] + (ort[i] as f32 + 0.5) * self.zelle)
+        })
+    }
+
     /// Adds a river: points of x, z and width.
     pub fn fluss(&mut self, punkte: &[[f32; 3]]) {
         let halbe = self.zelle * 0.5;
@@ -109,7 +123,7 @@ impl Wasser {
     fn vor(&self, w: Wand, weit: f32) -> Option<[f32; 2]> {
         (1..=(weit / SCHRITT) as i32)
             .map(|i| [0, 1].map(|k| w.mitte[k] + w.hinaus[k] * SCHRITT * i as f32))
-            .find(|p| self.stelle(*p).is_some_and(|nr| self.nass[nr]))
+            .find(|p| self.nass(*p))
     }
 
     /// Whether a house with its door in `vorn` and the wall `hinten` is in the first row at the

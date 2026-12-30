@@ -68,18 +68,18 @@ pub struct Wand {
     pub hinaus: [f32; 2],
 }
 
-struct Stueck {
-    a: [f32; 2],
-    b: [f32; 2],
-    klasse: Klasse,
+pub(super) struct Stueck {
+    pub(super) a: [f32; 2],
+    pub(super) b: [f32; 2],
+    pub(super) klasse: Klasse,
     /// Goes around a square.
-    platz: bool,
+    pub(super) platz: bool,
 }
 
 /// The streets of a map with its squares and its water.
 #[derive(Default)]
 pub struct Strassen {
-    stuecke: Vec<Stueck>,
+    pub(super) stuecke: Vec<Stueck>,
     zellen: HashMap<(i32, i32), Vec<usize>>,
     pub plaetze: Vec<Rund>,
     pub wasser: Wasser,

@@ -27,9 +27,12 @@ var _is_manual := {}
 func setup(c: HouseCells, map: MapData, city: CityBuildings) -> void:
 	cells = c
 	for e: Dictionary in map.buildings_placed:
-		for p: GlbPlacement in cells.houses_near(Vector2(float(e["x"]), float(e["z"])), 2.0):
-			var same := HouseKind.stem(p.group + "/" + p.model) == HouseKind.stem(str(e["key"]))
-			if same and p.area_name == "HANDARBEIT":
+		var at := Vector2(float(e["x"]), float(e["z"]))
+		for p: GlbPlacement in cells.houses_near(at, 2.0):
+			var off := at - Vector2(p.transform.origin.x, p.transform.origin.z)
+			if off.length() > 0.5 or p.area_name != "HANDARBEIT":
+				continue  # another house of the same cell
+			if HouseKind.stem(p.group + "/" + p.model) == HouseKind.stem(str(e["key"])):
 				_manual[house_sig(e)] = p
 				_is_manual[p] = true
 	for p: GlbPlacement in city.kit:
@@ -116,9 +119,7 @@ func _set_shop(p: GlbPlacement, shop: Dictionary) -> void:
 	p.shop = shop
 	var model := _model_for(p)
 	if model != p.model:
-		cells.remove_house(p)
-		p.model = model
-		cells.add_house(p)
+		cells.set_model(p, model)
 
 
 ## Shop or home by place ([HouseStand]).
@@ -141,7 +142,7 @@ func _add_placed(sig: String, e: Dictionary) -> void:
 	else:
 		p = BuildingOverrides.to_placement(e, BuildingAssets.rect(str(e["key"])))
 		extra = CityBuildings.plan_kit([p]) + CityBuildings.plan_yards([p])
-		p.model = _model_for(p)
+	p.model = _model_for(p)  # also one brought back: the streets may differ by now
 	cells.add_house(p)
 	for k: GlbPlacement in extra:
 		cells.add_kit(k)
@@ -182,7 +183,9 @@ func _revive(key: String) -> void:
 	if rec.is_empty():
 		return
 	_grave.erase(key)
-	cells.add_house(rec[0])
+	var p: GlbPlacement = rec[0]
+	p.model = _model_for(p)
+	cells.add_house(p)
 	for k: GlbPlacement in rec[1]:
 		cells.add_kit(k)
 
