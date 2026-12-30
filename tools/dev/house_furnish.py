@@ -10,7 +10,7 @@ the extras change, never the geometry. `etage` says which floor the pieces belon
 the street, 0 without it) and `sitze` [x, y, z of the cushion, degrees] where people may sit
 down on the new pieces. `weg` [piece, floor, x, y] takes a piece of the model out of the list,
 with the seats and beds on it, to leave room for furniture of the owner. `anker` {name: [x, y, z]}
-moves named places (axes of the game). A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model: entries that
+moves named places (axes of the game). A list of such entries furnishes several floors. A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model: entries that
 are there already stay single. Afterwards: import, tools/dev/karten/nachtleben_punkte.gd.
 """
 
@@ -106,5 +106,6 @@ def rewrite(path: Path, wish: dict) -> None:
 if __name__ == "__main__":
     wishes = json.loads(Path(__file__).with_suffix(".json").read_text())
     for house, wish in wishes.items():
-        rewrite(REPO / "assets/models" / f"{house}.glb", wish)
-        print(house, len(wish.get("teile", [])), "pieces,", len(wish.get("gaeste", [])), "people")
+        for part in wish if isinstance(wish, list) else [wish]:
+            rewrite(REPO / "assets/models" / f"{house}.glb", part)
+            print(house, len(part.get("teile", [])), "pieces,", len(part.get("gaeste", [])), "people")
