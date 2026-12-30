@@ -32,7 +32,6 @@ uniform float night_gain = 0.858;
 uniform vec3 lawn_color : source_color = vec3(0.114, 0.2, 0.149);
 uniform vec3 meadow_color : source_color = vec3(0.082, 0.125, 0.102);
 uniform float lawn_glow = 0.3;
-global uniform vec4 weather;
 
 // Glow left at this distance, so the field ends without an edge.
 varying float glow;
