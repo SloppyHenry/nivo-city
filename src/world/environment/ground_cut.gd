@@ -38,7 +38,8 @@ func publish(node: Node, f: HeightField) -> void:
 
 ## {"texture", "origin", "size", "blocks": Array[Rect2]} over all marked tiles; empty if none.
 ## With a sea also "sea" (texture of its cells) with "sea_box" ("origin", "size") and "beyond"
-## (areas outside the map where it goes on).
+## (areas outside the map where it goes on, from the middle of the last cells, where the terrain
+## mesh ends).
 func mask(f: HeightField) -> Dictionary:
 	if _tiles.is_empty():
 		return {}
@@ -67,7 +68,7 @@ func mask(f: HeightField) -> Dictionary:
 		out["sea"] = ImageTexture.create_from_image(sea)
 		out["sea_box"] = {"origin": f.origin, "size": f.area().size}
 	WaterQuery.follow(f)
-	out["beyond"] = WaterQuery.sea_beyond(SeaView.REACH)
+	out["beyond"] = WaterQuery.sea_beyond(SeaView.REACH, f.cell * 0.5)
 	return out
 
 
@@ -90,3 +91,20 @@ static func _add_blocks(out: Array[Rect2], img: Image, at: Vector2, size: float)
 			var used := img.get_region(Rect2i(x * px, z * px, px, px))
 			if used.get_data().find(255) >= 0:
 				out.append(Rect2(at + Vector2(x, z) * size, Vector2.ONE * size))
+
+
+## Tells city water or its mist ([param mat]) where the map of [param mask] has a sea of its own.
+static func show_sea(mat: ShaderMaterial, mask: Dictionary) -> void:
+	var box: Dictionary = mask.get("sea_box", {})
+	mat.set_shader_parameter(&"sea_cells", mask.get("sea"))
+	mat.set_shader_parameter(&"sea_origin", box.get("origin", Vector2.ZERO))
+	mat.set_shader_parameter(&"sea_size", box.get("size", Vector2.ZERO))
+
+
+## Outlines of the areas outside the map where its sea goes on.
+static func beyond(mask: Dictionary) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for r: Rect2 in mask.get("beyond", []):
+		var b := Vector2(r.end.x, r.position.y)
+		out.append(PackedVector2Array([r.position, b, r.end, Vector2(r.position.x, r.end.y)]))
+	return out

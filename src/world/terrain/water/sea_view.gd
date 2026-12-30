@@ -65,7 +65,9 @@ func finish() -> void:
 		_far = null
 	if not beyond.is_empty():
 		_far = _sheet("MeerDraussen", _mat_far)
-		_far.mesh = _mesh(outside(beyond))
+		var tris := outside(beyond)
+		_far.mesh = _mesh(tris)
+		_far.add_child(WaterMist.create(tris))
 	var places := PackedVector3Array()
 	for p: PackedVector3Array in _places.values():
 		places.append_array(p)

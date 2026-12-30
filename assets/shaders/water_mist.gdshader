@@ -8,9 +8,8 @@ uniform float opacity = 0.18;
 uniform float scale = 0.035;
 uniform vec2 drift = vec2(0.6, 0.25);
 uniform float seed = 0.0;
-// Mask for meshes that are only partly water (terrain tiles): only vertices at
-// mask_y (original height, before the layer offset) carry mist. Off below -999.
-uniform float mask_y = -1000.0;
+
+#include "res://src/world/terrain/water/sea_cells.gdshaderinc"
 
 varying vec3 world_pos;
 varying float wet;
@@ -35,11 +34,13 @@ float noise(vec2 p) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	// Terrain tiles keep other things in COLOR, all other meshes the share of the mist.
-	wet = mask_y < -999.0 ? COLOR.a : 1.0 - smoothstep(0.02, 0.2, abs(VERTEX.y - mask_y));
+	wet = COLOR.a;
 }
 
 void fragment() {
+	if (other_sea(world_pos.xz)) {
+		discard;
+	}
 	vec2 p = world_pos.xz * scale + drift * TIME * 0.02 + seed;
 	float n = noise(p) * 0.6 + noise(p * 2.3 - drift * TIME * 0.01) * 0.4;
 	float mist = smoothstep(0.35, 0.85, n);

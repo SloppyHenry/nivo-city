@@ -36,6 +36,9 @@ static var harbours: HarbourBasins = null
 var tri_counts := {}
 
 var _fresh_water: MeshInstance3D
+## Triangles of the city water and the mist over them.
+var _water := PackedVector3Array()
+var _mist: WaterMist
 ## Mask of the deep city water ([CityBed.mask]); empty in the editor and without the library.
 var _holes := {}
 ## Land triangles per color name, kept for cutting them anew ([method cut_for_map]).
@@ -67,7 +70,7 @@ func build() -> void:
 			func() -> void:
 				_holes = CityBed.mask()
 				_mats.holes = _holes
-				_beyond = _outlines(GroundCut.current)
+				_beyond = GroundCut.beyond(GroundCut.current)
 				_add_bed()
 		)
 	for lu: Dictionary in data.get("land_use", []):
@@ -86,9 +89,8 @@ func build() -> void:
 		water.append_array(ribbon_tris(river["points"], w, Y_WATER))
 	_add_tris("Wasser", water, NeonPalette.WATER)
 	if not Engine.is_editor_hint():
-		var mist := WaterMist.create(water)
-		mist.position.y = MIST_DROP
-		add_child(mist)
+		_water = water
+		_add_mist(GroundCut.current)
 		_add_fresh_water(data)
 
 
@@ -184,11 +186,13 @@ static func ribbon_tris(points: Array, width: float, y: float) -> PackedVector3A
 ## Called through the group [constant GROUP].
 func cut_for_map(mask: Dictionary) -> void:
 	var tiles := GroundTiles.merged(_holes, mask)
-	var beyond := _outlines(mask)
+	var beyond := GroundCut.beyond(mask)
 	var moved := beyond != _beyond
 	_beyond = beyond
 	if moved:
 		dredge()
+	if _mist != null:
+		_add_mist(mask)
 	if moved or tiles != _tiles:
 		_tiles = tiles
 		_add_ground()
@@ -281,15 +285,16 @@ func _add_bed() -> void:
 	add_child(inst)
 
 
-## The city rivers end where the map of [param mask] has a sea of its own.
+## The city rivers and their mist end where the map of [param mask] has a sea of its own.
 func _show_sea(mask: Dictionary) -> void:
 	if _fresh_water != null:
-		(_fresh_water.material_override as WaterMaterial).leave_out(mask)
+		GroundCut.show_sea(_fresh_water.material_override as ShaderMaterial, mask)
 
 
-static func _outlines(mask: Dictionary) -> Array[PackedVector2Array]:
-	var out: Array[PackedVector2Array] = []
-	for r: Rect2 in mask.get("beyond", []):
-		var b := Vector2(r.end.x, r.position.y)
-		out.append(PackedVector2Array([r.position, b, r.end, Vector2(r.position.x, r.end.y)]))
-	return out
+func _add_mist(mask: Dictionary) -> void:
+	if _mist != null:
+		_mist.free()
+	_mist = WaterMist.create(HarbourMesh.cut_triangles(_water, _beyond))
+	_mist.leave_out(mask)
+	_mist.position.y = MIST_DROP
+	add_child(_mist)

@@ -86,31 +86,35 @@ impl Scene {
     }
 
     /// Rectangles (x0, z0, x1, z1 in m) outside the map over which the sea at its border goes
-    /// on, `reach` m far.
-    pub fn sea_beyond(&self, reach: f32) -> Vec<[f32; 4]> {
+    /// on, `reach` m far; they begin `inset` m inside it.
+    pub fn sea_beyond(&self, reach: f32, inset: f32) -> Vec<[f32; 4]> {
         let f = &self.field;
         if f.grid().is_none() {
             return Vec::new();
         }
         let (c, r) = (f.cols, f.rows);
-        let (x1, z1) = (f.ox + c as f32 * f.cell, f.oz + r as f32 * f.cell);
+        let (x0, z0) = (f.ox + inset, f.oz + inset);
+        let x1 = f.ox + c as f32 * f.cell - inset;
+        let z1 = f.oz + r as f32 * f.cell - inset;
+        let (left, right) = (f.ox - reach, x1 + inset + reach);
+        let (top, bottom) = (f.oz - reach, z1 + inset + reach);
         let mut out = Vec::new();
-        for (iz, near, far) in [(0, f.oz, f.oz - reach), (r - 1, z1, z1 + reach)] {
+        for (iz, near, far) in [(0, z0, top), (r - 1, z1, bottom)] {
             for (a, b) in runs((0..c).map(|i| self.sea_cell(i, iz)).collect()) {
                 let (p, q) = (f.ox + a as f32 * f.cell, f.ox + b as f32 * f.cell);
                 out.push([p, near.min(far), q, near.max(far)]);
             }
         }
-        for (ix, near, far) in [(0, f.ox, f.ox - reach), (c - 1, x1, x1 + reach)] {
+        for (ix, near, far) in [(0, x0, left), (c - 1, x1, right)] {
             for (a, b) in runs((0..r).map(|k| self.sea_cell(ix, k)).collect()) {
                 let (p, q) = (f.oz + a as f32 * f.cell, f.oz + b as f32 * f.cell);
                 out.push([near.min(far), p, near.max(far), q]);
             }
         }
-        for (ix, x) in [(0, f.ox - reach), (c - 1, x1)] {
-            for (iz, z) in [(0, f.oz - reach), (r - 1, z1)] {
+        for (ix, x, x2) in [(0, left, x0), (c - 1, x1, right)] {
+            for (iz, z, z2) in [(0, top, z0), (r - 1, z1, bottom)] {
                 if self.sea_cell(ix, iz) {
-                    out.push([x, z, x + reach, z + reach]);
+                    out.push([x, z, x2, z2]);
                 }
             }
         }

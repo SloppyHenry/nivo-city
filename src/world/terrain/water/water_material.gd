@@ -43,14 +43,6 @@ func _init(water_kind: Kind = Kind.LAKE) -> void:
 	refresh()
 
 
-## The city water ends where a map has a sea of its own ([param mask] of [GroundCut]).
-func leave_out(mask: Dictionary) -> void:
-	var box: Dictionary = mask.get("sea_box", {})
-	set_shader_parameter(&"sea_cells", mask.get("sea"))
-	set_shader_parameter(&"sea_origin", box.get("origin", Vector2.ZERO))
-	set_shader_parameter(&"sea_size", box.get("size", Vector2.ZERO))
-
-
 ## Chooses the shader for [member fresh] and the graphics option.
 func refresh() -> void:
 	if not fresh:

@@ -85,7 +85,7 @@ fn a_dry_map_has_no_sheet() {
     let s = scene(|_, _| false);
     let b = s.sea_block(ALL, 8);
     assert!(b.open.is_empty() && b.bank.is_empty() && b.spots.is_empty());
-    assert!(s.sea_beyond(100.0).is_empty());
+    assert!(s.sea_beyond(100.0, 0.0).is_empty());
     assert!(Scene::default().sea_block(ALL, 8).open.is_empty());
 }
 
@@ -110,7 +110,7 @@ fn rivers_and_lakes_keep_their_own_surface() {
 #[test]
 fn the_sea_goes_on_beyond_the_border() {
     let s = scene(|x, z| z == 11 && x != 7);
-    let r = s.sea_beyond(100.0);
+    let r = s.sea_beyond(100.0, 0.0);
     assert!(
         r.contains(&[0.0, 96.0, 160.0, 196.0]),
         "south, over the causeway {r:?}"
@@ -118,6 +118,8 @@ fn the_sea_goes_on_beyond_the_border() {
     assert!(r.contains(&[-100.0, 88.0, 0.0, 96.0]) && r.contains(&[160.0, 88.0, 260.0, 96.0]));
     assert!(r.contains(&[-100.0, 96.0, 0.0, 196.0]) && r.contains(&[160.0, 96.0, 260.0, 196.0]));
     assert_eq!(r.len(), 5);
+    let r = s.sea_beyond(100.0, 4.0);
+    assert!(r.contains(&[0.0, 92.0, 160.0, 196.0]) && r.contains(&[-100.0, 88.0, 4.0, 96.0]));
 }
 
 /// The world map knows nothing of the sea of a map: its river ends there, the bed and the level

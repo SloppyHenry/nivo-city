@@ -248,11 +248,12 @@ impl WaterQueryNative {
             .collect()
     }
 
-    /// Areas outside the map over which the sea at its border goes on, `reach` m far.
+    /// Areas outside the map over which the sea at its border goes on, `reach` m far, beginning
+    /// `inset` m inside the border.
     #[func]
-    fn sea_beyond(&self, reach: f32) -> Array<Rect2> {
+    fn sea_beyond(&self, reach: f32, inset: f32) -> Array<Rect2> {
         self.scene
-            .sea_beyond(reach)
+            .sea_beyond(reach, inset)
             .iter()
             .map(|r| Rect2::from_position_end(Vector2::new(r[0], r[1]), Vector2::new(r[2], r[3])))
             .collect()

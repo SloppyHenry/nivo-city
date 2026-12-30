@@ -84,12 +84,13 @@ static func sea_sheet(cells: Rect2i, y: float, spot: int) -> Array[PackedVector3
 	return n.call(&"sea_sheet", cells, y, spot)
 
 
-## Areas outside the map over which the sea at its border goes on, [param reach] m far.
-static func sea_beyond(reach: float) -> Array[Rect2]:
+## Areas outside the map over which the sea at its border goes on, [param reach] m far; they
+## begin [param inset] m inside it.
+static func sea_beyond(reach: float, inset: float = 0.0) -> Array[Rect2]:
 	var n := _lookup()
 	if n == null:
 		return []
-	return n.call(&"sea_beyond", reach)
+	return n.call(&"sea_beyond", reach, inset)
 
 
 ## The lookup itself for other Rust classes ([BoatPhysics], [BoatDesk]); null without the library.
