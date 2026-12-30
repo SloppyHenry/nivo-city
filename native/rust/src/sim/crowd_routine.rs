@@ -146,10 +146,13 @@ pub fn slot_at(r: &Routine, hours: f32) -> usize {
         .unwrap_or(r.day.len().saturating_sub(1))
 }
 
-fn random_of(c: &mut Crowd, kinds: &[Kind]) -> i32 {
-    let ids: Vec<usize> = (0..c.places.list.len())
+fn of_kinds(c: &Crowd, kinds: &[Kind]) -> Vec<usize> {
+    (0..c.places.list.len())
         .filter(|&k| kinds.contains(&c.places.list[k].kind))
-        .collect();
+        .collect()
+}
+
+fn random_of(c: &mut Crowd, ids: &[usize]) -> i32 {
     if ids.is_empty() {
         return -1;
     }
@@ -157,9 +160,16 @@ fn random_of(c: &mut Crowd, kinds: &[Kind]) -> i32 {
 }
 
 /// Home and workplace from the places of the loaded map.
-pub fn assign(c: &mut Crowd, i: usize) {
-    let home = random_of(c, &[Kind::Home]);
-    let work = random_of(c, &WORK);
+pub fn assign(c: &mut Crowd, people: impl IntoIterator<Item = usize>) {
+    let (homes, works) = (of_kinds(c, &[Kind::Home]), of_kinds(c, &WORK));
+    for i in people {
+        settle(c, i, &homes, &works);
+    }
+}
+
+fn settle(c: &mut Crowd, i: usize, homes: &[usize], works: &[usize]) {
+    let home = random_of(c, homes);
+    let work = random_of(c, works);
     if let Some(r) = c.walkers[i].resident.as_mut() {
         r.home = home;
         r.work = work;
@@ -195,7 +205,7 @@ pub fn make_residents(c: &mut Crowd, share: f32) -> usize {
             place: -1,
             idle: 0.0,
         });
-        assign(c, i);
+        assign(c, [i]);
         made += 1;
     }
     made

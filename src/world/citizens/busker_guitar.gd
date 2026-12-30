@@ -3,15 +3,13 @@ extends Node3D
 ## The guitar a busker plays ([constant CitizenReact.PLAY]): a few simple parts in front of
 ## the body, an open case for coins on the ground and quiet music around them.
 
-const HEAR_M := 28.0
-const VOLUME_DB := -8.0
 ## Position of the body in front of the figure, and how the neck points up.
 const AT := Vector3(0.0, 0.92, 0.24)
 const TILT := 0.45
 const WOOD := NeonPalette.NEON_ORANGE
 const DARK := NeonPalette.NIGHT_SKY
 
-var _music: AudioStreamPlayer3D
+var _music: BuskerMusic
 
 
 func _init() -> void:
@@ -63,12 +61,7 @@ func play(on: bool) -> void:
 		return
 	visible = on
 	if on and _music == null:
-		_music = AudioStreamPlayer3D.new()
-		_music.stream = load(SoundPaths.MUSIC) as AudioStream
-		_music.volume_db = VOLUME_DB
-		_music.max_distance = HEAR_M
-		_music.bus = &"SFX"
-		_music.autoplay = true
+		_music = BuskerMusic.new()
 		add_child(_music)
 	elif not on and _music != null:
 		_music.queue_free()

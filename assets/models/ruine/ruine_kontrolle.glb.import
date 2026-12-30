@@ -42,6 +42,11 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_flaeche_kw_warte_marmor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_warte_marmor.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_warte_marmor.tres"
+},
 "vx_flaeche_ruine_becken_fliese": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/surfaces/ruine_becken_fliese.tres",
@@ -72,6 +77,11 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/surfaces/ruine_gitterrost.tres",
 "use_external/path": "res://assets/materials/surfaces/ruine_gitterrost.tres"
 },
+"vx_flaeche_ruine_schutt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/ruine_schutt.tres",
+"use_external/path": "res://assets/materials/surfaces/ruine_schutt.tres"
+},
 "vx_flaeche_ruine_wand_putz": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/surfaces/ruine_wand_putz.tres",
@@ -81,6 +91,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/surfaces/ruine_wand_reaktor.tres",
 "use_external/path": "res://assets/materials/surfaces/ruine_wand_reaktor.tres"
+},
+"vx_flaeche_ruine_warte_marmor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/ruine_warte_marmor.tres",
+"use_external/path": "res://assets/materials/surfaces/ruine_warte_marmor.tres"
 }
 }
 }

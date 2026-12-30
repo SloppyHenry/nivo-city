@@ -44,8 +44,23 @@ func open_rooms() -> Dictionary:
 	var out := {}
 	if streamer != null:
 		for i: int in streamer.loaded():
-			out[InteriorGame.site_id(streamer.site_key(i), streamer.site_transform(i))] = true
+			var key := streamer.site_key(i)
+			var xf := streamer.site_transform(i)
+			out[InteriorGame.site_id(key, xf)] = true
+			var list: Array = out.get(key, [])
+			list.append(Vector2(xf.origin.x, xf.origin.z))
+			out[key] = list
 	return out
+
+
+## True if [param v] has a loaded interior room (exact site_id or same model within 4 m).
+static func _room_open(v: NightVenues.Venue, rooms: Dictionary) -> bool:
+	if rooms.has(v.id):
+		return true
+	for pt: Vector2 in rooms.get(v.model, []):
+		if pt.distance_to(v.at) <= 4.0:
+			return true
+	return false
 
 
 ## The interior model of [param v] if it is loaded, else null.
@@ -116,9 +131,9 @@ func _one(
 	var i := int(list[k])
 	var room := bool(v.stands[i]["innen"]) and v.model != PartyShip.MODEL
 	var far := v.spot(i).distance_to(eye)
-	if room and _floor(v, v.stands[i]["pos"]) != _floor(v, v.xf.affine_inverse() * eye):
+	if room and _floor(v, v.stands[i]["pos"]) != _floor(v, v.current_xf().affine_inverse() * eye):
 		far += OTHER_FLOOR_M
-	if far > (INSIDE_M if room else OUTSIDE_M) or room and not rooms.has(v.id):
+	if far > (INSIDE_M if room else OUTSIDE_M) or room and not _room_open(v, rooms):
 		return {}
 	var key := "%s#%d" % [v.id, i]
 	return {
