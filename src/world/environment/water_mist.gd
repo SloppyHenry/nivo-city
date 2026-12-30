@@ -49,7 +49,7 @@ func _add_layers(mesh: Mesh) -> void:
 static func _material(opacity: float, seed: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	mat.set_shader_parameter(&"mist_color", NeonPalette.CITY_MIST)
+	mat.set_shader_parameter(&"mist_color", NeonPalette.WATER_MIST)
 	mat.set_shader_parameter(&"opacity", opacity)
 	mat.set_shader_parameter(&"seed", seed)
 	return mat

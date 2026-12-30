@@ -21,7 +21,7 @@ func _init(scene_tree: SceneTree) -> void:
 	root.add_child(sun)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = NeonPalette.CITY_MIST
+	env.background_color = Color("7a6a5c")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = NeonPalette.CITY_GRADE_HIGH
 	env.ambient_light_energy = 0.7

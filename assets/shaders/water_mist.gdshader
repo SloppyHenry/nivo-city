@@ -5,9 +5,13 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 
 uniform vec3 mist_color : source_color;
 uniform float opacity = 0.18;
-uniform float scale = 0.035;
+uniform float scale = 0.06;
 uniform vec2 drift = vec2(0.6, 0.25);
 uniform float seed = 0.0;
+// Seen from above the layers would lie on the water like mud: the mist shows at a flat angle
+// (sine of the view angle down) and fades out far away (m), where patches run together.
+uniform vec2 steep = vec2(0.08, 0.42);
+uniform vec2 far = vec2(120.0, 420.0);
 
 #include "res://src/world/terrain/water/sea_cells.gdshaderinc"
 
@@ -44,7 +48,11 @@ void fragment() {
 	vec2 p = world_pos.xz * scale + drift * TIME * 0.02 + seed;
 	float n = noise(p) * 0.6 + noise(p * 2.3 - drift * TIME * 0.01) * 0.4;
 	float mist = smoothstep(0.35, 0.85, n);
-	float near = smoothstep(2.0, 12.0, length(world_pos - CAMERA_POSITION_WORLD));
+	vec3 way = world_pos - CAMERA_POSITION_WORLD;
+	float dist = length(way);
+	float near = smoothstep(2.0, 12.0, dist);
+	float flat_view = 1.0 - smoothstep(steep.x, steep.y, abs(way.y) / max(dist, 0.001));
+	float close = 1.0 - smoothstep(far.x, far.y, dist);
 	ALBEDO = mist_color;
-	ALPHA = mist * near * opacity * wet;
+	ALPHA = mist * near * flat_view * close * opacity * wet;
 }
