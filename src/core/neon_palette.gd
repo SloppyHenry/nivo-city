@@ -91,8 +91,8 @@ const WATER_SPARK := Color("6cc7d8")
 ## Rain streaks (lit by the city, a little warm) and voxel snow flakes.
 const RAIN := Color("b8b0a4")
 const SNOW := Color("f2eee8")
-## Ground mist over the water at night: soft violet-grey with a little beige.
-const CITY_MIST := Color("7a6a5c")
+## Ground mist over the water at night: cool grey, a warm one looks like mud on the blue.
+const WATER_MIST := Color("5c6672")
 const GRASS := Color("131c18")
 ## Countryside (WorldGround): field, meadow, forest, wasteland.
 const FIELD := Color("1c1b11")

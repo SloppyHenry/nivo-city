@@ -74,6 +74,25 @@ static func deep_mask(
 	return n.call(&"deep_mask", origin, cell, cols, rows, below)
 
 
+## Surface of the sea in the map cells [param cells] at height [param y]: [triangles over the wet
+## cells, triangles of the strip under the banks, one place per [param spot]² cells]; empty
+## without the library.
+static func sea_sheet(cells: Rect2i, y: float, spot: int) -> Array[PackedVector3Array]:
+	var n := _lookup()
+	if n == null:
+		return []
+	return n.call(&"sea_sheet", cells, y, spot)
+
+
+## Areas outside the map over which the sea at its border goes on, [param reach] m far; they
+## begin [param inset] m inside it.
+static func sea_beyond(reach: float, inset: float = 0.0) -> Array[Rect2]:
+	var n := _lookup()
+	if n == null:
+		return []
+	return n.call(&"sea_beyond", reach, inset)
+
+
 ## The lookup itself for other Rust classes ([BoatPhysics], [BoatDesk]); null without the library.
 static func native() -> RefCounted:
 	return _lookup()

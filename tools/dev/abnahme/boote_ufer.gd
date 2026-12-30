@@ -21,14 +21,14 @@ static func _in_and_out(test: Object, boat: Node3D) -> void:
 	var bank: Vector3 = physics.call("exit_spot", Vector2(0.35, 0.3))
 	test.call("_stand", Vector2(bank.x, bank.y))
 	await test.call("_frames", 60)
-	await test.call("_tap", KEY_E)
+	await test.call("_tap", KEY_F)
 	var modes: Node = test.call("_modes")
 	await test.call("_until", func() -> bool: return int(modes.get("mode")) == 4, 3.0)
 	test.call("check", what + " hinein", int(modes.get("mode")) == 4, "%s" % boat.position)
 	await test.call("_frames", 30)
 	if int(boat.get("nr")) > 1:
 		await _against_bank(test, boat, Vector2(bank.x, bank.y))
-	await test.call("_tap", KEY_E)
+	await test.call("_tap", KEY_F)
 	await test.call("_frames", 60)
 	var figure: Node3D = modes.get("avatar")
 	if int(modes.get("mode")) != 1 or figure == null:

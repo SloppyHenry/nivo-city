@@ -214,6 +214,8 @@
 	"baustelle/bagger": 3.0,
 	"baustelle/baugrube_rand": 1.5,
 	"baustelle/bauschild": 1.5,
+	"baustelle/baustrahler": 2.0,
+	"baustelle/bauzaun_leuchte": 2.5,
 	"baustelle/bauzaun_modul": 2.0,
 	"baustelle/betonmischer": 4.0,
 	"baustelle/betonpumpe": 3.0,

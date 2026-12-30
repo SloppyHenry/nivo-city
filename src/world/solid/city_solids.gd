@@ -34,6 +34,7 @@ static func jobs(
 		func() -> void: HarbourSights.refresh(life, placed),
 		func() -> void: HarbourLights.refresh(life, placed),
 		func() -> void: WorksLights.refresh(life, placed),
+		func() -> void: SiteLights.refresh(life, placed),
 	]
 	if out == null:
 		return [fill, use]

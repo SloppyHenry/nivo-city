@@ -169,15 +169,6 @@ func tiles_in(area: Rect2) -> Array:
 	return out
 
 
-## Whether tile [param t] has painted sea or canal cells.
-func has_sea(t: Vector2i) -> bool:
-	for z: int in range(t.y * TILE, mini((t.y + 1) * TILE, rows)):
-		var row := water.slice(z * cols + t.x * TILE, z * cols + mini((t.x + 1) * TILE, cols))
-		if row.count(0) < row.size():
-			return true
-	return false
-
-
 ## Tiles whose ground or water differs from [param old]; all if the grids do not match.
 func tiles_unlike(old: HeightField) -> Array:
 	var n := tile_count()

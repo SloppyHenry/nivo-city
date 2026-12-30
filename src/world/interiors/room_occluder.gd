@@ -19,7 +19,7 @@ static func walls(solid: Array, doors: Array) -> PackedVector3Array:
 	for surfs: Array in solid:
 		for surf: Array in surfs:
 			if hides(surf[1]):
-				out.append_array(_large(surf[0]))
+				out.append_array(large(surf[0]))
 	return _without_doors(out, doors)
 
 
@@ -47,7 +47,8 @@ static func hang(corners: PackedVector3Array, parent: Node3D) -> RoomOccluder:
 	return node
 
 
-static func _large(arrays: Array) -> PackedVector3Array:
+## Corners of the triangles of a surface that are worth it.
+static func large(arrays: Array) -> PackedVector3Array:
 	var index := PackedInt32Array()
 	if arrays[Mesh.ARRAY_INDEX] != null:
 		index = arrays[Mesh.ARRAY_INDEX]

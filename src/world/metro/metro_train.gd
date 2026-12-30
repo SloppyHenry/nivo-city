@@ -5,8 +5,6 @@ extends Node3D
 
 ## From this distance on the coarse model without doors and inside is shown (m).
 const NEAR := 90.0
-## Way of a door leaf (m).
-const SLIDE := 0.65
 ## Head lamps: beside the middle, above the rail and before the middle of the car (m); reach (m)
 ## and half angle (degrees). The rim is far out and soft, the middle bright.
 const HEAD := Vector3(0.0, 1.1, 7.7)
@@ -21,8 +19,15 @@ const HEAD_SPEED := 6.0
 ## How the light fades on its way, and how fast its energy may change (1/s).
 const HEAD_FADE := 0.9
 const HEAD_CHANGE := 3.0
-const END_CAR := "alt_endwagen"
-const MIDDLE_CAR := "alt_mittelwagen"
+const END_CAR := MetroStock.END
+const MIDDLE_CAR := MetroStock.MIDDLE
+## Screens are painted for a train nearer than this (m) and looked at this often (s).
+const SIGNS_NEAR := 60.0
+const SIGNS_EVERY := 0.25
+## A window tilts within this time (s).
+const TILT_S := 0.5
+## The next picture of the LED ceiling comes up within this time (s).
+const FADE_S := 3.0
 ## Values per train and per car from Rust.
 const STATE := 9
 const POSE := 5
@@ -35,12 +40,20 @@ var door := 0.0
 var stop := -1
 var side := 1.0
 var cars: Array[Transform3D] = []
-var _nodes: Array[Node3D] = []
 ## Shines from the first car as the train runs; +1 if that is the first of [member cars].
 var _head: SpotLight3D
 var _heading := 1.0
 ## Clock second of the last [method update].
 var _clock := 0.0
+var _nodes: Array[MetroCar] = []
+## Picture of the LED ceiling, the one before it and how far the change is (0 to 1).
+var mood := 0
+var mood_before := 0
+var fade := 1.0
+var _signs: MetroSigns = null
+var _look := 0.0
+## How far the windows of each car are open.
+var _sashes: Array[PackedFloat32Array] = []
 
 
 static func create(p_line: MetroLayout.Line, p_index: int) -> MetroTrain:
@@ -51,6 +64,9 @@ static func create(p_line: MetroLayout.Line, p_index: int) -> MetroTrain:
 	out.cars.resize(p_line.cars)
 	for n: int in p_line.cars:
 		out._nodes.append(out._build_car(n))
+		var closed := PackedFloat32Array()
+		closed.resize(MetroCar.SASHES)
+		out._sashes.append(closed)
 	out._head = out._build_head()
 	return out
 
@@ -80,7 +96,7 @@ func update(now: float, state: PackedFloat64Array, eye: Vector3, reach := INF) -
 		var away := eye.distance_to(cars[n].origin)
 		_nodes[n].visible = away < reach
 		if away < reach:
-			_show_car(n, away < NEAR)
+			_show_car(n, away)
 	_shine(cars[0].origin - before, now - _clock, eye)
 	_clock = now
 
@@ -119,41 +135,76 @@ func _build_head() -> SpotLight3D:
 	return out
 
 
-func _show_car(n: int, near: bool) -> void:
+func _show_car(n: int, away: float) -> void:
 	var node := _nodes[n]
 	node.transform = cars[n]
 	if is_turned(n):
 		node.transform.basis = cars[n].basis * Basis(Vector3.UP, PI)
-	(node.get_child(0) as Node3D).visible = near
-	(node.get_child(1) as Node3D).visible = not near
-	if not near:
+	node.show_for(away)
+	var right := (side > 0.0) != is_turned(n)
+	node.set_doors(0.0 if right else door, door if right else 0.0)
+
+
+## What only counts close to [param eye]: bellows, windows and screens at second [param now].
+func dress(now: float, delta: float, eye: Vector3, layout: MetroLayout) -> void:
+	var nearest := INF
+	for n: int in cars.size():
+		var away := eye.distance_to(cars[n].origin)
+		nearest = minf(nearest, away)
+		if away > MetroCar.NEAR_TO:
+			continue
+		if n + 1 < cars.size():
+			var there := (
+				cars[n + 1] * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, MetroCar.COUPLING))
+			)
+			var end := 1.0 if is_turned(n) else -1.0
+			_nodes[n].set_bellows(end, _nodes[n].transform.affine_inverse() * there)
+		_tilt(n, delta)
+	if fade < 1.0:
+		fade = minf(fade + delta / FADE_S, 1.0)
+		_show_mood()
+	_look -= delta
+	if _look > 0.0:
 		return
-	for i: int in 4:
-		var right := i >= 2
-		var opens := door if (side > 0.0) == (right != is_turned(n)) else 0.0
-		var leaf := node.get_child(0).get_child(1 + i) as Node3D
-		leaf.position.z = SLIDE * opens * (1.0 if i % 2 == 0 else -1.0)
+	_look = SIGNS_EVERY
+	if nearest < SIGNS_NEAR:
+		_paint(now, layout)
 
 
-func _build_car(n: int) -> Node3D:
-	var file := file_of(n, line.cars)
-	var out := Node3D.new()
+func _tilt(n: int, delta: float) -> void:
+	var mask := MetroCabin.mask(line.id, index, n)
+	var changed := false
+	for i: int in MetroCar.SASHES:
+		var goal := float((mask >> i) & 1)
+		if _sashes[n][i] != goal:
+			_sashes[n][i] = move_toward(_sashes[n][i], goal, delta / TILT_S)
+			changed = true
+	if changed:
+		_nodes[n].set_sashes(_sashes[n])
+
+
+func _paint(now: float, layout: MetroLayout) -> void:
+	var first := _signs == null
+	if first:
+		_signs = MetroSigns.create(line, layout)
+		add_child(_signs)
+		for node: MetroCar in _nodes:
+			node.set_signs(_signs.material)
+	var board: PackedInt32Array = line.native.call(&"board", line.id, index, now)
+	_signs.show_board(board)
+	if MetroSigns.mood(board) != mood:
+		mood_before = mood
+		mood = MetroSigns.mood(board)
+		fade = 1.0 if first else 0.0
+		_show_mood()
+
+
+func _show_mood() -> void:
+	for node: MetroCar in _nodes:
+		node.set_mood(mood, mood_before, fade)
+
+
+func _build_car(n: int) -> MetroCar:
+	var out := MetroCar.create(line.kind, file_of(n, line.cars), null, line.color)
 	add_child(out)
-	var near := Node3D.new()
-	out.add_child(near)
-	var skip: Array[String] = [MetroKit.DOOR, MetroKit.FAR, MetroKit.GRIPS]
-	_add(near, MetroKit.mesh(file, line.color, "", skip))
-	for s: String in ["l", "r"]:
-		for leaf: String in ["a", "b"]:
-			_add(near, MetroKit.door_leaves(file, s, leaf, line.color))
-	_add(near, MetroKit.mesh(file, line.color, MetroKit.GRIPS)).material_override = MetroKit.grips()
-	_add(out, MetroKit.mesh(file, line.color, MetroKit.FAR))
 	return out
-
-
-func _add(parent: Node3D, mesh: Mesh) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-	return mi

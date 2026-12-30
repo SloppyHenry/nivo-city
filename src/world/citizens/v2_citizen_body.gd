@@ -35,7 +35,7 @@ var _opens_at := 2.0
 ## Builds the 3D citizen mesh, head, hair/hat and optional accessory from [param profile].
 func setup(profile: CitizenProfile) -> void:
 	var h: int = _profile_hash(profile)
-	var outfit := _pick_outfit(profile, h)
+	var outfit := _pick_outfit(profile, h) if profile.outfit.is_empty() else profile.outfit
 	var body_path := V2Mapping.resolve("koerper/koerper_%s.glb" % outfit)
 	var body := _spawn(body_path)
 	if body == null:

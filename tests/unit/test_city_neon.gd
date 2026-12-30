@@ -134,6 +134,14 @@ func test_houses_with_a_name_of_their_own_get_no_other() -> void:
 	assert_true(named >= 6)
 
 
+## The power station has its own mint lines on the models; it gets no tubes and no advertising.
+func test_the_power_station_gets_no_neon_of_the_city() -> void:
+	var config: Dictionary = _json(CityNeon.CONFIG)
+	var level: Dictionary = config["levels"][config["houses"].get("kraftwerk", "calm")]
+	for kind: String in level:
+		assert_almost_eq(float(level[kind]), 0.0, 0.0001, kind)
+
+
 func test_a_smaller_pool_still_starts_at_the_wall() -> void:
 	var turned := Basis(Vector3.UP, 0.7) * Basis.from_scale(Vector3(4, 1, 5))
 	var pool := Transform3D(turned, Vector3(3, 0, 8))

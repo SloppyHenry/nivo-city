@@ -1,6 +1,7 @@
 //! Tools for the subway: stations, tracks and lines.
 
 use super::*;
+use crate::metro::doc::TRAINS;
 use crate::subway;
 use crate::subway_build::{self as build, Change, Look, Spot};
 use crate::subway_lines::{self as lines, LineWish};
@@ -52,12 +53,13 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "metro_line_set",
-            "Create a line (without 'line') or change one: name, colour, stops in order, seconds between trains, cars. Lines grow by themselves while building; use this for names, colours and other routes.",
+            "Create a line (without 'line') or change one: name, colour, stops in order, seconds between trains, cars, kind of trains. Lines grow by themselves while building; use this for names, colours and other routes.",
             json!({"map": p_map(), "line": p_id("Line id to change (metro_info)."), "name": p_str("Name, e.g. U1."),
                 "color": p_str("Six hex digits, e.g. 22e7ff."),
                 "stops": {"type": "array", "items": {"type": "integer"}, "description": "Station ids in order; neighbours need a track."},
                 "headway": p_num("Seconds between trains, 30-3600 (default 120)."),
-                "cars": {"type": "integer", "description": "1-4 cars of 15 m (default: as long as the shortest platform allows)."}}),
+                "cars": {"type": "integer", "description": "1-4 cars of 15 m (default: as long as the shortest platform allows)."},
+                "train": {"type": "string", "enum": TRAINS, "description": "Kind of trains: stadtbahn (standard, also called alt), nachtlinie or modern (LED ceiling)."}}),
             &["map"],
         ),
         spec(
@@ -212,6 +214,10 @@ fn line_wish(a: &Value) -> Result<LineWish, String> {
     if cars.is_some_and(|c| c > 4) {
         return Err("cars: 1 to 4".into());
     }
+    let train = word("train")?;
+    if train.as_deref().is_some_and(|t| !TRAINS.contains(&t)) {
+        return Err(format!("train: one of {}", TRAINS.join(", ")));
+    }
     let stops = a.get("stops").and_then(Value::as_array).map(|l| {
         let one = |v: &Value| v.as_u64().and_then(|v| u32::try_from(v).ok());
         l.iter()
@@ -225,5 +231,6 @@ fn line_wish(a: &Value) -> Result<LineWish, String> {
         stops: stops.transpose()?,
         headway: headway.map(f64::from),
         cars,
+        train,
     })
 }

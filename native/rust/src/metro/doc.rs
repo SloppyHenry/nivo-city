@@ -14,6 +14,8 @@ pub const MAX_STATIONS: usize = 200;
 pub const MAX_TRACKS: usize = 400;
 pub const MAX_POINTS: usize = 5000;
 const KINDS: [&str; 1] = ["flach"];
+/// Kinds of trains; `alt` is what maps said before there was a choice, the standard one.
+pub const TRAINS: [&str; 4] = ["alt", "stadtbahn", "nachtlinie", "modern"];
 const WALLS: [&str; 3] = ["fliesen", "beton", "glas"];
 /// Places for stairs: a, b at the start of the axis (left, right), c, d at its end.
 const SPOTS: [&str; 4] = ["a", "b", "c", "d"];
@@ -188,7 +190,7 @@ fn service(v: &Value) -> Result<Service, String> {
         stops,
         headway,
         cars: cars as u32,
-        train: one_of(v, "zug", &["alt"])?,
+        train: one_of(v, "zug", &TRAINS)?,
     })
 }
 

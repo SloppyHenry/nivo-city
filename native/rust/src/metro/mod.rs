@@ -3,19 +3,23 @@
 
 mod aboard;
 mod alter;
+mod api_cabin;
 mod api_edit;
 mod api_map;
 mod api_site;
 mod api_world;
 mod bed;
 mod bend;
+mod board;
 #[allow(dead_code)] // the map server uses the rest
 mod build;
+mod cabin;
 mod check;
 mod curve;
 pub(crate) mod doc;
 mod draw;
 mod edit;
+mod gangway;
 mod grow;
 mod hall;
 mod lead;
@@ -40,6 +44,8 @@ mod spots;
 mod store;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_cabin;
 #[cfg(test)]
 mod tests_edit;
 #[cfg(test)]

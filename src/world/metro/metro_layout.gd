@@ -36,6 +36,8 @@ class Line:
 	var id := 0
 	var name := ""
 	var color := Color.WHITE
+	## Kind of its trains ([constant MetroStock.KINDS]).
+	var kind := MetroStock.KINDS[0]
 	var cars := 1
 	var stops: Array[int] = []
 	var native: RefCounted
@@ -162,6 +164,7 @@ func _add_line(d: Dictionary, json: String) -> void:
 		return
 	line.name = str(d.get("name", ""))
 	line.color = Color.from_string("#" + str(d.get("farbe", "")), NeonPalette.NEON_CYAN)
+	line.kind = MetroStock.kind_of(str(d.get("zug", "")))
 	line.cars = int(d.get("wagen", 1))
 	line.stops.assign((d["halte"] as Array).map(func(v: Variant) -> int: return int(v)))
 	line.trains = line.native.call(&"train_count")

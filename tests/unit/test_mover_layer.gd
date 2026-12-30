@@ -11,6 +11,7 @@ const KNOWN := {
 	"src/world/interiors/home_window.gd": "nur Ebene 20 aus",
 	"src/world/metro/metro_station.gd": "Lichtfeld nimmt kein Bild auf, beleuchtet aber alles",
 	"src/world/terrain/water/underwater_haze.gd": "nur Wasser-Ebene 17 aus unter dem Pegel",
+	"src/world/works/works_board.gd": "Raumlicht der Warte nimmt kein Bild auf",
 }
 
 

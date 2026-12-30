@@ -62,6 +62,7 @@
 		"dachbausatz": "none",
 		"partyschiff": "none",
 		"flughafen": "bare",
+		"kraftwerk": "bare",
 		"fahrzeuge": "bare",
 		"ruine": "none",
 		"parken/xxl_parking_transit_hub": "bare",

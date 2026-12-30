@@ -125,10 +125,20 @@ static func meets(tri: PackedVector3Array, cut: Array[PackedVector2Array]) -> bo
 	var flat := _flat(tri)
 	if absf((flat[1] - flat[0]).cross(flat[2] - flat[0])) < 1e-4:
 		return false
+	var box := Rect2(flat[0], Vector2.ZERO).expand(flat[1]).expand(flat[2])
 	for c: PackedVector2Array in cut:
+		if not _box(c).intersects(box):
+			continue
 		if not Geometry2D.intersect_polygons(flat, c).is_empty():
 			return true
 	return false
+
+
+static func _box(pts: PackedVector2Array) -> Rect2:
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for p: Vector2 in pts:
+		box = box.expand(p)
+	return box
 
 
 static func _fill(out: PackedVector3Array, shapes: Array, y: float) -> void:
