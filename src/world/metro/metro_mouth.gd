@@ -5,6 +5,9 @@ extends Node3D
 ## Its origin is the middle of the opening on the street, one walks in from -z.
 
 const MODEL := "eingang_dach"
+## Tall sign with the U on the roof, seen from afar; its place on the roof (m).
+const MAST := "saeule_gross"
+const MAST_AT := Vector3(0.0, 3.4, 2.9)
 ## The direction sign hangs under the back edge of the roof: width and upper edge (m).
 const SIGN_WIDTH := 2.4
 const SIGN_HEIGHT := 2.74
@@ -50,6 +53,10 @@ func _build(color: Color) -> void:
 	var look := MeshInstance3D.new()
 	look.mesh = MetroKit.outdoor(MODEL, color)
 	add_child(look)
+	var mast := MeshInstance3D.new()
+	mast.mesh = MetroKit.outdoor(MAST, color)
+	mast.position = MAST_AT
+	add_child(mast)
 	var line := GroundOpenings.railing(Transform3D.IDENTITY)
 	var body := StaticBody3D.new()
 	add_child(body)

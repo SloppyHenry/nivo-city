@@ -16819,6 +16819,12 @@
       "sha256": "1ab9c740d7e100fef2ec87d0ff342e02052ed4e246810ccd4e912fca96640f76",
       "source_package": "neonpixel-ubahn-tunnel-v3"
     },
+    "ubahn/saeule_gross.glb": {
+      "file": "saeule_gross.glb",
+      "group": "ubahn",
+      "sha256": "2c399d465e7957a264c7ba3ab9016c5684b5ab14ee0fad5dba643179a1dcaea1",
+      "source_package": "nivocity-ubahn-saeule"
+    },
     "ubahn/treppe_fest.glb": {
       "file": "treppe_fest.glb",
       "group": "ubahn",

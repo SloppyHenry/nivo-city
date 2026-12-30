@@ -10,6 +10,8 @@ const MODULE := 16.0
 const TOP := 5.5
 ## Material names with a role: color of the line, field for the station's name.
 const LINE := "linie"
+## Neon in the color of the line, for the street.
+const LINE_NEON := "linie_licht"
 const SIGN := "schild_text"
 const RAILS := "_gleis"
 ## Pillars between the tracks: these materials within this distance of the axis (m).
@@ -164,6 +166,11 @@ static func _paint(mi: MeshInstance3D, color: Color) -> void:
 		if mat.resource_name == LINE:
 			own = mat.duplicate() as StandardMaterial3D
 			own.albedo_color = color.darkened(0.25)
+		elif mat.resource_name == LINE_NEON:
+			own = mat.duplicate() as StandardMaterial3D
+			own.albedo_color = color
+			own.emission = color
+			own.emission_energy_multiplier = InteriorLook.NEON_INSIDE
 		var pane: Material = own
 		if own.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 			pane = _glass(own.albedo_color)
