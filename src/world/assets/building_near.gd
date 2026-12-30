@@ -93,6 +93,8 @@ static func write(cache: String, meshes: BuildingNearMeshes) -> bool:
 ## Files younger than [param min_age] seconds stay: [method write] runs before the model's entry
 ## is stored, so another process may be about to add it.
 static func sweep(min_age: int = BuildingMeshCache.TMP_SECONDS) -> int:
+	if not DirAccess.dir_exists_absolute(DIR):
+		return 0
 	var removed := 0
 	var now := int(Time.get_unix_time_from_system())
 	for f: String in DirAccess.get_files_at(DIR):
