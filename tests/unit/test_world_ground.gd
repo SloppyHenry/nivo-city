@@ -28,7 +28,9 @@ func test_polygon_tris_square() -> void:
 ## when cut at once.
 func test_cuts_in_steps() -> void:
 	var land := {"field": WorldGround.ribbon_tris([[-900, 0], [900, 40], [2500, 700]], 600.0, -0.4)}
-	var tiles := GroundTiles.merged({}, {"blocks": [Rect2(-300, -300, 600, 600)] as Array[Rect2]})
+	var hole := Rect2(-300, -300, 600, 600)
+	var mask := {"origin": hole.position, "size": hole.size, "blocks": [hole]}
+	var tiles := GroundTiles.merged({}, mask)
 	var parents: Array[Node3D] = [Node3D.new(), Node3D.new()]
 	var plates: Array[GroundPlates] = []
 	for parent: Node3D in parents:
