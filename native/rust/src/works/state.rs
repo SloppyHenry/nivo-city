@@ -74,7 +74,7 @@ impl Place {
     }
 
     /// Turn of a nacelle here that faces the wind at game second `s`.
-    fn into_wind(&self, s: f64) -> f64 {
+    fn wind_side(&self, s: f64) -> f64 {
         wind::direction(s) - self.z[0].atan2(self.z[2])
     }
 }
@@ -131,7 +131,7 @@ impl Works {
                     id,
                     place,
                     wind: layout.wind.map(|names| {
-                        let yaw = place.into_wind(self.weather[1]);
+                        let yaw = place.wind_side(self.weather[1]);
                         (names, Rotor::from_list(&[0.0, 0.0, yaw]))
                     }),
                     lift: (layout.lift.filter(|l| !l.stops.is_empty()))
@@ -255,7 +255,7 @@ impl Works {
             let Some((names, mut rotor)) = site.wind.clone() else {
                 continue;
             };
-            rotor.step(dt, wind, site.place.into_wind(s), site.levers(&names));
+            rotor.step(dt, wind, site.place.wind_side(s), site.levers(&names));
             site.wind = Some((names, rotor));
             self.changed |= self.news >= WIND_NEWS_S;
         }
