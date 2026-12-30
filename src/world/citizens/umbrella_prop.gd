@@ -16,7 +16,10 @@ const GLOW := 2.2
 enum Pattern { RIM, SPOKES, RING }
 const SPOKES := 8
 
-static var _meshes: Dictionary[int, ArrayMesh] = {}
+## The shape per pattern and the materials per color and glow. Looks differ only in color:
+## a mesh of its own for each cost up to 40 ms whenever a new one came into the city.
+static var _shapes: Dictionary[int, ArrayMesh] = {}
+static var _materials: Dictionary[Array, StandardMaterial3D] = {}
 
 var hand: Node3D
 ## Top of the figure with hair or hat (m above its feet; < 0 = not measured yet).
@@ -26,7 +29,7 @@ var head_top := -1.0
 func _init(color_index: int) -> void:
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh = build(posmod(color_index, variants()))
+	_dress(posmod(color_index, variants()))
 	SnowShelter.skip(self)
 
 
@@ -56,14 +59,21 @@ func _process(_delta: float) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), at)
 
 
-## Stepped dome with neon rim (and pattern) plus pole; one mesh per look, shared.
-static func build(index: int) -> ArrayMesh:
-	if _meshes.has(index):
-		return _meshes[index]
-	var cloth := NeonPalette.UMBRELLAS[index % NeonPalette.UMBRELLAS.size()]
+## Shape and colors of look [param index].
+func _dress(index: int) -> void:
 	var rest := index / NeonPalette.UMBRELLAS.size()
+	mesh = shape((rest / NeonPalette.NEON_COLORS.size()) % Pattern.size())
+	var cloth := NeonPalette.UMBRELLAS[index % NeonPalette.UMBRELLAS.size()]
 	var neon := NeonPalette.NEON_COLORS[rest % NeonPalette.NEON_COLORS.size()]
-	var pattern := (rest / NeonPalette.NEON_COLORS.size()) % Pattern.size()
+	set_surface_override_material(0, _material(cloth, false))
+	set_surface_override_material(1, _material(neon, true))
+	set_surface_override_material(2, _material(NeonPalette.UMBRELLA_POLE, false))
+
+
+## Stepped dome with neon rim (and [param pattern]) plus pole, shared: surfaces cloth, neon, pole.
+static func shape(pattern: int) -> ArrayMesh:
+	if _shapes.has(pattern):
+		return _shapes[pattern]
 	var canopy := _begin()
 	var glow := _begin()
 	var cell := BoxMesh.new()
@@ -80,16 +90,13 @@ static func build(index: int) -> ArrayMesh:
 			tool.append_from(cell, 0, Transform3D(Basis(), Vector3(x * VOXEL, y, z * VOXEL)))
 	var out := ArrayMesh.new()
 	canopy.commit(out)
-	out.surface_set_material(0, _material(cloth, false))
 	glow.commit(out)
-	out.surface_set_material(1, _material(neon, true))
 	var pole := _begin()
 	var stick := BoxMesh.new()
 	stick.size = Vector3(0.025, POLE, 0.025)
 	pole.append_from(stick, 0, Transform3D(Basis(), Vector3(0, LIFT - POLE * 0.5 + 0.2, 0)))
 	pole.commit(out)
-	out.surface_set_material(2, _material(NeonPalette.UMBRELLA_POLE, false))
-	_meshes[index] = out
+	_shapes[pattern] = out
 	return out
 
 
@@ -113,6 +120,9 @@ static func _begin() -> SurfaceTool:
 
 
 static func _material(color: Color, neon: bool) -> StandardMaterial3D:
+	var key := [color, neon]
+	if _materials.has(key):
+		return _materials[key]
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = 0.45
@@ -120,6 +130,7 @@ static func _material(color: Color, neon: bool) -> StandardMaterial3D:
 		mat.emission_enabled = true
 		mat.emission = color
 		mat.emission_energy_multiplier = GLOW
+	_materials[key] = mat
 	return mat
 
 

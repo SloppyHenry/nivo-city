@@ -1,11 +1,10 @@
 class_name InteriorModel
 extends RefCounted
-## Data of an enterable model: metadata, interior meshes, lights
-## and floor data. Thread-safe: [method from_scene] and [method floor_data]
-## run in the background (no nodes in the tree, only resources). Materials
-## are NEVER created or changed here: Godot then locks a global
-## material mutex and waits for the main thread (deadlock). The
-## indoor materials are set by [InteriorRoom] on the main thread ([InteriorLook]).
+## Data of an enterable model: metadata, interior meshes, lights and floor data. Thread-safe:
+## [method from_scene] and [method floor_data] run in the background (no nodes in the tree, only
+## resources). Materials are NEVER created or changed here: Godot then locks a global material
+## mutex and waits for the main thread (deadlock). The indoor materials are set by
+## [InteriorRoom] on the main thread ([InteriorLook]).
 
 ## Lamps of furniture: weaker and shorter than the ceiling lamps of an apartment.
 const SLOT_ENERGY := 0.35

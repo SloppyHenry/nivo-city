@@ -9,12 +9,12 @@ use super::synth::{Drive, Synth};
 #[class(init, base = RefCounted)]
 pub struct CarSoundNative {
     synth: Option<Synth>,
-    buf: Vec<f32>,
+    buf: Vec<[f32; 2]>,
 }
 
 #[godot_api]
 impl CarSoundNative {
-    /// Sound of vehicle type `typ` (motor and cylinders from the driving data) at `rate` Hz.
+    /// Sound of vehicle type `typ` (its character from the driving data) at `rate` Hz.
     #[func]
     fn configure(&mut self, typ: GString, rate: f32) {
         let s = Spec::of(&typ.to_string());
@@ -29,14 +29,12 @@ impl CarSoundNative {
             .is_some_and(|s| s.motor == Motor::Electric)
     }
 
-    /// What the car does now: speed and top speed (m/s), throttle 0..1, braking, sideways
+    /// What the car does now: speed (m/s), throttle 0..1, braking, sideways
     /// skid (m/s), wheel spin 0..1, in the air.
     #[func]
-    #[allow(clippy::too_many_arguments)]
     fn drive(
         &mut self,
         speed: f32,
-        top: f32,
         throttle: f32,
         braking: bool,
         skid: f32,
@@ -46,7 +44,6 @@ impl CarSoundNative {
         if let Some(s) = self.synth.as_mut() {
             s.set(Drive {
                 speed: speed.abs(),
-                top,
                 throttle: throttle.clamp(0.0, 1.0),
                 braking,
                 skid,
@@ -63,9 +60,9 @@ impl CarSoundNative {
         let Some(s) = self.synth.as_mut() else {
             return PackedVector2Array::new();
         };
-        self.buf.resize(n, 0.0);
+        self.buf.resize(n, [0.0; 2]);
         s.fill(&mut self.buf);
-        let out: Vec<Vector2> = self.buf.iter().map(|v| Vector2::new(*v, *v)).collect();
+        let out: Vec<Vector2> = self.buf.iter().map(|v| Vector2::new(v[0], v[1])).collect();
         PackedVector2Array::from(out.as_slice())
     }
 }

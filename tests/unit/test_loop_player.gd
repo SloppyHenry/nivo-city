@@ -31,18 +31,39 @@ func test_frame_count_pcm_8_bit() -> void:
 	assert_eq(LoopPlayer.frame_count(wav), 600, "Rahmenzahl 8-Bit mono.")
 
 
-## With a compressed format (IMA_ADPCM) the length is counted, not the bytes.
-func test_frame_count_adpcm_uses_length() -> void:
-	var wav := _wav(44100, false, LoopPlayer.FORMAT_IMA_ADPCM)
-	var data := PackedByteArray()
-	data.resize(20000)
-	wav.data = data
-	var count: int = LoopPlayer.frame_count(wav)
-	var by_length: int = int(roundf(wav.get_length() * LoopPlayer.MIX_RATE_HZ))
-	assert_eq(count, by_length, "ADPCM-Rahmen über die Länge.")
-	assert_false(
-		count == data.size() / LoopPlayer.BYTES_PER_SAMPLE, "ADPCM wird nicht als 16 Bit gezählt."
-	)
+## Compressed files count frames at their own rate, not at a fixed one.
+func test_frame_count_compressed_uses_own_rate() -> void:
+	for rate: int in [22050, 44100]:
+		var wav := _wav(1000, false, LoopPlayer.FORMAT_IMA_ADPCM)
+		wav.mix_rate = rate
+		assert_eq(LoopPlayer.frame_count(wav), 2000, "4 Bit je Wert bei %d Hz." % rate)
+
+
+## No loop of the game ends behind its last frame: Godot would stop it there for good.
+func test_game_loops_end_inside_the_file() -> void:
+	var paths: Array[String] = DistrictAmbience.LAYERS.duplicate()
+	paths.append_array([SoundPaths.RAIN, SoundPaths.WIND, SoundPaths.ENGINE])
+	for path: String in paths:
+		var wav := load(path) as AudioStreamWAV
+		var real := wav.get_length() * wav.mix_rate
+		assert_almost_eq(float(LoopPlayer.frame_count(wav)), real, 1.0, path)
+
+
+## A compressed file at half the usual rate still plays after more than one round.
+func test_compressed_loop_goes_round() -> void:
+	var player := LoopPlayer.new()
+	player.start_loop(SoundPaths.AMB_RESIDENTIAL, &"Ambience", -60.0)
+	var wav := player.stream as AudioStreamWAV
+	assert_eq(int(wav.format), LoopPlayer.FORMAT_QOA, "Komprimierte Datei.")
+	assert_eq(wav.mix_rate, 22050, "Datei mit halber Rate.")
+	var voice := wav.instantiate_playback()
+	voice.start(wav.get_length() - 0.1)
+	var last := PackedVector2Array()
+	for _i: int in 20:
+		last = voice.mix_audio(1.0, 4096)
+	assert_eq(last.size(), 4096, "Klingt nach der Naht weiter.")
+	assert_true(voice.is_playing(), "Läuft in der nächsten Runde.")
+	player.free()
 
 
 ## The loaded resource stays unchanged; the player gets a copy.

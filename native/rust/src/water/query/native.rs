@@ -144,6 +144,14 @@ impl WaterQueryNative {
         PackedFloat32Array::from(v.as_slice())
     }
 
+    /// Bed of every packed sample ([`Self::sample_many`]) whose surface is the city water at
+    /// `level`, NaN for all others; empty if there is none.
+    #[func]
+    fn city_beds(samples: PackedFloat32Array, level: f32) -> PackedFloat32Array {
+        let beds = city_beds(samples.as_slice(), level);
+        PackedFloat32Array::from(beds.as_slice())
+    }
+
     /// Grid `cols` x `rows` of `cell` m from `origin`: 1 where the water is deeper than the
     /// ground `below` (center sample), grown by one cell so a coarse mask never shows land
     /// over a deep bed.
@@ -221,4 +229,39 @@ impl WaterQueryNative {
 
 fn pack(s: Sample) -> [f32; SAMPLE] {
     [s.level, s.bed, s.depth(), s.flow.0, s.flow.1]
+}
+fn city_beds(samples: &[f32], level: f32) -> Vec<f32> {
+    let beds: Vec<f32> = samples
+        .as_chunks::<SAMPLE>()
+        .0
+        .iter()
+        .map(|s| {
+            if (s[0] - level).abs() < 0.001 {
+                s[1]
+            } else {
+                f32::NAN
+            }
+        })
+        .collect();
+    if beds.iter().all(|b| b.is_nan()) {
+        Vec::new()
+    } else {
+        beds
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn city_beds_keep_only_the_city_level() {
+        let dry = [f32::NAN, 1.0, 0.0, 0.0, 0.0];
+        let city = [-0.5, -3.0, 2.5, 0.0, 0.0];
+        let lake = [4.0, 1.0, 3.0, 0.0, 0.0];
+        let beds = city_beds(&[dry, city, lake].concat(), -0.5);
+        assert!(beds[0].is_nan() && beds[2].is_nan());
+        assert_eq!(beds[1], -3.0);
+        assert!(city_beds(&[dry, lake].concat(), -0.5).is_empty());
+    }
 }

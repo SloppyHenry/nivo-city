@@ -119,6 +119,8 @@ PACKAGE_GROUPS = {
     "nivocity-flughafen": "flughafen",
     "nivocity-kraftwerk-cozy": "kraftwerk",
     "nivocity-kraftwerk-rund": "ruine",
+    # Building site, set in the map editor
+    "neonpixel-baustelle-cozy": "baustelle",
     # Subway kit (stations, stairs, tunnels) and train
     "neonpixel-ubahn-v3": "ubahn",
     "neonpixel-ubahn-zugaenge-v3": "ubahn",
