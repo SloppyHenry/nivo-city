@@ -155,7 +155,28 @@ static func to_placement(entry: Dictionary, rect: Rect2) -> GlbPlacement:
 	p.footprint = footprint_of(p.transform, rect)
 	p.area_name = "HANDARBEIT"
 	p.shop = shop_of(entry)
+	if p.group == IslandPlanner.GROUP:
+		_shape_island(p, key)
 	return p
+
+
+## Broadway houses are slanted: their true ground plan instead of the rectangle around it, which
+## would push out the neighbours, and the top attachment the planner gives them as well.
+static func _shape_island(p: GlbPlacement, key: String) -> void:
+	if not BuildingAssets.exists(key):
+		return
+	var foot := BuildingAssets.footprint(key)
+	if not foot.is_empty():
+		p.footprint = GlbPlacement.polygon_to_world(p.transform, foot)
+	var anchor: Variant = BuildingAssets.anchor(key)
+	if anchor == null:
+		return
+	var at := p.transform.origin
+	var count := IslandPlanner.ADDONS.size()
+	p.addon = IslandPlanner.ADDONS[posmod(roundi(at.x) + roundi(at.z), count)]
+	if IslandPlanner.is_mirrored(p.model):
+		p.addon += IslandPlanner.MIRROR_SUFFIX
+	p.addon_offset = anchor
 
 
 ## Applies manual placements to the automatic ones: overlapping
