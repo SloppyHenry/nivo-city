@@ -33,11 +33,7 @@ const ROOF := 81.8
 const WARNING: Array[Vector3] = [Vector3(-1.2, 82.1, 6.62), Vector3(1.2, 82.1, 6.62)]
 const WARNING_DOT := Color(1.0, 0.08, 0.05, 0.9)
 const BLINK_S := 2.0
-## Displays: in the foot, and at the desk of the nacelle ([place, in the nacelle]).
-const SCREENS: Array[Array] = [
-	[Vector3(-1.18, 1.7, 0.06), false], [Vector3(-1.56, 80.0, 4.6), true]
-]
-const SCREEN_M := 9.0
+const FULL_MW := 2.0
 const LOOK_EVERY := 0.5
 ## A difference to the server fades within this time (s).
 const EASE_S := 1.5
@@ -61,7 +57,9 @@ var _far_rotor: Node3D = null
 var _fast: Node3D = null
 var _snow: Node3D = null
 var _blades: Array[Node3D] = []
-var _screens: Array[Label3D] = []
+var _screens: WindTurbineScreens = null
+var _power := 0.0
+var _read := false
 var _lights: Array[OmniLight3D] = []
 var _warning: Node3D = null
 var _voice: AudioStreamPlayer3D = null
@@ -161,17 +159,7 @@ func _add_fittings() -> void:
 		dots.append([at, WARNING_DOT])
 	_warning = WorksLights.warning_node(dots)
 	_top.add_child(_warning)
-	for raw: Array in SCREENS:
-		var l := Label3D.new()
-		l.position = raw[0]
-		l.rotation.y = PI / 2.0
-		l.pixel_size = 0.0011
-		l.font_size = 44
-		l.outline_size = 0
-		l.modulate = NeonPalette.NEON_CYAN
-		l.visible = false
-		(_top if bool(raw[1]) else self).add_child(l)
-		_screens.append(l)
+	_screens = WindTurbineScreens.new(self, _top)
 
 
 func _physics_process(delta: float) -> void:
@@ -235,6 +223,8 @@ func _show() -> void:
 	_fast.rotation.z = fposmod(state[0] * GEAR, TAU)
 	for b: Node3D in _blades:
 		b.rotation.y = -deg_to_rad(state[3])
+	if _read:
+		_screens.show_state(state, _power, _wind)
 
 
 ## Lamps, displays and the sound, only for somebody near.
@@ -248,12 +238,9 @@ func _look_around() -> void:
 	for l: OmniLight3D in _lights:
 		l.visible = inside
 	_warning.visible = fposmod(_seconds, BLINK_S) < BLINK_S * 0.5
-	var text := ""
-	for l: Label3D in _screens:
-		l.visible = here.distance_to(l.global_position) < SCREEN_M
-		if l.visible:
-			text = _values() if text.is_empty() else text
-			l.text = text
+	_read = _screens.is_near(here)
+	if _read:
+		_screens.write(_values())
 	_voice = WindTurbineParts.sound(_voice, _top, top, state[1])
 
 
@@ -261,6 +248,7 @@ func _values() -> String:
 	var v: PackedFloat64Array = ClassDB.class_call_static(
 		WorksState.NATIVE, &"wind_values", state[1], _wind
 	)
+	_power = v[1] / FULL_MW
 	var german := AssetLanguage.active() == "de"
 	var out := "%.1f m/s\n%.2f MW\n%.1f %s" % [v[0], v[1], v[2], "U/min" if german else "rpm"]
 	return out.replace(".", ",") if german else out
