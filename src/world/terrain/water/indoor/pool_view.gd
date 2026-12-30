@@ -17,6 +17,7 @@ static var _roofs: Dictionary[String, TriangleMesh] = {}
 ## ones before); opens the ground of the world over them.
 static func attach(parent: Node, houses: Array[GlbPlacement]) -> void:
 	var stamp := _stamp(houses)
+	var later := parent.has_meta(NODE)
 	if parent.has_meta(NODE) and parent.get_meta(NODE) == stamp:
 		if HousePools.list.is_empty() != parent.has_node(NODE):
 			return
@@ -28,7 +29,12 @@ static func attach(parent: Node, houses: Array[GlbPlacement]) -> void:
 		old.name = NODE + "Alt"
 		old.queue_free()
 	if parent.is_inside_tree():
-		parent.get_tree().call_group(WorldGround.GROUP, &"open_pools")
+		var tree := parent.get_tree()
+		var open := tree.call_group.bind(WorldGround.GROUP, &"open_pools")
+		if later:  # a change in the map editor: the ground follows in the next frame
+			tree.process_frame.connect(open, CONNECT_ONE_SHOT)
+		else:
+			open.call()
 	if HousePools.list.is_empty():
 		return
 	var view := PoolView.new()

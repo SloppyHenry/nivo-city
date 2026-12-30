@@ -1,7 +1,8 @@
 class_name WaterView
 extends Node3D
 ## Visible rivers and lakes of a [HeightField]: one mesh per body with the water shader and
-## the ground mist ([WaterMist]) over it. Rebuilds whenever the field's [WaterSet] changes.
+## the ground mist ([WaterMist]) over it. Follows the field's [WaterSet]; bodies that stay the
+## same keep their mesh.
 
 var field: HeightField
 ## Number of bodies shown.
@@ -13,6 +14,9 @@ var harbour := HarbourView.new()
 
 var _seen: WaterSet
 var _seen_version := -1
+## River or lake data -> its node, and the ground they were built for.
+var _bodies := {}
+var _heights := PackedFloat32Array()
 var _mat_river := WaterMaterial.new(WaterMaterial.Kind.RIVER)
 var _mat_lake := WaterMaterial.new(WaterMaterial.Kind.LAKE)
 
@@ -43,14 +47,18 @@ func sync() -> void:
 
 
 func rebuild() -> void:
-	for c: Node in get_children():
-		if c != harbour:
-			c.queue_free()
-	body_count = 0
+	var old := _bodies if _heights == field.heights else {}
+	_heights = field.heights
+	_bodies = {}
 	for r: PackedFloat32Array in field.waters.rivers:
-		_add(WaterMesh.river(r), _mat_river)
+		_bodies[r] = old[r] if old.has(r) else _add(WaterMesh.river(r), _mat_river)
 	for l: Dictionary in field.waters.lakes:
-		_add(WaterMesh.lake(field, l), _mat_lake)
+		_bodies[l] = old[l] if old.has(l) else _add(WaterMesh.lake(field, l), _mat_lake)
+	var keep := _bodies.values()
+	body_count = keep.size() - keep.count(null)
+	for c: Node in get_children():
+		if c != harbour and not keep.has(c):
+			c.queue_free()
 	works_view = WorksView.new()
 	add_child(works_view)
 	works_view.rebuild(field, _mat_lake)
@@ -59,9 +67,10 @@ func rebuild() -> void:
 		CityMirror.of(get_parent() as Node3D).serve(self, WaterMesh.places(field), mats)
 
 
-func _add(arrays: Array, mat: ShaderMaterial) -> void:
+## The node of one body; null without a surface.
+func _add(arrays: Array, mat: ShaderMaterial) -> MeshInstance3D:
 	if arrays.is_empty():
-		return
+		return null
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var inst := MeshInstance3D.new()
@@ -73,4 +82,4 @@ func _add(arrays: Array, mat: ShaderMaterial) -> void:
 	inst.add_child(
 		WaterMist.create(WaterMesh.triangles(arrays), WaterMesh.mist_colors(arrays, field))
 	)
-	body_count += 1
+	return inst

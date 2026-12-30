@@ -47,16 +47,22 @@ func places(placed: Array[GlbPlacement]) -> void:
 	var found := CityPlaces.new()
 	steps.add(func() -> void: found.start(placed, _life.furniture_plan))
 	steps.add_while(found.go_on)
-	steps.add(func() -> void: _use_places(found.result()))
+	steps.add(func() -> void: _plan_places(found.result()))
+	steps.add(_use_places)
 
 
-func _use_places(found: Array) -> void:
+func _plan_places(found: Array) -> void:
 	var people := _life.citizens
 	people.place_models = found[0]
 	people.place_data = found[1]
 	people.sight = found[2]
 	if people.crowd != null:
-		people.crowd.call(&"set_places", found[0], found[1])
+		people.crowd.call(&"plan_places", found[0], found[1])
+
+
+func _use_places() -> void:
+	if _life.citizens.crowd != null:
+		_life.citizens.crowd.call(&"use_places")
 
 
 func _set_solids(fresh: SolidWorld) -> void:
