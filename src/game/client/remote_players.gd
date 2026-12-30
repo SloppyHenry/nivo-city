@@ -47,6 +47,7 @@ func show_players(list: Array) -> void:
 		_figures[id].taken = entry["taken"]
 		_figures[id].water.report(entry["posture"], entry["height"])
 		_figures[id].report(now, entry, metro)
+		_figures[id].hop.report(entry["jumps"])
 	for id: String in _figures.keys():
 		if not seen.has(id):
 			_figures[id].queue_free()
@@ -127,6 +128,7 @@ static func clean(raw: Variant) -> Dictionary:
 		"place": spot.get("ort", {}),
 		"taken": TakenCar.clean(d.get("wagen")),
 		"posture": clampi(int(d.get("haltung", -1)), -1, AvatarSwim.Posture.DIVE),
+		"jumps": posmod(int(d.get(JumpRules.FLAG, 0)), JumpRules.ROUND),
 		"height": float(d["hoehe"]) if d.get("hoehe") is float or d.get("hoehe") is int else NAN,
 	}
 

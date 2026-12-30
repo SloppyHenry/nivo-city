@@ -117,6 +117,25 @@ func test_pavement_of_the_city_opens_at_the_stairs() -> void:
 	assert_true(beside > 0, "ohne Treppe bleibt der Gehweg ganz")
 
 
+## The server's clock runs on while the game stands still for 0.6 s; the engine then counts only
+## a part of it.
+func test_shown_clock_makes_up_a_hitch_at_once() -> void:
+	var clock := MetroClock.new()
+	var server := 100.0
+	for i: int in 60:
+		server += 1.0 / 60.0
+		clock.step(1.0 / 60.0, server)
+	assert_almost_eq(clock.now, server, 0.001)
+	server += 0.6
+	for i: int in 8:
+		clock.step(1.0 / 60.0, server)
+	assert_true(absf(clock.now - server) < 0.15, "%.2f s off" % (clock.now - server))
+	var before := clock.now
+	server += 0.1 + 1.0 / 60.0
+	clock.step(1.0 / 60.0, server)
+	assert_true(clock.now - before < 0.03, "a small correction stays smooth")
+
+
 func test_places_are_checked() -> void:
 	var train := MetroPlace.in_train(1, 0, 2, Vector3(0.5, 0.95, -5.0))
 	assert_eq(ServerPlace.of(JSON.parse_string(JSON.stringify(train))), train)
