@@ -13,6 +13,8 @@ const COOLDOWN := 0.15
 
 ## Height above the ground (m), 0 on the ground.
 var height := 0.0
+## Jumps so far; the server tells the other players when it changes ([JumpRules]).
+var count := 0
 var _velocity := 0.0
 var _rest := 0.0
 
@@ -28,6 +30,7 @@ func start(allowed: bool) -> bool:
 		return false
 	_velocity = SPEED
 	height = 0.0001
+	count = (count + 1) % JumpRules.ROUND
 	return true
 
 
