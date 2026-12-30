@@ -260,10 +260,11 @@ func _finish_current() -> void:
 ## [constant STEP_MS] per frame ([force]: waits for everything and inserts it right away).
 func process(force: bool = false) -> void:
 	_stale = _stale.filter(func(ended: Callable) -> bool: return not ended.call(force))
-	if _planning != null and (force or _planning.is_done()):
+	if _planning != null:
+		if not (force or _planning.is_done()):
+			return
 		_take_plan()
-	if _planning == null:
-		_build_open()
+	_build_open()
 	while _job != null and (force or _job.is_done()):
 		if not rebuild.step(store, _job, INF if force else STEP_MS):
 			return
@@ -284,15 +285,10 @@ func process(force: bool = false) -> void:
 
 ## Shutdown: waits for the running background rebuild without inserting it.
 func shutdown() -> void:
-	if _planning != null:
-		_take_plan()
-	_open = []
+	_drop_current()
 	for ended: Callable in _stale:
 		ended.call(true)
 	_stale.clear()
-	rebuild.abandon(_job)
-	_job = null
-	_rest = []
 	exact.abandon()
 
 

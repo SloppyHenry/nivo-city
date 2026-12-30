@@ -13,7 +13,7 @@ var _layout: TrafficLayout
 var _solids: SolidWorld
 var _walks: GraphSidewalks
 var _lanes: LaneNet
-var _router: LaneRouter
+var _rng: RandomNumberGenerator
 
 
 func _init(life: CityLife) -> void:
@@ -41,7 +41,7 @@ func places(placed: Array[GlbPlacement]) -> void:
 	var solid := CitySolids.jobs(_life, src[0], src[1], placed, _set_solids)
 	for job: Callable in solid[0] + solid[1]:
 		steps.add(job)
-	steps.add(func() -> void: StationCars.attach(_life, placed))
+	steps.add(func() -> void: StationCars.attach_in_steps(_life, placed, steps))
 	if _life.citizens == null:
 		return
 	var found := CityPlaces.new()
@@ -64,7 +64,7 @@ func _set_solids(fresh: SolidWorld) -> void:
 
 
 func _change_lights() -> void:
-	_life.drop_traffic()
+	_rng = _life.drop_traffic()
 	_life.use_lights(_layout)
 
 
@@ -76,4 +76,4 @@ func _find_ways() -> void:
 func _change_cars() -> void:
 	_life.walks = _walks
 	_life.controller.crosswalks = _walks.crosswalks
-	_life.add_vehicles(_lanes)
+	_life.add_vehicles(_lanes, _rng, steps)

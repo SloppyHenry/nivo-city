@@ -23,6 +23,8 @@ var _t0 := 0
 ## Houses changed and the places are not yet sent anew (null = up to date).
 var _cells: HouseCells = null
 var _cells_ms := 0
+## Start of the last renewal of the places.
+var _places_ms := 0
 var _graph: StreetGraph
 var _graph_task := -1
 var _graph_edits := -1
@@ -69,8 +71,6 @@ func is_busy() -> bool:
 func places_changed(cells: HouseCells) -> void:
 	_cells = cells
 	_cells_ms = Time.get_ticks_msec()
-	if _work != null and _for < 0:
-		_drop()
 
 
 ## Prepares the street graph in the background (started after every finished change).
@@ -90,7 +90,7 @@ func prepare_graph() -> void:
 	)
 
 
-## Renews everything that is out of date right now (before playing).
+## Renews what goes by the streets right now if it is out of date (before playing).
 func finish() -> void:
 	_editor.process(true)
 	var stamp := _editor.life_stamp()
@@ -148,6 +148,7 @@ func _start_traffic(stamp: int) -> void:
 func _start_places() -> void:
 	_t0 = Time.get_ticks_usec()
 	_for = -1
+	_places_ms = Time.get_ticks_msec()
 	var placed := _cells.all_placed()
 	_work = LifeRebuild.new(_life)
 	_work.places(placed)
@@ -166,7 +167,7 @@ func _done() -> void:
 	if _for >= 0:
 		CityGroundView.renew(_life, _graph, _editor.plan, _map)
 		_edits = _for
-	else:
+	elif _cells_ms < _places_ms:  # no house changed since the work began
 		_cells = null
 	_work = null
 	last_ms = float(Time.get_ticks_usec() - _t0) / 1000.0

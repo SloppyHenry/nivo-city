@@ -183,6 +183,7 @@ func tiles_unlike(old: HeightField) -> Array:
 	var n := tile_count()
 	var same := old.cols == cols and old.rows == rows and old.origin == origin and old.cell == cell
 	same = same and waters.harbours.encode() == old.waters.harbours.encode()
+	var ground := heights != old.heights or water != old.water or soil != old.soil
 	var wet := waters.boxes_unlike(old.waters)
 	var out: Array = []
 	for z: int in n.y:
@@ -192,7 +193,7 @@ func tiles_unlike(old: HeightField) -> Array:
 			if (
 				not same
 				or wet.any(func(r: Rect2) -> bool: return r.intersects(near))
-				or not _tile_like(old, t)
+				or (ground and not _tile_like(old, t))
 			):
 				out.append(t)
 	return out
@@ -217,6 +218,8 @@ func _tile_like(old: HeightField, t: Vector2i) -> bool:
 ## Rectangle (cell centers) in which [param old] differs in heights;
 ## size (-1, -1) if equal.
 func diff_box(old: PackedFloat32Array) -> Rect2:
+	if heights == old:
+		return Rect2(Vector2.ZERO, Vector2(-1, -1))
 	var box := Rect2(Vector2.ZERO, Vector2(-1, -1))
 	var first := true
 	for i: int in old.size():

@@ -214,8 +214,9 @@ func restore() -> void:
 	flush()
 	if _map.terrain == _synced:
 		return
-	_synced = _map.terrain
-	var f := TerrainCodec.decode(_map.terrain) if not _map.terrain.is_empty() else null
+	var data := _map.terrain
+	var f := TerrainCodec.decode(data, _synced, field) if not data.is_empty() else null
+	_synced = data
 	var old := HeightField.new()
 	old.copy_from(field)
 	if f == null:

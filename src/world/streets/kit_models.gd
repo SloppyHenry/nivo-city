@@ -35,7 +35,6 @@ func sync(idx: StreetKindIndex) -> void:
 	var first := _shown.is_empty() and _steps.is_empty()
 	_steps.drop()
 	_steps.add(_collect)
-	_steps.add(_exchange)
 	if first or not is_inside_tree() or WorldLoadScreen.is_active():
 		_steps.finish()
 
@@ -54,6 +53,7 @@ func _collect() -> void:
 	_parts = []
 	var idx := _idx
 	if idx == null or idx.field == null:
+		_steps.add(_exchange)
 		return
 	var ground := func(x: float, z: float) -> float: return idx.field.height_at(x, z)
 	for p: Array in idx.piers:
@@ -61,45 +61,42 @@ func _collect() -> void:
 		if BridgePierModel.covers(q.y - idx.field.height_at(q.x, q.z)):
 			var w := StreetGraph.band_half(maxi(int(p[3]) if p.size() > 3 else 0, 0)) * 2.0
 			_parts.append_array(BridgePierModel.parts(q, p[1], w, ground))
-	_abutments(idx)
-	_tunnels(idx)
-
-
-## Abutments at both ends of every bridge stretch ([BridgeAbutmentModel]) and the edges
-## (railing, cap, lamps: [BridgeRailModel]).
-func _abutments(idx: StreetKindIndex) -> void:
 	for r: StreetPlanData.Poly in idx.polys:
-		var w := StreetGraph.band_half(maxi(r.cls, 0)) * 2.0
-		var walk := (
-			StreetGraph.SIDEWALK_WIDTH[clampi(r.cls, 0, StreetGraph.SIDEWALK_WIDTH.size() - 1)]
-			> 0.0
-		)
-		for run: Array in StreetKind.runs(r.kinds, StreetKind.BRIDGE):
-			if BridgeRailModel.available():
-				var edge := BridgeRailModel.parts(r.points, run[0], run[1], w * 0.5, walk)
-				_parts.append_array(edge)
-			for k: int in 2:
-				var hit := StreetKindCut.at(r.points, float(run[k]))
-				var q: Vector3 = hit[0]
-				var into: Vector2 = hit[1] if k == 0 else -(hit[1] as Vector2)
-				var g := idx.field.height_at(q.x, q.z)
-				if BridgeAbutmentModel.covers(q.y - g) and not idx.field.is_water_at(q.x, q.z):
-					_parts.append_array(BridgeAbutmentModel.parts(q, into, w, g))
+		_steps.add(_abutments.bind(idx, r))
+		_steps.add(_tunnels.bind(idx, r))
+	_steps.add(_exchange)
 
 
-## Lining of every tunnel tube behind its portals ([TunnelLiningModel]).
-func _tunnels(idx: StreetKindIndex) -> void:
+## Abutments at both ends of every bridge stretch of [param r] ([BridgeAbutmentModel]) and the
+## edges (railing, cap, lamps: [BridgeRailModel]).
+func _abutments(idx: StreetKindIndex, r: StreetPlanData.Poly) -> void:
+	var w := StreetGraph.band_half(maxi(r.cls, 0)) * 2.0
+	var cls := clampi(r.cls, 0, StreetGraph.SIDEWALK_WIDTH.size() - 1)
+	var walk := StreetGraph.SIDEWALK_WIDTH[cls] > 0.0
+	for run: Array in StreetKind.runs(r.kinds, StreetKind.BRIDGE):
+		if BridgeRailModel.available():
+			_parts.append_array(BridgeRailModel.parts(r.points, run[0], run[1], w * 0.5, walk))
+		for k: int in 2:
+			var hit := StreetKindCut.at(r.points, float(run[k]))
+			var q: Vector3 = hit[0]
+			var into: Vector2 = hit[1] if k == 0 else -(hit[1] as Vector2)
+			var g := idx.field.height_at(q.x, q.z)
+			if BridgeAbutmentModel.covers(q.y - g) and not idx.field.is_water_at(q.x, q.z):
+				_parts.append_array(BridgeAbutmentModel.parts(q, into, w, g))
+
+
+## Lining of the tunnel tubes of [param r] behind their portals ([TunnelLiningModel]).
+func _tunnels(idx: StreetKindIndex, r: StreetPlanData.Poly) -> void:
 	if not TunnelLiningModel.available():
 		return
-	for r: StreetPlanData.Poly in idx.polys:
-		var half := TunnelMesher.half_of(r.cls)
-		var road := StreetGraph.road_half(maxi(r.cls, 0))
-		for run: Array in StreetKind.runs(r.kinds, StreetKind.TUNNEL):
-			var a := float(run[0]) + TunnelMesher.inset(idx.portals, r, float(run[0]))
-			var b := float(run[1]) - TunnelMesher.inset(idx.portals, r, float(run[1]))
-			var pts := StreetKindCut.between(r.points, a, b)
-			if pts.size() >= 2:
-				_parts.append_array(TunnelLiningModel.parts(pts, half, road))
+	var half := TunnelMesher.half_of(r.cls)
+	var road := StreetGraph.road_half(maxi(r.cls, 0))
+	for run: Array in StreetKind.runs(r.kinds, StreetKind.TUNNEL):
+		var a := float(run[0]) + TunnelMesher.inset(idx.portals, r, float(run[0]))
+		var b := float(run[1]) - TunnelMesher.inset(idx.portals, r, float(run[1]))
+		var pts := StreetKindCut.between(r.points, a, b)
+		if pts.size() >= 2:
+			_parts.append_array(TunnelLiningModel.parts(pts, half, road))
 
 
 ## Number of placed model parts (tests).

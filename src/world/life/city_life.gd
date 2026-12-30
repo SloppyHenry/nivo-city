@@ -59,7 +59,7 @@ func build(
 	LoadReport.step("Laternen, Ampeln und Verkehr", 0.55)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
-	lots = building_rects(ParkingModels.others(buildings))
+	lots = CitySolids.building_rects(ParkingModels.others(buildings))
 	_doors = DoorClearance.build(buildings)
 	walls.add_placed(ParkingModels.others(buildings))  # fill instead of replace: camera and car hold the grid
 	var streets := get_parent().get_node_or_null("Streets") as StreetBuilder
@@ -121,7 +121,7 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 
 
 ## Takes lights and cars away; [method use_lights] and [method add_vehicles] bring new ones.
-func drop_traffic() -> void:
+func drop_traffic() -> RandomNumberGenerator:
 	for c: Node in get_children():
 		if c is TrafficLights or c == vehicles:
 			remove_child(c)
@@ -136,6 +136,7 @@ func drop_traffic() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	_spread_rng = rng
+	return rng
 
 
 func _release() -> void:
@@ -201,10 +202,12 @@ func _process(_delta: float) -> void:
 
 ## AI cars on the lane network; number by traffic density.
 func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumberGenerator) -> void:
-	add_vehicles(LaneNet.build(graph, plan, traffic_layout, walks.crossings), rng)
+	var steps := StepQueue.new()
+	add_vehicles(LaneNet.build(graph, plan, traffic_layout, walks.crossings), rng, steps)
+	steps.finish()
 
 
-func add_vehicles(net: LaneNet, rng := _spread_rng) -> void:
+func add_vehicles(net: LaneNet, rng: RandomNumberGenerator, steps: StepQueue) -> void:
 	lanes = net
 	SnowTrails.lanes = lanes
 	router = LaneRouter.create(lanes, rng)
@@ -219,13 +222,18 @@ func add_vehicles(net: LaneNet, rng := _spread_rng) -> void:
 	var first := count if _spread_rng == null else count / 12
 	if lanes.pieces.is_empty():
 		first = 0
-	_spread_left = 0 if lanes.pieces.is_empty() else count - first
 	vehicles.spawn_lanes(first, router, controller, rng)
-	StationCars.attach(self, solid_source[2])
+	StationCars.attach_in_steps(self, solid_source[2], steps)
+	steps.add(_light_vehicles.bind(0 if lanes.pieces.is_empty() else count - first))
+
+
+## The headlights; [param left] more cars follow a few per frame.
+func _light_vehicles(left: int) -> void:
 	var lights := VehicleLights.new()
 	lights.name = "VehicleLights"
 	vehicles.add_child(lights)
 	lights.setup(vehicles)
+	_spread_left = left
 
 
 ## Light control and light models on the signalled nodes.
@@ -283,16 +291,6 @@ func refresh_places(placed: Array[GlbPlacement]) -> void:
 
 static func _config() -> CityConfig:
 	return load(CONFIG) as CityConfig
-
-
-## Bounding rectangle per building footprint (xz).
-static func building_rects(buildings: Array[GlbPlacement]) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	for b: GlbPlacement in buildings:
-		if b.footprint.size() < 3 or YardModels.has(YardModels.key_of(b)):
-			continue
-		out.append(GlbPlacement.bounds(b.footprint))
-	return out
 
 
 ## Kept-free zones in front of the entrances (parked cars keep out of them too).

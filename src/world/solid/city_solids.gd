@@ -47,7 +47,8 @@ static func jobs(
 	return [fill, use]
 
 
-## Steps that put everything solid into [param out].
+## Steps that put everything solid into [param out]. The decks people walk on are cleared by
+## the party ship and filled by the others of its step.
 static func _filling(
 	life: CityLife, out: SolidWorld, placed: Array[GlbPlacement]
 ) -> Array[Callable]:
@@ -60,7 +61,6 @@ static func _filling(
 		func() -> void:
 			StreetSolids.add_all(out, life.solid_source[0], life.solid_source[1])
 			_add_fences(life, out),
-			# The decks people walk on are cleared by the first and filled by the others.
 		func() -> void:
 			GroundOpenings.add_solids(out)
 			PartyShip.raise(out, life.road.ground_at)
@@ -103,3 +103,13 @@ static func refresh(
 		plan if plan != null else src[1] as StreetPlanData,
 		(placed if placed is Array else src[2]) as Array[GlbPlacement]
 	)
+
+
+## Bounding rectangle per building footprint (xz).
+static func building_rects(buildings: Array[GlbPlacement]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for b: GlbPlacement in buildings:
+		if b.footprint.size() < 3 or YardModels.has(YardModels.key_of(b)):
+			continue
+		out.append(GlbPlacement.bounds(b.footprint))
+	return out

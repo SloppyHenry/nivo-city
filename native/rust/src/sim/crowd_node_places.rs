@@ -29,9 +29,7 @@ impl CrowdSimNative {
         c.places.rain = rain;
         c.places.roads = roads;
         // New map or city changed: homes and jobs anew from what stands there now.
-        for i in 0..c.walkers.len() {
-            crowd_routine::assign(c, i);
-        }
+        crowd_routine::assign(c, 0..c.walkers.len());
     }
 
     /// Gives about `share` (0..1) of the people a home, a job and a day plan; returns how many.

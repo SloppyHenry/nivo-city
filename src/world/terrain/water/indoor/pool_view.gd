@@ -43,7 +43,8 @@ static func _stamp(houses: Array[GlbPlacement]) -> Array:
 	for h: GlbPlacement in houses:
 		var key := h.group + "/" + h.model
 		if ParkingModels.HOLES.has(key) or not BuildingPlaces.basins(key).is_empty():
-			out.append([key, h.transform])
+			out.append("%s %s" % [key, h.transform])
+	out.sort()
 	return out
 
 

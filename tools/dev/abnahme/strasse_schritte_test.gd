@@ -1,7 +1,9 @@
 extends "res://tools/dev/abnahme/werkzeug_eingabe_test.gd"
 ## Map editor: a rebuilt street, a new street, and a river drawn and undone follow in small steps
 ## (streets, bridge parts, terrain, houses, lights, sidewalks, lanes, solid things). The result
-## must be the city a fresh load of the same map builds.
+## must be what building everything at once gives, and the city a fresh load of the map shows.
+## Heights are left out of the second comparison: storing the street profiles in the map rounds
+## them, also without any change. Lamps and street furniture are only planned when a map loads.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/strasse_schritte_test.gd
 ## Output as in werkzeug_eingabe_test.gd; further argument: folder of the map. Untyped (--script).
 
@@ -20,19 +22,17 @@ func _run() -> void:
 	await _open()
 	TestKarte.setup(bm, "strasse_schritte")
 	await calm()
-	var loaded := _state()
-	await _reload()
-	# Without any change: a map saved for the first time must not differ either.
-	var again := _state()
-	for part: String in again:
-		_compare("Unverändert, " + part, loaded[part], again[part])
-	TestKarte.setup(bm, "strasse_schritte")
 	await _change()
 	var stepped := _state()
+	var full := await _at_once()
+	for part: String in full:
+		_compare(part + " wie in einem Rutsch", stepped[part], full[part])
 	await _reload()
 	var fresh := _state()
-	for part: String in fresh:
-		_compare(part, stepped[part], fresh[part])
+	for part: String in ["Ampeln", "Fußgängerampeln", "Gehwegnetz", "Spuren", "Orte"]:
+		_compare(part + " wie neu geladen", _flat(stepped[part]), _flat(fresh[part]))
+	for part: String in ["Häuser", "Gelände"]:
+		_compare(part + " wie neu geladen", stepped[part], fresh[part])
 	TestKarte.cleanup()
 	print("WERKZEUG ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
@@ -71,7 +71,7 @@ func calm() -> void:
 			"Straßen": bm.roads.editor.is_busy(),
 			"Häuser": bm.houses.resettle.is_busy(),
 			"Leben": bm.roads.life.is_busy(),
-			"Personen": bm._life.pending_units() > 0,
+			"Ampeln": bm._life._lights_pending != null,
 		}
 		quiet = 0 if busy.values().has(true) else quiet + 1
 	check("Alles ist nachgezogen", quiet >= 30, busy)
@@ -138,9 +138,39 @@ func _state() -> Dictionary:
 
 func _places(people: CitizenSpawner) -> Array:
 	var out: Array = []
-	for i: int in people.place_models.size():
+	for i: int in bm.houses.cells.all_placed().size():
 		out.append(Vector2(people.place_data[i * 4], people.place_data[i * 4 + 1]))
 	return out
+
+
+## The same parts built for the map as it is now, without steps and without what was there.
+func _at_once() -> Dictionary:
+	var editor: RoadEditor = bm.roads.editor
+	var plan := RoadPlanJob.make(map, editor.ground, editor.follow)
+	var whole := RoadExact.Pass.new()
+	whole.plan = plan
+	whole.ground = editor.ground
+	RoadExact.run(whole)
+	var kit := KitModels.new()
+	kit.sync(plan.kind_index)
+	bm._life.rebuild_traffic(StreetGraph.build(plan), plan)
+	bm._life.refresh_places(bm.houses.cells.all_placed())
+	bm.terrain.view.refresh_all()
+	await calm()
+	var out := _state()
+	out["Fahrbahnen"] = whole.diff
+	out["Brückenteile"] = kit.parts_shown()
+	kit.free()
+	return out
+
+
+## Points without their heights.
+func _flat(points: Array) -> Array:
+	return points.map(
+		func(p: String) -> String:
+			var parts := p.split(", ")
+			return p if parts.size() < 3 else "%s, %s" % [parts[0], parts[2]]
+	)
 
 
 ## Middle height and size of every terrain tile.
@@ -170,7 +200,7 @@ func _compare(part: String, a: Variant, b: Variant) -> void:
 		for c: Vector2i in b.merged(a):
 			if not RoadCellCompare.same(a.get(c, {}), b.get(c, {})):
 				off.append(c)
-		check(part + " wie neu geladen", off.is_empty(), "%d von %d" % [off.size(), b.size()])
+		check(part, off.is_empty(), "%d von %d" % [off.size(), b.size()])
 		return
 	var left := {}
 	for x: Variant in b:
@@ -183,4 +213,4 @@ func _compare(part: String, a: Variant, b: Variant) -> void:
 			more.append(x)
 	var less := left.keys().filter(func(x: Variant) -> bool: return left[x] > 0)
 	var text := "%d Teile, zu viel %s, zu wenig %s" % [b.size(), more.slice(0, 3), less.slice(0, 3)]
-	check(part + " wie neu geladen (%d/%d)" % [more.size(), less.size()], more == less, text)
+	check(part + " (%d/%d)" % [more.size(), less.size()], more == less, text)
