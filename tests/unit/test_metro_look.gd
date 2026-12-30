@@ -76,6 +76,15 @@ func test_one_walks_upright_below_the_roof() -> void:
 	mouth.free()
 
 
+func test_no_pole_stands_in_the_way() -> void:
+	for kind: String in MetroStock.KINDS:
+		for file: String in [MetroTrain.END_CAR, MetroTrain.MIDDLE_CAR]:
+			var middle := 0
+			for at: Vector3 in MetroStock.mesh(kind, file, MetroStock.GRIPS).get_faces():
+				middle += int(absf(at.x) < 0.2 and at.y < 2.0)
+			assert_eq(middle, 0, "%s %s" % [kind, file])
+
+
 func test_poles_do_not_stop_anyone() -> void:
 	for file: String in [MetroTrain.END_CAR, MetroTrain.MIDDLE_CAR]:
 		var grips := MetroStock.mesh(MetroStock.KINDS[0], file, MetroStock.GRIPS)
