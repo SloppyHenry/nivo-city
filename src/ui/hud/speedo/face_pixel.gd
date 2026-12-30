@@ -18,7 +18,7 @@ const BLOCKS := 20
 
 
 func box(battery: bool) -> Vector2:
-	return Vector2(114, 72 if battery else 52)
+	return Vector2(124, 72 if battery else 52)
 
 
 func _draw() -> void:
@@ -44,7 +44,7 @@ func _draw() -> void:
 	_number(Vector2(37, 57), str(percent), 2.0, text_color())
 	var after := 37.0 + str(percent).length() * 8.0
 	write(Vector2(after, 67), "%", 10, text_color(), HORIZONTAL_ALIGNMENT_LEFT)
-	write(Vector2(108, 67), range_text, 9, text_color(), HORIZONTAL_ALIGNMENT_RIGHT)
+	write(Vector2(118, 67), range_text, 9, text_color(), HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _number(at: Vector2, text: String, cell: float, color: Color) -> void:
