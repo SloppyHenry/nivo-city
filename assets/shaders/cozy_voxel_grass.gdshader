@@ -61,9 +61,9 @@ void vertex() {
 	}
 	float far = distance(root.xz, CAMERA_POSITION_WORLD.xz) / reach;
 	// No circle: the field ends earlier in some places than in others, never later.
-	far += 0.3 * smoothstep(0.3, 0.7, textureLod(ground_noise, root.xz / 31.0, 0.0).r);
+	far += 0.14 * smoothstep(0.3, 0.7, textureLod(ground_noise, root.xz / 31.0, 0.0).r);
 	shrink *= 1.0 - smoothstep(0.55, 0.97, far);
-	blend = smoothstep(0.25, 0.85, far);
+	blend = smoothstep(0.3, 0.95, far);
 	if (on_terrain > 0.5) {
 		ground = terrain_meadow(root, normalize(CAMERA_POSITION_WORLD - root));
 	} else {
