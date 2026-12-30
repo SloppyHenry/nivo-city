@@ -42,7 +42,9 @@ extends Resource
 @export_group("Nebel")
 @export var fog_color: Color = NeonPalette.CITY_FOG
 @export_range(0.05, 2.0, 0.05) var fog_depth_curve: float = 0.2
-@export_range(0.0, 0.1, 0.002) var volumetric_density: float = 0.02
+## Thin, so nothing far away is swallowed; the light colour of the mist makes up for it.
+@export_range(0.0, 0.1, 0.001) var volumetric_density: float = 0.002
+@export var volumetric_albedo: Color = NeonPalette.LAMP_WARM
 
 
 ## Writes sky, cloud and moon uniforms to [param mat].
@@ -84,5 +86,5 @@ func apply_to_environment(env: Environment) -> void:
 	env.glow_map_strength = glow_tint_strength
 	env.fog_depth_curve = fog_depth_curve
 	env.fog_light_color = fog_color
-	env.volumetric_fog_albedo = fog_color
+	env.volumetric_fog_albedo = volumetric_albedo
 	env.volumetric_fog_density = volumetric_density
