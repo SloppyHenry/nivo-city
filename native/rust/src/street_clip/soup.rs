@@ -2,7 +2,7 @@
 
 use godot::prelude::*;
 
-use super::geometry::{Tri2, xz};
+use super::geometry::{Tri2, is_upright, xz};
 
 /// Lose Dreiecke (je drei Ecken, Indizes fortlaufend, UV = xz).
 #[derive(Default)]
@@ -11,9 +11,10 @@ pub struct TriSoup {
 }
 
 impl TriSoup {
-    /// Adds a triangle and flips it to face up if needed (like GDScript).
+    /// Adds a triangle and flips it to face up if needed (like GDScript); one standing
+    /// upright stays as it is.
     pub fn add_tri(&mut self, a: Vector3, b: Vector3, c: Vector3) {
-        if turn(a, b, c) < 0.0 {
+        if turn(a, b, c) < 0.0 && !is_upright(a, b, c) {
             self.verts.extend([a, c, b]);
         } else {
             self.verts.extend([a, b, c]);
@@ -24,9 +25,12 @@ impl TriSoup {
         self.verts.extend_from_slice(&other.verts);
     }
 
-    /// Triangles in the xz plane with their mean height (for layering).
+    /// Triangles in the xz plane with their mean height (for layering), without upright ones:
+    /// they cover nothing.
     pub fn tris_with_height(&self) -> impl Iterator<Item = (Tri2, f32)> + '_ {
-        self.verts.as_chunks::<3>().0.iter().map(|t| {
+        let all = self.verts.as_chunks::<3>().0.iter();
+        let flat = all.filter(|t| !is_upright(t[0], t[1], t[2]));
+        flat.map(|t| {
             let y = (f64::from(t[0].y) + f64::from(t[1].y) + f64::from(t[2].y)) / 3.0;
             ([xz(t[0]), xz(t[1]), xz(t[2])], y as f32)
         })
