@@ -7,6 +7,8 @@ extends Node3D
 const HIDE: Array[String] = ["_fern"]
 
 var _mouths: Array = []
+## Model, place and direction of every mouth shown.
+var _shown: Array = []
 
 
 func _ready() -> void:
@@ -16,6 +18,10 @@ func _ready() -> void:
 ## Places the models of [param mouths] ([method TunnelPortal.of_line]); others go.
 func sync(mouths: Array) -> void:
 	_mouths = mouths.filter(func(m: Dictionary) -> bool: return not str(m["model"]).is_empty())
+	var now := _mouths.map(func(m: Dictionary) -> Array: return [m["model"], m["pos"], m["dir"]])
+	if now == _shown:
+		return
+	_shown = now
 	for c: Node in get_children():
 		remove_child(c)
 		c.queue_free()

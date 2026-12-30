@@ -52,3 +52,15 @@ static func _ghost_material(color: Color) -> StandardMaterial3D:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.no_depth_test = false
 	return mat
+
+
+## A change at once, without rebuilding: cuts the old surfaces of [param erased] out of
+## [param store] and shows the lines [param added].
+func show_change(store: RoadStore, ground: GroundHeight, added: Array, erased: Array) -> void:
+	var polys: Array = []
+	for d: Dictionary in erased:
+		polys.append_array(RoadStore.footprint(d["line"], d["cls"]))
+	if not polys.is_empty():
+		store.erase_footprints(polys)
+	if not added.is_empty():
+		show_polys(added, store.materials, ground)

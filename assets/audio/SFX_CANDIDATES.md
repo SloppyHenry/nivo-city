@@ -20,7 +20,7 @@ put it in assets/audio/_source/sfx/.
 - wind_loop: https://freesound.org/people/peoplearehappy/sounds/862367/
 - WIND_loop: https://freesound.org/people/kevinklang/sounds/841982/
 
-## Thunder [thunder.wav]
+## Thunder [thunder/, now cut from BigSoundBank recordings, see CREDITS.toml]
 - peal of thunder - distant: https://freesound.org/people/bastipictures/sounds/243782/
 - Rolling_Distant_Thunder_In_Heavy_Rain_06: https://freesound.org/people/BlondPanda/sounds/778374/
 - Thunder Clap OWB KY: https://freesound.org/people/Dave%20Welsh/sounds/194364/

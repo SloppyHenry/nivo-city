@@ -12,9 +12,9 @@ var _cutting: Array[ShaderMaterial] = []
 var _bed: ShaderMaterial
 
 
-## Forgets the materials with holes made so far.
-func clear() -> void:
-	_cutting.clear()
+## Forgets the materials with holes that are not in [param used].
+func keep(used: Array[Material]) -> void:
+	_cutting = _cutting.filter(func(mat: ShaderMaterial) -> bool: return used.has(mat))
 
 
 ## Ground with holes over deep city water and the beds of map waters.

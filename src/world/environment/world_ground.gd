@@ -16,6 +16,8 @@ const Y_LAND := -0.4
 const Y_WATER := -0.2
 ## Keeps the lowest mist layer off the usual level of edited rivers (it would flicker there).
 const MIST_DROP := -0.07
+## Time per frame for cutting the ground anew (ms).
+const STEP_MS := 6.0
 ## Rivers only as a band of this minimum width (m).
 const MIN_RIVER := 8.0
 
@@ -33,7 +35,9 @@ const LAND_COLORS := {
 static var harbours: HarbourBasins = null
 
 ## After [method build]: layer name -> triangle count.
-var tri_counts := {}
+var tri_counts: Dictionary:
+	get:
+		return _plates.counts
 
 var _fresh_water: MeshInstance3D
 ## Triangles of the city water and the mist over them.
@@ -46,9 +50,9 @@ var _land := {}
 ## Tiles near openings ([method GroundTiles.merged]) and the materials.
 var _tiles := {}
 var _mats := GroundMats.new()
+var _plates := GroundPlates.new(_mats)
 ## Areas outside the map where its sea goes on ([method GroundCut.mask]).
 var _beyond: Array[PackedVector2Array] = []
-var _ground_parts: Array[Node] = []
 var _has_pools := false
 var _data := {}
 var _bed: MeshInstance3D
@@ -87,7 +91,9 @@ func build() -> void:
 	for river: Dictionary in data.get("rivers", []):
 		var w := maxf(float(river.get("width", MIN_RIVER)), MIN_RIVER)
 		water.append_array(ribbon_tris(river["points"], w, Y_WATER))
-	_add_tris("Wasser", water, NeonPalette.WATER)
+	tri_counts["Wasser"] = water.size() / 3
+	var color := GroundMats.flat(NeonPalette.WATER)
+	add_child(GroundPlates.sheet("Wasser", GroundPlates.arrays_of(water), color))
 	if not Engine.is_editor_hint():
 		_water = water
 		_add_mist(GroundCut.current)
@@ -191,8 +197,10 @@ func cut_for_map(mask: Dictionary) -> void:
 	_beyond = beyond
 	if moved:
 		dredge()
-	if _mist != null:
-		_add_mist(mask)
+		if _mist != null:
+			_add_mist(mask)
+	elif _mist != null:
+		_mist.leave_out(mask)
 	if moved or tiles != _tiles:
 		_tiles = tiles
 		_add_ground()
@@ -209,54 +217,21 @@ func open_pools() -> void:
 		_add_ground()
 
 
-## Base plane and land, split into plain parts and parts with openings.
+## Base plane and land with their openings: in steps while a map is edited, else at once.
 func _add_ground() -> void:
-	for n: Node in _ground_parts:
-		n.free()
-	_ground_parts.clear()
-	_mats.clear()
-	var parts := GroundTiles.base(SIZE, Y_BASE, _tiles)
-	_ground_parts.append(_add_tris("Grund", parts[0], NeonPalette.GRASS))
-	_ground_parts.append(_add_tris("GrundLoch", parts[1], NeonPalette.GRASS))
-	for kind: String in _land:
-		parts = GroundTiles.split(_land[kind], _tiles)
-		_ground_parts.append(_add_tris("Land_" + kind, parts[0], LAND_COLORS[kind]))
-		_ground_parts.append(_add_tris("Land_" + kind + "_Loch", parts[1], LAND_COLORS[kind]))
-	_ground_parts = _ground_parts.filter(func(n: Node) -> bool: return n != null)
+	_plates.start(self, _land, _tiles, _beyond)
+	if not is_inside_tree() or not is_node_ready() or WorldLoadScreen.is_active():
+		_plates.steps.finish()
+	set_process(not _plates.steps.is_empty())
 
 
-func _add_tris(label: String, tris: PackedVector3Array, color: Color) -> MeshInstance3D:
-	if label != "Wasser":
-		tris = HousePools.cut(tris)
-		if not _beyond.is_empty():
-			tris = HarbourMesh.cut_triangles(tris, _beyond)
-	tri_counts[label] = tris.size() / 3
-	if tris.is_empty():
-		return null
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = tris
-	var normals := PackedVector3Array()
-	normals.resize(tris.size())
-	normals.fill(Vector3.UP)
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	if label != "Wasser":
-		arrays = GroundOpenings.cut(arrays)
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var inst := MeshInstance3D.new()
-	inst.name = label
-	inst.mesh = mesh
-	# Snow on land, not on the water; the land is cut open over deep water.
-	if label != "Wasser":
-		var cut := label.ends_with("Loch")
-		inst.material_override = _mats.ground(color) if cut else GroundMats.flat(color)
-		SnowLayer.put_on(inst.material_override)
-	else:
-		inst.material_override = GroundMats.flat(color)
-	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(inst)
-	return inst
+func _process(_delta: float) -> void:
+	set_process(not _plates.steps.run(STEP_MS))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_plates.drop()
 
 
 ## The harbour basins changed: rivers and their beds end at them. Called through the group.

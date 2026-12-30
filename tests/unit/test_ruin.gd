@@ -116,3 +116,29 @@ func test_the_ring_of_the_towers_is_indoors() -> void:
 			var at := Vector2.from_angle(TAU * i / 72.0) * 33.7
 			var p := Vector3(at.x, 0.3, at.y)
 			assert_false(InteriorRooms.outdoors(rooms, p), "%s bei %s" % [key, p])
+
+
+## The control room has the same wall and desks as the one that works, but torn out, without
+## people, and rubble and plants stop nobody.
+func test_the_control_room_is_devastated() -> void:
+	var root := (load(BuildingAssets.path(G + "kontrolle")) as PackedScene).instantiate()
+	var walls := 0
+	var desks := 0
+	for g: Dictionary in HouseList.read(GlbMeta.extras(root)):
+		var part := str(g["teil"])
+		assert_false(part.begins_with("kw_leitpult") or part.begins_with("kw_warte_"), part)
+		if not part.begins_with("ruine_"):
+			continue
+		assert_true(InteriorPiece.exists(part), part)
+		var count := (g["xfs"] as Array).size()
+		walls += count if part.begins_with("ruine_warte_wand_") else 0
+		desks += count if part.begins_with("ruine_warte_pult_") else 0
+		if part.begins_with("ruine_lose_"):
+			var free := HouseFurniture.PASSABLE.any(
+				func(n: String) -> bool: return part.begins_with(n)
+			)
+			assert_true(free, part)
+	root.free()
+	assert_eq(walls, 8)
+	assert_eq(desks, 7)
+	assert_true(StaffPlan.people(G + "kontrolle").is_empty(), "niemand arbeitet hier")

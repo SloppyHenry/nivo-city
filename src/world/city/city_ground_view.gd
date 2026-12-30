@@ -12,6 +12,8 @@ const Y_NEST := 0.02
 const FOLLOW_STEP := 4.0
 ## Heights up to this count as flat (m).
 const FLAT := 0.02
+## Time per frame for drawing a changed city (ms).
+const DRAW_MS := 6.0
 ## Glow of a lawn: as bright as the grass on it ([GrassField]) where that ends.
 const LAWN_GLOW := 0.3
 ## Node names by [enum CityGround.Kind].
@@ -27,6 +29,7 @@ var _task := -1
 var _next: CityGround = null
 var _again: Callable
 var _mats: Array[Material] = []
+var _steps := StepQueue.new()
 
 
 ## For [param life] ([CityLife]); the ground comes with the plan of its neighbour "Buildings".
@@ -47,11 +50,16 @@ static func attach(life: Node, road: RoadHeight, houses: Array[GlbPlacement]) ->
 	return out
 
 
+## Draws [param ground] at once.
 func show_ground(ground: CityGround) -> void:
 	data = ground
-	for c: Node in get_children():
-		if c is MeshInstance3D:
-			c.queue_free()
+	_draw()
+	_steps.finish()
+
+
+## Queues drawing [member data]; the ground before stays until the new one is complete.
+func _draw() -> void:
+	_steps.drop()
 	var lots := Arena.lots() + HarbourModels.lots(_houses)
 	grass.use_field(data.field(_houses, _drawn, lots))
 	var soup: Array[PackedVector3Array] = []
@@ -61,9 +69,17 @@ func show_ground(ground: CityGround) -> void:
 		largest = maxf(largest, absf(BlockFinder._shoelace(data.rings[i])))
 	for i: int in data.rings.size():
 		var share := absf(BlockFinder._shoelace(data.rings[i])) / largest
-		_fill(soup, data.bases[i], data.rings[i], Y_BASE + Y_NEST * (1.0 - share))
+		var lift := Y_BASE + Y_NEST * (1.0 - share)
+		_steps.add(_fill.bind(soup, data.bases[i], data.rings[i], lift))
 	for i: int in data.paved.size():
-		_fill(soup, data.paved_kinds[i], data.paved[i], Y_PAVED)
+		_steps.add(_fill.bind(soup, data.paved_kinds[i], data.paved[i], Y_PAVED))
+	_steps.add(_exchange.bind(soup))
+
+
+func _exchange(soup: Array[PackedVector3Array]) -> void:
+	for c: Node in get_children():
+		if c is MeshInstance3D:
+			c.queue_free()
 	for kind: int in soup.size():
 		if not soup[kind].is_empty():
 			_add_mesh(kind, soup[kind])
@@ -207,6 +223,8 @@ func replan(graph: StreetGraph, plan: StreetPlanData, map: MapData, houses: Vari
 
 
 func _process(_delta: float) -> void:
+	if not _steps.is_empty():
+		_steps.run(DRAW_MS)
 	if _task < 0 or not WorkerThreadPool.is_task_completed(_task):
 		return
 	_finish()
@@ -219,7 +237,8 @@ func _process(_delta: float) -> void:
 func _finish() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
-	show_ground(_next)
+	data = _next
+	_draw()
 
 
 func _exit_tree() -> void:

@@ -113,5 +113,5 @@ func test_music_of_the_nearest_open_house() -> void:
 	venues.add("nachtleben/techno_club", Transform3D(Basis.IDENTITY, Vector3(-100, 0, -500)))
 	var ear := Vector3(-102.0, 1.7, -500.0)
 	assert_eq(NightMusic.heard(venues, ear, 23.5).model, "nachtleben/techno_club")
-	assert_eq(NightMusic.heard(venues, ear, 14.0), null, "closed")
+	assert_eq(NightMusic.heard(venues, ear, 14.0).model, "nachtleben/techno_club", "never closes")
 	assert_eq(NightMusic.heard(venues, Vector3(300, 0, 0), 23.5), null, "too far")

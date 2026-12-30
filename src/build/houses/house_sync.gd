@@ -11,6 +11,9 @@ signal applied
 ## redo. Removed houses and their small stuff stay in the "graveyard" so undo brings them
 ## back unchanged.
 
+## Up to this many differing entries only these are looked at ([method _differing]).
+const FEW := 64
+
 var cells: HouseCells
 ## Gives the [HouseStand] of the streets as they are now; invalid = houses keep their model.
 var stand_of := Callable()
@@ -98,6 +101,9 @@ func apply(before: Dictionary, after: Dictionary) -> void:
 
 
 func _diff_placed(old: Array, now: Array) -> void:
+	var changed_part := _differing(old, now)
+	old = changed_part[0]
+	now = changed_part[1]
 	var old_s := _index(old, house_sig)
 	var now_s := _index(now, house_sig)
 	for sig: String in old_s:
@@ -151,6 +157,9 @@ func _add_placed(sig: String, e: Dictionary) -> void:
 
 
 func _diff_removed(old: Array, now: Array) -> void:
+	var changed_part := _differing(old, now)
+	old = changed_part[0]
+	now = changed_part[1]
 	var old_s := _index(old, _rem_sig)
 	var now_s := _index(now, _rem_sig)
 	for sig: String in now_s:
@@ -219,6 +228,9 @@ func kit_of(p: GlbPlacement) -> Array[GlbPlacement]:
 
 
 func _diff_green(old: Array, now: Array) -> void:
+	var changed_part := _differing(old, now)
+	old = changed_part[0]
+	now = changed_part[1]
 	var old_s := _index(old, green_sig)
 	var now_s := _index(now, green_sig)
 	for sig: String in old_s:
@@ -245,6 +257,26 @@ func remove_green(sig: String) -> void:
 	if _green.has(sig):
 		cells.remove_kit(_green[sig])
 		_green.erase(sig)
+
+
+## [param old] and [param now] without the entries they have in common, if only a few of the
+## thousands differ (up to [constant FEW]); else both as they are.
+static func _differing(old: Array, now: Array) -> Array[Array]:
+	var most := mini(old.size(), now.size())
+	var head := 0
+	while head < most and old[head] == now[head]:
+		head += 1
+	var tail := 0
+	while tail < most - head and old[-1 - tail] == now[-1 - tail]:
+		tail += 1
+	var gone := old.slice(head, old.size() - tail)
+	var fresh := now.slice(head, now.size() - tail)
+	if gone.size() + fresh.size() > FEW:
+		return [old, now]
+	return [
+		gone.filter(func(e: Dictionary) -> bool: return not now.has(e)),
+		fresh.filter(func(e: Dictionary) -> bool: return not old.has(e))
+	]
 
 
 ## Signatur → Eintrag.
