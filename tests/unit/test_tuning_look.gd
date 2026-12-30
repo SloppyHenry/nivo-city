@@ -26,6 +26,11 @@ func test_free_colour_is_mixed_and_kept() -> void:
 
 
 ## Matt is plain paint; the other finishes add one pass, also with a vinyl.
+## The pass over [param mat] besides the light of the street lamps.
+static func _vinyl(mat: Material) -> Material:
+	return null if LampLight.is_pass(mat.next_pass) else mat.next_pass
+
+
 func test_finishes_share_one_pass() -> void:
 	assert_eq(WorkshopCatalog.FINISH.size(), CarLook.FINISH_ROUGH.size())
 	assert_eq(WorkshopCatalog.FINISH.size(), CarLook.FINISH_METAL.size())
@@ -35,11 +40,11 @@ func test_finishes_share_one_pass() -> void:
 	var paint: StandardMaterial3D = model.look._paint[0]
 	for finish: int in WorkshopCatalog.FINISH.size():
 		model.show_plan({"finish": finish})
-		assert_eq(paint.next_pass != null, finish >= CarVinyl.COATS, "pass of %d" % finish)
+		assert_eq(_vinyl(paint) != null, finish >= CarVinyl.COATS, "pass of %d" % finish)
 		model.show_plan({"finish": finish, "lagen": [{"motiv": "rallye"}]})
-		assert_true(paint.next_pass != null and paint.next_pass.next_pass == null, "only one")
+		assert_true(_vinyl(paint) != null and _vinyl(_vinyl(paint)) == null, "only one")
 	model.show_plan({})
-	assert_true(paint.next_pass == null, "a car without tuning costs nothing")
+	assert_true(_vinyl(paint) == null, "a car without tuning costs nothing")
 	car.free()
 
 
@@ -53,12 +58,13 @@ func test_vinyl_covers_painted_parts() -> void:
 	var paint: StandardMaterial3D = null
 	for s: int in part.mesh.get_surface_count():
 		var mat := part.get_surface_override_material(s) as StandardMaterial3D
-		if mat != null and mat.next_pass != null:
+		if mat != null and _vinyl(mat) != null:
 			paint = mat
 	assert_true(paint != null, "vinyl on the hood scoop")
 	assert_true(paint.albedo_color.is_equal_approx(Color("#e23b4f")), "in the car's colour")
 	model.show_plan({})
-	assert_true(paint.next_pass == null, "vinyl off")
+	assert_true(_vinyl(paint) == null, "vinyl off")
+	assert_true(LampLight.is_pass(paint.next_pass), "the street lamps still shine on it")
 	assert_true(model.scene.find_child("Tuning_nc_haube_hutze", true, false) == null)
 	car.free()
 

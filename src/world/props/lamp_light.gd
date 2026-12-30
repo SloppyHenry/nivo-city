@@ -13,7 +13,6 @@ const PARTS := 4
 
 ## The grid belongs to the texture as long as the shaders read it.
 static var _texture: ImageTexture = null
-static var _overlay: ShaderMaterial = null
 
 
 ## The lamps with their light spots at [param places], [param colors] per lamp.
@@ -40,16 +39,35 @@ static func show(places: Array[Transform3D], colors: Array[Color]) -> void:
 	)
 
 
-## Lets the lamps shine on the parts of [param car], whose materials do not know them; damaged
-## ones ([PlayerCarDents]) do.
+## Lets the lamps shine on the solid parts of [param car], whose materials do not know them: each
+## gets a last pass in its own color. Again after a new paint.
 static func lay_on(car: Node3D) -> void:
-	if _overlay == null:
-		_overlay = ShaderMaterial.new()
-		_overlay.shader = OVERLAY
 	for part: Node in car.find_children("*", "MeshInstance3D", true, false):
 		var mi := part as MeshInstance3D
-		if mi.material_overlay == null and not PlayerCarDents.covers(mi):
-			mi.material_overlay = _overlay
+		for s: int in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+			var mat := mi.get_active_material(s) as BaseMaterial3D
+			if mat != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+				_lay_over(mat)
+
+
+## The pass comes after a vinyl ([CarLook]).
+static func _lay_over(mat: BaseMaterial3D) -> void:
+	var last: Material = mat
+	while last.next_pass != null and not is_pass(last.next_pass):
+		last = last.next_pass
+	var color := Color(0.5, 0.5, 0.5) if mat.albedo_texture != null else mat.albedo_color
+	var old := last.next_pass as ShaderMaterial
+	if old != null and old.get_shader_parameter(&"color") == color:
+		return
+	var light := ShaderMaterial.new()
+	light.shader = OVERLAY
+	light.set_shader_parameter(&"color", color)
+	last.next_pass = light
+
+
+## Is [param mat] the light of the lamps on a material?
+static func is_pass(mat: Material) -> bool:
+	return mat is ShaderMaterial and (mat as ShaderMaterial).shader == OVERLAY
 
 
 ## No lamps any more.
