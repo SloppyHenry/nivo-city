@@ -8,7 +8,7 @@
 		"windrad": {"anlage": "anlage", "bremse": "bremse", "blatt": "blatt", "gondel": "gondel"},
 		"leitern": [
 			{"at": [0.72, -0.25], "halte": [0.25, 19.5, 38.0, 56.5, 74.6], "neben": [0.1, -0.5], "blick": 90},
-			{"at": [0.0, 0.0], "halte": [74.6, 78.25], "neben": [-0.35, -0.55], "oben": [0.95, 0.0], "blick": 180},
+			{"at": [0.0, 0.0], "halte": [74.6, 78.25], "neben": [-0.35, -0.55], "oben": [0.95, 0.0], "oben_an_gondel": true, "blick": 180},
 			{"at": [0.9, 4.35], "halte": [78.25, 81.8], "neben": [0.9, 3.75], "oben": [-0.2, 4.35], "blick": 0, "an_gondel": true}
 		],
 		"geraete": [

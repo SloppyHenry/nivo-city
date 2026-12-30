@@ -10,6 +10,11 @@ var _mill: WindTurbine = null
 var _ladder: WorksLadder = null
 
 
+## A covered window with vsync would draw one frame per second.
+func _process(_delta: float) -> void:
+	(load("res://tools/dev/innenraum/innen_start.gd") as GDScript).call(&"free_run")
+
+
 func start() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PICTURES))
 	if not (await _boot() or await _boot()):
@@ -143,6 +148,7 @@ func _weg() -> void:
 	await _climb(false, 78.25)
 	await _go_top(Vector3(0.95, 0, 0.0))
 	await _climb(false, 74.6)
+	await _walk_to(_xf * Vector3(0.1, 0, -0.55))
 	await _climb(false, 0.25)
 
 

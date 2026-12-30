@@ -81,7 +81,7 @@ func let_go() -> void:
 	var avatar := modes.avatar
 	avatar.blocker = _before
 	_climbing = false
-	avatar.global_position = _place() * beside(_at["plan"], stop)
+	avatar.global_position = _place(_at, stop) * beside(_at["plan"], stop)
 	_at = {}
 
 
@@ -103,18 +103,24 @@ func _climb(delta: float) -> void:
 
 ## Stands in for the walls of [AvatarController] while the figure climbs.
 func _hang(_from: Vector3, _to: Vector3) -> Variant:
-	var place := _place()
+	var place := _place(_at)
 	var at: Array = _at["plan"]["at"]
 	var turn := place.basis.get_euler().y
 	modes.avatar.yaw = turn + deg_to_rad(float(_at["plan"]["blick"]))
 	return place * Vector3(at[0], _y, at[1])
 
 
-func _place() -> Transform3D:
-	var out: Transform3D = _at["place"]
-	if bool(_at["plan"].get("an_gondel", false)):
-		return out * Transform3D(Basis(Vector3.UP, WindTurbine.yaw_of(get_tree(), _at["site"])))
-	return out
+## Axes of the ladder [param l], or of its landing [param stop]: a ladder in the nacelle turns with
+## it, and so does the way out at the top of one that leads up into it (`oben_an_gondel`).
+func _place(l: Dictionary, stop := -1) -> Transform3D:
+	var plan: Dictionary = l["plan"]
+	var out: Transform3D = l["place"]
+	var turns := bool(plan.get("an_gondel", false))
+	if stop == (plan["halte"] as Array).size() - 1:
+		turns = turns or bool(plan.get("oben_an_gondel", false))
+	if not turns:
+		return out
+	return out * Transform3D(Basis(Vector3.UP, WindTurbine.yaw_of(get_tree(), l["site"])))
 
 
 ## Landing of the ladder at hand next to the height [param y], -1 for none.
@@ -135,10 +141,9 @@ func _find(here: Vector3) -> Dictionary:
 		var spot: Transform3D = l["place"]
 		if (spot.origin - here).slide(Vector3.UP).length() > WorksMachines.LADDER_NEAR_M:
 			continue
-		_at = l
-		var p := _place().affine_inverse() * here
 		var stops: Array = l["plan"]["halte"]
 		for i: int in stops.size():
+			var p := _place(l, i).affine_inverse() * here
 			var way := beside(l["plan"], i) - p
 			var far := Vector2(way.x, way.z).length()
 			var at: Array = l["plan"]["at"]

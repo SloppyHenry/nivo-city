@@ -23,11 +23,14 @@ func _initialize() -> void:
 
 ## A small empty map with six turbines in a row.
 static func _use_map() -> void:
-	var templates: Object = load("res://src/world/maps/map_templates.gd")
+	var templates: Object = load("res://src/build/maps/map_templates.gd")
 	var store: Object = load("res://src/world/maps/map_store.gd")
 	store.call(&"save_map", templates.call(&"create", &"hauptachsen", 2, 1, "Windrad"), DIR)
 	var path := DIR.path_join("karte.json")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	# The helpers wait for the night life, which needs a house with people.
+	var club := {"key": "wachen/bld_klinik", "x": -150.0, "z": 150.0, "rot": 0.0}
+	data["gebaeude"]["gesetzt"].append(club)
 	for i: int in 6:
 		var place := {
 			"key": "arbeit/windkraftanlage", "x": 300.0, "z": 150.0 + 60.0 * i, "rot": 0.0

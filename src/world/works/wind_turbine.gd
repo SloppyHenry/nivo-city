@@ -27,6 +27,9 @@ const LAMPS: Array[Vector3] = [
 	Vector3(0.0, 81.0, -2.4),
 	Vector3(0.0, 80.7, -5.6)
 ]
+const LAMP_ENERGY := 0.45
+## They would shine through the roof, so they are only on for somebody below it (m).
+const ROOF := 81.8
 const WARNING: Array[Vector3] = [Vector3(-1.2, 82.1, 6.62), Vector3(1.2, 82.1, 6.62)]
 const WARNING_DOT := Color(1.0, 0.08, 0.05, 0.9)
 const BLINK_S := 2.0
@@ -42,6 +45,7 @@ const SNOW_FROM := 0.35
 
 ## `func() -> Array` of wind (0 to 1), game second and snow cover; without one a light wind blows.
 static var weather := Callable()
+static var _all: Array[WindTurbine] = []
 
 var site := ""
 var state := PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0])
@@ -100,6 +104,19 @@ static func yaw_of(tree: SceneTree, of_site: String) -> float:
 	return 0.0
 
 
+## Whether [param at] (world) is up in the nacelle of one of the turbines or on its roof.
+static func carries(at: Vector3) -> bool:
+	return _all.any(func(w: WindTurbine) -> bool: return w.aboard(at))
+
+
+func _enter_tree() -> void:
+	_all.append(self)
+
+
+func _exit_tree() -> void:
+	_all.erase(self)
+
+
 func _build(root: Node3D) -> void:
 	add_to_group(GROUP)
 	_facing = atan2(transform.basis.z.x, transform.basis.z.z)
@@ -134,7 +151,7 @@ func _add_fittings() -> void:
 		var l := OmniLight3D.new()
 		l.position = at
 		l.light_color = NeonPalette.LAMP_WARM
-		l.light_energy = 0.9
+		l.light_energy = LAMP_ENERGY
 		l.omni_range = 5.0
 		l.visible = false
 		_top.add_child(l)
@@ -227,8 +244,9 @@ func _look_around() -> void:
 		return
 	var here := cam.global_position
 	var top := here.distance_to(to_global(Vector3(0.0, HUB.y, 0.0)))
+	var inside := aboard(here) and to_local(here).y < ROOF
 	for l: OmniLight3D in _lights:
-		l.visible = top < INSIDE_M
+		l.visible = inside
 	_warning.visible = fposmod(_seconds, BLINK_S) < BLINK_S * 0.5
 	var text := ""
 	for l: Label3D in _screens:
