@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 use super::Wunsch;
+use super::lage::{Rund, Wasser};
 use super::standort::*;
 use super::tests::{karten, lesen, projekt};
 
@@ -13,16 +14,17 @@ fn wand(mitte: [f32; 2], hinaus: [f32; 2]) -> Wand {
 }
 
 /// A house of 8 x 13 m whose door looks north (-z).
-fn haus(x: f32, z: f32) -> (Wand, [Wand; 2]) {
+fn haus(x: f32, z: f32) -> (Wand, [Wand; 2], Wand) {
     let vorn = wand([x, z - 6.5], [0.0, -1.0]);
     let links = wand([x - 4.0, z], [-1.0, 0.0]);
-    (vorn, [links, wand([x + 4.0, z], [1.0, 0.0])])
+    let hinten = wand([x, z + 6.5], [0.0, 1.0]);
+    (vorn, [links, wand([x + 4.0, z], [1.0, 0.0])], hinten)
 }
 
 fn strassen(liste: &[(Klasse, [[f32; 2]; 2])]) -> Strassen {
     let mut s = Strassen::default();
     for (k, l) in liste {
-        s.dazu(*k, l);
+        s.dazu(*k, "", l);
     }
     s
 }
@@ -31,8 +33,12 @@ const VORN: [[f32; 2]; 2] = [[-100.0, -14.0], [100.0, -14.0]];
 const RECHTS: [[f32; 2]; 2] = [[12.0, -14.0], [12.0, 100.0]];
 
 fn ist_laden(liste: &[(Klasse, [[f32; 2]; 2])]) -> bool {
-    let (vorn, seiten) = haus(0.0, 0.0);
-    strassen(liste).laden(vorn, seiten)
+    steht_im_laden(&strassen(liste))
+}
+
+fn steht_im_laden(s: &Strassen) -> bool {
+    let (vorn, seiten, hinten) = haus(0.0, 0.0);
+    s.laden(vorn, seiten, hinten)
 }
 
 #[test]
@@ -60,6 +66,71 @@ fn corners_have_shops() {
         (Klasse::Residential, VORN),
         (Klasse::Lane, RECHTS)
     ]));
+}
+
+#[test]
+fn squares_have_shops() {
+    let an = |name: &str| {
+        let mut s = Strassen::default();
+        s.dazu(Klasse::Lane, name, &VORN);
+        steht_im_laden(&s)
+    };
+    for name in ["Lindenplatz", "Alter Markt", "Union Square"] {
+        assert!(an(name), "{name}");
+    }
+    for name in ["", "Marktstraße", "Wendeplatz", "Am Sportplatz"] {
+        assert!(!an(name), "{name}");
+    }
+    let rund = |z: f32| {
+        let mut s = strassen(&[(Klasse::Lane, VORN)]);
+        s.plaetze.push(Rund {
+            mitte: [0.0, z],
+            radius: 18.0,
+        });
+        steht_im_laden(&s)
+    };
+    assert!(rund(-40.0), "in front");
+    assert!(!rund(40.0), "behind the house");
+    assert!(!rund(-80.0), "too far away");
+}
+
+/// Water in all rows of 8 m from `z` on (`z` < 0: up to it).
+fn see(z: f32) -> Wasser {
+    let nass = |r: i32| {
+        let m = -200.0 + 8.0 * r as f32;
+        if z < 0.0 { m <= z } else { m >= z }
+    };
+    let zellen: Vec<u8> = (0..50 * 50).map(|i| nass(i / 50).into()).collect();
+    Wasser::neu(&zellen, 50, [-200.0, -200.0], 8.0)
+}
+
+#[test]
+fn the_first_row_at_the_water_has_shops() {
+    let am = |wasser: Wasser, liste: &[(Klasse, [[f32; 2]; 2])]| {
+        let mut s = strassen(liste);
+        s.wasser = wasser;
+        steht_im_laden(&s)
+    };
+    let vorn = (Klasse::Lane, VORN);
+    assert!(am(see(90.0), &[vorn]), "behind the house");
+    assert!(!am(see(150.0), &[vorn]), "far behind the house");
+    assert!(am(see(-40.0), &[vorn]), "over the quay street");
+    assert!(!am(see(-90.0), &[vorn]), "second row");
+    let hinten = (Klasse::Lane, [[-100.0, 40.0], [100.0, 40.0]]);
+    assert!(!am(see(90.0), &[vorn, hinten]), "a street in between");
+}
+
+#[test]
+fn a_river_counts_and_a_brook_does_not() {
+    let an = |breit: f32| {
+        let mut s = strassen(&[(Klasse::Lane, VORN)]);
+        s.wasser = Wasser::neu(&[0; 2500], 50, [-200.0, -200.0], 8.0);
+        s.wasser
+            .fluss(&[[-190.0, 60.0, breit], [190.0, 60.0, breit]]);
+        steht_im_laden(&s)
+    };
+    assert!(an(40.0));
+    assert!(!an(6.0));
 }
 
 #[test]
@@ -126,7 +197,7 @@ fn strassen_von(karte: &Value) -> Strassen {
             (s["points"].as_array().into_iter().flatten()).map(|p| [zahl(&p[0]), zahl(&p[1])]),
         );
         linie.push(knoten[&nummer(&s["b"])]);
-        out.dazu(k, &linie);
+        out.dazu(k, s["name"].as_str().unwrap_or(""), &linie);
     }
     out
 }
@@ -155,6 +226,7 @@ fn every_map_gives_each_house_one_version() {
             let (x, z) = (zahl(&h["x"]), zahl(&h["z"]));
             let (s, c) = zahl(&h["rot"]).to_radians().sin_cos();
             let (links, vorn, breit) = (zahl(&kasten[0]), zahl(&kasten[2]), zahl(&kasten[3]));
+            let tief = zahl(&kasten[5]);
             let ort = |lx: f32, lz: f32| [x + lx * c + lz * s, z - lx * s + lz * c];
             let laden = || {
                 strassen.laden(
@@ -163,6 +235,7 @@ fn every_map_gives_each_house_one_version() {
                         wand(ort(links, 0.0), [-c, s]),
                         wand(ort(links + breit, 0.0), [c, -s]),
                     ],
+                    wand(ort(0.0, vorn + tief), [s, c]),
                 )
             };
             let neu = fassung(modell, &wunsch, laden);

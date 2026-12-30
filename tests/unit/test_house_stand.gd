@@ -33,11 +33,27 @@ func test_place_decides_between_shop_and_home() -> void:
 	assert_eq(_settled(plan, {"art": "wohnhaus"}), HOME, "set by hand")
 
 
-func _settled(plan: StreetPlanData, changes: Dictionary) -> String:
+func test_squares_and_the_water_draw_shops() -> void:
+	var plan := StreetPlanData.new()
+	var road := StreetPlanData.Poly.new()
+	road.cls = StreetGraph.Class.LANE
+	road.points = [Vector3(-90.0, 0.0, -18.0), Vector3(90.0, 0.0, -18.0)]
+	plan.roads.append(road)
+	assert_eq(_settled(plan, {}), HOME, "lane")
+	road.name = "Lindenplatz"
+	assert_eq(_settled(plan, {}), SHOP, "street around a square")
+	road.name = ""
+	var field := HeightField.create(Rect2(-200.0, -200.0, 400.0, 400.0))
+	assert_eq(_settled(plan, {}, field), HOME, "dry land")
+	field.waters.add_river(PackedFloat32Array([-190, 70, 50, 3, 0, 190, 70, 50, 3, 0]))
+	assert_eq(_settled(plan, {}, field), SHOP, "river behind the house")
+
+
+func _settled(plan: StreetPlanData, changes: Dictionary, field: HeightField = null) -> String:
 	var entry := {"key": SHOP, "x": 0.0, "z": 0.0, "rot": 0.0}
 	entry[HouseKind.FIELD] = changes
 	var p := BuildingOverrides.to_placement(entry, BuildingAssets.rect(SHOP))
-	HouseStand.of(plan).settle(p)
+	HouseStand.of(plan, field).settle(p)
 	return p.group + "/" + p.model
 
 

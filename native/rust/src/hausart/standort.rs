@@ -2,11 +2,13 @@
 //! streets the same house stands in its home version, a model of its own named like the shop
 //! with [`ZUSATZ`]. Only the streets and the place decide, so every start and every machine
 //! agree; what the map says about a house ([`Wunsch::art`]) goes first. Models without a home
-//! version (bars, clubs, market halls) are shops everywhere.
+//! version (bars, clubs, market halls) are shops everywhere. Squares and river banks count like
+//! large streets ([`super::lage`]).
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::LazyLock;
 
+use super::lage::{Rund, Wasser, ist_platz};
 use super::{DATEI, Wunsch, ohne_ort};
 
 /// End of the name of a home version.
@@ -70,13 +72,17 @@ struct Stueck {
     a: [f32; 2],
     b: [f32; 2],
     klasse: Klasse,
+    /// Goes around a square.
+    platz: bool,
 }
 
-/// The streets of a map.
+/// The streets of a map with its squares and its water.
 #[derive(Default)]
 pub struct Strassen {
     stuecke: Vec<Stueck>,
     zellen: HashMap<(i32, i32), Vec<usize>>,
+    pub plaetze: Vec<Rund>,
+    pub wasser: Wasser,
 }
 
 fn zelle(v: f32) -> i32 {
@@ -84,12 +90,18 @@ fn zelle(v: f32) -> i32 {
 }
 
 impl Strassen {
-    pub fn dazu(&mut self, klasse: Klasse, linie: &[[f32; 2]]) {
+    pub fn dazu(&mut self, klasse: Klasse, name: &str, linie: &[[f32; 2]]) {
+        let platz = ist_platz(name);
         let rand = klasse.halb() + NAH;
         for p in linie.windows(2) {
             let (a, b) = (p[0], p[1]);
             let nr = self.stuecke.len();
-            self.stuecke.push(Stueck { a, b, klasse });
+            self.stuecke.push(Stueck {
+                a,
+                b,
+                klasse,
+                platz,
+            });
             let bereich = |i: usize| zelle(a[i].min(b[i]) - rand)..=zelle(a[i].max(b[i]) + rand);
             for x in bereich(0) {
                 for z in bereich(1) {
@@ -99,30 +111,52 @@ impl Strassen {
         }
     }
 
-    /// Class of the street in front of `w`, the one with the nearest curb.
-    fn vor(&self, w: Wand) -> Option<Klasse> {
+    /// Street in front of `w`, the one with the nearest curb.
+    fn vor(&self, w: Wand) -> Option<&Stueck> {
         let ort = (zelle(w.mitte[0]), zelle(w.mitte[1]));
         let nah = self.zellen.get(&ort)?.iter().map(|&i| &self.stuecke[i]);
-        nah.filter_map(|s| s.abstand(w).map(|d| (d - s.klasse.halb(), s.klasse)))
+        nah.filter_map(|s| s.abstand(w).map(|d| (d - s.klasse.halb(), s)))
             .min_by(|a, b| a.0.total_cmp(&b.0))
             .map(|t| t.1)
     }
 
-    /// Whether a house with its door in `vorn` and side walls `seiten` is a shop here: at a
-    /// large street, or at a corner with a street of the grid in front or a large one beside.
-    pub fn laden(&self, vorn: Wand, seiten: [Wand; 2]) -> bool {
-        let klasse = self.vor(vorn);
-        if klasse.is_some_and(Klasse::gross) {
+    /// Whether a street crosses the way from `p` to `q`.
+    pub fn quert(&self, p: [f32; 2], q: [f32; 2]) -> bool {
+        let seite = |a: [f32; 2], b: [f32; 2], c: [f32; 2]| {
+            (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        };
+        let bereich = |i: usize| zelle(p[i].min(q[i]))..=zelle(p[i].max(q[i]));
+        (bereich(0).flat_map(|x| bereich(1).map(move |z| (x, z))))
+            .filter_map(|ort| self.zellen.get(&ort))
+            .flatten()
+            .map(|&i| &self.stuecke[i])
+            .any(|s| {
+                seite(p, q, s.a) * seite(p, q, s.b) < 0.0
+                    && seite(s.a, s.b, p) * seite(s.a, s.b, q) < 0.0
+            })
+    }
+
+    /// Whether a house with its door in `vorn`, side walls `seiten` and back wall `hinten` is a
+    /// shop here: at a large street, a square or the water, or at a corner with a street of the
+    /// grid in front or a large one beside.
+    pub fn laden(&self, vorn: Wand, seiten: [Wand; 2], hinten: Wand) -> bool {
+        let strasse = self.vor(vorn);
+        if strasse.is_some_and(Stueck::gross)
+            || self.plaetze.iter().any(|p| p.vor(vorn))
+            || self.wasser.ufer(vorn, hinten, self)
+        {
             return true;
         }
-        seiten
-            .into_iter()
-            .filter_map(|w| self.vor(w))
-            .any(|k| k.gross() || klasse == Some(Klasse::Grid))
+        let raster = strasse.is_some_and(|s| s.klasse == Klasse::Grid);
+        (seiten.into_iter().filter_map(|w| self.vor(w))).any(|s| s.gross() || raster)
     }
 }
 
 impl Stueck {
+    fn gross(&self) -> bool {
+        self.klasse.gross() || self.platz
+    }
+
     /// Way from the wall to the middle of the street, if it lies in front of that wall.
     fn abstand(&self, w: Wand) -> Option<f32> {
         let sub = |p: [f32; 2], q: [f32; 2]| [p[0] - q[0], p[1] - q[1]];

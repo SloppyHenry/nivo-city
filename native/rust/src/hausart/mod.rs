@@ -7,6 +7,7 @@
 //! no such change, so a home can never carry advertising.
 
 mod auswahl;
+mod lage;
 mod node;
 pub mod standort;
 #[cfg(test)]

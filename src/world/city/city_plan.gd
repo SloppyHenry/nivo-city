@@ -79,7 +79,8 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 	out.kit = Forecourts.keep_off(out.kit, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
 	out.ground = CityGround.plan(basis.graph, basis.plan, basis.blocks(), b)
-	HouseStand.of(basis.plan).settle_all(b)  # last: both versions have the same outline
+	# last: both versions have the same outline
+	HouseStand.of(basis.plan, HouseStand.field_of(plan_path)).settle_all(b)
 	PlanBasis.finish()
 	return out
 

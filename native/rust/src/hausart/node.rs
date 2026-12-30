@@ -4,6 +4,7 @@ use godot::prelude::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use super::lage::{Rund, Wasser};
 use super::standort::{Klasse, Strassen, Wand, fassung, hat_wohnfassung, stamm};
 use super::{MAX_TEXT, MAX_TEXT_SEITLICH, Wunsch, art, geschaefte, haus, pruefen};
 
@@ -76,13 +77,43 @@ pub struct HousePlaceNative {
 
 #[godot_api]
 impl HousePlaceNative {
-    /// Street of `class` (`StreetGraph.Class`) along `line` (xz).
+    /// Street `name` of `class` (`StreetGraph.Class`) along `line` (xz).
     #[func]
-    fn add_street(&mut self, class: i32, line: PackedVector2Array) {
+    fn add_street(&mut self, class: i32, name: GString, line: PackedVector2Array) {
         if let Some(k) = Klasse::aus(class) {
             let linie: Vec<[f32; 2]> = line.as_slice().iter().map(|p| [p.x, p.y]).collect();
-            self.strassen.dazu(k, &linie);
+            self.strassen.dazu(k, &name.to_string(), &linie);
         }
+    }
+
+    /// Drawn square or roundabout.
+    #[func]
+    fn add_square(&mut self, center: Vector2, radius: f32) {
+        self.strassen.plaetze.push(Rund {
+            mitte: [center.x, center.y],
+            radius,
+        });
+    }
+
+    /// Water of the map: `cells` (1 = water) in rows of `cols`, `rivers` as five floats per
+    /// point (x, z, width, depth, level).
+    #[func]
+    fn set_water(
+        &mut self,
+        cells: PackedByteArray,
+        cols: i32,
+        origin: Vector2,
+        cell: f32,
+        rivers: Array<PackedFloat32Array>,
+    ) {
+        let breite = usize::try_from(cols).unwrap_or(0);
+        let mut wasser = Wasser::neu(cells.as_slice(), breite, [origin.x, origin.y], cell);
+        for r in rivers.iter_shared() {
+            let punkte = r.as_slice().as_chunks::<5>().0.iter();
+            let punkte = punkte.map(|p| [p[0], p[1], p[2]]);
+            wasser.fluss(&punkte.collect::<Vec<_>>());
+        }
+        self.strassen.wasser = wasser;
     }
 
     /// Model that stands for the map entry `model` at `place`; `ground` = its rectangle (local
@@ -109,7 +140,8 @@ impl HousePlaceNative {
             let links = wand(von.x, mitte.y, Vector3::LEFT);
             let rechts = wand(bis.x, mitte.y, Vector3::RIGHT);
             let vorn = wand(mitte.x, von.y, Vector3::FORWARD);
-            self.strassen.laden(vorn, [links, rechts])
+            let hinten = wand(mitte.x, bis.y, Vector3::BACK);
+            self.strassen.laden(vorn, [links, rechts], hinten)
         };
         GString::from(&fassung(&model.to_string(), &wunsch, laden))
     }
