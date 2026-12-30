@@ -89,3 +89,28 @@ fn the_starter_spilunke_is_a_low_bude() {
     let g = gesamt(&st, 0);
     assert!((15..45).contains(&g), "starter value {g}");
 }
+
+#[test]
+fn the_piece_of_a_goal_comes_into_a_full_storage_too() {
+    use crate::leben::moebel_lager as lager;
+    let mut w = leer();
+    let full = w.lager.entry("a".to_string()).or_default();
+    for i in 0..lager::MAX_POSTEN {
+        lager::einlagern_vom_umzug(full, &format!("piece_{i}"), "standard", 1);
+    }
+    setzen(&mut w, "sofa_luxus_lounge", 1.5, 1.5);
+    setzen(&mut w, "stehlampe_bogen", -0.5, 1.5);
+    let r = setzen(&mut w, "pflanze_ficus", 0.8, -1.5);
+    assert!(
+        r.ziele.iter().any(|z| z["id"] == "gemuetlich"),
+        "{:?}",
+        r.ziele
+    );
+    assert_eq!(lager::bestand(&r.lager, "lampe_planeten_mobile"), 1);
+    let back = einrichtung::lesen(&json!(w));
+    assert_eq!(
+        lager::bestand(&back.lager["a"], "lampe_planeten_mobile"),
+        1,
+        "stored"
+    );
+}

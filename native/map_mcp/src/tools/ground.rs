@@ -4,6 +4,7 @@ use super::*;
 use crate::brush::{self, Brush};
 use crate::catalog;
 use crate::geo;
+use crate::height_file::HeightFile;
 use crate::sculpt;
 use crate::water::river;
 
@@ -28,6 +29,19 @@ pub fn specs() -> Vec<Value> {
                 "terrassen": p_num("Terraces 0-1."), "erosion": p_num("Erosion 0-1.5."),
             }),
             &["map"],
+        ),
+        spec(
+            "terrain_from_file",
+            "Replace the whole terrain by a height field from a file in the folder of the map (below the maps folder). The file is raw: little-endian 32-bit floats in m, row by row from north to south, each row from west to east. The first sample lies at (x0, z0), the next ones 'step' m apart; between samples the height is interpolated, outside the field its edge continues. Heights are limited to -8..300 m. Ground below -0.4 m becomes sea water, former rivers and lakes are removed. Heights under existing streets and houses are kept.",
+            json!({
+                "map": p_map(),
+                "file": p_str("File name without folders, e.g. gelaende.f32."),
+                "x0": p_num("x of the first sample."), "z0": p_num("z of the first sample."),
+                "step": p_num("Distance of the samples in m (1-100)."),
+                "cols": {"type": "integer", "minimum": 2, "description": "Samples per row."},
+                "rows": {"type": "integer", "minimum": 2, "description": "Number of rows."},
+            }),
+            &["map", "file", "x0", "z0", "step", "cols", "rows"],
         ),
         spec(
             "terrain_brush",
@@ -75,7 +89,12 @@ pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
         Err(e) => {
             return matches!(
                 name,
-                "terrain_generate" | "terrain_brush" | "water_sea" | "water_river" | "water_lake"
+                "terrain_generate"
+                    | "terrain_from_file"
+                    | "terrain_brush"
+                    | "water_sea"
+                    | "water_river"
+                    | "water_lake"
             )
             .then_some(Err(e));
         }
@@ -88,12 +107,30 @@ pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
             }
             s.edit(&id, |m| sculpt::generate(m, &d)).and_then(text)
         }
+        "terrain_from_file" => from_file(s, &id, a),
         "terrain_brush" => brush(s, &id, a),
         "water_sea" => sea(s, &id, a),
         "water_river" => river_add(s, &id, a),
         "water_lake" => lake(s, &id, a),
         _ => return None,
     })
+}
+
+fn from_file(s: &mut Session, id: &str, a: &Value) -> Out {
+    let name = self::s(a, "file")?;
+    let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.');
+    if name.is_empty() || name.starts_with('.') || !name.chars().all(plain) {
+        return Err("file: a plain file name in the folder of the map".into());
+    }
+    let size = |k: &str| a.get(k).and_then(Value::as_u64).unwrap_or(0) as usize;
+    let path = s.cfg.user_dir(id)?.join(name);
+    let field = HeightFile::read(
+        &path,
+        [f(a, "x0")?, f(a, "z0")?],
+        f(a, "step")?,
+        [size("cols"), size("rows")],
+    )?;
+    s.edit(id, |m| field.apply(m)).and_then(text)
 }
 
 fn brush(s: &mut Session, id: &str, a: &Value) -> Out {

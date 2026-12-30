@@ -17,9 +17,13 @@ func start() -> void:
 	var show := _use.life.get_parent().get_node("Lichtshow") as LightShow
 	var play := world.get_node("Pult") as StagePlay
 	for v: NightVenues.Venue in _use.venues.list:
-		if _has_lamps(v.model):
+		if _has_desk(v):
 			await _desk(v, show, play, world.get_node("Saalklang") as HallSound)
 	print("PULT ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
+
+
+func _has_desk(v: NightVenues.Venue) -> bool:
+	return v.stands.any(func(s: Dictionary) -> bool: return s["art"] == "dj" and s["innen"])
 
 
 func _desk(v: NightVenues.Venue, show: LightShow, play: StagePlay, sound: HallSound) -> void:

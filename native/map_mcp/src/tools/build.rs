@@ -26,7 +26,8 @@ pub fn specs() -> Vec<Value> {
                 "points": p_points("Polyline [[x, z], ...], at least 2 points; put a point every 20-50 m on curves."),
                 "class": p_enum("Street class (see catalog street_classes; default GRID). Paths: FOOTPATH, GRAVEL, FOREST with kind parkweg.", &cls),
                 "kind": p_enum("strasse (default), parkweg (foot/gravel/forest path), gleis (rail).", &["strasse", "parkweg", "gleis"]),
-                "name": p_str("Street name (shown in the game)."),
+                "name": p_str("German street name (shown in the game)."),
+                "name_en": p_str("English street name (optional)."),
                 "bauart": p_enum("Default auto. bruecke/tunnel force the whole street (exception, no junctions on the way).", &["auto", "bruecke", "tunnel"]),
                 "heights": {"type": "array", "items": {"type": ["number", "null"]}, "description": "One entry per point: height in m above (+) or below (-) the terrain, -16 to 24; 0 = on the ground, null = only a point of the course (e.g. in a curve), the street runs evenly past it."},
             }),
@@ -66,7 +67,7 @@ pub fn call(s: &mut Session, name: &str, a: &Value) -> Option<Out> {
     })
 }
 
-fn street(a: &Value, pts: Vec<P>, class: &str, name: String) -> Result<NewStreet, String> {
+pub fn street(a: &Value, pts: Vec<P>, class: &str, name: String) -> Result<NewStreet, String> {
     let kind = s_or(a, "kind", "strasse").to_string();
     if !matches!(kind.as_str(), "strasse" | "parkweg" | "gleis") {
         return Err(format!("kind {kind}: strasse, parkweg or gleis"));
@@ -90,11 +91,16 @@ fn street(a: &Value, pts: Vec<P>, class: &str, name: String) -> Result<NewStreet
     if name.chars().count() > 200 {
         return Err("name: at most 200 characters".into());
     }
+    let name_en = s_or(a, "name_en", "").trim().to_string();
+    if name_en.chars().count() > 200 {
+        return Err("name_en: at most 200 characters".into());
+    }
     Ok(NewStreet {
         pts,
         class: class.into(),
         kind,
         name,
+        name_en,
         bauart,
         rel,
     })
@@ -122,7 +128,7 @@ fn heights(a: &Value, n: usize) -> Result<Vec<Option<f32>>, String> {
         .collect()
 }
 
-fn added(r: &Added) -> Value {
+pub fn added(r: &Added) -> Value {
     let m = |v: f32| f64::from(v).round();
     json!({"segments": r.segments, "new_nodes": r.nodes, "junctions": r.junctions,
         "passes_over_or_under": r.over,

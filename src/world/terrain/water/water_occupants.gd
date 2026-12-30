@@ -10,8 +10,10 @@ signal left(body: Object, pos: Vector3)
 ## [param body] went under ([param under] true) or came up again.
 signal dived(body: Object, under: bool, pos: Vector3)
 
-## A report older than this (ms) counts as out of the water (the owner was freed or stopped).
-const STALE_MS := 500
+## A report older than this many physics steps counts as out of the water (the owner was freed or
+## stopped). Not by the clock: when one picture takes long, nobody can report meanwhile, and the
+## water would stand in the boats.
+const STALE_STEPS := 30
 
 
 ## One body in the water.
@@ -25,7 +27,7 @@ class Entry:
 	## Water level at the body.
 	var level := 0.0
 	var under := false
-	var seen_ms := 0
+	var seen_step := 0
 
 
 ## Instance id -> [Entry].
@@ -56,16 +58,16 @@ func report(
 	e.immersion = immersion
 	e.level = level
 	e.under = under
-	e.seen_ms = Time.get_ticks_msec()
+	e.seen_step = Engine.get_physics_frames()
 
 
 ## The bodies in the water now (reports of freed or silent owners drop out).
 func entries() -> Array[Entry]:
 	var out: Array[Entry] = []
-	var now := Time.get_ticks_msec()
+	var now := Engine.get_physics_frames()
 	for id: int in _list.keys():
 		var e: Entry = _list[id]
-		if not is_instance_valid(e.body) or now - e.seen_ms > STALE_MS:
+		if not is_instance_valid(e.body) or now - e.seen_step > STALE_STEPS:
 			_list.erase(id)
 			continue
 		out.append(e)

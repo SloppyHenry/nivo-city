@@ -1,0 +1,117 @@
+{
+ "small": 26,
+ "layers": [
+  {
+   "name": "ziegel",
+   "depth": 0.03
+  },
+  {
+   "name": "klinker",
+   "depth": 0.03
+  },
+  {
+   "name": "putz_glatt",
+   "depth": 0.0
+  },
+  {
+   "name": "rauputz",
+   "depth": 0.0
+  },
+  {
+   "name": "sandsteinquader",
+   "depth": 0.04
+  },
+  {
+   "name": "tuffstein",
+   "depth": 0.04
+  },
+  {
+   "name": "bruchstein",
+   "depth": 0.05
+  },
+  {
+   "name": "basalt",
+   "depth": 0.04
+  },
+  {
+   "name": "sichtbeton",
+   "depth": 0.0
+  },
+  {
+   "name": "betonplatten",
+   "depth": 0.02
+  },
+  {
+   "name": "metallpaneel",
+   "depth": 0.02
+  },
+  {
+   "name": "trapezblech",
+   "depth": 0.04
+  },
+  {
+   "name": "wellblech_rost",
+   "depth": 0.04
+  },
+  {
+   "name": "holzverschalung",
+   "depth": 0.025
+  },
+  {
+   "name": "holzschindeln",
+   "depth": 0.03
+  },
+  {
+   "name": "granitsockel",
+   "depth": 0.03
+  },
+  {
+   "name": "natursteinsockel",
+   "depth": 0.04
+  },
+  {
+   "name": "hofpflaster",
+   "depth": 0.02
+  },
+  {
+   "name": "gehwegplatten",
+   "depth": 0.015
+  },
+  {
+   "name": "biberschwanz",
+   "depth": 0.04
+  },
+  {
+   "name": "dachpfannen",
+   "depth": 0.05
+  },
+  {
+   "name": "schiefer",
+   "depth": 0.025
+  },
+  {
+   "name": "stehfalz",
+   "depth": 0.04
+  },
+  {
+   "name": "kupfer",
+   "depth": 0.02
+  },
+  {
+   "name": "kies",
+   "depth": 0.0
+  },
+  {
+   "name": "bitumen",
+   "depth": 0.0
+  },
+  {
+   "name": "ziegel_alt",
+   "depth": 0.03
+  },
+  {
+   "name": "putz_alt",
+   "depth": 0.0
+  }
+ ]
+}

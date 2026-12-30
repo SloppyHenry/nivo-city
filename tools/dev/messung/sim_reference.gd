@@ -2,6 +2,8 @@ extends SceneTree
 ## Schreibt den Referenzlauf der Stadtsimulation ([TestSimTrace]) nach
 ## tests/data/sim_reference.json. Nur neu erzeugen, wenn sich das Verhalten absichtlich ändert.
 ## Aufruf: godot --headless --path . -s res://tools/dev/messung/sim_reference.gd
+## Mit leerem Benutzerordner aufrufen wie tools/check.sh (Mac: HOME, Linux: XDG_DATA_HOME auf
+## einen neuen Ordner), sonst zählen die eigenen Spieleinstellungen (Zahl der Autos) mit.
 
 
 func _process(_delta: float) -> bool:

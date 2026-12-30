@@ -8,10 +8,13 @@ const STEP := 0.25
 const RETRY_SECONDS := 10.0
 const MAX_TRIES := 6
 const NOTE_SECONDS := 6.0
+## Above the feet (m): surely in the hall and not in the floor below it.
+const SEAT_MIDDLE := 0.5
 const MISSING_TEXT := "Kino: Filme laufen auf diesem Gerät noch nicht, du siehst das Standbild"
 
 var places := CinemaPlaces.new()
 var film := CinemaFilm.new()
+var light := CinemaLight.new()
 var _client: GameClient
 var _modes: PlayerModeSwitch
 var _city: CityBuildings
@@ -34,6 +37,9 @@ static func attach(world: Node, client: GameClient) -> CinemaVisit:
 	visit.setup(client, world.get_node("PlayerModeSwitch") as PlayerModeSwitch, city)
 	world.add_child(visit)
 	scene.add_child(visit.film)
+	var use := world.get_node_or_null("NachtNutzen") as NightUse
+	if use != null:
+		use.placed.connect(visit.face_screen)
 	world.get_node("Hud").add_child(visit._note)
 	return visit
 
@@ -50,6 +56,8 @@ func setup(client: GameClient, modes: PlayerModeSwitch, city: CityBuildings) -> 
 func _process(delta: float) -> void:
 	_until -= delta
 	_retry -= delta
+	var hall := _hall.id if _hall != null else ""
+	light.update(get_tree(), hall, _client.state.cinema, film.is_running(), delta)
 	if _until > 0.0:
 		return
 	_until = STEP
@@ -76,6 +84,15 @@ func go_to(hall: CinemaPlaces.Hall) -> void:
 		_tries += 1
 		_retry = RETRY_SECONDS
 		_send({"aktion": "betreten", "gebaeude": hall.building, "saal": hall.id})
+
+
+## The figure has sat down at [param at]: the view turns to the screen of the hall.
+func face_screen(at: Vector3) -> void:
+	var hall := places.hall_at(at + Vector3.UP * SEAT_MIDDLE)
+	if hall == null or _modes == null or _modes.avatar == null:
+		return
+	var eyes := at + Vector3.UP * OrbitCamera.PIVOT_HEIGHT
+	_modes.avatar.camera.turn_to(eyes, hall.transform * hall.center)
 
 
 func show_state(state: ClientState) -> void:

@@ -21,7 +21,7 @@ static func share(core: ServerCore, placements: Array[GlbPlacement]) -> void:
 	var sites := ParkingSites.of(core)
 	if sites == null:
 		return
-	sites.place(placements)
+	sites.place(ParkingGround.lifted(placements, CityBuildings.PLAN))
 	settle_in(core, sites)
 
 

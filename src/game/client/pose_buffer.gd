@@ -22,9 +22,9 @@ const SPEED_TIME_MIN := 0.7
 
 ## Entries {t: float, pos: Vector2, yaw: float}, oldest first.
 var _samples: Array[Dictionary] = []
-## What [method follow] showed last {pos, yaw} and for which time.
+## The time [method follow] showed last, and what {pos, yaw}.
+var shown_at := 0.0
 var _shown: Dictionary = {}
-var _shown_at := 0.0
 
 
 func add(time: float, pos: Vector2, yaw: float) -> void:
@@ -39,6 +39,14 @@ func add(time: float, pos: Vector2, yaw: float) -> void:
 	_samples.append({"t": time, "pos": pos, "yaw": yaw})
 	while _samples.size() > KEEP:
 		_samples.pop_front()
+
+
+## The reports count from another origin now, [param by] further (next car of a train).
+func shift(by: Vector2) -> void:
+	for s: Dictionary in _samples:
+		s["pos"] = (s["pos"] as Vector2) + by
+	if not _shown.is_empty():
+		_shown["pos"] = (_shown["pos"] as Vector2) + by
 
 
 func is_empty() -> bool:
@@ -58,8 +66,8 @@ func follow(time: float) -> Dictionary:
 	if target.is_empty():
 		return {}
 	var speed := _speed()
-	var step := (speed * CATCH_UP + CATCH_UP_EXTRA) * maxf(time - _shown_at, 0.0)
-	_shown_at = time
+	var step := (speed * CATCH_UP + CATCH_UP_EXTRA) * maxf(time - shown_at, 0.0)
+	shown_at = time
 	if not _shown.is_empty():
 		var way := (_shown["pos"] as Vector2).distance_to(target["pos"])
 		if way > step and way <= maxf(PUT_DISTANCE, speed * PUT_TIME):

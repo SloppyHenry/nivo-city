@@ -20,7 +20,8 @@ static func changed() -> bool:
 	return WaterQuery.has_city_water()
 
 
-## Tile [param arrays] ([TerrainTileMesher.build]) with the points under city water lowered;
+## Tile [param arrays] ([TerrainTileMesher.build]) with the points under city water lowered,
+## those right behind a quay too (else a slanted triangle would stand in the water);
 ## the same arrays unchanged without city water.
 static func apply(f: HeightField, arrays: Array) -> Array:
 	if arrays.is_empty() or not WaterQuery.has_city_water():
@@ -32,13 +33,21 @@ static func apply(f: HeightField, arrays: Array) -> Array:
 	var beds := _city_beds(f, verts, side)
 	if beds.is_empty():
 		return arrays
+	var harbours := f.waters.harbours
+	var last := verts[verts.size() - 1] - verts[0]
+	var port := harbours.touches(Rect2(verts[0].x, verts[0].z, last.x, last.z).grow(1.0))
 	var out_v := verts.duplicate()
 	var norms: PackedVector3Array = (arrays[1] as PackedVector3Array).duplicate()
 	for i: int in verts.size():
 		var c := (i / side + 1) * (side + 2) + i % side + 1
-		if is_nan(beds[c]):
+		var bed := beds[c]
+		if port:
+			var depth := harbours.depth_near(Vector2(verts[i].x, verts[i].z))
+			if not is_nan(depth):
+				bed = WorldGround.Y_WATER - depth
+		if is_nan(bed):
 			continue
-		out_v[i].y = minf(verts[i].y, beds[c] - RESERVE)
+		out_v[i].y = minf(verts[i].y, bed - RESERVE)
 		norms[i] = Vector3.UP
 	var out := arrays.duplicate()
 	out[0] = out_v
@@ -56,16 +65,15 @@ static func _city_beds(f: HeightField, verts: PackedVector3Array, side: int) -> 
 	pts.resize(w * w)
 	for i: int in pts.size():
 		pts[i] = corner + Vector2(i % w, i / w) * step
-	var s := WaterQuery.at_many(pts)
-	var beds := PackedFloat32Array()
-	beds.resize(pts.size())
+	var beds := WaterQuery.city_beds(WaterQuery.at_many(pts))
 	var any := false
-	for i: int in pts.size():
-		var ws := WaterSample.from_packed(s, i * WaterQuery.STRIDE)
-		var city := ws.wet() and absf(ws.level - WorldGround.Y_WATER) < 0.001
-		city = city and not _map_water(f, pts[i])
-		beds[i] = ws.bed if city else NAN
-		any = any or city
+	for i: int in beds.size():
+		if is_nan(beds[i]):
+			continue
+		if _map_water(f, pts[i]):
+			beds[i] = NAN
+		else:
+			any = true
 	return beds if any else PackedFloat32Array()
 
 

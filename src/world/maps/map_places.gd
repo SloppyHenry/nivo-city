@@ -1,12 +1,13 @@
 class_name MapPlaces
 extends RefCounted
 ## Special places of a map ([member MapData.places], key `orte`): point marks {art, name, x, z}
+## (a boat berth `liegeplatz` also has the bow's direction `richtung` in degrees, [BoatBerths])
 ## and area marks {art, name, punkte [[x, z] ...], richtung}. Query API for the game:
 ## [method of_kind] and [method blocked_at]. Inside a no-go area (`sperrzone`) nothing is placed
 ## automatically (district filler, greenery) and no AI drives or walks.
 
 const KINDS: Array[String] = [
-	"mission", "laden", "parkplatz", "tankstelle", "sperrzone", "aussicht"
+	"mission", "laden", "parkplatz", "tankstelle", "sperrzone", "aussicht", "liegeplatz"
 ]
 const LABELS := {
 	"mission": "Missionspunkt",
@@ -15,10 +16,12 @@ const LABELS := {
 	"tankstelle": "Tankstelle",
 	"sperrzone": "Sperrzone",
 	"aussicht": "Aussichtspunkt",
+	"liegeplatz": "Bootsliegeplatz",
 }
 ## Kinds that are areas; the others are points.
 const AREA_KINDS: Array[String] = ["parkplatz", "sperrzone"]
 const BLOCKED := "sperrzone"
+const BERTH := "liegeplatz"
 const MAX_PLACES := 5000
 
 
@@ -66,6 +69,22 @@ static func blocked_areas(map: MapData) -> Array[PackedVector2Array]:
 			if poly.size() >= 3:
 				out.append(poly)
 	return out
+
+
+## Like [method blocked_areas] for the map behind [param plan_path].
+static func blocked_on(plan_path: String) -> Array[PackedVector2Array]:
+	return blocked_areas(MapSource.map_for(plan_path))
+
+
+## [param list] without what the plan of [param plan_path] put into no-go areas.
+static func keep_off(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPlacement]:
+	var areas := blocked_on(plan_path)
+	if areas.is_empty():
+		return list
+	return list.filter(
+		func(p: GlbPlacement) -> bool:
+			return not in_any(areas, Vector2(p.transform.origin.x, p.transform.origin.z))
+	)
 
 
 ## True if [param p] lies in a no-go area of [param map].

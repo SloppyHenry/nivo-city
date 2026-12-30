@@ -142,27 +142,50 @@ fn erzeugt(rect: [f64; 4], umriss: [f64; 4], (etagen, etage): (usize, usize)) ->
         .collect()
 }
 
+/// Rooms on the hallway that belong to nobody's home.
+const GEMEINSAM: [&str; 3] = ["flur", "treppenhaus", "lager"];
+/// The hallway and a room of a unit share a wall: gap and least length (m).
+const WANDSTAERKE: f64 = 0.6;
+const WAND_MIN: f64 = 0.7;
+/// A niche of a room counts less than its real walls.
+const NISCHE: f64 = 0.5;
+
+/// Length of the wall between hallway `flur` and room `r`, and the direction through it.
+/// `quer`: a wall at the side of the hallway (x), else front or back (z).
+fn wand(flur: [f64; 4], raum: &Raum, quer: bool) -> Option<(f64, [f64; 2])> {
+    let r = raum.rect;
+    let (tief, lang) = if quer { (0, 1) } else { (1, 0) };
+    let rein = if (r[tief + 2] - flur[tief]).abs() < WANDSTAERKE {
+        -1.0
+    } else if (r[tief] - flur[tief + 2]).abs() < WANDSTAERKE {
+        1.0
+    } else {
+        return None;
+    };
+    let laenge = r[lang + 2].min(flur[lang + 2]) - r[lang].max(flur[lang]);
+    let richtung = if quer { [rein, 0.0] } else { [0.0, rein] };
+    let zaehlt = if raum.nische { NISCHE } else { 1.0 };
+    (laenge >= WAND_MIN).then_some((laenge * zaehlt, richtung))
+}
+
 /// Homes of an authored storey: like `HomeDoors.unit_doors`, every unit is entered from the
 /// hallway its rooms share the longest wall with; numbered by name.
 fn gebaute(haus: &Haus, etage: usize) -> Vec<Einheit> {
     let hier: Vec<&Raum> = haus.raeume.iter().filter(|r| r.etage == etage).collect();
-    let mut beste: BTreeMap<&str, (f64, f64)> = BTreeMap::new();
+    let mut beste: BTreeMap<&str, (f64, [f64; 2])> = BTreeMap::new();
     for flur in hier.iter().filter(|r| r.typ == "flur") {
         for r in hier
             .iter()
-            .filter(|r| r.typ != "flur" && !r.einheit.is_empty())
+            .filter(|r| !GEMEINSAM.contains(&r.typ.as_str()) && !r.einheit.is_empty())
         {
-            let rein = if (r.rect[3] - flur.rect[1]).abs() < 0.6 {
-                -1.0
-            } else if (r.rect[1] - flur.rect[3]).abs() < 0.6 {
-                1.0
-            } else {
-                continue;
-            };
-            let wand = r.rect[2].min(flur.rect[2]) - r.rect[0].max(flur.rect[0]);
-            let bisher = beste.get(r.einheit.as_str()).map_or(0.0, |b| b.0);
-            if wand >= 1.0 && wand > bisher {
-                beste.insert(&r.einheit, (wand, rein));
+            for (laenge, rein) in [false, true]
+                .into_iter()
+                .filter_map(|quer| wand(flur.rect, r, quer))
+            {
+                let bisher = beste.get(r.einheit.as_str()).map_or(0.0, |b| b.0);
+                if laenge > bisher {
+                    beste.insert(&r.einheit, (laenge, rein));
+                }
             }
         }
     }
@@ -174,7 +197,7 @@ fn gebaute(haus: &Haus, etage: usize) -> Vec<Einheit> {
             Some(Einheit {
                 nr: i as i64 + 1,
                 name: name.to_string(),
-                rein: [0.0, rein],
+                rein,
                 kasten: raeume.map(|r| r.rect).reduce(huelle)?,
             })
         })

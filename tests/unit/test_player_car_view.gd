@@ -46,3 +46,23 @@ func test_inside_view_sits_behind_wheel() -> void:
 	car.set_inside(false)
 	assert_true(car.camera.position.z < -5.0, "Außen: Kamera hinter dem Auto")
 	car.free()
+
+
+## Lights on the boot lid open with it; those of the body stay.
+func test_lights_on_the_boot_lid_move_with_it() -> void:
+	for typ: StringName in [&"car_jdm_coupe", &"emg_police_patrol", &"util_pickup_truck"]:
+		var car := Node3D.new()
+		var model := PlayerCarModel.new()
+		model.build(car, Color.WHITE, typ)
+		var lid: Node3D = null
+		for name: String in WorkshopStage.LIDS:
+			if lid == null:
+				lid = model.scene.find_child(name, true, false) as Node3D
+		assert_true(lid != null, "%s has a lid" % typ)
+		var groups := {"brake": model.brake_lights, "left": model._blink_l, "right": model._blink_r}
+		for kind: String in groups:
+			var parts: Array = groups[kind]
+			var on_lid := parts.filter(func(p: Node3D) -> bool: return lid.is_ancestor_of(p))
+			assert_eq(on_lid.size(), 1, "%s %s on the lid" % [typ, kind])
+			assert_eq(parts.size(), 2, "%s %s in all" % [typ, kind])
+		car.free()

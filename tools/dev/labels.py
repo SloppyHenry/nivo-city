@@ -3,9 +3,9 @@
 
 Labels, books and shop goods: one atlas and one material each for all models.
 
-The GLBs carry the UVs and an empty material ("vx_etiketten", "vx_buecher", "vx_waren"); the picture is not in
-them. This tool points that material of every GLB at assets/materials/labels.tres, books.tres or goods.tres (in
-its .import file) and copies the atlases from the Blender side, where bottles, cans, books and both
+The GLBs carry the UVs and an empty material ("vx_etiketten", "vx_buecher", "vx_waren", "vx_kleinkram"); the
+picture is not in them. This tool points that material of every GLB at assets/materials/labels.tres, books.tres,
+goods.tres or small_goods.tres (in its .import file) and copies the atlases from the Blender side, where bottles, cans, books and both
 atlases have their only source (blender-pipeline/bpipe/behaelter.py and buch.py).
 
 python3 tools/dev/labels.py [--blender <folder>]          write (run Godot's import afterwards)
@@ -37,11 +37,13 @@ SHARED = {
     "vx_etiketten": "res://assets/materials/labels.tres",
     "vx_buecher": "res://assets/materials/books.tres",
     "vx_waren": "res://assets/materials/goods.tres",
+    "vx_kleinkram": "res://assets/materials/small_goods.tres",
 }
 ATLASES = {
     REPO / "assets/textures/labels/atlas.png": DATA / "etiketten/atlas.png",
     REPO / "assets/textures/books/atlas.png": DATA / "buecher/atlas.png",
     REPO / "assets/textures/goods/atlas.png": DATA / "waren/atlas.png",
+    REPO / "assets/textures/small_goods/atlas.png": DATA / "kleinkram/atlas.png",
 }
 PICTURE = "vx_bild_"
 # The game itself puts the pictures of the evening on the LED walls (src/world/arena/band_wall.gd).
@@ -60,9 +62,20 @@ emission_energy_multiplier = %s
 emission_texture = ExtResource("1")
 texture_filter = 5
 """
+# Pictures of things without power or under dust: no light of their own.
+DULL = "ruine_"
 CUT_OUT = "transparency = 1\ncull_mode = 2\n"
-GLOW = {"neon_": 2.2, "wartenummer": 0.9, "quoten_": 0.9, "glas_": 0.7}
-GLOW |= {"leinwand_": 1.1, "kino_": 0.9, "flug_": 0.9, "radarbild": 0.9, "film_": 0.35}
+GLOW = {
+    "neon_": 2.2,
+    "wartenummer": 0.9,
+    "quoten_": 0.9,
+    "glas_": 0.7,
+    "schirm_": 0.9,
+    "slot_": 0.45,
+    "musikbox_": 0.8,
+    "flipper_kopf": 0.8,
+}
+GLOW |= {"leinwand_": 1.1, "kino_": 0.9, "flug_": 0.9, "radarbild": 0.9, "kw_anzeige_": 0.9, "kw_schirm_": 0.9, "kw_tafel_": 0.9, "film_": 0.35}
 BLOCK = re.compile(r"^_subresources=(\{.*?\})$(?=\n\w+/|\n*\Z)", re.M | re.S)
 
 
@@ -71,7 +84,7 @@ def shared(name: str) -> str | None:
     if name in SHARED:
         return SHARED[name]
     if surfaces.surface(name):
-        return surfaces.MATERIAL % surfaces.surface(name)
+        return surfaces.path(name)
     return PICTURES % name.removeprefix(PICTURE) if name.startswith(PICTURE) else None
 
 
@@ -111,6 +124,8 @@ def picture_material(name: str, write: bool) -> str | None:
     file.parent.mkdir(parents=True, exist_ok=True)
     glow = next((v for k, v in GLOW.items() if motif.startswith(k)), 0.12)
     text = PICTURE_MATERIAL % (picture, motif, glow)
+    if motif.startswith(DULL):
+        text = "".join(row for row in text.splitlines(True) if not row.startswith("emission_"))
     if motif.startswith("neon_"):
         text += CUT_OUT
     file.write_text(text, encoding="utf-8")
@@ -125,6 +140,9 @@ def link(glb: Path, names: list[str], write: bool) -> str | None:
             return problem
         if surfaces.surface(name) and not surfaces.installed(surfaces.surface(name)):
             return "surface %s is not in the game, run with --blender" % surfaces.surface(name)
+        problem = surfaces.tinted_material(name, write)
+        if problem:
+            return problem
     file = glb.with_name(glb.name + ".import")
     if not file.is_file():
         return "no .import yet, run the Godot import first"

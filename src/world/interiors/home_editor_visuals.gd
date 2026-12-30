@@ -46,6 +46,7 @@ func _ready() -> void:
 	_deny.stream = load(SoundPaths.UI_CLICK) as AudioStream
 	_deny.volume_db = SoundPaths.BUILD_DB
 	_deny.pitch_scale = 0.55
+	_deny.bus = &"SFX"
 	add_child(_deny)
 
 

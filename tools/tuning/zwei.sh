@@ -11,4 +11,4 @@ SERVER=../../tuning/zwei_server GAST=../../tuning/zwei_gast LONGEST="${LONGEST:-
 grep -hE "^NACHT|SCRIPT ERROR" -A1 "$OUT"/*.log | grep -v "^--" | sort -u
 good="$(grep -cE "^NACHT ok Ben" "$OUT/Ben.log")"
 bad="$(cat "$OUT"/*.log | grep -cE "NACHT FEHLER|SCRIPT ERROR")"
-[ "$good" = 4 ] && [ "$bad" = 0 ] && echo "TUNING ERGEBNIS ok" || echo "TUNING ERGEBNIS FEHLER ($good von 4, $bad Fehler)"
+[ "$good" = 6 ] && [ "$bad" = 0 ] && echo "TUNING ERGEBNIS ok" || echo "TUNING ERGEBNIS FEHLER ($good von 6, $bad Fehler)"

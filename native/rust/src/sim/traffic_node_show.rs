@@ -125,10 +125,27 @@ impl TrafficSimNative {
         }
     }
 
+    /// See [`RoadGrid::level_below`]; NAN too while the surface is still being filled.
+    #[func]
+    fn level_below(&self, at: Vector2, near: f64) -> f64 {
+        match self.sim.as_ref() {
+            Some(s) if !s.road.is_empty() => s.road.level_below(at.x as f64, at.y as f64, near),
+            _ => f64::NAN,
+        }
+    }
+
     /// Activity level per car: 0 within `full` m of `eye` or (on the ground) of one of `others`,
     /// else 1.
+    /// Also tells where the players are, so that no car vanishes beside them ([`super::jams`]).
     #[func]
-    fn grade(&self, eye: Vector3, others: PackedVector3Array, full: f32) -> PackedByteArray {
+    fn grade(&mut self, eye: Vector3, others: PackedVector3Array, full: f32) -> PackedByteArray {
+        if let Some(sim) = self.sim.as_mut() {
+            sim.jams.eye = eye.is_finite().then_some([eye.x, eye.z]);
+            sim.jams.others = others.as_slice().iter().map(|o| [o.x, o.z]).collect();
+            if sim.jams.eye.is_none() {
+                crate::sim::jams::watch_beside(sim);
+            }
+        }
         let close = |p: Vector3| {
             eye.distance_to(p) < full
                 || (others.as_slice().iter())
@@ -139,7 +156,8 @@ impl TrafficSimNative {
             .collect()
     }
 
-    /// Cars inside all camera `planes` do not jump (`LaneDriver.watched`).
+    /// Cars inside all camera `planes` or near another player do not jump
+    /// (`LaneDriver.watched`).
     #[func]
     fn watch(&mut self, planes: Array<Plane>) {
         let planes: Vec<Plane> = planes.iter_shared().collect();
@@ -148,7 +166,8 @@ impl TrafficSimNative {
         };
         for (d, c) in sim.drivers.iter_mut().zip(&self.show.cars) {
             let p = c.node.get_position();
-            d.watched = planes.iter().all(|k| k.normal.dot(p) <= k.d);
+            d.watched =
+                planes.iter().all(|k| k.normal.dot(p) <= k.d) || sim.jams.beside([p.x, p.z]);
         }
     }
 

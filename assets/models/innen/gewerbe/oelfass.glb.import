@@ -40,7 +40,25 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_2c6f7b__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2c6f7b__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2c6f7b__moebel_blech_lack.tres"
+},
+"vx_ebe6dc__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ebe6dc__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ebe6dc__moebel_blech_lack.tres"
+},
+"vx_kleinkram": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/small_goods.tres",
+"use_external/path": "res://assets/materials/small_goods.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

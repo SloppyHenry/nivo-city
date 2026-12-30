@@ -120,7 +120,8 @@ func _add(label: String, surf: StreetMesher.Surface, mat: Material) -> void:
 					bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					inst.add_child(bank)
 					SnowCapSwitch.add(bank),
-			SnowCaps.BANK
+			SnowCaps.BANK,
+			inst
 		)
 
 
@@ -128,7 +129,7 @@ func _flat(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = RoadTextures.ROUGHNESS
-	mat.next_pass = RoadTextures.snow_pass()
+	SnowLayer.put_on(mat)
 	return mat
 
 

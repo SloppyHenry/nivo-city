@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/surfaces/moebel_karton_albedo.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/surfaces/moebel_karton_normal.png" id="2"]
+
+[resource]
+resource_name = "vx_b49767__moebel_karton"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.88387, 0.74354, 0.51127, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.85
+normal_enabled = true
+normal_texture = ExtResource("2")
+texture_filter = 5

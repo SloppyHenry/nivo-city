@@ -1,14 +1,18 @@
 extends SceneTree
-## Renders a 96x96 3D preview image for every furniture model in
-## `assets/models/innen/moebel/` to `assets/textures/furniture_thumbs/`.
+## Renders a 96x96 3D preview image for every furniture model of homes, and for the catalog
+## pieces kept in the folders of other buildings, to `assets/textures/furniture_thumbs/`.
 ##   godot --path . -s res://tools/dev/bilder/furniture_thumbs.gd
 
 const SRC_DIRS: Array[String] = [
 	"res://assets/models/innen/wohnungsmoebel/",
 	"res://assets/models/innen/moebel/",
 ]
+const CATALOG := "res://native/rust/src/leben/wohnungsmoebel_katalog.json"
+const SHARED := "res://assets/models/innen/%s/%s.glb"
 const OUT_DIR := "res://assets/textures/furniture_thumbs/"
 const SIZE := 96
+## Lamps glow at most this much in the small pictures, else their shape drowns in white.
+const GLOW_MAX := 0.25
 
 var _view: SubViewport
 var _cam: Camera3D
@@ -57,23 +61,28 @@ func _run() -> void:
 	var fresh := OS.get_cmdline_user_args().has("--neu")
 	var made := 0
 	var seen := {}
-	for src: String in SRC_DIRS:
-		var dir := DirAccess.open(src)
-		if dir == null:
+	for path: String in _models():
+		var id := path.get_file().get_basename()
+		if seen.has(id):
 			continue
-		for f: String in dir.get_files():
-			if not f.ends_with(".glb"):
-				continue
-			var id := f.get_basename()
-			if seen.has(id):
-				continue
-			seen[id] = true
-			if not fresh and FileAccess.file_exists(OUT_DIR + id + ".png"):
-				continue
-			await _shoot(src + f, id)
-			made += 1
+		seen[id] = true
+		if not fresh and FileAccess.file_exists(OUT_DIR + id + ".png"):
+			continue
+		await _shoot(path, id)
+		made += 1
 	print("Möbel-Vorschaubilder: %d neu (%d gesamt)" % [made, seen.size()])
 	quit()
+
+
+static func _models() -> PackedStringArray:
+	var out := PackedStringArray()
+	for src: String in SRC_DIRS:
+		for f: String in DirAccess.get_files_at(src):
+			if f.ends_with(".glb"):
+				out.append(src + f)
+	for m: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(CATALOG)):
+		out.append(SHARED % [m["ordner"], m["id"]])
+	return out
 
 
 func _shoot(path: String, id: String) -> void:
@@ -88,6 +97,7 @@ func _shoot(path: String, id: String) -> void:
 	for child: Node in node.find_children("*_fern", "", true, false):
 		child.free()
 	_switch_off(node)
+	_dim(node)
 	_holder.add_child(node)
 	var box := _aabb_of(node)
 	var center := box.get_center()
@@ -107,6 +117,22 @@ static func _switch_off(node: Node3D) -> void:
 		var extras: Dictionary = n.get_meta("extras", {})
 		if not bool(extras.get("standard_an", true)) and str(extras.get("effekt", "")) != "licht":
 			(n as MeshInstance3D).visible = false
+
+
+static func _dim(node: Node3D) -> void:
+	for n: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		for i: int in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+			var mat := mi.get_active_material(i) as StandardMaterial3D
+			if mat == null or not mat.emission_enabled or mat.emission_texture != null:
+				continue
+			if mat.emission_energy_multiplier <= GLOW_MAX:
+				continue
+			mat = mat.duplicate() as StandardMaterial3D
+			mat.emission_energy_multiplier = GLOW_MAX
+			mat.albedo_color = mat.albedo_color.lerp(mat.emission, 0.5) * 0.8
+			mat.albedo_color.a = 1.0
+			mi.set_surface_override_material(i, mat)
 
 
 static func _aabb_of(root_node: Node3D) -> AABB:

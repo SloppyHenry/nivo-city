@@ -2,7 +2,8 @@ class_name HomeEditorLocate
 extends RefCounted
 ## Where a piece would go under the pointer: on the floor grid, flush to walls and to the
 ## edges and centres of neighbours (with guide lines), on a wall at usual heights, or on top
-## of a table, chest or shelf. Alt ([member HomeEditorCtx.free]) switches snapping off.
+## of a table, chest or shelf, or at the ceiling above the spot.
+## Alt ([member HomeEditorCtx.free]) switches snapping off.
 
 
 ## `{ok, pos: Vector3, rot: int, wand: String, auf: String, guides: Array}`;
@@ -57,7 +58,8 @@ static func floor_at(
 		)
 		pos = _inside(ctx, res["pos"] as Vector3, def, rot)
 		guides = res["guides"]
-	return {"ok": true, "pos": pos, "rot": rot, "wand": "", "auf": "", "guides": guides}
+	var out := {"ok": true, "pos": pos, "rot": rot, "wand": "", "auf": "", "guides": guides}
+	return HomeCeiling.lift(out, ctx.ceiling_y) if HomeCeiling.hangs(def) else out
 
 
 ## Floor footprints of the other pieces on the same layer.
@@ -70,7 +72,7 @@ static func _neighbors(ctx: HomeEditorCtx, def: Dictionary, ignore: Array) -> Ar
 			continue
 		var odef := ctx.def_of(str(o.get("teil", "")))
 		var olayer := str(odef.get("montage", "boden"))
-		if olayer == "wand" or (olayer == "teppich") != (layer == "teppich"):
+		if olayer == "wand" or (olayer != layer and [olayer, layer].has("teppich")):
 			continue
 		out.append(HomeEditorSnap.footprint(o, odef))
 	return out

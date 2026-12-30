@@ -5,6 +5,8 @@ extends RefCounted
 ## [GroundHeight].
 
 const RAIL := 0.08
+## Glow of the handrail: as the tubes on the houses; stronger, it blinds whoever stands next to it.
+const RAIL_ENERGY := 1.2
 ## Edge length (m) of a cell.
 const CELL := 60.0
 
@@ -103,5 +105,5 @@ static func _mat(c: Color, alpha: float, emit: bool) -> StandardMaterial3D:
 	if emit:
 		m.emission_enabled = true
 		m.emission = c
-		m.emission_energy_multiplier = NeonPalette.GLOW_ENERGY_DEFAULT
+		m.emission_energy_multiplier = RAIL_ENERGY
 	return m

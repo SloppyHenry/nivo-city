@@ -3,6 +3,9 @@
 //! The storage belongs to the player, not to an apartment (`Wohnungen::lager[spieler]`), and
 //! has no slots like the pocket inventory (`inventar.rs`): furniture is no pocket content.
 //! Entries are part id, colour and count; a missing storage reads as empty.
+//!
+//! The limits hold for what the player puts in. When the game itself clears out a home, all of it
+//! goes in ([`einlagern_vom_umzug`]); a storage beyond the limits only gets emptier.
 
 use serde::Serialize;
 use serde_json::Value;
@@ -13,6 +16,8 @@ use super::moebel_katalog as kat;
 pub const MAX_POSTEN: usize = 300;
 /// Most pieces of one entry.
 pub const MAX_ANZAHL: i64 = 99;
+/// A higher count in a save is damaged.
+const MAX_GELESEN: i64 = 100_000;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct LagerPosten {
@@ -59,6 +64,26 @@ pub fn legen(lager: &mut Lager, teil: &str, farbe: &str, n: i64) -> bool {
     true
 }
 
+/// Puts `n` pieces in whatever the limits say: the furniture of a home the game clears out (new
+/// rooms, a house that is gone) goes into the storage completely, never into money. So do the
+/// rewards of furnishing goals.
+pub fn einlagern_vom_umzug(lager: &mut Lager, teil: &str, farbe: &str, n: i64) {
+    if n < 1 {
+        return;
+    }
+    match lager
+        .iter_mut()
+        .find(|p| p.teil == teil && p.farbe == farbe)
+    {
+        Some(p) => p.anzahl = p.anzahl.saturating_add(n),
+        None => lager.push(LagerPosten {
+            teil: teil.to_string(),
+            farbe: farbe.to_string(),
+            anzahl: n,
+        }),
+    }
+}
+
 /// Takes one piece of `teil`, preferably in `farbe`; returns the colour it had.
 pub fn nehmen(lager: &mut Lager, teil: &str, farbe: &str) -> Option<String> {
     let idx = lager
@@ -91,7 +116,8 @@ fn abziehen(lager: &mut Lager, idx: usize, n: i64) -> Option<String> {
     Some(farbe)
 }
 
-/// Reads a stored storage; unknown parts, colours and broken entries are dropped.
+/// Reads a stored storage; unknown parts, colours and broken entries are dropped. What lies beyond
+/// the limits stays ([`einlagern_vom_umzug`]).
 pub fn lesen(v: Option<&Value>) -> Lager {
     let mut out = Lager::new();
     for item in v.and_then(Value::as_array).into_iter().flatten() {
@@ -102,7 +128,7 @@ pub fn lesen(v: Option<&Value>) -> Lager {
         let farbe = item.get("farbe").and_then(Value::as_str).unwrap_or("");
         let farbe = super::einrichtung::clean_farbe(Some(farbe));
         let n = super::einrichtung::as_i64(item.get("anzahl")).unwrap_or(0);
-        legen(&mut out, teil, &farbe, n.clamp(0, MAX_ANZAHL));
+        einlagern_vom_umzug(&mut out, teil, &farbe, n.min(MAX_GELESEN));
     }
     out
 }
@@ -133,6 +159,27 @@ mod tests {
         assert!(nehmen_genau(&mut l, "stuhl_billig", "standard", 1));
         assert!(l.is_empty());
         assert_eq!(nehmen(&mut l, "stuhl_billig", "standard"), None);
+    }
+
+    /// Clearing out a home fills the storage beyond its limits; it stays so when read again, one
+    /// takes out as always and puts in only below the limits.
+    #[test]
+    fn a_cleared_home_goes_in_beyond_the_limits() {
+        let mut l = Lager::new();
+        for i in 0..MAX_POSTEN {
+            assert!(legen(&mut l, "stuhl_billig", &format!("#{i:06x}"), 1));
+        }
+        assert!(!legen(&mut l, "sofa_solide", "standard", 1));
+        einlagern_vom_umzug(&mut l, "sofa_solide", "standard", MAX_ANZAHL + 1);
+        einlagern_vom_umzug(&mut l, "sofa_solide", "standard", 0);
+        assert_eq!(bestand(&l, "sofa_solide"), MAX_ANZAHL + 1);
+        assert_eq!(l.len(), MAX_POSTEN + 1);
+        assert_eq!(lesen(Some(&json!(l))), l, "reading takes nothing away");
+        assert!(!legen(&mut l, "sofa_solide", "standard", 1));
+        assert!(nehmen_genau(&mut l, "sofa_solide", "standard", 2));
+        assert!(legen(&mut l, "sofa_solide", "standard", 1));
+        assert!(!legen(&mut l, "sofa_solide", "standard", 1));
+        assert!(!legen(&mut l, "stuhl_holz", "standard", 1), "no new kind");
     }
 
     #[test]

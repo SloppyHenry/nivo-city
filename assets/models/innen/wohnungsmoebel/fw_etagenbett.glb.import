@@ -40,7 +40,35 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_1c2c4a__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_1c2c4a__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_1c2c4a__moebel_stoff_fein.tres"
+},
+"vx_262a34__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_262a34__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_262a34__moebel_blech_lack.tres"
+},
+"vx_8e181c__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8e181c__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8e181c__moebel_blech_lack.tres"
+},
+"vx_ebe6d8__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ebe6d8__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ebe6d8__moebel_stoff_fein.tres"
+},
+"vx_f2f4f8__moebel_stoff_fein": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_f2f4f8__moebel_stoff_fein.tres",
+"use_external/path": "res://assets/materials/furniture/vx_f2f4f8__moebel_stoff_fein.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

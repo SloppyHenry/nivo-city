@@ -11,6 +11,7 @@ void fragment() {
 	if (in_portal(wpos)) {
 		discard;
 	}
-	ALBEDO = terrain_albedo(COLOR, CAMERA_VISIBLE_LAYERS);
+	Ground g = terrain_ground(COLOR, length(VERTEX), CAMERA_VISIBLE_LAYERS);
+	ALBEDO = terrain_night(g, normalize(CAMERA_POSITION_WORLD - wpos));
 	ALPHA = opacity;
 }

@@ -42,20 +42,30 @@ fn a_picture_in_front_of_a_window_moves_aside() {
     assert_eq!(beim_betreten(&mut w, &key, &typ()), None, "only once");
 }
 
+/// More wide pieces than the walls take: the rest goes into the storage although it is full.
 #[test]
 fn nothing_gets_lost() {
-    let n = 40;
-    let (mut w, key, _) = verhaengt("bild_poster_neon", n);
+    let n = 60;
+    let wand = kat::katalog().iter().filter(|d| d.montage == "wand");
+    let breit = &wand
+        .filter(|d| !d.id.starts_with("vorhang") && d.hoehe < 1.5)
+        .max_by(|a, b| a.breite.total_cmp(&b.breite))
+        .expect("piece")
+        .id;
+    let (mut w, key, _) = verhaengt(breit, n);
+    let voll = lager::MAX_ANZAHL;
+    let mut l = Lager::new();
+    assert!(lager::legen(&mut l, breit, "standard", voll));
+    w.lager.insert("p1".into(), l);
     let da = w.eintraege[&key].moebel.len();
     let (raus, geld) = beim_betreten(&mut w, &key, &typ()).expect("moved");
     let haengt = w.eintraege[&key].moebel.len();
-    let liegt: i64 = w
-        .lager
-        .get("p1")
-        .map_or(0, |l| l.iter().map(|p| p.anzahl).sum());
-    let preis = kat::moebel_by_id("bild_poster_neon").expect("piece").preis;
     assert_eq!(haengt + raus, da);
-    assert_eq!(liegt * preis + geld, raus as i64 * preis);
+    assert!(raus > 0, "{breit}: not all find a wall");
+    let liegt = lager::bestand(&w.lager["p1"], breit);
+    assert_eq!((liegt, geld), (voll + raus as i64, 0));
+    let noch = super::super::einrichtung::lesen(&json!(w));
+    assert_eq!(noch.lager, w.lager, "still there when read again");
 }
 
 #[test]

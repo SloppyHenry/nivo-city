@@ -49,6 +49,7 @@ static func _poly(s: Dictionary, pos: Dictionary) -> StreetPlanData.Poly:
 	var p := StreetPlanData.Poly.new()
 	p.cls = -1 if s["kind"] == "gleis" else int(StreetPlanData.CLASS_NAMES.get(s["class"], -1))
 	p.name = str(s.get("name", ""))
+	p.name_en = str(s.get("name_en", ""))
 	p.forced = StreetKind.forced_of(s)
 	p.portal = TunnelPortal.style_of(s)
 	p.points.append(pos[int(s["a"])])
@@ -178,6 +179,8 @@ static func _segment(
 		"name": r.name,
 		"points": inner,
 	}
+	if not r.name_en.is_empty():
+		seg["name_en"] = r.name_en
 	StreetKind.set_forced(seg, r.forced)
 	TunnelPortal.set_style(seg, r.portal)
 	return seg

@@ -87,6 +87,9 @@ func test_a_bowling_lane_can_be_walked_on() -> void:
 			assert_true(not _blocked(boxes, 0.0, z), "%s: run-up and lane at %s" % [part, z])
 		for x: float in [-0.9, 0.0, 0.9]:
 			assert_true(not _blocked(boxes, x, 4.3), "%s: aisle across the lanes" % part)
+		for z: float in [5.8, 6.8]:
+			assert_true(not _blocked(boxes, 0.65, z), "%s: way in from behind" % part)
+		assert_true(_blocked(boxes, -0.5, 6.8), "back bench")
 	assert_eq(PieceBlocks.of("billardtisch").size(), 0)
 
 
@@ -134,6 +137,38 @@ func test_frames_show_the_picture_of_their_place() -> void:
 	assert_true(InteriorPiece._picture(frame, "deckel_acht").albedo_texture != null)
 
 
+## A piece the game lacks is left out without a word: a bakery would have no counter.
+func test_houses_list_only_pieces_the_game_has() -> void:
+	var missing := {}
+	var lists := 0
+	for dir: String in DirAccess.get_directories_at(BuildingAssets.MODELS_DIR):
+		for file: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + dir):
+			if file.get_extension() != "glb":
+				continue
+			var groups := HouseList.read(_root_extras(BuildingAssets.MODELS_DIR + dir + "/" + file))
+			lists += int(not groups.is_empty())
+			for g: Dictionary in groups:
+				if not InteriorPiece.exists(str(g["teil"])):
+					missing[dir + "/" + file.get_basename() + ": " + str(g["teil"])] = true
+	assert_true(lists > 0, "houses with a list: %d" % lists)
+	assert_eq(missing.keys(), [])
+
+
+## Extras of the node with the list, read from the glTF JSON only; {} if there is none.
+static func _root_extras(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_32() != 0x46546C67:
+		return {}
+	file.seek(12)
+	var text := file.get_buffer(file.get_32() + 4).slice(4).get_string_from_utf8()
+	if not text.contains(HouseList.EXTRA):
+		return {}
+	for n: Dictionary in (JSON.parse_string(text) as Dictionary).get("nodes", []):
+		if (n.get("extras", {}) as Dictionary).has(HouseList.EXTRA):
+			return n["extras"]
+	return {}
+
+
 func _hang_all(groups: Array, parent: Node3D, lights: Array) -> HouseFurniture:
 	var node := HouseFurniture.hang(groups, parent, lights)
 	var end := Time.get_ticks_msec() + 20000
@@ -163,3 +198,52 @@ func test_every_piece_of_the_game_is_prepared() -> void:
 			old.append(part)
 	assert_eq(", ".join(missing), "", "run tools/dev/innenraum/moebel_backen.gd")
 	assert_eq(", ".join(old), "", "run tools/dev/innenraum/moebel_backen.gd")
+
+
+func test_closed_large_pieces_hide_what_is_behind_them_while_they_are_drawn() -> void:
+	var piece := _board(1.0)
+	var hidden := PieceOccluder.corners(piece)
+	assert_eq(hidden.size(), 6, "both triangles of the board")
+	assert_eq(PieceOccluder.corners(_board(0.6)).size(), 0, "open shelves hide nothing")
+	var parent := Node3D.new()
+	var xfs: Array[Transform3D] = [Transform3D(Basis(), Vector3(5, 0, 0))]
+	var nodes := PieceOccluder.hang(hidden, piece.box, xfs, 60.0, parent)
+	assert_eq(nodes.size(), 1)
+	nodes[0].look(Vector3(5, 1, 50))
+	assert_true(nodes[0].visible)
+	nodes[0].look(Vector3(5, 1, 58))
+	assert_true(not nodes[0].visible, "the piece itself is about to vanish")
+	parent.free()
+
+
+## Board 2 m wide and high in bounds of that size, of which it closes [param share].
+func _board(share: float) -> InteriorPiece:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var w := 2.0 * share
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array(
+		[
+			Vector3.ZERO,
+			Vector3(w, 0, 0),
+			Vector3(w, 2, 0),
+			Vector3.ZERO,
+			Vector3(w, 2, 0),
+			Vector3(0, 2, 0)
+		]
+	)
+	var piece := InteriorPiece.new()
+	piece.near = ArrayMesh.new()
+	piece.near.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	piece.box = AABB(Vector3.ZERO, Vector3(2, 2, 0.1))
+	return piece
+
+
+func test_the_game_knows_what_its_pieces_hide() -> void:
+	var table := PieceHides.table()
+	assert_true(table.corners.size() > 0)
+	for part: String in table.corners:
+		if not InteriorPiece.exists(part):
+			continue
+		var piece := load(InteriorPiece.path(part)) as InteriorPiece
+		var hides := PieceOccluder.corners(piece)
+		assert_eq(table.of(part, piece), hides, "%s: moebel_backen.gd verdecker" % part)

@@ -34,6 +34,8 @@ static func max_speed(mode: int) -> float:
 			return AvatarController.RUN_SPEED
 		PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI:
 			return CarPhysics.MAX_SPEED
+		PlayerModeSwitch.Mode.BOOT:
+			return BoatPhysics.MAX_SPEED + BoatPhysics.MAX_FLOW
 		_:
 			return INF
 

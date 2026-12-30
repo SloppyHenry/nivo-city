@@ -38,6 +38,11 @@ func texel() -> float:
 	return meters / float(size)
 
 
+## The world point (x, z) in the middle of the field: its last focus.
+func middle() -> Vector2:
+	return origin + Vector2.ONE * meters * 0.5
+
+
 ## Moves the field so that [param focus] lies in its middle, snapped to whole texels.
 ## Returns true if it moved.
 func follow(focus: Vector2) -> bool:

@@ -23,6 +23,9 @@ var phone: Dictionary = {}
 ## Their place ([ServerPlace]); {} outdoors.
 var place: Dictionary = {}
 
+## Id of the player.
+var id := ""
+
 var _profile: Dictionary = {}
 var _color: Color
 ## Last place below the ground, in the car or in the world.
@@ -39,6 +42,7 @@ var _shown_plan: Dictionary = {}
 
 ## Without [param profile], [param player_id] decides the look so everyone sees the same.
 func setup(player_id: String, display_name: String, profile: Dictionary = {}) -> void:
+	id = player_id
 	var rng := RandomNumberGenerator.new()
 	rng.seed = player_id.hash()
 	_color = VehicleParts.random_color(rng)
@@ -81,8 +85,14 @@ func report(time: float, entry: Dictionary, metro: MetroWorld) -> void:
 		var p := MetroPlace.spot(now)
 		pos = Vector2(p.x, p.z)
 		yaw -= metro.yaw_at(now)
-	if _frame_of(now) != _frame_of(place):
+	var cars := MetroPlace.cars_between(place, now)
+	if cars != 0:  # walked through the bellows
+		buffer.shift(Vector2(0.0, cars * MetroRules.CAR))
+		_below.z += cars * MetroRules.CAR
+	elif _frame_of(now) != _frame_of(place):
 		buffer = PoseBuffer.new()
+	if MetroPlace.is_train(place) and not MetroPlace.is_train(now):
+		MetroUse.show_seated(body, false)
 	place = now
 	buffer.add(time, pos, yaw)
 
@@ -104,6 +114,7 @@ func advance_below(time: float, delta: float, metro: MetroWorld) -> void:
 	position = world["at"]
 	rotation = Vector3(0.0, world["yaw"], 0.0)
 	visible = true
+	MetroUse.show_seated(body, metro.is_seated(place, id))
 	body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 and moved < 1.0 else 0.0)
 
 
@@ -119,9 +130,12 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var pose := buffer.follow(time)
 	if pose.is_empty():
 		return
+	var boating := mode == PlayerModeSwitch.Mode.BOOT
 	var driving := mode in [PlayerModeSwitch.Mode.AUTO, PlayerModeSwitch.Mode.TAXI]
 	# After getting in or appearing there is no reference height: topmost surface.
 	var near := position.y if visible and car != null and car.visible else INF
+	if driving and not is_nan(water.reported_y):
+		near = water.reported_y  # the level of a car park
 	_show_car(driving)
 	body.phone.show_phone({} if driving else phone)
 	if car != null:
@@ -135,6 +149,10 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 		var tilt := CarPose.solve(road, at, yaw, near)
 		position.y = tilt.x
 		rotation = Vector3(tilt.y, yaw, tilt.z)
+	body.motion.set_sitting(boating)
+	if boating:  # [BoatFleet] puts the figure at the helm
+		visible = true
+		return
 	if not driving:
 		position.y = water.height(position, delta, road)
 	var moved := position.distance_to(before) if visible else 0.0

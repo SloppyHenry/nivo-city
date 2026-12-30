@@ -2,9 +2,9 @@ class_name BuildingAssets
 extends RefCounted
 ## City building GLBs: footprint, top attachment and LOD meshes per
 ## model ("group/model" under `res://assets/models/`). Near mesh without
-## `_innen`/`_fern` (non-emissive materials merged), far mesh from
-## `_fern` or – if missing (high-rises, civic buildings) – a dark box of the
-## model AABB. Loads every GLB once and caches it.
+## `_innen`/`_fern` (non-emissive materials merged), far mesh from `_fern`
+## or – if missing (high-rises, civic buildings) – a dark box of the model
+## AABB. Loads every GLB once and caches it.
 
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props, subway): no catalog, no far stage and no plan.
@@ -16,12 +16,11 @@ const FIGURE_GROUPS: Array[String] = [
 	"pommesbude",
 	"strassenkehren",
 	"ubahn",
-	"waren",
+	"waren"
 ]
 ## Near stage without `lod_json.fern_ab_m` up to here (m).
 const DEFAULT_FERN_AB := 220.0
-## Entrance door leaves: not merged into the near mesh; [EntranceDoors] shows them
-## separately and slides them open when the figure comes close.
+## Entrance door leaves, not in the near mesh: [EntranceDoors] slides them open near the figure.
 const LEAVES: PackedStringArray = [
 	"_tuer_eingang_l",
 	"_tuer_eingang_r",
@@ -34,23 +33,40 @@ const LEAVES: PackedStringArray = [
 	"_tuer_lokal",
 	"_tuer_lokal_l",
 	"_tuer_lokal_r",
+	"_tuer_treppenhaus_l",
+	"_tuer_treppenhaus_r",
+	"_nivo_tuer_laden_l",
+	"_nivo_tuer_laden_r",
+	"_eingang_links_l",
+	"_eingang_links_r",
+	"_eingang_rechts_l",
+	"_eingang_rechts_r",
 ]
-## `_schnee`: seasonal layer; `_moebel`: furniture of the rooms, only drawn inside.
-const SKIP: PackedStringArray = ["_innen", "_moebel", "_fern", MITTE, "_schnee"]
-## Window light of the near stage: name part, emission strength (as bright as the far texture).
-const WINDOW_LIGHT := "glaslicht"
-const WINDOW_ENERGY := 0.8
+## Of the car park of the airport: booms ([ParkingBoom] shows them) and staircase doors, always open.
+const LEFT_OPEN: PackedStringArray = [
+	"_schranke_einfahrt_l",
+	"_schranke_einfahrt_r",
+	"_schranke_ausfahrt_l",
+	"_schranke_ausfahrt_r",
+	"_schranke_l",
+	"_schranke_r",
+	"_tuer_treppenhaus_a_l",
+	"_tuer_treppenhaus_a_r",
+	"_tuer_treppenhaus_b_l",
+	"_tuer_treppenhaus_b_r",
+	"_tuer_treppenhaus_c_l",
+	"_tuer_treppenhaus_c_r",
+]
+## Depth of the canopy that sticks out of the front, within the footprint: one walks below it.
+const CANOPY_M: Dictionary[String, float] = {"freizeit/xxl_kino": 3.62}
+## `_schnee`: seasonal layer; `_moebel`, `_ug`: furniture and cellar, only drawn inside.
+const SKIP: PackedStringArray = ["_innen", "_moebel", "_ug", "_fern", MITTE, "_schnee"]
 ## Suffix of the hand-built mid stage (only very detailed models, e.g. the Kölner Dom).
 const MITTE := "_mitte"
 ## Far and mid stage suffixes (not part of the near stage or a house shell).
 const FAR_AND_MID: PackedStringArray = ["_fern", MITTE]
-const FERN_FACADE := "vx_fern_"
-const FERN_ENERGY := 0.6  # far facade emission (`vx_fern_*`), otherwise overexposed
 
-static var _bright: Dictionary = {}
-static var _homely: Dictionary = {}
 static var _cache: Dictionary = {}
-static var _tints: Dictionary = {}
 
 
 ## True for folders that hold characters or goods rather than city buildings.
@@ -65,6 +81,7 @@ static func path(key: String) -> String:
 
 ## Whether the model can be planned with: its GLB is there or [BuildingMeta] knows it.
 static func exists(key: String) -> bool:
+	ModelUse.note(key)
 	return ResourceLoader.exists(path(key)) or BuildingMeta.has(key)
 
 
@@ -74,12 +91,20 @@ static func aabb(key: String) -> AABB:
 
 
 ## Footprint rectangle (Godot local xz): near AABB cut to the plot and back to the entrance facade,
-## or the fixed one of [PlanRects].
+## or the fixed one of [PlanRects], [AirportModels] or [HarbourModels].
 static func rect(key: String) -> Rect2:
+	key = HouseKind.stem(key)  # a home version stands on the ground of its shop
+	ModelUse.note(key)
 	if PlanRects.has(key):
 		return PlanRects.of(key)
+	if AirportModels.WALLS.has(key):
+		return AirportModels.WALLS[key]
+	if HarbourModels.WALLS.has(key):
+		return HarbourModels.WALLS[key]
 	var e := _entry(key)
-	return BuildingEntrances.body_rect(e["aabb"], e["entrances"])
+	var body := BuildingEntrances.body_rect(e["aabb"], e["entrances"])
+	var canopy := float(CANOPY_M.get(key, 0.0))
+	return Rect2(body.position + Vector2(0.0, canopy), body.size - Vector2(0.0, canopy))
 
 
 ## Entrances of [key] (see [BuildingEntrances.read]).
@@ -98,7 +123,9 @@ static func anchor(key: String) -> Variant:
 
 
 static func near_mesh(key: String) -> ArrayMesh:
-	return _entry(key)["near"]
+	_entry(key)
+	var meshes := BuildingNear.of(key)
+	return null if meshes == null else meshes.near
 
 
 static func far_mesh(key: String) -> Mesh:
@@ -107,7 +134,7 @@ static func far_mesh(key: String) -> Mesh:
 
 ## Hand-built mid stage or null.
 static func mid_mesh(key: String) -> ArrayMesh:
-	return _entry(key)["mid"]
+	return BuildingNear.of(key).mid if _entry(key)["has_mid"] else null
 
 
 ## Mid stage from this distance to the model center (m); only with [method mid_mesh].
@@ -120,34 +147,8 @@ static func fern_ab(key: String) -> float:
 	return _entry(key)["fern_ab"]
 
 
-## Mean wall color of the model (vertex colors of the non-glowing surfaces of the near mesh).
-## The far stage colors its boxes with it so the transition doesn't jump to dark.
-static func far_tint(key: String) -> Color:
-	if not _tints.has(key):
-		_tints[key] = _mean_color(near_mesh(key))
-	return _tints[key]
-
-
-static func _mean_color(mesh: ArrayMesh) -> Color:
-	var sum := Vector3.ZERO
-	var count := 0
-	for i: int in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat != null and mat.emission_enabled:
-			continue
-		var cols: Variant = mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]
-		if not cols is PackedColorArray:
-			continue
-		for c: Color in cols as PackedColorArray:
-			sum += Vector3(c.r, c.g, c.b)
-			count += 1
-	if count == 0:
-		return NeonPalette.BUILDING_BASE[0]
-	sum /= float(count)
-	return Color(sum.x, sum.y, sum.z)
-
-
 static func _entry(key: String) -> Dictionary:
+	ModelUse.note(key)
 	if not _cache.has(key):
 		var glb := ResourceLoader.exists(path(key))
 		_cache[key] = _load(key) if glb or not BuildingMeta.has(key) else _meta_only(key)
@@ -164,18 +165,18 @@ static func use_meta_only() -> void:
 ## Planning data from [BuildingMeta] for a model the package lacks (dedicated server).
 static func _meta_only(key: String) -> Dictionary:
 	var m := BuildingMeta.entry(key)
-	m.merge({"near": null, "far": null, "mid": null, "mitte_ab": 0.0, "fern_ab": DEFAULT_FERN_AB})
+	m.merge({"far": null, "has_mid": false, "mitte_ab": 0.0, "fern_ab": DEFAULT_FERN_AB})
 	return m
 
 
 static func _load(key: String) -> Dictionary:
 	var raw := _raw(key)
 	var gates := not StationCars.gate_names(key).is_empty()
+	BuildingNear.put(key, raw.meshes, raw.near_file)
 	return {
-		"aabb": raw.plot if raw.plot.has_volume() else raw.near.get_aabb(),
-		"near": raw.near,
+		"aabb": raw.plot if raw.plot.has_volume() else raw.box,
 		"far": raw.far,
-		"mid": null if gates else raw.mid,  # its gates never open
+		"has_mid": raw.has_mid and not gates,  # its gates never open
 		"mitte_ab": float(raw.lod.get("mitte_ab_m", 0.0)),
 		"fern_ab":
 		StationGates.SHOW_M if gates else float(raw.lod.get("fern_ab_m", DEFAULT_FERN_AB)),
@@ -183,13 +184,18 @@ static func _load(key: String) -> Dictionary:
 		"anchor": raw.anchor,
 		"entrances": raw.entrances,
 		"cores": raw.cores,
+		"neon": raw.neon,
+		"leaves": raw.leaves,
+		"wings": raw.wings,
+		"lamps": raw.lamps,
+		"lettering": raw.lettering,
 	}
 
 
-## Clears the in-memory model and tint caches.
+## Clears the in-memory model cache.
 static func clear_cache() -> void:
 	_cache.clear()
-	_tints.clear()
+	BuildingNear.clear()
 
 
 ## Boxes inside the shell for [HouseOccluder]: low corner, high corner, low corner ...
@@ -197,40 +203,91 @@ static func cores(key: String) -> PackedVector3Array:
 	return _entry(key).get("cores", PackedVector3Array())
 
 
+## Places for neon on the walls and roofs, see [CityNeon].
+static func neon_spots(key: String) -> PackedFloat32Array:
+	return _entry(key).get("neon", PackedFloat32Array())
+
+
+## What [BuildingMeshCache] keeps as [param what] ("leaves", "wings", "lamps"), else [param none].
+static func part(key: String, what: String, none: Variant) -> Variant:
+	return _entry(key).get(what, none)
+
+
+## Where the shop [param key] had its own lettering, see [ShopLettering].
+static func lettering(key: String) -> AABB:
+	return _entry(key).get("lettering", AABB())
+
+
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
 static func _raw(key: String) -> BuildingMeshCache:
 	var lang: String = AssetLanguage.active()
 	var hit := BuildingMeshCache.read(path(key), lang)
-	if hit != null:
-		return hit
+	return hit if hit != null else _build(key, lang)
+
+
+## The near meshes of [param key] built anew because their file is broken.
+static func rebuild(key: String) -> BuildingNearMeshes:
+	var raw := _build(key, AssetLanguage.active())
+	BuildingNear.put(key, raw.meshes, raw.near_file)
+	return raw.meshes
+
+
+static func _build(key: String, lang: String) -> BuildingMeshCache:
 	var root := (load(path(key)) as PackedScene).instantiate() as Node3D
 	if key.begins_with("strasse/"):
 		FurnitureMeshFix.apply(root, key.get_file())
+	HarbourModels.pose(key, root)
+	var letters := ShopLettering.take(root, key, lang)
 	var out := BuildingMeshCache.new()
+	out.meshes = BuildingNearMeshes.new()
 	out.entrances = BuildingEntrances.read(root)
-	var doors := BuildingEntrances.door_suffixes(out.entrances) + InteriorLeaves.names(root)
-	doors += StationCars.gate_names(key)  # they move, see [StationGates]
-	out.near = GlbFlattener.flatten(root, SKIP + LEAVES + doors, true, lang)
+	out.leaves = EntranceDoors.read(root, key, out.entrances)
+	out.wings = RevolvingDoors.read(root, out.entrances)
+	out.lamps = LightRig.read(root)
+	var doors := InteriorLeaves.names(root) + StationCars.gate_names(key)  # gates move
+	doors += BuildingEntrances.door_suffixes(out.entrances) + WorksMachines.part_names(key)
+	if AirportModels.EQUIPMENT.has(key):
+		doors += AirportModels.SIGNALS
+	out.meshes.near = GlbFlattener.flatten(
+		root, SKIP + LEAVES + LEFT_OPEN + doors, true, lang, FacadeTiles.of(key)
+	)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
-	brighten_windows(out.near, key)
-	out.near = MeshLods.auto(SurfaceMerger.merge(out.near))
-	out.mid = _mid(root, key, lang)
+	WindowGlow.brighten(out.meshes.near, key)
+	var plain := ShopRooms.merged(out.meshes.near, root, key, FacadeTiles.has(key))
+	out.meshes.near = _stepped(plain, key)
+	out.meshes.mid = _mid(root, key, lang)
 	if far.get_surface_count() == 0:
-		out.far = box_mesh(out.near.get_aabb())
+		out.far = FarMatch.box_mesh(out.meshes.near.get_aabb())
 	else:
-		_set_energy(far, FERN_FACADE, FERN_ENERGY, false)
-		warm_windows(far, key)
+		WindowGlow.far(far, key)
 		out.far = FarMerger.merge(far)
-	out.far = FarMatch.stage(key, out.near, out.mid, out.far)
+	out.far = FarMatch.stage(key, out.meshes.near, out.meshes.mid, out.far)
 	out.lod = GlbMeta.lod(root)
 	out.foot = GlbMeta.footprint(root)
-	out.plot = GlbMeta.plot(root, out.near.get_aabb(), out.foot)
+	# The letters count for the measures, so that houses keep their places.
+	out.plot = GlbMeta.plot(root, _with(out.meshes.near, letters[1]), out.foot)
+	out.lettering = letters[0]
 	out.anchor = GlbMeta.anchor(root)
 	var shut := HouseOccluder.door_corners(root, LEAVES + doors, SKIP)
-	out.cores = HouseOccluder.bake(out.near, shut, out.far)
+	out.cores = HouseOccluder.bake(out.meshes.near, shut, out.far)
+	out.neon = CityNeon.bake(out.meshes.near, ShopLettering.goes(key), out.lettering, out.far)
+	# Last, so that all measures above come from the model alone.
+	if not CornerStones.of(key).is_empty():
+		out.meshes.near = MeshLods.auto(CornerStones.added(plain, root, key), MeshStages.NEAR)
+	out.box = _with(out.meshes.near, letters[1])
+	out.has_mid = out.meshes.mid != null
 	root.free()
-	BuildingMeshCache.write(path(key), out, lang)
+	if BuildingMeshCache.write(path(key), out, lang):
+		SnowCapFiles.bake(out.meshes.near, SnowCaps.PLANT if BuildingBatch.is_plant(key) else 0)
 	return out
+
+
+static func _with(mesh: ArrayMesh, letters: AABB) -> AABB:
+	return mesh.get_aabb() if letters.size == Vector3.ZERO else mesh.get_aabb().merge(letters)
+
+
+static func _stepped(mesh: ArrayMesh, key: String) -> ArrayMesh:
+	return mesh if AirportModels.is_paving(key) else MeshLods.auto(mesh, MeshStages.NEAR)
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.
@@ -238,63 +295,5 @@ static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
 	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang)
 	if mid.get_surface_count() == 0:
 		return null
-	brighten_windows(mid, key)
-	return MeshLods.auto(SurfaceMerger.merge(mid))
-
-
-## Window light bright and opaque: otherwise near is much darker than the far texture
-## and the windows seemed to go out when getting closer. Opaque saves the prepass.
-static func brighten_windows(mesh: ArrayMesh, model: String = "") -> void:
-	_set_energy(mesh, WINDOW_LIGHT, WINDOW_ENERGY, true)
-	warm_windows(mesh, model)
-
-
-## Window panes in the mood of [model] ([method NeonPalette.home_window]) instead of
-## the GLB cyan/pink/green; neon signs and screens keep their color.
-static func warm_windows(mesh: ArrayMesh, model: String = "") -> void:
-	for i: int in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat == null or not mat.resource_name.contains(WINDOW_LIGHT):
-			continue
-		var key := [mat, model]
-		if not _homely.has(key):
-			var tone := NeonPalette.home_window(mat.albedo_color, model)
-			var warm := mat.duplicate() as StandardMaterial3D
-			warm.albedo_color = Color(tone, mat.albedo_color.a)
-			warm.emission = tone
-			_homely[key] = warm
-		mesh.surface_set_material(i, _homely[key])
-
-
-## Materials with [part] in their name get emission strength [energy]; [opaque] makes them opaque.
-static func _set_energy(mesh: ArrayMesh, part: String, energy: float, opaque: bool) -> void:
-	for i: int in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(i) as StandardMaterial3D
-		if mat == null or not mat.resource_name.contains(part):
-			continue
-		if not _bright.has(mat):
-			var lit := mat.duplicate() as StandardMaterial3D
-			if opaque:
-				lit.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-				lit.albedo_color.a = 1.0
-			lit.emission_energy_multiplier = energy
-			_bright[mat] = lit
-		mesh.surface_set_material(i, _bright[mat])
-
-
-## Dark box as the far stage for GLBs without a `_fern` mesh.
-static func box_mesh(box: AABB) -> Mesh:
-	var mesh := BoxMesh.new()
-	mesh.size = box.size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.BUILDING_BASE[0]
-	mesh.material = mat
-	var arr := ArrayMesh.new()
-	var arrays := mesh.get_mesh_arrays()
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i: int in verts.size():
-		verts[i] += box.get_center()
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	arr.surface_set_material(0, mat)
-	return arr
+	WindowGlow.brighten(mid, key)
+	return _stepped(ShopRooms.merged(mid, root, key, false), key)

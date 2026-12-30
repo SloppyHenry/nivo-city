@@ -13,23 +13,53 @@ class Venue:
 	var id := ""
 	var model := ""
 	var xf := Transform3D.IDENTITY
+	## Source placement when built from the city (stays in sync after terrain lifts).
+	var placement: GlbPlacement = null
 	var at := Vector2.ZERO
-	## {art, innen, pos (model space, feet), rot (degrees), clips, frei (for players)}.
+	## {art, innen, pos (model space, feet), rot (degrees), hoehe, clips, frei, privat, polster}.
 	var stands: Array = []
 	## Radius around [member at] that covers all stands (m).
 	var reach := 0.0
 
+	## Current world transform of this venue (follows terrain lifts of [member placement]).
+	func current_xf() -> Transform3D:
+		return placement.transform if placement != null else xf
+
 	## Feet of a figure at stand [param i] in the world.
 	func spot(i: int) -> Vector3:
-		return xf * (stands[i]["pos"] as Vector3)
+		return current_xf() * (stands[i]["pos"] as Vector3)
 
 	## Facing of a figure there ([member AvatarController.yaw]).
 	func yaw(i: int) -> float:
-		return wrapf(xf.basis.get_euler().y + deg_to_rad(float(stands[i]["rot"])) + PI, -PI, PI)
+		var t := current_xf()
+		return wrapf(t.basis.get_euler().y + deg_to_rad(float(stands[i]["rot"])) + PI, -PI, PI)
 
-	## How much further off (m) than others stand [param i] can be taken (wide beds).
-	func slack(_i: int) -> float:
-		return 0.0
+	## How much further off (m) than others stand [param i] can be taken: wide beds, sofas
+	## and chairs tucked under tables.
+	func slack(i: int) -> float:
+		if lies(i):
+			return NightUse.MAX_SLACK
+		return NightUse.SOFA_SLACK if str(stands[i]["art"]) in ["sofa", "sitz"] else 0.0
+
+	## Whether stand [param i] has a cushion or mattress the figure rests on.
+	func on_cushion(i: int) -> bool:
+		return stands[i].has("polster")
+
+	## Whether stand [param i] is a bed.
+	func lies(i: int) -> bool:
+		return on_cushion(i) and str(stands[i]["art"]) == BuildingPlaces.BED
+
+	## Whether stand [param i] is a cinema seat, whose clip rests on the cushion by itself.
+	func reclines(i: int) -> bool:
+		return on_cushion(i) and str(stands[i]["art"]) == BuildingPlaces.RECLINED
+
+	## Whether stand [param i] belongs to a flat.
+	func in_flat(i: int) -> bool:
+		return bool(stands[i].get("privat", false))
+
+	## Stands that may be close to [param _here] (model space); by default all.
+	func around(_here: Vector3) -> PackedInt32Array:
+		return PackedInt32Array(range(stands.size()))
 
 	## How full it is at [param hours], 0 = closed.
 	func open(hours: float) -> float:
@@ -42,8 +72,22 @@ class Venue:
 		return ClassDB.class_call_static(NATIVE, &"guests", model, at, seconds, hours, rain, taken)
 
 	## Where the figure [param body] of a player at stand [param i] is, in the world.
-	func place(i: int, body: Avatar) -> Transform3D:
+	func place(i: int, body: Avatar, clip := &"") -> Transform3D:
+		var t := current_xf()
+		if on_cushion(i):
+			var at_rest := Transform3D(
+				Basis(Vector3.UP, yaw(i)), t * (stands[i]["polster"] as Vector3)
+			)
+			if reclines(i):
+				return at_rest.scaled_local(body.global_basis.get_scale())
+			return at_rest * (HomeUseLook.lying(body) if lies(i) else HomeUseLook.sitting(body))
 		var turn := Basis(Vector3.UP, yaw(i)).scaled(body.global_basis.get_scale())
+		var seat_h := float(stands[i].get("hoehe", 0.0))
+		if seat_h > 0.0 and body != null:
+			var foot: Vector3 = stands[i]["pos"]
+			var use_clip: StringName = clip if not clip.is_empty() else StringName(AvatarMotion.SIT)
+			var off := SitFit.offset_for(body, use_clip, seat_h - foot.y)
+			return Transform3D(turn, spot(i) + Basis(Vector3.UP, yaw(i)) * off)
 		return Transform3D(turn, spot(i))
 
 	## What a player at stand [param i] does: clip and seconds it has run.
@@ -67,18 +111,19 @@ static func of(buildings: Array[GlbPlacement]) -> NightVenues:
 	if not ClassDB.class_exists(NATIVE):
 		return out
 	for b: GlbPlacement in buildings:
-		out.add(b.group + "/" + b.model, b.transform)
+		out.add(b.group + "/" + b.model, b.transform, b)
 	return out
 
 
 ## Takes in the house [param model] at [param xf] if it has stands.
-func add(model: String, xf: Transform3D) -> void:
+func add(model: String, xf: Transform3D, placement: GlbPlacement = null) -> void:
 	var night := model.begins_with(NightlifeModels.GROUP + "/") or model == PartyShip.MODEL
 	if not night and BuildingPlaces.seats(model).is_empty():
 		return
 	var v := Venue.new() if night else HouseSeats.new()
 	v.model = model
 	v.xf = xf
+	v.placement = placement
 	v.id = InteriorGame.site_id(model, xf)
 	v.at = Vector2(xf.origin.x, xf.origin.z)
 	v.stands = stands_of(model) if night else HouseSeats.stands_of(model)
@@ -118,7 +163,12 @@ static func wet(weather: Dictionary) -> float:
 
 static func stands_of(model: String) -> Array:
 	if not _stands.has(model):
-		_stands[model] = ClassDB.class_call_static(NATIVE, &"stands", model)
+		var list_of: Array = ClassDB.class_call_static(NATIVE, &"stands", model)
+		# Behind them the beds of the flats upstairs, which the rules don't know.
+		for s: Dictionary in HouseSeats.stands_of(model):
+			if str(s["art"]) == BuildingPlaces.BED:
+				list_of.append(s)
+		_stands[model] = list_of
 	return _stands[model]
 
 

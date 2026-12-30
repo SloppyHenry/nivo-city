@@ -46,6 +46,29 @@ static func view(music: Dictionary, now_ms: int, place: String) -> Dictionary:
 	return _parse(ClassDB.class_call_static(NATIVE, &"view", text, now_ms, place))
 
 
+## What others hear from the car with build [param plan] ({titel, beginn_ms, stufe, laut}); {} =
+## nothing.
+static func outside(music: Dictionary, now_ms: int, plan: Dictionary) -> Dictionary:
+	if not available() or music.is_empty() or plan.is_empty():
+		return {}
+	var texts := [JSON.stringify(music), JSON.stringify(plan)]
+	return _parse(ClassDB.class_call_static(NATIVE, &"outside", texts[0], now_ms, texts[1]))
+
+
+## Size of the stereo in the car with build [param plan]: 1 to 3, 0 without one.
+static func stereo(plan: Dictionary) -> int:
+	if not available() or plan.is_empty():
+		return 0
+	return int(ClassDB.class_call_static(NATIVE, &"stereo", JSON.stringify(plan)))
+
+
+## Beat of track [param title] at [param pos_ms]: x = how far into the beat (0..1), y = strength.
+static func beat(title: String, pos_ms: int) -> Vector2:
+	if not available():
+		return Vector2(1.0, 0.0)
+	return ClassDB.class_call_static(NATIVE, &"beat", title, pos_ms)
+
+
 ## Server time (Unix ms) now, from the music state [param music] of the client; the own clock
 ## before the first one arrived.
 static func server_ms(music: Dictionary) -> int:

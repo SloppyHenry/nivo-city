@@ -181,8 +181,9 @@ fn a_light_side_hit_only_rocks() {
 
 fn biggest_jump(s: &mut Synth, d: Drive, frames: usize) -> (f32, f32) {
     s.set(d);
-    let mut buf = vec![0.0f32; frames];
-    s.fill(&mut buf);
+    let mut both = vec![[0.0f32; 2]; frames];
+    s.fill(&mut both);
+    let buf: Vec<f32> = both.iter().map(|v| v[0]).collect();
     let jump = buf
         .windows(2)
         .map(|w| (w[1] - w[0]).abs())
@@ -194,14 +195,10 @@ fn biggest_jump(s: &mut Synth, d: Drive, frames: usize) -> (f32, f32) {
 #[test]
 fn the_engine_glides_without_clicks() {
     let mut s = Synth::new(Motor::Petrol, 4, 44100.0);
-    let idle = Drive {
-        top: 20.0,
-        ..Default::default()
-    };
+    let idle = Drive::default();
     let (_, quiet) = biggest_jump(&mut s, idle, 4410);
     let full = Drive {
         speed: 18.0,
-        top: 20.0,
         throttle: 1.0,
         ..Default::default()
     };
@@ -215,14 +212,10 @@ fn the_engine_glides_without_clicks() {
 #[test]
 fn an_electric_car_hums_quietly_and_whines_with_speed() {
     let mut s = Synth::new(Motor::Electric, 1, 44100.0);
-    let stand = Drive {
-        top: 20.0,
-        ..Default::default()
-    };
+    let stand = Drive::default();
     let (_, a) = biggest_jump(&mut s, stand, 8820);
     let fast = Drive {
         speed: 18.0,
-        top: 20.0,
         throttle: 1.0,
         ..Default::default()
     };
@@ -232,21 +225,214 @@ fn an_electric_car_hums_quietly_and_whines_with_speed() {
 }
 
 #[test]
-fn revs_drop_when_shifting_up() {
-    let mut s = Synth::new(Motor::Petrol, 4, 44100.0);
-    let top = 20.0;
-    let at = |s: &mut Synth, v: f32| {
-        s.set(Drive {
-            speed: v,
-            top,
-            throttle: 1.0,
-            ..Default::default()
-        });
-        s.target_rpm()
+fn the_hum_rises_without_gears_and_stays_low() {
+    for cylinders in [1, 4, 12] {
+        let s = Synth::new(Motor::Electric, cylinders, 44100.0);
+        let mut last = 0.0f32;
+        for step in 0..=120 {
+            let hz = s.hum_hz(step as f32 * 0.5);
+            assert!(hz > last, "pitch dropped: {last} -> {hz}");
+            last = hz;
+        }
+        assert!(last < 300.0, "{last} Hz at 60 m/s");
+    }
+}
+
+/// Share of the power above `hz` in the sound of `d` after it has settled.
+fn share_above(d: Drive, hz: f32) -> f32 {
+    let rate = 32000.0;
+    let mut s = Synth::new(Motor::Electric, 4, rate);
+    s.set(d);
+    let mut buf = vec![[0.0f32; 2]; 64000];
+    s.fill(&mut buf);
+    let a = 1.0 - (-std::f32::consts::TAU * hz / rate).exp();
+    let (mut lows, mut all, mut high) = ([0.0f32; 4], 0.0, 0.0);
+    for v in &buf[32000..] {
+        let mut x = v[0];
+        for l in &mut lows {
+            *l += a * (x - *l);
+            x -= *l;
+        }
+        all += v[0] * v[0];
+        high += x * x;
+    }
+    high / all
+}
+
+#[test]
+fn nothing_whistles_at_any_speed() {
+    for speed in [5.0, 14.0, 28.0] {
+        for (throttle, braking, skid) in [(1.0, false, 0.0), (0.2, false, 0.0), (0.0, true, 6.0)] {
+            let part = share_above(
+                Drive {
+                    speed,
+                    throttle,
+                    braking,
+                    skid,
+                    ..Default::default()
+                },
+                2000.0,
+            );
+            assert!(
+                part < 0.02,
+                "{part} above 2 kHz at {speed} m/s, skid {skid}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_standing_car_is_silent_and_cruising_is_quieter_than_pulling() {
+    let mut s = Synth::new(Motor::Electric, 4, 44100.0);
+    let at = |speed, throttle| Drive {
+        speed,
+        throttle,
+        ..Default::default()
     };
-    let before = at(&mut s, top / 5.0 - 0.05);
-    let after = at(&mut s, top / 5.0 + 0.05);
-    assert!(after < before - 1000.0, "{before} {after}");
+    let (_, stand) = biggest_jump(&mut s, at(0.0, 0.0), 44100);
+    assert!(stand < 1e-4, "{stand}");
+    biggest_jump(&mut s, at(8.0, 1.0), 44100);
+    let (_, pull) = biggest_jump(&mut s, at(8.0, 1.0), 88200);
+    biggest_jump(&mut s, at(8.0, 0.1), 44100);
+    let (_, cruise) = biggest_jump(&mut s, at(8.0, 0.1), 88200);
+    assert!(cruise < pull * 0.6, "{cruise} {pull}");
+}
+
+fn time_to_wet(typ: &str, speed: f64, wet: f64) -> (f64, f64) {
+    let mut b = car(typ);
+    b.wet = wet;
+    let mut t = 0.0;
+    let mut max_spin = 0.0f64;
+    while b.u < speed && t < 60.0 {
+        b.step(DT, gas(), FLAT);
+        max_spin = max_spin.max(b.wheelspin);
+        t += DT;
+    }
+    (t, max_spin)
+}
+
+#[test]
+fn all_36_vehicles_are_electric_and_hit_dry_and_wet_targets() {
+    const FIFTY_KMH: f64 = 50.0 / 3.6;
+    let types = Spec::all_types();
+    assert_eq!(types.len(), 36, "all 36 vehicle types present");
+    for typ in &types {
+        let s = Spec::of(typ);
+        assert_eq!(s.motor, Motor::Electric, "{typ} must be electric");
+        let target = if s.top >= FIFTY_KMH + 0.5 {
+            FIFTY_KMH
+        } else {
+            s.top * 0.85
+        };
+        let (dry, _) = time_to_wet(typ, target, 0.0);
+        let (wet, wet_spin) = time_to_wet(typ, target, 1.0);
+        assert!(dry < 35.0, "{typ}: dry too slow ({dry:.2}s)");
+        assert!(wet < 45.0, "{typ}: wet too slow ({wet:.2}s)");
+        assert!(
+            wet >= dry - 0.02,
+            "{typ}: wet ({wet:.2}s) faster than dry ({dry:.2}s)"
+        );
+        assert!(
+            wet_spin <= 0.2,
+            "{typ}: wet traction control did not curb spin ({wet_spin:.2})"
+        );
+    }
+    // 0..50 km/h targets: small ~3.5s, sedan ~2.5s, sports <2.0s.
+    let small = time_to_wet("car_city_compact", FIFTY_KMH, 0.0).0;
+    let sedan = time_to_wet("car_ev_sedan", FIFTY_KMH, 0.0).0;
+    let sport = time_to_wet("car_neon_coupe", FIFTY_KMH, 0.0).0;
+    let roadster = time_to_wet("car_roadster", FIFTY_KMH, 0.0).0;
+    assert!(
+        (2.8..=4.2).contains(&small),
+        "small car 0-50 km/h = {small:.2}s (target ~3.5s)"
+    );
+    assert!(
+        (2.0..=3.0).contains(&sedan),
+        "sedan 0-50 km/h = {sedan:.2}s (target ~2.5s)"
+    );
+    assert!(
+        sport < 2.0 && roadster < 2.0,
+        "sports 0-50 km/h = coupe {sport:.2}s, roadster {roadster:.2}s (target <2.0s)"
+    );
+}
+
+/// Writes the same ride (stand, 50, 100 km/h, braking, a slide) as WAV files to listen to.
+#[test]
+#[ignore]
+fn export_rides_to_listen_to() {
+    let Ok(dir) = std::env::var("NIVO_AUDIO_OUT_DIR") else {
+        return;
+    };
+    let rate = 32000u32;
+    // Time, speed, throttle, sideways slide; straight lines between them.
+    let ride = [
+        [0.0, 0.0, 0.0, 0.0],
+        [2.5, 0.0, 0.0, 0.0],
+        [2.8, 0.6, 0.75, 0.0],
+        [8.0, 14.0, 0.75, 0.0],
+        [8.4, 14.0, 0.18, 0.0],
+        [14.0, 14.0, 0.18, 0.0],
+        [14.3, 14.8, 0.9, 0.0],
+        [19.0, 28.0, 0.9, 0.0],
+        [19.4, 28.0, 0.25, 0.0],
+        [23.4, 28.0, 0.25, 0.0],
+        [23.6, 27.0, 0.0, 0.0],
+        [30.0, 0.0, 0.0, 0.0],
+        [32.0, 0.0, 0.0, 0.0],
+        [36.0, 12.0, 1.0, 0.0],
+        [36.4, 12.0, 0.3, 5.0],
+        [37.6, 10.0, 0.3, 4.0],
+        [38.0, 10.0, 0.2, 0.0],
+        [40.0, 10.0, 0.2, 0.0f32],
+    ];
+    for typ in ["car_city_compact", "car_ev_sedan", "car_neon_coupe"] {
+        let spec = car(typ).spec;
+        let mut s = Synth::new(spec.motor, spec.cylinders, rate as f32);
+        let mut buf = vec![[0.0f32; 2]; rate as usize / 100];
+        let mut pcm: Vec<i16> = Vec::new();
+        for step in 0..4000 {
+            let t = step as f32 / 100.0;
+            let n = ride.iter().rposition(|p| p[0] <= t).unwrap_or(0);
+            let (a, b) = (ride[n], ride[(n + 1).min(ride.len() - 1)]);
+            let u = (t - a[0]) / (b[0] - a[0]).max(1e-3);
+            let at = |i: usize| a[i] + (b[i] - a[i]) * u;
+            s.set(Drive {
+                speed: at(1),
+                throttle: at(2),
+                braking: (23.5..30.0).contains(&t),
+                skid: at(3),
+                ..Default::default()
+            });
+            s.fill(&mut buf);
+            pcm.extend(buf.iter().flatten().map(|v| (v * 32767.0) as i16));
+        }
+        write_wav(
+            &std::path::Path::new(&dir).join(format!("{typ}.wav")),
+            rate,
+            &pcm,
+        );
+    }
+}
+
+fn write_wav(path: &std::path::Path, rate: u32, pcm: &[i16]) {
+    let data_len = (pcm.len() * 2) as u32;
+    let mut out = Vec::with_capacity(44 + data_len as usize);
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&(36 + data_len).to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    out.extend_from_slice(&16u32.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    out.extend_from_slice(&2u16.to_le_bytes()); // stereo
+    out.extend_from_slice(&rate.to_le_bytes());
+    out.extend_from_slice(&(rate * 4).to_le_bytes());
+    out.extend_from_slice(&4u16.to_le_bytes());
+    out.extend_from_slice(&16u16.to_le_bytes());
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&data_len.to_le_bytes());
+    for &sample in pcm {
+        out.extend_from_slice(&sample.to_le_bytes());
+    }
+    std::fs::write(path, out).expect("write wav");
 }
 
 #[test]
@@ -290,4 +476,187 @@ fn hit_at_a_corner_the_car_turns_around_the_post() {
     b.bump([0.0, -1.0], [0.9, 2.0]);
     assert!(b.u > 0.5 && b.u < 9.0, "keeps part of the speed: {}", b.u);
     assert!(b.r < -0.3, "{}", b.r);
+}
+
+fn run_normal_course(typ: &str, wet: f64, snow: f64) -> (f64, f64, f64, f64, bool) {
+    let mut b = car(typ);
+    b.wet = wet;
+    b.snow = snow;
+    // Normal city driving speed so fast sports cars and city cars drive the same course.
+    b.limit = b.spec.top.min(13.0);
+    let mut max_skid = 0.0f64;
+    let mut max_r = 0.0f64;
+    let mut upset = false;
+    let mut step_phase = |secs: f64, c: Controls| -> (f64, f64) {
+        let n = (secs / DT).round() as usize;
+        for _ in 0..n {
+            b.step(DT, c, FLAT);
+            max_skid = max_skid.max(b.skid);
+            max_r = max_r.max(b.r.abs());
+            upset |= b.lift.upset();
+        }
+        (b.v.abs(), b.r.abs())
+    };
+    // Phase 1: accelerate moderately straight
+    step_phase(
+        2.5,
+        Controls {
+            throttle: 0.65,
+            ..Default::default()
+        },
+    );
+    // Phase 2: gentle right curve
+    step_phase(
+        2.0,
+        Controls {
+            throttle: 0.45,
+            steer: 0.35,
+            ..Default::default()
+        },
+    );
+    // Phase 3: straighten out
+    let (settle_v, settle_r) = step_phase(
+        1.5,
+        Controls {
+            throttle: 0.45,
+            steer: 0.0,
+            ..Default::default()
+        },
+    );
+    // Phase 4: gentle left curve
+    step_phase(
+        2.0,
+        Controls {
+            throttle: 0.45,
+            steer: -0.35,
+            ..Default::default()
+        },
+    );
+    // Phase 5: moderate brake
+    step_phase(
+        1.5,
+        Controls {
+            throttle: -0.5,
+            steer: 0.0,
+            ..Default::default()
+        },
+    );
+    (max_skid, max_r, settle_v, settle_r, upset)
+}
+
+#[test]
+fn all_drivable_cars_stay_on_course_dry_wet_and_snowy() {
+    let conditions = [("dry", 0.0, 0.0), ("wet", 1.0, 0.0), ("snow", 0.0, 1.0)];
+    for typ in Spec::all_types() {
+        for &(label, wet, snow) in &conditions {
+            let (max_skid, max_r, settle_v, settle_r, upset) = run_normal_course(&typ, wet, snow);
+            assert!(!upset, "{typ} ({label}): tipped over during normal driving");
+            assert!(
+                max_skid < 2.2,
+                "{typ} ({label}): excessive slide {max_skid:.2} m/s in normal driving"
+            );
+            assert!(
+                max_r < 2.2,
+                "{typ} ({label}): excessive yaw rate {max_r:.2} rad/s in normal driving"
+            );
+            assert!(
+                settle_v < 0.6 && settle_r < 0.35,
+                "{typ} ({label}): did not straighten cleanly (v={settle_v:.2}, r={settle_r:.2})"
+            );
+        }
+    }
+}
+
+#[test]
+fn hard_maneuver_slides_gently_and_countersteer_recovers() {
+    let sample = [
+        "car_jdm_coupe",
+        "car_ev_sedan",
+        "car_hatchback",
+        "car_muscle_v8",
+    ];
+    for typ in sample {
+        for &(label, wet, snow) in &[("wet", 1.0, 0.0), ("snow", 0.0, 1.0)] {
+            let mut b = car(typ);
+            b.wet = wet;
+            b.snow = snow;
+            b.u = 15.0;
+            let mut peak_skid = 0.0f64;
+            let mut peak_r = 0.0f64;
+            // Full throttle + hard steering induces a gentle, controllable slide.
+            for _ in 0..48 {
+                b.step(
+                    DT,
+                    Controls {
+                        throttle: 1.0,
+                        steer: 1.0,
+                        brake: false,
+                    },
+                    FLAT,
+                );
+                peak_skid = peak_skid.max(b.skid);
+                peak_r = peak_r.max(b.r.abs());
+            }
+            assert!(
+                peak_skid > 0.25 && peak_skid < 7.0,
+                "{typ} ({label}): expected gentle slide, got {peak_skid:.2} m/s"
+            );
+            assert!(
+                peak_r < 3.0,
+                "{typ} ({label}): spun out under hard turn (r={peak_r:.2})"
+            );
+            // Countersteer and ease off throttle to catch the slide.
+            for _ in 0..30 {
+                b.step(
+                    DT,
+                    Controls {
+                        throttle: 0.2,
+                        steer: -0.4,
+                        brake: false,
+                    },
+                    FLAT,
+                );
+            }
+            for _ in 0..60 {
+                b.step(
+                    DT,
+                    Controls {
+                        throttle: 0.2,
+                        steer: 0.0,
+                        brake: false,
+                    },
+                    FLAT,
+                );
+            }
+            assert!(
+                b.v.abs() < 0.8 && b.r.abs() < 0.4,
+                "{typ} ({label}): failed to recover after countersteer (v={:.2}, r={:.2})",
+                b.v,
+                b.r
+            );
+
+            // Hard braking while steering stays controllable without spinning out.
+            let mut b2 = car(typ);
+            b2.wet = wet;
+            b2.snow = snow;
+            b2.u = 16.0;
+            let mut brake_r = 0.0f64;
+            for _ in 0..60 {
+                b2.step(
+                    DT,
+                    Controls {
+                        throttle: 0.0,
+                        steer: 0.8,
+                        brake: true,
+                    },
+                    FLAT,
+                );
+                brake_r = brake_r.max(b2.r.abs());
+            }
+            assert!(
+                brake_r < 2.5,
+                "{typ} ({label}): spun under hard braking (r={brake_r:.2})"
+            );
+        }
+    }
 }

@@ -28,7 +28,9 @@ Measured on the GLBs (Godot import, near triangles):
 - All floors of a tower are in **one** `_innen` mesh (floor height `etagenhoehe_m` = 3 m, floor of
   each level at `n · 3 + 0.25`).
 - Root extras provide `etagen`, `aufzuege` (cabin, position, stop heights), `raeume` (`etage`,
-  `typ`, rectangle, `boden_z`), `eingang` (`vorn`), `nutzung`, `dienst`.
+  `typ`, rectangle, `boden_z`), `eingang` (`vorn`), `nutzung`, `dienst`, and `dach_offen` for
+  ruins: no lid above the top storey, so scaffolds lead out through the broken roof.
+  `strom_aus`: no power, screens and lamps of the furniture stay dark.
 - Door leaves have no translation in the GLB (their hinge sits at the origin), so door positions
   cannot be read from the door nodes. Instead, openings are detected in the outer shell (section 4)
   and stored as data.
@@ -82,6 +84,7 @@ for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), an
   footprint (`rect`, `etagen`, 3.2 m each) with an entrance room, corridor, rooms and a lift. The
   layout and furniture placement are computed in Rust (`native/rust/src/interior/`).
 - `moebel`: shops and restaurants without furniture of their own get counters, tables and shelves.
+  Houses with a sales room are furnished by their shop instead ([SHOPPING.md](SHOPPING.md)).
 - Doors recessed behind the facade have a `tiefe` (depth) that is kept clear.
 - The generator holds manual corrections (`FIXED_DOORS`, `PORCHES`, `FURNISH`); run it again after
   changing models.
@@ -92,6 +95,12 @@ for all house models of the city (`tools/dev/innenraum/gebaeude_katalog.gd`), an
   openings in the outer shell at 1 m height (gap ≥ 0.9 m without geometry); can be checked and
   corrected by hand.
 - `stock_start`: floor on entering (default 0). `ganz`: do not slice into floors.
+- `hof`: the outline takes in open ground (drive-through of a hospital, ground before a garage).
+  At street level only the rooms of the model's list count as inside. The generator sets it for
+  models that name their doors one by one; those get all their doors, on any side.
+- Houses that no list of the planner knows, because only a map places them, are in
+  `InteriorSites.BY_MAP`. `tools/dev/innenraum/raum_probe.gd` checks on foot that every room of an
+  authored house can be reached, empty and furnished.
 
 ## 5. Collision inside
 
@@ -99,6 +108,10 @@ A `ConcavePolygonShape3D` in a `StaticBody3D` (layer 1, like the world) built fr
 of the current floor, inside **and** outer shell, so outer walls and windows hold. Door leaves are
 treated as open. Elevator shafts get a floor plate on the current floor. Budget: at most 20 ms to
 build per floor.
+
+Furniture from the list of a house (`HouseFurniture`) blocks with its own boxes. Whether every
+room can still be walked to, and every place taken, is checked by
+`tools/dev/innenraum/moebel_wege.gd` (headless, all pubs and clubs or the given houses).
 
 ## 6. Light inside (always night)
 
@@ -196,12 +209,24 @@ today's buildings to Rust (`leben/umzug.rs`); without changes nothing happens.
   with room; another kind of house counts as 300 m farther. Bought apartments keep floor and
   door if free, else the nearest free unit; whole houses go to whole houses. A house rebuilt
   under the same id only moves the units it no longer has.
+- **Whole houses with rooms of their own** (model with `raeume` and `einrichtung_json`, sold whole,
+  and on the list `FREIGEGEBEN` in `hausraeume.rs`; all others keep the generated plan):
+  one walks in through the street door, everybody sees rooms and furniture. The owner furnishes
+  every storey on its own with E (`HouseHome`, `HouseStage`); walls, floors and doors belong to the
+  house. Storey `n` has the address `<house>#0.<storeys>+<n>` (ground floor without `+0`). Where
+  furniture fits is in `hausraeume.json`: run `tools/dev/innenraum/haus_raeume.gd` after new models
+  or furniture lists. A house that gets rooms of its own sends all furniture of its owner into the
+  storage once, when the save is read (`hausraeume.rs`); two players: `tools/dev/haus/raeume_zwei.sh`.
 - **What stays:** visiting rights, ratings, pets, tenant, price and rent (`Eigentum.wert` keeps
   the address they come from).
 - **Furniture** (`leben/einpassen.rs`): keeps its place between the walls, else the nearest free
-  spot, else the owner's storage; what a full storage does not take and own walls that no longer
-  fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
+  spot, else the owner's storage, beyond its limits if it is full (`lager::einlagern_vom_umzug`, for
+  everything the game itself clears away); own walls that no longer fit are paid back. A bought apartment is fitted when its owner walks in, because only the game
   knows how big it is built, also if just its plan changed.
+- **Inner walls**: furniture keeps clear of them, in bought apartments (from the plan) and in the
+  authored homes (`leben/wohnung_waende.rs`; new numbers there after a change of the model).
+  Doorways and gaps broken into the authored walls are free. What stood in a wall before stays
+  and blocks nothing, but cannot be moved to another spot inside a wall.
 - **No fitting house:** the entry stays, the log says `FEHLER`, and a player who was inside stands
   in front of the nearest building. The next map with room solves it.
 - The player gets one short text at the next login and as mail. The server keeps the world file

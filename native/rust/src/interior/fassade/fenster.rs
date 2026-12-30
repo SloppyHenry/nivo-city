@@ -68,9 +68,30 @@ pub fn alle(haus: &Haus) -> Vec<Fenster> {
         ebene(haus, e, &mut out);
     }
     let mut out = verbinden(out);
+    rueckseiten(&mut out);
     out.retain(|w| (0..2).all(|k| w.hi[k] - w.lo[k] >= MIN_SEITE));
     blinde(haus, &mut out);
     out
+}
+
+/// The room side of a window may have a pane of its own: it is the back of a window found from
+/// outside and not one more. Through an open door it can even be seen from outside.
+fn rueckseiten(liste: &mut Vec<Fenster>) {
+    let aussen: Vec<Fenster> = liste.iter().filter(|w| !w.nur_innen).cloned().collect();
+    liste.retain(|w| {
+        let durch_die_tuer = || {
+            let g = w.gewendet();
+            w.status != Status::Ok
+                && aussen
+                    .iter()
+                    .any(|o| o.status == Status::Ok && g.rueckseite_von(o))
+        };
+        if w.nur_innen {
+            !aussen.iter().any(|o| w.rueckseite_von(o))
+        } else {
+            !durch_die_tuer()
+        }
+    });
 }
 
 impl Fenster {
@@ -97,6 +118,26 @@ impl Fenster {
             _ if raum => Status::Ok,
             _ => Status::OhneRaum,
         };
+    }
+
+    /// The same pane, looked at from the other side.
+    fn gewendet(&self) -> Fenster {
+        Fenster {
+            n: mal(self.n, -1.0),
+            ab: -self.ab,
+            lo: [-self.hi[0], self.lo[1]],
+            hi: [-self.lo[0], self.hi[1]],
+            ..self.clone()
+        }
+    }
+
+    /// Same wall, close together, and much of this pane lies (the frame hides the rim) on the other one.
+    fn rueckseite_von(&self, o: &Fenster) -> bool {
+        let deckt = |k: usize| {
+            let halb = (self.hi[k] - self.lo[k]) * 0.4;
+            self.hi[k].min(o.hi[k]) - self.lo[k].max(o.lo[k]) > halb
+        };
+        dot(self.n, o.n) > 0.99 && (self.ab - o.ab).abs() <= ZU && deckt(0) && deckt(1)
     }
 
     fn beruehrt(&self, o: &Fenster) -> bool {
@@ -135,7 +176,9 @@ fn ebene(haus: &Haus, e: &Ebene, out: &mut Vec<Fenster>) {
         let p = plus(plus(mal(n, e.ab), u, x), OBEN, y);
         if haus.im_freien(plus(p, n, 0.02), n) {
             let (frei, teil) = haus.wand(plus(p, n, -0.02), mal(n, -1.0), FREI);
-            let raum = typ(plus(p, n, -0.6)).unwrap_or_default();
+            let innen = plus(p, n, -0.6);
+            let hoch = || haus.hoher_raum(innen).map(|r| r.typ.clone());
+            let raum = typ(innen).or_else(hoch).unwrap_or_default();
             aussen.insert(c, Zelle { frei, teil, raum });
         } else if let Some(raum) = typ(plus(p, n, 0.5))
             && typ(plus(p, n, -0.8)).is_none()

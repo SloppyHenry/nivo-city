@@ -80,9 +80,11 @@ static func placed_buildings(plan_path: String) -> Array[Dictionary]:
 		return BuildingOverrides.load_entries(BuildingOverrides.path_for(plan_path))
 	var out: Array[Dictionary] = []
 	for e: Dictionary in m.buildings_placed:
-		out.append(
-			{"key": str(e["key"]), "x": float(e["x"]), "z": float(e["z"]), "rot": float(e["rot"])}
-		)
+		var entry := {"key": str(e["key"]), "x": float(e["x"]), "z": float(e["z"])}
+		entry["rot"] = float(e["rot"])
+		if e.has(HouseKind.FIELD):
+			entry[HouseKind.FIELD] = e[HouseKind.FIELD]
+		out.append(entry)
 	return out
 
 
@@ -97,3 +99,9 @@ static func greenery(plan_path: String) -> Variant:
 		e["key"] = TreeModels.current(str(o.get("key", "")))
 		objects.append(e)
 	return {"areas": m.greenery_areas, "objects": objects}
+
+
+## Whether the map behind [param plan_path] has hills or water of its own.
+static func has_terrain(plan_path: String) -> bool:
+	var m := map_for(plan_path)
+	return m != null and not m.terrain.is_empty()

@@ -62,6 +62,7 @@ func setup(scene: Node3D, buildings: Node, modes: PlayerModeSwitch, hud: CanvasL
 	_modes = modes
 	streamer.name = "Innenraeume"
 	streamer.loader.catalog = InteriorCatalog.load_file()
+	StoreRooms.fix_doors(streamer.loader.catalog)
 	scene.add_child(streamer)
 	streamer.lift_arrived.connect(func(_s: int, _f: int) -> void: _close_panel())
 	home.name = "Wohnung"
@@ -101,11 +102,12 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 	if not cat.has(model_key) or bool(cat.entry(model_key).get("instanz", false)):
 		return -1
 	var id := site_id(model_key, xf)
-	if _by_id.has(id):
-		return _by_id[id]
 	var shell: InteriorCityShell = null
 	if buildings != null:
 		shell = InteriorCityShell.lazy(buildings, model_key, xf)
+	if _by_id.has(id):
+		_put_up(_by_id[id], xf, shell)
+		return _by_id[id]
 	while _ids.size() < streamer.site_count():
 		_ids.append("")  # special locations (apartment) count with the streamer
 	_ids.append(id)
@@ -117,6 +119,18 @@ func add_building(model_key: String, xf: Transform3D, buildings: Node = null) ->
 			site, "haus", flats.house_doors.add(site, id, model_key, xf, cat.entry(model_key))
 		)
 	return site
+
+
+## A known building that the terrain has lifted since: its interior and street door follow.
+func _put_up(site: int, xf: Transform3D, shell: InteriorCityShell) -> void:
+	if is_equal_approx(streamer.site_transform(site).origin.y, xf.origin.y):
+		return
+	streamer.set_flag(site, "xf", xf)
+	flats.house_doors.follow(site, xf)
+	if shell != null:
+		streamer.set_flag(site, "shell", shell)
+	if streamer.room_of(site) != null:
+		streamer.room_of(site).transform = xf
 
 
 ## Registers the enterable buildings that are new in the city (it rebuilds after
@@ -280,6 +294,7 @@ func _settle_pending() -> void:
 func _attach(avatar: AvatarController) -> void:
 	_close_panel()
 	_avatar = avatar
+	InteriorHoist.figure = avatar
 	if avatar != null:
 		avatar.blocker = _block
 		avatar.camera_clip = _clip
@@ -412,7 +427,17 @@ func _flat_input(event: InputEvent) -> bool:
 
 func _open_panel(site: int, lift: int) -> void:
 	_panel = streamer.room_of(site).lifts[lift].panel
-	_panel.floor_chosen.connect(func(f: int) -> void: streamer.ride_lift(site, lift, f, _avatar))
+	var hoist := streamer.room_of(site).lifts[lift] as InteriorHoist
+	if hoist != null:  # one sees the ride, so the keypad closes at once
+		_panel.floor_chosen.connect(
+			func(f: int) -> void:
+				hoist.call_to(f)
+				_close_panel.call_deferred()
+		)
+	else:
+		_panel.floor_chosen.connect(
+			func(f: int) -> void: streamer.ride_lift(site, lift, f, _avatar)
+		)
 	if not _panel.home_chosen.is_connected(_on_home):
 		_panel.home_chosen.connect(_on_home.bind(site, lift))
 	_panel.closed.connect(_on_panel_closed, CONNECT_ONE_SHOT)

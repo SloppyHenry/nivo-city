@@ -6,6 +6,8 @@ extends RefCounted
 
 const LIGHT := "NutzLicht"
 const SCREEN := "NutzBild"
+## Surfaces of a model that show a programme.
+const PROGRAMME := "vx_bild_schirm_"
 const LAMP_ENERGY := 1.6
 const LAMP_RANGE := 5.5
 const RADIO_ENERGY := 0.5
@@ -48,14 +50,37 @@ static func _light(node: Node3D, color: Color, energy: float, reach: float, on: 
 		l.name = LIGHT
 		l.omni_range = reach
 		l.shadow_enabled = false
-		l.position = Vector3(0.0, _top(node) * 0.85, 0.0)
+		l.position = Vector3(0.0, _bulb(node), 0.0)
 		node.add_child(l)
 	l.light_color = color
 	l.light_energy = energy
 	l.visible = on
 
 
+## Switches the programme on the model's own screen; false if it has none.
+static func _programme(node: Node3D, on: bool) -> bool:
+	var found := false
+	for n: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		for s: int in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+			var mat := mi.mesh.surface_get_material(s)
+			if mat == null or not mat.resource_name.begins_with(PROGRAMME):
+				continue
+			found = true
+			mi.set_surface_override_material(s, null if on else _dark())
+	return found
+
+
+static func _dark() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.NIGHT_SKY
+	mat.roughness = 0.3
+	return mat
+
+
 static func _screen(node: Node3D, on: bool) -> void:
+	if _programme(node, on):
+		return
 	var q := node.get_node_or_null(SCREEN) as MeshInstance3D
 	if q == null:
 		if not on:
@@ -167,11 +192,11 @@ static func seat_place(avatar: Avatar, piece: Node3D) -> Transform3D:
 	var at := SeatPoint.of(piece, teil, SeatPoint.SEAT)
 	if at == Vector3.INF:
 		return _placed(avatar, Basis.IDENTITY, _table_offset(avatar, teil))
-	var edge := SeatPoint.edge(piece, teil, at, Vector3.FORWARD)
-	var turn := Basis.IDENTITY
+	var turn := Basis(Vector3.UP, SeatPoint.turn(piece, teil, SeatPoint.SEAT))
+	var edge := SeatPoint.edge(piece, teil, at, turn * Vector3.FORWARD)
 	if is_inf(edge):
-		edge = SeatPoint.edge(piece, teil, at, Vector3.LEFT)
-		turn = Basis(Vector3.UP, PI * 0.5)
+		edge = SeatPoint.edge(piece, teil, at, turn * Vector3.LEFT)
+		turn *= Basis(Vector3.UP, PI * 0.5)
 	var slide := 0.0
 	if not is_inf(edge):
 		slide = clampf(
@@ -229,6 +254,14 @@ static func seat_yaw(node: Node3D) -> float:
 
 static func _top(node: Node3D) -> float:
 	return maxf(_box(node).end.y, 0.3)
+
+
+## Height of the light in a lamp: under the shade of standing ones, low in hung ones.
+static func _bulb(node: Node3D) -> float:
+	if not HomeCeiling.is_hung(teil_of(node)):
+		return _top(node) * 0.85
+	var box := _box(node)
+	return box.position.y + box.size.y * 0.15
 
 
 ## Local bounds of the piece's meshes.

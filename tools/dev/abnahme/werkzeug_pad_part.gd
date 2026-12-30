@@ -83,6 +83,7 @@ static func _place(t: Object) -> void:
 	await pad(t, JOY_BUTTON_A)
 	t.check("Pad Grün: A setzt", t.map.greenery_objects.size() == n0 + 1)
 	t.dock.take_tool(&"demolish")
+	await t.key(KEY_1, true)  # the tool keeps the mode last used
 	var o: Dictionary = t.map.greenery_objects[-1]
 	await _point(t, Vector2(float(o["x"]), float(o["z"])))
 	await pad(t, JOY_BUTTON_A)

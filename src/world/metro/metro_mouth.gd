@@ -1,95 +1,89 @@
 class_name MetroMouth
 extends Node3D
-## Entrance on the pavement: railing on three sides, a lit "U" and the floor right in front,
-## on which figures step from the street onto the stairs. Its origin is the middle of the
-## opening on the street, one walks in from -z.
+## Entrance on the pavement: railing on three sides under a light roof, plates with station and
+## line, and the floor right in front, on which figures step from the street onto the stairs.
+## Its origin is the middle of the opening on the street, one walks in from -z.
 
-const POST := 0.1
-const SIGN_HEIGHT := 2.9
-## The direction sign spans the back end of the opening (m).
-const SIGN_WIDTH := 2.6
+const MODEL := "eingang_dach"
+## The direction sign hangs under the back edge of the roof: width and upper edge (m).
+const SIGN_WIDTH := 2.4
+const SIGN_HEIGHT := 2.74
+## Plates at the front edge of the roof: place along, lower edge above the street, size (m).
+const FRONT := -4.56
+const PLATE_HEIGHT := 3.1
+const NAME_SIZE := Vector2(2.6, 0.39)
+const LINE_SIZE := Vector2(0.6, 0.6)
+const PLATE_GAP := 0.05
 ## Floor in front of the stairs (across, along) in m; it lies in the pavement.
 const FLOOR := Vector2(4.0, 3.0)
 const FLOOR_THICK := 0.3
 
+var _shaft := Transform3D.IDENTITY
+## Own height before the first [method settle]; NAN until then.
+var _level := NAN
 
-## [param rows] tell where the trains of the platform below go.
+
+## [param rows] tell where the trains of the platform below go, [param station] is its name,
+## [param line] that of the line.
 static func create(
-	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, ground: Callable
+	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, station := "", line := ""
 ) -> MetroMouth:
 	var out := MetroMouth.new()
-	var front := s.xf * Vector3(0.0, 0.0, -MetroLayout.OPENING.y * 0.5 - 1.0)
-	var lift := 0.0
-	if ground.is_valid():
-		lift = float(ground.call(front.x, front.z)) - s.xf.origin.y
-	out._build(color, lift)
+	out._shaft = s.xf
+	out._build(color)
 	var board := MetroSign.create(rows, SIGN_WIDTH)
-	board.position = Vector3(0.0, lift + SIGN_HEIGHT, MetroLayout.OPENING.y * 0.5)
+	board.position = Vector3(0.0, SIGN_HEIGHT, MetroLayout.OPENING.y * 0.5)
 	out.add_child(board)
+	out._plates(station, line, color)
 	return out
 
 
-func _build(color: Color, lift: float) -> void:
-	var dark := _material(NeonPalette.METAL_DARK)
-	var glow := _glow(color)
+## Puts the entrance on [param ground]: the station lies level, the pavement above may slope.
+func settle(ground: GroundHeight) -> void:
+	var front := _shaft * Vector3(0.0, 0.0, -MetroLayout.OPENING.y * 0.5 - 1.0)
+	if is_nan(_level):
+		_level = position.y
+	position.y = _level + ground.height_at(front.x, front.z) - _shaft.origin.y
+
+
+func _build(color: Color) -> void:
+	var look := MeshInstance3D.new()
+	look.mesh = MetroKit.outdoor(MODEL, color)
+	add_child(look)
 	var line := GroundOpenings.railing(Transform3D.IDENTITY)
 	var body := StaticBody3D.new()
 	add_child(body)
 	for i: int in line.size() - 1:
-		var a := line[i]
-		var way := line[i + 1] - a
+		var way := line[i + 1] - line[i]
 		var turn := Basis(Vector3.UP, atan2(way.x, way.z))
-		var length := way.length()
-		var middle := a + way * 0.5
-		var foot := Vector3(GroundOpenings.RAIL_HALF * 2.0, 0.5, length)
-		_box(foot, Transform3D(turn, middle + Vector3.UP * lift), dark)
-		var top := Vector3(0.07, 0.07, length)
-		var high := Vector3.UP * (lift + GroundOpenings.RAIL_HEIGHT)
-		_box(top, Transform3D(turn, middle + high), glow)
-		_box(top, Transform3D(turn, middle + high * 0.6), dark)
-		var posts := maxi(roundi(length / 1.25), 1)
-		for k: int in posts + 1:
-			var at := a + way * (float(k) / posts) + Vector3.UP * (lift + 0.5)
-			_box(Vector3(POST, GroundOpenings.RAIL_HEIGHT, POST), Transform3D(turn, at), dark)
-		var wall := Vector3(GroundOpenings.RAIL_HALF * 2.0, 3.0, length)
-		_solid(body, wall, Transform3D(turn, middle + Vector3.UP * (lift + 0.9)))
+		var middle := line[i] + way * 0.5
+		var wall := Vector3(GroundOpenings.RAIL_HALF * 2.0, 3.0, way.length())
+		_solid(body, wall, Transform3D(turn, middle + Vector3.UP * 0.9))
 	var z := -(MetroLayout.OPENING.y + FLOOR.y) * 0.5
-	var floor_at := Vector3(0.0, lift - FLOOR_THICK * 0.5, z)
+	var floor_at := Vector3(0.0, -FLOOR_THICK * 0.5, z)
 	_solid(body, Vector3(FLOOR.x, FLOOR_THICK, FLOOR.y), Transform3D(Basis.IDENTITY, floor_at))
-	_sign(line[3] + Vector3.UP * lift, color, dark)
 
 
-## Lit "U" on a post beside the first step.
-func _sign(at: Vector3, color: Color, dark: Material) -> void:
-	_box(
-		Vector3(POST, SIGN_HEIGHT, POST),
-		Transform3D(Basis.IDENTITY, at + Vector3.UP * SIGN_HEIGHT * 0.5),
-		dark
-	)
-	var middle := at + Vector3.UP * (SIGN_HEIGHT + 0.35)
-	_box(Vector3(0.8, 0.8, 0.14), Transform3D(Basis.IDENTITY, middle), _glow(color, 0.9))
-	for side: float in [-1.0, 1.0]:
-		var label := Label3D.new()
-		label.text = "U"
-		label.font = UiFonts.mono()
-		label.font_size = 96
-		label.pixel_size = 0.0075
-		label.outline_size = 0
-		label.modulate = NeonPalette.SNOW
-		label.shaded = false
-		label.position = middle + Vector3(0.0, 0.0, side * 0.08)
-		label.rotation.y = 0.0 if side > 0.0 else PI
-		add_child(label)
+## Neon where there is a picture of the name, plain letters else.
+func _plates(station: String, line: String, color: Color) -> void:
+	var up := PLATE_HEIGHT
+	if not station.is_empty():
+		var plate := MetroPlate.of_station(station, NAME_SIZE.x)
+		if plate == null:
+			plate = MetroPlate.lettered(station.to_upper(), NAME_SIZE, NeonPalette.SNOW)
+		up = _stack(plate, up)
+	if not line.is_empty():
+		var plate := MetroPlate.of_line(line, LINE_SIZE.x)
+		if plate == null:
+			plate = MetroPlate.lettered(line, LINE_SIZE, color)
+		_stack(plate, up)
 
 
-func _box(size: Vector3, xf: Transform3D, mat: Material) -> void:
-	var box := BoxMesh.new()
-	box.size = size
-	box.material = mat
-	var mi := MeshInstance3D.new()
-	mi.mesh = box
-	mi.transform = xf
-	add_child(mi)
+## Puts [param plate] with its lower edge at [param up]; returns where the next one begins.
+func _stack(plate: MetroPlate, up: float) -> float:
+	plate.position = Vector3(0.0, up + plate.height() * 0.5, FRONT)
+	add_child(plate)
+	return up + plate.height() + PLATE_GAP
 
 
 func _solid(body: StaticBody3D, size: Vector3, xf: Transform3D) -> void:
@@ -99,17 +93,3 @@ func _solid(body: StaticBody3D, size: Vector3, xf: Transform3D) -> void:
 	c.shape = shape
 	c.transform = xf
 	body.add_child(c)
-
-
-static func _material(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	return mat
-
-
-static func _glow(color: Color, energy := 1.4) -> StandardMaterial3D:
-	var mat := _material(color)
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = energy
-	return mat

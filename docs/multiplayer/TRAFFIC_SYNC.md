@@ -54,6 +54,8 @@ changing the principle.
   its view is the truth. The dedicated server builds a headless `CityLife` from the map
   (`ServerCity`: streets, buildings as data only and city life, without meshes; the server
   package lacks most models and plans the same city from `resources/world/building_meta.json`).
+  Its streets lie on the terrain of the map like the players' (`ServerStreets`): same profiles,
+  same surface, so a car has the same height on both sides, also on bridges and in tunnels.
 - **`TrafficFeed`** (`src/game/server/traffic_feed.gd`) runs from `GameHost._process` after
   `ServerHub.tick`:
   - For every guest who is outside (`ort` empty) and has a position, it sends the cars within
@@ -85,6 +87,14 @@ Person flags: 1 walking, 2 crossing, 4 greeting, 8 stumbling, 16 dog barks, bits
 (32 inside, 64 seated, 96 bent; with 128: talking, eating, knocked out, looking). Reaction: low
 five bits the code (`CitizenReact`), top three bits the head turn in eighths of a turn.
 
+Optional sections follow, which an older guest ignores: loose dogs, cars players have taken, and
+on maps with terrain the street height under each person (count u16, i16 each on the 2 cm grid,
+in the order of the people). Flat maps send a count of 0 there.
+
+Players' cars: a game puts them on its own topmost street. Below a bridge and in a car park the
+server adds `hoehe` to the `mitspieler` entry and to `geparkt` (`RoadLevels`, taken from its own
+street surface), so that nobody sees such a car on the bridge.
+
 Ground positions use a 10 cm grid and reach ±3276 m, which covers maps of 3 km off centre
 (Neontal reaches past 1 km). Heights keep a 2 cm grid. Version 1 used 2 cm for x and z and cut
 everything beyond ±655 m. Version 2 had no signal and reaction bytes; a guest still reads it
@@ -99,6 +109,24 @@ everything beyond ±655 m. Version 2 had no signal and reaction bytes; a guest s
   interpolates each one from the shown to the new state over the time since the last update
   (0.1–1.5 s). Figures without updates fade out: people after 1 s, cars after 3 s.
 - Walk animation, stepping onto curbs and the dog run locally via `Citizen.mirror()`.
+
+### Cars players take over
+A player can get into any car of the traffic. It then has to leave the server's traffic, or the
+others would see it drive on beside the player's one.
+- `auto_einsteigen` carries the car's number (`nummer`) if the server says `wagen_nummer: 1`.
+- The server (`TakenTraffic`, rules in Rust `traffic_taken.rs`) checks that the car is in its
+  traffic and within 12 m of the player's position plus half its length (guests see it a little
+  late), and removes it. Whoever asks second gets `fehler` with the code `auto_weg`; their game
+  puts them out of the car again.
+- `verkehr` ends with the numbers of all missing cars (count u16, u16 each, behind the dogs).
+  Guests remove these cars, also those who join later. An older client ignores the section.
+- The number stays with the player's record while they drive the car or have left it standing.
+  20 s after nobody has it any more it comes back under the same number: on a lane at least 80 m
+  from every player, or, if it belongs to a bay, into its bay once nobody stands there.
+- Without a number the server refuses as well (`auto_weg`), unless the player gets back into the
+  car they left standing (`wieder: 1`, within 20 m). A guest who joins sitting in a car starts in
+  one of their own game: it goes when they get out, and the server's traffic keeps its car.
+- A server without a traffic source (single player, listen server) takes every car as it is.
 
 ### Single player
 Unchanged: without `listen` there is no `TrafficFeed`, without `verkehr` no mirror.

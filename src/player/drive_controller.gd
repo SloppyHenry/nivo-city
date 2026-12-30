@@ -15,6 +15,11 @@ var car: PlayerCar = null
 var parked: PlayerCar = null
 ## The own car while it stands ([OwnCar]); it never disappears.
 var own: PlayerCar = null
+## Number of [member car] in the traffic it was just taken from ([TakenTraffic]), else -1.
+var number: int = -1
+## Getting out of [member car] leaves nothing standing: the server refused it, or a guest
+## started in it and the server never heard of it.
+var vanishes: bool = false
 ## [member car] is the own car.
 var driving_own: bool = false
 ## More collision boxes Vector3(x, z, yaw) around a point (parked city and remote cars).
@@ -140,12 +145,17 @@ func _unhandled_input(event: InputEvent) -> void:
 func start(vehicle: Vehicle) -> void:
 	var pos: Vector2 = vehicle.driver.position()
 	var h: Vector2 = vehicle.driver.heading()
+	var yaw := atan2(h.x, h.y)
+	if _city.vehicles.mirrored:  # a guest's own simulation rests: where the car is shown
+		pos = Vector2(vehicle.position.x, vehicle.position.z)
+		yaw = vehicle.rotation.y
 	var color: Color = vehicle.color
 	var typ: StringName = vehicle.typ
+	number = TrafficFeed.car_id(vehicle)
 	_city.vehicles.remove_vehicle(vehicle)
 	if impact != null:
 		impact.repair()
-	car = build_car(color, typ, pos, atan2(h.x, h.y))
+	car = build_car(color, typ, pos, yaw)
 	car.name = "PlayerCar"
 	driving_own = false
 	_drive_off()
@@ -164,9 +174,14 @@ func build_car(color: Color, typ: StringName, pos: Vector2, yaw: float) -> Playe
 
 
 ## Puts the own car (parked) at [param pos] facing [param yaw]; builds it the first time and
-## when the player took another car ([param typ]). Nothing happens while it is driven.
+## when the player took another car ([param typ]). [param near]: its level in a car park.
+## Nothing happens while it is driven.
 func park_own(
-	color: Color, pos: Vector2, yaw: float, typ: StringName = VehicleModels.PLAYER_TYPE
+	color: Color,
+	pos: Vector2,
+	yaw: float,
+	typ: StringName = VehicleModels.PLAYER_TYPE,
+	near: float = INF
 ) -> void:
 	if driving_own:
 		return
@@ -176,9 +191,10 @@ func park_own(
 	if own == null:
 		own = build_car(color, typ, pos, yaw)
 		own.name = "OwnCar"
+		own.place(pos, yaw, near)
 		own.park()
 	elif Vector2(own.position.x, own.position.z).distance_to(pos) > 0.5:
-		own.place(pos, yaw)
+		own.place(pos, yaw, near)
 
 
 ## Gets into the own parked car; false if there is none.
@@ -206,15 +222,21 @@ func _drive_off() -> void:
 ## A previously parked car disappears, and an AI car spawns in its place.
 ## [param to_camera]: back to the start camera (editor).
 func release(to_camera: bool = true) -> void:
+	number = -1
 	if driving_own:
 		own = car
 		driving_own = false
+	elif vanishes:
+		car.queue_free()
+		_city.vehicles.obstacle = parked
 	else:
 		if parked != null:
 			parked.queue_free()
-			_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
+			if not _city.vehicles.mirrored:  # a guest's traffic comes from the server
+				_city.vehicles.spawn_lanes(1, _city.router, _city.controller, _rng)
 		parked = car
 		_city.vehicles.obstacle = parked
+	vanishes = false
 	var left := car
 	car = null
 	if impact != null:

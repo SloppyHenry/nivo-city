@@ -35,3 +35,18 @@ func test_a_blocked_door_is_no_start() -> void:
 	var starts := ServerHomes.starts(_homes([home, before, free]))
 	assert_eq(starts.size(), 1)
 	assert_almost_eq(float(starts[0]["x"]), -40.0, 0.01)
+
+
+func test_streets_for_all_houses_are_the_same_as_one_by_one() -> void:
+	var map := MapTemplates.create(MapTemplates.KIND_CROSS, 1, 3, "Start")
+	var at := PackedVector2Array()
+	for i: int in 60:
+		at.append(Vector2(-300 + i * 37 % 600, -250 + i * 53 % 500))
+	var all := MapGeometry.nearest_streets(map, at)
+	assert_eq(all.size(), at.size())
+	for i: int in at.size():
+		var one := MapGeometry.nearest_street(map, at[i])
+		for key: String in ["pos", "dir"]:
+			var off := (all[i][key] as Vector2).distance_to(one[key] as Vector2)
+			assert_almost_eq(off, 0.0, 0.001, "%s %s" % [key, at[i]])
+	assert_eq(MapGeometry.nearest_streets(MapData.new(), at)[0], {})

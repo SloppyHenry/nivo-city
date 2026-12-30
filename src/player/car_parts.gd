@@ -22,6 +22,10 @@ const SLOTS: Array[String] = [
 ## Materials of the parts that follow the plan: paint and underglow colour.
 const PAINT := "MAT_CarPaint"
 const GLOW := "MAT_Glow"
+## Light strips of a stereo: they follow the beat ([method pulse]).
+const STEREO_GLOW := "MAT_Glow_Anlage"
+## Role of the loudspeaker cones among the pieces of a part.
+const CONE := "membran"
 ## Neon strips of the parts glow in this strength and keep little own colour, so they stay
 ## cyan or pink instead of white.
 const NEON: Array[String] = [GLOW, "vx_neon_22e7ff", "vx_neon_ff2fd0"]
@@ -49,6 +53,9 @@ var _model_ref: WeakRef = weakref(null)
 var _fit: Dictionary = {}
 var _glow: StandardMaterial3D = null
 var _glow_base := Color.WHITE
+var _strips: StandardMaterial3D = null
+## Cones of the mounted stereo: [node, its place, way out (m)].
+var _cones: Array = []
 ## Slot -> part id, the mounted nodes and the factory nodes hidden by them.
 var _shown: Dictionary = {}
 var _nodes: Dictionary = {}
@@ -107,10 +114,19 @@ func apply(plan: Dictionary) -> void:
 			if (_fit.get("teile", {}) as Dictionary).has(id):
 				_mount(slot, id)
 			_shown[slot] = id
-	if _glow != null:
-		var wish := str(plan.get("unterboden", ""))
-		_glow.emission = Color(wish) if not wish.is_empty() else _glow_base
-		_glow.albedo_color = _glow.emission.darkened(1.0 - NEON_ALBEDO)
+	var wish := str(plan.get("unterboden", ""))
+	for glow: StandardMaterial3D in [_glow, _strips]:
+		if glow != null:
+			glow.emission = Color(wish) if not wish.is_empty() else _glow_base
+			glow.albedo_color = glow.emission.darkened(1.0 - NEON_ALBEDO)
+
+
+## The stereo at a moment of the music: [param out] 0 = cones at rest, 1 = all the way out.
+func pulse(out: float, gentle: bool) -> void:
+	for cone: Array in _cones:
+		(cone[0] as Node3D).position = (cone[1] as Vector3) + (cone[2] as Vector3) * out
+	if _strips != null:
+		_strips.emission_energy_multiplier = NEON_ENERGY * (1.0 + (0.2 if gentle else 1.2) * out)
 
 
 ## Frees the parts of [param slot] and shows what they covered again.
@@ -119,6 +135,7 @@ func _unmount(slot: String) -> void:
 		node.get_parent().remove_child(node)
 		node.queue_free()
 	_nodes.erase(slot)
+	_cones = _cones.filter(func(c: Array) -> bool: return not c[0].is_queued_for_deletion())
 	for node: Node3D in _hidden.get(slot, []):
 		node.visible = true
 	_hidden.erase(slot)
@@ -133,6 +150,9 @@ func _mount(slot: String, id: String) -> void:
 		var node := _piece(piece)
 		if node != null:
 			nodes.append(node)
+			if str(piece.get("rolle", "")) == CONE:
+				var way := vec(piece.get("achse")).normalized() * float(piece.get("hub_m", 0.0))
+				_cones.append([node, node.position, way])
 	_nodes[slot] = nodes
 	var hidden: Array[Node3D] = []
 	for name: Variant in fit.get("ausblenden", []):
@@ -175,6 +195,11 @@ func _dress(mi: MeshInstance3D, s: int) -> void:
 		return
 	if mat.resource_name.begins_with(PAINT) and paint != null:
 		mi.set_surface_override_material(s, paint)
+	elif mat.resource_name.begins_with(STEREO_GLOW):
+		if _strips == null:
+			_strips = _calm(mat).duplicate() as StandardMaterial3D
+			_glow_base = mat.albedo_color if _glow == null else _glow_base
+		mi.set_surface_override_material(s, _strips)
 	elif mat.resource_name.begins_with(GLOW):
 		if _glow == null:
 			_glow = _calm(mat).duplicate() as StandardMaterial3D

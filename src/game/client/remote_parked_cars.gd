@@ -37,7 +37,7 @@ func _stand(key: String, player_id: String, spot: Dictionary, look: Dictionary) 
 		car = _build(key, player_id, look)
 	var at := Vector2(float(spot["x"]), float(spot["z"]))
 	var yaw := float(spot.get("yaw", 0.0))
-	TaxiLook.place(car, road, at, yaw)
+	TaxiLook.place(car, road, at, yaw, float(spot.get("hoehe", INF)))
 	car.set_meta(&"yaw", yaw)
 
 
@@ -47,6 +47,7 @@ func set_plan(player_id: String, plan: Dictionary) -> void:
 	var car: Node3D = _cars.get(player_id)
 	if car != null and _type_of(car) != TuningRules.car_type(plan):
 		var at := {"x": car.position.x, "z": car.position.z, "yaw": car.get_meta(&"yaw", 0.0)}
+		at["hoehe"] = car.position.y
 		_drop(player_id)
 		_stand(player_id, player_id, at, {})
 	elif car != null:

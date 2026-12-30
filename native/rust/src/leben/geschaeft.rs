@@ -1,5 +1,4 @@
-//! Shops of the city (ramen bar, grocery, fashion, records, hairdresser, pet supplies and
-//! vending machines): one data-driven catalog (`geschaefte.json`) and one purchase rule.
+//! Shops of the city (from the discounter to the couture house, bars, vending machines): one data-driven catalog (`geschaefte.json`) and one purchase rule.
 //!
 //! Not the phone's app store (`laden.rs`). Pure logic without Godot types (`cargo test`): the
 //! server checks every purchase here, the caller books `kosten` from the cash and stores the
@@ -32,8 +31,12 @@ pub struct Ware {
     /// Filled from `gegenstaende.json` for items.
     #[serde(default)]
     pub name: String,
-    /// CR per piece.
+    /// CR per piece; items without one cost `laden` of `gegenstaende.json` at the shop's level.
+    #[serde(default)]
     pub preis: i64,
+    /// Product group of an item (`gegenstaende.json`), "" for everything else.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub gruppe: String,
     /// Avatar part `[slot, id]` to put on; the slots `outfit` (a whole 3D outfit) and
     /// `accessoire` (worn beside the others) are no parts of their own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -52,6 +55,14 @@ pub struct Ware {
     pub max: i64,
 }
 
+fn normal() -> i64 {
+    100
+}
+
+/// How one shops in a kind of shop ([`Art::form`]).
+pub const FORM_KARTE: &str = "karte";
+pub const FORM_FRISEUR: &str = "friseur";
+
 /// One kind of shop.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Art {
@@ -67,7 +78,31 @@ pub struct Art {
     pub anzahl: usize,
     /// Parts of model names that fit this kind, best first.
     pub modelle: Vec<String>,
+    /// `regal` (take it yourself), `theke` (the staff hands it over), `kleidung` (fitting
+    /// room), `elektro` (display devices), `ausstellung` (order what is on show), `friseur`
+    /// or `karte` (ordered at the counter, nothing to walk through).
+    pub form: String,
+    /// Price level in percent of the shop prices in `gegenstaende.json`.
+    #[serde(default = "normal")]
+    pub stufe: i64,
+    /// Product groups of `gegenstaende.json` that are sold here.
+    #[serde(default)]
+    pub gruppen: Vec<String>,
+    /// `korb` or `wagen` waits at the entrance, "" = goods are carried in the hand.
+    #[serde(default)]
+    pub koerbe: String,
+    /// Stands only in fitting buildings and free shop rooms, never in just any building.
+    #[serde(default)]
+    pub nur_passend: bool,
     pub sortiment: Vec<Ware>,
+}
+
+impl Art {
+    /// Whether the player walks through this shop with goods in hand (`einkauf/`) instead of
+    /// ordering at a counter.
+    pub fn begehbar(&self) -> bool {
+        self.form != FORM_KARTE && self.form != FORM_FRISEUR
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -99,28 +134,60 @@ pub static ARTEN: LazyLock<Vec<Art>> = LazyLock::new(|| {
         if art.id == MOEBEL {
             art.sortiment.extend(moebel());
         }
+        let gruppen = std::mem::take(&mut art.gruppen);
+        for gruppe in &gruppen {
+            let neu = inventar::GEGENSTAENDE
+                .iter()
+                .filter(|g| &g.gruppe == gruppe);
+            art.sortiment.extend(neu.map(|g| ware(&g.id, "gegenstand")));
+        }
+        art.gruppen = gruppen;
         for w in &mut art.sortiment {
-            if w.art == "moebel" {
-                continue;
-            }
-            if w.art == "gegenstand" {
-                if let Some(def) = inventar::gegenstand(&w.id) {
-                    w.name = def.name.clone();
-                    w.max = def.stapel;
-                }
-            } else {
-                w.max = 1;
-                if w.art == "verzehr"
-                    && w.name.is_empty()
-                    && let Some(def) = inventar::gegenstand(&w.id)
-                {
-                    w.name = def.name.clone();
-                }
-            }
+            aufloesen(w, art.stufe);
         }
     }
     arten
 });
+
+/// An empty good of kind `art`, still without name and price.
+fn ware(id: &str, art: &str) -> Ware {
+    Ware {
+        id: id.into(),
+        art: art.into(),
+        name: String::new(),
+        preis: 0,
+        gruppe: String::new(),
+        teil: None,
+        farbe: None,
+        farben: Vec::new(),
+        ansehen: 0,
+        max: 1,
+    }
+}
+
+/// Fills name, price and stack limit of `w` from the item and furniture data.
+fn aufloesen(w: &mut Ware, stufe: i64) {
+    if w.art == "moebel" {
+        if let Some(a) = moebel_angebot::angebot(&w.id) {
+            (w.name, w.preis, w.max) = (a.name, a.preis, moebel_angebot::max_menge());
+        }
+        return;
+    }
+    w.max = 1;
+    let Some(def) = inventar::gegenstand(&w.id) else {
+        return;
+    };
+    if w.name.is_empty() {
+        w.name.clone_from(&def.name);
+    }
+    if w.art == "gegenstand" {
+        w.gruppe.clone_from(&def.gruppe);
+        w.max = def.stapel;
+        if w.preis == 0 {
+            w.preis = ((def.laden * stufe + 50) / 100).max(def.preis + 1);
+        }
+    }
+}
 
 /// One record per radio station, so the shop always matches the radio.
 fn platten(preis: i64) -> Vec<Ware> {
@@ -128,15 +195,9 @@ fn platten(preis: i64) -> Vec<Ware> {
         .sender
         .iter()
         .map(|s| Ware {
-            id: format!("platte_{}", s.id),
-            art: "platte".into(),
             name: format!("LP {} ({})", s.name, s.genre),
             preis,
-            teil: None,
-            farbe: None,
-            farben: Vec::new(),
-            ansehen: 0,
-            max: 1,
+            ..ware(&format!("platte_{}", s.id), "platte")
         })
         .collect()
 }
@@ -145,17 +206,7 @@ fn platten(preis: i64) -> Vec<Ware> {
 fn moebel() -> Vec<Ware> {
     moebel_angebot::angebote(moebel_angebot::GESCHAEFT)
         .into_iter()
-        .map(|a| Ware {
-            id: a.teil,
-            art: "moebel".into(),
-            name: a.name,
-            preis: a.preis,
-            teil: None,
-            farbe: None,
-            farben: Vec::new(),
-            ansehen: 0,
-            max: moebel_angebot::max_menge(),
-        })
+        .map(|a| ware(&a.teil, "moebel"))
         .collect()
 }
 

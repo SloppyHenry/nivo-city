@@ -14,6 +14,8 @@ const UMBRELLA_SHARE := 55
 ## Rain at which the first and the last umbrellas open.
 const UMBRELLA_RAIN := Vector2(0.08, 0.45)
 
+## Path -> [PackedScene]; without it every citizen would read its models from disk again.
+static var _scenes := {}
 var _player: AnimationPlayer
 var _current_clip: String = ""
 var _gesture: V2GestureModifier
@@ -33,7 +35,7 @@ var _opens_at := 2.0
 ## Builds the 3D citizen mesh, head, hair/hat and optional accessory from [param profile].
 func setup(profile: CitizenProfile) -> void:
 	var h: int = _profile_hash(profile)
-	var outfit := _pick_outfit(profile, h)
+	var outfit := _pick_outfit(profile, h) if profile.outfit.is_empty() else profile.outfit
 	var body_path := V2Mapping.resolve("koerper/koerper_%s.glb" % outfit)
 	var body := _spawn(body_path)
 	if body == null:
@@ -226,7 +228,7 @@ static func _colors(profile: CitizenProfile, h: int) -> Dictionary:
 		"jacke": profile.jacket_color if profile.has_jacket else profile.top_color.darkened(0.2),
 		"schuhe": NeonPalette.NIGHT_SKY,
 		"haar": profile.hair_color,
-		"kopfbedeckung": profile.hair_color,
+		"kopfbedeckung": profile.hat_color if profile.hat else profile.hair_color,
 		"gehaeuse": cases[posmod(h >> 4, cases.size())],
 		"gesicht": neons[posmod(h >> 8, neons.size())],
 	}
@@ -255,11 +257,9 @@ static func _hair_id(profile: CitizenProfile) -> String:
 
 
 static func _hat_id(profile: CitizenProfile) -> String:
-	if profile.accessory == CitizenProfile.Accessory.HEADPHONES:
-		return "kopfhoerer"
-	if profile.hair_style == CitizenProfile.HairStyle.CAP:
-		return "cap"
-	return "keine"
+	var phones := profile.accessory == CitizenProfile.Accessory.HEADPHONES
+	var rolled := "cap" if profile.hair_style == CitizenProfile.HairStyle.CAP else "keine"
+	return profile.hat if profile.hat else "kopfhoerer" if phones else rolled
 
 
 static func _profile_hash(p: CitizenProfile) -> int:
@@ -285,9 +285,9 @@ static func _arm_scale(sk: Skeleton3D) -> float:
 
 
 static func _spawn(path: String) -> Node3D:
-	if path.is_empty():
-		return null
-	var packed := load(path) as PackedScene
+	if not _scenes.has(path):
+		_scenes[path] = null if path.is_empty() else load(path) as PackedScene
+	var packed: PackedScene = _scenes[path]
 	return packed.instantiate() as Node3D if packed != null else null
 
 

@@ -4,7 +4,13 @@
 //! `bed_height_at`) and the flat city water of the world map ([`city`]).
 
 pub(crate) mod city;
-mod native;
+pub(crate) mod harbour;
+#[cfg(test)]
+mod harbour_tests;
+pub(crate) mod native;
+pub(crate) mod sea;
+#[cfg(test)]
+mod sea_tests;
 #[cfg(test)]
 mod tests;
 
@@ -98,6 +104,8 @@ pub struct Scene {
     pub lake_cells: HashMap<i32, f32>,
     pub works: Vec<Work>,
     pub city: city::City,
+    /// Harbour basins of the map in the city water.
+    pub harbours: harbour::Harbours,
     pub flat: f32,
     /// The city water counts below the ground of the map too (its own bed is built that way).
     pub covered: bool,
@@ -112,6 +120,7 @@ impl Default for Scene {
             lake_cells: HashMap::new(),
             works: Vec::new(),
             city: city::City::default(),
+            harbours: harbour::Harbours::default(),
             flat: 0.0,
             covered: false,
         }
@@ -126,9 +135,7 @@ impl Scene {
 
     /// Water at (x, z).
     pub fn sample(&self, x: f32, z: f32) -> Sample {
-        if let Some(h) = self.city.at(x, z)
-            && !self.below_ground(x, z, h.level)
-        {
+        if let Some(h) = self.city_over(x, z) {
             return Sample {
                 level: h.level,
                 bed: h.bed,
@@ -160,7 +167,7 @@ impl Scene {
         if let Some((level, flow)) = self.river_level(x, z) {
             return Sample { level, bed, flow };
         }
-        if cell.is_some_and(|c| self.field.water.get(c as usize).is_some_and(|w| *w != 0)) {
+        if self.painted(x, z) {
             return still(SEA);
         }
         if let Some(lv) = self.rim_level(x, z, bed) {
@@ -170,6 +177,29 @@ impl Scene {
             return still(SEA);
         }
         Sample::dry(bed)
+    }
+
+    /// City water that is seen at (x, z): the ground of the map does not lie over it, nor does the
+    /// map have painted water of its own there (a harbour basin belongs to the city water).
+    fn city_over(&self, x: f32, z: f32) -> Option<city::Hit> {
+        let h = self.city_at(x, z)?;
+        let painted = !self.covered && self.painted(x, z) && !self.harbours.holds(x, z);
+        (!painted && !self.below_ground(x, z, h.level)).then_some(h)
+    }
+
+    fn painted(&self, x: f32, z: f32) -> bool {
+        let cell = self.field.cell_index(x, z);
+        cell.is_some_and(|c| self.field.water.get(c as usize).is_some_and(|w| *w != 0))
+    }
+
+    /// City water with the harbour basins of the map; without them if `covered` (what the world
+    /// map draws must not depend on the map in use).
+    fn city_at(&self, x: f32, z: f32) -> Option<city::Hit> {
+        let hit = self.city.at(x, z);
+        if self.covered {
+            return hit;
+        }
+        self.harbours.over(hit, x, z)
     }
 
     /// The city water has one flat level and knows no hills: where the ground of the map is

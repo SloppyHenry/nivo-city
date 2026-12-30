@@ -18,6 +18,8 @@ var rivers: Array[PackedFloat32Array] = []
 var lakes: Array[Dictionary] = []
 ## Shore walls, quays, basins and dams ([WaterWorks], map key `gelaende.wasserbau`).
 var works := WaterWorks.new()
+## Harbour basins in the flat city water ([HarbourBasins], map key `gelaende.hafenbecken`).
+var harbours := HarbourBasins.new()
 ## Grows with every change (views rebuild when it differs).
 var version := 0
 
@@ -145,6 +147,27 @@ func touches(r: Rect2) -> bool:
 	return false
 
 
+## Rectangles of everything that is only in one of this and [param old].
+func boxes_unlike(old: WaterSet) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for pair: Array in [[self, old], [old, self]]:
+		var here: WaterSet = pair[0]
+		var there: WaterSet = pair[1]
+		for i: int in here.rivers.size():
+			if not there.rivers.has(here.rivers[i]):
+				out.append(here.river_box(i))
+		for l: Dictionary in here.lakes:
+			if not there.lakes.has(l):
+				out.append(l["box"])
+		for w: Dictionary in here.works.list:
+			if here.works.step != there.works.step or not there.works.list.has(w):
+				out.append(w["box"])
+	if works.step != old.works.step:  # any river may fall differently now
+		for i: int in rivers.size():
+			out.append(river_box(i))
+	return out
+
+
 ## Bounding rectangle of river [param i] including the banks.
 func river_box(i: int) -> Rect2:
 	_index()
@@ -159,6 +182,7 @@ func duplicate_set() -> WaterSet:
 	for l: Dictionary in lakes:
 		o.lakes.append(l.duplicate(true))
 	o.works = works.duplicate_works()
+	o.harbours = harbours
 	o.version = version
 	o._index()
 	return o

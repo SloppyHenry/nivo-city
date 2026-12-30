@@ -42,6 +42,51 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_b59263__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b59263__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b59263__moebel_holz_bretter.tres"
+},
+"vx_bf9c6d__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_bf9c6d__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_bf9c6d__moebel_holz_bretter.tres"
+},
+"vx_c59f6c__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c59f6c__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c59f6c__moebel_holz_bretter.tres"
+},
+"vx_c8a575__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c8a575__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c8a575__moebel_holz_bretter.tres"
+},
+"vx_caa778__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_caa778__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_caa778__moebel_holz_bretter.tres"
+},
+"vx_d0aa77__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d0aa77__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d0aa77__moebel_holz_bretter.tres"
+},
+"vx_d3af7f__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d3af7f__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d3af7f__moebel_holz_bretter.tres"
+},
+"vx_d4b182__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d4b182__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d4b182__moebel_holz_bretter.tres"
+},
+"vx_e8d6a8__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e8d6a8__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e8d6a8__moebel_holz_bretter.tres"
+},
 "vx_waren": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/goods.tres",

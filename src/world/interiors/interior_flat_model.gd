@@ -95,6 +95,7 @@ func floor_data(_index: int, _with_shell: bool) -> Dictionary:
 		"lichter": lights,
 		"moebel": [],
 		"dreiecke": faces.size() / 3,
+		"waende": RoomOccluder.walls([_surfaces(by_role)], []),
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
 

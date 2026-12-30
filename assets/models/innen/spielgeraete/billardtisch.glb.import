@@ -40,7 +40,35 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_165a76__moebel_filz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_165a76__moebel_filz.tres",
+"use_external/path": "res://assets/materials/furniture/vx_165a76__moebel_filz.tres"
+},
+"vx_1a6a8a__moebel_filz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_1a6a8a__moebel_filz.tres",
+"use_external/path": "res://assets/materials/furniture/vx_1a6a8a__moebel_filz.tres"
+},
+"vx_2a1810__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2a1810__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2a1810__moebel_holz_ruhig.tres"
+},
+"vx_3a1e14__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_3a1e14__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_3a1e14__moebel_holz_ruhig.tres"
+},
+"vx_d8c8a0__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d8c8a0__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d8c8a0__moebel_holz_ruhig.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

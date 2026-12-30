@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## The drawn ground below map water is the ground [WaterQuery] reports (figures stand on it):
-## river, lake, harbour basin and dam lake of the test map; the sea stays a flat sheet.
+## river, lake, harbour basin and dam lake of the test map, and the sea in front of a quay.
 
 const Karte := preload("res://tools/dev/abnahme/wasserbau_map.gd")
 const MOST := 0.1
@@ -55,7 +55,9 @@ func test_drawn_bed_is_the_bed_of_the_lookup() -> void:
 	_compare("Stausee", see, Rect2(see, Vector2.ZERO).grow(60.0), float(dam["pegel"]) - 2.0)
 
 
-func test_sea_beside_a_quay_stays_flat() -> void:
+## The sea has a surface of its own ([SeaView]); the ground below it is the real bed, also
+## right in front of a quay.
+func test_sea_beside_a_quay_shows_its_bed() -> void:
 	var f := HeightField.create(Rect2(0, 0, 320, 256))
 	for iz: int in f.rows:
 		for ix: int in f.cols:
@@ -65,14 +67,10 @@ func test_sea_beside_a_quay_stays_flat() -> void:
 	var line := PackedVector2Array([Vector2(100, 40), Vector2(100, 200)])
 	f.waters.add_work(WorksBuild.wall(f, "kai", line, 2.0))
 	_f = f
-	var sheet := TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK
-	var n := 0
-	var off := 0
+	WaterQuery.use_field(f)
+	_compare("Meer vor dem Kai", Vector2(60, 120), Rect2(0, 0, 92, 256), -1.9)
 	for v: Vector3 in _points(Vector2(60, 120)):
-		if v.x < 95.0:
-			n += 1
-			off += 0 if is_equal_approx(v.y, sheet) else 1
-	assert_true(n > 100 and off == 0, "Meer vor dem Kai flach: %d von %d daneben" % [off, n])
+		assert_true(v.x > 92.0 or v.y < SeaView.Y, "Grund über dem Wasser bei %s" % v)
 
 
 ## Flat layers of the surroundings lie higher than the beds: they are open over every bed point

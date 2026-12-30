@@ -37,8 +37,11 @@ static func of(m: InteriorModel, floor_index: int) -> Array[Dictionary]:
 	for i: int in doors.size():
 		var d := doors[i].duplicate()
 		d["nr"] = i + 1
-		var leaf := InteriorLeaves.of_unit(m, floor_index, str(d["einheit"]))
-		if not leaf.is_empty():  # the visible door, not just the middle of the room
+		var wall: Vector3 = d["pos"] + (d["rein"] as Vector3) * absf(float(d["wand"]))
+		var leaf := InteriorLeaves.of_unit(m, floor_index, str(d["einheit"]), wall)
+		if leaf.is_empty():  # no door in the model: one is hung on the wall
+			d["pos"] = wall
+		else:  # the visible door, not just the middle of the room
 			d["blatt"] = leaf["name"]
 			d["pos"] = leaf["pos"] + leaf["mitte"]
 			d["pos"].y = 0.0
@@ -74,6 +77,11 @@ static func house_levels(model_key: String) -> int:
 	if counts is Array and (counts as Array).size() == 1 and int(counts[0]) < 0:
 		return -int(counts[0])
 	return 0
+
+
+## Whether [param flat_address] is a whole house (`<house>#0.<storeys>`, [HouseDoors]).
+static func is_whole(flat_address: String) -> bool:
+	return flat_address.get_slice("#", 1).begins_with("0.")
 
 
 static func address(house_id: String, floor_index: int, nr: int) -> String:

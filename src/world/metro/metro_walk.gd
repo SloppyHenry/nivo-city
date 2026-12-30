@@ -20,6 +20,10 @@ const DOOR_HALF := 0.42
 const IN := 1.55
 const OUT := 1.72
 const CLEAR := 0.72
+## A closing door pushes this far in one physics step (m).
+const PUSH := 0.03
+## In a tunnel the middle of the figure stays this far behind the edge of the walkway (m).
+const TUNNEL_ROOM := 0.12
 
 var where := Where.STREET
 var layout: MetroLayout
@@ -29,6 +33,15 @@ var chambers: Dictionary[String, MetroChamber] = {}
 var train: MetroTrain = null
 var car := 0
 var local := Vector3.ZERO
+## Room around the camera in a car (m).
+const LENS := 0.22
+## Highest place of the camera in a car: below the screens, the lamps and the slopes (m).
+const HEAD := 2.54
+static var _lens: SphereShape3D
+## Seat the figure is on, -1 without one.
+var seat := -1
+## Clock second the cars were moved to last.
+var now := 0.0
 ## Turn of the car in the last step.
 var _turn := 0.0
 var _hall: MetroLayout.Hall = null
@@ -64,9 +77,26 @@ func clip(space: PhysicsDirectSpaceState3D, pivot: Vector3, at: Vector3) -> Vect
 	var room := _room()
 	var to_car := train.cars[car].affine_inverse()
 	var a := room.to_global(_flip(to_car * pivot))
-	var b := room.to_global(_flip(to_car * at))
-	var hit := room.to_local(InteriorBody.clip_camera(space, a, b))
-	return train.cars[car] * _flip(hit)
+	var end := to_car * at
+	end.y = minf(end.y, HEAD)  # the camera is held there ([member OrbitCamera.head_y])
+	var b := room.to_global(_flip(end))
+	return pivot + (at - pivot) * _free_way(space, a, b)
+
+
+## Share of the way from [param a] to [param b] for a camera with some room around it: between
+## the thin panes and poles of a car a ray would lead it right beside or into them.
+static func _free_way(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> float:
+	if _lens == null:
+		_lens = SphereShape3D.new()
+		_lens.radius = LENS
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _lens
+	q.transform.origin = a
+	if not space.intersect_shape(q, 1).is_empty():
+		var hit := InteriorBody.clip_camera(space, a, b)
+		return a.distance_to(hit) / maxf(a.distance_to(b), 0.001)
+	q.motion = b - a
+	return space.cast_motion(q)[0]
 
 
 ## Takes the passenger along with the car. Returns the new place and by how much the car
@@ -86,6 +116,7 @@ func carry() -> Variant:
 func put_in_station(hall: MetroLayout.Hall) -> Vector3:
 	where = Where.STATION
 	train = null
+	seat = -1
 	_hall = hall
 	return hall.xf * MetroRules.platform_spot()
 
@@ -93,6 +124,19 @@ func put_in_station(hall: MetroLayout.Hall) -> Vector3:
 func reset() -> void:
 	where = Where.STREET
 	train = null
+	seat = -1
+
+
+## Onto seat [param i] with the hips at [param spot] of the car (x, z).
+func sit(i: int, spot: Vector2) -> void:
+	seat = i
+	local = Vector3(spot.x, MetroChamber.FLOOR, spot.y)
+
+
+## Back into the aisle, [param aside] m from its middle.
+func get_up(aside: float) -> void:
+	seat = -1
+	local.x = signf(local.x) * aside
 
 
 ## Own place for the server ([MetroPlace]); {} on the street.
@@ -127,9 +171,15 @@ func _leaves(at: Vector3) -> bool:
 	return false
 
 
-## Nobody steps off the platform, except through an open door ([member train] is set then).
+## Nobody steps off the platform, except through an open door ([member train] is set then), or
+## off the walkway of a tunnel.
 func _at_edge(at: Vector3) -> Vector3:
 	var p := _hall.xf.affine_inverse() * at
+	if absf(p.z) > _hall.length * 0.5:
+		_hall = layout.nearest(Vector2(at.x, at.z))
+		p = _hall.xf.affine_inverse() * at
+		if absf(p.z) > _hall.length * 0.5:
+			return layout.native.call(&"on_walkway", at, TUNNEL_ROOM)
 	var side := signf(p.x)
 	var edge := MetroLayout.EDGE + InteriorBody.RADIUS
 	if absf(p.x) >= edge or p.y > MetroLayout.PLATFORM + 2.0:
@@ -163,6 +213,8 @@ func _board(t: MetroTrain, n: int, l: Vector3) -> void:
 
 
 func _in_train(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Vector3:
+	if seat >= 0:
+		return train.cars[car] * local
 	var room := _room()
 	var xf := train.cars[car]
 	var inverse := xf.affine_inverse()
@@ -170,7 +222,8 @@ func _in_train(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> 
 	var a := room.to_global(_flip(inverse * from))
 	var b := room.to_global(_flip(inverse * to))
 	local = _flip(room.to_local(InteriorBody.move(space, a, b)))
-	var at := xf * local
+	_cross()
+	var at := train.cars[car] * local
 	if absf(local.x) > OUT:
 		_hall = layout.nearest(Vector2(at.x, at.z))
 		where = Where.STATION
@@ -178,14 +231,28 @@ func _in_train(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> 
 	return at
 
 
+## Through the bellows into the next car (`metro/gangway.rs`).
+func _cross() -> void:
+	var v: PackedFloat64Array = train.line.native.call(&"cross", train.index, car, now, local)
+	if int(v[0]) != car:
+		car = int(v[0])
+		_turn = yaw_of(train.cars[car])
+	local = Vector3(v[1], v[2], v[3])
+
+
 ## A closing door gently pushes whoever stands in it to the nearer side.
 func _clear_doors() -> void:
 	if train.door >= OPEN or absf(local.x) <= CLEAR:
 		return
 	if absf(local.x) < MetroChamber.DOOR_X + 0.1 or train.stop < 0:
-		local.x = signf(local.x) * CLEAR
+		_push_to(signf(local.x) * CLEAR)
 	else:
-		local.x = signf(local.x) * (OUT + 0.1)
+		_push_to(signf(local.x) * (OUT + 0.1))
+
+
+## Sideways a little; at once only when the train has left with somebody in the door.
+func _push_to(x: float) -> void:
+	local.x = x if train.stop < 0 else move_toward(local.x, x, PUSH)
 
 
 func _room() -> MetroChamber:

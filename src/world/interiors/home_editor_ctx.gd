@@ -21,6 +21,8 @@ signal hint_changed
 signal selection_changed
 
 var room: InteriorRoom
+## Walls, floors and doors belong to the house ([HouseHome]).
+var house := false
 ## Origin of the room's coordinates (the room centre) and parent of the furnishing: the
 ## room and its floor for the own home, an offset node in a bought apartment.
 var frame: Node3D
@@ -36,6 +38,8 @@ var _storage_known := false
 var defs: Dictionary = {}
 var room_size := Vector2(5.0, 7.0)
 var room_h := 2.6
+## Height of the ceiling's underside, where hung pieces are fixed ([HomeCeiling]).
+var ceiling_y := 2.65
 var grid_on := true
 ## Alt held: no snapping.
 var free := false
@@ -184,10 +188,12 @@ func clear_selection() -> void:
 
 
 ## Room size, height and the furniture catalog from the room model and [HomeRules].
-## [param over] (a bought apartment): `{frame, size: Vector2, hoehe}` instead of the model.
+## [param over] (a bought apartment): `{frame, size: Vector2, hoehe}` instead of the model, `haus`
+## if it is a storey of a house with rooms of its own.
 func load_room(over: Dictionary = {}) -> void:
 	frame = over.get("frame", room) as Node3D
 	holder = over.get("frame", room.floor_node()) as Node3D
+	house = over.get("haus", false)
 	if over.has("size"):
 		room_size = over["size"]
 		room_h = float(over.get("hoehe", 2.6))
@@ -195,6 +201,7 @@ func load_room(over: Dictionary = {}) -> void:
 	for raw: Variant in HomeRules.catalog().get("moebel", []):
 		if raw is Dictionary:
 			defs[str((raw as Dictionary)["id"])] = raw
+	ceiling_y = HomeRules.ceiling_y(str(state.get("typ", "")))
 	if room.model == null or over.has("size"):
 		return
 	var meta: Dictionary = room.model.room_meta

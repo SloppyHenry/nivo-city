@@ -4,9 +4,10 @@ extends RefCounted
 ## and what the player can do there ([NightUse]).
 
 
-## [param spot]: the shops of the same world with their map; null without them.
-static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
-	if spot == null or spot.map == null or spot.map.venues.list.is_empty():
+## [param spot]: the shops of the same world with their map; [param order]: the card at their
+## counters.
+static func attach(world: Node, client: GameClient, spot: ShopSpot, order: ShopOrder) -> NightUse:
+	if spot.map == null or spot.map.venues.list.is_empty():
 		return null
 	var scene := world.get_node("PixelViewport/SubViewport/Scene3D") as Node3D
 	var life := NightLife.new()
@@ -19,6 +20,8 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	var interiors := world.get_node_or_null("InteriorGame") as InteriorGame
 	life.streamer = interiors.streamer if interiors != null else null
 	scene.add_child(life)
+	if interiors != null:
+		ArenaPlaces.wire(life, interiors.halls)
 	var use := NightUse.new()
 	use.name = "NachtNutzen"
 	use.venues = spot.map.venues
@@ -29,17 +32,10 @@ static func attach(world: Node, client: GameClient, spot: ShopSpot) -> NightUse:
 	use.counter_far = spot.distance
 	if interiors != null:
 		use.elsewhere = func() -> bool:
-			return interiors.home.is_inside() or interiors.flats.is_inside()
+			var away := interiors.home.is_inside() or interiors.flats.is_inside()
+			return away or interiors.editor.active
 	world.add_child(use)
-	var order := NightOrder.new()
-	order.name = "NachtKarte"
-	order.spot = spot
 	order.use = use
-	world.add_child(order)
-	world.get_node("Hud").add_child(order.card)
-	world.get_node("Hud").add_child(order.prompt)
-	client.taxi_answered.connect(order.take)
-	client.rejected.connect(order.refuse)
 	var music := NightMusic.new()
 	music.name = "NachtMusik"
 	music.life = life

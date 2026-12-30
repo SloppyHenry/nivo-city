@@ -8,6 +8,10 @@ extends RefCounted
 ## its canopy.
 
 const KEY := &"eingaenge_json"
+## Kind of the entrances of models whose `grundriss_json` is the exact outline.
+const DOOR := "tuer"
+## Root extra: this far above (below) the list the entrances and their leaves stand (m).
+const OFFSET := &"eingaenge_json_versatz_z_m"
 
 
 ## Entrances in Godot local space: {"art", "pos": Vector3, "width", "dir": Vector2 (xz),
@@ -20,9 +24,21 @@ static func read(root: Node) -> Array[Dictionary]:
 	if not raw is Array:
 		return out
 	for v: Variant in raw:
-		if v is Dictionary:
+		if v is Dictionary and _on_foot(v):
 			out.append(_entrance(v))
+			out[-1]["pos"] += Vector3.UP * lift(root)
 	return out
+
+
+## How far the entrances of [param root] and their leaves have to be moved up (m).
+static func lift(root: Node) -> float:
+	return float(GlbMeta.extras(root).get(OFFSET, 0.0))
+
+
+## Models with exact outlines name their leaves under `teil`; of those only the doors at street
+## level count, neither gates (see [StationGates]) nor doors on the roof.
+static func _on_foot(d: Dictionary) -> bool:
+	return not d.has("teil") or str(d.get("art", "")) == DOOR
 
 
 ## Node suffixes of all door leaves (e.g. "_tuer_laden", "_drehtuer").
@@ -37,11 +53,14 @@ static func door_suffixes(entrances: Array[Dictionary]) -> PackedStringArray:
 
 
 ## [box] in xz, cut back to the facade on every side with an entrance, so that
-## canopies and steps don't count as building.
+## canopies and steps don't count as building. A [constant DOOR] may lie deep in the plot
+## (drive-through of a hospital) and cuts nothing.
 static func body_rect(box: AABB, entrances: Array[Dictionary]) -> Rect2:
 	var lo := Vector2(box.position.x, box.position.z)
 	var hi := lo + Vector2(box.size.x, box.size.z)
 	for e: Dictionary in entrances:
+		if str(e.get("art", "")) == DOOR:
+			continue
 		var pos: Vector3 = e["pos"]
 		var dir: Vector2 = e["dir"]
 		if dir.x > 0.5:

@@ -11,7 +11,7 @@ fn mit(teile: &[&str]) -> (WohnungStand, Vec<String>) {
     st.waende.clear();
     let mut uids = Vec::new();
     for (i, t) in teile.iter().enumerate() {
-        let a = json!({"art": "setzen", "teil": t, "x": -3.5 + i as f64 * 2.2, "z": 1.5});
+        let a = json!({"art": "setzen", "teil": t, "x": -3.5 + i as f64 * 2.2, "z": 0.0});
         let res = einrichtung::anwenden(&mut w, "a", TYP, &a, 100_000).expect(t);
         uids.push(res.stand.moebel.last().expect("piece").uid.clone());
     }

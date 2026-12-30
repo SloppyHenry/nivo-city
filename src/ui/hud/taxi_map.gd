@@ -7,8 +7,6 @@ extends NaviMap
 ## Closed without a ride.
 signal cancelled
 
-const TAXI_TITLE := "Taxi"
-const TAXI_HELP := "Klick: Ziel · nochmal/Enter: losfahren\nN: Navi-Ziel · Rad: Zoom · Esc: zurück"
 ## A click this close to the offered goal (m on the map) counts as confirming it.
 const SAME_M := 15.0
 
@@ -22,14 +20,33 @@ func _init(source: Minimap) -> void:
 	name = "TaxiMap"
 
 
+func _set_hints() -> void:
+	var w := MapWords.of
+	_hints.set_hints(
+		[
+			[w.call("klick"), w.call("ziel")],
+			["Enter", w.call("losfahren")],
+			["N", w.call("navi_ziel")],
+			["Z", w.call("zu_mir")],
+			[w.call("rad"), w.call("zoom")],
+			["Esc", w.call("zurueck")]
+		],
+		[
+			["A", w.call("ziel") + " / " + w.call("losfahren")],
+			["Y", w.call("navi_ziel")],
+			["LT/RT", w.call("zoom")],
+			["RB", w.call("zu_mir")],
+			["B", w.call("zurueck")]
+		]
+	)
+
+
 ## Opens the map, without a goal yet.
 func open() -> void:
 	_goal = Vector2.INF
 	_offer = {}
 	_note = ""
-	_followed = true
 	visible = true
-	_update_text()
 
 
 ## The price the server named: {meter, preis, ziel}.
@@ -37,16 +54,14 @@ func show_offer(offer: Dictionary) -> void:
 	_offer = offer
 	_note = ""
 	_update_text()
-	_canvas.queue_redraw()
 
 
-## Price line of [param offer]: "2,3 km · 15 Gelt" (or "15 CR" in English).
+## Price line of [param offer]: "2,3 km · 15 Gelt" (or "2.3 km · 15 CR" in English).
 static func offer_text(offer: Dictionary) -> String:
-	var km := float(offer.get("meter", 0)) / 1000.0
-	return (
-		"%s km · %s"
-		% [String.num(km, 1).replace(".", ","), UiFormat.money(int(offer.get("preis", 0)))]
-	)
+	var km := String.num(float(offer.get("meter", 0)) / 1000.0, 1)
+	if not MapWords.english():
+		km = km.replace(".", ",")
+	return "%s km · %s" % [km, UiFormat.money(int(offer.get("preis", 0)))]
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -60,16 +75,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			visible = false
 			cancelled.emit()
 		KEY_ENTER, KEY_KP_ENTER:
-			if _goal != Vector2.INF:
-				_go(_goal, _label)
+			_confirm()
 		KEY_N:
 			if minimap.goal != Vector2.INF:
-				_go(minimap.goal, "Navi-Ziel")
-		KEY_Z:
-			_followed = true
+				_go(minimap.goal, MapWords.of("navi_ziel"))
 		_:
-			return
+			if not _view_key(key.physical_keycode):
+				return
 	get_viewport().set_input_as_handled()
+
+
+## Enter pays for the chosen goal; with a gamepad the cross chooses it first.
+func _confirm() -> void:
+	if PadMode.active():
+		_choose(size * 0.5)
+	elif _goal != Vector2.INF:
+		_go(_goal, _label)
 
 
 ## First click: price; the same point again: pay and go.
@@ -86,32 +107,29 @@ func _go(at: Vector2, label: String) -> void:
 	_goal = at
 	_label = label
 	_offer = {}
-	_note = "Preis wird angefragt …"
+	_note = MapWords.of("preis")
 	_update_text()
-	_canvas.queue_redraw()
 	requested.emit(
 		func(id: int, player: String) -> Dictionary:
 			return MobilMessage.taxi_offer(id, player, at.x, at.y)
 	)
 
 
-func _paint() -> void:
-	super()
-	if _goal == Vector2.INF:
-		return
-	var px := size * 0.5 + Minimap.to_map(_goal, view, NORTH, _scale())
-	_canvas.draw_circle(px, 5.0, TaxiLook.COLOR)
-	_canvas.draw_arc(px, 8.0, 0.0, TAU, 20, NeonPalette.SIGN_PANEL, 2.0)
+func _title() -> String:
+	return "Taxi"
 
 
 func _update_text() -> void:
-	var lines: Array[String] = [TAXI_TITLE]
-	if not _offer.is_empty():
-		lines.append("Fahrt: %s · nochmal klicken: los" % offer_text(_offer))
-	lines.append(TAXI_HELP)
-	if not _note.is_empty():
-		lines.append(_note)
-	_text.clear()
-	for l: String in lines:
-		_text.append_array(l.split("\n"))
+	_board.pick = _goal
 	_drawn = []
+	if _goal == Vector2.INF:
+		var ask := MapWords.of("taxi_wahl") if _note.is_empty() else _note
+		_card.show_goal(MapWords.of("taxi_titel"), "", ask, TaxiLook.COLOR)
+		return
+	if _offer.is_empty():
+		_card.show_goal(_label, "", _note, TaxiLook.COLOR)
+		return
+	var way := MapWords.distance(float(_offer.get("meter", 0)))
+	var go := MapWords.of("los_pad" if PadMode.active() else "los")
+	var price := UiFormat.money(int(_offer.get("preis", 0)))
+	_card.show_goal(_label, price, "%s · %s" % [way, go], TaxiLook.COLOR)

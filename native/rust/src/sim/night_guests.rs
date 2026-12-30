@@ -129,6 +129,9 @@ pub fn for_players(s: &Stand) -> bool {
 
 /// Number of the visit somebody pays to stand `s` right now, `None` while it is free.
 fn visit(s: &Stand, key: u64, now: Now, full: f32) -> Option<u64> {
+    if s.private {
+        return None;
+    }
     match s.role {
         Role::Staff => return Some(0),
         Role::Band => return (full >= BAND_FROM).then_some(0),
@@ -231,15 +234,58 @@ mod tests {
         }
     }
 
+    /// The flats above the rooftop bar belong to their owners, players may sit there.
     #[test]
-    fn full_at_night_empty_by_day() {
+    fn no_guests_in_flats() {
+        let m = "nachtleben/rooftop_bar";
+        let list = night_stands::of(m);
+        let flat = |s: &Stand| s.private;
+        assert!(list.iter().filter(|s| flat(s) && for_players(s)).count() >= 12);
+        for k in 0..40 {
+            for g in guests(m, 5, at(f64::from(k) * 30.0), &[]) {
+                assert!(!flat(&list[g.stand]), "{}", g.stand);
+            }
+        }
+        for m in nightlife::models().filter(|&o| o != m) {
+            assert!(!night_stands::of(m).iter().any(flat), "{m}");
+        }
+    }
+
+    #[test]
+    fn busy_every_hour_with_staff_guests_and_free_seats() {
         for m in nightlife::models() {
-            let night = guests(m, 5, at(180.0), &[]);
-            let all = night_stands::of(m).len();
-            assert!(night.len() * 5 > all * 2, "{m}: {} of {all}", night.len());
-            let mut noon = at(180.0);
-            noon.hours = 8.0;
-            assert!(guests(m, 5, noon, &[]).is_empty(), "{m}");
+            let list = night_stands::of(m);
+            let has_staff = list.iter().any(|s| !s.private && s.role == Role::Staff);
+            let player_stands = list.iter().filter(|s| !s.private && for_players(s)).count();
+            for h in 0..24 {
+                let mut now = at(180.0);
+                now.hours = h as f32;
+                let people = guests(m, 5, now, &[]);
+                if has_staff {
+                    assert!(
+                        people.iter().any(|g| list[g.stand].role == Role::Staff),
+                        "{m} at {h}h has no staff"
+                    );
+                }
+                let guest_count = people
+                    .iter()
+                    .filter(|g| list[g.stand].role != Role::Staff)
+                    .count();
+                assert!(
+                    guest_count >= 2,
+                    "{m} at {h}h has only {guest_count} guests"
+                );
+                if player_stands > 0 {
+                    let taken_player = people
+                        .iter()
+                        .filter(|g| for_players(&list[g.stand]))
+                        .count();
+                    assert!(
+                        taken_player < player_stands,
+                        "{m} at {h}h leaves no free player seats"
+                    );
+                }
+            }
         }
     }
 

@@ -8,6 +8,11 @@ use super::night_stands::{chance, mix};
 
 /// Clip of everybody who sits there.
 pub const CLIP: &str = "sitzen-loop";
+/// Clip on seats of kind [`RECLINED`].
+pub const RECLINE_CLIP: &str = "sonnenliege-loop";
+/// Kinds of places: nobody sits there, a seat, one to recline on.
+const SEAT: u8 = 1;
+const RECLINED: u8 = 2;
 /// Model groups open to the public.
 const PUBLIC: [&str; 14] = [
     "aemter",
@@ -29,8 +34,26 @@ const PUBLIC: [&str; 14] = [
 const DAY: f32 = 0.35;
 const EVENING: f32 = 0.15;
 
+/// Cinemas fill when the others close: share taken in the afternoon, evening and late.
+const CINEMAS: [&str; 2] = ["freizeit/xxl_kino", "freizeit/autokino"];
+const MATINEE: f32 = 0.12;
+const PRIME_TIME: f32 = 0.3;
+const LATE_SHOW: f32 = 0.1;
+
+fn cinema(hours: f32) -> f32 {
+    match hours {
+        h if (13.0..18.0).contains(&h) => MATINEE,
+        h if (18.0..23.0).contains(&h) => PRIME_TIME,
+        h if !(2.0..23.0).contains(&h) => LATE_SHOW,
+        _ => 0.0,
+    }
+}
+
 /// Share of the seats in `model` ("group/name") taken at `hours`; 0 = closed or a home.
 pub fn open(model: &str, hours: f32) -> f32 {
+    if CINEMAS.contains(&model) {
+        return cinema(hours);
+    }
     let group = model.split('/').next().unwrap_or("");
     if !PUBLIC.contains(&group) {
         return 0.0;
@@ -42,19 +65,28 @@ pub fn open(model: &str, hours: f32) -> f32 {
     }
 }
 
-/// The people in the house `seed`, `full` as from [`open`]. `seats`: 1 for every place to sit
-/// on; `taken`: places used by players.
+/// The people in the house `seed`, `full` as from [`open`]. `seats`: the kind of every
+/// place; `taken`: places used by players.
 pub fn guests(seats: &[u8], seed: u64, full: f32, seconds: f64, taken: &[usize]) -> Vec<Guest> {
     if full <= 0.0 {
         return Vec::new();
     }
     let mut out = Vec::new();
-    for (i, _) in seats.iter().enumerate().filter(|(_, s)| **s == 1) {
+    for (i, kind) in seats
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| matches!(**s, SEAT | RECLINED))
+    {
         let key = mix(seed, i as u64, 21);
         let Some(visit) = stay(key, seconds, full).filter(|_| !taken.contains(&i)) else {
             continue;
         };
-        let (clip, since) = running(CLIP, seconds + f64::from(chance(key, 6, 0)) * 60.0);
+        let clip = if *kind == RECLINED {
+            RECLINE_CLIP
+        } else {
+            CLIP
+        };
+        let (clip, since) = running(clip, seconds + f64::from(chance(key, 6, 0)) * 60.0);
         out.push(Guest {
             stand: i,
             person: mix(key, i as u64, visit) >> 16,
@@ -76,6 +108,20 @@ mod tests {
         }
         assert!(open("oeffentlich/schule", 10.0) > open("oeffentlich/schule", 20.0));
         assert_eq!(open("oeffentlich/schule", 3.0), 0.0);
+    }
+
+    #[test]
+    fn cinemas_are_full_in_the_evening_and_people_recline_there() {
+        let at = |h| open("freizeit/xxl_kino", h);
+        assert!(at(20.0) > at(15.0) && at(0.5) > 0.0);
+        assert_eq!((at(4.0), at(10.0)), (0.0, 0.0));
+        let clips = |kind: u8| -> Vec<&str> {
+            let list = guests(&[kind; 80], 7, PRIME_TIME, 500.0, &[]);
+            list.iter().map(|g| g.clip).collect()
+        };
+        assert!(!clips(1).is_empty() && !clips(2).is_empty());
+        assert_ne!(clips(1)[0], clips(2)[0]);
+        assert!(clips(0).is_empty());
     }
 
     #[test]

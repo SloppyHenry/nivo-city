@@ -17,15 +17,30 @@ const FIXED_DOORS := {
 	"bahnhofsviertel/pfandhaus": [[2.0, -4.1]],
 	"stadtbauten/parkhaus": [[2.0, -8.9]],
 	"wahrzeichen/museum": [[-1.37, -23.88]],
+	"nachtleben/strandbar": [[0.0, -3.4]],
 }
+## A door this much higher than the lowest one (m) is on another floor.
+const UPSTAIRS := 2.0
+## Houses with a drive in front of an upper floor: its doors count as well.
+const DRIVES: PackedStringArray = ["xxl_terminal_main"]
+## A door leads into a room that begins this close (m) behind it.
+const BEHIND := 1.0
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}
-## Shop floors without furniture in the model.
+## Shops and pubs below apartments: open to walk in, so the house is not sold whole
+## ([method FlatDoors.is_house]). Models without furniture of their own get some of this kind.
 const FURNISH := {
 	"haeuser/stadthaus_laden": "laden",
+	"altstadt/haus_baecker": "laden",
+	"altstadt/haus_bar": "lokal",
+	"altstadt/haus_buch": "laden",
 	"kulturmeile/cafe": "lokal",
 	"bahnhofsviertel/imbiss_zeile": "lokal",
 	"bahnhofsviertel/pfandhaus": "laden",
+	"chinatown/pagodenhaus": "laden",
+	"chinatown/teehaus": "lokal",
+	"koreatown/pc_bang": "lokal",
+	"vergnuegen/cocktailbar": "lokal",
 }
 
 
@@ -69,8 +84,12 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	if FURNISH.has(key):
 		out["moebel"] = FURNISH[key]
 	if rooms.length() > 2:
-		out["ganz"] = not str(ex.get("aufzuege", "")).contains("kabine")
+		# The cabin of the cooling tower rides inside one tall room ([InteriorHoist]).
+		var swaps_floors := str(ex.get("aufzuege", "")).contains("kabine")
+		out["ganz"] = _is_works(ex) or not swaps_floors
 		out["tueren"] = _doors(key, root_node, shell)
+		if not _exact_doors(root_node).is_empty():
+			out["hof"] = true
 		if PORCHES.has(key):
 			out["tueren"][0]["tiefe"] = PORCHES[key]
 		return out
@@ -92,6 +111,8 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 
 
 static func _art(ex: Dictionary) -> String:
+	if _is_works(ex) or ex.has("dienst"):  # fire brigade, police, hospital
+		return "dienst"
 	var use := str(ex.get("nutzung", "wohnen"))
 	if ex.has("nachtleben_json") or use in ["cafe", "diner", "imbiss"]:
 		return "lokal"
@@ -100,12 +121,19 @@ static func _art(ex: Dictionary) -> String:
 	return "wohnhaus" if use in ["wohnen", "hotel"] else "dienst"
 
 
+static func _is_works(ex: Dictionary) -> bool:
+	return str(ex.get("gebiet", "")) == "Kraftwerk"
+
+
 func _doors(key: String, root_node: Node3D, shell: Mesh) -> Array:
 	if FIXED_DOORS.has(key):
 		var out := []
 		for d: Array in FIXED_DOORS[key]:
 			out.append(_door(d[0], d[1]))
 		return out
+	var exact := _exact_doors(root_node)
+	if not exact.is_empty():
+		return exact.map(_side_door)
 	var known := BuildingEntrances.read(root_node)
 	if not known.is_empty():  # the model lists its main door first
 		var pos: Vector3 = known[0]["pos"]
@@ -188,6 +216,50 @@ static func _inside(rect: Rect2, hull: PackedVector2Array) -> bool:
 static func _door(x: float, z: float) -> Dictionary:
 	var r := _round([x, z])
 	return {"name": "eingang", "x": r[0], "z": r[1], "richtung": [0, -1]}
+
+
+## Doors of a model with an exact outline and a full list of its rooms, without those that
+## lead onto a terrace above the entrance or into no room. The lowest ones come first.
+static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
+	var doors := BuildingEntrances.read(root_node).filter(
+		func(e: Dictionary) -> bool:
+			return str(e["art"]) == BuildingEntrances.DOOR and _leads_in(root_node, e)
+	)
+	doors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
+	if DRIVES.has(str(GlbMeta.extras(root_node).get("prop", ""))):
+		return doors
+	var low := INF
+	for e: Dictionary in doors:
+		low = minf(low, (e["pos"] as Vector3).y)
+	return doors.filter(
+		func(e: Dictionary) -> bool: return (e["pos"] as Vector3).y < low + UPSTAIRS
+	)
+
+
+## Whether a listed room begins behind entrance [param e]; some doors only belong to the front.
+static func _leads_in(root_node: Node3D, e: Dictionary) -> bool:
+	var rooms: Variant = GlbMeta.json_extra(root_node, "raeume")
+	var pos: Vector3 = e["pos"]
+	var dir: Vector2 = e["dir"]
+	var at := Vector2(pos.x, pos.z) - dir * BEHIND
+	for r: Dictionary in rooms if rooms is Array else []:
+		var x: Array = r["x"]
+		var y: Array = r["y"]
+		var box := Rect2(x[0], -float(y[1]), float(x[1]) - float(x[0]), float(y[1]) - float(y[0]))
+		if absf(float(r.get("boden_z", 0.0)) - pos.y) < UPSTAIRS and box.grow(0.3).has_point(at):
+			return true
+	return false
+
+
+## The door at entrance [param e], which may lie on any side of the house.
+static func _side_door(e: Dictionary) -> Dictionary:
+	var pos: Vector3 = e["pos"]
+	var dir: Vector2 = e["dir"]
+	var out := _door(pos.x, pos.z)
+	out["richtung"] = [roundi(dir.x), roundi(dir.y)]
+	if pos.y > 0.5:  # on a rock or a plinth
+		out["y"] = snappedf(pos.y, 0.01)
+	return out
 
 
 static func _round(values: Array) -> Array:

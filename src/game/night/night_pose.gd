@@ -33,7 +33,7 @@ func update(seconds: float) -> void:
 		return
 	var clip := DRINK
 	var since := length_of(DRINK) - (until - seconds)
-	if stand >= 0 and venue is HouseSeats:
+	if stand >= 0 and venue.on_cushion(stand):
 		_rest()
 		return
 	if stand >= 0:
@@ -45,9 +45,10 @@ func update(seconds: float) -> void:
 		if seconds < sip_until and str(venue.stands[stand]["art"]) == STOOL:
 			clip = STOOL_DRINK
 			since = length_of(clip) - (sip_until - seconds)
-		_pin()
 	if clip != _clip or _on != body.player or _again:
 		_start(clip, maxf(since, 0.0))
+	if stand >= 0:
+		_pin(clip)
 	_hands.at(body.player.current_animation_position)
 
 
@@ -98,12 +99,16 @@ func _rest() -> void:
 	if _clip == PLAY_KEYS:
 		_clip = ""
 		body.motion.set_sitting(false)
-	if str(venue.stands[stand]["art"]) == BuildingPlaces.SEAT:
+	if str(venue.stands[stand]["art"]) == BuildingPlaces.RECLINED:
+		if _clip != BuildingPlaces.RECLINE_CLIP or _on != body.player:
+			_start(BuildingPlaces.RECLINE_CLIP, 0.0)
+	elif str(venue.stands[stand]["art"]) == BuildingPlaces.SEAT:
 		body.motion.set_sitting(true)
 	else:
 		body.motion.rest()
 
 
 ## The body is exactly at the stand, wherever walls push the player's own position.
-func _pin() -> void:
-	body.global_transform = venue.place(stand, body)
+func _pin(clip := "") -> void:
+	var lib_clip := NightClips.library_name(clip) if not clip.is_empty() else &""
+	body.global_transform = venue.place(stand, body, lib_clip)

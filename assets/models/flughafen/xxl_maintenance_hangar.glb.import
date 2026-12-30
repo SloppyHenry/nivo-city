@@ -1,0 +1,104 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://r4ftxqxekmnc"
+path="res://.godot/imported/xxl_maintenance_hangar.glb-283d9cd17354bf5ebb04696b4946f097.scn"
+
+[deps]
+
+source_file="res://assets/models/flughafen/xxl_maintenance_hangar.glb"
+dest_files=["res://.godot/imported/xxl_maintenance_hangar.glb-283d9cd17354bf5ebb04696b4946f097.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"vx_flaeche_buero_decke_raster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_decke_raster.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_decke_raster.tres"
+},
+"vx_flaeche_buero_teppich_grau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_teppich_grau.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_teppich_grau.tres"
+},
+"vx_flaeche_buero_wand_raufaser": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_wand_raufaser.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_wand_raufaser.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_flur_boden_terrazzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/flur_boden_terrazzo.tres",
+"use_external/path": "res://assets/materials/surfaces/flur_boden_terrazzo.tres"
+},
+"vx_flaeche_hangar_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/hangar_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/hangar_boden.tres"
+},
+"vx_flaeche_hangar_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/hangar_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/hangar_wand.tres"
+},
+"vx_flaeche_kueche_boden_linoleum": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_boden_linoleum.tres"
+},
+"vx_flaeche_laden_wand_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_putz.tres"
+},
+"vx_flaeche_wohn_paneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_paneel.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_paneel.tres"
+},
+"vx_flaeche_wohn_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_putz.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

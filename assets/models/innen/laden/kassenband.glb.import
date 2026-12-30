@@ -42,6 +42,16 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_23262e__moebel_matte": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_23262e__moebel_matte.tres",
+"use_external/path": "res://assets/materials/furniture/vx_23262e__moebel_matte.tres"
+},
+"vx_bild_schirm_kasse": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/schirm_kasse.tres",
+"use_external/path": "res://assets/materials/pictures/schirm_kasse.tres"
+},
 "vx_waren": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/goods.tres",

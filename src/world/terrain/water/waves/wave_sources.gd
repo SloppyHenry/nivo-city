@@ -86,13 +86,16 @@ func gather(dt: float, grid: WaveGrid) -> Array[Vector4]:
 		out.append(Vector4(b.x, b.y, -b.z, b.w))
 	_bursts.clear()
 	hulls.clear()
+	var ships: Array[WaterOccupants.Entry] = []
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
 		if not grid.contains(Vector2(e.pos.x, e.pos.z), -WaveHull.of(e.body).x):
 			continue
 		if WaveHull.of(e.body) != Vector3.ZERO:
-			_hull(out, e, dt)
+			ships.append(e)
 		else:
 			moving(out, e, dt)
+	for e: WaterOccupants.Entry in WaveHull.in_order(ships, grid.middle()):
+		_hull(out, e, dt)
 	_falls(out, grid)
 	return out
 

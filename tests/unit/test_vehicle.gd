@@ -35,7 +35,8 @@ func test_volume_follows_car() -> void:
 ## The tail light spot lies 2.75 m behind the car center and is 2 x 1.5 m.
 func test_rear_local() -> void:
 	var t := VehicleLights.rear_local()
-	assert_almost_eq(t.origin.z, -2.75, EPS, "Fleck hinter dem Auto")
+	var middle := VehicleLights.HALF_CAR_LENGTH + VehicleLights.REAR_LENGTH * 0.5
+	assert_almost_eq(t.origin.z, -middle, EPS, "Fleck hinter dem Auto")
 	assert_almost_eq(t.origin.y, VehicleLights.BEAM_Y, EPS, "Fleck auf der Fahrbahn")
 	assert_almost_eq(t.basis.x.length(), VehicleLights.REAR_WIDTH, EPS, "Breite des Flecks")
 	assert_almost_eq(t.basis.z.length(), VehicleLights.REAR_LENGTH, EPS, "Laenge des Flecks")
@@ -53,7 +54,7 @@ func test_lamp_layout() -> void:
 	assert_almost_eq(d.y, VehicleLights.LAMP_FRONT, EPS, "Standard vorn")
 
 
-## The tail light energy: 1 in normal operation, 2.5 times as much when decelerating.
+## The tail light energy: 1 in normal operation, more when decelerating.
 func test_rear_energy() -> void:
 	assert_eq(VehicleLights.rear_energy(false), VehicleLights.PLAIN_ENERGY)
 	assert_eq(VehicleLights.rear_energy(true), VehicleLights.BRAKE_FACTOR)
@@ -94,6 +95,7 @@ func _lights() -> VehicleLights:
 func test_switching_to_a_removed_car() -> void:
 	var lights := _lights()
 	var spot := SpotLight3D.new()
+	spot.light_energy = VehicleLights.SPOT_ENERGY
 	var gone := Vehicle.new()
 	lights._next[0] = gone
 	lights._switching[0] = true

@@ -42,10 +42,30 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_967450__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_967450__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_967450__moebel_holz_ruhig.tres"
+},
+"vx_b8583e__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b8583e__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b8583e__moebel_holz_ruhig.tres"
+},
+"vx_b8966e__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b8966e__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b8966e__moebel_holz_ruhig.tres"
+},
 "vx_bild_kreide_mathe": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/pictures/kreide_mathe.tres",
 "use_external/path": "res://assets/materials/pictures/kreide_mathe.tres"
+},
+"vx_c09c48__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c09c48__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c09c48__moebel_holz_ruhig.tres"
 }
 }
 }

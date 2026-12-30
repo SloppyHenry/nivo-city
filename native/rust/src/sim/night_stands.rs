@@ -29,9 +29,13 @@ pub struct Stand {
     pub art: &'static str,
     pub role: Role,
     pub inside: bool,
+    /// In a flat of the house: only players sit there.
+    pub private: bool,
     /// Feet (model coordinates) and turn in degrees, 0 looks to the front.
     pub pos: [f32; 3],
     pub rot: f32,
+    /// Seat cushion height in model space (0 if none).
+    pub seat_y: f32,
     pub clips: &'static [String],
 }
 
@@ -92,8 +96,10 @@ fn build(model: &'static str) -> Vec<Stand> {
             art: &s.art,
             role,
             inside: s.innen,
+            private: s.privat,
             pos,
             rot,
+            seat_y: s.hoehe,
             clips: &s.clips,
         };
         if s.art == "tanzflaeche" {
@@ -135,8 +141,10 @@ fn dance_floor(s: &'static nightlife::Spot, out: &mut Vec<Stand>) {
                 art: &s.art,
                 role,
                 inside: s.innen,
+                private: s.privat,
                 pos,
                 rot,
+                seat_y: 0.0,
                 clips: &s.clips,
             });
         };
@@ -175,7 +183,7 @@ mod tests {
         assert!(of("haeuser/wohnhaus").is_empty());
         let pool = of("nachtleben/billardkneipe");
         let players = pool.iter().filter(|s| matches!(s.role, Role::Pool(..)));
-        assert_eq!(players.count(), 6, "two at each of three tables");
+        assert_eq!(players.count(), 18, "two at each of nine tables");
     }
 
     #[test]

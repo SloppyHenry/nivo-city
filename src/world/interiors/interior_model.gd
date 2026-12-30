@@ -1,18 +1,17 @@
 class_name InteriorModel
 extends RefCounted
-## Data of an enterable model: metadata, interior meshes, lights
-## and floor data. Thread-safe: [method from_scene] and [method floor_data]
-## run in the background (no nodes in the tree, only resources). Materials
-## are NEVER created or changed here: Godot then locks a global
-## material mutex and waits for the main thread (deadlock). The
-## indoor materials are set by [InteriorRoom] on the main thread ([InteriorLook]).
+## Data of an enterable model: metadata, interior meshes, lights and floor data. Thread-safe:
+## [method from_scene] and [method floor_data] run in the background (no nodes in the tree, only
+## resources). Materials are NEVER created or changed here: Godot then locks a global material
+## mutex and waits for the main thread (deadlock). The indoor materials are set by
+## [InteriorRoom] on the main thread ([InteriorLook]).
 
 ## Lamps of furniture: weaker and shorter than the ceiling lamps of an apartment.
 const SLOT_ENERGY := 0.35
 const SLOT_RANGE := 4.0
 const CEILING_ENERGY := 1.5
 const CEILING_RANGE := 8.0
-## The ground floor of a house with a basin reaches this far down (m).
+## The ground floor of a house with a basin or a cellar reaches this far down (m).
 const DUG := 6.0
 
 var key := ""
@@ -31,6 +30,8 @@ var lifts: Array[Vector3] = []
 var lift_parts: Dictionary = {}
 ## Facing of the cabin door per elevator (toward the nearest room, xz).
 var lift_facing: Array[Vector3] = []
+## Cabin and gates of a hoist that really rides ([InteriorHoist]); {} for normal elevators.
+var hoist: Dictionary = {}
 ## Inner door leaves ([method InteriorLeaves.read]).
 var leaves: Array[Dictionary] = []
 var _inner: ArrayMesh = null
@@ -51,6 +52,8 @@ var pieces: Array[Dictionary] = []
 ## Lights and neon tubes of a pub or club ([VenueLights]).
 var _venue: Array[Dictionary] = []
 var _tubes: Array[Dictionary] = []
+## Lights of a cinema ([HallLights]), instead of the model's own as they are.
+var _halls: Array[Dictionary] = []
 ## Apartment extras (zellen, hoehe_raum_m, lichtrollen, wand_slots).
 var room_meta: Dictionary = {}
 
@@ -65,9 +68,11 @@ static func from_scene(
 	m.key = model_key
 	m.entry = catalog_entry
 	var root := scene.instantiate() as Node3D
+	ShopLettering.take(root, model_key, SettingsOptions.DEFAULT_LANGUAGE)  # any: all letters go
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
-	m._read_meta(GlbMeta.extras(root))
+	var extras := GlbMeta.extras(root)
+	m._read_meta(extras)
 	m._inner = InteriorMesh.part(root, InteriorMesh.INNEN)
 	m._shell = InteriorMesh.part(root, InteriorMesh.AUSSEN)
 	m.bounds = InteriorMesh.bounds_in(root, m._inner != null)
@@ -84,25 +89,41 @@ static func from_scene(
 				m._ceiling = mesh
 			else:
 				m._extra.append(mesh)
-	m.inside = m._inner.get_aabb() if m._inner != null else m.bounds
-	m._inner_s = InteriorMesh.surfaces(m._inner, read)
-	m._shell_s = InteriorMesh.surfaces(m._shell, read)
-	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
+	m._inner_s = InteriorMesh.placed(
+		root, InteriorMesh.INNEN, InteriorMesh.surfaces(m._inner, read)
+	)
+	m._shell_s = InteriorMesh.placed(
+		root, InteriorMesh.AUSSEN, InteriorMesh.surfaces(m._shell, read)
+	)
+	m._shell_s = LighthouseShaft.open(m.key, m._shell_s)
+	m.inside = m.bounds
 	if m._inner != null:
-		var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL)
-		if furniture != null:
-			m._extra.append(furniture)
+		m.inside = InteriorRooms.around(m, InteriorMesh.bounds_of(m._inner_s))
+	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
+	var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL) if m._inner != null else null
+	if furniture != null:
+		m._extra.append(furniture)
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
+	m._extra_s.append_array(InteriorStill.surfaces(root, m.key, read))
 	m.lift_parts = InteriorMesh.lift_parts(root)
-	m._face_lifts()
+	m.lift_facing = LiftFacing.of(root, m.lifts, m._rooms)
+	if not InteriorHoist.layout(m.key).is_empty():
+		m.hoist = InteriorHoist.parts_of(root)
 	if not m._unsplit:
 		m.leaves = InteriorLeaves.read(root)
+	if m._inner != null:
+		var cellar := InteriorCellar.surfaces(root, InteriorLeaves.names(root), read)
+		if not cellar.is_empty():
+			m._extra_s.append(cellar)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
-		m._lights.append({"pos": _local_pos(root, light), "farbe": light.light_color})
+		var at := _local_pos(root, light)
+		m._lights.append({"pos": at, "farbe": light.light_color, "name": String(light.name)})
+	m._lights = InteriorCellar.thinned(m._lights)
+	m._halls = HallLights.plan(extras, m._lights, m._rooms)
 	root.free()
-	if m.pieces.is_empty():
+	if not StoreRooms.clear(m.key, [m._inner_s] + m._extra_s) and m.pieces.is_empty():
 		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
 
@@ -130,9 +151,8 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 			tris += InteriorMesh.surface_triangles(cut)
 	var doors: Array = entry.get("tueren", []) if index == 0 else []
 	var faces := InteriorCollision.faces_of(solid, doors, _door_floor())
-	var furniture := _furniture if index == 0 else []
-	if stair_levels() > 0:  # lid: stairs must not lead onto the roof
-		faces.append_array(InteriorBoxes.lid(bounds, (_levels - 1) * floor_height + 2.4))
+	if stair_levels() > 0 and not room_meta["dach_offen"]:  # lid: no stairs onto the roof
+		faces.append_array(InteriorRooms.lid(bounds, _rooms, (_levels - 1) * floor_height))
 	# Shell of this floor for drawing while the figure is inside (the city shell
 	# is off then). Not in instances, there it is already in [visual].
 	var shell_parts: Array[ArrayMesh] = []
@@ -152,11 +172,16 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
 		"lichter": _floor_lights(index, y0, y1),
 		"neon": _tubes,
-		"moebel": furniture,
+		"moebel": _furniture if index == 0 else [],
 		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
+		"waende": RoomOccluder.walls(solid, doors),
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
+
+
+func rooms() -> Array:
+	return _rooms
 
 
 func floor_y(index: int) -> float:
@@ -197,35 +222,19 @@ func _door_floor() -> float:
 	return top
 
 
-## Cabin door faces the nearest room of floor 0 that doesn't contain the elevator.
-func _face_lifts() -> void:
-	for l: Vector3 in lifts:
-		var best := Vector3.FORWARD
-		var best_d := INF
-		for r: Variant in _rooms:
-			var c := InteriorLights.room_center(r as Dictionary)
-			var d := Vector2(c.x - l.x, c.z - l.z)
-			if (
-				int((r as Dictionary).get("etage", 0)) != 0
-				or d.length() < 0.8
-				or d.length() >= best_d
-			):
-				continue
-			best_d = d.length()
-			best = Vector3(signf(d.x), 0, 0) if absf(d.x) > absf(d.y) else Vector3(0, 0, signf(d.y))
-		lift_facing.append(best)
-
-
-## Light list of the floor: GLB lights in the band, a fill light per room, those of a venue.
+## Light list of the floor: GLB lights in the band, a fill light in rooms without, those of a venue.
 func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
-	var fill := InteriorLights.fill(_rooms, index if floors > 1 else -1)
-	return InteriorLights.own(_lights, y0, y1) + fill + _venue
+	if not _halls.is_empty():
+		return _halls
+	var own := InteriorLights.between(_lights, y0, y1)
+	var level := index if floors > 1 else -1
+	return InteriorLights.plan(own, _rooms, level, floor_height, not _venue.is_empty()) + _venue
 
 
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
-	_dug = ex.has(BuildingPlaces.WATER)
-	pieces = HouseList.read(ex)
+	_dug = ex.has(BuildingPlaces.WATER) or not InteriorCellar.rooms(ex).is_empty()
+	pieces = GuestPictures.hung(key, HarbourModels.furnished(key, HouseList.read(ex)))
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	room_meta = {
@@ -235,10 +244,12 @@ func _read_meta(ex: Dictionary) -> void:
 		"hoehe_raum_m": float(ex.get("hoehe_raum_m", 2.6)),
 		"boden_hoehe_m": float(ex.get("boden_hoehe_m", 0.05)),
 		"wand_slots": _json(ex, "wand_slots_json"),
+		"dach_offen": bool(ex.get("dach_offen", false)),  # a ruin: one climbs out at the top
 		"lichtrollen": _json(ex, "lichtrollen"),
 	}
 	var rooms: Variant = _json(ex, "raeume")
-	_rooms = rooms as Array if rooms is Array else []
+	_rooms = InteriorRooms.lifted(rooms, ex) if rooms is Array else []
+	_rooms.append_array(InteriorCellar.rooms(ex))
 	if _rooms.is_empty():  # apartments: one room over the whole model
 		var hx := float(ex.get("breite_m", 4.0)) * 0.5
 		var hz := float(ex.get("tiefe_m", 4.0)) * 0.5

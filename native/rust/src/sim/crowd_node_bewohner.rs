@@ -29,18 +29,13 @@ impl CrowdSimNative {
         GString::from(bewohner::card(c, i as usize).to_string().as_str())
     }
 
-    /// Index of the resident `key` (`bew:<id>`); -1 if there is none.
+    /// Index of the person `key` (`bew:<id>`); -1 if unknown or parked.
     #[func]
     fn resident_index(&self, key: GString) -> i64 {
-        let id = bewohner::id_of(&key.to_string());
-        match (self.crowd.as_ref(), id) {
-            (Some(c), Some(id)) => c
-                .walkers
-                .iter()
-                .position(|w| w.id == id && w.resident.is_some())
-                .map_or(-1, |i| i as i64),
-            _ => -1,
-        }
+        self.crowd
+            .as_ref()
+            .and_then(|c| bewohner::index_of(c, &key.to_string()))
+            .map_or(-1, |i| i as i64)
     }
 
     /// Players on the street: positions and per player their relationships

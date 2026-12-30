@@ -1,9 +1,11 @@
 //! Sorts the models standing in the city into the [`Kind`]s of places people use.
 
 use super::crowd_places::Kind;
+use crate::hausart::{self, Art};
 
 /// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
-const NOT_BUILDINGS: [&str; 18] = [
+const NOT_BUILDINGS: [&str; 20] = [
+    "baustelle",
     "baeume",
     "blumen",
     "buesche",
@@ -17,6 +19,7 @@ const NOT_BUILDINGS: [&str; 18] = [
     "innen",
     "unterwelt",
     "park",
+    "parken",
     "plaetze",
     "props",
     "pflanzen",
@@ -27,6 +30,9 @@ const NOT_BUILDINGS: [&str; 18] = [
 /// Plants whose names may contain the words of a shop ("buchs", "buche").
 const PLANTS: [&str; 5] = ["baeume", "blumen", "buesche", "gras", "pflanzen"];
 
+/// Fence and wall of the power station, and its ruin: nobody goes there on their way.
+const BARRIERS: [&str; 3] = ["kw_mauer", "kw_zaun", "ruine_"];
+
 /// Kind of a model ("group/name" or just the name); `None` for everything else.
 pub fn classify(model: &str) -> Option<Kind> {
     let name = model.rsplit('/').next().unwrap_or(model);
@@ -35,6 +41,13 @@ pub fn classify(model: &str) -> Option<Kind> {
         .is_some_and(|(g, _)| PLANTS.contains(&g))
     {
         return None;
+    }
+    if BARRIERS.iter().any(|b| name.starts_with(b)) {
+        return None;
+    }
+    // Before any word in the name: the home version of a bar is no bar.
+    if hausart::art(model) == Some(Art::Wohnhaus) {
+        return Some(Kind::Home);
     }
     if let Some(venue) = super::crowd_venue::classify(model) {
         return Some(venue);
@@ -83,6 +96,7 @@ pub fn classify(model: &str) -> Option<Kind> {
             "vorstadt_",
             "mietshaus",
             "altbau",
+            "zeilenbau",
         ]) {
             Kind::Home
         } else {
@@ -103,12 +117,18 @@ mod tests {
     fn models_are_sorted_into_kinds() {
         assert_eq!(classify("haeuser/stadthaus_laden"), Some(Kind::Shop));
         assert_eq!(classify("altstadt/haus_bar"), Some(Kind::Bar));
+        assert_eq!(classify("altstadt/haus_bar_wohnen"), Some(Kind::Home));
+        assert_eq!(classify("altstadt/haus_baecker_wohnen"), Some(Kind::Home));
         assert_eq!(classify("kulturmeile/cafe"), Some(Kind::Food));
         assert_eq!(classify("pommesbude/pommesbude_aussen"), Some(Kind::Snack));
         assert_eq!(classify("bahnhofsviertel/imbiss_zeile"), Some(Kind::Snack));
         assert_eq!(classify("parkbank"), Some(Kind::Bench));
         assert_eq!(classify("haeuser/wohnhaus"), Some(Kind::Home));
         assert_eq!(classify("haeuser/reihenhaus2_1"), Some(Kind::Home));
+        assert_eq!(classify("ortsbau/zeilenbau_riegel"), Some(Kind::Home));
+        assert_eq!(classify("ortsbau/reihenhaus_schmal_a"), Some(Kind::Home));
+        assert_ne!(classify("ortsbau/flachbau_kita"), Some(Kind::Home));
+        assert_ne!(classify("ortsbau/einzelgarage_kurz"), Some(Kind::Home));
         assert_eq!(classify("baeume/eiche"), None);
         assert_eq!(classify("buesche/buchs_kugel_s0"), None);
         assert_eq!(classify("altstadt/buchladen"), Some(Kind::Shop));
@@ -119,8 +139,13 @@ mod tests {
         assert_eq!(classify("plaetze/brunnen"), Some(Kind::Sight));
         assert_eq!(classify("park/trinkbrunnen"), Some(Kind::Fountain));
         assert_eq!(classify("props/parkbank_klassisch_neon"), Some(Kind::Bench));
+        assert_eq!(classify("parken/park_garage_multi"), None);
         assert_eq!(classify("props/baustelle_barke"), None);
         assert_eq!(classify("props/e_ladesaeule_neon"), None);
         assert_eq!(classify("pflanzen/busch_rund"), None);
+        assert_eq!(classify("kraftwerk/kw_mauer_gerade"), None);
+        assert_eq!(classify("kraftwerk/kw_zaun_ecke"), None);
+        assert_eq!(classify("ruine/ruine_halle"), None);
+        assert_eq!(classify("kraftwerk/kw_kontrolle"), Some(Kind::Building));
     }
 }

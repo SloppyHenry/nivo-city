@@ -6,7 +6,8 @@ extends Node
 ## F opens the furnishing editor there. The server's rules know the same plan
 ## (`wohnung_raum.rs`), inner walls included.
 
-signal fetch_wanted(address: String, typ: String)
+## [param owner]: whose furnishing; "" = the player's own.
+signal fetch_wanted(address: String, typ: String, owner: String)
 
 ## Floor top of the plan (SLAB) minus the pieces' floor height (BODEN_Y).
 const RAISE := 0.2
@@ -24,6 +25,8 @@ var pets_source: Callable = func() -> Array: return []
 var furnishing := HomeFurnishing.new()
 var address := ""
 var typ := ""
+## Only the owner furnishes; in a house open to everybody others just look around.
+var mine := false
 var editing := false
 ## The prompt ([ActionPrompt.use_key]); shows while [member _verb] is set.
 var hint: ActionPrompt
@@ -50,14 +53,13 @@ func on_flat(addr: String, plan_min: Vector2) -> void:
 	if addr.is_empty():
 		return
 	var info := flats.info_of(addr)
-	if (
-		str(info.get("wer", "")) != FlatInfo.MINE
-		or not str(info.get("stand", "")) in ["selbst", "leer"]
-	):
+	mine = str(info.get("wer", "")) == FlatInfo.MINE
+	var guest: bool = not mine and FlatDoors.is_whole(addr) and info.get("wer") == FlatInfo.OTHER
+	if not (mine or guest) or not str(info.get("stand", "")) in ["selbst", "leer"]:
 		return
 	address = addr
 	typ = model_of(addr, plan_min)
-	fetch_wanted.emit(address, typ)
+	fetch_wanted.emit(address, typ, str(info["besitzer_id"]) if guest else "")
 
 
 ## Room model of [param addr] with the plan's least size, as the rules read it.
@@ -76,39 +78,10 @@ func take(msg: Dictionary) -> void:
 		return
 	_ensure_frame(room)
 	furnishing.apply(room, msg["stand"], _frame)
-	_show_pets(msg["stand"])
+	if mine:
+		HomePets.show(_frame, msg["stand"], pets_source.call())
 	if editing:
 		editor.update_state(msg["stand"], int(cash_source.call()))
-
-
-## The pets at home sit on free spots of the furnished room, clear of furniture and walls
-## (the spots come from the rules, `einrichtung_haustier.rs`).
-func _show_pets(stand: Dictionary) -> void:
-	var living: Array = []
-	for raw: Variant in pets_source.call():
-		var pet := raw as Dictionary
-		var kind := PetRules.kind(str(pet.get("art", "")))
-		if str(pet.get("ort", "")) == "daheim" and bool(kind.get("wohnung", true)):
-			living.append(pet)
-	if living.is_empty() or _frame == null:
-		return
-	var spots := HomeRules.pet_spots(stand, living.size())
-	for i: int in mini(living.size(), spots.size()):
-		var pet: Dictionary = living[i]
-		var furs: Array = PetRules.kind(str(pet["art"])).get("felle", [])
-		var fur := int(pet.get("fell", 0))
-		var body := PetBody.new()
-		body.name = "Tier_%s" % str(pet["id"])
-		_frame.add_child(body)
-		body.setup(
-			str(pet["art"]),
-			str(furs[fur]) if fur < furs.size() else "",
-			false,
-			str(PetRules.kind(str(pet["art"])).get("laut", ""))
-		)
-		var at: Vector3 = _frame.global_position + Vector3(spots[i][0], 0.0, spots[i][1])
-		body.show_at(Vector2(at.x, at.z), at.y, PetBody.Act.SIT, 0.0)
-		body.face(PI * 0.5 * float(i))
 
 
 func _ensure_frame(room: InteriorRoom) -> void:
@@ -129,6 +102,7 @@ func _process(_delta: float) -> void:
 	var av: AvatarController = avatar_source.call()
 	var can := (
 		not address.is_empty()
+		and mine
 		and _frame != null
 		and not editing
 		and av != null

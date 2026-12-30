@@ -84,3 +84,27 @@ func test_fade_ramps_energy() -> void:
 	assert_true(light0.light_energy > 0.0, "Rückweg: wieder an.")
 	assert_true(light0.light_energy < LightBudget.LIGHT_ENERGY, "Rückweg: noch nicht voll.")
 	budget.free()
+
+
+## A light that already shines on a wanted source keeps it, only the rest is handed out anew.
+func test_kept_lights_do_not_change_places() -> void:
+	var now: Array[int] = [7, 3, 5]
+	assert_eq(LightBudget.kept(PackedInt32Array([3, 9, 7]), now), PackedInt32Array([7, 3, 9]))
+
+
+## Signs shine at their own place, weaker in reach than a lamp; later lamps stay lamps.
+func test_signs_are_told_from_lamps() -> void:
+	var budget := LightBudget.new()
+	budget.setup([SWAP_A], [NeonPalette.WINDOW_WARM])
+	budget.add_signs([SWAP_B], [NeonPalette.MOON])
+	budget.add_sources([SWAP_A], [NeonPalette.WINDOW_WARM])
+	var light := budget.get_children()[0] as OmniLight3D
+	budget._apply(0, 1)
+	assert_eq(light.position, SWAP_B, "sign light not at its place")
+	assert_eq(light.omni_range, LightBudget.SIGN_RANGE)
+	budget._process(1.0)
+	assert_almost_eq(light.light_energy, LightBudget.SIGN_ENERGY, 0.001)
+	for lamp: int in [0, 2]:
+		budget._apply(0, lamp)
+		assert_eq(light.omni_range, LightBudget.LIGHT_RANGE, "lamp %d" % lamp)
+	budget.free()

@@ -41,3 +41,26 @@ driver in a lane goes to the next free bay after two minutes, free of charge (`p
 `parken_stand` tells everyone the free bays per site and level and which barriers are up, whenever that
 changes; each player also gets the own ticket. Tickets, open rests and bays of own cars are saved
 (`parkanlagen`).
+
+## The models in the city
+
+Seven models in `assets/models/parken`, offered in the map editor in the tab and category "Parken"
+(`ParkingModels`). `park_underground_interior` is part of the underground car park: it comes along with
+the entry and is not offered. A car park set by hand makes overlapping planned houses give way.
+
+- **Levels and walls**: `native/rust/src/decks/` holds floors, walls and outdoor things of every model
+  (`parking_decks.json`, written by `tools/dev/parking_decks.py` from the collision meshes of the Blender
+  side). `ParkingDecks` places them on server and game alike. The footprint of a car park is no
+  obstacle like that of a house; only its walls, hedges, lamps and machines are.
+- **Heights**: somebody stands on the highest floor that can be stepped onto from where they are, never
+  on the one above. Feet ask through `WalkDecks`.
+- **Camera**: walls and ceilings shorten its distance (`ParkingDecks.free_share`).
+- **Ground**: `ParkingModels.HOLES` opens the ground over ramp and stairs (`GroundOpenings`).
+- **What can be seen**: `ParkingWorld` has one `ParkingSiteView` per site. Within 150 m it adds rooms,
+  furniture list, lights, barriers, lane signals and the number of free bays, all after `parken_stand`.
+- **Use key**: `ParkingUse` offers the ticket at the entrance, paying at a machine on foot, and the way
+  out. A lowered boom stops cars only, people walk past it.
+
+After a change of the models: `tools/dev/parking_sites.py`, then `tools/dev/parking_decks.py <collision
+folder>`. The tests in `decks/tests.rs` check that a car fits into every bay and that every bay is
+reached on foot. `tools/dev/karten/parkanlagen_plaetze.gd` measures a lot on the default map.

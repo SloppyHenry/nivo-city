@@ -45,8 +45,8 @@ var _layer := CanvasLayer.new()
 
 
 func _exit_tree() -> void:
-	for n: Object in [roads, houses, terrain, maps]:
-		n.shutdown()
+	BuildRelease.stop([roads, houses, terrain, maps])
+	BuildRelease.cut.call_deferred([input_handler, plans, visuals])
 
 
 func _ready() -> void:
@@ -111,7 +111,7 @@ func _build_nodes() -> void:
 	roads.plans = [plans.big, plans.mini]
 	roads.setup(map, _scene3d, _life, history, visuals.far_streets)
 	dock.add_extra(roads.bar)
-	houses.setup(map, _scene3d, history, roads, visuals.far_tiles, _layer)
+	houses.setup(map, _scene3d, history, roads, _layer)
 	var juice := BuildJuice.new()
 	_scene3d.add_child(juice)
 	houses.house.juice = juice
@@ -191,7 +191,7 @@ func enter_play() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	var spot := BuildPreview.spot(self) if preview else cam.target
-	terrain.flush()
+	BuildWiring.settle(self)
 	maps.save_now()
 	daylight.set_on(false)
 	b6.set_build_visible(false)
@@ -229,6 +229,8 @@ func _set_play_hud(on: bool) -> void:
 	var mm := _world.find_child("Minimap", true, false) as CanvasItem
 	if mm != null:
 		mm.visible = on
+	if on:
+		BuildCityMap.refresh(self)
 
 
 func toggle_plan() -> void:

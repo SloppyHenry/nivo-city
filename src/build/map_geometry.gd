@@ -61,6 +61,29 @@ static func nearest_street(map: MapData, p: Vector2, skip_tunnels: bool = false)
 	return best
 
 
+## [method nearest_street] for all places [param at] at once (a whole city of houses in no time).
+static func nearest_streets(map: MapData, at: PackedVector2Array) -> Array[Dictionary]:
+	const NATIVE := &"NearestStreetNative"
+	var out: Array[Dictionary] = []
+	if not ClassDB.class_exists(NATIVE):
+		for p: Vector2 in at:
+			out.append(nearest_street(map, p))
+		return out
+	var idx := node_index(map)
+	var pieces := PackedVector2Array()
+	for seg: Dictionary in map.segments:
+		if str(seg.get("kind", "")) != "strasse":
+			continue
+		var line := polyline(seg, idx)
+		for i: int in range(line.size() - 1):
+			pieces.append(line[i])
+			pieces.append(line[i + 1])
+	var found: PackedVector2Array = ClassDB.class_call_static(NATIVE, &"find", pieces, at)
+	for i: int in at.size():
+		out.append({} if found.is_empty() else {"pos": found[2 * i], "dir": found[2 * i + 1]})
+	return out
+
+
 ## Color of an area (stable by name, from [NeonPalette.NEON_COLORS]), with opacity [alpha].
 static func area_color(area_name: String, alpha: float) -> Color:
 	var c: Color = NeonPalette.NEON_COLORS[absi(area_name.hash()) % NeonPalette.NEON_COLORS.size()]

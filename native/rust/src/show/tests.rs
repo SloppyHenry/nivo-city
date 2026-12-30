@@ -22,7 +22,8 @@ const JOINTS: &str = r#"{
   "moving_head_beam": {"buegel": 0.13, "kopf": 0.32, "linse": 0.216, "strahl_grad": 4},
   "moving_head_wash": {"buegel": 0.13, "kopf": 0.32, "linse": 0.2, "strahl_grad": 40},
   "laser": {"kopf": 0.18, "linse": 0.143, "strahl_grad": 1},
-  "strobo": {"kopf": 0.18, "linse": 0.073, "strahl_grad": 110}}"#;
+  "strobo": {"kopf": 0.18, "linse": 0.073, "strahl_grad": 110},
+  "discokugel": {}}"#;
 const HALL: Hall = Hall {
     min: [-12.5, 0.25, -12.6],
     max: [12.5, 6.5, 10.6],

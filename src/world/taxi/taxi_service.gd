@@ -52,7 +52,6 @@ static func wire(world: Node, p_net: MobilNet, client: GameClient, minimap: Mini
 	scene.add_child(service.view)
 	service.view.build(p_net, life)
 	service.map = TaxiMap.new(minimap)
-	service.map.stations = service.view.stands
 	world.get_node("Hud").add_child(service.map)
 	service.map.requested.connect(client.request)
 	client.rejected.connect(service.map.show_refusal)
@@ -107,7 +106,7 @@ func _phone_order(trip: Dictionary) -> void:
 	if state in [Phase.IDLE, Phase.LEAVING]:
 		_hail()
 	if state == Phase.WAITING:
-		_say("Fahrt bezahlt: %s · E: einsteigen" % TaxiMap.offer_text(trip))
+		_say("Fahrt bezahlt: %s · F: einsteigen" % TaxiMap.offer_text(trip))
 	elif state == Phase.IDLE:
 		_say("Fahrt bezahlt · am Straßenrand X: Taxi rufen")
 
@@ -154,7 +153,7 @@ func _physics_process(delta: float) -> void:
 			if _trip.arrived:
 				state = Phase.WAITING
 				_wait = WAIT_SECONDS
-				_say("Dein Taxi ist da · E: einsteigen")
+				_say("Dein Taxi ist da · F: einsteigen")
 		Phase.WAITING:
 			_wait -= delta
 			# A paid ride keeps its taxi waiting.
@@ -211,7 +210,7 @@ func _ride(trip: Dictionary) -> void:
 		_obstacle = _city.vehicles.obstacle
 		_city.vehicles.obstacle = _trip.car
 	state = Phase.RIDING
-	_say("Fahrt bezahlt: %s · V: Innen/Außen · E: aussteigen" % TaxiMap.offer_text(trip))
+	_say("Fahrt bezahlt: %s · V: Innen/Außen · F: aussteigen" % TaxiMap.offer_text(trip))
 
 
 func _get_out() -> void:
@@ -249,6 +248,14 @@ func _on_map_closed() -> void:
 		return
 	state = _before
 	_stand_taxi = null
+
+
+## Distance from [param at] to the taxi E would board there; INF without one.
+func distance(at: Vector2) -> float:
+	var car := _waiting_near(at)
+	if car == null:
+		return INF
+	return CarBoxHit.distance_to(at, Vector3(car.position.x, car.position.z, car.rotation.y))
 
 
 ## A waiting taxi (hailed or at a stand) within reach of [param at]; null without one.

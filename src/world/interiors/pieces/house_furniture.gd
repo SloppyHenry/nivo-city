@@ -31,14 +31,16 @@ const LIGHT_GAP := 4.0
 const LIGHT_GAP_UP := 2.0
 ## Outdoor models with an outline at body height ([SolidShapes]), by folder.
 const OUTLINED: Array[String] = ["props/", "strasse/", "park/", "pflanzen/"]
-## Nobody bumps into these: lamps and signs on walls, wheel stops.
+## Nobody bumps into these: things on walls, wheel stops, rubble and the torn ceiling of a ruin.
 const PASSABLE: Array[String] = [
 	"wandleuchte_",
 	"radstopper",
-	"parkschild_wand",
-	"parkschild_aufsatz",
+	"parkschild_",
 	"parkanzeige_wand",
 	"spursignal_",
+	"nacht_dartscheibe",
+	"ruine_lose_",
+	"ruine_warte_decke",
 ]
 ## Of a barrier only box and foot block; the bar is the third piece of its outline.
 const BARRIER := "parkschranke"
@@ -50,6 +52,13 @@ static var _told: Dictionary = {}
 var hung := 0
 ## Triangles of the near stages put up so far.
 var triangles := 0
+## Farthest a piece is drawn and put up (m); more for yards that are seen from the street.
+var far_max := FAR_MAX
+var reach := REACH
+## Without bodies of their own where the grid of the city knows the pieces ([SolidWorld]).
+var bodies := true
+var _hides := false
+var _hiders: Array[PieceOccluder] = []
 var _waiting: Array[Dictionary] = []
 var _pieces: Dictionary[String, InteriorPiece] = {}
 var _loading: Dictionary[String, bool] = {}
@@ -61,12 +70,15 @@ var _sort_in := 0.0
 
 
 ## New node with the [param groups] under [param parent], null without any. [param lights]: what
-## the house lights itself ([InteriorLights]).
-static func hang(groups: Array, parent: Node3D, lights: Array = []) -> HouseFurniture:
+## the house lights itself ([InteriorLights]); [param in_room]: tall ones hide what is behind.
+static func hang(
+	groups: Array, parent: Node3D, lights: Array = [], in_room := false
+) -> HouseFurniture:
 	if groups.is_empty():
 		return null
 	var node := HouseFurniture.new()
 	node.name = "Moebel"
+	node._hides = in_room
 	for l: Dictionary in lights:
 		node._lights.append(l["pos"])
 	node._own_lights = node._lights.size()
@@ -85,7 +97,7 @@ func waiting() -> int:
 
 ## Whether everything within reach of the camera stands.
 func is_ready_here() -> bool:
-	return _waiting.is_empty() or float(_waiting[0].get("weit", 0.0)) > REACH
+	return _waiting.is_empty() or float(_waiting[0].get("weit", 0.0)) > reach
 
 
 func _process(delta: float) -> void:
@@ -95,7 +107,7 @@ func _process(delta: float) -> void:
 		_sort()
 	step(BUDGET_USEC)
 	if _waiting.is_empty():
-		set_process(false)
+		set_process(not _hiders.is_empty())
 		_pieces.clear()
 
 
@@ -106,7 +118,7 @@ func step(usec: int) -> bool:
 	var i := 0
 	while i < _waiting.size():
 		var g := _waiting[i]
-		if float(g.get("weit", 0.0)) > REACH:
+		if float(g.get("weit", 0.0)) > reach:
 			break
 		var piece := _piece(str(g["teil"]))
 		if piece == null:
@@ -126,6 +138,8 @@ func _sort() -> void:
 	if cam == null:
 		return
 	var at := to_local(cam.global_position)
+	for h: PieceOccluder in _hiders:
+		h.look(at)
 	for g: Dictionary in _waiting:
 		g["weit"] = at.distance_to(g["mid"])
 	_waiting.sort_custom(
@@ -160,21 +174,29 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 	var size := piece.box.size
 	var biggest := maxf(size.x, maxf(size.y, size.z))
 	var cell := HouseList.CELL * 0.5
-	var ends := NEAR + cell
-	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, FAR_MAX)
+	# Ranges count from the middle: at the end of a bowling lane one still stands next to it.
+	var ends := NEAR + cell + _beyond(biggest)
+	var far_end := clampf(biggest * FAR_PER_SIZE, FAR_MIN, far_max)
 	var near_end := ends if piece.far != null else far_end
+	var hall := int(g.get(HallLights.FIELD, 0))
+	var dead: bool = g.get(HouseList.DEAD, false)
+	var plain := InteriorPiece.dead_material() if dead else HallLights.look(hall)
 	if piece.near != null:
-		_mesh(piece.near, InteriorPiece.material(), xfs, 0.0, near_end)
+		_mesh(piece.near, plain, xfs, 0.0, near_end)
 	for i: int in piece.extras.size():
 		var look := piece.extra_material(i, str(g["motiv"]))
+		look = InteriorPiece.without_power(look) if dead else LivePicture.of(look)
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
-		_mesh(piece.far, InteriorPiece.material(), xfs, near_end, far_end)
+		_mesh(piece.far, plain, xfs, near_end, far_end)
+	if _hides:
+		var hidden := PieceHides.table().of(str(g["teil"]), piece)
+		_hiders.append_array(PieceOccluder.hang(hidden, piece.box, xfs, far_end, self))
 	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
-	if piece.is_solid() and not passable:
+	if bodies and piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)
-	for xf: Transform3D in xfs:
-		_light(piece, xf)
+	for xf: Transform3D in xfs if not dead else []:
+		_light(piece, xf, g)
 
 
 func _mesh(
@@ -237,7 +259,12 @@ static func outline(part: String) -> Array[AABB]:
 	return out
 
 
-func _light(piece: InteriorPiece, xf: Transform3D) -> void:
+## How much further a piece of the length [param size] reaches than its cell (m).
+static func _beyond(size: float) -> float:
+	return maxf(size - HouseList.CELL, 0.0) * 0.5
+
+
+func _light(piece: InteriorPiece, xf: Transform3D, g: Dictionary) -> void:
 	for i: int in piece.light_at.size():
 		var at := xf * piece.light_at[i]
 		# A lamp standing in the room lights beside the ceiling light, one on the ceiling does not.
@@ -251,8 +278,10 @@ func _light(piece: InteriorPiece, xf: Transform3D) -> void:
 		light.light_energy = InteriorModel.SLOT_ENERGY * share
 		light.omni_range = InteriorModel.SLOT_RANGE * sqrt(share)
 		light.distance_fade_enabled = true
-		light.distance_fade_begin = LIGHT_FADE
+		light.distance_fade_begin = LIGHT_FADE + _beyond(piece.box.get_longest_axis_size()) * 2.0
 		light.distance_fade_length = LIGHT_FADE * 0.5
+		if int(g.get(HallLights.FIELD, 0)) > 0:
+			HallLights.join(light, g)
 		add_child(light)
 
 

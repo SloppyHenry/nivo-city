@@ -8,9 +8,8 @@ extends WorldEnvironment
 
 const DEFAULT_LOOK: NightLookConfig = preload("res://resources/config/night_look_default.tres")
 
-## Godot's glow is weaker than the reference bloom: the same impression
-## needs 1.0 instead of the reference strength 0.8.
-const BASE_GLOW_INTENSITY: float = 1.0
+## Godot's glow is weaker than the reference bloom (0.8), and the neon is meant to shine.
+const BASE_GLOW_INTENSITY: float = 1.25
 ## Threshold before the glow: only light sources scatter (lamp heads, neon,
 ## headlights), not every lamp-lit facade. 0.5 let the lit walls of narrow
 ## streets glow as well; 0.9 cut off the window glow of the buildings
@@ -44,7 +43,7 @@ const FOG_DEPTH_CURVE: float = 0.2
 ## Kept low: unlit facades stay dark, windows, neon and lamps carry the light.
 const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
-const AMBIENT_ENERGY: float = 0.6
+const AMBIENT_ENERGY: float = 0.42
 ## ACES as in the reference, with its exposure 0.9. The reference clips its
 ## bright cores (basic materials × 2.6 turn white); Godot's ACES pushes
 ## the same values below 1.0. The cores in "street_lamps" are
@@ -52,7 +51,7 @@ const AMBIENT_ENERGY: float = 0.6
 const TONEMODE := Environment.TONE_MAPPER_ACES
 const EXPOSURE: float = 1.0
 const MOON_DIRECTION := Vector3(-120.0, 95.0, -160.0)
-const MOON_ENERGY: float = 0.14
+const MOON_ENERGY: float = 0.16
 ## Strength of the warm city glow band at the horizon (sky shader).
 const CITY_GLOW_ENERGY: float = 0.35
 ## Specular share of the moonlight: on the wet ground a full share mirrors the

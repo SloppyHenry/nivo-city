@@ -6,6 +6,8 @@ extends Node3D
 
 ## Subdivision of the fine stage (4 m).
 const FINE_SUB := 2
+## Time per frame for showing finished tiles (ms).
+const SHOW_MS := 8.0
 
 var field: HeightField
 ## Street plan of the fine stage: cuts and embankments come from it ([ConformedHeight]);
@@ -26,35 +28,49 @@ var _kit: KitModels
 var _task := -1
 var _prep := -1
 var _conformed: GroundHeight
+var _near: Image
 var _job_tiles: Array = []
 var _results: Array = []
+## Next tile of [member _job_tiles] to show; -1 = none is waiting.
+var _showing := -1
 var _pending := {}
 var _t_fine := 0
 var _snapshot: HeightField
 var _cut := GroundCut.new()
+var _sea := SeaView.new()
 
 
 func _ready() -> void:
 	name = "TerrainView"
+	add_child(_sea)
 	_mat.shader = load("res://src/world/terrain/terrain.gdshader") as Shader
-	_mat.set_shader_parameter("line_color", NeonPalette.NEON_CYAN)
-	# Embankment hatch: muted earth from the palette (the shader default is a red-orange).
-	_mat.set_shader_parameter("slope_color", NeonPalette.SAND.lightened(0.45))
-	_mat.next_pass = RoadTextures.snow_pass()
+	TerrainGround.dress(_mat)
+	Settings.changed.connect(_on_settings_changed)
+	SnowLayer.put_on(_mat)
 	TerrainTileMesher.indices(HeightField.TILE)
 	TerrainTileMesher.indices(HeightField.TILE * FINE_SUB)
 
 
+func _on_settings_changed(section: StringName) -> void:
+	if section == &"graphics":
+		TerrainGround.refresh()
+
+
 func _exit_tree() -> void:
 	GroundCut.current = {}
+	DrawnGround.clear()
 
 
-## Rebuild coarse tiles (instantly); the fine stage follows in the background.
+## Rebuild coarse tiles (instantly); the fine stage follows in the background. The loading screen
+## waits for the fine stage, so behind it the coarse one is left out.
 func refresh(tiles: Array) -> void:
 	var t0 := Time.get_ticks_usec()
+	var unseen := WorldLoadScreen.is_active()
+	WaterQuery.field_changed()
 	for t: Vector2i in tiles:
 		var flat := TerrainTileMesher.is_flat(field, t)
-		_set_tile(t, [] if flat else TerrainTileMesher.build(field, t, 1, field))
+		if flat or not unseen:
+			_set_tile(t, [] if flat else TerrainTileMesher.build(field, t, 1, field))
 		_pending[t] = true
 	last_coarse_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 
@@ -97,13 +113,23 @@ func process() -> void:
 	if _prep >= 0 and WorkerThreadPool.is_task_completed(_prep):
 		_start_tiles()
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
-		_finish_fine()
-	if _task < 0 and _prep < 0 and not hold and not _pending.is_empty():
+		WorkerThreadPool.wait_for_group_task_completion(_task)
+		_task = -1
+		_showing = 0
+	if _showing >= 0:
+		_show_fine(INF if WorldLoadScreen.is_active() else SHOW_MS)
+	elif _task < 0 and _prep < 0 and not hold and not _pending.is_empty():
 		_start_fine()
 
 
 func is_busy() -> bool:
-	return _task >= 0 or _prep >= 0 or not _pending.is_empty()
+	return (
+		_task >= 0
+		or _prep >= 0
+		or _showing >= 0
+		or not _pending.is_empty()
+		or (_kit != null and _kit.is_busy())
+	)
 
 
 ## Beenden: laufende Aufgabe abwarten (Ergebnis verwerfen).
@@ -114,17 +140,15 @@ func shutdown() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_group_task_completion(_task)
 		_task = -1
+	_showing = -1
 	_pending.clear()
 
 
 ## Waits for all pending fine tiles (benchmark, test).
 func settle() -> void:
 	while is_busy():
-		if _prep >= 0:
-			WorkerThreadPool.wait_for_task_completion(_prep)
-		elif _task >= 0:
-			WorkerThreadPool.wait_for_group_task_completion(_task)
 		process()
+		OS.delay_usec(500)
 
 
 func _start_fine() -> void:
@@ -137,7 +161,9 @@ func _start_fine() -> void:
 	var plan := fine_plan
 	_conformed = snap
 	_prep = WorkerThreadPool.add_task(
-		func() -> void: _conformed = ConformedHeight.create(plan, snap) if plan != null else snap,
+		func() -> void:
+			_conformed = ConformedHeight.create(plan, snap) if plan != null else snap
+			_near = TerrainGround.near_image(snap, plan),
 		false,
 		"Gelaende-Boeschung"
 	)
@@ -146,6 +172,7 @@ func _start_fine() -> void:
 func _start_tiles() -> void:
 	WorkerThreadPool.wait_for_task_completion(_prep)
 	_prep = -1
+	TerrainGround.publish(_snapshot, _near)
 	_results = []
 	_results.resize(_job_tiles.size())
 	var snap := _snapshot
@@ -159,17 +186,21 @@ func _start_tiles() -> void:
 	_task = WorkerThreadPool.add_group_task(work, _job_tiles.size(), -1, true, "Gelaende-Fein")
 
 
-func _finish_fine() -> void:
-	WorkerThreadPool.wait_for_group_task_completion(_task)
-	_task = -1
-	for i: int in _job_tiles.size():
+## Shows the finished tiles for [param budget_ms]; those that changed again meanwhile wait.
+func _show_fine(budget_ms: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	while _showing < _job_tiles.size():
+		var i := _showing
 		var t: Vector2i = _job_tiles[i]
-		if _pending.has(t):
-			continue
-		if _results[i] != null:
+		_showing += 1
+		if not _pending.has(t) and _results[i] != null:
 			_set_tile(t, _results[i])
 			_cut.set_tile(t, _results[i][4])
+		if float(Time.get_ticks_usec() - t0) / 1000.0 >= budget_ms:
+			return
+	_showing = -1
 	_cut.publish(self, field)
+	_sea.finish()
 	_job_tiles = []
 	_results = []
 	last_fine_ms = float(Time.get_ticks_usec() - _t_fine) / 1000.0
@@ -183,7 +214,10 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 			_tiles.erase(t)
 			tile_count = _tiles.size()
 		_cut.set_tile(t, PackedByteArray())
+		DrawnGround.set_tile(field, t, PackedVector3Array())
+		_sea.set_tile(field, t)
 		return
+	DrawnGround.set_tile(field, t, arrays[0])
 	arrays = TerrainCityWater.apply(field, arrays)
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
@@ -191,8 +225,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	a[Mesh.ARRAY_NORMAL] = arrays[1]
 	a[Mesh.ARRAY_COLOR] = arrays[2]
 	a[Mesh.ARRAY_INDEX] = arrays[3]
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, GroundOpenings.cut(a))
+	var mesh := TerrainStages.mesh(a)
 	if inst == null:
 		inst = MeshInstance3D.new()
 		inst.name = "T_%d_%d" % [t.x, t.y]
@@ -202,7 +235,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 		_tiles[t] = inst
 		tile_count = _tiles.size()
 	inst.mesh = mesh
-	_set_mist(inst, mesh, arrays[0], t)
+	_sea.set_tile(field, t)
 
 
 ## Tunnel mouths ([method TunnelPortal.of_line]) open the terrain; modelled portals stand
@@ -236,39 +269,10 @@ func materials() -> Array[ShaderMaterial]:
 	return [_mat, _layers.ghost]
 
 
+## Materials of the sea.
+func sea_materials() -> Array[ShaderMaterial]:
+	return _sea.materials()
+
+
 func is_underground() -> bool:
 	return _layers.underground
-
-
-## Ground mist over the sea and canal parts of a tile; tiles without them get none. A river or
-## lake bed lies at sea height too, but such water has its own mist: a second one would lie
-## in the same plane as its surface and flicker through it in patches.
-func _set_mist(inst: MeshInstance3D, mesh: Mesh, verts: PackedVector3Array, t: Vector2i) -> void:
-	var water_y := TerrainTileMesher.WATER_LEVEL - TerrainMesh.SINK
-	var mist: WaterMist = inst.get_node_or_null(^"WasserNebel")
-	var wet := false
-	for v: Vector3 in verts:
-		if absf(v.y - water_y) < 0.01:
-			wet = true
-			break
-	if wet and field.waters.touches(field.tile_rect(t)) and not _has_sea(t):
-		wet = false
-	if not wet:
-		if mist != null:
-			mist.queue_free()
-		return
-	if mist == null:
-		mist = WaterMist.new()
-		mist.name = "WasserNebel"
-		inst.add_child(mist)
-	mist.add_layers(mesh, water_y)
-
-
-## true if tile [param t] has painted sea or canal cells.
-func _has_sea(t: Vector2i) -> bool:
-	for iz: int in HeightField.TILE:
-		for ix: int in HeightField.TILE:
-			var c := t * HeightField.TILE + Vector2i(ix, iz)
-			if c.x < field.cols and c.y < field.rows and field.water[field.idx(c.x, c.y)] != 0:
-				return true
-	return false

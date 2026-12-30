@@ -21,7 +21,21 @@ const PAINT: Array[String] = [
 	"#2a2a33",
 	"#111116",
 ]
-const ACCENT: Array[String] = ["#f2efe6", "#111116", "#22e7ff", "#ff2fd0", "#ffe14a", "#7cff4f"]
+const INCHES: Array[String] = ["16″", "17″", "18″", "19″", "20″", "21″", "22″", "23″", "24″"]
+const RIM_KINDS: Array[String] = ["Serie", "Matt", "Glanz", "Chrom", "Zweifarbig"]
+const FINISH: Array[String] = ["Matt", "Glanz", "Metallic", "Perlglanz", "Hochglanz", "Chrom"]
+const VINYL: Array[String] = [
+	"#f2efe6",
+	"#111116",
+	"#ff3b5c",
+	"#ff8a1f",
+	"#ffe14a",
+	"#7cff4f",
+	"#22e7ff",
+	"#3a5cff",
+	"#a45cff",
+	"#ff2fd0"
+]
 const RIM: Array[String] = ["#c4c5c8", "#111116", "#d6a648", "#f2efe6", "#ff2fd0", "#22e7ff"]
 const LIGHT: Array[String] = ["#fff6e0", "#cfefff", "#ffcf85", "#c8a0ff", "#9affd0"]
 const GLOW: Array[String] = ["#ff2fd0", "#22e7ff", "#ffe14a", "#7cff4f", "#a05cff"]
@@ -29,20 +43,24 @@ const GLOW: Array[String] = ["#ff2fd0", "#22e7ff", "#ffe14a", "#7cff4f", "#a05cf
 ## field, title, icon, view, kind (`farbe`, `stufe`, `teil`, `text`) and the step names.
 const SUBS: Dictionary = {
 	"lack": ["Lack", "paint", View.SCHRAEG, "farbe", PAINT],
-	"finish":
-	["Finish", "finish", View.SCHRAEG, "stufe", ["Matt", "Glanz", "Metallic", "Perlmutt"]],
-	"vinyl":
-	[
-		"Vinyls",
-		"vinyl",
-		View.SEITE,
-		"stufe",
-		["Keine", "Rallye", "Blitz", "Flammen", "Nivo-Logo", "Pixel-Camo"]
-	],
-	"vinyl_farbe": ["Vinyl-Farbe", "paint", View.SEITE, "farbe", ACCENT],
+	"finish": ["Finish", "finish", View.SCHRAEG, "stufe", FINISH],
+	"lage_1": ["Lage 1", "vinyl", View.SEITE, "motiv", []],
+	"farbe_1_1": ["1 · Hauptfarbe", "paint", View.SEITE, "farbe", VINYL],
+	"farbe_1_2": ["1 · Zweitfarbe", "paint", View.SEITE, "farbe", VINYL],
+	"farbe_1_3": ["1 · Kontur", "paint", View.SEITE, "farbe", VINYL],
+	"lage_2": ["Lage 2", "vinyl", View.SEITE, "motiv", []],
+	"farbe_2_1": ["2 · Hauptfarbe", "paint", View.SEITE, "farbe", VINYL],
+	"farbe_2_2": ["2 · Zweitfarbe", "paint", View.SEITE, "farbe", VINYL],
+	"farbe_2_3": ["2 · Kontur", "paint", View.SEITE, "farbe", VINYL],
+	"lage_3": ["Lage 3", "vinyl", View.SEITE, "motiv", []],
+	"farbe_3_1": ["3 · Hauptfarbe", "paint", View.SEITE, "farbe", VINYL],
+	"farbe_3_2": ["3 · Zweitfarbe", "paint", View.SEITE, "farbe", VINYL],
+	"farbe_3_3": ["3 · Kontur", "paint", View.SEITE, "farbe", VINYL],
 	"felge": ["Felgen", "rim", View.RAD, "teil", ["felge"]],
 	"felge_farbe": ["Felgenfarbe", "rim", View.RAD, "farbe", RIM],
-	"zoll": ["Felgengröße", "size", View.RAD, "stufe", ["16″", "17″", "18″", "19″", "20″", "21″"]],
+	"felge_art": ["Ausführung", "rim", View.RAD, "stufe", RIM_KINDS],
+	"felge_farbe2": ["Zweite Farbe", "rim", View.RAD, "farbe", RIM],
+	"zoll": ["Felgengröße", "size", View.RAD, "stufe", INCHES],
 	"reifen": ["Reifenmischung", "tyre", View.RAD, "stufe", ["Eco", "Allround", "Semi-Slick"]],
 	"spoiler": ["Spoiler", "spoiler", View.HINTEN, "teil", ["spoiler"]],
 	"bumper_vorn": ["Bumper vorn", "skirt", View.VORN, "teil", ["bumper_vorn"]],
@@ -93,8 +111,13 @@ const SUBS: Dictionary = {
 }
 ## Main groups: title, icon, sub-category fields.
 const GROUPS: Array = [
-	["Lack & Vinyls", "paint", ["lack", "finish", "vinyl", "vinyl_farbe"]],
-	["Felgen & Reifen", "rim", ["felge", "felge_farbe", "zoll", "reifen"]],
+	["Lack", "paint", ["lack", "finish"]],
+	["Vinyls", "vinyl", []],
+	[
+		"Felgen & Reifen",
+		"rim",
+		["felge", "felge_art", "felge_farbe", "felge_farbe2", "zoll", "reifen"]
+	],
 	[
 		"Karosserie",
 		"spoiler",
@@ -127,11 +150,19 @@ const PART_NAMES: Dictionary = {
 	"nc_dach_flugel": "Flügel",
 }
 
+## Names of the parts that have their own ([method TuningRules.parts]).
+static var _named: Dictionary = {}
 
-## Sub-category fields of group [param g] that [param typ] offers (parts only if they fit).
-static func subs_of(g: int, typ: StringName) -> Array[String]:
+
+## Sub-category fields of group [param g] that [param typ] offers (parts only if they fit); the
+## vinyls depend on the layers of [param plan].
+static func subs_of(g: int, typ: StringName, plan: Dictionary = {}) -> Array[String]:
+	if (GROUPS[g][2] as Array).is_empty():
+		return WorkshopLayers.fields(plan)
 	var out: Array[String] = []
 	for field: String in GROUPS[g][2]:
+		if field == "felge_farbe2" and int(plan.get("felge_art", 0)) != CarRims.TWO_TONE:
+			continue
 		if SUBS[field][3] != "teil" or not CarParts.parts_for(typ, kinds(field)).is_empty():
 			out.append(field)
 	return out
@@ -144,18 +175,21 @@ static func kinds(field: String) -> Array[String]:
 
 
 ## The choices of [param field] for [param typ]: [{wert, name, farbe}]; the first is factory.
+## Colours end with the freely mixed one (`frei`), which has no value of its own.
 static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 	var kind: String = SUBS[field][3]
 	var out: Array[Dictionary] = []
 	match kind:
 		"farbe":
 			if field != "lack":
-				out.append({"wert": "", "name": "Serie" if field != "unterboden" else "Aus"})
+				out.append({"wert": "", "name": first_name(field)})
 			for c: String in SUBS[field][4]:
 				out.append({"wert": c, "name": "", "farbe": c})
+			out.append({"wert": null, "name": "Eigene Farbe", "frei": true})
 		"stufe":
 			var names: Array = SUBS[field][4]
-			for i: int in names.size():
+			var most := TuningRules.biggest_rim(typ) + 1 if field == "zoll" else names.size()
+			for i: int in most:
 				out.append({"wert": i, "name": names[i]})
 		"teil":
 			out.append({"wert": "", "name": "Serie"})
@@ -168,6 +202,11 @@ static func choices(field: String, typ: StringName) -> Array[Dictionary]:
 static func part_name(id: String) -> String:
 	if PART_NAMES.has(id):
 		return PART_NAMES[id]
+	if _named.is_empty():
+		for part: Dictionary in TuningRules.parts():
+			_named[str(part["id"])] = VinylList.named(part)
+	if _named.has(id):
+		return _named[id]
 	var words := id.split("_")
 	var keep: Array[String] = []
 	for w: String in words.slice(2 if words[0] == "nc" else 2):
@@ -180,8 +219,21 @@ static func part_name(id: String) -> String:
 	return " ".join(shown)
 
 
-## [param plan] with [param field] set to [param value].
-static func with(plan: Dictionary, field: String, value: Variant) -> Dictionary:
+static func first_name(field: String) -> String:
+	if WorkshopLayers.handles(field):
+		return "Original"
+	return "Aus" if field == "unterboden" else "Serie"
+
+
+## What [param field] is set to in [param plan].
+static func value(plan: Dictionary, field: String) -> Variant:
+	return WorkshopLayers.value(plan, field) if WorkshopLayers.handles(field) else plan.get(field)
+
+
+## [param plan] with [param field] set to [param to].
+static func with(plan: Dictionary, field: String, to: Variant) -> Dictionary:
+	if WorkshopLayers.handles(field):
+		return WorkshopLayers.with(plan, field, to)
 	var out := plan.duplicate(true)
-	out[field] = value
+	out[field] = to
 	return out

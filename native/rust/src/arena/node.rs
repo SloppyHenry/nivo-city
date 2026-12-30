@@ -94,6 +94,19 @@ impl ArenaNative {
         true
     }
 
+    /// Seats (`cushions` in the hall) that players have: nobody of the audience sits there.
+    #[func]
+    fn keep_free(&mut self, cushions: PackedVector3Array) {
+        let list: Vec<[f32; 3]> = cushions
+            .as_slice()
+            .iter()
+            .map(|c| [c.x, c.y, c.z])
+            .collect();
+        if self.audience.keep_free(&list) {
+            self.built = None;
+        }
+    }
+
     /// Instance buffer (transform, color, custom data) of everybody without a full figure.
     #[func]
     fn far(&self) -> PackedFloat32Array {

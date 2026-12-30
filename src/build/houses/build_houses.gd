@@ -12,6 +12,7 @@ var cells := HouseCells.new()
 var sync := HouseSync.new()
 var actions := HouseActions.new()
 var blocks := HouseBlocks.new()
+var resettle := HouseResettle.new()
 var house := HouseTool.new()
 var green := GreenTool.new()
 var bar := HouseBar.new()
@@ -30,12 +31,7 @@ var _map: MapData
 
 
 func setup(
-	map: MapData,
-	scene: Node3D,
-	history: BuildHistory,
-	roads: BuildRoads,
-	far: FarTiles,
-	layer: CanvasLayer
+	map: MapData, scene: Node3D, history: BuildHistory, roads: BuildRoads, layer: CanvasLayer
 ) -> void:
 	var editor := roads.editor
 	var hider := roads.tool.hider
@@ -43,9 +39,11 @@ func setup(
 	_editor = editor
 	var city := scene.get_node("Buildings") as CityBuildings
 	cells.hider = hider
-	cells.setup(city, far)
+	cells.setup(city)
 	sync.setup(cells, map, city)
+	resettle.setup(map, editor, sync, history)
 	sync.changed.connect(roads.places_changed.bind(cells))
+	sync.applied.connect(func() -> void: CityNeon.refresh_shops(scene, city.placements))
 	actions.setup(map, history, cells, sync, editor)
 	preview.name = "HousePreview"
 	preview.cells = cells
@@ -87,12 +85,17 @@ func set_tool(id: StringName) -> void:
 
 ## Every frame: updates blocks if the street network changed.
 func process() -> void:
+	if GameContext.play_only:  # a game that loads: nobody builds here
+		return
 	_warm_step()
 	actions.process()
-	actions.band_cache.request(_editor.plan, _editor.edits)
+	resettle.process(actions.is_busy())
+	if not _editor.is_planning():
+		actions.band_cache.request(_editor.plan, _editor.edits)
 	if not active and not keep_blocks:
 		return
-	blocks.request(_editor.plan, _editor.edits)
+	if not _editor.is_planning():
+		blocks.request(_editor.plan, _editor.edits)
 	blocks.poll()
 
 
@@ -110,7 +113,6 @@ func _warm_step() -> void:
 	var t0 := Time.get_ticks_usec()
 	while not _warm.is_empty() and Time.get_ticks_usec() - t0 < 5000:
 		var k: String = _warm.pop_back()
-		BuildingAssets.near_mesh(k)
 		BuildingAssets.far_mesh(k)
 
 
@@ -188,7 +190,7 @@ func restore(roads: BuildRoads, state: Dictionary) -> void:
 	var current := MapState.capture(_map)
 	var same := func(key: String) -> bool: return current[key] == state.get(key, current[key])
 	if not (same.call("nodes") and same.call("segments") and same.call("plazas")):
-		roads.restore(state)
+		roads.restore(state, current)
 	else:
 		MapState.restore(_map, state)
 	sync.apply(current, state)
@@ -216,4 +218,5 @@ func _on_config(cfg: Dictionary) -> void:
 ## Finishes all background tasks (when leaving build mode or quitting).
 func shutdown() -> void:
 	actions.shutdown()
+	resettle.shutdown()
 	blocks.shutdown()

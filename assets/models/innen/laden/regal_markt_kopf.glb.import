@@ -42,6 +42,41 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_363a44__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_363a44__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_363a44__moebel_blech_lack.tres"
+},
+"vx_c8392f__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c8392f__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c8392f__moebel_blech_lack.tres"
+},
+"vx_d6d9dd__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d6d9dd__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d6d9dd__moebel_blech_lack.tres"
+},
+"vx_d8302a__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d8302a__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d8302a__moebel_blech_lack.tres"
+},
+"vx_db7e78__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_db7e78__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_db7e78__moebel_blech_lack.tres"
+},
+"vx_e8b02e__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e8b02e__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e8b02e__moebel_blech_lack.tres"
+},
+"vx_f1eee7__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_f1eee7__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_f1eee7__moebel_blech_lack.tres"
+},
 "vx_waren": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/goods.tres",

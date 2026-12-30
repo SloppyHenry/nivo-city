@@ -10,6 +10,11 @@ const STAIRS_NEAR := 40.0
 const SEALED := 11.0
 ## The own clock follows the server's smoothly up to this difference (s).
 const SNAP := 0.7
+## Nothing closer to the camera than this (m) is drawn, in a car more: its poles and walls.
+const NEAR := 0.05
+const NEAR_RIDING := 0.35
+## Getting on or off, the light in the tunnels changes this much per second at most.
+const LIGHT_SPEED := 0.8
 
 var layout: MetroLayout
 var walk: MetroWalk
@@ -17,6 +22,7 @@ var trains: Array[MetroTrain] = []
 var stations: Array[MetroStation] = []
 var tunnels: MetroTunnels
 var light := MetroLight.new()
+var lamps := MetroLamps.new()
 ## Second shown right now.
 var now := 0.0
 ## `func() -> float`: the server's clock.
@@ -24,6 +30,10 @@ var clock: Callable = Callable()
 var _interiors: InteriorGame
 var _avatar: AvatarController = null
 var _started := false
+## How much the light of a car counts, 0 outside of it.
+var _riding := 0.0
+## Streets of the city; null once the entrances lie on their terrain.
+var _road: RoadHeight = null
 
 
 ## Adds the subway of the running map to [param scene]; null if there is none.
@@ -38,18 +48,21 @@ static func attach(scene: Node3D, interiors: InteriorGame, p_clock: Callable) ->
 	out._interiors = interiors
 	out.light.setup(scene)
 	var life := scene.get_node_or_null("CityLife") as CityLife
-	out._build(life.road.ground_at if life != null and life.road != null else Callable())
+	out._road = life.road if life != null else null
+	out._build()
 	scene.add_child(out)
 	interiors.metro = out
 	return out
 
 
-func _build(ground: Callable) -> void:
+func _build() -> void:
 	# Before the figure's own step, so it walks in the car that has already moved.
 	process_physics_priority = -10
 	walk = MetroWalk.new(layout)
 	for h: MetroLayout.Hall in layout.halls:
-		var station := MetroStation.create(h, layout, _color_of(h), ground)
+		var station := MetroStation.create(h, layout, _color_of(h))
+		var modules := roundi(h.length / MetroKit.MODULE)
+		station.inside.add_child(MetroPosters.create(stations.size(), h.wall, modules))
 		station.inside.visible = false
 		stations.append(station)
 		add_child(station)
@@ -60,10 +73,20 @@ func _build(ground: Callable) -> void:
 		for i: int in line.trains:
 			trains.append(MetroTrain.create(line, i))
 			add_child(trains[-1])
+	add_child(lamps)
 	walk.trains = trains
 	for file: String in [MetroTrain.END_CAR, MetroTrain.MIDDLE_CAR]:
 		walk.chambers[file] = MetroChamber.create(file, walk.chambers.size())
 		add_child(walk.chambers[file])
+
+
+## The terrain of a map only arrives with its street editor, after the subway.
+func _settle() -> void:
+	if _road == null or not _road.terrain() is HeightField:
+		return
+	for station: MetroStation in stations:
+		station.settle(_road.terrain())
+	_road = null
 
 
 func _color_of(h: MetroLayout.Hall) -> Color:
@@ -79,6 +102,7 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick(delta)
+	_settle()
 	var avatar := _interiors.avatar()
 	if not is_same(avatar, _avatar):
 		_avatar = avatar
@@ -89,15 +113,40 @@ func _physics_process(delta: float) -> void:
 	_show(eye, shown)
 	if shown:
 		_run_trains(eye)
+		_dress_trains(delta)
 	if _avatar != null:
 		_carry()
 		_avatar.swim.off = walk.below()
 		_avatar.camera.enclosed = walk.below()
+		_look_in_train(walk.where == MetroWalk.Where.TRAIN)
 		var street := layout.nearest(Vector2(eye.x, eye.z)).xf.origin.y + MetroLayout.STREET
 		var depth := street - _avatar.position.y if walk.below() else 0.0
-		light.update(_avatar.camera, depth, near > SEALED)
+		var riding := float(walk.where == MetroWalk.Where.TRAIN)
+		_riding = move_toward(_riding, riding, LIGHT_SPEED * delta)
+		light.update(_avatar.camera, depth, near > SEALED, _riding)
+		for s: MetroStation in stations:
+			s.set_glow(MetroLight.is_steady(depth))
 	else:
 		light.clear()
+
+
+## On a seat the camera looks past a point this share of the way to the middle of the car.
+const SEAT_ASIDE := 0.7
+
+
+## In a car the camera looks past the shoulder, and the figure is not in its way.
+func _look_in_train(riding: bool) -> void:
+	var camera := _avatar.camera
+	if riding != camera.riding:
+		camera.near = NEAR_RIDING if riding else NEAR
+	camera.riding = riding
+	camera.head_y = INF
+	camera.aside = Vector3.ZERO
+	if riding:
+		var car := walk.train.cars[walk.car]
+		camera.head_y = (car * Vector3(0.0, MetroWalk.HEAD, walk.local.z)).y
+		if walk.seat >= 0:
+			camera.aside = car.basis * Vector3(-walk.local.x * SEAT_ASIDE, 0.0, 0.0)
 
 
 ## Replaces a step of the figure; null on the street ([member AvatarController.blocker]).
@@ -146,6 +195,14 @@ func yaw_at(p: Dictionary) -> float:
 	return MetroWalk.yaw_of(_car_of(p)) if MetroPlace.is_train(p) else 0.0
 
 
+## Whether [param player] sits in the train of [param p].
+func is_seated(p: Dictionary, player: String) -> bool:
+	if not MetroPlace.is_train(p):
+		return false
+	var id := MetroPlace.numbers(p)
+	return not MetroCabin.seat_of(id.x, id.y, player).is_empty()
+
+
 func _car_of(p: Dictionary) -> Transform3D:
 	var id := MetroPlace.numbers(p)
 	for t: MetroTrain in trains:
@@ -166,12 +223,24 @@ func _tick(delta: float) -> void:
 		now += off * minf(delta, 1.0)
 
 
+## From the street only the platform below the stairs can be seen, no tunnel.
 func _run_trains(eye: Vector3) -> void:
+	var reach := MetroTunnels.NEAR if walk.below() else MetroTrain.NEAR
 	var states := {}
 	for t: MetroTrain in trains:
 		if not states.has(t.line):
 			states[t.line] = t.line.native.call(&"trains", now)
-		t.update(now, states[t.line], eye)
+		t.update(now, states[t.line], eye, reach)
+
+
+## Close to the camera, which may be another one than the figure's.
+func _dress_trains(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var eye := _eye() if cam == null else cam.global_position
+	for t: MetroTrain in trains:
+		t.dress(now, delta, eye, layout)
+	lamps.update(trains, eye)
+	walk.now = now
 
 
 func _carry() -> void:

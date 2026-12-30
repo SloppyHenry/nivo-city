@@ -36,16 +36,28 @@ var _moving: Array[Array] = []
 var _lights: Array[OmniLight3D] = []
 var _spots: MultiMeshInstance3D
 var _walls: Array[LedWall] = []
+var _balls: Array[DiscoBall] = []
 var _last_ms := 0
 ## Parts that don't turn: [kind, MultiMesh]; how far their trusses are lowered.
 var _fixed: Array[Array] = []
 var _lowered := 0.0
 
 
-## The lamp list of the house [param model]; "" if it has none.
-static func list_of(model: String, root: Node) -> String:
-	var own: Variant = GlbMeta.extras(root).get(FIELD, "")
-	if own is String and not (own as String).is_empty():
+## What the model [param root] says about its lamps: {liste, saal}. Kept in
+## [member BuildingMeshCache.lamps]: loading a house just to ask stopped the picture at every club.
+static func read(root: Node) -> Dictionary:
+	var ex := GlbMeta.extras(root)
+	var own: Variant = ex.get(FIELD, "")
+	var rooms: Variant = ex.get("raeume", [])
+	if rooms is String:
+		rooms = JSON.parse_string(rooms)
+	var hall := VenueLights.hall_box(ex, rooms) if rooms is Array else AABB()
+	return {"liste": own if own is String else "", "saal": hall}
+
+
+## The lamp list of the house [param model] with [param own] in the model; "" if it has none.
+static func list_of(model: String, own: String) -> String:
+	if not own.is_empty():
 		return own
 	var path := LIST % model.get_file()
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
@@ -69,18 +81,19 @@ static func walls_of(model: String, list: String) -> Array:
 static func of(model: String, seed_value: int) -> LightRig:
 	if not ClassDB.class_exists(NATIVE):
 		return null
-	var root := (load(BuildingAssets.path(model)) as PackedScene).instantiate()
-	var list := list_of(model, root)
-	var ex := GlbMeta.extras(root)
-	root.free()
+	var lamps: Dictionary = BuildingAssets.part(model, "lamps", {})
+	var list := list_of(model, str(lamps.get("liste", "")))
 	if list.is_empty():
 		return null
-	var rooms: Variant = ex.get("raeume", [])
-	var hall := VenueLights.hall_box(ex, JSON.parse_string(rooms) if rooms is String else rooms)
 	var rig := LightRig.new()
-	if not rig._build(list, hall, seed_value):
+	if not rig._build(list, lamps.get("saal", AABB()), seed_value):
 		rig.free()
 		return null
+	rig._balls = DiscoBall.all(
+		(JSON.parse_string(list) as Dictionary)["lampen"], MODEL % DiscoBall.KIND
+	)
+	for ball: DiscoBall in rig._balls:
+		rig.add_child(ball)
 	for entry: Dictionary in walls_of(model, list):
 		var wall := LedWall.of(entry)
 		rig._walls.append(wall)
@@ -212,6 +225,8 @@ func show_moment(title: String, pos_ms: int, gentle: bool, quality: int) -> Stri
 		_fill(m[2], _show.call(m[0]) if kind.is_empty() else _show.call(m[0], kind))
 	_show_lights(LIGHTS[clampi(quality, 0, LIGHTS.size() - 1)])
 	_show_walls(title, pos_ms, gentle)
+	for ball: DiscoBall in _balls:
+		ball.turn(pos_ms)
 	return scene
 
 

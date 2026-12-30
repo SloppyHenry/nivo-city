@@ -10,9 +10,14 @@ extends RefCounted
 ## With [merge_plain] all non-emissive materials end up in one
 ## shared surface with vertex colors (fewer draw calls), except [SurfaceRelief] pictures;
 ## emissive materials keep their own surface.
+## [param tiles] (material name -> Vector2, see [FacadeTiles]) takes the place of the plain UVs.
 ## Language-tagged lettering meshes (`extras.teil == "schrift"`) are filtered to [param language].
 static func flatten(
-	root: Node3D, skip_parts: PackedStringArray, merge_plain := false, language: String = ""
+	root: Node3D,
+	skip_parts: PackedStringArray,
+	merge_plain := false,
+	language: String = "",
+	tiles := {}
 ) -> ArrayMesh:
 	var lang: String = AssetLanguage.resolve(root, language)
 	var buckets := {}
@@ -20,7 +25,7 @@ static func flatten(
 		if _skipped(mi, root, skip_parts) or AssetLanguage.is_other_language(mi, root, lang):
 			continue
 		var rel := _relative(mi, root)
-		_merge_mesh(buckets, mi, rel, merge_plain)
+		_merge_mesh(buckets, mi, rel, merge_plain, {}, tiles)
 	return _mesh_of(buckets)
 
 
@@ -185,7 +190,12 @@ static func _relative(node: Node3D, root: Node3D) -> Transform3D:
 
 ## Sorts a mesh with all its surfaces into the material buckets.
 static func _merge_mesh(
-	buckets: Dictionary, mi: MeshInstance3D, rel: Transform3D, merge_plain: bool, read := {}
+	buckets: Dictionary,
+	mi: MeshInstance3D,
+	rel: Transform3D,
+	merge_plain: bool,
+	read := {},
+	tiles := {}
 ) -> void:
 	var mesh := mi.mesh
 	var count := mesh.get_surface_count()
@@ -204,6 +214,8 @@ static func _merge_mesh(
 		if not buckets.has(key):
 			buckets[key] = {"arrays": _empty_arrays(), "offset": 0}
 		var bucket: Dictionary = buckets[key]
+		if not tiles.is_empty() and fill.a >= 0.0:
+			arrays = FacadeTiles.stamped(arrays, tiles.get(material.resource_name, Vector2.ZERO))
 		_append_surface(bucket, arrays, rel, fill)
 
 
@@ -226,11 +238,11 @@ static func _append_surface(
 ) -> void:
 	var out: Array = bucket["arrays"]
 	var offset: int = out[Mesh.ARRAY_VERTEX].size()
-	var verts := _packed3(arrays, Mesh.ARRAY_VERTEX)
-	var normals := _packed3(arrays, Mesh.ARRAY_NORMAL)
-	var uvs := _packed2(arrays, Mesh.ARRAY_TEX_UV)
-	var colors := _packed_color(arrays, Mesh.ARRAY_COLOR)
-	var indices := _packed_i32(arrays, Mesh.ARRAY_INDEX)
+	var verts: PackedVector3Array = _column(arrays, Mesh.ARRAY_VERTEX, PackedVector3Array())
+	var normals: PackedVector3Array = _column(arrays, Mesh.ARRAY_NORMAL, PackedVector3Array())
+	var uvs: PackedVector2Array = _column(arrays, Mesh.ARRAY_TEX_UV, PackedVector2Array())
+	var colors: PackedColorArray = _column(arrays, Mesh.ARRAY_COLOR, PackedColorArray())
+	var indices: PackedInt32Array = _column(arrays, Mesh.ARRAY_INDEX, PackedInt32Array())
 	out[Mesh.ARRAY_VERTEX].append_array(rel * verts)
 	out[Mesh.ARRAY_NORMAL].append_array(_turned(normals, rel.basis, verts.size()))
 	_pad(out, offset, not uvs.is_empty(), fill.a >= 0.0 or not colors.is_empty())
@@ -279,22 +291,6 @@ static func _pad(out: Array, count: int, uv: bool, color: bool) -> void:
 		out[Mesh.ARRAY_COLOR].append(Color.WHITE)
 
 
-## A typed array column; a missing column counts as empty.
-static func _packed3(arrays: Array, slot: int) -> PackedVector3Array:
-	var v: Variant = arrays[slot]
-	return v if v is PackedVector3Array else PackedVector3Array()
-
-
-static func _packed2(arrays: Array, slot: int) -> PackedVector2Array:
-	var v: Variant = arrays[slot]
-	return v if v is PackedVector2Array else PackedVector2Array()
-
-
-static func _packed_color(arrays: Array, slot: int) -> PackedColorArray:
-	var v: Variant = arrays[slot]
-	return v if v is PackedColorArray else PackedColorArray()
-
-
-static func _packed_i32(arrays: Array, slot: int) -> PackedInt32Array:
-	var v: Variant = arrays[slot]
-	return v if v is PackedInt32Array else PackedInt32Array()
+## A typed array column; a missing one counts as [param none].
+static func _column(arrays: Array, slot: int, none: Variant) -> Variant:
+	return none if arrays[slot] == null else arrays[slot]

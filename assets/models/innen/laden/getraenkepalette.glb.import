@@ -42,6 +42,31 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_b49767__moebel_holz_rau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b49767__moebel_holz_rau.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b49767__moebel_holz_rau.tres"
+},
+"vx_ba9c6a__moebel_holz_rau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ba9c6a__moebel_holz_rau.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ba9c6a__moebel_holz_rau.tres"
+},
+"vx_bea06c__moebel_holz_rau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_bea06c__moebel_holz_rau.tres",
+"use_external/path": "res://assets/materials/furniture/vx_bea06c__moebel_holz_rau.tres"
+},
+"vx_c8a872__moebel_holz_rau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c8a872__moebel_holz_rau.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c8a872__moebel_holz_rau.tres"
+},
+"vx_ccaf7d__moebel_holz_rau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ccaf7d__moebel_holz_rau.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ccaf7d__moebel_holz_rau.tres"
+},
 "vx_waren": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/goods.tres",

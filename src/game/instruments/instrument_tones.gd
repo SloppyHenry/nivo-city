@@ -77,10 +77,7 @@ static func score(id: String) -> PackedFloat32Array:
 static func bus(kind: String) -> StringName:
 	var title: StringName = BUSES[kind]
 	if AudioServer.get_bus_index(title) < 0:
-		AudioServer.add_bus()
-		var i := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(i, title)
-		AudioServer.set_bus_send(i, &"SFX")
+		var i := AudioBuses.ensure(title, &"SFX")
 		var room := AudioEffectReverb.new()
 		var church := kind == ORGAN
 		room.room_size = 0.92 if church else 0.55

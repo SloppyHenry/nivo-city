@@ -23,6 +23,7 @@ static func of(address: String, house_flats: Dictionary, my_id: String) -> Dicti
 		var d := sold as Dictionary
 		out["wer"] = MINE if str(d.get("besitzer_id", "")) == my_id else OTHER
 		out["besitzer"] = str(d.get("besitzer", ""))
+		out["besitzer_id"] = str(d.get("besitzer_id", ""))
 		out["stand"] = str(d.get("stand", ""))
 		out["mieter"] = str(d.get("mieter", ""))
 		out["bis"] = int(d.get("bis", 0))
@@ -42,8 +43,11 @@ static func plate(house_flats: Dictionary, address: String, my_id: String) -> Co
 	return NeonPalette.NEON_GREEN if owner_id == my_id else NeonPalette.NEON_PINK
 
 
-## May the player walk in? NPC homes can be viewed, own ones once nobody else lives there.
+## May the player walk in? NPC homes can be viewed, own ones once nobody else lives there;
+## houses that are only sold whole are open to everybody.
 static func can_enter(info: Dictionary) -> bool:
+	if FlatDoors.is_whole(str(info.get("adresse", ""))):
+		return true
 	match str(info.get("wer", NPC)):
 		NPC:
 			return bool(info.get("zu_verkaufen", true))
@@ -115,7 +119,8 @@ static func hint(info: Dictionary, unit: String, inside: bool, now: int) -> Arra
 		keys.append("F: %s verlassen" % ("Haus" if unit.begins_with("0.") else "Wohnung"))
 		pad.append("X: %s verlassen" % ("Haus" if unit.begins_with("0.") else "Wohnung"))
 	elif can_enter(info):
-		var verb := "Besichtigen" if info.get("wer") == NPC else "Betreten"
+		var for_sale: bool = info.get("wer") == NPC and bool(info.get("zu_verkaufen", true))
+		var verb := "Besichtigen" if for_sale else "Betreten"
 		keys.append("F: " + verb)
 		pad.append("X: " + verb)
 	var act := main_action(info)

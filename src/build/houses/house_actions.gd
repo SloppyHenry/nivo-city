@@ -95,13 +95,17 @@ func _close_group(label: String) -> void:
 
 
 ## Places a house; false if the spot is taken or too close to the street.
-func place(key: String, pos: Vector2, rot: float, free_mode: bool = false) -> bool:
+func place(
+	key: String, pos: Vector2, rot: float, free_mode: bool = false, shop: Dictionary = {}
+) -> bool:
 	var s := snap(key, pos, rot, free_mode, true)
 	if not bool(s["free"]):
 		return false
 	var at: Vector2 = s["pos"]
 	var entry := {"key": key, "x": snappedf(at.x, 0.01), "z": snappedf(at.y, 0.01)}
 	entry["rot"] = snappedf(float(s["rot"]), 0.01)
+	if not shop.is_empty() and HouseKind.is_shop(key):
+		entry[HouseKind.FIELD] = shop.duplicate(true)
 	return commit("Haus setzen", func() -> void: map.buildings_placed.append(entry))
 
 
@@ -143,8 +147,7 @@ func swap(p: GlbPlacement, key: String) -> bool:
 	taken.erase(p.footprint)
 	if not BuildingSnap.is_free(poly, bands_near(o, 120.0, true), taken):
 		return false
-	var entry := {"key": key, "x": snappedf(o.x, 0.01), "z": snappedf(o.y, 0.01)}
-	entry["rot"] = snappedf(fposmod(rot, 360.0), 0.01)
+	var entry := BuildingOverrides.entry_at(p, key)
 	return commit(
 		"Haus tauschen",
 		func() -> void:

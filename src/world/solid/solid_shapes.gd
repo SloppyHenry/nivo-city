@@ -10,12 +10,23 @@ const FILE := "res://resources/world/solid_shapes.json"
 const NATIVE := &"SolidShapeNative"
 ## Model groups that block; from the plant groups only keys containing one of [constant EXTRA].
 const GROUPS: Array[String] = [
-	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten"
+	"baeume", "strasse", "park", "plaetze", "props", "kleinkram", "garten", "baustelle"
 ]
 const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"
 ## Groups whose models never block, whatever their footprint.
 const SOFT: Array[String] = ["buesche", "blumen", "gras", "pflanzen", "dachbausatz"]
+## Houses one drives through or whose deck one walks on: cut like a street model, without the
+## booms (they move), the middle stage (it has them down) and stairs ([WorksStairs]).
+const GATES: Array[String] = [
+	"kraftwerk/kw_einlauf",
+	"kraftwerk/kw_werkstor",
+	"ruine/ruine_einlauf",
+	"ruine/ruine_schutzbau",
+	"ruine/ruine_werkstor",
+	"ruine/ruine_zaun_gerade",
+]
+const BOOMS: PackedStringArray = ["_schranke_l", "_schranke_r", "_mitte", "_treppe"]
 ## Bridge pier foot ([BridgePierModel]).
 const PIER := "bruecke/fuss"
 const PIER_PATH := BridgePierModel.DIR + "fuss.glb"
@@ -36,7 +47,7 @@ static var _all: Dictionary = {}
 static func wanted(key: String) -> bool:
 	if key == STEAM or PropModels.wall_height(key) > 0.0:  # signs on walls hang above everyone
 		return false
-	if GROUPS.has(key.get_slice("/", 0)) or key == PIER:
+	if YardModels.has(key) or GROUPS.has(key.get_slice("/", 0)) or key == PIER or GATES.has(key):
 		return true
 	return EXTRA.any(func(part: String) -> bool: return key.contains(part))
 
@@ -61,6 +72,10 @@ static func middle(key: String) -> Vector3:
 ## All wanted models under assets/models, plus [constant PIER].
 static func keys() -> Array[String]:
 	var out: Array[String] = [PIER]
+	out.append_array(YardModels.YARDS.keys())
+	out.append_array(AirportModels.outlined())
+	out.append_array(HarbourModels.QUAYS)
+	out.append_array(GATES)
 	for group: String in GROUPS + SOFT:
 		for f: String in DirAccess.get_files_at(BuildingAssets.MODELS_DIR + group):
 			var key := group + "/" + f.get_basename()
@@ -80,10 +95,18 @@ static func cut(key: String) -> PackedFloat32Array:
 	var skip := SKIP.duplicate()
 	if tree:
 		skip.append(CROWN)
+	if GATES.has(key):
+		skip.append_array(BOOMS)
 	var mesh := GlbFlattener.flatten(root, skip, true)
 	root.free()
 	var band := TRUNK if tree else BAND
-	return ClassDB.class_call_static(NATIVE, &"outline", mesh.get_faces(), band.x, band.y)
+	var faces := mesh.get_faces()
+	var out: PackedFloat32Array = ClassDB.class_call_static(
+		NATIVE, &"outline", faces, band.x, band.y
+	)
+	if YardModels.YARDS.has(key):
+		out.append_array(YardModels.furniture_outline(key))
+	return out
 
 
 ## Writes [constant FILE] from all models; returns how many block.

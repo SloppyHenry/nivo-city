@@ -15,6 +15,8 @@ const SIDE := 14.0
 ## Joints of the boot lid in the car models; it opens while the boot is being changed.
 const LIDS: Array[String] = ["trunk", "tailgate"]
 const LID_SPEED := 1.6
+## Beats per second a stereo in the open boot shows itself with.
+const DEMO_BEATS_S := 1.8
 ## Length and height (m) that still fit into the standard views.
 const FULL_LENGTH := 5.0
 const FULL_HEIGHT := 1.75
@@ -112,6 +114,9 @@ func _process(delta: float) -> void:
 	_cam.position = _cam.position.lerp(at, k)
 	_look = _look.lerp(look, k)
 	_cam.look_at(_look)
+	if _lid_open > 0.0 and car_model != null:
+		var beat := fmod(Time.get_ticks_msec() / 1000.0 * DEMO_BEATS_S, 1.0)
+		car_model.look.pulse(pow(1.0 - beat, 2.0))
 	if _lid != null and not is_equal_approx(_lid_open, _lid_goal):
 		_lid_open = move_toward(_lid_open, _lid_goal, delta * LID_SPEED)
 		_swing_lid(smoothstep(0.0, 1.0, _lid_open))

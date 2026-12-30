@@ -6,8 +6,10 @@ extends RefCounted
 ## car, other players' cars and the workshop preview.
 
 ## Finish index -> roughness and metallic of the paint.
-const FINISH_ROUGH: Array[float] = [0.85, 0.35, 0.3, 0.2]
-const FINISH_METAL: Array[float] = [0.0, 0.1, 0.6, 0.45]
+const FINISH_ROUGH: Array[float] = [1.0, 0.35, 0.3, 0.3, 0.08, 0.12]
+const FINISH_METAL: Array[float] = [0.0, 0.1, 0.6, 0.3, 0.0, 0.9]
+## Highlights of the paint: matt has next to none.
+const FINISH_SPECULAR: Array[float] = [0.1, 0.5, 0.5, 0.5, 0.8, 0.5]
 ## Window tint index -> brightness factor of the glass.
 const TINT: Array[float] = [1.0, 0.55, 0.22]
 ## Licence plate size in metres and its text size.
@@ -17,6 +19,9 @@ const PLATE_FONT := 46
 const DEFAULT_PLATE := "NIVO"
 ## Plate nodes of the game model per end.
 const PLATE_NODES: Dictionary = {"vorn": "Plate_Front", "hinten": "Plate_Rear"}
+## The tow hook of a car; the rear plate stands this far (m) above it, so it hides no letter.
+const HOOK := "*_kupplung"
+const HOOK_GAP := 0.075
 ## Glow energy of a recoloured headlight.
 const HEADLIGHT_ENERGY := 2.0
 ## Second paint colours this close in hue to the paint are a shade of it (sills); others such as
@@ -76,6 +81,16 @@ func setup(model: PlayerCarModel, car: Node3D) -> void:
 	_rims.setup(model)
 
 
+## The stereo in the boot on the beat, see [method CarParts.pulse].
+func pulse(out: float) -> void:
+	_parts.pulse(out, Settings.data.display.reduce_flashing)
+
+
+## Turns the blades of a spinner rim, see [method CarRims.turn].
+func turn_rims(speed: float, spin: float, delta: float) -> void:
+	_rims.turn(speed, spin, delta)
+
+
 ## Shows [param plan] ([param values] from [method TuningRules.values]).
 func apply(plan: Dictionary, values: Dictionary) -> void:
 	var paint := str(plan.get("lack", ""))
@@ -87,6 +102,7 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 			mat.albedo_color.v = body.v * float(_shades[mat])
 		mat.roughness = FINISH_ROUGH[finish]
 		mat.metallic = FINISH_METAL[finish]
+		mat.metallic_specular = FINISH_SPECULAR[finish]
 	var head := str(plan.get("licht", ""))
 	for mat: StandardMaterial3D in _heads:
 		mat.emission = Color(head) if not head.is_empty() else mat.albedo_color
@@ -107,8 +123,11 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 	_glow.show_color(str(plan.get("unterboden", "")))
 	_parts.apply(plan)
 	_rims.apply(plan, size)
+	var coat := finish if plan.has("finish") else 0  # nothing extra on a car without a build
 	for mat: StandardMaterial3D in _paint:
-		_vinyl.apply(plan, mat)
+		_vinyl.apply(plan, coat, mat)
+	for mat: StandardMaterial3D in _shades:
+		_vinyl.apply({}, coat, mat)
 
 
 ## Which second paint colours are shades of the paint and how bright.
@@ -168,6 +187,8 @@ func _plate(scene: Node3D, end: String) -> Label3D:
 		mid = (holder as MeshInstance3D).mesh.get_aabb().get_center()
 	else:
 		holder = scene
+	if not front:
+		mid = _above_hook(scene, holder, mid)
 	var label := Label3D.new()
 	label.name = "Kennzeichen" + end.capitalize()
 	label.font = UiFonts.mono_medium()
@@ -191,3 +212,17 @@ func _plate(scene: Node3D, end: String) -> Label3D:
 	label.add_child(back)
 	holder.add_child(label)
 	return label
+
+
+## Place of the rear plate above the tow hook instead of [param mid] behind it. The blank plate of
+## the model ([param holder]) goes, its place on the bumper's edge lies a little further in.
+static func _above_hook(scene: Node3D, holder: Node3D, mid: Vector3) -> Vector3:
+	var hook := scene.find_child(HOOK, true, false) as MeshInstance3D
+	if hook == null or hook.mesh == null:
+		return mid
+	var lift := hook.position.y + hook.mesh.get_aabb().end.y + HOOK_GAP - mid.y
+	if lift <= 0.0:
+		return mid
+	if holder is MeshInstance3D:
+		(holder as MeshInstance3D).mesh = null
+	return mid + Vector3(0.0, lift, -0.25 * lift if lift > 0.12 else 0.0)

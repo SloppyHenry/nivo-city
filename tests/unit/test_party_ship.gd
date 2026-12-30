@@ -84,13 +84,16 @@ func test_the_server_knows_bar_and_deck_height() -> void:
 	_solids()
 	var none: Array[GlbPlacement] = []
 	var map := ShopMap.of(PartyShip.with_ships(none))
-	assert_eq(map.venues.list.size(), 1)
+	var ships := map.venues.list.filter(
+		func(n: NightVenues.Venue) -> bool: return n.model == PartyShip.MODEL
+	)
+	assert_eq(ships.size(), 1)
 	assert_eq(map.sites.size(), 2, "a counter on each deck")
 	var ship := PartyShip.ship_at(PartyShip.piers()[0])
 	for s: Dictionary in map.sites:
 		var h := WalkDecks.height_at(float(s["x"]), float(s["z"]), float(s["y"]))
 		assert_almost_eq(h, float(s["y"]), 0.1, "customers stand on the deck")
-	var v := map.venues.list[0]
+	var v: NightVenues.Venue = ships[0]
 	for i: int in v.stands.size():
 		var p := v.spot(i)
 		var deck := WalkDecks.height_at(p.x, p.z, p.y + 0.2)
@@ -110,5 +113,5 @@ func test_music_of_the_nearest_open_house() -> void:
 	venues.add("nachtleben/techno_club", Transform3D(Basis.IDENTITY, Vector3(-100, 0, -500)))
 	var ear := Vector3(-102.0, 1.7, -500.0)
 	assert_eq(NightMusic.heard(venues, ear, 23.5).model, "nachtleben/techno_club")
-	assert_eq(NightMusic.heard(venues, ear, 14.0), null, "closed")
+	assert_eq(NightMusic.heard(venues, ear, 14.0).model, "nachtleben/techno_club", "never closes")
 	assert_eq(NightMusic.heard(venues, Vector3(300, 0, 0), 23.5), null, "too far")

@@ -33,7 +33,9 @@ static func _at(x: float, z: float, foot: float) -> GlbPlacement:
 
 func test_maps_without_rivers_and_lakes_stay_untouched() -> void:
 	MapSource.reset()
-	assert_true(WaterDry.field_of(MapSource.LEGACY_PLAN) == null, "Neontal hat keine Gewässer")
+	var neontal := WaterDry.field_of(MapSource.LEGACY_PLAN)
+	assert_true(neontal.waters.is_empty(), "Neontal: only the harbour basins")
+	assert_false(neontal.waters.harbours.is_empty(), "Neontal: only the harbour basins")
 	assert_true(
 		WaterDry.field_of("res://resources/karten/kronhoehe/street_plan.json") == null, "Kronhöhe"
 	)

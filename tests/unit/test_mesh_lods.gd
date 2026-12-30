@@ -77,3 +77,38 @@ func test_street_models_switch_inside_one_mesh() -> void:
 		)
 	assert_eq(staged, 1, "nur die unbeleuchtete Fläche bekommt die grobe Stufe")
 	root.free()
+
+
+## The generated far stages come without an index list: they must get shared corners and coarser
+## stages all the same, with every triangle in its place.
+func test_far_stage_without_index_gets_stages() -> void:
+	var raw := load(FarMatch.generated("altstadt/haus_hoch")) as ArrayMesh
+	var out := MeshLods.auto(raw)
+	var before := RenderingServer.mesh_get_surface(raw.get_rid(), 0)
+	var after := RenderingServer.mesh_get_surface(out.get_rid(), 0)
+	assert_true(int(before.get("index_count", 0)) == 0, "the file has no index list")
+	assert_true(int(after["vertex_count"]) < int(before["vertex_count"]) * 0.8, "shared corners")
+	assert_true((after.get("lods", []) as Array).size() > 0, "coarser stages")
+	var a := raw.surface_get_arrays(0)
+	var b := out.surface_get_arrays(0)
+	var index: PackedInt32Array = b[Mesh.ARRAY_INDEX]
+	var want: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	assert_true(index.size() == want.size(), "all triangles at full detail")
+	var far_off := 0
+	for i: int in want.size():
+		if want[i].distance_to((b[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index[i]]) > 0.001:
+			far_off += 1
+	assert_true(far_off == 0, "corners in place: %d moved" % far_off)
+
+
+## Voxel houses need stages between all their steps and a bare box, or a street a kilometre away
+## costs as much as the one in front of the camera.
+func test_far_houses_thin_out_with_the_distance() -> void:
+	for key: String in ["altstadt/haus_hoch", "stadtbauten/gruenderzeit"]:
+		var data := RenderingServer.mesh_get_surface(BuildingAssets.far_mesh(key).get_rid(), 0)
+		var wide := 2 if int(data["vertex_count"]) <= 65536 else 4
+		var least := int(data["index_count"])
+		for stage: Dictionary in data.get("lods", []):
+			if float(stage["edge_length"]) <= 3.01:
+				least = mini(least, (stage["index_data"] as PackedByteArray).size() / wide)
+		assert_true(least < int(data["index_count"]) / 5, "%s: %d" % [key, least])

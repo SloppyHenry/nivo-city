@@ -84,6 +84,12 @@ func connect_nodes(a: int, b: int) -> void:
 	_link(a, b)
 
 
+## Takes the link between two nodes away.
+func unlink(a: int, b: int) -> void:
+	(neighbors[a] as Array[int]).erase(b)
+	(neighbors[b] as Array[int]).erase(a)
+
+
 ## Removes nodes without any neighbor and renumbers the rest: nobody could walk on from there.
 func drop_lonely() -> void:
 	var fresh := PackedInt32Array()

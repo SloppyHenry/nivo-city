@@ -33,7 +33,8 @@ func follow(cam: Camera3D, s: WaterSample, under: bool, delta: float) -> void:
 	if not _on:
 		return
 	global_position = Vector3.ZERO
-	bed.follow(cam.global_position)
+	if bed.follow(cam.global_position):
+		haze.show_pools(bed.reef)
 	life.follow(cam, s, haze.diver, delta)
 
 

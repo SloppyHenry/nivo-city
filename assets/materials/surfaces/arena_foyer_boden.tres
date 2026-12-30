@@ -10,3 +10,4 @@ roughness = 0.45
 normal_enabled = true
 normal_texture = ExtResource("2")
 texture_filter = 5
+cull_mode = 2

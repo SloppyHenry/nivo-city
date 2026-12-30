@@ -9,6 +9,7 @@ mod raster;
 mod slope;
 #[cfg(test)]
 mod tests;
+mod thin;
 
 use godot::prelude::*;
 use grid::{Grid, Rect};
@@ -42,6 +43,47 @@ fn flat(v: Vec<[f32; 4]>) -> PackedFloat32Array {
 
 #[godot_api]
 impl TerrainViewsNative {
+    /// Triangles of a square grid mesh without the ones nobody sees ([thin]): one index list per
+    /// row of `limits` (below, above, look, blind). Empty if the arrays are no such grid.
+    #[func]
+    fn thin(
+        points: PackedVector3Array,
+        normals: PackedVector3Array,
+        colors: PackedColorArray,
+        limits: PackedVector4Array,
+    ) -> Array<PackedInt32Array> {
+        let count = points.len();
+        let side = (count as f64).sqrt().round() as usize;
+        let whole = side > 2 && side * side == count && (side - 1).is_power_of_two();
+        if !whole || normals.len() != count || colors.len() != count {
+            return Array::new();
+        }
+        let points = points.as_slice();
+        let height: Vec<f32> = points.iter().map(|p| p.y).collect();
+        let look: Vec<[f32; 7]> = colors
+            .as_slice()
+            .iter()
+            .zip(normals.as_slice())
+            .map(|(c, n)| [c.r, c.g, c.b, c.a, n.x, n.y, n.z])
+            .collect();
+        let tile = thin::Tile {
+            side,
+            step: points[1].x - points[0].x,
+            height: &height,
+            look: &look,
+        };
+        let stage = |l: &Vector4| {
+            let lim = thin::Limits {
+                below: l.x,
+                above: l.y,
+                look: l.z,
+                blind: l.w,
+            };
+            PackedInt32Array::from(tile.thin(&lim).as_slice())
+        };
+        limits.as_slice().iter().map(stage).collect()
+    }
+
     /// Slope stage per cell of `r` (row by row): how many of the ascending grade `limits`
     /// (m per m) the cell reaches. Empty for an unusable grid.
     #[func]

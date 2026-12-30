@@ -95,7 +95,7 @@ pub fn track(doc: &Doc, t: &Stretch) -> Value {
 
 pub fn line(l: &Service) -> Value {
     json!({"id": l.id, "name": l.name, "color": l.color, "stops": l.stops,
-        "headway": l.headway, "cars": l.cars})
+        "headway": l.headway, "cars": l.cars, "train": l.train})
 }
 
 /// Everything: stations, tracks, lines and findings.

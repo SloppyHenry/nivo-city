@@ -9,7 +9,9 @@ const KNOWN := {
 	"src/world/environment/snow_shelter.gd": "0xFFFFF, nur Ebene 20 beim Hauptbild aus",
 	"src/world/interiors/home_mirror.gd": "alles außer Glas-Ebene 20",
 	"src/world/interiors/home_window.gd": "nur Ebene 20 aus",
+	"src/world/metro/metro_station.gd": "Lichtfeld nimmt kein Bild auf, beleuchtet aber alles",
 	"src/world/terrain/water/underwater_haze.gd": "nur Wasser-Ebene 17 aus unter dem Pegel",
+	"src/world/works/works_board.gd": "Raumlicht der Warte nimmt kein Bild auf",
 }
 
 

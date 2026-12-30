@@ -45,9 +45,10 @@ static func add(xf: Transform3D, rect: Rect2, back: float, front: float) -> void
 	_decks.append(d)
 
 
-## Highest deck at (x, z) that feet at [param near] can step onto; NAN without one.
+## Highest deck, or level of a car park, at (x, z) that feet at [param near] can step onto; NAN
+## without one.
 static func height_at(x: float, z: float, near: float) -> float:
-	var best := NAN
+	var best := ParkingDecks.height_at(x, z, near)
 	if not _bounds.has_point(Vector2(x, z)):
 		return best
 	for d: Deck in _decks:

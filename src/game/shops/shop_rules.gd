@@ -10,6 +10,8 @@ const UNAVAILABLE_TEXT := "Läden sind auf diesem Server nicht verfügbar"
 const VENDING := "automat"
 ## Kind of the furniture store: its goods go into the furniture storage ([HomeDesk]).
 const FURNITURE := "moebel"
+## Kinds that sell over a counter although their house has a sales room.
+const COUNTER_KINDS: PackedStringArray = ["automat", "bar", "club", "friseur", "ramen"]
 ## Price factor without an admin setting (percent of the catalog price) and its limits.
 const NORMAL_PERCENT := 100
 const MIN_PERCENT := 10

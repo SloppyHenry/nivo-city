@@ -80,16 +80,39 @@ func test_the_furniture_store_delivers_into_the_storage() -> void:
 			site = s
 	assert_false(site.is_empty(), "the city has a furniture store")
 	anna.move_to(Vector2(float(site["x"]), float(site["z"])), 0.0, anna.mode, 0.0)
-	var msg := ShopMessage.buy(7, "anna", str(site["id"]), CHAIR, 3)
+	var map := ShopDesk.shops_of(core)
+	var plan := StoreRules.plan(map.model_of(str(site["id"])), ShopRules.FURNITURE)
+	var on_show: Array = (plan["faecher"] as Array).map(
+		func(c: Dictionary) -> String: return c["ware"]
+	)
+	var piece: String = on_show.reduce(
+		func(a: String, b: String) -> String: return a if _price(a) <= _price(b) else b
+	)
+	var i := on_show.find(piece)
+	assert_true(_price(piece) > 0 and _price(piece) * 3 <= anna.wallet.cash, piece)
+	var act := func(what: String, target: int, x: float, z: float) -> Array[Dictionary]:
+		var spot := map.frame_of(str(site["id"])) * Vector3(x, 0, z)
+		anna.move_to(Vector2(spot.x, spot.z), 0.0, anna.mode, 0.0)
+		return StoreDesk.answer(
+			core, StoreMessage.act(7, "anna", str(site["id"]), what, target, ""), anna
+		)
+	var c: Dictionary = plan["faecher"][i]
 	core.clock.seconds = 0.0  # 21:00: closed
-	var shut: Dictionary = ShopDesk.answer(core, msg, anna)[-1]
+	var shut: Dictionary = act.call("nehmen", i, float(c["x"]), float(c["z"]))[-1]
 	assert_eq(str(shut["code"]), ShopDesk.ERR_SHOP, "refusals come as shop errors")
 	core.clock.seconds = 17.0 * 60.0  # 14:00: open
 	var cash := anna.wallet.cash
-	var last: Dictionary = ShopDesk.answer(core, msg, anna)[-1]
-	assert_eq(str(last["typ"]), HomeMessage.WOHNUNG_STAND, "the purchase went through")
-	assert_eq(_stock(last, CHAIR), 3, "three chairs delivered")
-	assert_eq(anna.wallet.cash, cash - 3 * _price(CHAIR), "at catalog price")
+	for k: int in 3:
+		act.call("nehmen", i, float(c["x"]), float(c["z"]))
+	var till: Array = plan["kassen"][0]["kunde"]
+	act.call("auflegen", 0, float(till[0]), float(till[1]))
+	var last := {}
+	for m: Dictionary in act.call("bezahlen", -1, float(till[0]), float(till[1])):
+		if str(m["typ"]) == HomeMessage.WOHNUNG_STAND:
+			last = m
+	assert_false(last.is_empty(), "the purchase went through")
+	assert_eq(_stock(last, piece), 3, "three pieces delivered")
+	assert_eq(anna.wallet.cash, cash - 3 * _price(piece), "at catalog price")
 
 
 func test_the_phone_gets_catalog_flats_and_a_dry_run() -> void:

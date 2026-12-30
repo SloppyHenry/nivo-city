@@ -14,10 +14,11 @@ const SIZES: Dictionary = {
 	1: Vector2(1100.0, 1100.0),
 	2: Vector2(2100.0, 2100.0),
 	3: Vector2(2890.0, 1870.0),
+	5: Vector2(5000.0, 5000.0),
 }
 
 
-## New map [kind] of size [size_km] (1, 2 or 3 km) with [seed].
+## New map [kind] of size [size_km] (a key of [constant SIZES], in km) with [seed].
 static func create(kind: StringName, size_km: int, seed: int, display_name: String) -> MapData:
 	var map := _blank(size_km, seed, display_name)
 	match kind:
@@ -33,7 +34,7 @@ static func create(kind: StringName, size_km: int, seed: int, display_name: Stri
 
 
 static func _blank(size_km: int, seed: int, display_name: String) -> MapData:
-	var size: Vector2 = SIZES.get(clampi(size_km, 1, 3), SIZES[1])
+	var size: Vector2 = SIZES.get(size_km, SIZES[1])
 	var m := MapData.new()
 	m.map_name = display_name
 	m.size = size

@@ -22,6 +22,8 @@ var _car_nodes: Dictionary[int, Vehicle] = {}
 var _car_count: int = -1
 ## Signal byte per car id from the last state (horn, hazard lights, blue light).
 var _car_flags: Dictionary = {}
+## Cars players have taken over ([TakenTraffic]): not here either until the server shows them.
+var _taken: Dictionary[int, bool] = {}
 ## Runaway dogs by person from the last state: {id: Vector2}.
 var _dogs: Dictionary = {}
 
@@ -37,9 +39,30 @@ func receive(text: String) -> void:
 		return
 	active = true
 	_merge(_cars, state["autos"])
+	_follow_taken(state["weg"], state["autos"])
 	_car_flags = state["autoflags"]
 	_merge(_people, state["leute"])
+	for id: int in state["leute"]:
+		var e := _people[id]
+		e["base"] = float(state["hoehen"].get(id, 0.0))
+		if not e.has("y"):
+			e["y"] = e["base"]
 	_dogs = state["hunde"]
+
+
+## Cars [param gone] leave this traffic, the ones back in [param cars] return to it.
+func _follow_taken(gone: PackedInt32Array, cars: Dictionary) -> void:
+	if not is_instance_valid(life) or life.vehicles == null:
+		return
+	for id: int in gone:
+		_taken[id] = true
+		_cars.erase(id)
+		TakenTraffic.drop(life.vehicles, id)
+		_car_count = -1
+	for id: int in _taken.keys():
+		if cars.has(id) and TakenTraffic.restore(life.vehicles, id):
+			_taken.erase(id)
+			_car_count = -1
 
 
 func _merge(into: Dictionary[int, Dictionary], fresh: Dictionary) -> void:
@@ -51,6 +74,8 @@ func _merge(into: Dictionary[int, Dictionary], fresh: Dictionary) -> void:
 			continue
 		var span := clampf(_now - float(old["seen"]), SPAN_MIN, SPAN_MAX)
 		into[id] = {"from": _shown(old), "to": next, "age": 0.0, "span": span, "seen": _now}
+		if old.has("y"):
+			into[id]["y"] = old["y"]
 
 
 ## Shown state: between from and to by age (facing via the short way round).
@@ -112,6 +137,8 @@ func _show_people(delta: float) -> void:
 		c.visible = not e.is_empty() and _now - float(e["seen"]) <= PERSON_KEEP
 		if not c.visible:
 			continue
+		var left := maxf(float(e["span"]) - float(e["age"]), delta)
+		e["y"] = lerpf(float(e["y"]), float(e["base"]), delta / left)
 		e["age"] = float(e["age"]) + delta
 		var s := _shown(e)
 		var to: Vector4 = e["to"]
@@ -119,4 +146,4 @@ func _show_people(delta: float) -> void:
 		var yaw := lerp_angle(from.z, to.z, minf(1.0, float(e["age"]) / float(e["span"])))
 		if c.dog != null:
 			c.dog.mirror_loose(_dogs.get(i, Vector2.INF), delta)
-		c.mirror(delta, Vector2(s.x, s.y), yaw, int(to.w))
+		c.mirror(delta, Vector2(s.x, s.y), yaw, int(to.w), float(e["y"]))

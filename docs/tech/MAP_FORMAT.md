@@ -27,7 +27,7 @@ without zones stay byte for byte the same.
 | Key | Content |
 |---|---|
 | `version` | Format version `1`, `2` or `3`, see "Versions and features". |
-| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `orte`, `profil`, `rand`, `starts`, `startwert`, `trasse`, `ubahn`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
+| `braucht` | **v3 only.** Sorted list of features the map uses (`bauart`, `gewaesser`, `hafenbecken`, `liegeplatz`, `orte`, `profil`, `rand`, `starts`, `startwert`, `trasse`, `ubahn`, `umgebung`, `wasserbau`, `zonen`), see "Versions and features". |
 | `name` | Display name of the map. |
 | `groesse` | `{breite, tiefe}` in meters (extent of the map). |
 | `grenzen` | `[x0, z0, x1, z1]`, built-up area in the xz plane. |
@@ -36,7 +36,7 @@ without zones stay byte for byte the same.
 | `spieler_start` | `{x, z, rot, gesetzt?, modus?, name?}`; `gesetzt = true` is the player start set with the "Start" tool, otherwise a placeholder `(0, 0, 0)`. This is the main start; `modus`/`name` see `starts`. |
 | `starts` | **Optional** (feature `starts`). Further player starts `{x, z, rot, modus?, name?}`: `rot` view direction in degrees (yaw), `modus` `auto` (default, left out) or `fuss`, `name` at most 200 characters. At most 64 starts in all. A multiplayer server spreads joining players over main start and `starts` in turn. |
 | `zonen` | **Optional** (feature `zonen`). Zones `{art, name, stil, geschosse, dichte, punkte}`: `art` one of `wohnen`, `gewerbe`, `industrie`, `park`, `altstadt`, `hafen`, `frei`; `name` district name; `stil` catalog district (e.g. `ALTSTADT`, empty = default of the kind); `geschosse` `[min, max]` storeys 0–60; `dichte` 0–1; `punkte` polygon `[[x, z], …]` with 3–2,000 points. At most 2,000 zones; the last one lies on top. |
-| `orte` | **Optional** (feature `orte`). Special places: points `{art, name, x, z}` of `art` `mission`, `laden`, `tankstelle`, `aussicht`, and areas `{art, name, punkte, richtung?}` of `art` `parkplatz` (with `richtung`, parking direction in degrees) and `sperrzone` (no-go area: nothing is placed automatically, no AI drives or walks). At most 5,000 places. The first `laden` named `Pommesbude` is where the fries stand stands (moved to the nearest place clear of houses, streets and water); a map without it has no stand. |
+| `orte` | **Optional** (feature `orte`). Special places: points `{art, name, x, z}` of `art` `mission`, `laden`, `tankstelle`, `aussicht`, the boat berth `liegeplatz` (feature `liegeplatz`; also `richtung`, the bow's direction in degrees as yaw; a berth without enough water stays empty), and areas `{art, name, punkte, richtung?}` of `art` `parkplatz` (with `richtung`, parking direction in degrees) and `sperrzone` (no-go area: nothing is placed automatically, no AI drives or walks). At most 5,000 places. The first `laden` named `Pommesbude` is where the fries stand stands (moved to the nearest place clear of houses, streets and water); a map without it has no stand. |
 | `max_steigung` | List of at most 12 slope limits per class (empty = default). |
 | `knoten` | List `{id, x, z, y}`; segment end points, `id` unique. |
 | `segmente` | List `{id, a, b, class, kind, name, points, profil?, profil_hand?, bauart?, trasse?}`; `a`/`b` = existing node IDs, `points` = at most 5,000 inner points `[x, z, y]` (polyline; end points are in `knoten`). `kind`: `strasse` (street), `parkweg` (foot, gravel or forest path), `gleis` (rail), `bruecke` (bridge over the canal band). `profil`/`profil_hand`: stored street heights, see "Street heights" below. `bauart`: built as bridge or tunnel, see "Bridges and tunnels" below. `trasse`: horizontal alignment, see "Alignment" below. |
@@ -47,7 +47,7 @@ without zones stay byte for byte the same.
 | `wendehammer` | List `{x, z, radius}` of turning circles. |
 | `gebaeude` | `{gesetzt, entfernt, startwert}`: placed houses `{key, x, z, rot}`, removed generated houses `{x, z}`, seed of the building planner. |
 | `gruen` | `{flaechen, objekte}`: green areas `{points: [[x, z], …]}` (at least 2 points) and single plants `{key, x, z}` (same structure as `GreeneryData`), optionally with `rot` (degrees), `scale` and `y` (height above the ground in m, for signs on house walls). A key suffix `_s0`…`_s3` is the snow stage of a plant, so size variants are named by word instead (growth brush: `gras/fels_klein_s0` … `gras/fels_riese_s0`, `gras/schilf_klein_s0` … `gras/schilf_hoch_s0`). |
-| `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. `typ` `partyschiff` moors the party ship: (x, z) is the edge of the bank, the pier runs out along −Z of `rot` and needs about 25 m of water. |
+| `props` | List `{typ, x, z, rot, text?}` of small objects; `text` only for signs. `typ` `partyschiff` moors the party ship: (x, z) is the edge of the bank, the pier runs out along −Z of `rot` and needs about 25 m of water. `flussportal` ends a city river of up to 88 m in a vaulted wall: (x, z) is the middle of the wall, the river comes from +Z of `rot`. |
 | `haltepunkte` | Optional list `{art, x, z, rot}` of stops set with the "Halte" tool: `art` is `taxi` or `bus`, (x, z) lies on the roadway line, `rot` (degrees, yaw) is the driving direction whose right-hand kerb gets the stop. Marked taxi stands replace the automatic ones; marked bus stops replace the randomly placed shelters. |
 | `viertel` | List of painted districts `{name, x, z}`: a block whose polygon holds the point gets that catalog district. Optional since zones. |
 | `gelaende` | **v2 only, optional.** Height grid (see below). Without it the map is flat. |
@@ -170,6 +170,15 @@ it) and `tiefe` (depth below the level):
 Like river beds, structures are height layers of the fine terrain mesh, not written into `hoehe`.
 `HeightField.is_water_at`/`water_height_at` include basins and dam lakes. Waterfalls set by hand
 are stored in the river levels themselves (the level drops at once; it still never rises).
+
+### Harbour basins (`gelaende.hafenbecken`)
+
+Optional, feature `hafenbecken` (`HarbourBasins` in `src/world/terrain/water/`): a list of at most
+64 basins `{"punkte": [[x, z], …], "tiefe": m}` in the flat city water of the world map (level
+−0.20 m). Each has an even depth (up to 20 m) and upright edges; where it overlaps a city river it
+dredges the river bed, elsewhere the river stays as it is. Where basins overlap, the deeper one
+counts. The ground (`hoehe`) must be 0 m there and a few metres around: under higher ground city
+water is land. Unlike `wasserbau` basins they join the city rivers at one level.
 
 **Version rule:** the writer stores `version: 2` if `gelaende` is present and nothing from
 "Versions and features" is used, otherwise 1 (or 3 with features). `MapValidator` checks dimensions, cell size, cell count and
@@ -306,7 +315,7 @@ from 1, unique per list.
 
 | List | Entry | Limit |
 |---|---|---|
-| `linien` | `{id, name, farbe, halte, takt, wagen, zug}`: `farbe` six hex digits, `halte` station ids in order, `takt` seconds between trains (30–3600), `wagen` 1–4, `zug` `alt` | 32 |
+| `linien` | `{id, name, farbe, halte, takt, wagen, zug}`: `farbe` six hex digits, `halte` station ids in order, `takt` seconds between trains (30–3600), `wagen` 1–4, `zug` `stadtbahn`, `nachtlinie`, `modern` or `alt` (the same as `stadtbahn`) | 32 |
 | `bahnhoefe` | `{id, name, x, z, y, h, art, module, wand, aufgaenge}`: middle and heading of the axis, `art` `flach`, `module` 2–4 of 16 m, `wand` `fliesen`/`beton`/`glas`, `aufgaenge` `[{platz, art}]` with `platz` `a`/`b` (left/right at the start of the axis) or `c`/`d` (at its end) and `art` `treppe` | 200 |
 | `strecken` | `{id, a, b, punkte, profil}`: `a`/`b` = `[station, 0 or 1]` (start or end of its axis) or null for an open end | 400 |
 
@@ -335,11 +344,13 @@ What lies below the ground (stations, tunnels, garages, water beds) is a compute
 | `trasse` | segment `trasse` | the same line from the sampled `points`, but no exact arcs when edited |
 | `zonen` | `zonen` | no zones: no district names, filling ignores them |
 | `orte` | `orte` | no mission, shop and parking marks; AI in no-go areas |
+| `liegeplatz` | `orte` of `art` `liegeplatz` | nothing: it refused the map because of the unknown `art` |
 | `starts` | `starts`, `spieler_start.modus`, `spieler_start.name` | only the main start, always by car |
 | `umgebung` | `umgebung` | the usual start at 21:00 with changing winter weather |
 | `startwert` | `startwert` or `gebaeude.startwert` beyond ±20000 | nothing: it refused the map with "startwert: keine Zahl im erlaubten Bereich" |
 | `rand` | `rand` | no far scenery, no soft border (the shaped border strip stays in `gelaende`) |
 | `ubahn` | `ubahn` | no subway |
+| `hafenbecken` | `gelaende.hafenbecken` | no harbour basins, land or a shallow river bank in their place |
 | `wasserbau` | `gelaende.wasserbau` | no shore walls, quays, harbour basins and dams (no dam lake) |
 
 **Writing** (`MapCodec.to_dict`, `MapFeatures.version_for`): the writer derives `braucht` from the

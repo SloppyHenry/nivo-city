@@ -22,7 +22,7 @@ static func start() -> void:
 
 ## Location IDs (as in [method PlanCache._path]) of all existing maps.
 static func known_places() -> Dictionary:
-	var keep := {"".md5_text().left(8): true}
+	var keep := {"".md5_text().left(8): true, MenuCity.CITY.md5_text().left(8): true}
 	for d: String in DirAccess.get_directories_at(MapStore.RES_ROOT):
 		keep[MapStore.RES_ROOT.path_join(d).md5_text().left(8)] = true
 	for entry: Dictionary in MapLibrary.list():
@@ -39,6 +39,8 @@ static func sweep(dir: String, keep: Dictionary) -> int:
 	for old: String in OLD_DIRS:
 		removed += remove_tree(dir.path_join(old))
 	removed += BuildingMeshCache.sweep()
+	removed += SnowCapFiles.sweep()
+	removed += BuildingNear.sweep()
 	return removed
 
 

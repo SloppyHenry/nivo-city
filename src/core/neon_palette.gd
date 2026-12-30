@@ -1,7 +1,6 @@
 class_name NeonPalette
 extends RefCounted
 ## Central color palette of the city.
-##
 ## Rule: NO color literals are used outside this file.
 ## Glowing colors (neon, lamps, windows) get an energy factor > 1 via [method hdr]
 ## so the WorldEnvironment glow picks them up.
@@ -13,10 +12,10 @@ const AMBIENT := Color("2a2150")
 ## Sky share of the ambient light as in the look reference (hemisphere light from above).
 const AMBIENT_SKY := Color("4a3a90")
 const MOON := Color("e8e2ff")
-## The 3D city's night light: a neutral grey-violet sky share and a grey-brown fill, so
-## facades read beige/cream instead of pink; the sky itself stays violet.
-const CITY_AMBIENT := Color("3c3026")
-const CITY_AMBIENT_SKY := Color("5c4636")
+## The 3D city's night light: a muted mauve sky share and a dark plum fill, low enough that
+## the neon colors the facades; the sky itself stays violet.
+const CITY_AMBIENT := Color("322a38")
+const CITY_AMBIENT_SKY := Color("504048")
 const CITY_FOG := Color("2a1a12")
 const FOG_LIT := Color("2a2520")  # option `fog` above its default
 ## Moonlight in the city: neutral cream instead of the cool UI color MOON.
@@ -92,8 +91,8 @@ const WATER_SPARK := Color("6cc7d8")
 ## Rain streaks (lit by the city, a little warm) and voxel snow flakes.
 const RAIN := Color("b8b0a4")
 const SNOW := Color("f2eee8")
-## Ground mist over the water at night: soft violet-grey with a little beige.
-const CITY_MIST := Color("7a6a5c")
+## Ground mist over the water at night: cool grey, a warm one looks like mud on the blue.
+const WATER_MIST := Color("5c6672")
 const GRASS := Color("131c18")
 ## Countryside (WorldGround): field, meadow, forest, wasteland.
 const FIELD := Color("1c1b11")
@@ -108,6 +107,7 @@ const HEDGE := Color("16281d")
 const METAL := Color("38404d")
 const METAL_DARK := Color("191c24")
 const STONE := Color("28303c")
+const QUAY := Color("a7a59d")  # concrete, as on the models of the harbour
 
 # --- Neon -----------------------------------------------------------------
 const NEON_PINK := Color("ff2fd0")

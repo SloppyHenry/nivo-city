@@ -12,6 +12,9 @@ func run(buildings: Node, catalog: InteriorCatalog, found: Callable) -> void:
 	var prefixes := {}
 	for key: String in catalog.keys():
 		prefixes[key.replace("/", "_")] = key
+	# Near stages exist only around the camera, far ones for every stack.
+	var city := buildings as CityBuildings
+	var suffix := BuildingBatch.FERN if city != null and city.stages != null else ""
 	for child: Node in buildings.get_children():
 		var id := child.get_instance_id()
 		if _scanned.has(id):
@@ -19,8 +22,7 @@ func run(buildings: Node, catalog: InteriorCatalog, found: Callable) -> void:
 		_scanned[id] = true
 		var mmi := child as MultiMeshInstance3D
 		if mmi != null:
-			_stack(mmi, prefixes, buildings, found)
-	var city := buildings as CityBuildings
+			_stack(mmi, suffix, prefixes, buildings, found)
 	if city == null:
 		return
 	for p: GlbPlacement in city.placements:
@@ -28,11 +30,14 @@ func run(buildings: Node, catalog: InteriorCatalog, found: Callable) -> void:
 			found.call(p.group + "/" + p.model, p.transform, buildings)
 
 
-## Stack names are "group_model_cx_cz"; far and shadow stacks carry a suffix.
+## Stack names are "group_model_cx_cz"; other parts carry a suffix; the
+## stacks whose names end with [param suffix] are read.
 func _stack(
-	mmi: MultiMeshInstance3D, prefixes: Dictionary, buildings: Node, found: Callable
+	mmi: MultiMeshInstance3D, suffix: String, prefixes: Dictionary, buildings: Node, found: Callable
 ) -> void:
-	var parts := String(mmi.name).split("_")
+	if not String(mmi.name).ends_with(suffix):
+		return
+	var parts := String(mmi.name).trim_suffix(suffix).split("_")
 	var key: String = prefixes.get("_".join(parts.slice(0, -2)), "")
 	if key.is_empty():
 		return

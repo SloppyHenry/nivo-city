@@ -84,6 +84,7 @@ func _build_city(dir: String) -> void:
 	city.build(dir, host.clock_seconds)
 	host.share_traffic(city.life)
 	host.share_streets(city.streets.graph, city.streets.plan)
+	BoatDesk.share(host.server_core(), MapSource.map_for(MapSource.LEGACY_PLAN), city.life)
 
 
 func _log_players() -> void:

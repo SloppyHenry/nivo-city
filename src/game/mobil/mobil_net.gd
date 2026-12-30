@@ -66,7 +66,7 @@ static func export(
 		)
 	var houses: Array = []
 	for b: GlbPlacement in buildings:
-		if b.footprint.size() < 3:
+		if b.footprint.size() < 3 or YardModels.has(YardModels.key_of(b)):
 			continue
 		var outline: Array = []
 		for q: Vector2 in b.footprint:

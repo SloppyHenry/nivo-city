@@ -29,6 +29,13 @@ static func is_train(place: Dictionary) -> bool:
 	return String(place.get("gebaeude", "")).begins_with(TRAIN)
 
 
+## How many cars further [param b] is than [param a] in the same train; 0 elsewhere.
+static func cars_between(a: Dictionary, b: Dictionary) -> int:
+	if not is_train(a) or a["gebaeude"] != b.get("gebaeude"):
+		return 0
+	return int(b["stock"]) - int(a["stock"])
+
+
 ## [param place] with the checked `lage` from [param raw]; {} if that is missing or nonsense.
 static func with_spot(place: Dictionary, raw: Variant) -> Dictionary:
 	if not raw is Array or (raw as Array).size() != 3:

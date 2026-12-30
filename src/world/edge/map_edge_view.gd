@@ -4,7 +4,8 @@ extends Node3D
 ## a mountain ring, or a plain fading into haze; street exits run on into it. Follows the map
 ## by itself (edge kind, streets, area), so undo and loading need no extra call.
 
-const SEA_OFFSET := 0.12
+## Dark floor below the sea that [SeaView] lays outside the map.
+const SEA_OFFSET := TerrainMesh.SINK + 0.05
 ## Haze wall: distance beyond the border and height (m).
 const HAZE_DISTANCE := 700.0
 const HAZE_HEIGHT := 260.0

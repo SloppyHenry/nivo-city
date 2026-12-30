@@ -42,10 +42,30 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_8e3f5c__moebel_teppichflor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8e3f5c__moebel_teppichflor.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8e3f5c__moebel_teppichflor.tres"
+},
+"vx_967450__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_967450__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_967450__moebel_holz_ruhig.tres"
+},
+"vx_b8966e__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b8966e__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b8966e__moebel_holz_ruhig.tres"
+},
 "vx_bild_wandteppich_stern": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/pictures/wandteppich_stern.tres",
 "use_external/path": "res://assets/materials/pictures/wandteppich_stern.tres"
+},
+"vx_c09c48__moebel_teppichflor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c09c48__moebel_teppichflor.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c09c48__moebel_teppichflor.tres"
 }
 }
 }

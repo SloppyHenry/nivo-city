@@ -17,10 +17,13 @@ static func of(type: String) -> Dictionary:
 		MusicMessage.FIELDS,
 		WeatherMessage.FIELDS,
 		ShopMessage.FIELDS,
+		StoreMessage.FIELDS,
 		NightMessage.FIELDS,
 		StageMessage.FIELDS,
 		ParkingMessage.FIELDS,
+		WorksMessage.FIELDS,
 		CinemaMessage.FIELDS,
+		MetroMessage.FIELDS,
 	]:
 		if fields.has(type):
 			return fields[type]

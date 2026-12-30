@@ -18,6 +18,8 @@ const MAX_NAME := 40
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var type := str(msg["typ"])
 	var now: int = core.wall_clock.call()
+	if type in BoatMessage.REQUESTS:
+		return core.boats.answer(msg, player)
 	if OwnCarDesk.handles(type):
 		return OwnCarDesk.answer(core, msg, player)
 	if type == MobilMessage.LADEN_BEENDEN:
@@ -52,6 +54,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 ## After an accepted position: books driven metres, parks the car on getting out, follows the
 ## route.
 static func moved(core: ServerCore, player: PlayerRecord, time: float) -> Array[Dictionary]:
+	core.boats.moved(player)
 	var out: Array[Dictionary] = []
 	var was := player.last_mode
 	var from := player.last_position

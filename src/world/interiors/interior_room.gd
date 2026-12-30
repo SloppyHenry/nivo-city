@@ -23,6 +23,9 @@ var shell_shown := false
 var _shell_node: Node3D = null
 var _ceiling_node: Node3D = null
 var _floor_node: Node3D = null
+var _picker: InteriorLightPicker = null
+## Hides the city behind the walls while the figure is inside.
+var _walls: RoomOccluder = null
 ## Stands in a house of the city that still looks closed from outside.
 var _walk_in := false
 
@@ -74,11 +77,12 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	InteriorFurniture.add_shapes(data.get("moebel", []), body)
 	_add_lift_floors(body)
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)
-	HouseFurniture.hang(data.get("einrichtung", []), _floor_node, data["lichter"])
-	for l: Dictionary in data["lichter"]:
-		_floor_node.add_child(_light(l))
+	HouseFurniture.hang(data.get("einrichtung", []), _floor_node, data["lichter"], true)
+	var furnished := not (data.get("einrichtung", []) as Array).is_empty()
+	_add_lights(data["lichter"], furnished)
 	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
 	InteriorLeaves.hang(m, current_floor, _floor_node)
+	_walls = RoomOccluder.hang(data.get("waende", PackedVector3Array()), _floor_node)
 	add_child(_floor_node)
 	_place_lifts()
 	_open_house()
@@ -152,7 +156,10 @@ func show_shell(on: bool) -> void:
 ## From inside one looks out through the windows, so the house hides nothing. From outside only
 ## the interior shows, through open doors: its parts are drawn, whatever the house hides.
 func _open_house() -> void:
-	if model != null and (shell_shown or not _walk_in):
+	var inside := shell_shown or not _walk_in
+	if _walls != null:
+		_walls.visible = inside
+	if model != null and inside:
 		HouseOccluder.open(self, transform * model.bounds)
 	else:
 		HouseOccluder.close(self)
@@ -163,6 +170,7 @@ func _open_house() -> void:
 func set_ceiling_visible(on: bool) -> void:
 	if _ceiling_node != null:
 		_ceiling_node.visible = on
+		_walls.visible = on and (shell_shown or not _walk_in)  # the editor looks in through them
 
 
 func floor_node() -> Node3D:
@@ -180,8 +188,17 @@ func contains(world_pos: Vector3) -> bool:
 	if model == null or at_entrance(world_pos):
 		return false
 	var p := to_local(world_pos)
+	if bool(model.entry.get("hof", false)) and InteriorRooms.outdoors(model.rooms(), p):
+		return false
 	var b := model.inside.grow(-0.3)
 	return p.x > b.position.x and p.x < b.end.x and p.z > b.position.z and p.z < b.end.z
+
+
+## The figure is at [param world_pos] now: the nearest lights go on. Whether it is inside.
+func follow(world_pos: Vector3) -> bool:
+	if is_instance_valid(_picker):
+		_picker.figure = to_local(world_pos)
+	return contains(world_pos)
 
 
 ## Direction of door [door] outward (model local, xz).
@@ -214,6 +231,14 @@ func lift_count() -> int:
 
 ## Put the cabins (built once) on the floor of the current floor level.
 func _place_lifts() -> void:
+	if not model.hoist.is_empty():
+		if lifts.is_empty():
+			var hoist := InteriorHoist.new()
+			hoist.name = "Aufzug1"
+			hoist.set_up(model.key, model.hoist, str(model.entry.get("art", "")))
+			lifts.append(hoist)
+			add_child(hoist)
+		return
 	if lifts.is_empty():
 		for i: int in model.lifts.size():
 			var lift := InteriorLift.new()
@@ -236,6 +261,8 @@ func _place_lifts() -> void:
 ## Cabin floor per elevator on this floor (we don't build the cabins themselves;
 ## without a slab the shaft would be a hole).
 func _add_lift_floors(body: StaticBody3D) -> void:
+	if not model.hoist.is_empty():  # its cabin has a floor of its own
+		return
 	for l: Vector3 in model.lifts:
 		var plate := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -245,6 +272,22 @@ func _add_lift_floors(body: StaticBody3D) -> void:
 		body.add_child(plate)
 
 
+## Lights of the floor, by whether it is [param furnished]; where it has many, only
+## those around the figure are lit.
+func _add_lights(list: Array, furnished: bool) -> void:
+	var chosen: Array[OmniLight3D] = []
+	var boxes: Array[AABB] = []
+	for l: Dictionary in list:
+		var light := _light(l)
+		light.light_energy *= InteriorLights.share(l, furnished)
+		_floor_node.add_child(light)
+		if l.has(InteriorLights.ROOM):
+			chosen.append(light)
+			boxes.append(l[InteriorLights.ROOM])
+	var most := InteriorLights.most(list)
+	_picker = InteriorLightPicker.hang(chosen, boxes, most, _floor_node)
+
+
 static func _light(l: Dictionary) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.position = l["pos"]
@@ -252,5 +295,6 @@ static func _light(l: Dictionary) -> OmniLight3D:
 	light.light_energy = float(l["energie"])
 	light.omni_range = float(l["weite"])
 	light.omni_attenuation = 1.0
-	light.shadow_enabled = false
+	HallLights.join(light, l)
+	WorksBoard.join(light, l)
 	return light

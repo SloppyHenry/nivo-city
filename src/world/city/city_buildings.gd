@@ -1,9 +1,8 @@
 @tool
 class_name CityBuildings
 extends Node3D
-## GLB city buildings on the street network: Broadway islands ([IslandPlanner],
-## scene instances for [BroadwayScreens]) and blocks ([BlockBuildingPlanner],
-## one near and one far MultiMesh per model).
+## GLB city buildings on the street network: Broadway islands ([IslandPlanner], scenes for
+## [BroadwayScreens]) and blocks ([BlockBuildingPlanner], a near and a far MultiMesh per model).
 
 const PLAN := "res://resources/city/street_plan.json"
 const SEED := 5151
@@ -12,22 +11,24 @@ const ISLAND_FAR := 2.0
 const FERN := "_fern"
 ## Cell edge (m) for shared MultiMeshes: view distance and culling act per cell.
 const CELL := 120.0
-## This many stacks per progress report.
-const BATCHES_PER_REPORT := 150
-## Half width of the building-free strip around a track (m).
-const TRACK_CLEAR := 4.0
+const BATCHES_PER_REPORT := 150  # stacks per progress report
+const TRACK_CLEAR := 4.0  # half width of the building-free strip around a track (m)
 
-## After [method build]: placements, kit, fence lines, screens, island roots, internal LOD.
+## After [method build]: placements, kit, fence lines, screens (game only), island roots, LOD.
 var placements: Array[GlbPlacement] = []
 var kit: Array[GlbPlacement] = []
 var fences: Array[PackedVector2Array] = []
 var ground: CityGround = null
-var screen_surfaces: int = 0
+var clips: BroadwayClips = null
 var islands: Array[Node3D] = []
+## File with a finished plan ([method CityPlan.load_ready]); empty = the active map is planned.
+var ready_plan := ""
+## true: the stacks come from the first terrain sync ([HouseCells]), built once at their heights.
+var stacks_later := false
+var stages: NearStages = null  # near stages only around the camera; null: all at once
 var _lod := LodSwitch.new()
 
-## The game also reads the map's building and planting data.
-const GAME_USES_EDITOR_DATA: bool = true
+const GAME_USES_EDITOR_DATA: bool = true  # the map's building and planting data
 @export var editor_preview: bool = true:
 	set(v):
 		editor_preview = v
@@ -48,6 +49,10 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		rebuild_editor_preview.call_deferred()
 		return
+	var built := owner != null and owner.has_node("BuildMode")  # there the terrain lifts all
+	stacks_later = built and MapSource.has_terrain(PLAN)
+	stages = NearStages.create(self, _lod) if built else null
+	_lod.stages = stages
 	build()
 
 
@@ -58,8 +63,10 @@ func rebuild_editor_preview() -> void:
 ## Plans and builds all buildings.
 func build() -> void:
 	LoadReport.step("Stadtplanung", 0.2)
+	clips = BroadwayClips.new()
+	add_child(clips)
 	var t0 := Time.get_ticks_msec()
-	var result := CityPlan.load_or_plan(PLAN)
+	var result := CityPlan.load_or_plan(PLAN, true, ready_plan)
 	placements = result.placements
 	kit = result.kit
 	fences = result.fences
@@ -67,21 +74,17 @@ func build() -> void:
 	if GAME_USES_EDITOR_DATA:
 		add_child(GreeneryPlacements.ground_node(PLAN))
 	IndustryFenceMesh.add(self, "Industriezaun", result.fences, GroundHeight.new())
-	var apron := BuildingApron.mesh(placements)
-	if apron != null:
-		var apron_node := MeshInstance3D.new()
-		apron_node.name = "Vorplatz"
-		apron_node.mesh = apron
-		apron_node.material_override = RoadTextures.wet_slabs()
-		add_child(apron_node)
+	BuildingApron.add_to(self, placements)
 	var source := "Cache" if result.from_cache else "neu"
 	print("CityBuildings: Planung %d ms (%s)" % [Time.get_ticks_msec() - t0, source])
 	var near := {}
 	for p: GlbPlacement in placements + kit:
 		if p.group == IslandPlanner.GROUP:
 			_add_island(p)
-			continue
-		_collect(near, p, CELL)
+		elif not stacks_later:
+			_collect(near, p, CELL)
+	for board: GlbPlacement in RoofBillboards.of_map(PLAN, placements):
+		_add_island(board)
 	var done := 0
 	for key: String in near:
 		if done % BATCHES_PER_REPORT == 0:
@@ -110,7 +113,7 @@ static func plan_all(
 	var avoid := GroundOpenings.outlines()
 	for pz: StreetPlanData.Plaza in plan.plazas:
 		avoid.append(StreetPlazas.outline(pz))
-	avoid.append_array(track_corridors(plan))
+	avoid.append_array(track_corridors(plan) + MapPlaces.blocked_on(plan_path))
 	var feet := {}
 	var anchors := {}
 	for m: String in IslandPlanner.all_models():
@@ -285,10 +288,12 @@ func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 			_lod.add(gi, center, ab, false)
 	var far := BuildingAssets.far_mesh(key)  # matched as for the stacks
 	_lod.add_far_mesh(root, key.get_file() + FERN, far, center, ab)
-	screen_surfaces += BroadwayScreens.apply(root)
+	var screens := BroadwayScreens.apply(root)
+	if clips != null:
+		clips.add(screens, center)
 	return root
 
 
 ## [batch]: "group/model@zx,zz" (model and cell). Also used by the build mode ([HouseCells]).
 func add_batch(batch: String, xfs: Array[Transform3D], far: bool) -> void:
-	BuildingBatch.add(self, _lod, batch, xfs, far)
+	BuildingBatch.add(self, _lod, batch, xfs, far, stages)

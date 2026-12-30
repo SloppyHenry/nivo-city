@@ -18,6 +18,8 @@ var net: MobilNet = null
 var stations: Array = []
 var _route_mesh: MeshInstance3D = null
 var _route_key := ""
+## Pillars whose road is still being built ([method _process]).
+var _waiting: Array[MeshInstance3D] = []
 
 
 ## Places the stations of [param graph].
@@ -96,15 +98,13 @@ static func _height(road: RoadHeight, p: Vector2, near: float) -> float:
 
 func _add_station(s: Dictionary) -> void:
 	var at := Vector2(float(s["x"]), float(s["z"]))
-	var road := _road()
-	var y := NAN if road == null else road.height_at(at.x, at.y)
 	var pillar := MeshInstance3D.new()
 	pillar.name = "Saeule_%s" % s["id"]
 	var box := BoxMesh.new()
 	box.size = PILLAR
 	pillar.mesh = box
 	pillar.material_override = _glow(STATION_COLOR, 1.0)
-	pillar.position = Vector3(at.x, (0.0 if is_nan(y) else y) + PILLAR.y * 0.5, at.y)
+	pillar.position = Vector3(at.x, PILLAR.y * 0.5, at.y)
 	pillar.rotation.y = float(s.get("yaw", 0.0))
 	var label := Label3D.new()
 	label.text = "⚡ %s" % s["name"]
@@ -115,6 +115,19 @@ func _add_station(s: Dictionary) -> void:
 	label.position = Vector3(0.0, PILLAR.y * 0.5 + 0.6, 0.0)
 	pillar.add_child(label)
 	add_child(pillar)
+	_waiting.append(pillar)
+
+
+## Stands the pillars on the road once it lies on its terrain (behind the loading screen).
+func _process(_delta: float) -> void:
+	if WorldLoadScreen.is_active() and not WorldLoadScreen.current.world_ready:
+		return
+	set_process(false)
+	var road := _road()
+	for pillar: MeshInstance3D in _waiting:
+		var y := NAN if road == null else road.height_at(pillar.position.x, pillar.position.z)
+		pillar.position.y = (0.0 if is_nan(y) else y) + PILLAR.y * 0.5
+	_waiting.clear()
 
 
 static func _glow(color: Color, alpha: float) -> StandardMaterial3D:

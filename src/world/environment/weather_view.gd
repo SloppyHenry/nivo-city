@@ -8,8 +8,8 @@ extends Node
 const SAMPLE_INTERVAL := 0.25
 ## Values follow the samples this fast (per second), so steps never show.
 const FOLLOW := 0.8
-## Streets never dry out completely: the wet night look stays (dew, puddles).
-const MIN_WET := 0.35
+## Streets never dry out: puddles and gloss carry the neon onto the ground, rain adds a little.
+const MIN_WET := 0.85
 ## Cloud threshold of the sky shader for no clouds and full cover.
 const CLOUD_CLEAR := 0.72
 const CLOUD_FULL := 0.18
@@ -17,9 +17,8 @@ const CLOUD_FULL := 0.18
 const FOG_CLEAR := 0.7
 const FOG_FULL := 1.8
 const FOG_REACH_FULL := 0.22
-## A lightning strike: length (s) and mean gap at full thunderstorm (s).
+## Length of a lightning flash (s); when and where it strikes: [Lightning].
 const FLASH_SECONDS := 0.18
-const FLASH_GAP := 6.0
 ## Plant wind at calm and at full storm: strength and gust speed.
 const PLANT_CALM := Vector2(0.3, 1.3)
 const PLANT_STORM := Vector2(1.0, 3.2)
@@ -43,7 +42,10 @@ var now: Dictionary = WeatherSettings.sample(0.0, {})
 var _target: Dictionary = now.duplicate()
 var _timer := 0.0
 var _flash := 0.0
-var _rng := RandomNumberGenerator.new()
+var _flash_peak := 0.0
+var _lightning := Lightning.new()
+## Seconds without a clock (menu, tools), so that lightning strikes there too.
+var _own_seconds := 0.0
 var _env: Environment
 var _sky: ShaderMaterial
 var _precip: WeatherPrecipitation
@@ -79,6 +81,8 @@ var _caps := SnowCapSwitch.new()
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	SnowCapQueue.on_demand = true
+	SnowCapQueue.wanted = false
 	add_child(_trails)
 	add_child(_shelter)
 	add_child(waves)
@@ -100,6 +104,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	SnowCapSwitch.shown = true
+	SnowCapQueue.on_demand = false
+	SnowCapQueue.wanted = true
 
 
 func _process(delta: float) -> void:
@@ -163,20 +169,39 @@ func _settings() -> Dictionary:
 
 func _update_flash(delta: float) -> void:
 	_flash = maxf(_flash - delta / FLASH_SECONDS, 0.0)
-	var rate := float(now["blitze"]) / FLASH_GAP
-	if rate > 0.0 and _rng.randf() < rate * delta:
-		_flash = 1.0
-		_sound.flash()
+	if not clock.is_valid():
+		_own_seconds += delta
+	if _calm:
+		_lightning.skip()
+		return
+	if float(now["blitze"]) > 0.001:
+		_sound.expect_thunder()
+	var ear := _ear()
+	for strike: Dictionary in _lightning.advance(_seconds() + _own_seconds, _settings(), ear):
+		var bright := float(strike["helligkeit"])
+		if bright > _flash * _flash * _flash_peak:
+			_flash = 1.0
+			_flash_peak = bright
+		_sound.thunder(strike)
+
+
+func _ear() -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	return camera.global_position if camera != null else Vector3.ZERO
 
 
 func _apply() -> void:
 	var wet := maxf(float(now["naesse"]), MIN_WET)
-	var flash := _flash * _flash
+	var flash := _flash * _flash * _flash_peak
 	RenderingServer.global_shader_parameter_set(
 		&"weather", Vector4(wet, float(now["schneedecke"]), float(now["wind"]), flash)
 	)
+	SnowLayer.show_cover(float(now["schneedecke"]))
 	_trails.cover = float(now["schneedecke"])
 	_trails.snowfall = float(now["schnee"])
+	if snow_now > SnowCapQueue.FIRST_FLAKES:
+		SnowCapQueue.wanted = true  # stays on: it may snow again
+	SnowCapQueue.pump()
 	if is_inside_tree():
 		var all := get_tree().get_nodes_in_group.bind(SnowCapSwitch.GROUP)
 		_caps.update(float(now["schneedecke"]), all)
@@ -232,5 +257,7 @@ func _grade_for_snow(cover: float) -> void:
 	_env.adjustment_color_correction = WarmGrade.correction_curve(cool)
 	_env.glow_map = WarmGrade.glow_tint(cool)
 	var closed := smoothstep(0.35, 0.65, cover)
-	_env.ambient_light_energy = NightEnvironment.AMBIENT_ENERGY * lerpf(1.0, SNOW_AMBIENT, closed)
-	_env.tonemap_exposure = NightEnvironment.EXPOSURE * lerpf(1.0, SNOW_EXPOSURE, closed)
+	var night := get_parent() as NightEnvironment
+	var look: NightLookConfig = night.look if night != null else NightEnvironment.DEFAULT_LOOK
+	_env.ambient_light_energy = look.ambient_energy * lerpf(1.0, SNOW_AMBIENT, closed)
+	_env.tonemap_exposure = look.tonemap_exposure * lerpf(1.0, SNOW_EXPOSURE, closed)

@@ -1,6 +1,9 @@
 extends RefCounted
 ## Near mesh as a ray target: per triangle the color and glow strength the near shader shows.
 
+## Glow of a lit shop behind its panes from afar.
+const SHOP_GLOW := 0.6
+
 var faces := PackedVector3Array()
 var normals := PackedVector3Array()
 var colors := PackedColorArray()
@@ -39,6 +42,9 @@ func _add_surface(a: Array, mat: Material) -> void:
 			c = (a[Mesh.ARRAY_COLOR] as PackedColorArray)[idx[t]]
 			if glow_in_alpha:
 				energy = c.a * SurfaceMerger.ENERGY_SCALE
+				if absf(energy - SurfaceMerger.SHOP_ENERGY) < 0.02:  # its color is no color
+					c = NeonPalette.LAMP_WARM.srgb_to_linear()
+					energy = SHOP_GLOW
 		elif std != null:
 			c = std.albedo_color.srgb_to_linear()
 		var shine := c

@@ -34,6 +34,9 @@ const STAGE_Z: f32 = 24.0;
 /// further away than another before they swap.
 pub const NEAR_M: f32 = 13.0;
 const KEEP_M: f32 = 2.0;
+/// A cushion belongs to a seat this close, and is less than this above its floor (m).
+const SAME_SEAT: f32 = 0.2;
+const SAME_FLOOR: f32 = 1.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
@@ -46,6 +49,8 @@ pub struct Place {
 pub struct Audience {
     /// In the order in which they fill.
     pub places: Vec<Place>,
+    /// Places players have.
+    away: Vec<usize>,
     seed: u64,
     evening: i64,
 }
@@ -104,6 +109,7 @@ impl Audience {
         order.sort_by(|a, b| rank(a).total_cmp(&rank(b)));
         Audience {
             places: order.into_iter().map(|p| p.1).collect(),
+            away: Vec::new(),
             seed,
             evening: 0,
         }
@@ -111,6 +117,25 @@ impl Audience {
 
     pub fn set_evening(&mut self, evening: i64) {
         self.evening = evening;
+    }
+
+    /// Leaves out whoever sits on one of the `cushions`; true if that changes anything.
+    pub fn keep_free(&mut self, cushions: &[[f32; 3]]) -> bool {
+        let on = |p: &Place, c: &[f32; 3]| {
+            p.sits
+                && (p.pos[0] - c[0]).hypot(p.pos[2] - c[2]) < SAME_SEAT
+                && (0.0..SAME_FLOOR).contains(&(c[1] - p.pos[1]))
+        };
+        let away: Vec<usize> = if cushions.is_empty() {
+            Vec::new()
+        } else {
+            (0..self.places.len())
+                .filter(|&i| cushions.iter().any(|c| on(&self.places[i], c)))
+                .collect()
+        };
+        let changed = away != self.away;
+        self.away = away;
+        changed
     }
 
     /// Number of the look of whoever is at place `i` this evening.
@@ -129,6 +154,9 @@ impl Audience {
     pub fn near(&self, count: usize, eye: [f32; 3], most: usize, held: &[usize]) -> Vec<usize> {
         let mut list: Vec<(f32, usize)> = Vec::new();
         for (i, p) in self.places[..count].iter().enumerate() {
+            if self.away.contains(&i) {
+                continue;
+            }
             let flat = (p.pos[0] - eye[0]).hypot(p.pos[2] - eye[2]);
             let far = flat.hypot(p.pos[1] + 1.0 - eye[1]);
             let far = if held.contains(&i) { far - KEEP_M } else { far };
@@ -146,7 +174,7 @@ impl Audience {
     pub fn far(&self, count: usize, near: &[usize], colors: &[[f32; 4]]) -> Vec<f32> {
         let mut out = Vec::with_capacity(count.saturating_sub(near.len()) * PER_FAR);
         for (i, p) in self.places[..count].iter().enumerate() {
-            if near.contains(&i) {
+            if near.contains(&i) || self.away.contains(&i) {
                 continue;
             }
             let (s, c) = (libm::sinf(p.yaw), libm::cosf(p.yaw));

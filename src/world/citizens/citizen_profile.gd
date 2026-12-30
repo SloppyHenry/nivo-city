@@ -48,6 +48,15 @@ enum Ears { UP, FLOPPY }
 ## Jacket color from [member NeonPalette.CLOTHING].
 @export var jacket_color: Color = Color.BLACK
 
+## Work clothes: body model of its own ("worker_m"); empty = rolled.
+@export var outfit: String = ""
+
+## Hat that belongs to the work clothes (id of [V2Mapping]); empty = by hair and accessory.
+@export var hat: String = ""
+
+## Color of [member hat].
+@export var hat_color: Color = Color.BLACK
+
 ## Carried accessory.
 @export var accessory: Accessory = Accessory.NONE
 

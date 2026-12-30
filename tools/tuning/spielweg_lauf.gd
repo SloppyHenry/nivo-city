@@ -118,13 +118,12 @@ func _shop() -> void:
 	_check("Micro gekauft", _client.state.cash == CASH - 9000)
 	_check("altes Auto in der Garage", _client.state.garage.has("car_jdm_coupe"))
 	await _press(&"ui_accept")  # groups
-	await _press(&"ui_accept")  # paint
-	while ui._field() != "vinyl":
-		await _press(&"ui_right")
+	await _press(&"ui_right")  # vinyls
+	await _press(&"ui_accept")
 	await _press(&"ui_down")
 	await _press(&"ui_accept")
 	await _press(&"ui_cancel")
-	while ui._group != 2:
+	while ui._group != 3:
 		await _press(&"ui_right")
 	await _press(&"ui_accept")
 	for field: String in ["spoiler", "bumper_vorn"]:
@@ -136,7 +135,7 @@ func _shop() -> void:
 	await _shot("4_umgebaut")
 	var plan := _client.state.car_plan
 	print("SPIELWEG Bauplan ", plan)
-	_check("Vinyl gekauft", int(plan.get("vinyl", 0)) == 1)
+	_check("Vinyl gekauft", (plan.get("lagen", []) as Array).size() == 1)
 	_check("Spoiler gekauft", not str(plan.get("spoiler", "")).is_empty())
 	_check("Bumper gekauft", not str(plan.get("bumper_vorn", "")).is_empty())
 	for i: int in 4:

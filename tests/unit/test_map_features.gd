@@ -21,6 +21,9 @@ func after_each() -> void:
 ## Neontal plus one street with a profile, a bridge, a tunnel, a river and a lake.
 static func full_map() -> MapData:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	m.places.clear()
+	m.metro = {}
+	m.terrain.erase(HarbourBasins.KEY)
 	m.segments[0]["profil"] = [[0.0, 1.0], [5.0, 1.5]]
 	m.segments[0]["profil_hand"] = true
 	m.segments[1][StreetKind.KEY] = "bruecke"
@@ -35,10 +38,18 @@ static func full_map() -> MapData:
 func test_writer_lists_features_and_keeps_old_versions() -> void:
 	var d := MapCodec.to_dict(full_map())
 	assert_eq(int(d["version"]), MapFeatures.FEATURE_VERSION)
-	assert_eq(d["braucht"], ["bauart", "gewaesser", "orte", "profil"])
+	assert_eq(d["braucht"], ["bauart", "gewaesser", "profil"])
 	var town := MapStore.load_map(MapSource.NEONTAL_DIR)
-	assert_eq(MapCodec.to_dict(town)["braucht"], ["orte"], "Neontal: Ort der Pommesbude")
+	var needs: Array = MapCodec.to_dict(town)["braucht"]
+	assert_eq(needs, ["hafenbecken", "liegeplatz", "orte", "ubahn"], "Neontal")
+	# A version that knows places but no berths refuses the map and names what it lacks.
+	var before: Array[String] = MapFeatures.KNOWN.duplicate()
+	before.erase(MapFeatures.BERTHS)
+	assert_eq(MapFeatures.missing(needs, before), ["liegeplatz"])
+	assert_eq(MapFeatures.missing(needs, MapFeatures.KNOWN), [])
 	town.places.clear()
+	town.metro = {}
+	town.terrain.erase(HarbourBasins.KEY)
 	var plain := MapCodec.to_dict(town)
 	assert_eq(int(plain["version"]), 2, "Gelände ohne neue Merkmale bleibt Version 2")
 	assert_false(plain.has("braucht"))
@@ -88,7 +99,7 @@ func test_full_map_travels_byte_for_byte() -> void:
 	assert_eq(download.error, "")
 	assert_eq(FileAccess.get_file_as_bytes(download.dir.path_join(MapData.FILE)), raw)
 	var back := MapStore.load_map(download.dir)
-	assert_eq(back.needs, ["bauart", "gewaesser", "orte", "profil"])
+	assert_eq(back.needs, ["bauart", "gewaesser", "profil"])
 	assert_eq(str(back.segments[2][StreetKind.KEY]), "tunnel")
 	assert_eq((back.terrain["gewaesser"] as Array).size(), 2)
 

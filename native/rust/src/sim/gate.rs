@@ -14,6 +14,10 @@ pub struct Gate {
     holders: HashMap<i32, HashMap<i64, i64>>,
     /// Turn paths a car with siren waits for: nobody else enters across them.
     pub urgent: Vec<(i32, i64)>,
+    /// The same for cars that have been waiting for very long ([`super::patience`]).
+    pub turns: Vec<(i32, i64)>,
+    /// Cars too near to stop gently for a turn: they still go first.
+    pub near: Vec<i64>,
 }
 
 impl Gate {
@@ -31,6 +35,9 @@ impl Gate {
             {
                 return Err(u.1);
             }
+            if let Some(o) = self.turn_of_other(link, id) {
+                return Err(o);
+            }
             let held = list.iter().filter_map(|c| self.holders.get(c)).flatten();
             let first = held
                 .filter(|&(o, t)| *o != id && now_ms - t < HOLD_MAX_MS && !past.contains(o))
@@ -42,6 +49,17 @@ impl Gate {
         }
         self.holders.entry(link).or_default().insert(id, now_ms);
         Ok(())
+    }
+
+    /// The car across `link` that has waited so long that `id` has to let it go first.
+    pub fn turn_of_other(&self, link: i32, id: i64) -> Option<i64> {
+        if self.turns.is_empty() || self.near.contains(&id) {
+            return None;
+        }
+        let list = self.conflicts.get(&link)?;
+        let siren = self.urgent.iter().any(|u| u.1 == id);
+        let turn = (self.turns.iter()).find(|t| t.1 != id && list.contains(&t.0));
+        turn.map(|t| t.1).filter(|_| !siren)
     }
 
     pub fn leave(&mut self, link: i32, id: i64) {

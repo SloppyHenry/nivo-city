@@ -57,8 +57,21 @@ static func flat_room(
 	return _parse(ClassDB.class_call_static(NATIVE, &"flat_room", raw, owner, address, wish))
 
 
+## Storeys of the house [param address] that brings its own rooms (Rust `hausraeume.rs`), from the
+## ground floor up: `[{adresse, name, typ, ort: [x, y, z], breite, tiefe, hoehe}]`; [] for all
+## other homes.
+static func house_storeys(address: String) -> Array:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"house_storeys"):
+		return []
+	var out: Variant = JSON.parse_string(
+		str(ClassDB.class_call_static(NATIVE, &"house_storeys", address))
+	)
+	return out if out is Array else []
+
+
 ## Ensures [param owner] has a starter Spilunke; returns `{wohnungen, stand, lager}`
-## (`lager`: the owner's furniture storage) and, after a rebuild, `eingelagert`, `erstattung`.
+## (`lager`: the owner's furniture storage) and, after a rebuild, `eingelagert`, `erstattung`;
+## `neue_raeume` `{moebel, geld}` the first time after the house got new rooms, else null.
 static func ensure(homes: Dictionary, owner: String, typ: String = DEFAULT_TYPE) -> Dictionary:
 	if not available():
 		return {"wohnungen": homes, "stand": {}}
@@ -262,6 +275,14 @@ static func visit(
 			NATIVE, &"visit", raw, owner, action, owner, visitor, contact, value, now
 		)
 	)
+
+
+## Underside of the ceiling in room model [param typ] (m above the room's origin): there hung
+## pieces are fixed (`einrichtung_decke.rs`).
+static func ceiling_y(typ: String) -> float:
+	if not available() or not ClassDB.class_has_method(NATIVE, &"ceiling_y"):
+		return 2.65
+	return float(ClassDB.class_call_static(NATIVE, &"ceiling_y", typ))
 
 
 ## `{teil: nutzung}` of every usable piece (`sitzen`, `schlafen`, `lampe`, …).

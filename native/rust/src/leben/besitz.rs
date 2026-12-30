@@ -37,6 +37,9 @@ pub struct Fahrzeug {
     /// Facing when parked (Godot yaw, radians).
     #[serde(default)]
     pub yaw: f64,
+    /// Height (m) where it was left on a level of a car park; `None` on the street.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hoehe: Option<f64>,
 }
 
 /// Something a player can own.
@@ -127,6 +130,7 @@ mod tests {
             wh: 0,
             abgestellt: false,
             yaw: 0.0,
+            hoehe: None,
         }
     }
 

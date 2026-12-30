@@ -71,6 +71,9 @@ pub struct Places {
     grid: HashMap<(i32, i32), Vec<usize>>,
     /// Pull per sidewalk node at the current time of day.
     pub pull: Vec<f32>,
+    /// Places in reach of each sidewalk node with their share by distance. Only the time of day
+    /// changes afterwards; searching again made the picture stand still at the full hour.
+    reach: Vec<Vec<(u32, f32)>>,
     pub hours: f32,
     part: (usize, usize),
     /// People on their way to each place (booked when they decided, not on arrival).
@@ -91,6 +94,7 @@ impl Places {
             list,
             grid,
             pull: Vec::new(),
+            reach: Vec::new(),
             hours,
             part: (day_part(hours), crowd_venue::stage_of_night(hours)),
             coming: Vec::new(),
@@ -185,20 +189,22 @@ impl Places {
     }
 
     fn update_pull(&mut self, graph: &Graph) {
-        let pull: Vec<f32> = graph
-            .nodes
-            .iter()
-            .map(|&n| {
-                self.near(n, PULL_RANGE)
-                    .map(|k| {
-                        let s = self.list[k].spot;
-                        let d = ((s[0] - n[0]).powi(2) + (s[1] - n[1]).powi(2)).sqrt();
-                        self.density(k) * (1.0 - d / PULL_RANGE)
-                    })
-                    .sum()
+        if self.reach.len() != graph.nodes.len() {
+            self.reach = graph.nodes.iter().map(|&n| self.in_reach(n)).collect();
+        }
+        let density: Vec<f32> = (0..self.list.len()).map(|k| self.density(k)).collect();
+        let sum = |r: &Vec<(u32, f32)>| r.iter().map(|&(k, w)| density[k as usize] * w).sum();
+        self.pull = self.reach.iter().map(sum).collect();
+    }
+
+    fn in_reach(&self, n: [f32; 2]) -> Vec<(u32, f32)> {
+        self.near(n, PULL_RANGE)
+            .map(|k| {
+                let s = self.list[k].spot;
+                let d = ((s[0] - n[0]).powi(2) + (s[1] - n[1]).powi(2)).sqrt();
+                (k as u32, 1.0 - d / PULL_RANGE)
             })
-            .collect();
-        self.pull = pull;
+            .collect()
     }
 }
 
@@ -216,6 +222,31 @@ mod tests {
         assert_eq!(r.pull, 0.0);
         assert_eq!(r.pose, Pose::Inside);
         assert!(r.presence > 0.0);
+    }
+
+    #[test]
+    fn a_new_hour_pulls_like_a_fresh_start() {
+        let place = |kind, x: f32| Place {
+            kind,
+            spot: [x, 3.0],
+            face: [0.0, 1.0],
+            users: 0,
+            node: 0,
+            line: Vec::new(),
+            hang: 0,
+            queue: Vec::new(),
+        };
+        let list = || vec![place(Kind::Bar, 5.0), place(Kind::Shop, 21.0)];
+        let graph = Graph {
+            nodes: vec![[0.0, 0.0], [30.0, 0.0], [300.0, 0.0]],
+            ..Default::default()
+        };
+        let mut day = Places::new(list(), &graph, 14.0);
+        let noon = day.pull.clone();
+        day.set_hours(23.0, &graph);
+        assert_eq!(day.pull, Places::new(list(), &graph, 23.0).pull);
+        assert_ne!(day.pull, noon);
+        assert_eq!(day.pull[2], 0.0);
     }
 
     #[test]

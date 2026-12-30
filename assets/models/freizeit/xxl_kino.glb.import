@@ -1,0 +1,224 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cr5xdho36mnf8"
+path="res://.godot/imported/xxl_kino.glb-452464959568ef32bbe4a451deeaede8.scn"
+
+[deps]
+
+source_file="res://assets/models/freizeit/xxl_kino.glb"
+dest_files=["res://.godot/imported/xxl_kino.glb-452464959568ef32bbe4a451deeaede8.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"vx_bild_film_kapitaen_koralle": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_kapitaen_koralle.tres",
+"use_external/path": "res://assets/materials/pictures/film_kapitaen_koralle.tres"
+},
+"vx_bild_film_krater_neun": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_krater_neun.tres",
+"use_external/path": "res://assets/materials/pictures/film_krater_neun.tres"
+},
+"vx_bild_film_letzte_tram": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_letzte_tram.tres",
+"use_external/path": "res://assets/materials/pictures/film_letzte_tram.tres"
+},
+"vx_bild_film_nebelkai": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_nebelkai.tres",
+"use_external/path": "res://assets/materials/pictures/film_nebelkai.tres"
+},
+"vx_bild_film_neonfalken": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_neonfalken.tres",
+"use_external/path": "res://assets/materials/pictures/film_neonfalken.tres"
+},
+"vx_bild_film_popcorn_panik": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_popcorn_panik.tres",
+"use_external/path": "res://assets/materials/pictures/film_popcorn_panik.tres"
+},
+"vx_bild_film_robo_rosine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_robo_rosine.tres",
+"use_external/path": "res://assets/materials/pictures/film_robo_rosine.tres"
+},
+"vx_bild_film_turbo_tante": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/film_turbo_tante.tres",
+"use_external/path": "res://assets/materials/pictures/film_turbo_tante.tres"
+},
+"vx_bild_kino_programm": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/kino_programm.tres",
+"use_external/path": "res://assets/materials/pictures/kino_programm.tres"
+},
+"vx_bild_leinwand_koralle": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/leinwand_koralle.tres",
+"use_external/path": "res://assets/materials/pictures/leinwand_koralle.tres"
+},
+"vx_bild_leinwand_krater": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/leinwand_krater.tres",
+"use_external/path": "res://assets/materials/pictures/leinwand_krater.tres"
+},
+"vx_bild_leinwand_nebelkai": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/leinwand_nebelkai.tres",
+"use_external/path": "res://assets/materials/pictures/leinwand_nebelkai.tres"
+},
+"vx_bild_leinwand_neonfalken": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/leinwand_neonfalken.tres",
+"use_external/path": "res://assets/materials/pictures/leinwand_neonfalken.tres"
+},
+"vx_bild_leinwand_robo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/leinwand_robo.tres",
+"use_external/path": "res://assets/materials/pictures/leinwand_robo.tres"
+},
+"vx_flaeche_kino_borte": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_borte.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_borte.tres"
+},
+"vx_flaeche_kino_decke_creme": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_decke_creme.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_decke_creme.tres"
+},
+"vx_flaeche_kino_decke_saal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_decke_saal.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_decke_saal.tres"
+},
+"vx_flaeche_kino_marmor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_marmor.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_marmor.tres"
+},
+"vx_flaeche_kino_saalboden_max": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalboden_max.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalboden_max.tres"
+},
+"vx_flaeche_kino_saalboden_mokka": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalboden_mokka.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalboden_mokka.tres"
+},
+"vx_flaeche_kino_saalboden_nacht": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalboden_nacht.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalboden_nacht.tres"
+},
+"vx_flaeche_kino_saalboden_pflaume": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalboden_pflaume.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalboden_pflaume.tres"
+},
+"vx_flaeche_kino_saalboden_rot": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalboden_rot.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalboden_rot.tres"
+},
+"vx_flaeche_kino_saalwand_max": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalwand_max.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalwand_max.tres"
+},
+"vx_flaeche_kino_saalwand_mokka": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalwand_mokka.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalwand_mokka.tres"
+},
+"vx_flaeche_kino_saalwand_nacht": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalwand_nacht.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalwand_nacht.tres"
+},
+"vx_flaeche_kino_saalwand_pflaume": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalwand_pflaume.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalwand_pflaume.tres"
+},
+"vx_flaeche_kino_saalwand_rot": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_saalwand_rot.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_saalwand_rot.tres"
+},
+"vx_flaeche_kino_schachbrett": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_schachbrett.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_schachbrett.tres"
+},
+"vx_flaeche_kino_sockel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_sockel.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_sockel.tres"
+},
+"vx_flaeche_kino_teppich": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_teppich.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_teppich.tres"
+},
+"vx_flaeche_kino_wand_creme": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_wand_creme.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_wand_creme.tres"
+},
+"vx_flaeche_kino_wand_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_wand_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_wand_petrol.tres"
+},
+"vx_flaeche_kino_wc_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_wc_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_wc_boden.tres"
+},
+"vx_flaeche_kino_wc_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_wc_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_wc_wand.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

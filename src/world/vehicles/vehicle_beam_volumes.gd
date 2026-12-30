@@ -13,7 +13,7 @@ const SHADER: Shader = preload("res://assets/shaders/vehicle_beam_volume.gdshade
 const SIZE := Vector3(14.0, 6.0, 18.0)
 const DROP: float = 0.6
 ## Opacity and energy of the light (kept gentle so additive beams never blow out snow or cars).
-const OPACITY: float = 0.22
+const OPACITY: float = 0.12
 const ENERGY: float = 0.65
 const HALF: float = 0.5
 

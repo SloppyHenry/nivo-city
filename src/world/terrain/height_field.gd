@@ -104,7 +104,7 @@ func soil_at(x: float, z: float) -> int:
 
 ## true as long as nothing was painted or generated.
 func is_flat() -> bool:
-	if not waters.is_empty():
+	if not waters.is_empty() or not waters.harbours.is_empty():
 		return false
 	for v: float in heights:
 		if v != 0.0:
@@ -169,9 +169,48 @@ func tiles_in(area: Rect2) -> Array:
 	return out
 
 
+## Tiles whose ground or water differs from [param old]; all if the grids do not match.
+func tiles_unlike(old: HeightField) -> Array:
+	var n := tile_count()
+	var same := old.cols == cols and old.rows == rows and old.origin == origin and old.cell == cell
+	same = same and waters.harbours.encode() == old.waters.harbours.encode()
+	var ground := heights != old.heights or water != old.water or soil != old.soil
+	var wet := waters.boxes_unlike(old.waters)
+	var out: Array = []
+	for z: int in n.y:
+		for x: int in n.x:
+			var t := Vector2i(x, z)
+			var near := tile_rect(t).grow(cell)
+			if (
+				not same
+				or wet.any(func(r: Rect2) -> bool: return r.intersects(near))
+				or (ground and not _tile_like(old, t))
+			):
+				out.append(t)
+	return out
+
+
+## Whether the cells of tile [param t] and one more all around are as in [param old].
+func _tile_like(old: HeightField, t: Vector2i) -> bool:
+	var x0 := maxi(t.x * TILE - 1, 0)
+	var x1 := mini((t.x + 1) * TILE + 1, cols)
+	for z: int in range(maxi(t.y * TILE - 1, 0), mini((t.y + 1) * TILE + 1, rows)):
+		var a := z * cols + x0
+		var b := z * cols + x1
+		if (
+			heights.slice(a, b) != old.heights.slice(a, b)
+			or water.slice(a, b) != old.water.slice(a, b)
+			or soil.slice(a, b) != old.soil.slice(a, b)
+		):
+			return false
+	return true
+
+
 ## Rectangle (cell centers) in which [param old] differs in heights;
 ## size (-1, -1) if equal.
 func diff_box(old: PackedFloat32Array) -> Rect2:
+	if heights == old:
+		return Rect2(Vector2.ZERO, Vector2(-1, -1))
 	var box := Rect2(Vector2.ZERO, Vector2(-1, -1))
 	var first := true
 	for i: int in old.size():

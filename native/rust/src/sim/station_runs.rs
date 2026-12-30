@@ -104,26 +104,34 @@ pub fn settle(sim: &mut TrafficSim, bays: Vec<Bay>) -> Vec<i64> {
         if bay.rule.vehicle.is_empty() || sim.stations.dock(id).is_some() {
             continue;
         }
-        let mut d = Driver::idle(id);
-        d.factor = super::crowd_traits::driver(id).desire;
-        d.length = super::stations::length_of(&bay.rule.vehicle);
-        if let Some(w) = &bay.way {
-            (d.piece, d.s) = (w.lane, w.join);
-        }
-        sim.push_car(d, Follow::default());
-        sim.stations.docks.push(Dock {
-            id,
-            bay: b,
-            phase: Phase::Parked,
-            u: 0.0,
-            v: 0.0,
-            waited: 0.0,
-        });
-        let i = sim.drivers.len() - 1;
-        show(sim, i, sim.stations.docks.len() - 1);
+        park(sim, b);
         out.push(id);
     }
     out
+}
+
+/// Puts the car of bay `b` into it as the last one of the traffic; it must not be there yet.
+pub fn park(sim: &mut TrafficSim, b: usize) {
+    let bay = &sim.stations.bays[b];
+    let id = FIRST_ID + b as i64;
+    let mut d = Driver::idle(id);
+    d.factor = super::crowd_traits::driver(id).desire;
+    d.length = super::stations::length_of(&bay.rule.vehicle);
+    if let Some(w) = &bay.way {
+        (d.piece, d.s) = (w.lane, w.join);
+    }
+    sim.push_car(d, Follow::default());
+    sim.stations.docks.retain(|k| k.id != id);
+    sim.stations.docks.push(Dock {
+        id,
+        bay: b,
+        phase: Phase::Parked,
+        u: 0.0,
+        v: 0.0,
+        waited: 0.0,
+    });
+    let i = sim.drivers.len() - 1;
+    show(sim, i, sim.stations.docks.len() - 1);
 }
 
 /// Nearest car of `unit` to `at` that is free to go (index into the drivers).

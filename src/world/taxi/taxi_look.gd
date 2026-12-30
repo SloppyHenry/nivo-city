@@ -94,12 +94,14 @@ static func roof_y(car: Node3D) -> float:
 
 
 ## Poses [param car] at [param at] facing [param yaw] on the road surface (flat without one).
-static func place(car: Node3D, road: RoadHeight, at: Vector2, yaw: float) -> void:
+static func place(
+	car: Node3D, road: RoadHeight, at: Vector2, yaw: float, near: float = INF
+) -> void:
 	car.position = Vector3(at.x, 0.0, at.y)
 	car.rotation = Vector3(0.0, yaw, 0.0)
 	if road == null:
 		return
-	var pose := CarPose.solve(road, at, yaw, INF)
+	var pose := CarPose.solve(road, at, yaw, near)
 	car.position.y = pose.x
 	car.rotation = Vector3(pose.y, yaw, pose.z)
 

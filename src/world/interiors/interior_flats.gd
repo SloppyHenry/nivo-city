@@ -118,7 +118,7 @@ func info_of(flat_address: String) -> Dictionary:
 	return FlatInfo.of(flat_address, houses.get(house, {}), my_id)
 
 
-## Hint at door [d] (outside) or at the apartment door from inside ([d] = {}).
+## Hint at door [d], or at the apartment door from inside ([d] = {}).
 func hint(d: Dictionary) -> Array[String]:
 	var addr := address if d.is_empty() else str(d["adresse"])
 	var unit := addr.get_slice("#", 1)
@@ -129,19 +129,17 @@ func hint(d: Dictionary) -> Array[String]:
 func hint_here(b_site: int, house_id: String, p: Vector3) -> Array[String]:
 	var out: Array[String] = []
 	if is_inside():
-		if at_exit(p):
-			out = hint({})
-		return out
+		return hint({}) if at_exit(p) else out
 	var d := door_at(b_site, house_id, p)
-	if not d.is_empty():
+	if not d.is_empty() and not d.get("offen", false):  # [HouseHome] has a prompt of its own
 		out = hint(d)
 	return out
 
 
 ## Keys F (interact), E and R at a door of [b_site] or at the exit; true if handled.
 func input(event: InputEvent, b_site: int, house_id: String, body: Node3D) -> bool:
-	var k := event as InputEventKey
 	var code := "F" if event.is_action_pressed("interact") else ""
+	var k := event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.physical_keycode in [KEY_E, KEY_R]:
 		code = "E" if k.physical_keycode == KEY_E else "R"
 	if code.is_empty():
@@ -172,7 +170,7 @@ func key(code: String, d: Dictionary, body: Node3D) -> bool:
 			if d.is_empty():
 				leave(body)
 				return true
-			if FlatInfo.can_enter(info):
+			if FlatInfo.can_enter(info) and not d.get("offen", false):
 				enter(d, body)
 				return true
 		"E":
@@ -268,30 +266,29 @@ func leave(body: Node3D) -> void:
 	busy = false
 
 
-## Number plates on the current floor in the colour of their owner: on the leaves of an
-## authored tower, on leaves of their own in a generated building.
+## Number plates on the current floor in the colour of their owner: on the leaves of the
+## model, on leaves of their own where it has none (generated buildings).
 func _decorate(r: InteriorRoom, house_id: String, doors: Array[Dictionary]) -> void:
-	var generated := r.model is InteriorGeneratedModel
+	var own := doors.any(func(d: Dictionary) -> bool: return not d.has("blatt"))
 	var holder_name := "Wohnungstueren%d" % r.current_floor
-	if generated and r.has_node(holder_name):
-		return
-	var holder := Node3D.new() if generated else null
+	var holder: Node3D = null
+	if own and not r.has_node(holder_name):
+		for n: Node in r.find_children("Wohnungstueren*", "", false, false):
+			n.queue_free()
+		holder = Node3D.new()
+		holder.name = holder_name
+		r.add_child(holder)
 	for d: Dictionary in doors:
 		var label := "%d.%d" % [r.current_floor, int(d["nr"])]
 		var addr := FlatDoors.address(house_id, r.current_floor, int(d["nr"]))
 		var plate := FlatInfo.plate(houses.get(house_id, {}), addr, my_id)
-		if generated:
+		if d.has("blatt"):
+			var leaf := InteriorLeaves.unit_leaf(r, int(d["nr"])) as InteriorLeaf
+			if leaf != null:
+				leaf.set_plate(plate)
+		elif holder != null:
 			var pos: Vector3 = d["pos"] + Vector3(0, r.floor_y(r.current_floor) - 0.05, 0)
 			holder.add_child(FlatDoors.hall_leaf(pos, d["rein"], label, plate))
-			continue
-		var leaf := InteriorLeaves.unit_leaf(r, int(d["nr"])) as InteriorLeaf
-		if leaf != null:
-			leaf.set_plate(plate)
-	if generated:
-		for n: Node in r.find_children("Wohnungstueren*", "", false, false):
-			n.queue_free()
-		holder.name = holder_name
-		r.add_child(holder)
 
 
 func _fade_to(alpha: float) -> void:

@@ -4,8 +4,6 @@ extends RefCounted
 ## wall/floor surface overrides, furniture GLBs (without `_fern` LODs), color variants,
 ## collision boxes for solid floor items, and lookup for the wall editor trigger.
 
-const DIR_NEW := "res://assets/models/innen/wohnungsmoebel/%s.glb"
-const DIR_OLD := "res://assets/models/innen/moebel/%s.glb"
 const ZONES_PATH := "res://resources/interiors/farbzonen.json"
 const WALL_CUT_SHADER := preload("res://src/world/interiors/home_wall_cut.gdshader")
 const CUSTOM_WALL_THICK := 0.16
@@ -66,6 +64,8 @@ const BUILT: Array[String] = [
 	"typ", "wand", "boden", "decke", "flaechen", "moebel", "waende", "abriss"
 ]
 
+## Only the pieces: walls, floors and lights belong to the house ([HouseHome]).
+var pieces_only := false
 ## The editor moved nodes since the last build: the next state builds anew.
 var edited := false
 ## The light switch beside the entrance, null in bought apartments.
@@ -85,7 +85,8 @@ func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void
 		return
 	_state = state.duplicate(true)
 	_ensure_defs()
-	_apply_surfaces(room, str(state.get("wand", "")), str(state.get("boden", "")))
+	if not pieces_only:
+		_apply_surfaces(room, str(state.get("wand", "")), str(state.get("boden", "")))
 	_clear_holder()
 	_holder = Node3D.new()
 	_holder.name = "Einrichtung"
@@ -106,6 +107,8 @@ func apply(room: InteriorRoom, state: Dictionary, parent: Node3D = null) -> void
 		door_switch = HomeLights.hang_switch(room, state, _holder)
 	(parent if parent != null else room.floor_node()).add_child(_holder)
 	_put_goods(room)
+	if pieces_only:
+		return
 	HomeAreas.dress(room, state, _holder.get_parent() as Node3D)
 	var shift := parent.position if parent != null else Vector3.ZERO
 	_apply_cutouts(room, state.get("abriss", []) as Array, state.get("waende", []) as Array, shift)
@@ -213,7 +216,7 @@ static func instantiate_piece(teil: String, farbe: String = "standard") -> Node3
 	if farbe != "standard" and not farbe.is_empty():
 		_apply_color(node, teil, farbe)
 	HomeSurfaceLook.weave(node, teil)
-	return node
+	return HomePieceModel.centred(node, teil)
 
 
 ## Drops the far meshes of a model and tunes its lights and neon.
@@ -237,7 +240,7 @@ func _spawn_piece(d: Dictionary, body: StaticBody3D) -> void:
 	_holder.add_child(node)
 	piece_nodes[uid] = node
 	_add_collision(d, body)
-	if teil.contains("spiegel"):
+	if teil.contains("spiegel") and not teil.contains("leuchte"):
 		HomeMirror.attach(_holder, d, _defs.get(teil, {}))
 
 
@@ -610,9 +613,7 @@ static func _wall_cut_mat(preset_id: String, role: String) -> ShaderMaterial:
 
 static func _scene_of(teil: String) -> PackedScene:
 	if not _scenes.has(teil):
-		var p_new := DIR_NEW % teil
-		var p_old := DIR_OLD % teil
-		var path := p_new if ResourceLoader.exists(p_new) else p_old
+		var path := HomePieceModel.path(teil)
 		_scenes[teil] = load(path) if ResourceLoader.exists(path) else null
 	return _scenes[teil] as PackedScene
 
@@ -666,7 +667,7 @@ static func _apply_color(root: Node, teil: String, farbe: String) -> void:
 			var base := mi.get_active_material(s) as StandardMaterial3D
 			if base == null:
 				continue
-			var mname := base.resource_name
+			var mname := TintedTile.plain_name(base)
 			if not neo_str.is_empty() and neo_mats.has(mname):
 				var copy := base.duplicate() as StandardMaterial3D
 				var c := Color.from_string(neo_str, NeonPalette.NEON_CYAN)
@@ -675,7 +676,8 @@ static func _apply_color(root: Node, teil: String, farbe: String) -> void:
 				mi.set_surface_override_material(s, copy)
 			elif not alb_str.is_empty() and alb_mats.has(mname):
 				var copy := base.duplicate() as StandardMaterial3D
-				copy.albedo_color = Color.from_string(alb_str, base.albedo_color)
+				var c := Color.from_string(alb_str, TintedTile.color_of(base))
+				copy.albedo_color = TintedTile.albedo_for(base, c)
 				mi.set_surface_override_material(s, copy)
 
 
@@ -700,7 +702,8 @@ static func _tint_node(root: Node, tint: Color) -> void:
 			if base == null or base.emission_enabled:
 				continue
 			var copy := base.duplicate() as StandardMaterial3D
-			copy.albedo_color = base.albedo_color.lerp(tint, 0.55)
+			var c := TintedTile.color_of(base).lerp(tint, 0.55)
+			copy.albedo_color = TintedTile.albedo_for(base, c)
 			mi.set_surface_override_material(s, copy)
 
 

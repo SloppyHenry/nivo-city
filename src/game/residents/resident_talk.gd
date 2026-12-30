@@ -55,11 +55,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or k.physical_keycode != KEY_G or _near < 0:
 		return
+	var who := key_of(_near)
+	if who.is_empty():
+		return
 	get_viewport().set_input_as_handled()
-	var key := "bew:%d" % _near
 	client.request(
-		func(id: int, player: String) -> Dictionary: return ResidentMessage.ask(id, player, key)
+		func(id: int, player: String) -> Dictionary: return ResidentMessage.ask(id, player, who)
 	)
+
+
+## Key of the resident close to the player; "" without one.
+func key() -> String:
+	return key_of(nearest())
+
+
+## Key (`bew:<id>`) of the citizen at list index [param index]; "" if invalid.
+func key_of(index: int) -> String:
+	if index < 0 or life == null or life.citizens == null:
+		return ""
+	var list := life.citizens.citizens
+	if index >= list.size() or not is_instance_valid(list[index]):
+		return ""
+	var c := list[index]
+	var id := c.brain.walker_id if c.brain != null else index
+	return "bew:%d" % id
 
 
 ## Index of the figure nearest to the player on foot within [constant REACH]; -1 if none.

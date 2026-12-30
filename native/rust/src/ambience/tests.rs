@@ -41,6 +41,7 @@ fn names_map_to_kinds() {
     assert_eq!(Kind::from_name("BAHNHOFSVIERTEL"), Kind::Downtown);
     assert_eq!(Kind::from_name("KULTURMEILE"), Kind::Culture);
     assert_eq!(Kind::from_name("INDUSTRIE_OST"), Kind::Industry);
+    assert_eq!(Kind::from_name("FLUGHAFEN"), Kind::Industry);
     assert_eq!(Kind::from_name("STADTPARK"), Kind::Park);
     assert_eq!(Kind::from_name("VELAHAFEN"), Kind::Harbor);
     assert_eq!(Kind::from_name("SLUMS"), Kind::Residential);

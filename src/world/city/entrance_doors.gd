@@ -16,11 +16,11 @@ const SPEED := 2.5
 ## Leaves slide this share of their width.
 const SLIDE_SHARE := 0.95
 const HANDLE := "_griff_"
+## Leaves of plain glass (cinema): one looks through them, they do not glow.
+const GLASS_DOOR := "_eingang_"
 const REVOLVING := "_drehtuer"
 ## Extra of a gate leaf: opens upwards by this much (m).
 const UP_KEY := "hochfahren_m"
-
-static var _parts: Dictionary = {}
 
 ## true while every leaf is shut and nobody stands near one ([DoorWatch]).
 var idle := true
@@ -44,6 +44,10 @@ func add_for(key: String, xfs: Array[Transform3D]) -> void:
 			var mi := MeshInstance3D.new()
 			mi.mesh = part["mesh"]
 			mi.visibility_range_end = SHOW_M
+			if part.has("style"):
+				mi.material_override = DoorLeaf.material(part["style"], xf.origin)
+			elif str(part["name"]).contains(GLASS_DOOR):
+				InteriorLook.apply(mi)
 			mi.transform = xf * (part["xf"] as Transform3D)
 			add_child(mi)
 			var center: Vector3 = xf * (part["center"] as Vector3)
@@ -77,15 +81,12 @@ static func _ease(t: float) -> float:
 
 ## Leaves of model [key]: [{mesh, xf, center, slide}] in model space; empty without leaves.
 static func parts(key: String) -> Array:
-	if not _parts.has(key):
-		_parts[key] = _load(key)
-	return _parts[key]
+	return BuildingAssets.part(key, "leaves", [])
 
 
-static func _load(key: String) -> Array:
-	var out: Array = []
-	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
-	var entrances := BuildingAssets.entrances(key)
+## The leaves below [param root] of model [param key], kept in [member BuildingMeshCache.leaves].
+static func read(root: Node3D, key: String, entrances: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var suffixes := BuildingEntrances.door_suffixes(entrances)
 	suffixes.append_array(BuildingAssets.LEAVES)
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
@@ -97,6 +98,7 @@ static func _load(key: String) -> Array:
 		while n != root:
 			xf = (n as Node3D).transform * xf
 			n = n.get_parent()
+		xf.origin.y += BuildingEntrances.lift(root)
 		var box: AABB = xf * mi.mesh.get_aabb()
 		var center := box.get_center()
 		var part := {"mesh": mi.mesh, "xf": xf, "center": center, "name": String(mi.name)}
@@ -104,7 +106,7 @@ static func _load(key: String) -> Array:
 		part["slide"] = Vector3.UP * up if up > 0.0 else _slide(box, entrances)
 		out.append(part)
 	_carry_handles(out)
-	root.free()
+	DoorLeaf.dress(out, key, entrances)
 	return out
 
 

@@ -1,7 +1,7 @@
 class_name TrafficVoices
 extends Node3D
-## Spatial sound of the AI cars: a few 3D voices with the electric drive hum of the player
-## car follow the nearest moving cars. Which car gets a voice decides Rust
+## Spatial sound of the AI cars: a few 3D voices with rolling tyres and a trace of electric hum
+## follow the nearest moving cars. Which car gets a voice decides Rust
 ## ([code]AmbienceNative.voices[/code]); here the voices only follow their car and set pitch
 ## and level from its speed.
 
@@ -11,12 +11,12 @@ const VOICES := 4
 ## Cars farther than this (m) get no voice.
 const REACH := 45.0
 const INTERVAL := 0.25
-## Hum by speed like the player car ([PlayerCar]), a little quieter: pitch and level.
+## Pitch and level by speed.
 const PITCH_MIN := 0.6
 const PITCH_GAIN := 2.0
 const VOICE_DB := -8.0
 const IDLE_DB := -24.0
-## Speed (m/s) at which the hum reaches its full level.
+## Speed (m/s) at which a car reaches its full level.
 const FULL_SPEED := 12.0
 const UNIT_SIZE := 6.0
 
@@ -77,7 +77,8 @@ func _process(delta: float) -> void:
 		p.pitch_scale = PITCH_MIN + PITCH_GAIN * ratio * 0.5
 		p.volume_db = lerpf(IDLE_DB, VOICE_DB, ratio)
 		if not p.playing:
-			p.play()
+			# Somewhere in the loop, so that cars side by side don't sound as one.
+			p.play(randf() * p.stream.get_length())
 
 
 ## Which car each voice follows (Rust); a voice that changes car starts anew.

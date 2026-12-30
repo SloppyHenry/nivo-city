@@ -1,9 +1,9 @@
 class_name CarSound
 extends Node
-## Sound of a driven car, made sample by sample in Rust ([code]CarSoundNative[/code]): the
-## engine (firing pulses through a virtual gearbox) or the electric whine, tyres rolling,
-## wind, brakes and skidding. Phases and control values glide, so nothing clicks and
-## nothing loops. Without the Rust library the old engine loop plays, pitched by speed.
+## Sound of a driven car, made sample by sample in Rust ([code]CarSoundNative[/code]): tyres on
+## the road, wind, and the low hum of the electric motor that swells with the throttle, brakes
+## and sliding. Phases and control values glide, so nothing clicks and nothing loops. Without
+## the Rust library the loop of the AI cars plays, pitched by speed.
 
 const NATIVE := &"CarSoundNative"
 ## Sample rate of the generator (Hz) and how much sound is buffered ahead (s).
@@ -55,7 +55,7 @@ func drive(
 		var skid := feel[0] if feel.size() > 3 else 0.0
 		var spin := feel[1] if feel.size() > 3 else 0.0
 		var air := feel.size() > 3 and feel[3] > 0.5
-		_native.call(&"drive", speed, top, gas, braking, skid, spin, air)
+		_native.call(&"drive", speed, gas, braking, skid, spin, air)
 		return
 	if player == null:
 		return

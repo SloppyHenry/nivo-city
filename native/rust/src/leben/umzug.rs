@@ -3,10 +3,12 @@
 //! A home is stored under the id of its house (`group/model@x,z`), which holds the model and
 //! the rounded place. A house that was shifted, replaced or taken away leaves an id behind
 //! that no building carries any more. When a world or save is loaded, every such home gets a
-//! house of today: first the same model close by (the house only moved), otherwise the
-//! nearest one with room. Assigned homes keep everything but the id; bought apartments also
-//! keep their tenant and, through `Eigentum::wert`, price and rent. Nothing is ever deleted:
-//! without a fitting house the entry stays as it is and the log says so.
+//! house of today: first the same model close by (the house only moved) or in the quarter,
+//! otherwise the nearest one with room. Assigned homes keep everything but the id; bought apartments also
+//! keep their tenant and, through `Eigentum::wert`, price and rent. An apartment that a rebuilt
+//! house no longer has while no other one is free is paid back in full (`abloesung.rs`).
+//! Nothing else is ever deleted: without a fitting house the entry stays as it is and the log
+//! says so.
 //!
 //! Homes in a house that holds no apartments any more (`interior/nutzung.rs`: hotels, the
 //! hospital, ...) move the same way, although the house itself still stands.
@@ -18,15 +20,20 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 use serde_json::{Value, json};
 
+use super::abloesung;
 use super::einpassen;
 use super::einrichtung::Wohnungen;
 use super::wohnen::{self, Haus};
 use super::{Leben, wohnung_raum};
+use crate::hausart::standort::stamm;
 use crate::interior::nutzung;
 use crate::interior::wohnung::{self, Adresse, Stil};
 
 /// A house of the same model this close to the old place is the same house, only moved (m).
 const NAH: f64 = 25.0;
+/// So far (m) a vanished house looks for one of its model: within the quarter a home keeps its
+/// floor, its door and all its furniture in another house of the same kind.
+const VIERTEL: f64 = 250.0;
 /// Extra way a house of another kind counts as farther (m).
 const ANDERE_ART: f64 = 300.0;
 
@@ -65,7 +72,11 @@ pub struct Folge {
     pub gekauft: usize,
     /// Where to put the player: a house id (its door), `strasse` or "" (stays).
     pub ort: String,
-    /// Money back for what fits neither the new home nor the storage.
+    /// Bought apartments that no longer exist and were paid back, and how many pieces of
+    /// furniture went into the storage.
+    pub abgeloest: usize,
+    pub eingelagert: usize,
+    /// Money back for what fits neither the new home nor the storage, and for those apartments.
     pub erstattung: i64,
 }
 
@@ -117,7 +128,13 @@ pub fn aus_json(v: &Value, jetzt: i64) -> Value {
         .collect();
     let mut w = super::einrichtung::lesen(&v["wohnungen"]);
     let haeuser = wohnen::haeuser(&v["haeuser"]);
-    let b = umziehen(&mut spieler, &mut w, &haeuser, &gebaeude(&v["gebaeude"]));
+    let b = umziehen(
+        &mut spieler,
+        &mut w,
+        &haeuser,
+        &gebaeude(&v["gebaeude"]),
+        jetzt,
+    );
     let folgen: serde_json::Map<String, Value> = b
         .folgen
         .iter()
@@ -145,8 +162,8 @@ fn abstand(id: &str, x: f64, z: f64) -> f64 {
     teile(id).map_or(f64::INFINITY, |(_, ax, az)| (ax - x).hypot(az - z))
 }
 
-/// Pairs vanished houses with houses of the same model close by, nearest pairs first; every
-/// house is used once, `bewohnt` ones (known before under the same id) not at all.
+/// Pairs vanished houses with houses of the same model in the quarter, nearest pairs first, so
+/// that a house that only moved a little always finds itself; every house is used once, `bewohnt` ones (known before under the same id) not at all.
 fn verschobene<'a>(
     weg: &BTreeSet<String>,
     heute: impl Iterator<Item = (&'a str, f64, f64)>,
@@ -154,10 +171,13 @@ fn verschobene<'a>(
 ) -> BTreeMap<String, String> {
     let mut paare = Vec::new();
     for (id, x, z) in heute.filter(|h| !bewohnt.contains(h.0)) {
-        let modell = teile(id).map(|t| t.0);
-        for alt in weg.iter().filter(|a| teile(a).map(|t| t.0) == modell) {
+        let modell = teile(id).map(|t| stamm(t.0));
+        for alt in weg
+            .iter()
+            .filter(|a| teile(a).map(|t| stamm(t.0)) == modell)
+        {
             let d = abstand(alt, x, z);
-            if d <= NAH {
+            if d <= VIERTEL {
                 paare.push((d, alt, id));
             }
         }
@@ -173,19 +193,20 @@ fn verschobene<'a>(
     out
 }
 
-/// Brings all homes of `spieler` to the houses of today.
+/// Brings all homes of `spieler` to the houses of today; `jetzt`: rent counts up to then.
 pub fn umziehen(
     spieler: &mut BTreeMap<String, Akte>,
     w: &mut Wohnungen,
     haeuser: &[Haus],
     gebaeude: &[Gebaeude],
+    jetzt: i64,
 ) -> Bericht {
     let mut b = Bericht::default();
     if !haeuser.is_empty() {
         heime(spieler, w, haeuser, &mut b);
     }
     if !gebaeude.is_empty() {
-        gekaufte(spieler, w, gebaeude, &mut b);
+        gekaufte(spieler, w, gebaeude, jetzt, &mut b);
     }
     orte(spieler, haeuser, gebaeude, &mut b);
     b.folgen.retain(|_, f| *f != Folge::default());
@@ -237,7 +258,7 @@ fn heime(
         wohnen::umschreiben(leben, h);
         let f = b.folgen.entry(id.clone()).or_default();
         f.heim = h.id.clone();
-        f.verschoben = gleich.is_some();
+        f.verschoben = gleich.is_some_and(|h| abstand(&alt, h.x, h.z) <= NAH);
         f.erstattung += einpassen::neues_modell(w, &id, &h.raum);
     }
 }
@@ -291,6 +312,7 @@ fn gekaufte(
     spieler: &mut BTreeMap<String, Akte>,
     w: &mut Wohnungen,
     gebaeude: &[Gebaeude],
+    jetzt: i64,
     b: &mut Bericht,
 ) {
     let kennung: BTreeMap<&str, &Gebaeude> = gebaeude.iter().map(|g| (g.id.as_str(), g)).collect();
@@ -333,6 +355,22 @@ fn gekaufte(
             .or_else(|| naechste_einheit(gebaeude, &alt, &frei));
         let von = alt.text();
         let Some(ziel) = ziel else {
+            // The house stands, only this apartment is gone for good.
+            let umgebaut = (kennung.get(gleich.as_str()))
+                .is_some_and(|g| !g.zaehlung.is_empty() && nutzung::hat_wohnungen(&g.id));
+            let leben = &mut spieler.get_mut(&id).expect("known player").leben;
+            if let Some(a) = umgebaut
+                .then(|| abloesung::abloesen(leben, w, &id, &von, jetzt))
+                .flatten()
+            {
+                b.log
+                    .push(format!("{id}: Eigentum {von} abgelöst, {} CR", a.geld));
+                let f = b.folgen.entry(id).or_default();
+                f.abgeloest += 1;
+                f.eingelagert += a.moebel;
+                f.erstattung += a.geld;
+                continue;
+            }
             b.log.push(format!(
                 "FEHLER {id}: keine freie Wohnung für {von}, sie bleibt eingetragen"
             ));
@@ -345,31 +383,45 @@ fn gekaufte(
         super::eigentum::umschreiben(leben, &von, &neu);
         // The furnishing keeps the old plan until its owner walks in (`einpassen.rs`): only
         // the game knows how big the new apartment is built.
+        let nach = wohnung_raum::schluessel(&id, &neu);
+        for (n, (ebene, _)) in super::hausraeume::ebenen(&von).iter().enumerate().skip(1) {
+            if let Some(s) = w.eintraege.remove(&wohnung_raum::schluessel(&id, ebene)) {
+                w.eintraege.insert(format!("{nach}+{n}"), s);
+            }
+        }
         if let Some(stand) = w.eintraege.remove(&wohnung_raum::schluessel(&id, &von)) {
-            w.eintraege
-                .insert(wohnung_raum::schluessel(&id, &neu), stand);
+            w.eintraege.insert(nach, stand);
         }
         b.folgen.entry(id).or_default().gekauft += 1;
     }
 }
 
-/// The free unit most like `alt` in the nearest building that has one.
+/// The free unit most like `alt` in the nearest building that has one; an apartment goes to a
+/// building of its model in the quarter first, even if others have moved in there.
 fn naechste_einheit(
     gebaeude: &[Gebaeude],
     alt: &Adresse,
     frei: &dyn Fn(&str) -> bool,
 ) -> Option<Adresse> {
     let stil = |id: &str| Stil::von_gruppe(gruppe(id));
-    let mut reihe: Vec<(f64, &Gebaeude)> = gebaeude
+    let modell = |id: &str| teile(id).map(|t| t.0.to_string());
+    let eigenes = modell(&alt.haus);
+    let mut reihe: Vec<(bool, f64, &Gebaeude)> = gebaeude
         .iter()
         .map(|g| {
             let gleich = stil(&g.id) == stil(&alt.haus);
             let art = if gleich { 0.0 } else { ANDERE_ART };
-            (abstand(&alt.haus, g.x, g.z) + art, g)
+            let d = abstand(&alt.haus, g.x, g.z);
+            let anders = alt.ganz() || d > VIERTEL || modell(&g.id) != eigenes;
+            (anders, d + art, g)
         })
         .collect();
-    reihe.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
-    reihe.iter().find_map(|(_, g)| einheit(g, alt, frei))
+    reihe.sort_by(|a, b| {
+        (a.0.cmp(&b.0))
+            .then(a.1.total_cmp(&b.1))
+            .then(a.2.id.cmp(&b.2.id))
+    });
+    reihe.iter().find_map(|(_, _, g)| einheit(g, alt, frei))
 }
 
 /// Players inside a home that moved go to its new door, those inside a building that is gone

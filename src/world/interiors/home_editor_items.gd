@@ -206,4 +206,7 @@ static func tool_name(id: StringName) -> String:
 
 
 static func room_label(typ: String) -> String:
+	if typ.contains("+"):  # a storey of a house with rooms of its own
+		var storey := typ.get_slice("+", 1)
+		return "Erdgeschoss" if storey == "0" else storey + ". Stock"
 	return str(ROOM_LABELS.get(typ, "Wohnung"))

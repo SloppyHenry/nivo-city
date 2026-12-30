@@ -170,13 +170,18 @@ func test_furnished_homes_survive_the_save() -> void:
 	other.free()
 
 
+## Both hosts share one standing clock: the radio plays on with the wall clock, so a second
+## passing between the two snapshots would tell them apart.
 func test_host_snapshot_roundtrip() -> void:
+	var clock := func() -> int: return 1_800_000_000
 	var host := GameHost.new()
+	host.server_core().wall_clock = clock
 	host.restore({"geld": {"bar": 512, "konto": 4}, "uhr": {"sekunden": 321.0}})
 	var data := _sample()
 	data.merge(host.snapshot(), true)
 	assert_true(SaveGame.write(SaveGame.QUICK, data))
 	var other := GameHost.new()
+	other.server_core().wall_clock = clock
 	other.restore(SaveGame.read(SaveGame.QUICK))
 	assert_eq(other.snapshot(), host.snapshot())
 	host.free()

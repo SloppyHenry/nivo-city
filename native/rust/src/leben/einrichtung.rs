@@ -10,11 +10,13 @@ use serde_json::Value;
 
 use super::einrichtung_auf as auf;
 use super::einrichtung_buchung::{self as buchung, Buchung};
+use super::einrichtung_decke as decke;
 use super::einrichtung_flaechen as flaechen;
 use super::einrichtung_lager as el;
 use super::einrichtung_motiv as motiv;
 use super::moebel_katalog::{self as kat, BODEN_Y, FARBEN, MoebelDef, RaumSpec, VERKAUF_PROZENT};
 use super::moebel_lager::{self as lager, Lager};
+use super::wohnung_raum::Sperren;
 
 pub const MAX_MOEBEL: usize = 80;
 pub const MAX_WAENDE: usize = 40;
@@ -26,6 +28,7 @@ pub const ABRISS_PREIS: i64 = 10;
 const TUER_FREI_HALB: f64 = 0.75;
 const TUER_FREI_TIEFE: f64 = 1.3;
 const EPS: f64 = 0.04;
+const WAENDE_DES_HAUSES: &str = "Die Wände gehören hier zum Haus";
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct WandSegment {
@@ -127,6 +130,10 @@ pub struct Wohnungen {
     pub vorlagen: BTreeMap<String, Vec<super::einrichtung_vorlage::Vorlage>>,
     /// Daily offer pieces each player bought today (`einrichtung_sammeln.rs`).
     pub tageskauf: BTreeMap<String, super::einrichtung_sammeln::Tageskauf>,
+    /// `player|house` → what the new rooms of a house sent into the storage, until the owner
+    /// walks in (`hausraeume.rs`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub umstellung: BTreeMap<String, super::hausraeume::Umstellung>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -212,7 +219,7 @@ pub fn standard_stand(typ: &str) -> WohnungStand {
 fn leerer_stand(typ: &str) -> WohnungStand {
     WohnungStand {
         typ: typ.to_string(),
-        masse: super::umbau::STAND_MASSE,
+        masse: super::umbau::masse_fuer(typ),
         wand: "wand_spilunke".to_string(),
         boden: "boden_spilunke".to_string(),
         decke: flaechen::DECKE.to_string(),
@@ -246,6 +253,7 @@ pub fn lesen(raw: &Value) -> Wohnungen {
     let mut out = Wohnungen {
         vorlagen: super::einrichtung_vorlage::lesen(raw.get("vorlagen")),
         tageskauf: super::einrichtung_sammeln::lesen(raw.get("tageskauf")),
+        umstellung: lesen_umstellung(raw.get("umstellung")),
         ..Wohnungen::default()
     };
     for (owner, val) in raw
@@ -286,9 +294,24 @@ pub fn lesen(raw: &Value) -> Wohnungen {
             out.eintraege.insert(owner.clone(), stand);
         }
     }
+    super::hausraeume::umstellen(&mut out);
     super::umbau::umrechnen(&mut out);
     super::einrichtung_richtung::richten(&mut out);
+    super::einrichtung_decke::aufhaengen(&mut out);
     out
+}
+
+fn lesen_umstellung(v: Option<&Value>) -> BTreeMap<String, super::hausraeume::Umstellung> {
+    let eins = |u: &Value| super::hausraeume::Umstellung {
+        moebel: as_u64(u.get("moebel")).unwrap_or(0) as usize,
+        geld: as_i64(u.get("geld")).unwrap_or(0).max(0),
+    };
+    v.and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| k.len() <= 200)
+        .map(|(k, u)| (k.clone(), eins(u)))
+        .collect()
 }
 
 fn lesen_stand(v: &Value) -> Option<WohnungStand> {
@@ -518,7 +541,8 @@ pub fn anwenden(
             let neu = super::einrichtung_ziele::neue(stand, &mut schon);
             for z in &neu {
                 if let Some(t) = z.get("stueck").and_then(Value::as_str) {
-                    lager::legen(&mut l, t, "standard", 1);
+                    // A reward is never lost, even if the storage is full.
+                    lager::einlagern_vom_umzug(&mut l, t, "standard", 1);
                 }
             }
             if !schon.is_empty() {
@@ -603,7 +627,7 @@ fn anwenden_mit(
         }
         _ => return Err("Unbekannte Einrichtungs-Aktion"),
     };
-    if let Some(e) = hindernis(stand, &vorher) {
+    if let Some(e) = hindernis(stand, &vorher, art) {
         *stand = vorher;
         return Err(e);
     }
@@ -623,24 +647,25 @@ fn anwenden_mit(
     Ok((stand.clone(), kosten, erstattung))
 }
 
-/// Pieces must stay clear of inner walls, built-in units and windows (bought apartments).
-fn hindernis(stand: &WohnungStand, vorher: &WohnungStand) -> Option<&'static str> {
-    let rects = super::wohnung_raum::hindernisse(&stand.typ);
-    let im_weg = !rects.is_empty() && stand.moebel.iter().any(|m| in_wand(&rects, m));
-    if im_weg {
+/// Pieces must stay clear of inner walls, built-in units and windows. Taking back a sale puts a
+/// piece where it was, wall or not.
+fn hindernis(stand: &WohnungStand, vorher: &WohnungStand, art: &str) -> Option<&'static str> {
+    if art != "zuruecknehmen" && super::wohnung_waende::neu_in_wand(vorher, stand) {
         return Some("Dort steht eine Wand");
     }
     super::einrichtung_fenster::neu_verdeckt(vorher, stand).then_some("Dort ist ein Fenster")
 }
 
-/// Whether floor piece `m` overlaps one of the floor rectangles `rects`.
-pub(super) fn in_wand(rects: &[[f64; 4]], m: &Stueck) -> bool {
+/// Whether `m` (on the floor or at the ceiling) overlaps something of the room itself.
+pub(super) fn in_wand(sperren: &Sperren, m: &Stueck) -> bool {
     let Some(def) = kat::moebel_by_id(&m.teil) else {
         return false;
     };
-    if def.montage != "boden" || !m.auf.is_empty() {
-        return false;
-    }
+    let rects = match def.montage.as_str() {
+        "boden" if m.auf.is_empty() => &sperren.boden,
+        decke::DECKE => &sperren.decke,
+        _ => return false,
+    };
     let (hx, hz) = half_size(def, m.rot);
     rects.iter().any(|r| {
         m.x + hx > r[0] + EPS
@@ -666,6 +691,7 @@ pub(super) fn act_setzen(
     }
     let mut st = build_stueck(format!("m{}", stand.naechste_id), def, a)?;
     auf::hoehe(&mut st, &stand.moebel);
+    decke::hoehe(&mut st, def, spec);
     pruefen(&st, def, spec, &stand.moebel, None)?;
     stand.naechste_id += 1;
     stand.moebel.push(st);
@@ -690,6 +716,7 @@ fn act_bewegen(
     }
     neu.motiv.clone_from(&stand.moebel[idx].motiv);
     auf::hoehe(&mut neu, &stand.moebel);
+    decke::hoehe(&mut neu, def, spec);
     pruefen(&neu, def, spec, &stand.moebel, Some(uid))?;
     let alt = std::mem::replace(&mut stand.moebel[idx], neu.clone());
     auf::mitnehmen(&mut stand.moebel, &alt, &neu);
@@ -721,6 +748,9 @@ pub(super) fn act_wand_bauen(
     a: &Value,
     bar: i64,
 ) -> Result<(i64, i64), &'static str> {
+    if super::hausraeume::ist(&stand.typ) {
+        return Err(WAENDE_DES_HAUSES);
+    }
     if stand.waende.len() >= MAX_WAENDE {
         return Err("Zu viele Innenwände");
     }
@@ -811,6 +841,9 @@ fn act_wand_abreissen(
     a: &Value,
     bar: i64,
 ) -> Result<(i64, i64), &'static str> {
+    if super::hausraeume::ist(&stand.typ) {
+        return Err(WAENDE_DES_HAUSES);
+    }
     if stand.abriss.len() >= MAX_ABRISS {
         return Err("Maximale Abriss-Anzahl erreicht");
     }
@@ -950,6 +983,7 @@ pub fn pruefen(
     {
         return Err("Passt nicht in den Raum");
     }
+    decke::pruefen(st, def, spec, alle, ignore_uid)?;
     if def.montage == "wand" {
         return pruefen_wand(st, def, spec, alle, ignore_uid);
     }

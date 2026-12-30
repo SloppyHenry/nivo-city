@@ -70,6 +70,7 @@ fn neu(jetzt: i64) -> Fahrzeug {
         wh: AKKU_WH,
         abgestellt: false,
         yaw: 0.0,
+        hoehe: None,
     }
 }
 

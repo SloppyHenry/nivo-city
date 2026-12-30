@@ -111,7 +111,7 @@ const PLACES = [ // Villages and small places
   {name:'Grauweiler', r:'O', p:[2900,4400], desc:'Seit dem Reaktorunglück verlassen. Leere Häuser, Spielplatz, stehengebliebene Uhren.', ghost:true},
   {name:'Passhütte', r:'O', p:[2200,-4200], desc:'Raststation am Pass, Tunnelportal nach Norden.'},
   {name:'Felsried', r:'W', p:[-3600,-2700], desc:'Bergdorf am Fuß der Grauzinnen, Almhütten.'},
-  {name:'Birkenau', r:'W', p:[-3300,-850], desc:'Dorf auf der Hochebene am Birkensee, Ackerbau und Pferdezucht.'},
+  {name:'Birkenried', r:'W', p:[-3300,-850], desc:'Dorf auf der Hochebene am Birkensee, Ackerbau und Pferdezucht.'},
   {name:'Fallgrund', r:'W', p:[-1200,-1400], desc:'Kleiner Ort unter dem Wasserfall, Aussichtsplattform, Touristen.'},
   {name:'Steinfurt', r:'W', p:[-1800,3600], desc:'Alte Furt mit Steinbrücke über die Vela, Grenzort zum Ödland.'},
   {name:'Staubkreuz', r:'W', p:[-2650,4000], desc:'Außenposten in der Rostebene: Tankstelle, Schrottplatz, Motel.'},

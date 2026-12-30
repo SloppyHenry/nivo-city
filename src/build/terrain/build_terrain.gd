@@ -214,22 +214,21 @@ func restore() -> void:
 	flush()
 	if _map.terrain == _synced:
 		return
-	_synced = _map.terrain
-	var f := TerrainCodec.decode(_map.terrain) if not _map.terrain.is_empty() else null
-	var old := field.heights.duplicate()
+	var data := _map.terrain
+	var f := TerrainCodec.decode(data, _synced, field) if not data.is_empty() else null
+	_synced = data
+	var old := HeightField.new()
+	old.copy_from(field)
 	if f == null:
 		f = HeightField.create(field.area(), field.cell)
 	field.copy_from(f)
 	follow.active = not _map.terrain.is_empty()
 	heights_changed.emit()
-	var box := field.diff_box(old)
-	var first := box.size == Vector2(-1, -1)
 	field.take_dirty()
-	if first:
-		view.refresh_all()
-		return
-	view.refresh(field.tiles_in(box.grow(field.cell)))
-	_changed(box.grow(field.cell), box.get_center())
+	view.refresh(field.tiles_unlike(old))
+	var box := field.diff_box(old.heights)
+	if box.size != Vector2(-1, -1):
+		_changed(box.grow(field.cell), box.get_center())
 
 
 ## Adapts streets and houses in area [area] to the terrain. Large areas (generator, whole
@@ -247,6 +246,7 @@ func _changed(area: Rect2, near: Vector2) -> void:
 	_houses.cells.lift_area(area.grow(LIFT_REACH))
 	_houses.cells.flush()
 	_follow_roads(area, near, QUICK_CELLS)
+	CityNeon.refresh_scene(view.get_parent() as Node3D)
 	view.hold = false
 	view.refresh(field.take_dirty())
 
@@ -259,7 +259,7 @@ func _follow_roads(area: Rect2, near: Vector2, quick_n: int) -> void:
 	bar.set_warning(warnings)
 
 
-## Large change: tiles and house cells one after another, streets last.
+## Large change: terrain tiles, heights of the houses, their stacks, streets last.
 func _enqueue(area: Rect2) -> void:
 	view.hold = true
 	var n := field.tile_count()
@@ -272,14 +272,13 @@ func _enqueue(area: Rect2) -> void:
 	for cz: int in range(floori(area.position.y / cell), ceili(area.end.y / cell)):
 		for cx: int in range(floori(area.position.x / cell), ceili(area.end.x / cell)):
 			var r := Rect2(Vector2(cx, cz) * cell, Vector2.ONE * cell)
-			queue.add(
-				func() -> void:
-					_houses.cells.lift_area(r)
-					_houses.cells.flush()
-			)
+			queue.add(_houses.cells.lift_area.bind(r))
+	queue.add_while(_houses.cells.flush_next)  # each cell and plant tile once, when all is lifted
+	queue.add_while(func() -> bool: return not _roads.store.is_ready())
 	queue.add(
 		func() -> void:
 			_follow_roads(area, area.get_center(), 0)
+			CityNeon.refresh_scene(view.get_parent() as Node3D)
 			view.hold = false
 	)
 

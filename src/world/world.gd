@@ -12,14 +12,15 @@ const DRIVE_HINT: Array = [
 	["W/S", "Gas"],
 	["A/D", "lenken"],
 	["Leertaste", "Bremse"],
+	["Q/E", "umsehen"],
 	["V", "Innen/Außen"],
-	["E", "aussteigen"]
+	["F", "aussteigen"]
 ]
 const WALK_HINT: Array = [
 	["WASD", "laufen"],
 	["Shift", "rennen"],
 	["Leertaste", "springen"],
-	["E", "einsteigen"],
+	["F", "einsteigen"],
 	["X", "Taxi rufen"],
 	["Maus L/R", "schlagen/schubsen"],
 	["V", "Ich/3. Person"],
@@ -33,7 +34,13 @@ const PAD_DRIVE_HINT: Array = [
 	["View", "Innen/Außen"],
 	["Y", "aussteigen"]
 ]
-const TAXI_HINT: Array = [["V", "Innen/Außen"], ["E/ESC", "aussteigen"]]
+const BOAT_HINT: Array = [
+	["W/S", "Gas"], ["A/D", "lenken"], ["Q/E", "umsehen"], ["V", "Innen/Außen"], ["F", "aussteigen"]
+]
+const PAD_BOAT_HINT: Array = [
+	["RT/LT", "Gas"], ["L-Stick", "lenken"], ["View", "Innen/Außen"], ["Y", "aussteigen"]
+]
+const TAXI_HINT: Array = [["V", "Innen/Außen"], ["F/ESC", "aussteigen"]]
 const PAD_TAXI_HINT: Array = [["View", "Innen/Außen"], ["Y/B", "aussteigen"]]
 const PAD_WALK_HINT: Array = [
 	["L-Stick", "laufen"],
@@ -63,6 +70,13 @@ func _ready() -> void:
 	DistrictAmbience.attach(self)
 
 
+## The next scene shows other houses: the models of this city (gigabytes on a big map) go.
+func _exit_tree() -> void:
+	BuildingAssets.clear_cache()
+	SnowCapQueue.forget()
+	ParkedCarBake.forget()
+
+
 ## Put lamps, traffic lights, furniture and signs onto the finished street network.
 func _build_life() -> void:
 	var scene: Node3D = $PixelViewport/SubViewport/Scene3D
@@ -72,6 +86,7 @@ func _build_life() -> void:
 	life.defer_traffic = true
 	life.build(streets.graph, streets.plan, buildings.placements, streets.lamp_layout)
 	KitLamps.light(life.lamps.budget, buildings.kit)
+	CityNeon.attach(scene, buildings.placements, life.lamps.budget)
 	DensityControl.attach(life)
 
 
@@ -132,6 +147,8 @@ func _on_mode_changed(mode: PlayerModeSwitch.Mode) -> void:
 		texts = [KeyCap.join(DRIVE_HINT), KeyCap.join(PAD_DRIVE_HINT)]
 	elif mode == PlayerModeSwitch.Mode.TAXI:
 		texts = [KeyCap.join(TAXI_HINT), KeyCap.join(PAD_TAXI_HINT)]
+	elif mode == PlayerModeSwitch.Mode.BOOT:
+		texts = [KeyCap.join(BOAT_HINT), KeyCap.join(PAD_BOAT_HINT)]
 	InputHint.attach(_hint, texts[0], texts[1])
 
 

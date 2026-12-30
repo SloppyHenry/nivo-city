@@ -4,13 +4,13 @@ extends RefCounted
 ## build mode recomputes them (seconds), afterwards they come ready-made from `user://cache/`. Only
 ## valid for the unchanged map state at load time.
 
-const KIND := "gelaendestrassen3"
+const KIND := "gelaendestrassen4"
 
 
 ## Key: map content, cache version and terrain of [param map].
 static func key(map: MapData) -> String:
 	var terrain := var_to_bytes(map.terrain).hex_encode().md5_text()
-	return PlanCache.key_for(StreetBuilder.PLAN) + terrain
+	return PlanCache.street_key(StreetBuilder.PLAN) + terrain
 
 
 ## Replaces the cells of [param store] with the stored ones; returns the rebuilt

@@ -58,7 +58,8 @@ func keys() -> PackedStringArray:
 
 
 ## Entry {art, ganz, instanz (special location with fade), stock_start,
-## tueren: [{name, pos: Vector3, richtung: Vector3}], moebel ("", "laden", "lokal"),
+## tueren: [{name, pos: Vector3 (y > 0: on a plinth), richtung: Vector3}], moebel ("", "laden", "lokal"),
+## hof (the outline takes in open ground: at street level only the listed rooms are inside),
 ## erzeugt (interior generated from rect: Rect2 and etagen)}.
 func entry(key: String) -> Dictionary:
 	return _entries.get(key, {})
@@ -92,7 +93,7 @@ static func _normalized(e: Dictionary) -> Dictionary:
 	for d: Dictionary in e["tueren"]:
 		var r: Array = d["richtung"]
 		var dir := Vector3(float(r[0]), 0.0, float(r[1])).normalized()
-		var pos := Vector3(float(d["x"]), 0.0, float(d["z"]))
+		var pos := Vector3(float(d["x"]), float(d.get("y", 0.0)), float(d["z"]))
 		var deep := float(d.get("tiefe", 0.0))
 		doors.append(
 			{"name": str(d.get("name", "tuer")), "pos": pos, "richtung": dir, "tiefe": deep}
@@ -107,6 +108,7 @@ static func _normalized(e: Dictionary) -> Dictionary:
 		"etagen": int(e.get("etagen", 1)),
 		"art": str(e["art"]),
 		"ganz": bool(e.get("ganz", false)),
+		"hof": bool(e.get("hof", false)),
 		"instanz": bool(e.get("instanz", false)),
 		"stock_start": int(e.get("stock_start", 0)),
 		"tueren": doors,

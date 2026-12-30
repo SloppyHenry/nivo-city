@@ -28,6 +28,7 @@ const SIZES: Array = [
 	[1, "Klein · 1,1 × 1,1 km"],
 	[2, "Mittel · 2,1 × 2,1 km"],
 	[3, "Groß · 2,9 × 1,9 km"],
+	[5, "Riesig · 5 × 5 km"],
 ]
 const SEED_HELP := "Zufallszahl für Hügel und Täler: gleicher Seed, gleiche Landschaft."
 

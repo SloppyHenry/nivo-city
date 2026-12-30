@@ -22,6 +22,11 @@ var setback: float = 0.0
 ## Pavement between sidewalk and facade when the building had to move back
 ## from the street (world xz, empty = none).
 var pave: PackedVector2Array = PackedVector2Array()
+## Stands on a street with stored heights: [member transform] has the final height already, the
+## terrain adds nothing ([StoredHeights]).
+var on_profile: bool = false
+## Changes of the map to the shop in this house ([HouseKind]); empty = its standard.
+var shop: Dictionary = {}
 
 
 ## Path to the GLB.

@@ -15,8 +15,10 @@ const RADIUS := 26.0
 const RECENTER_M := 3.0
 ## The additional blades close by are gone at this distance from the camera (m).
 const DENSE_M := 9.0
-## Patches one frame sets on the terrain.
-const BATCH := 700
+## Patches set on the terrain at a time, and how long one frame goes on with it (µs): on slopes
+## and at the water a patch costs several times as much as on level ground.
+const BATCH := 100
+const FRAME_US := 2500
 ## A camera further above the ground (map editor) would see the round edge of the field.
 const HIGH := 16.0
 const MAX_INSTANCES := 3900
@@ -46,6 +48,8 @@ var _middle := Vector2.INF
 ## Ground under the camera (m).
 var _ground_y := 0.0
 var _last_center := Vector2(INF, INF)
+## [member DrawnGround.version] the patches stand on.
+var _ground_version := 0
 var _ready_mesh := false
 ## Home someone is in: no grass within its box.
 var _home := Transform3D.IDENTITY
@@ -134,8 +138,9 @@ func _process(delta: float) -> void:
 		_press.update(delta, _field, get_tree(), Vector3(at.x, _ground_y, at.z), RADIUS)
 	if _middle != Vector2.INF:
 		_advance()
-	elif _last_center.distance_to(center) >= RECENTER_M:
+	elif _last_center.distance_to(center) >= RECENTER_M or _ground_version != DrawnGround.version:
 		_last_center = center
+		_ground_version = DrawnGround.version
 		_middle = center
 		_todo = _field.call(&"tufts", center, RADIUS, MAX_INSTANCES)
 		_done = PackedFloat32Array()
@@ -149,8 +154,10 @@ func _advance() -> void:
 	var sloped := field != null or road.terrain() is ConformedHeight
 	var water := WaterQuery.has_water()
 	if sloped or water:
-		_done.append_array(_settled(_todo.slice(0, BATCH * ROW), water))
-		_todo = _todo.slice(BATCH * ROW)
+		var end := Time.get_ticks_usec() + FRAME_US
+		while not _todo.is_empty() and Time.get_ticks_usec() < end:
+			_done.append_array(_settled(_todo.slice(0, BATCH * ROW), water))
+			_todo = _todo.slice(BATCH * ROW)
 		if not _todo.is_empty():
 			return
 	else:
@@ -164,7 +171,9 @@ func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 	if _home_box.has_volume():
 		rows = outside(rows, _home, _home_box)
 	# The visibility range counts from the middle of this box, so it moves along.
-	var y := road.ground_at(center.x, center.y)
+	var y := DrawnGround.height_at(center.x, center.y)
+	if is_nan(y):
+		y = road.ground_at(center.x, center.y)
 	_ground_y = 0.0 if is_nan(y) else y
 	var middle := Vector3(center.x, _ground_y, center.y)
 	var box := AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
@@ -188,22 +197,32 @@ static func outside(rows: PackedFloat32Array, into: Transform3D, box: AABB) -> P
 	return out
 
 
-## [param rows] lifted onto the terrain, without the tufts in water or reaching into it. On an
-## editor map the ground is the drawn one, with river beds and walls ([WaterQuery] knows it).
+## [param rows] lifted onto the terrain and laid along it ([GrassSlope]), without the tufts in water or
+## on a quay. On an editor map the ground is the drawn one, with cuts and embankments of the streets
+## ([DrawnGround]), river beds and walls ([WaterQuery] knows it).
 func _settled(rows: PackedFloat32Array, water: bool) -> PackedFloat32Array:
+	var laid := GrassSlope.scatter(rows, _field)
+	rows = laid[0]
+	var planes: PackedVector3Array = laid[1]
 	var wet := _water_at(rows) if water else PackedFloat32Array()
 	var drawn := water and road.terrain() is HeightField
+	var port := (road.terrain() as HeightField).waters.harbours if drawn else HarbourBasins.new()
 	var out := PackedFloat32Array()
 	for i: int in rows.size() / ROW:
 		var at := i * SPOTS.size() * WaterQuery.STRIDE
 		if water and _is_wet(wet, at):
 			continue
-		var y := wet[at + 1] if drawn else road.ground_at(rows[i * ROW + 3], rows[i * ROW + 11])
+		if port.paved(Vector2(rows[i * ROW + 3], rows[i * ROW + 11])):
+			continue
+		var y := planes[i].z
+		if is_nan(y):
+			y = wet[at + 1] if drawn else road.ground_at(rows[i * ROW + 3], rows[i * ROW + 11])
 		if is_nan(y) or y < MIN_GROUND_Y:
 			continue
-		var row := rows.slice(i * ROW, (i + 1) * ROW)
-		row[Y_AT] += y
-		out.append_array(row)
+		rows[i * ROW + Y_AT] += y
+		if planes[i].x != 0.0 or planes[i].y != 0.0:
+			GrassSlope.lay(rows, i * ROW, Vector2(planes[i].x, planes[i].y))
+		out.append_array(rows.slice(i * ROW, (i + 1) * ROW))
 	return out
 
 

@@ -49,11 +49,20 @@ static func stand(core: ServerCore, player: PlayerRecord) -> Dictionary:
 		rest = other
 	player.music_due_ms = now_ms(core) + rest if rest > 0 else 0
 	var worn := bool(view.get("traegt_kopfhoerer", false))
-	if worn != player.headphones_worn:
-		# Everyone else sees the headphones with the next `profil`.
+	var loud := _outside(core, player)
+	if worn != player.headphones_worn or loud != player.car_music:
+		# Everyone else sees the headphones and hears the car with the next `profil`.
 		player.headphones_worn = worn
+		player.car_music = loud
 		core.profiles.changed(player, core.online())
 	return MusicMessage.stand(player.id, view)
+
+
+## The stereo of the own car while [param player] drives it ([method MusicRules.outside]).
+static func _outside(core: ServerCore, player: PlayerRecord) -> Dictionary:
+	if player.mode != PlayerModeSwitch.Mode.AUTO or not player.taken_car.is_empty():
+		return {}
+	return MusicRules.outside(player.musik, now_ms(core), player.car)
 
 
 ## The elapsed time settled; a `musik_stand` if another track started.

@@ -63,8 +63,8 @@ pub fn neu_verdeckt(vorher: &WohnungStand, stand: &WohnungStand) -> bool {
 /// The room a wall piece looks for a new spot in.
 pub struct Raum {
     pub spec: RaumSpec,
-    /// Inner walls ([`wohnung_raum::hindernisse`]).
-    pub rects: Vec<[f64; 4]>,
+    /// Inner walls and what else belongs to the room.
+    pub sperren: wohnung_raum::Sperren,
     /// Windows and the entrance.
     pub loecher: Vec<Loch>,
 }
@@ -75,7 +75,7 @@ impl Raum {
         loecher.extend(wohnung_raum::eingang(typ));
         Raum {
             spec: kat::raum(typ),
-            rects: wohnung_raum::hindernisse(typ),
+            sperren: wohnung_raum::sperren(typ),
             loecher,
         }
     }
@@ -118,7 +118,7 @@ impl Raum {
                 (s.wand, s.rot) = (wand.to_string(), if wand == m.wand { m.rot } else { rot });
                 (s.x, s.z) = ort::an_der_wand(def, self.spec, wand, v, v);
                 let frei = !verdeckt(&self.loecher, &s)
-                    && !e::in_wand(&self.rects, &s)
+                    && !e::in_wand(&self.sperren, &s)
                     && e::pruefen(&s, def, self.spec, alle, Some(&m.uid)).is_ok();
                 frei.then_some(s)
             })
@@ -126,7 +126,7 @@ impl Raum {
 }
 
 /// Moves everything aside that covers a window; what finds no spot goes into `l`. Returns
-/// how many pieces that were and the money for those the full storage does not take; none if
+/// how many pieces that were and money back (none: the storage takes them all); `None` if
 /// no window was covered.
 pub fn freihaengen(stand: &mut WohnungStand, l: &mut Lager) -> Option<(usize, i64)> {
     let fenster = wohnung_raum::fenster(&stand.typ);
@@ -140,7 +140,7 @@ pub fn freihaengen(stand: &mut WohnungStand, l: &mut Lager) -> Option<(usize, i6
         return None;
     }
     let raum = Raum::von(&stand.typ);
-    let (mut raus, mut geld) = (0, 0);
+    let mut raus = 0;
     for m in im_weg {
         let def = kat::moebel_by_id(&m.teil)?;
         if let Some(p) = raum.haengen(&m, def, &stand.moebel) {
@@ -150,16 +150,14 @@ pub fn freihaengen(stand: &mut WohnungStand, l: &mut Lager) -> Option<(usize, i6
         }
         stand.moebel.retain(|o| o.uid != m.uid);
         raus += 1;
-        if !lager::legen(l, &m.teil, &m.farbe, 1) {
-            geld += def.preis;
-        }
+        lager::einlagern_vom_umzug(l, &m.teil, &m.farbe, 1);
     }
     // Taking back a deal would refer to the old spots.
     stand.buchungen.clear();
     super::einrichtung_nutzung::aufraeumen(stand);
     super::einrichtung_licht::aufraeumen(stand);
     stand.rev += 1;
-    Some((raus, geld))
+    Some((raus, 0))
 }
 
 #[cfg(test)]

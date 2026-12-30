@@ -49,7 +49,7 @@ impl NightlifeNative {
         nightlife::clip(&clip.to_string()).is_some_and(|c| c.sitzt)
     }
 
-    /// The stands of `model` in order: `{art, innen, pos, rot, clips}`.
+    /// The stands of `model` in order: `{art, innen, pos, rot, clips, frei, privat}`.
     #[func]
     fn stands(model: GString) -> Array<VarDictionary> {
         let one = |s: &night_stands::Stand| {
@@ -59,8 +59,10 @@ impl NightlifeNative {
                 "innen" => s.inside,
                 "pos" => Vector3::new(s.pos[0], s.pos[1], s.pos[2]),
                 "rot" => s.rot,
+                "hoehe" => s.seat_y,
                 "clips" => &clips,
                 "frei" => night_guests::for_players(s),
+                "privat" => s.private,
             }
         };
         night_stands::of(&model.to_string())
@@ -110,7 +112,7 @@ impl NightlifeNative {
     }
 
     /// The people on the chairs of an ordinary house `model` at `at` (x, z), like
-    /// [`Self::guests`]; `seats`: 1 for every place to sit, 0 for one to lie on.
+    /// [`Self::guests`]; `seats`: per place 1 to sit, 2 to recline, 0 for nobody.
     #[func]
     fn sitters(
         model: GString,

@@ -11,20 +11,47 @@ var ground := CityGround.new()
 var from_cache: bool = false
 
 
-## Loads or plans. [use_cache] false forces replanning (without saving).
-static func load_or_plan(plan_path: String, use_cache: bool = true) -> CityPlan:
+## Loads or plans. [use_cache] false forces replanning (without saving); [param ready] is a
+## file with a finished plan ([method load_ready]) that goes first.
+static func load_or_plan(plan_path: String, use_cache: bool = true, ready: String = "") -> CityPlan:
+	var given := load_ready(ready) if not ready.is_empty() else null
+	return given if given != null else _cached_or_new(plan_path, use_cache)
+
+
+static func _cached_or_new(plan_path: String, use_cache: bool) -> CityPlan:
 	var map_name := MapSource.active_dir.get_file()
 	if map_name.is_empty():
 		map_name = "neontal"
 	var key := PlanCache.key_for(plan_path) if use_cache else ""
 	if use_cache:
-		var hit := _decode(PlanCache.read(map_name, key))
+		var data := PlanCache.read(map_name, key)
+		var hit := _decode(data) if ModelUse.is_current(data.get("m")) else null
 		if hit != null:
 			return hit
+	ModelUse.begin()
 	var plan := plan_fresh(plan_path)
-	if use_cache and not PlanCache.write(map_name, key, plan._encode()):
-		push_warning("CityPlan: Cache nicht schreibbar")
+	var models := ModelUse.finish()
+	if use_cache:
+		var fresh := plan._encode()
+		fresh["m"] = models
+		if not PlanCache.write(map_name, key, fresh):
+			push_warning("CityPlan: Cache nicht schreibbar")
 	return plan
+
+
+## Finished plan from [param file] (JSON with "plan"); null if it is missing or outdated.
+## Models that no longer exist are left out.
+static func load_ready(file: String) -> CityPlan:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not raw is Dictionary:
+		return null
+	var data: Variant = Marshalls.base64_to_variant(str((raw as Dictionary).get("plan", "")))
+	var out := _decode(data as Dictionary) if data is Dictionary else null
+	if out != null:
+		var there := func(p: GlbPlacement) -> bool: return ResourceLoader.exists(p.path())
+		out.placements.assign(out.placements.filter(there))
+		out.kit.assign(out.kit.filter(there))
+	return out
 
 
 ## Plans without the cache.
@@ -35,19 +62,25 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 	out.placements = CityBuildings.plan_all(plan_path, CityBuildings.GAME_USES_EDITOR_DATA)
 	var b := out.placements
 	out.kit = CityBuildings.plan_kit(b)
-	out.kit += basis.cover().keep_off(
+	var green := basis.cover().keep_off(
 		(
 			CityBuildings.plan_plaza_props(plan_path, b)
 			+ CityBuildings.plan_yards(b)
 			+ CityBuildings.plan_parks(plan_path, b)
 		)
 	)
-	out.kit += StreetTreePlanner.plan(basis.graph, DoorClearance.build(b), basis.cover())
+	green += StreetTreePlanner.plan(
+		basis.graph, DoorClearance.build(b), basis.cover(), StoredHeights.of(basis.plan)
+	)
+	out.kit += MapPlaces.keep_off(green, plan_path)
 	if CityBuildings.GAME_USES_EDITOR_DATA:
 		out.kit += GreeneryPlacements.placements(plan_path, b)
 	out.kit = WaterDry.drop_wet(out.kit, WaterDry.field_of(plan_path))  # plants, furniture
+	out.kit = Forecourts.keep_off(out.kit, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
 	out.ground = CityGround.plan(basis.graph, basis.plan, basis.blocks(), b)
+	# last: both versions have the same outline
+	HouseStand.of(basis.plan, HouseStand.field_of(plan_path)).settle_all(b)
 	PlanBasis.finish()
 	return out
 
@@ -69,7 +102,9 @@ static func _pack(list: Array[GlbPlacement]) -> Array:
 				p.addon,
 				p.addon_offset,
 				p.setback,
-				p.pave
+				p.pave,
+				p.on_profile,
+				p.shop
 			]
 		)
 	return out
@@ -95,7 +130,7 @@ static func _decode(data: Dictionary) -> CityPlan:
 
 static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 	for r: Variant in rows:
-		if not (r is Array and r.size() == 9):
+		if not (r is Array and r.size() == 11):
 			return false
 		var ok: bool = (
 			r[0] is String
@@ -107,6 +142,8 @@ static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 			and r[6] is Vector3
 			and (r[7] is float)
 			and r[8] is PackedVector2Array
+			and r[9] is bool
+			and r[10] is Dictionary
 		)
 		if not ok:
 			return false
@@ -120,5 +157,7 @@ static func _unpack(rows: Array, into: Array[GlbPlacement]) -> bool:
 		p.addon_offset = r[6]
 		p.setback = r[7]
 		p.pave = r[8]
+		p.on_profile = r[9]
+		p.shop = r[10]
 		into.append(p)
 	return true

@@ -45,8 +45,11 @@ func _watch(mirror: Node) -> void:
 	await create_timer(1.5).timeout
 	await _together("auf")
 	_check((_use.get("life").get("taken") as Dictionary).is_empty(), "Platz wieder frei")
-	if _name == "Ben":
+	if _name == "Ben" and not str(seat[0]).is_empty():
+		var spot: Vector3 = _use.get("venues").call("venue", seat[0]).call("spot", int(seat[1]))
+		await _walk(Vector2(spot.x, spot.z))
 		_use.call("_ask", seat[0], int(seat[1]))
+	await _together("gefragt")
 	await create_timer(2.0).timeout
 	_check(_sitting(seat, "Ben"), "Ben sitzt auf demselben Platz")
 	await _together("ende")
@@ -54,15 +57,17 @@ func _watch(mirror: Node) -> void:
 	_check(mirror_ok, "Verbindung hält")
 
 
-## Takes the nearest free stand; [house, stand].
+## Takes a free stand of the ground floor, the nearest first; [house, stand].
 func _sit(av: Node3D) -> Array:
-	for k: int in 40:
+	for k: int in 12:
 		_use.call("_aim", av.global_position)
-		if int(_use.get("_stand")) >= 0 or k > 20:
+		if int(_use.get("_stand")) >= 0:
 			break
-		# A step towards the counter side until something free is in reach.
-		var f: Vector2 = av.call("forward")
-		await _walk(Vector2(av.position.x, av.position.z) + f.rotated(k * 0.7) * 0.8)
+		var free := _free_stands(av.global_position)
+		if free.is_empty():
+			await create_timer(1.0).timeout
+			continue
+		await _walk(free[k % free.size()])
 	var v: Object = _use.get("_venue")
 	var i: int = _use.get("_stand")
 	if v == null or i < 0:
@@ -70,6 +75,26 @@ func _sit(av: Node3D) -> Array:
 		return ["", -1]
 	_use.call("_ask", v.get("id"), i)
 	return [v.get("id"), i]
+
+
+## Where the free stands on this floor of the house around [param at] are, nearest first.
+func _free_stands(at: Vector3) -> Array:
+	var out := []
+	var here := Vector2(at.x, at.z)
+	for v: Object in _use.get("venues").call("near", here, 1.0):
+		var busy := {}
+		var guests: PackedFloat32Array = _use.get("life").call("people", v)
+		for k: int in range(0, guests.size(), 4):
+			busy[int(guests[k])] = true
+		var stands: Array = v.get("stands")
+		for i: int in stands.size():
+			var p: Vector3 = v.call("spot", i)
+			if stands[i]["frei"] and not busy.has(i) and absf(p.y - at.y) < 1.0:
+				out.append(Vector2(p.x, p.z))
+	out.sort_custom(
+		func(a: Vector2, b: Vector2) -> bool: return a.distance_to(here) < b.distance_to(here)
+	)
+	return out
 
 
 func _sitting(seat: Array, who: String) -> bool:
@@ -92,11 +117,14 @@ func _people_inside(life: Node) -> Dictionary:
 func _walk(goal: Vector2) -> void:
 	var av: Node3D = _modes.get("avatar")
 	av.set_physics_process(false)
+	var still := 0
 	for k: int in 700:
 		var way := goal - Vector2(av.position.x, av.position.z)
-		if way.length() < 0.1:
+		if way.length() < 0.1 or still > 40:
 			break
+		var before := av.position
 		av.call("step", 1.0 / 60.0, way.normalized(), false)
+		still = still + 1 if av.position.distance_to(before) < 0.005 else 0
 		await physics_frame
 	av.set_physics_process(true)
 

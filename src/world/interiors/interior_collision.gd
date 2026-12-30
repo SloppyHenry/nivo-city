@@ -15,6 +15,7 @@ const PASS_HIGH := 2.2
 const FLAT_LOW := 0.4
 ## Ramp: starts this far in front of the door on the street, is at the top at [const RAMP_TOP]
 ## (in front of the facade) and runs flat to behind the door.
+const UPSTAIRS := 2.0
 const RAMP_OUT := 1.9
 const RAMP_TOP := 0.8
 const RAMP_IN := 0.5
@@ -50,11 +51,11 @@ static func shape(face_list: PackedVector3Array) -> ConcavePolygonShape3D:
 
 ## Is [p] in the cut-free passage of a door?
 static func in_passage(p: Vector3, doors: Array) -> bool:
-	if p.y < PASS_LOW or p.y > PASS_HIGH:
-		return false
 	for d: Variant in doors:
 		var door := d as Dictionary
 		var rel := p - (door["pos"] as Vector3)
+		if rel.y < PASS_LOW or rel.y > PASS_HIGH:
+			continue
 		var dir: Vector3 = door["richtung"]
 		var side := Vector3(-dir.z, 0.0, dir.x)
 		# `tiefe`: columns or steps in front of the door, cut free that far out.
@@ -70,21 +71,31 @@ static func _add_surface(arrays: Array, doors: Array, out: PackedVector3Array) -
 	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	if idx.is_empty():
 		idx = PackedInt32Array(range(verts.size()))
+	# Doors may stand on a rock or a plinth: heights count from there.
+	var sill := (doors[0]["pos"] as Vector3).y if not doors.is_empty() else 0.0
 	for t: int in range(0, idx.size() - 2, 3):
 		var a := verts[idx[t]]
 		var b := verts[idx[t + 1]]
 		var c := verts[idx[t + 2]]
 		var mid := (a + b + c) / 3.0
 		var flat := absf((b - a).cross(c - a).normalized().y) > 0.95
-		if not doors.is_empty() and (not flat or mid.y > FLAT_LOW) and in_passage(mid, doors):
+		if (
+			not doors.is_empty()
+			and (not flat or mid.y - sill > FLAT_LOW)
+			and in_passage(mid, doors)
+		):
 			continue
 		# Wide ledges reach into the opening although their middle lies outside.
-		if flat and mid.y > FLAT_LOW and _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors):
+		if (
+			flat
+			and mid.y - sill > FLAT_LOW
+			and _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors)
+		):
 			continue
 		# Floating parts (barrier arms) reaching into the opening.
 		var low := minf(a.y, minf(b.y, c.y))
 		var top := maxf(a.y, maxf(b.y, c.y))
-		if not flat and low > FLAT_LOW and top <= PASS_HIGH:
+		if not flat and low - sill > FLAT_LOW and top - sill <= PASS_HIGH:
 			if _reaches_passage(AABB(a, Vector3.ZERO), b, c, doors):
 				continue
 		out.append(a)
@@ -105,9 +116,11 @@ static func _reaches_passage(box: AABB, b: Vector3, c: Vector3, doors: Array) ->
 
 static func _add_ramp(door: Dictionary, floor_top: float, out: PackedVector3Array) -> void:
 	var pos: Vector3 = door["pos"]
+	if absf(pos.y - floor_top) > UPSTAIRS:  # a door of another floor
+		floor_top = pos.y
 	var dir: Vector3 = door["richtung"]
 	var side := Vector3(-dir.z, 0.0, dir.x) * RAMP_HALF_WIDTH
-	var low := Vector3(pos.x, 0.0, pos.z) + dir * RAMP_OUT
+	var low := pos + dir * RAMP_OUT
 	var top := Vector3(pos.x, floor_top + 0.01, pos.z) + dir * RAMP_TOP
 	var inner := Vector3(pos.x, floor_top + 0.01, pos.z) - dir * RAMP_IN
 	for q: Array in [[low, top], [top, inner]]:

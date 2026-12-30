@@ -42,6 +42,56 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_2e9a5e__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2e9a5e__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2e9a5e__moebel_blech_lack.tres"
+},
+"vx_363a44__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_363a44__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_363a44__moebel_blech_lack.tres"
+},
+"vx_77bd96__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_77bd96__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_77bd96__moebel_blech_lack.tres"
+},
+"vx_dce8e0__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_dce8e0__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_dce8e0__moebel_blech_lack.tres"
+},
+"vx_e6f0ea__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e6f0ea__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e6f0ea__moebel_blech_lack.tres"
+},
+"vx_e8b02e__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e8b02e__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e8b02e__moebel_blech_lack.tres"
+},
+"vx_e8f0ea__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_e8f0ea__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_e8f0ea__moebel_blech_lack.tres"
+},
+"vx_f1eee7__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_f1eee7__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_f1eee7__moebel_blech_lack.tres"
+},
+"vx_f2f5f1__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_f2f5f1__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_f2f5f1__moebel_blech_lack.tres"
+},
+"vx_f8faf6__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_f8faf6__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_f8faf6__moebel_blech_lack.tres"
+},
 "vx_waren": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/goods.tres",

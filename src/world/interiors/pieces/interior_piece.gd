@@ -10,7 +10,9 @@ const SHADER: Shader = preload("res://src/world/interiors/pieces/piece.gdshader"
 const PICTURE := "vx_bild_"
 const PICTURE_LOOKS := "res://assets/materials/pictures/%s.tres"
 const PICTURES: Array[String] = [
-	"res://assets/textures/bilder/%s.png", "res://assets/textures/bilder/%s.webp"
+	"res://assets/textures/bilder/%s.png",
+	"res://assets/textures/bilder/%s.webp",
+	"res://assets/textures/konzert/%s.png",
 ]
 ## Pieces lower or thinner than this are walked over or past (carpets, pictures) (m).
 const SOLID_HEIGHT := 0.1
@@ -19,8 +21,12 @@ const SOLID_WIDTH := 0.12
 const SOLID_SIZE := 0.35
 ## What stands on the floor reaches no deeper below its origin than this (m).
 const MOUNTED := 0.05
+## What is left of the colours of a screen without power.
+const DARK := 0.12
 
 static var _material: ShaderMaterial
+static var _dead: ShaderMaterial
+static var _dark: Dictionary[Material, Material] = {}
 
 ## Near stage: colour and glow per vertex, roughness and metal in the UV. Null if all
 ## surfaces are in [member extras].
@@ -56,6 +62,28 @@ static func material() -> ShaderMaterial:
 		_material.shader = SHADER
 		_material.set_shader_parameter(&"glow_max", InteriorLook.NEON_INSIDE)
 	return _material
+
+
+## The same without power: nothing glows (main thread only).
+static func dead_material() -> ShaderMaterial:
+	if _dead == null:
+		_dead = material().duplicate() as ShaderMaterial
+		_dead.set_shader_parameter(&"dead", true)
+	return _dead
+
+
+## A shining picture (screen, dial) without power: dark, only just to be made out; anything else
+## as it is (main thread only).
+static func without_power(look: Material) -> Material:
+	var std := look as StandardMaterial3D
+	if std == null or not std.emission_enabled:
+		return look
+	if not _dark.has(look):
+		var out := std.duplicate() as StandardMaterial3D
+		out.emission_enabled = false
+		out.albedo_color = std.albedo_color * Color(DARK, DARK, DARK)
+		_dark[look] = out
+	return _dark[look]
 
 
 ## Material of extra mesh [param i], with picture [param motif] if it is a frame's picture and

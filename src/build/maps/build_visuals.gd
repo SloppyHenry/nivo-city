@@ -2,20 +2,16 @@ class_name BuildVisuals
 extends RefCounted
 ## Build mode 3D view (far stage, ground overlay), split out of [BuildMode].
 
-var far_tiles: FarTiles
 var far_streets: FarStreets
 var stage := FarStage.new()
 var overlay: GroundOverlay
 
 
 func setup(scene: Node3D, map: MapData, life: CityLife, buildings: CityBuildings) -> void:
-	far_tiles = FarTiles.new()
-	BuildSceneNodes.add(scene, far_tiles, "FarTiles")
-	far_tiles.build(buildings.placements)
 	far_streets = FarStreets.new()
 	BuildSceneNodes.add(scene, far_streets, "FarStreets")
 	far_streets.build(map)
-	stage.setup(buildings, life, far_tiles, far_streets)
+	stage.setup(buildings, life, far_streets)
 	overlay = GroundOverlay.new()
 	BuildSceneNodes.add(scene, overlay, "GroundOverlay")
 	overlay.build(map)

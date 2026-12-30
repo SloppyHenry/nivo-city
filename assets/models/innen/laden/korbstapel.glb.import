@@ -42,6 +42,21 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"vx_a02e26__moebel_kunststoff_genarbt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_a02e26__moebel_kunststoff_genarbt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_a02e26__moebel_kunststoff_genarbt.tres"
+},
+"vx_c8392f__moebel_kunststoff_genarbt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c8392f__moebel_kunststoff_genarbt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c8392f__moebel_kunststoff_genarbt.tres"
+},
+"vx_d0574e__moebel_kunststoff_genarbt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d0574e__moebel_kunststoff_genarbt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d0574e__moebel_kunststoff_genarbt.tres"
+},
 "vx_waren": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/goods.tres",

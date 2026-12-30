@@ -31,7 +31,8 @@ static func cover_multimesh(root: Node, mode := SnowCaps.PROP) -> void:
 				cap.visibility_range_end = mmi.visibility_range_end
 				mmi.add_child(cap)
 				SnowCapSwitch.add(cap),
-			mode
+			mode,
+			mmi
 		)
 
 
@@ -50,5 +51,7 @@ static func cover_scene(root: Node3D) -> void:
 					cap.name = "Schnee"
 					cap.mesh = caps
 					mi.add_child(cap)
-					SnowCapSwitch.add(cap)
+					SnowCapSwitch.add(cap),
+			SnowCaps.BUILDING,
+			mi
 		)

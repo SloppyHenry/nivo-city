@@ -1,99 +1,10 @@
-//! What one stands in: stairs, bent tunnels, places in a car.
+//! What one stands in: stairs and places in a car.
 
 use super::aboard::{Pose, aboard, calls};
-use super::line::Line;
 use super::route::{LANE, Route};
 use super::shafts::{dead_ends, shafts};
 use super::tests_map::line_doc;
 use super::timetable::Timetable;
-use super::tube::{Path, Piece, change, open_spots, tube};
-use crate::mesh_cut::soup::{Corner, Soup};
-
-fn corner(x: f32, y: f32, z: f32) -> Corner {
-    Corner {
-        p: [x, y, z],
-        n: [1.0, 0.0, 0.0],
-        ..Corner::default()
-    }
-}
-
-/// Wall 4.5 m right of the middle and a pillar, 8 m long.
-fn piece() -> Piece {
-    let mut soup = Soup::default();
-    let quad = |x: f32| {
-        [
-            corner(x, 0.0, 0.0),
-            corner(x, 4.0, 0.0),
-            corner(x, 4.0, -8.0),
-            corner(x, 0.0, -8.0),
-        ]
-    };
-    soup.add(&quad(4.5));
-    soup.add(&quad(0.25));
-    Piece {
-        soup,
-        start: 0.0,
-        len: 8.0,
-    }
-}
-
-#[test]
-fn a_bent_tunnel_follows_the_track_without_gaps() {
-    let doc = line_doc();
-    let route = Route::new(&doc, &doc.services[0]).expect("route");
-    for t in &doc.stretches {
-        let line = Line::stored(&doc.net(), &t.track, &t.profile);
-        let path = Path::new(&line, 2.0);
-        let n = (path.length() / 8.0).round() as usize;
-        let all = tube(&path, &piece(), 0..n, n, &open_spots(&route));
-        let two = [
-            tube(&path, &piece(), 0..n / 2, n, &[]),
-            tube(&path, &piece(), n / 2..n, n, &[]),
-        ];
-        // Every wall point keeps its distance; the pillars stay in the middle.
-        for c in &all.corners {
-            let p = [f64::from(c.p[0]), f64::from(c.p[2])];
-            let (_, _, d) = line.nearest(p).expect("near");
-            let ends = (d - 4.5).abs() < 0.02 || (d - 0.25).abs() < 0.02;
-            assert!(ends, "track {} at {p:?}: {d}", t.track.id);
-        }
-        // The second half starts where the first one ends.
-        let q = path.at(path.length() * (n / 2) as f64 / n as f64);
-        let [x, z] = [q.x - 4.5 * q.h.sin(), q.z + 4.5 * q.h.cos()];
-        for part in &two {
-            let hit = |c: &Corner| (f64::from(c.p[0]) - x).hypot(f64::from(c.p[2]) - z) < 1e-3;
-            assert!(part.corners.iter().any(hit), "gap in track {}", t.track.id);
-        }
-    }
-}
-
-#[test]
-fn no_pillar_stands_where_trains_change_their_lane() {
-    let doc = line_doc();
-    let route = Route::new(&doc, &doc.services[0]).expect("route");
-    let open = open_spots(&route);
-    let mut left = 0;
-    for t in &doc.stretches {
-        let line = Line::stored(&doc.net(), &t.track, &t.profile);
-        let path = Path::new(&line, 2.0);
-        let n = (path.length() / 8.0).round() as usize;
-        let all = tube(&path, &piece(), 0..n, n, &open);
-        for [a, ..] in all.triangles() {
-            let p = [f64::from(a.p[0]), f64::from(a.p[2])];
-            if line.nearest(p).expect("near").2 < 1.0 {
-                left += 1;
-                for which in [0, 1] {
-                    let near = change(&route, which)
-                        .iter()
-                        .map(|q| (q.x - p[0]).hypot(q.z - p[1]))
-                        .fold(f64::MAX, f64::min);
-                    assert!(near > 1.3, "pillar {near} m beside the rails");
-                }
-            }
-        }
-    }
-    assert!(left > 0, "elsewhere they stay");
-}
 
 #[test]
 fn stairs_lead_from_the_pavement_into_the_niche_beside_the_platform() {
@@ -141,23 +52,6 @@ fn a_passenger_keeps_the_place_in_the_car() {
     let q = t.train(0, 1.0);
     let outside = Pose::new(t.car(&q, 2)).world([LANE, 0.95, 0.0]);
     assert!(aboard(&t, &q, outside).is_none(), "the platform is outside");
-}
-
-#[test]
-fn the_light_knows_the_way_along_the_tunnel() {
-    let doc = line_doc();
-    let t = &doc.stretches[0];
-    let path = Path::new(&Line::stored(&doc.net(), &t.track, &t.profile), 2.0);
-    let n = (path.length() / 8.0).round() as usize;
-    let part = tube(&path, &piece(), 2..3, n, &[]);
-    let ways = part.corners.iter().map(|c| c.uv[1]);
-    let (low, high) = ways.fold((f32::MAX, f32::MIN), |r, w| (r.0.min(w), r.1.max(w)));
-    assert!((low - 16.0).abs() < 1e-3 && (high - 24.0).abs() < 1e-3);
-    let top = part.corners.iter().find(|c| c.uv[0] < 0.8);
-    assert!(
-        top.is_some(),
-        "the upper edge of the wall is near the lamps"
-    );
 }
 
 #[test]

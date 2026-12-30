@@ -127,3 +127,15 @@ func test_whole_house_has_stairs_and_is_for_sale_whole() -> void:
 	assert_eq(str(offers[0]["adresse"]), addr)
 	var hint := FlatInfo.hint(FlatInfo.of(addr, {}, "me"), "0.3", false, 0)
 	assert_true(hint[0].begins_with("Haus · "))
+
+
+func test_whole_houses_are_open_to_everybody() -> void:
+	var house := "altstadt/haus_erker@1,2#0.3"
+	assert_true(FlatDoors.is_whole(house))
+	assert_false(FlatDoors.is_whole(ADDRESS))
+	for stand: String in ["selbst", "leer", "vermietet"]:
+		var sold := {house: {"besitzer_id": "me", "besitzer": "Ich", "stand": stand}}
+		for who: String in ["me", "you"]:
+			assert_true(FlatInfo.can_enter(FlatInfo.of(house, sold, who)), "%s %s" % [who, stand])
+		assert_true(FlatInfo.main_action(FlatInfo.of(house, sold, "you")).is_empty())
+	assert_true(FlatInfo.can_enter(FlatInfo.of(house, {}, "me")), "nobody bought it yet")

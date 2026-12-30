@@ -203,7 +203,7 @@ static func _areas(t: Object) -> void:
 	t.check("Zonen: Dichte − wirkt", dense.call() != d0, dense.call())
 	await t.undo()
 	await t.key(KEY_3, true)
-	await t.click(c)
+	await t.click(c + Vector2(6, -6))  # inside the triangle: its long side runs through c
 	await t.key(KEY_DELETE)
 	t.check("Zonen: Entf löscht die gewählte", t.map.zones.size() == n0)
 	await t.undo()

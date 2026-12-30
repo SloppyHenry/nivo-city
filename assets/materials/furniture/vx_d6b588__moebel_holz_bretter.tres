@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/surfaces/moebel_holz_bretter_albedo.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/surfaces/moebel_holz_bretter_normal.png" id="2"]
+
+[resource]
+resource_name = "vx_d6b588__moebel_holz_bretter"
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.0484, 0.88871, 0.67096, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.62
+normal_enabled = true
+normal_texture = ExtResource("2")
+texture_filter = 5

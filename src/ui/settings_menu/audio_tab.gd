@@ -1,6 +1,6 @@
 class_name AudioTab
 extends VBoxContainer
-## "Audio" tab: four volume sliders in % and a switch.
+## "Audio" tab: five volume sliders in % and a switch.
 ##
 ## The rows are attached with [method add_child] first and filled
 ## afterwards, because the row scenes use `@onready` variables.
@@ -8,12 +8,13 @@ extends VBoxContainer
 const SLIDER_ROW: PackedScene = preload("res://src/ui/components/setting_rows/slider_row.tscn")
 const TOGGLE_ROW: PackedScene = preload("res://src/ui/components/setting_rows/toggle_row.tscn")
 
-const VOLUME_FIELDS: Array[StringName] = [&"master", &"music", &"sfx", &"ambience"]
+const VOLUME_FIELDS: Array[StringName] = [&"master", &"music", &"sfx", &"ambience", &"other_cars"]
 const VOLUME_LABELS: PackedStringArray = [
 	"Gesamtlautstärke",
 	"Musik",
 	"Effekte",
 	"Stadtgeräusche",
+	"Musik aus fremden Autos",
 ]
 
 var _sliders: Array[SliderRow] = []

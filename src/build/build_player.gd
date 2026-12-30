@@ -55,6 +55,11 @@ static func car_at(
 			best = v
 	modes.jumped.emit()
 	drive.start(best)
+	if GameContext.net_mode == GameContext.Net.JOIN:
+		# The server still drives it: back into the traffic shown, and nobody gets in again.
+		TakenTraffic.restore(traffic, drive.number)
+		drive.number = -1
+		drive.vanishes = true
 	var dir: Vector2 = s["dir"]
 	drive.car.place(pos, atan2(dir.x, dir.y))
 	modes.mode = PlayerModeSwitch.Mode.AUTO

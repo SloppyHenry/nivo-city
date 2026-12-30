@@ -1,6 +1,8 @@
 //! GDScript side of the lookup (`WaterQuery` in `src/world/terrain/water/`).
 
 use super::city::{City, CityLake, CityRiver, depth_for};
+use super::harbour::{Harbour, Harbours};
+use super::sea::Cells;
 use super::{Field, Sample, Scene};
 use crate::water::unpack;
 use crate::water::works::decode;
@@ -14,6 +16,12 @@ pub const SAMPLE: usize = 5;
 #[class(init, base = RefCounted)]
 pub struct WaterQueryNative {
     scene: Scene,
+}
+
+impl WaterQueryNative {
+    pub(crate) fn scene(&self) -> &Scene {
+        &self.scene
+    }
 }
 
 #[godot_api]
@@ -97,6 +105,23 @@ impl WaterQueryNative {
         self.scene.city = City::new(rs, ls, level, edge);
     }
 
+    /// Harbour basins of the map in the city water: outlines (xz) with their `depths` below
+    /// `level`, the level of the city water.
+    #[func]
+    fn set_harbours(
+        &mut self,
+        outlines: Array<PackedVector2Array>,
+        depths: PackedFloat32Array,
+        level: f32,
+    ) {
+        let list = outlines
+            .iter_shared()
+            .zip(depths.as_slice())
+            .map(|(o, d)| Harbour::new(o.as_slice().iter().map(|p| (p.x, p.y)).collect(), *d))
+            .collect();
+        self.scene.harbours = Harbours { list, level };
+    }
+
     /// Ground of a map without a grid.
     #[func]
     fn set_flat(&mut self, y: f32) {
@@ -118,6 +143,14 @@ impl WaterQueryNative {
             .flat_map(|p| pack(self.scene.sample(p.x, p.y)))
             .collect();
         PackedFloat32Array::from(v.as_slice())
+    }
+
+    /// Bed of every packed sample ([`Self::sample_many`]) whose surface is the city water at
+    /// `level`, NaN for all others; empty if there is none.
+    #[func]
+    fn city_beds(samples: PackedFloat32Array, level: f32) -> PackedFloat32Array {
+        let beds = city_beds(samples.as_slice(), level);
+        PackedFloat32Array::from(beds.as_slice())
     }
 
     /// Grid `cols` x `rows` of `cell` m from `origin`: 1 where the water is deeper than the
@@ -147,6 +180,19 @@ impl WaterQueryNative {
         PackedByteArray::from(super::grow(&deep, c, r).as_slice())
     }
 
+    /// Wet cells of a grid (1 = water), as they are: the city map draws its shores from them.
+    #[func]
+    fn wet_mask(&self, origin: Vector2, cell: f32, cols: i32, rows: i32) -> PackedByteArray {
+        let (c, r) = (cols.max(0) as usize, rows.max(0) as usize);
+        (0..c * r)
+            .map(|i| {
+                let x = origin.x + ((i % c) as f32 + 0.5) * cell;
+                let z = origin.y + ((i / c) as f32 + 0.5) * cell;
+                u8::from(self.scene.sample(x, z).wet())
+            })
+            .collect()
+    }
+
     /// Tiles of `per` × `per` cells of a [`Self::deep_mask`] result with any hole (1 byte each,
     /// row by row): the ground keeps its cheap material outside them.
     #[func]
@@ -165,11 +211,60 @@ impl WaterQueryNative {
         self.scene.covered = on;
     }
 
+    /// Surface of the sea in the map cells `cells` at height `y`: [triangles of the wet cells,
+    /// triangles of the strip under the banks, one place per part of `spot` cells].
+    #[func]
+    fn sea_sheet(&self, cells: Rect2i, y: f32, spot: i32) -> Array<PackedVector3Array> {
+        let f = &self.scene.field;
+        let (p, q) = (cells.position, cells.end());
+        let b = self.scene.sea_block(
+            Cells {
+                x0: p.x,
+                z0: p.y,
+                x1: q.x,
+                z1: q.y,
+            },
+            spot,
+        );
+        let at = |ix: i32, iz: i32| {
+            Vector3::new(f.ox + ix as f32 * f.cell, y, f.oz + iz as f32 * f.cell)
+        };
+        let sheet = |list: &[Cells]| -> PackedVector3Array {
+            list.iter()
+                .flat_map(|c| {
+                    quad([
+                        at(c.x0, c.z0),
+                        at(c.x1, c.z0),
+                        at(c.x1, c.z1),
+                        at(c.x0, c.z1),
+                    ])
+                })
+                .collect()
+        };
+        let half = Vector3::new(f.cell * 0.5, 0.0, f.cell * 0.5);
+        let spots = b.spots.iter().map(|s| at(s.0, s.1) + half).collect();
+        [sheet(&b.open), sheet(&b.bank), spots]
+            .into_iter()
+            .collect()
+    }
+
+    /// Areas outside the map over which the sea at its border goes on, `reach` m far, beginning
+    /// `inset` m inside the border.
+    #[func]
+    fn sea_beyond(&self, reach: f32, inset: f32) -> Array<Rect2> {
+        self.scene
+            .sea_beyond(reach, inset)
+            .iter()
+            .map(|r| Rect2::from_position_end(Vector2::new(r[0], r[1]), Vector2::new(r[2], r[3])))
+            .collect()
+    }
+
     /// true if anything wet is known.
     #[func]
     fn has_water(&self) -> bool {
         let s = &self.scene;
         !s.city.is_empty()
+            || !s.harbours.list.is_empty()
             || !s.rivers.is_empty()
             || !s.lake_cells.is_empty()
             || !s.works.is_empty()
@@ -181,6 +276,46 @@ impl WaterQueryNative {
     }
 }
 
+/// Two triangles of the corners `c` (around), front side up.
+fn quad(c: [Vector3; 4]) -> [Vector3; 6] {
+    [c[0], c[1], c[2], c[0], c[2], c[3]]
+}
+
 fn pack(s: Sample) -> [f32; SAMPLE] {
     [s.level, s.bed, s.depth(), s.flow.0, s.flow.1]
+}
+fn city_beds(samples: &[f32], level: f32) -> Vec<f32> {
+    let beds: Vec<f32> = samples
+        .as_chunks::<SAMPLE>()
+        .0
+        .iter()
+        .map(|s| {
+            if (s[0] - level).abs() < 0.001 {
+                s[1]
+            } else {
+                f32::NAN
+            }
+        })
+        .collect();
+    if beds.iter().all(|b| b.is_nan()) {
+        Vec::new()
+    } else {
+        beds
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn city_beds_keep_only_the_city_level() {
+        let dry = [f32::NAN, 1.0, 0.0, 0.0, 0.0];
+        let city = [-0.5, -3.0, 2.5, 0.0, 0.0];
+        let lake = [4.0, 1.0, 3.0, 0.0, 0.0];
+        let beds = city_beds(&[dry, city, lake].concat(), -0.5);
+        assert!(beds[0].is_nan() && beds[2].is_nan());
+        assert_eq!(beds[1], -3.0);
+        assert!(city_beds(&[dry, lake].concat(), -0.5).is_empty());
+    }
 }

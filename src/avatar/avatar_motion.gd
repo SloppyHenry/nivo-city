@@ -87,6 +87,14 @@ func set_sitting(sit: bool) -> void:
 		return
 	hold(SIT if sit and _player.has_animation(SIT) else IDLE)
 	_sitting = sit
+	if not sit:
+		lean(0.0)
+
+
+## Leans forward from the hips by [param angle] (rad), until the figure gets up.
+func lean(angle: float) -> void:
+	if _look.look != null:
+		_look.look.lean = angle
 
 
 ## Holds [param clip] from second [param at] on instead of standing and walking: a seat in a pub,

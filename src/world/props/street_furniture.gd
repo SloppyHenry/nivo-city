@@ -15,13 +15,39 @@ const GLB_YAW := PI
 const FERN_SUFFIX := "_fern"
 ## Snow part of the `props` models; the snow here comes from [SnowCapCover].
 const SNOW_SUFFIX := "_schnee"
+## Share of the usual quarter side: all pieces of a quarter show the stage of the nearest one.
+const CELL := 0.5
 
 ## Flattened GLB meshes per model ("group/model").
 static var _meshes: Dictionary = {}
 
 
-## Builds the GLB batches from finished specs (city: [GraphFurniturePlanner]).
-func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: float) -> void:
+## Snaps every furniture spec's Y coordinate onto the visible street or terrain surface.
+static func snap_to_ground(
+	specs: Array[StreetFurniturePlanner.FurnitureSpec], road: RoadHeight
+) -> void:
+	if road == null:
+		return
+	for spec: StreetFurniturePlanner.FurnitureSpec in specs:
+		var p := spec.position
+		var h := road.height_at(p.x, p.z, p.y)
+		if is_nan(h):
+			var g := road.ground_at(p.x, p.z)
+			h = road.height_at(p.x, p.z, g)
+			if is_nan(h):
+				h = g
+		spec.position.y = h
+
+
+## Builds the GLB batches from finished specs (city: [GraphFurniturePlanner]). [param named]:
+## street plan and objects placed on the map, for the names on the signs.
+func build_specs(
+	specs: Array[StreetFurniturePlanner.FurnitureSpec],
+	spacing: float,
+	road: RoadHeight = null,
+	named: Array = []
+) -> void:
+	snap_to_ground(specs, road)
 	for child: Node in get_children():
 		child.queue_free()
 	var by_model := placements_of(specs)
@@ -33,7 +59,7 @@ func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: fl
 			transforms,
 			PropInstancer.EMPTY_COLORS,
 			PropInstancer.EMPTY_CUSTOMS,
-			spacing,
+			spacing * CELL,
 			QuarterBatchNode.ROLE_MID
 		)
 		batch.disable_shadows()
@@ -42,6 +68,27 @@ func build_specs(specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: fl
 		var prints := StreetPrints.batch("Furn_%s" % key.get_slice("/", 1), key, transforms)
 		if prints != null:
 			add_child(prints)
+	if not named.is_empty():
+		_name_streets(specs, named[0], named[1], road)
+
+
+## Names on the street name signs: those among [param specs] (already on the ground) and those
+## somebody placed on the map ([param placed]).
+func _name_streets(
+	specs: Array[StreetFurniturePlanner.FurnitureSpec],
+	plan: StreetPlanData,
+	placed: Array[GlbPlacement],
+	road: RoadHeight
+) -> void:
+	var at: Array[Transform3D] = []
+	at.assign(placements_of(specs).get(StreetNameSigns.MODEL, []))
+	for p: GlbPlacement in placed:
+		if p.group + "/" + p.model == StreetNameSigns.MODEL:
+			var x := p.transform
+			var ground := road.ground_at(x.origin.x, x.origin.z)
+			x.origin.y = ground if not p.on_profile and not is_nan(ground) else x.origin.y
+			at.append(x)
+	add_child(StreetNameSigns.create(at, plan))
 
 
 ## Model ("group/model", see [method PropModels.street_key]) -> placements of [param specs].

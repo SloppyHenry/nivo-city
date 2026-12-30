@@ -154,6 +154,11 @@ impl Walkway {
         Some(ha + (hb - ha) * n.t)
     }
 
+    /// Whether the streets leave height 0 anywhere.
+    pub fn hilly(&self) -> bool {
+        self.heights.iter().any(|h| *h != 0.0)
+    }
+
     /// Half width of the band at the nearest point of link `n`.
     fn band(&self, n: Near) -> f32 {
         let s = self.segs[n.seg];

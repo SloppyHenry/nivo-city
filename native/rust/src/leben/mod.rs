@@ -4,6 +4,7 @@
 //! by the caller, so nothing ticks: progress is settled when someone looks. The Godot binding
 //! lives in `node.rs`.
 
+mod abloesung;
 // Removing and transferring property is only used by tests until shops exist.
 #[allow(dead_code)]
 pub mod besitz;
@@ -19,6 +20,7 @@ mod einrichtung_auf;
 mod einrichtung_bereiche;
 pub mod einrichtung_besuch;
 mod einrichtung_buchung;
+pub mod einrichtung_decke;
 mod einrichtung_fenster;
 mod einrichtung_flaechen;
 pub mod einrichtung_haustier;
@@ -42,6 +44,7 @@ pub mod einrichtung_wert;
 pub mod einrichtung_ziele;
 mod einrichtung_zuschnitt;
 // Handing out devices and cases is only used by tests until shops exist.
+pub mod auto_musik;
 #[allow(dead_code)]
 pub mod geraet;
 pub mod geschaeft;
@@ -52,6 +55,7 @@ pub mod geschaeft_ort;
 #[cfg(test)]
 mod geschaeft_tests;
 pub mod handy;
+pub mod hausraeume;
 pub mod haustier;
 pub mod haustier_aktion;
 pub mod haustier_handy;
@@ -60,7 +64,7 @@ pub mod inventar;
 pub mod jobs;
 pub mod kontakte;
 pub mod laden;
-mod lesen;
+pub mod lesen;
 pub mod markt;
 mod markt_node;
 pub mod minispiel;
@@ -76,8 +80,11 @@ mod post_node;
 mod praesenz;
 pub mod ruf;
 pub mod tuning;
+mod tuning_fahrwerte;
 pub mod tuning_garage;
 mod tuning_node;
+pub mod tuning_teile;
+pub mod tuning_vinyl;
 pub mod umbau;
 mod umbau_raeume;
 mod umbau_tueren;
@@ -86,6 +93,7 @@ pub mod weltspeicher;
 pub mod wohnen;
 pub mod wohnung_handy;
 pub mod wohnung_raum;
+pub mod wohnung_waende;
 
 use serde::Serialize;
 
@@ -178,6 +186,7 @@ pub enum Fehler {
     GegenstandFehlt,
     GegenstandUnbekannt,
     GegenstandNichtVerkaeuflich,
+    GegenstandOhneNutzen,
     AuftragLaeuft,
     KeinAuftrag,
     AuftragUnbekannt,
@@ -218,6 +227,7 @@ impl Fehler {
             Fehler::GegenstandFehlt => "Das hast du nicht dabei",
             Fehler::GegenstandUnbekannt => "Diesen Gegenstand gibt es nicht",
             Fehler::GegenstandNichtVerkaeuflich => "Diesen Gegenstand kannst du nicht verkaufen",
+            Fehler::GegenstandOhneNutzen => "Damit kannst du gerade nichts anfangen",
             Fehler::AuftragLaeuft => "Du hast schon einen Auftrag",
             Fehler::KeinAuftrag => "Du hast gerade keinen Auftrag",
             Fehler::AuftragUnbekannt => "Diesen Auftrag gibt es hier nicht",

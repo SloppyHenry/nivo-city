@@ -118,7 +118,7 @@ source_url  = "https://freesound.org/people/kyles/sounds/454072/"
 license     = "CC0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 downloaded  = "2026-12-17"
-changes     = "60 s seamless loop from 10 s (3 s crossfade), loudness -20 LUFS"
+changes     = "58 s loop from 10 s, ends crossfaded over 2 s, loudness -20 LUFS"
 usage       = "weather"
 credit      = false
 
@@ -131,20 +131,241 @@ source_url  = "https://freesound.org/people/unfa/sounds/177479/"
 license     = "CC0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 downloaded  = "2026-12-17"
-changes     = "loudness -20 LUFS, converted to WAV"
+changes     = "loudness -20 LUFS, converted to WAV, ends crossfaded over 2 s"
 usage       = "weather"
 credit      = false
 
 [[asset]]
-file        = "sfx/thunder.wav"
-source_file = "sfx/freesound/194364__dave-welsh__thunder-clap-owb-ky-441x16.wav"
-title       = "Thunder Clap OWB KY 441x16"
-author      = "Dave Welsh"
-source_url  = "https://freesound.org/people/Dave%20Welsh/sounds/194364/"
+file        = "sfx/thunder/knall_1.wav"
+source_file = "3115.flac"
+title       = "Thunder #4"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-4-s3115.html"
 license     = "CC0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
-downloaded  = "2026-12-17"
-changes     = "cut 15.5-28 s with fades, loudness -20 LUFS"
+downloaded  = "2026-12-30"
+changes     = "cut to the clap with a soft run-up, highs raised, noise crackle added, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/knall_2.wav"
+source_file = "3116.flac"
+title       = "Thunder #5"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-5-s3116.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "cut to the clap with a soft run-up, highs raised, noise crackle added, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/knall_3.wav"
+source_file = "3114.flac"
+title       = "Thunder #3"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-3-s3114.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "cut to the clap with a soft run-up, highs raised, noise crackle added, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/knall_4.wav"
+source_file = "3179.flac"
+title       = "Thunder #6"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-6-s3179.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "cut to the clap with a soft run-up, highs raised, noise crackle added, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/knall_5.wav"
+source_file = "3183.flac"
+title       = "Thunder #10"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-10-s3183.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "cut to the clap with a soft run-up, highs raised, noise crackle added, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_1.wav"
+source_file = "2718.flac"
+title       = "Thunder #1"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-s2718.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_2.wav"
+source_file = "3114.flac"
+title       = "Thunder #3"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-3-s3114.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_3.wav"
+source_file = "3116.flac"
+title       = "Thunder #5"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-5-s3116.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_4.wav"
+source_file = "3180.flac"
+title       = "Thunder #7"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-7-s3180.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_5.wav"
+source_file = "3181.flac"
+title       = "Thunder #8"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-8-s3181.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_6.wav"
+source_file = "3181.flac"
+title       = "Thunder #8"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-8-s3181.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_7.wav"
+source_file = "3182.flac"
+title       = "Thunder #9"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-9-s3182.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_8.wav"
+source_file = "3183.flac"
+title       = "Thunder #10"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-10-s3183.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/grollen_9.wav"
+source_file = "3184.flac"
+title       = "Thunder #11"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-11-s3184.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "rumble cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/nachhall_1.wav"
+source_file = "2718.flac"
+title       = "Thunder #1"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-s2718.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "end of the roll cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/nachhall_2.wav"
+source_file = "3182.flac"
+title       = "Thunder #9"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-9-s3182.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "end of the roll cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/nachhall_3.wav"
+source_file = "3181.flac"
+title       = "Thunder #8"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-8-s3181.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "end of the roll cut out with fades, 22 kHz mono"
+usage       = "weather"
+credit      = false
+
+[[asset]]
+file        = "sfx/thunder/nachhall_4.wav"
+source_file = "3183.flac"
+title       = "Thunder #10"
+author      = "Joseph Sardin (BigSoundBank)"
+source_url  = "https://bigsoundbank.com/thunder-10-s3183.html"
+license     = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+downloaded  = "2026-12-30"
+changes     = "end of the roll cut out with fades, 22 kHz mono"
 usage       = "weather"
 credit      = false
 
@@ -433,3 +654,55 @@ downloaded  = "2026-12-18"
 changes     = "cut 1.4-3.4 s, mono, band-pass 200-6000 Hz, fades, peak -3 dBFS"
 usage       = "pet:hedgehog"
 credit      = false
+
+[[asset]]
+file        = "music/busker_comfy_cozy.ogg"
+source_file = "music/matthew_c_wright/Sweater Weather/05 - Comfy Cozy.ogg"
+title       = "Comfy Cozy (Sweater Weather)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/sweater-weather-%E2%80%94-17-calming-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true
+
+[[asset]]
+file        = "music/busker_east_coast_autumn.ogg"
+source_file = "music/matthew_c_wright/Sweater Weather/07 - East Coast Autumn.ogg"
+title       = "East Coast Autumn (Sweater Weather)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/sweater-weather-%E2%80%94-17-calming-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true
+
+[[asset]]
+file        = "music/busker_november_lullaby.ogg"
+source_file = "music/matthew_c_wright/Lakevale Drive/10 - November Lullaby.ogg"
+title       = "November Lullaby (Lakevale Drive)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/lakevale-drive-%E2%80%94-15-relaxing-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true
+
+[[asset]]
+file        = "music/busker_cold_and_damp.ogg"
+source_file = "music/matthew_c_wright/Lakevale Drive/04 - Cold and Damp.ogg"
+title       = "Cold and Damp (Lakevale Drive)"
+author      = "Matthew C. Wright"
+source_url  = "https://opengameart.org/content/lakevale-drive-%E2%80%94-15-relaxing-solo-acoustic-guitar-tracks"
+license     = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+downloaded  = "2026-12-30"
+changes     = "mixed to mono, loudness adjusted to -21 LUFS with a peak limiter, re-encoded"
+usage       = "street:busker"
+credit      = true

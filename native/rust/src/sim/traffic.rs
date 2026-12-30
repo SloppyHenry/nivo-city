@@ -70,6 +70,14 @@ pub struct TrafficSim {
     pub services: super::traffic_services::Services,
     /// Vehicles of buildings with bays ([`super::station_runs`]).
     pub stations: super::station_runs::Stations,
+    /// Cars players have taken over ([`super::traffic_taken`]).
+    pub taken: Vec<super::traffic_taken::Taken>,
+    /// Cars that stand for too long go on elsewhere ([`super::jams`]).
+    pub jams: super::jams::Jams,
+    /// Cars that wait for too long at a junction go next ([`super::patience`]).
+    pub patience: super::patience::Patience,
+    /// The last way out of a jam at a junction.
+    pub way_out: super::way_out::WayOut,
     next_id: i64,
     pub(super) frame: u64,
     pub shifts: i64,
@@ -102,6 +110,10 @@ impl TrafficSim {
             stalls: Vec::new(),
             services: Default::default(),
             stations: Default::default(),
+            taken: Vec::new(),
+            jams: Default::default(),
+            patience: Default::default(),
+            way_out: Default::default(),
             next_id: 0,
             frame: 0,
             shifts: 0,
@@ -149,8 +161,12 @@ impl TrafficSim {
         out
     }
 
-    fn fits(&self, d: &Driver) -> bool {
-        let p = d.position(&self.net);
+    pub(super) fn fits(&self, d: &Driver) -> bool {
+        self.room_at(d.position(&self.net))
+    }
+
+    /// Whether no car is near `p` (xz).
+    pub(super) fn room_at(&self, p: [f32; 2]) -> bool {
         self.drivers.iter().all(|o| {
             let q = o.position(&self.net);
             let (x, y) = (p[0] - q[0], p[1] - q[1]);
@@ -183,7 +199,8 @@ impl TrafficSim {
         let lens: Vec<f32> = self.drivers.iter().map(|d| d.length as f32).collect();
         let mut gaps = gaps(&pos, &head, &lens, extra, |i, j| {
             let past = &self.drivers[i].past;
-            !past.is_empty() && past.contains(&self.drivers[j].id)
+            (!past.is_empty() && past.contains(&self.drivers[j].id))
+                || super::lane_gaps::leads_twin(&self.drivers, &wreck, &net, &pos, i, j)
         });
         let scene = Scene {
             pos: &pos,
@@ -205,6 +222,8 @@ impl TrafficSim {
         super::lane_gaps::apply(&self.drivers, &wreck, &net, &mut gaps);
         super::station_runs::gaps(self, &mut gaps);
         super::knots::step(self, &pos, &head, &gaps);
+        super::patience::step(self, delta);
+        super::way_out::step(self, &pos, delta);
         let mut w = World {
             net: &net,
             router: &self.router,
@@ -236,6 +255,7 @@ impl TrafficSim {
         super::traffic_events::step(self, delta as f32);
         self.step_wrecks(delta as f32);
         self.step_builds(delta);
+        super::jams::step(self, delta);
         self.frame += 1;
     }
 

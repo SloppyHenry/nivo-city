@@ -15,10 +15,14 @@ const INVENTORY_KEYS := {
 	JOY_BUTTON_DPAD_DOWN: KEY_DOWN,
 	JOY_BUTTON_Y: KEY_V,
 	JOY_BUTTON_X: KEY_DELETE,
+	JOY_BUTTON_A: KEY_ENTER,
+	JOY_BUTTON_DPAD_LEFT: KEY_G,
 	JOY_BUTTON_LEFT_SHOULDER: KEY_TAB,
 	JOY_BUTTON_RIGHT_SHOULDER: KEY_TAB,
 }
-const INVENTORY_HINTS := {"[Tab]": "LB/RB", "[↑/↓]": "↑/↓", "[V]": "Y", "[Entf]": "X"}
+const INVENTORY_HINTS := {
+	"[Tab]": "LB/RB", "[↑/↓]": "↑/↓", "[V]": "Y", "[Entf]": "X", "[Enter]": "A", "[G]": "←"
+}
 const LIST_HINTS := {"[Enter]": "A", "[⌫]": "X", "[K]": "RB"}
 
 

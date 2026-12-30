@@ -27,6 +27,8 @@ static var _field_dirty := false
 static var _city_rivers: Array[PackedVector3Array] = []
 static var _city_widths := PackedFloat32Array()
 static var _city_lakes: Array[PackedVector2Array] = []
+## Outlines and depths of the basins last sent as one number; 0 = none.
+static var _harbours := 0
 
 
 static func available() -> bool:
@@ -53,6 +55,15 @@ static func at_many(points: PackedVector2Array) -> PackedFloat32Array:
 	return HousePools.overlay(points, n.call(&"sample_many", points))
 
 
+## Beds of the city water among the packed [param samples] ([method at_many]), NAN elsewhere;
+## empty if none of them lies in it.
+static func city_beds(samples: PackedFloat32Array) -> PackedFloat32Array:
+	var n := _lookup()
+	if n == null:
+		return PackedFloat32Array()
+	return n.call(&"city_beds", samples, WorldGround.Y_WATER)
+
+
 ## Mask of the water deeper than [param below] on a grid ([CityBed]); empty without the library.
 static func deep_mask(
 	origin: Vector2, cell: float, cols: int, rows: int, below: float
@@ -61,6 +72,30 @@ static func deep_mask(
 	if n == null:
 		return PackedByteArray()
 	return n.call(&"deep_mask", origin, cell, cols, rows, below)
+
+
+## Surface of the sea in the map cells [param cells] at height [param y]: [triangles over the wet
+## cells, triangles of the strip under the banks, one place per [param spot]² cells]; empty
+## without the library.
+static func sea_sheet(cells: Rect2i, y: float, spot: int) -> Array[PackedVector3Array]:
+	var n := _lookup()
+	if n == null:
+		return []
+	return n.call(&"sea_sheet", cells, y, spot)
+
+
+## Areas outside the map over which the sea at its border goes on, [param reach] m far; they
+## begin [param inset] m inside it.
+static func sea_beyond(reach: float, inset: float = 0.0) -> Array[Rect2]:
+	var n := _lookup()
+	if n == null:
+		return []
+	return n.call(&"sea_beyond", reach, inset)
+
+
+## The lookup itself for other Rust classes ([BoatPhysics], [BoatDesk]); null without the library.
+static func native() -> RefCounted:
+	return _lookup()
 
 
 ## true if the current world has any water at all.
@@ -107,6 +142,11 @@ static func use_city(data: Dictionary, min_width: float) -> void:
 	_push_city()
 
 
+## Surfaces of the city rivers near [param area] ([method HarbourMesh.bands]).
+static func city_bands(area: Rect2) -> Array[PackedVector2Array]:
+	return HarbourMesh.bands(_city_rivers, _city_widths, area)
+
+
 ## Height at which water of [param level] is drawn: map water [constant TerrainMesh.SINK]
 ## lower, the city water at its one level. Maps of the editor have both, so each water decides.
 static func drawn_at(level: float) -> float:
@@ -137,6 +177,7 @@ static func reset() -> void:
 	_city_widths.clear()
 	_city_lakes.clear()
 	_native = null
+	_harbours = 0
 	HousePools.clear()
 	bodies.clear()
 	stairs.clear()
@@ -158,6 +199,7 @@ static func _lookup() -> RefCounted:
 		_native.call(&"set_rivers", [] as Array[PackedFloat32Array])
 		_native.call(&"set_lakes", PackedInt32Array(), PackedFloat32Array())
 		_native.call(&"set_works", [] as Array[PackedFloat32Array])
+		_push_harbours(HarbourBasins.new())
 		_field_dirty = false
 	return _native
 
@@ -194,6 +236,7 @@ static func _push_field() -> void:
 			levels.append(float(l["pegel"]))
 	_native.call(&"set_lakes", cells, levels)
 	_native.call(&"set_works", f.waters.works.packed())
+	_push_harbours(f.waters.harbours)
 	stairs = PackedVector2Array()
 	for w: Dictionary in f.waters.works.list:
 		var at: Variant = WorksModels.stairs_at(w)
@@ -201,6 +244,17 @@ static func _push_field() -> void:
 			stairs.append(at)
 	_version = f.waters.version
 	_field_dirty = false
+
+
+## Harbour basins change the city water of the map ([TerrainCityWater] builds its tiles again).
+static func _push_harbours(h: HarbourBasins) -> void:
+	var shape := 0 if h.is_empty() else hash([h.outlines(), h.depths()])
+	if shape == 0 and _harbours == 0:
+		return
+	if shape != _harbours:  # the field is sent often, mostly with the same basins
+		city_version += 1
+	_harbours = shape
+	_native.call(&"set_harbours", h.outlines(), h.depths(), WorldGround.Y_WATER)
 
 
 static func _xz(pos: Variant) -> Vector2:

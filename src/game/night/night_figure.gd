@@ -12,6 +12,12 @@ const HARD: PackedStringArray = [
 	"barhocker_trinken", "barhocker_sitzen-loop", "billard_stossen", "billard_warten-loop"
 ]
 
+## Gaits of the everyday clips and the speed (m/s) they are made for.
+const WALKS := "Walk"
+const RUNS := "Run"
+const PACES: Dictionary[String, float] = {WALKS: V2CitizenBody.WALK_PACE, RUNS: 3.2}
+const RUN_FROM := 2.0
+
 var person := -1
 ## Clip shown now, as in the model data.
 var clip := ""
@@ -24,12 +30,14 @@ var _leaving := false
 var _on_screen: VisibleOnScreenNotifier3D
 
 
-## Builds the body of [param p_person]; the same number always looks the same.
-func setup(p_person: int) -> void:
+## Builds the body of [param p_person]; the same number always looks the same, unless
+## [param profile] says how.
+func setup(p_person: int, profile: CitizenProfile = null) -> void:
 	person = p_person
-	var rng := RandomNumberGenerator.new()
-	rng.seed = p_person
-	var profile := CitizenProfileGenerator.generate(rng)
+	if profile == null:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = p_person
+		profile = CitizenProfileGenerator.generate(rng)
 	profile.accessory = CitizenProfile.Accessory.NONE
 	var body := V2CitizenBody.new()
 	add_child(body)
@@ -54,6 +62,7 @@ func play(p_clip: String, since: float) -> void:
 	var length := _player.get_animation(in_lib).length
 	var at := fmod(since, length) if p_clip.ends_with("-loop") else minf(since, length)
 	if p_clip != clip:
+		_player.speed_scale = 1.0
 		var hard := clip in HARD and p_clip in HARD
 		_player.play(in_lib, 0.0 if hard or clip.is_empty() else BLEND)
 		_player.seek(at)
@@ -63,6 +72,28 @@ func play(p_clip: String, since: float) -> void:
 	var off := absf(_player.current_animation_position - at) if _player.is_playing() else 0.0
 	if minf(off, length - off) > DRIFT:
 		_player.seek(at)
+
+
+## Walks (or runs) at [param pace] m/s; whoever calls moves the figure.
+func walk(pace: float) -> void:
+	if _player == null:
+		return
+	var gait := RUNS if pace > RUN_FROM else WALKS
+	if clip != gait:
+		clip = gait
+		_player.play(gait, BLEND)
+		_hands.show_clip(_skeleton, "")
+	_player.speed_scale = pace / float(PACES[gait])
+
+
+func cast_shadows(on: bool) -> void:
+	var cast := (
+		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if on
+		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	)
+	for m: MeshInstance3D in _meshes:
+		m.cast_shadow = cast
 
 
 ## Fades out and disappears.

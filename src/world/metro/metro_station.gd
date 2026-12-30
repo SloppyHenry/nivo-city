@@ -5,6 +5,8 @@ extends Node3D
 
 const LIGHT_RANGE := 11.0
 const LIGHT_ENERGY := 1.0
+## Half width and height in which the light of the station is even (m).
+const GLOW_ROOM := Vector2(12.0, 6.0)
 ## Lights hang this far beside the axis and above the rail (m).
 const LIGHT_AT := Vector2(5.4, 4.2)
 ## Slabs over unused shafts: size, height above the rail, place of the lift in its module (m).
@@ -20,16 +22,17 @@ const BOARD_AT := Vector2(7.04, 2.45)
 ## Direction signs: width, upper edge beside the axis and above the rail (m).
 const SIGN_WIDTH := 3.0
 const SIGN_AT := Vector2(5.4, 3.9)
+## Ceiling above the platforms (m above the rail).
+const CEILING := 5.2
 
 var hall: MetroLayout.Hall
 var mouths := Node3D.new()
 var inside := Node3D.new()
 var _body := StaticBody3D.new()
+var _glow := ReflectionProbe.new()
 
 
-static func create(
-	p_hall: MetroLayout.Hall, layout: MetroLayout, color: Color, ground: Callable
-) -> MetroStation:
+static func create(p_hall: MetroLayout.Hall, layout: MetroLayout, color: Color) -> MetroStation:
 	var out := MetroStation.new()
 	out.name = "Bahnhof_%d" % p_hall.id
 	out.hall = p_hall
@@ -38,13 +41,23 @@ static func create(
 	out.add_child(out.mouths)
 	out.add_child(out._body)
 	out._build_modules(color)
+	out._build_bed(layout)
+	out._build_glow()
 	for side: float in [-1.0, 1.0]:
 		out._build_signs(side, layout.signs(p_hall.id, side))
+	var line := layout.line_at(p_hall.id)
 	for s: MetroLayout.Shaft in layout.shafts:
 		if s.station == p_hall.id:
 			var side := signf((out.transform.affine_inverse() * s.xf.origin).x)
-			out._build_shaft(s, color, layout.signs(p_hall.id, side), ground)
+			out._build_shaft(s, color, layout.signs(p_hall.id, side), line)
 	return out
+
+
+## Puts all entrances on [param ground].
+func settle(ground: GroundHeight) -> void:
+	for mouth: Node in mouths.get_children():
+		if mouth is MetroMouth:
+			(mouth as MetroMouth).settle(ground)
 
 
 func _build_modules(color: Color) -> void:
@@ -57,20 +70,52 @@ func _build_modules(color: Color) -> void:
 		var kind := "kopf" if ends else "mittel"
 		var mesh := MetroKit.module(kind, hall.wall, color)
 		_show(inside, mesh, xf)
-		_show(inside, MetroKit.mesh("flach_" + kind, Color.WHITE, MetroKit.RAILS), xf)
 		_solid(MetroKit.shape(mesh), xf)
 		for side: float in [-1.0, 1.0]:
 			_light(xf * Vector3(side * LIGHT_AT.x, LIGHT_AT.y, 0.0))
-			_board(side, xf * Vector3(side * BOARD_AT.x, BOARD_AT.y, -4.0 if ends else 0.0))
+			_board(xf * Vector3(side * BOARD_AT.x, BOARD_AT.y, -4.0 if ends else 0.0))
 		if ends:
 			_close_lifts(xf)
+
+
+## Rails, ballast and pillars; Rust lays them in the world like those of the tunnels.
+func _build_bed(layout: MetroLayout) -> void:
+	var parts: Array = layout.native.call(&"bed", hall.id)
+	var mi := MetroTunnels.picture(parts)
+	mi.transform = hall.xf.affine_inverse()
+	mi.set_instance_shader_parameter(&"whole", hall.length)
+	mi.set_instance_shader_parameter(&"station", 1.0)
+	inside.add_child(mi)
+	_solid(InteriorCollision.shape(parts[0]), mi.transform)
+
+
+## The even light of the station as a field that fades out through both openings, for all that
+## is there or passes. It mirrors nothing (no layer is drawn into it).
+func _build_glow() -> void:
+	var room := Vector3(GLOW_ROOM.x, GLOW_ROOM.y, hall.length * 0.5 - MetroLight.INWARDS)
+	var fade := MetroLight.SPILL + MetroLight.INWARDS
+	_glow.size = 2.0 * (room + Vector3.ONE * fade)
+	_glow.blend_distance = fade
+	_glow.interior = true
+	_glow.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	_glow.ambient_color = NeonPalette.LAMP_SOFT
+	_glow.ambient_color_energy = MetroLight.AMBIENT
+	_glow.cull_mask = 0
+	_glow.visible = false
+	inside.add_child(_glow)
+
+
+## Only while the figure is down here ([method MetroLight.is_steady]), else the street above
+## would be lit as well.
+func set_glow(on: bool) -> void:
+	_glow.visible = on
 
 
 ## Hanging direction signs above platform [param side].
 func _build_signs(side: float, rows: PackedStringArray) -> void:
 	var n := roundi(hall.length / MetroKit.MODULE)
 	for i: int in range(1, n):
-		var board := MetroSign.create(rows, SIGN_WIDTH)
+		var board := MetroSign.create(rows, SIGN_WIDTH, CEILING - SIGN_AT.y)
 		var z := i * MetroKit.MODULE - hall.length * 0.5
 		board.position = Vector3(side * SIGN_AT.x, SIGN_AT.y, z)
 		inside.add_child(board)
@@ -87,7 +132,7 @@ func _close_lifts(xf: Transform3D) -> void:
 
 
 func _build_shaft(
-	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, ground: Callable
+	s: MetroLayout.Shaft, color: Color, rows: PackedStringArray, line: String
 ) -> void:
 	var local := transform.affine_inverse() * s.xf
 	if not s.used:
@@ -97,7 +142,7 @@ func _build_shaft(
 	var stairs := MetroKit.mesh("treppe_fest")
 	_show(mouths, stairs, local)
 	_solid(MetroKit.shape(stairs), local)
-	var mouth := MetroMouth.create(s, color, rows, ground)
+	var mouth := MetroMouth.create(s, color, rows, hall.name, line)
 	mouth.transform = local
 	mouths.add_child(mouth)
 
@@ -139,8 +184,9 @@ func _light(at: Vector3) -> void:
 	inside.add_child(light)
 
 
-## Name of the station on the wall field of the module.
-func _board(side: float, at: Vector3) -> void:
+## Name of the station on the wall field at [param at]; it faces the tracks. The last module is
+## turned round, so only the place tells the side.
+func _board(at: Vector3) -> void:
 	var label := Label3D.new()
 	label.text = hall.name.to_upper()
 	label.font = UiFonts.mono()
@@ -151,5 +197,5 @@ func _board(side: float, at: Vector3) -> void:
 	label.modulate = NeonPalette.SNOW
 	label.shaded = false
 	label.position = at
-	label.rotation.y = -side * PI * 0.5
+	label.rotation.y = -signf(at.x) * PI * 0.5
 	inside.add_child(label)

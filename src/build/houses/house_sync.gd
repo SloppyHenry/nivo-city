@@ -3,13 +3,21 @@ extends RefCounted
 
 ## Houses or greenery changed (the places people visit may differ now).
 signal changed
+## The scene shows the new state.
+signal applied
 ## Syncs the scene ([HouseCells]) with a change of the map data: from two states
 ## ([MapState]) it tells placed from removed houses and plants and only adds those
 ## to or takes them out of the cells. Works the same for building, undo and
 ## redo. Removed houses and their small stuff stay in the "graveyard" so undo brings them
 ## back unchanged.
 
+## Up to this many differing entries only these are looked at ([method _differing]).
+const FEW := 64
+
 var cells: HouseCells
+## Gives the [HouseStand] of the streets as they are now; invalid = houses keep their model.
+var stand_of := Callable()
+var _stand: HouseStand
 ## Signature → GlbPlacement of the placed houses and plants from the map.
 var _manual := {}
 var _green := {}
@@ -22,8 +30,12 @@ var _is_manual := {}
 func setup(c: HouseCells, map: MapData, city: CityBuildings) -> void:
 	cells = c
 	for e: Dictionary in map.buildings_placed:
-		for p: GlbPlacement in cells.houses_near(Vector2(float(e["x"]), float(e["z"])), 2.0):
-			if p.group + "/" + p.model == str(e["key"]) and p.area_name == "HANDARBEIT":
+		var at := Vector2(float(e["x"]), float(e["z"]))
+		for p: GlbPlacement in cells.houses_near(at, 2.0):
+			var off := at - Vector2(p.transform.origin.x, p.transform.origin.z)
+			if off.length() > 0.5 or p.area_name != "HANDARBEIT":
+				continue  # another house of the same cell
+			if HouseKind.stem(p.group + "/" + p.model) == HouseKind.stem(str(e["key"])):
 				_manual[house_sig(e)] = p
 				_is_manual[p] = true
 	for p: GlbPlacement in city.kit:
@@ -68,16 +80,30 @@ func placed(e: Dictionary) -> GlbPlacement:
 	return _manual.get(house_sig(e)) as GlbPlacement
 
 
+## Map entry of house [param p]; empty for houses of the generator.
+func entry_of(map: MapData, p: GlbPlacement) -> Dictionary:
+	if _is_manual.has(p):
+		for e: Dictionary in map.buildings_placed:
+			if placed(e) == p:
+				return e
+	return {}
+
+
 ## Applies the difference between states [before] and [after] to the scene.
 func apply(before: Dictionary, after: Dictionary) -> void:
 	changed.emit()
+	_stand = null
 	_diff_placed(before["buildings_placed"], after["buildings_placed"])
 	_diff_removed(before["buildings_removed"], after["buildings_removed"])
 	_diff_green(before["greenery_objects"], after["greenery_objects"])
 	cells.flush()
+	applied.emit()
 
 
 func _diff_placed(old: Array, now: Array) -> void:
+	var changed_part := _differing(old, now)
+	old = changed_part[0]
+	now = changed_part[1]
 	var old_s := _index(old, house_sig)
 	var now_s := _index(now, house_sig)
 	for sig: String in old_s:
@@ -88,6 +114,27 @@ func _diff_placed(old: Array, now: Array) -> void:
 	for sig: String in now_s:
 		if not old_s.has(sig):
 			_add_placed(sig, now_s[sig])
+		if _manual.has(sig):
+			_set_shop(_manual[sig], BuildingOverrides.shop_of(now_s[sig]))
+
+
+## Other changes to the shop of [param p] may make it a home or a shop again.
+func _set_shop(p: GlbPlacement, shop: Dictionary) -> void:
+	if p.shop == shop:
+		return
+	p.shop = shop
+	var model := _model_for(p)
+	if model != p.model:
+		cells.set_model(p, model)
+
+
+## Shop or home by place ([HouseStand]).
+func _model_for(p: GlbPlacement) -> String:
+	if not stand_of.is_valid():
+		return p.model
+	if _stand == null:
+		_stand = stand_of.call()
+	return _stand.model_for(p)
 
 
 func _add_placed(sig: String, e: Dictionary) -> void:
@@ -101,6 +148,7 @@ func _add_placed(sig: String, e: Dictionary) -> void:
 	else:
 		p = BuildingOverrides.to_placement(e, BuildingAssets.rect(str(e["key"])))
 		extra = CityBuildings.plan_kit([p]) + CityBuildings.plan_yards([p])
+	p.model = _model_for(p)  # also one brought back: the streets may differ by now
 	cells.add_house(p)
 	for k: GlbPlacement in extra:
 		cells.add_kit(k)
@@ -109,6 +157,9 @@ func _add_placed(sig: String, e: Dictionary) -> void:
 
 
 func _diff_removed(old: Array, now: Array) -> void:
+	var changed_part := _differing(old, now)
+	old = changed_part[0]
+	now = changed_part[1]
 	var old_s := _index(old, _rem_sig)
 	var now_s := _index(now, _rem_sig)
 	for sig: String in now_s:
@@ -141,7 +192,9 @@ func _revive(key: String) -> void:
 	if rec.is_empty():
 		return
 	_grave.erase(key)
-	cells.add_house(rec[0])
+	var p: GlbPlacement = rec[0]
+	p.model = _model_for(p)
+	cells.add_house(p)
 	for k: GlbPlacement in rec[1]:
 		cells.add_kit(k)
 
@@ -175,6 +228,9 @@ func kit_of(p: GlbPlacement) -> Array[GlbPlacement]:
 
 
 func _diff_green(old: Array, now: Array) -> void:
+	var changed_part := _differing(old, now)
+	old = changed_part[0]
+	now = changed_part[1]
 	var old_s := _index(old, green_sig)
 	var now_s := _index(now, green_sig)
 	for sig: String in old_s:
@@ -201,6 +257,26 @@ func remove_green(sig: String) -> void:
 	if _green.has(sig):
 		cells.remove_kit(_green[sig])
 		_green.erase(sig)
+
+
+## [param old] and [param now] without the entries they have in common, if only a few of the
+## thousands differ (up to [constant FEW]); else both as they are.
+static func _differing(old: Array, now: Array) -> Array[Array]:
+	var most := mini(old.size(), now.size())
+	var head := 0
+	while head < most and old[head] == now[head]:
+		head += 1
+	var tail := 0
+	while tail < most - head and old[-1 - tail] == now[-1 - tail]:
+		tail += 1
+	var gone := old.slice(head, old.size() - tail)
+	var fresh := now.slice(head, now.size() - tail)
+	if gone.size() + fresh.size() > FEW:
+		return [old, now]
+	return [
+		gone.filter(func(e: Dictionary) -> bool: return not now.has(e)),
+		fresh.filter(func(e: Dictionary) -> bool: return not old.has(e))
+	]
 
 
 ## Signatur → Eintrag.

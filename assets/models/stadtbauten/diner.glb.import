@@ -40,7 +40,45 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_kueche_boden_terrakotta": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_boden_terrakotta.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_boden_terrakotta.tres"
+},
+"vx_flaeche_kueche_wand_gruen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kueche_wand_gruen.tres",
+"use_external/path": "res://assets/materials/surfaces/kueche_wand_gruen.tres"
+},
+"vx_flaeche_laden_wand_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_putz.tres"
+},
+"vx_flaeche_lokal_diner_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lokal_diner_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/lokal_diner_boden.tres"
+},
+"vx_flaeche_lokal_diner_chrom": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lokal_diner_chrom.tres",
+"use_external/path": "res://assets/materials/surfaces/lokal_diner_chrom.tres"
+},
+"vx_flaeche_wohn_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_putz.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

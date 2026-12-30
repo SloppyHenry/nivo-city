@@ -20,8 +20,11 @@ static func add(
 	return msg
 
 
-## Swim fields of the own figure [param avatar] (null = none, e.g. in the car).
-static func of(avatar: AvatarController) -> Dictionary:
+## Swim fields of the own figure [param avatar]; in the car [param car] (null = none) its height,
+## which tells the level of a car park.
+static func of(avatar: AvatarController, car: PlayerCar = null) -> Dictionary:
+	if car != null:
+		return {"haltung": AvatarSwim.Posture.DRY, "hoehe": car.position.y}
 	if avatar == null:
 		return {}
 	var p := int(avatar.swim.posture)

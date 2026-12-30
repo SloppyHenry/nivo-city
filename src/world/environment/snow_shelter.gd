@@ -68,6 +68,20 @@ static func cover_room(room: Node3D, model: InteriorModel, key: String) -> void:
 		room.get_tree().call_group(GROUP, &"renew")
 
 
+## A roof that only this camera sees, in the shape of [param mesh] with its back sides drawn as
+## well: a tunnel has faces to its inside only, so from above there would be nothing.
+static func lid_over(mesh: Mesh) -> MeshInstance3D:
+	var both := StandardMaterial3D.new()
+	both.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var lid := MeshInstance3D.new()
+	lid.name = "Wetterdach"
+	lid.mesh = mesh
+	lid.material_override = both
+	lid.layers = 1 << (PASS_LAYER - 1)
+	lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return lid
+
+
 ## Takes the map again with the next frame.
 func renew() -> void:
 	_centre = Vector2(INF, INF)

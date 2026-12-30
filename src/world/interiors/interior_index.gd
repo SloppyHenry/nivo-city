@@ -7,10 +7,13 @@ const NATIVE := &"InteriorGridNative"
 ## A door counts when the view roughly faces it, or when it is this close (m).
 const FACING_DOT := 0.2
 const CLOSE := 6.0
+const HOLD_MS := 20000
 
 var _grid: RefCounted = null
 ## Door points (world) per site; empty for special places.
 var _doors: Array[PackedVector3Array] = []
+## Sites someone waits for: site -> end of the wait (ms).
+var _held: Dictionary = {}
 
 
 func _init() -> void:
@@ -58,6 +61,16 @@ func pick(pos: Vector3, forward: Vector3, radius: float, count: int) -> PackedIn
 		if out.size() >= count:
 			break
 	return out
+
+
+## Keeps [site] loaded for [ms], wherever the figure is: someone waits for it. The longest wait
+## ([constant InteriorHome.LOAD_TIMEOUT_MS]) fits in.
+func hold(site: int, ms := HOLD_MS) -> void:
+	_held[site] = Time.get_ticks_msec() + ms
+
+
+func held(site: int) -> bool:
+	return Time.get_ticks_msec() < int(_held.get(site, 0))
 
 
 ## Flat distance from [pos] to the closest door of [site].

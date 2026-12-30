@@ -132,9 +132,20 @@ func go_to(scene_path: String) -> void:
 		# Last in the tree: receives input before the world.
 		get_tree().root.move_child(screen, -1)
 		WorldLoader.run(screen)
+	else:
+		await get_tree().process_frame  # the old scene frees its last parts
+		_give_memory_back()
 	await _tween_fade(0.0)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_is_busy = false
+
+
+## Behind the black screen: the free memory a city leaves goes back to the system
+## (Linux; other systems do it themselves or offer no way).
+func _give_memory_back() -> void:
+	const NATIVE := &"FreeMemoryNative"
+	if ClassDB.class_exists(NATIVE):
+		ClassDB.class_call_static(NATIVE, &"give_back")
 
 
 ## Fade in only (e.g. before quitting).

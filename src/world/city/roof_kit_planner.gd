@@ -1,8 +1,8 @@
 class_name RoofKitPlanner
 extends RefCounted
 ## Roof and facade kit (group `dachbausatz`): randomly places
-## water tanks, antennas, billboards … on flat roofs and neon banners,
-## AC units on fronts, so identical buildings look different.
+## water tanks, antennas, billboards … on flat roofs and neon banners
+## on hotels, so identical buildings look different.
 ## Pure: footprints ([rects], Godot local xz, front = min z) and roof heights
 ## ([tops]) come as data.
 
@@ -38,21 +38,15 @@ const ROOF: PackedStringArray = [
 ## Landing pad only on tall roofs.
 const PAD := "landeplatz"
 const PAD_MIN_TOP := 40.0
-## Fronts with banners/AC units (shops, hotels, bars).
+## Fronts with a banner. Only hotels: homes carry no signs, and shops have their own
+## (see `native/rust/src/hausart`).
 const FACADE_HOSTS: PackedStringArray = [
 	"hochhaeuser/hotel_neon",
 	"bahnhofsviertel/hotel_komet",
 	"bahnhofsviertel/hotel_luna",
 	"bahnhofsviertel/hotel_orbit",
-	"bahnhofsviertel/pfandhaus",
-	"stadtbauten/buero_mittel",
-	"stadtbauten/gruenderzeit",
-	"altstadt/haus_hoch",
-	"altstadt/haus_erker",
-	"altstadt/haus_buch",
-	"haeuser/stadthaus_laden",
 ]
-const FLAGS: PackedStringArray = ["neonfahne_bar", "neonfahne_hotel", "neonfahne_nudeln"]
+const FLAG := "neonfahne_hotel"
 const ROOF_CHANCE := 0.55
 const FACADE_CHANCE := 0.35
 const MARGIN := 1.0
@@ -62,7 +56,7 @@ const FLAG_Y := 4.5
 
 static func models() -> Array:
 	var out: Array = []
-	for m: String in ROOF + FLAGS + PackedStringArray([PAD]):
+	for m: String in ROOF + PackedStringArray([FLAG, PAD]):
 		out.append(GROUP + "/" + m)
 	return out
 
@@ -122,8 +116,7 @@ static func _flag(
 	rng: RandomNumberGenerator,
 	out: Array[GlbPlacement]
 ) -> void:
-	var m: String = FLAGS[rng.randi() % FLAGS.size()]
-	var key := GROUP + "/" + m
+	var key := GROUP + "/" + FLAG
 	if not rects.has(key) or not tops.has(key):
 		return
 	var part: Rect2 = rects[key]
@@ -132,7 +125,7 @@ static func _flag(
 	var left := rng.randf() < 0.5
 	var x := r.position.x + MARGIN - part.position.x if left else r.end.x - MARGIN - part.end.x
 	# Back of the banner against the building's front (min z).
-	out.append(_part(b, m, Vector3(x, FLAG_Y, r.position.y - part.end.y)))
+	out.append(_part(b, FLAG, Vector3(x, FLAG_Y, r.position.y - part.end.y)))
 
 
 static func _part(b: GlbPlacement, model: String, local: Vector3) -> GlbPlacement:

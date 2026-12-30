@@ -7,7 +7,7 @@
 //!
 //! Lengths in m, times in seconds of the game clock, prices in CR.
 
-mod barrier;
+pub(crate) mod barrier;
 mod lane;
 mod node;
 mod occupancy;

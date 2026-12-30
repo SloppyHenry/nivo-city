@@ -21,12 +21,12 @@ fn setzen(w: &mut Wohnungen, key: &str, typ: &str, teil: &str, felder: Value) ->
 }
 
 fn gueltig(s: &WohnungStand) {
-    let (spec, rects) = (kat::raum(&s.typ), wohnung_raum::hindernisse(&s.typ));
+    let (spec, sperren) = (kat::raum(&s.typ), wohnung_raum::sperren(&s.typ));
     for m in &s.moebel {
         let def = kat::moebel_by_id(&m.teil).unwrap();
         pruefen(m, def, spec, &s.moebel, Some(&m.uid))
             .unwrap_or_else(|f| panic!("{} in {}: {f}", m.teil, s.typ));
-        assert!(!e::in_wand(&rects, m), "{} in a wall", m.teil);
+        assert!(!e::in_wand(&sperren, m), "{} in a wall", m.teil);
     }
 }
 
@@ -142,7 +142,7 @@ fn riders_stay_on_their_carrier() {
 }
 
 #[test]
-fn a_full_storage_pays_the_piece_back() {
+fn a_full_storage_takes_the_pieces_too() {
     let mut w = heime("innen/wohnen/penthouse", "p1");
     let s = w.eintraege.get_mut("p1").unwrap();
     // Twenty beds do not fit into the small room.
@@ -170,7 +170,73 @@ fn a_full_storage_pays_the_piece_back() {
     let geld = neues_modell(&mut w, "p1", "innen/wohnen/wg_zimmer");
     let raus = 20 - w.eintraege["p1"].moebel.len() as i64;
     assert!(raus > 0);
-    let preis = kat::moebel_by_id("bett_schrott").unwrap().preis;
-    assert_eq!(geld, raus * preis);
-    assert_eq!(im_lager(&w, "p1") as i64, lager::MAX_ANZAHL);
+    assert_eq!(geld, 0, "no money instead of furniture");
+    assert_eq!(im_lager(&w, "p1") as i64, lager::MAX_ANZAHL + raus);
+    assert_eq!(
+        e::lesen(&json!(w)).lager,
+        w.lager,
+        "still there when read again"
+    );
+}
+
+/// Sizes of flats before and after their towers got new floor plans (wall of the door, depth).
+const UMGEBAUT: [(&str, [f64; 2], [f64; 2]); 8] = [
+    ("hochhaeuser/mt_wohn@10,20#1.4", [3.25, 1.5], [5.0, 3.75]),
+    ("hochhaeuser/mt_wohn@10,20#3.2", [2.75, 4.25], [3.25, 2.5]),
+    ("hochhaeuser/mt_kasten@10,20#3.2", [3.75, 4.5], [3.5, 3.75]),
+    ("hochhaeuser/mt_schmal@10,20#5.3", [4.5, 2.75], [3.25, 3.25]),
+    ("hochhaeuser/podium@10,20#3.1", [2.75, 2.75], [4.0, 2.0]),
+    ("hochhaeuser/schlank@10,20#3.2", [2.25, 2.0], [5.75, 1.75]),
+    (
+        "stadtbauten/altbau_eck@10,20#3.3",
+        [2.75, 2.75],
+        [1.25, 0.5],
+    ),
+    (
+        "stadtbauten/gruenderzeit@10,20#1.1",
+        [3.0, 4.5],
+        [2.75, 3.5],
+    ),
+];
+/// `InteriorFlats.DEPTH_EXTRA` of the game.
+const TIEFER: f64 = 1.2;
+
+#[test]
+fn furniture_of_a_flat_in_a_rebuilt_tower_is_all_there() {
+    for (adresse, alt, neu) in UMGEBAUT {
+        let key = wohnung_raum::schluessel("p1", adresse);
+        let typ = |m: [f64; 2]| wohnung_raum::typ_mit_masse(adresse, m[0], m[1] + TIEFER);
+        let mut w = heime(&typ(alt), &key);
+        let r = kat::raum(&typ(alt));
+        for (i, teil) in ["bett_schrott", "sofa_solide", "stuhl_holz"]
+            .iter()
+            .cycle()
+            .take(60)
+            .enumerate()
+        {
+            let x = ((i % 10) as f64 / 9.0 - 0.5) * (r.breite - 1.0);
+            let z = ((i / 10) as f64 / 5.0 - 0.5) * (r.tiefe - 1.0);
+            setzen(&mut w, &key, &typ(alt), teil, json!({"x": x, "z": z}));
+        }
+        let mut vorher: Vec<_> = w.eintraege[&key]
+            .moebel
+            .iter()
+            .map(|m| m.teil.clone())
+            .collect();
+        assert!(vorher.len() > 5, "{adresse}: {} pieces", vorher.len());
+        let geld = beim_betreten(&mut w, &key, &typ(neu)).map_or(0, |(_, geld)| geld);
+        assert_eq!(geld, 0, "{adresse}: nothing is sold");
+        gueltig(&w.eintraege[&key]);
+        let mut nachher: Vec<_> = w.eintraege[&key]
+            .moebel
+            .iter()
+            .map(|m| m.teil.clone())
+            .collect();
+        for p in w.lager.get("p1").into_iter().flatten() {
+            nachher.extend((0..p.anzahl).map(|_| p.teil.clone()));
+        }
+        vorher.sort();
+        nachher.sort();
+        assert_eq!(vorher, nachher, "{adresse}");
+    }
 }

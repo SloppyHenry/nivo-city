@@ -52,6 +52,12 @@ pub struct Spot {
     pub breite: f32,
     #[serde(default)]
     pub tiefe: f32,
+    /// Seat cushion height in model space (0 if standing/none).
+    #[serde(default)]
+    pub hoehe: f32,
+    /// In a flat of the house: no guests there.
+    #[serde(default)]
+    pub privat: bool,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]

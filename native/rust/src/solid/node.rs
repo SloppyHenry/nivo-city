@@ -21,9 +21,17 @@ fn cars(poses: &PackedVector3Array) -> Vec<Solid> {
 #[class(init, base = RefCounted)]
 pub struct SolidGridNative {
     solids: Solids,
+    /// From this thing on come walls of car parks: no points for the people of the city.
+    decks_from: Option<usize>,
+    /// Lowered booms: only cars run into them.
+    booms: Solids,
 }
 
 impl SolidGridNative {
+    pub(crate) fn solids(&self) -> &Solids {
+        &self.solids
+    }
+
     fn figure(radii: Vector2) -> Figure {
         Figure {
             wall: radii.x,
@@ -65,6 +73,27 @@ impl SolidGridNative {
     fn add_line(&mut self, points: PackedVector3Array, half: f32, top: f32) {
         let pts: Vec<[f32; 3]> = points.as_slice().iter().map(|p| [p.x, p.y, p.z]).collect();
         self.solids.add_line(&pts, half, top);
+    }
+
+    /// Adds the walls of the car parks last: two ends each in `ends`, the height above them in
+    /// `tops`.
+    #[func]
+    fn add_walls(&mut self, ends: PackedVector3Array, tops: PackedFloat32Array, half: f32) {
+        self.decks_from.get_or_insert(self.solids.things.len());
+        let ends = ends.as_slice().as_chunks::<2>().0;
+        for (e, top) in ends.iter().zip(tops.as_slice()) {
+            self.solids
+                .add_line(&e.map(|p| [p.x, p.y, p.z]), half, *top);
+        }
+    }
+
+    /// The booms that are down right now, two ends each; `top` high.
+    #[func]
+    fn set_booms(&mut self, ends: PackedVector3Array, half: f32, top: f32) {
+        self.booms = Solids::default();
+        for e in ends.as_slice().as_chunks::<2>().0 {
+            self.booms.add_line(&e.map(|p| [p.x, p.y, p.z]), half, top);
+        }
     }
 
     /// Adds a building footprint (xz ring).
@@ -139,7 +168,9 @@ impl SolidGridNative {
     /// the thing and touching point (x, z each); empty if nothing is in the way.
     #[func]
     fn bump(&self, car: Vector3, half: Vector2, y: f32) -> PackedFloat32Array {
-        match self.solids.bump([car.x, car.y], car.z, v2(half), y) {
+        let (at, half) = ([car.x, car.y], v2(half));
+        let hit = self.solids.bump(at, car.z, half, y);
+        match hit.or_else(|| self.booms.bump(at, car.z, half, y)) {
             Some(Bump { out, n, at }) => {
                 PackedFloat32Array::from([out[0], out[1], n[0], n[1], at[0], at[1]])
             }
@@ -152,7 +183,9 @@ impl SolidGridNative {
     #[func]
     fn points(&self) -> PackedVector3Array {
         let mut out = PackedVector3Array::new();
-        for s in self.solids.things.iter().filter(|s| s.half[1] <= 3.0) {
+        let open = self.decks_from.unwrap_or(self.solids.things.len());
+        let things = &self.solids.things[..open];
+        for s in things.iter().filter(|s| s.half[1] <= 3.0) {
             for [x, z, r] in s.points() {
                 out.push(Vector3::new(x, z, r));
             }

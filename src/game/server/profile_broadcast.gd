@@ -62,6 +62,8 @@ static func _about(recipient: String, player: PlayerRecord) -> Dictionary:
 		out["auto"] = player.car.duplicate(true)  # car build ([TuningRules])
 	if player.headphones_worn:
 		out["avatar"]["kopfhoerer"] = 1  # music on foot ([AvatarHeadphones])
+	if player.connected and not player.car_music.is_empty():
+		out["auto_musik"] = player.car_music.duplicate()
 	var parked := standing(player)
 	if not parked.is_empty():
 		out["geparkt"] = parked  # where the own car stands ([OwnCarDesk]), and `fremd`

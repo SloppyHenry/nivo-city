@@ -40,7 +40,65 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_flaeche_bad_boden_sechseck": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_boden_sechseck.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_boden_sechseck.tres"
+},
+"vx_flaeche_bad_borte_metro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_borte_metro.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_borte_metro.tres"
+},
+"vx_flaeche_bad_wand_metro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/bad_wand_metro.tres",
+"use_external/path": "res://assets/materials/surfaces/bad_wand_metro.tres"
+},
+"vx_flaeche_boden_dielen_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_dielen_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_dielen_eiche.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_decke_stuckrand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_stuckrand.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_stuckrand.tres"
+},
+"vx_flaeche_flur_boden_altbau": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/flur_boden_altbau.tres",
+"use_external/path": "res://assets/materials/surfaces/flur_boden_altbau.tres"
+},
+"vx_flaeche_flur_wand_gruen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/flur_wand_gruen.tres",
+"use_external/path": "res://assets/materials/surfaces/flur_wand_gruen.tres"
+},
+"vx_flaeche_laden_boden_holz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_boden_holz.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_boden_holz.tres"
+},
+"vx_flaeche_laden_wand_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_putz.tres"
+},
+"vx_flaeche_wohn_tapete_streifen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_tapete_streifen.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_tapete_streifen.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

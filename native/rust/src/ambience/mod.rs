@@ -91,7 +91,8 @@ impl Kind {
             .replace('Ü', "UE")
             .replace('Ö', "OE")
             .replace('Ä', "AE");
-        const RULES: [(&str, Kind); 22] = [
+        const RULES: [(&str, Kind); 23] = [
+            ("FLUGHAFEN", Kind::Industry),
             ("HAFEN", Kind::Harbor),
             ("UFER", Kind::Harbor),
             ("STRAND", Kind::Harbor),

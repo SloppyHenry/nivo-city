@@ -12,12 +12,19 @@ use godot::prelude::*;
 mod alignment;
 mod ambience;
 mod arena;
+mod boats;
 mod car_gaps;
 mod cinema;
 mod city_ground;
+mod city_map;
+mod decks;
 mod editor_fast;
+mod einkauf;
 mod fern;
+mod free_memory;
 mod greenery;
+mod ground_mix;
+mod hausart;
 mod house_core;
 mod house_snap;
 pub(crate) mod interior;
@@ -34,9 +41,13 @@ mod lizenzen;
 mod map_check;
 mod map_edge;
 mod mesh_cut;
+mod mesh_stages;
 mod metro;
 mod mobil;
 mod namen;
+mod near_field;
+mod nearest_street;
+mod neon;
 mod parking;
 #[allow(dead_code)] // the map server uses the rest
 mod plan_geo;
@@ -44,6 +55,7 @@ mod qr_code;
 mod show;
 mod sim;
 mod solid;
+mod staff;
 mod street_clip;
 mod street_cover;
 #[allow(dead_code)] // the map server uses the rest
@@ -58,11 +70,21 @@ mod terrain_views;
 mod underground;
 pub(crate) mod vehicle_dynamics;
 pub(crate) mod water;
+#[cfg(target_os = "linux")]
+mod wayland_end;
 mod wetter;
+mod works;
 mod world_fast;
 
 /// Entry point of the extension (symbol `gdext_rust_init`).
 struct NivoCityNative;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for NivoCityNative {}
+unsafe impl ExtensionLibrary for NivoCityNative {
+    #[cfg(target_os = "linux")]
+    fn on_stage_deinit(stage: InitStage) {
+        if stage == InitStage::Scene {
+            wayland_end::keep_awake(); // the window goes next
+        }
+    }
+}

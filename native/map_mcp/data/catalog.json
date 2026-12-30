@@ -306,6 +306,15 @@
 					"wahrzeichen/konzerthaus",
 					"wahrzeichen/museum"
 				],
+				"PARKEN": [
+					"parken/park_garage_modern_nivo",
+					"parken/park_garage_multi",
+					"parken/park_lot_city",
+					"parken/park_lot_ev_hub",
+					"parken/park_truck_yard",
+					"parken/park_underground_entry",
+					"parken/xxl_parking_transit_hub"
+				],
 				"SLUMS": [
 					"slums/budenzeile",
 					"slums/container_2",
@@ -431,11 +440,30 @@
 					"fahrzeughandel/gebrauchtwagenplatz",
 					"fahrzeughandel/schrottplatz",
 					"fahrzeughandel/werkstatt",
+					"flughafen/xxl_cargo_logistics_hub",
+					"flughafen/xxl_concourse_gates",
+					"flughafen/xxl_control_tower_hq",
+					"flughafen/xxl_maintenance_hangar",
+					"flughafen/xxl_mod_hochstrasse_12m",
+					"flughafen/xxl_mod_hochstrasse_auffahrt",
+					"flughafen/xxl_mod_landebahn_48m",
+					"flughafen/xxl_mod_landebahn_schwelle",
+					"flughafen/xxl_mod_landebahn_schwelle_27",
+					"flughafen/xxl_mod_rollweg_24m",
+					"flughafen/xxl_mod_rollweg_kreuzung",
+					"flughafen/xxl_mod_vorfeld_24m",
+					"flughafen/xxl_mod_vorfeld_gate",
+					"flughafen/xxl_mod_vorfeldmast",
+					"flughafen/xxl_mod_wartedach",
+					"flughafen/xxl_mod_zaun_12m",
+					"flughafen/xxl_terminal_main",
+					"freizeit/autokino",
 					"freizeit/bowlingcenter",
 					"freizeit/boxhalle",
 					"freizeit/fitnessstudio",
 					"freizeit/hallenbad",
 					"freizeit/spielhalle",
+					"freizeit/xxl_kino",
 					"haeuser/bungalow_modern",
 					"haeuser/flachbau_backstein",
 					"haeuser/flachbau_holz",
@@ -468,6 +496,12 @@
 					"hafen/fischmarkt",
 					"hafen/hafenkran",
 					"hafen/hafenmeisterei",
+					"hafen/harbor_cruise_pier",
+					"hafen/harbor_ferry_terminal",
+					"hafen/harbor_lighthouse",
+					"hafen/harbor_marina",
+					"hafen/harbor_mod_kai_12m",
+					"hafen/harbor_mod_pier_12m",
 					"hafen/kai_modul",
 					"hafen/kuehlhaus",
 					"hafen/lagerhaus",
@@ -495,6 +529,17 @@
 					"koreatown/noraebang",
 					"koreatown/pc_bang",
 					"koreatown/wohnturm",
+					"kraftwerk/kw_einlauf",
+					"kraftwerk/kw_halle",
+					"kraftwerk/kw_kontrolle",
+					"kraftwerk/kw_kuehlturm",
+					"kraftwerk/kw_mauer_ecke",
+					"kraftwerk/kw_mauer_gerade",
+					"kraftwerk/kw_reaktor",
+					"kraftwerk/kw_wachturm",
+					"kraftwerk/kw_werkstor",
+					"kraftwerk/kw_zaun_ecke",
+					"kraftwerk/kw_zaun_gerade",
 					"laeden/elektronik",
 					"laeden/friseur",
 					"laeden/kleidung_billig",
@@ -511,6 +556,24 @@
 					"little_italy/tenement_schmal",
 					"little_italy/trattoria",
 					"oeffentlich/kirche_2",
+					"ortsbau/einzelgarage_kurz",
+					"ortsbau/flachbau_kita",
+					"ortsbau/reihenhaus_schmal_a",
+					"ortsbau/reihenhaus_schmal_b",
+					"ortsbau/zeilenbau_riegel",
+					"ruine/ruine_einlauf",
+					"ruine/ruine_halle",
+					"ruine/ruine_kontrolle",
+					"ruine/ruine_kuehlturm_1",
+					"ruine/ruine_kuehlturm_2",
+					"ruine/ruine_mauer_ecke",
+					"ruine/ruine_mauer_gerade",
+					"ruine/ruine_reaktor",
+					"ruine/ruine_schutzbau",
+					"ruine/ruine_wachturm",
+					"ruine/ruine_werkstor",
+					"ruine/ruine_zaun_ecke",
+					"ruine/ruine_zaun_gerade",
 					"stadtbauten/altbau_eck",
 					"stadtbauten/buero_flach",
 					"stadtbauten/tankstelle",
@@ -528,6 +591,12 @@
 					"villen/villa_backstein",
 					"villen/villa_lodge",
 					"villen/villa_modern",
+					"wachen/bld_feuerwehr",
+					"wachen/bld_klinik",
+					"wachen/bld_polizei",
+					"wachen/bld_rettungswache",
+					"wachen/harbor_water_rescue",
+					"wachen/xxl_airfield_fire_station",
 					"wahrzeichen/broadway_bruecke",
 					"weltwahrzeichen/himmelsspindel",
 					"weltwahrzeichen/lumenbluete",
@@ -620,7 +689,7 @@
 				]
 			},
 			"altstadt/haus_baecker": {
-				"height": 15.75,
+				"height": 15.5,
 				"rect": [
 					-3.0,
 					-4.87,
@@ -692,7 +761,7 @@
 				]
 			},
 			"altstadt/haus_schmal": {
-				"height": 18.25,
+				"height": 18.5,
 				"rect": [
 					-2.5,
 					-5.25,
@@ -782,7 +851,7 @@
 				]
 			},
 			"bahnhofsviertel/motel": {
-				"height": 15.0,
+				"height": 15.5,
 				"rect": [
 					-15.38,
 					-3.75,
@@ -2141,7 +2210,7 @@
 				]
 			},
 			"chinatown/pagodenhaus": {
-				"height": 18.25,
+				"height": 12.75,
 				"rect": [
 					-4.37,
 					-5.62,
@@ -2221,13 +2290,175 @@
 					12.63
 				]
 			},
-			"freizeit/bowlingcenter": {
-				"height": 14.2,
+			"flughafen/xxl_cargo_logistics_hub": {
+				"height": 14.34,
 				"rect": [
-					-13.05,
-					-39.87,
-					26.1,
-					40.53
+					-31.75,
+					16.0,
+					60.5,
+					26.5
+				]
+			},
+			"flughafen/xxl_concourse_gates": {
+				"height": 15.52,
+				"rect": [
+					-21.0,
+					-2.75,
+					42.0,
+					5.5
+				]
+			},
+			"flughafen/xxl_control_tower_hq": {
+				"height": 51.52,
+				"rect": [
+					-27.75,
+					0.0,
+					50.0,
+					34.0
+				]
+			},
+			"flughafen/xxl_maintenance_hangar": {
+				"height": 17.63,
+				"rect": [
+					-30.0,
+					-3.5,
+					52.0,
+					40.0
+				]
+			},
+			"flughafen/xxl_mod_hochstrasse_12m": {
+				"height": 6.66,
+				"rect": [
+					-6.0,
+					-11.5,
+					12.0,
+					8.5
+				]
+			},
+			"flughafen/xxl_mod_hochstrasse_auffahrt": {
+				"height": 7.16,
+				"rect": [
+					-46.89,
+					-11.25,
+					45.77,
+					7.75
+				]
+			},
+			"flughafen/xxl_mod_landebahn_48m": {
+				"height": 0.57,
+				"rect": [
+					-17.0,
+					-24.0,
+					34.0,
+					48.0
+				]
+			},
+			"flughafen/xxl_mod_landebahn_schwelle": {
+				"height": 0.57,
+				"rect": [
+					-17.0,
+					-24.0,
+					34.0,
+					48.0
+				]
+			},
+			"flughafen/xxl_mod_landebahn_schwelle_27": {
+				"height": 0.57,
+				"rect": [
+					-17.0,
+					-24.0,
+					34.0,
+					48.0
+				]
+			},
+			"flughafen/xxl_mod_rollweg_24m": {
+				"height": 0.57,
+				"rect": [
+					-10.0,
+					-12.0,
+					20.0,
+					24.0
+				]
+			},
+			"flughafen/xxl_mod_rollweg_kreuzung": {
+				"height": 0.57,
+				"rect": [
+					-12.0,
+					-12.0,
+					24.0,
+					24.0
+				]
+			},
+			"flughafen/xxl_mod_vorfeld_24m": {
+				"height": 0.5,
+				"rect": [
+					-12.0,
+					-12.0,
+					24.0,
+					24.0
+				]
+			},
+			"flughafen/xxl_mod_vorfeld_gate": {
+				"height": 0.51,
+				"rect": [
+					-15.5,
+					-54.0,
+					31.0,
+					54.0
+				]
+			},
+			"flughafen/xxl_mod_vorfeldmast": {
+				"height": 18.02,
+				"rect": [
+					-0.75,
+					-0.75,
+					1.5,
+					1.5
+				]
+			},
+			"flughafen/xxl_mod_wartedach": {
+				"height": 3.33,
+				"rect": [
+					-5.75,
+					-0.2,
+					11.5,
+					1.2
+				]
+			},
+			"flughafen/xxl_mod_zaun_12m": {
+				"height": 2.4,
+				"rect": [
+					-6.0,
+					-0.25,
+					12.0,
+					0.5
+				]
+			},
+			"flughafen/xxl_terminal_main": {
+				"height": 21.12,
+				"rect": [
+					-26.0,
+					0.0,
+					52.0,
+					35.0
+				]
+			},
+			"freizeit/autokino": {
+				"height": 18.48,
+				"rect": [
+					-29.0,
+					-34.5,
+					58.0,
+					69.0
+				]
+			},
+			"freizeit/bowlingcenter": {
+				"height": 14.25,
+				"rect": [
+					-13.25,
+					-42.0,
+					26.5,
+					43.25
 				]
 			},
 			"freizeit/boxhalle": {
@@ -2264,6 +2495,15 @@
 					-6.0,
 					14.0,
 					12.5
+				]
+			},
+			"freizeit/xxl_kino": {
+				"height": 22.39,
+				"rect": [
+					-28.37,
+					0.0,
+					57.29,
+					56.5
 				]
 			},
 			"haeuser/bungalow_modern": {
@@ -2570,6 +2810,60 @@
 					-4.25,
 					12.16,
 					9.25
+				]
+			},
+			"hafen/harbor_cruise_pier": {
+				"height": 18.46,
+				"rect": [
+					-15.5,
+					9.25,
+					32.0,
+					10.5
+				]
+			},
+			"hafen/harbor_ferry_terminal": {
+				"height": 17.54,
+				"rect": [
+					-19.5,
+					17.0,
+					9.0,
+					7.0
+				]
+			},
+			"hafen/harbor_lighthouse": {
+				"height": 29.9,
+				"rect": [
+					-7.5,
+					-3.75,
+					14.25,
+					7.0
+				]
+			},
+			"hafen/harbor_marina": {
+				"height": 11.25,
+				"rect": [
+					0.0,
+					7.0,
+					12.25,
+					9.5
+				]
+			},
+			"hafen/harbor_mod_kai_12m": {
+				"height": 4.7,
+				"rect": [
+					-6.0,
+					0.0,
+					12.0,
+					8.0
+				]
+			},
+			"hafen/harbor_mod_pier_12m": {
+				"height": 11.6,
+				"rect": [
+					-6.0,
+					0.0,
+					12.0,
+					25.0
 				]
 			},
 			"hafen/kai_modul": {
@@ -3329,7 +3623,7 @@
 				]
 			},
 			"koreatown/pc_bang": {
-				"height": 16.5,
+				"height": 15.25,
 				"rect": [
 					-4.5,
 					-5.5,
@@ -3344,6 +3638,105 @@
 					-6.62,
 					14.0,
 					13.63
+				]
+			},
+			"kraftwerk/kw_einlauf": {
+				"height": 18.08,
+				"rect": [
+					-16.75,
+					-9.5,
+					33.5,
+					18.5
+				]
+			},
+			"kraftwerk/kw_halle": {
+				"height": 18.75,
+				"rect": [
+					-30.25,
+					-14.25,
+					60.75,
+					27.0
+				]
+			},
+			"kraftwerk/kw_kontrolle": {
+				"height": 19.23,
+				"rect": [
+					-15.25,
+					-11.0,
+					30.5,
+					20.25
+				]
+			},
+			"kraftwerk/kw_kuehlturm": {
+				"height": 92.49,
+				"rect": [
+					-35.5,
+					-38.75,
+					71.0,
+					74.25
+				]
+			},
+			"kraftwerk/kw_mauer_ecke": {
+				"height": 6.93,
+				"rect": [
+					-1.25,
+					-1.25,
+					2.5,
+					2.5
+				]
+			},
+			"kraftwerk/kw_mauer_gerade": {
+				"height": 5.0,
+				"rect": [
+					-3.0,
+					-0.75,
+					6.0,
+					1.5
+				]
+			},
+			"kraftwerk/kw_reaktor": {
+				"height": 44.97,
+				"rect": [
+					-22.75,
+					-21.98,
+					45.25,
+					44.47
+				]
+			},
+			"kraftwerk/kw_wachturm": {
+				"height": 15.23,
+				"rect": [
+					-3.5,
+					-3.5,
+					7.0,
+					7.0
+				]
+			},
+			"kraftwerk/kw_werkstor": {
+				"height": 7.5,
+				"rect": [
+					-9.25,
+					-3.43,
+					18.5,
+					6.8
+				]
+			},
+			"kraftwerk/kw_zaun_ecke": {
+				"height": 3.38,
+				"rect": [
+					-0.25,
+					-0.25,
+					0.5,
+					0.5
+				]
+			},
+			"kraftwerk/kw_zaun_gerade": {
+				"height": 3.4,
+				"rect": [
+					-3.0,
+					-0.25,
+					6.0,
+					0.5
 				]
 			},
 			"kulturmeile/cafe": {
@@ -3392,7 +3785,7 @@
 				]
 			},
 			"kulturmeile/plattenladen": {
-				"height": 12.25,
+				"height": 14.5,
 				"rect": [
 					-3.0,
 					-4.5,
@@ -3611,9 +4004,9 @@
 				"height": 8.26,
 				"rect": [
 					-7.0,
-					-11.75,
+					-11.62,
 					14.0,
-					20.75
+					20.63
 				]
 			},
 			"nachtleben/rooftop_bar": {
@@ -3713,6 +4106,231 @@
 					-8.25,
 					30.0,
 					19.2
+				]
+			},
+			"ortsbau/einzelgarage_kurz": {
+				"height": 2.75,
+				"rect": [
+					-1.5,
+					-2.62,
+					3.0,
+					5.25
+				]
+			},
+			"ortsbau/flachbau_kita": {
+				"height": 4.0,
+				"rect": [
+					-12.0,
+					-7.5,
+					24.0,
+					15.0
+				]
+			},
+			"ortsbau/reihenhaus_schmal_a": {
+				"height": 9.0,
+				"rect": [
+					-2.12,
+					-5.5,
+					4.25,
+					11.0
+				]
+			},
+			"ortsbau/reihenhaus_schmal_b": {
+				"height": 9.0,
+				"rect": [
+					-2.5,
+					-6.0,
+					5.0,
+					12.0
+				]
+			},
+			"ortsbau/zeilenbau_riegel": {
+				"height": 9.0,
+				"rect": [
+					-15.0,
+					-5.0,
+					30.0,
+					10.0
+				]
+			},
+			"parken/park_garage_modern_nivo": {
+				"height": 15.11,
+				"rect": [
+					-23.75,
+					-14.75,
+					53.0,
+					29.5
+				]
+			},
+			"parken/park_garage_multi": {
+				"height": 18.5,
+				"rect": [
+					-23.75,
+					-14.75,
+					53.0,
+					29.5
+				]
+			},
+			"parken/park_lot_city": {
+				"height": 0.75,
+				"rect": [
+					-19.0,
+					-12.0,
+					38.0,
+					24.0
+				]
+			},
+			"parken/park_lot_ev_hub": {
+				"height": 5.75,
+				"rect": [
+					-17.0,
+					-13.0,
+					34.0,
+					26.0
+				]
+			},
+			"parken/park_truck_yard": {
+				"height": 1.0,
+				"rect": [
+					-36.0,
+					-23.75,
+					72.0,
+					47.5
+				]
+			},
+			"parken/park_underground_entry": {
+				"height": 8.55,
+				"rect": [
+					-26.0,
+					-14.0,
+					52.0,
+					28.0
+				]
+			},
+			"parken/xxl_parking_transit_hub": {
+				"height": 24.66,
+				"rect": [
+					-30.0,
+					-30.95,
+					60.0,
+					59.7
+				]
+			},
+			"ruine/ruine_einlauf": {
+				"height": 18.08,
+				"rect": [
+					-16.75,
+					-9.5,
+					33.5,
+					18.5
+				]
+			},
+			"ruine/ruine_halle": {
+				"height": 19.32,
+				"rect": [
+					-30.25,
+					-14.25,
+					60.75,
+					27.0
+				]
+			},
+			"ruine/ruine_kontrolle": {
+				"height": 17.01,
+				"rect": [
+					-15.25,
+					-11.19,
+					30.71,
+					20.44
+				]
+			},
+			"ruine/ruine_kuehlturm_1": {
+				"height": 92.65,
+				"rect": [
+					-35.72,
+					-38.75,
+					71.22,
+					74.25
+				]
+			},
+			"ruine/ruine_kuehlturm_2": {
+				"height": 47.0,
+				"rect": [
+					-35.5,
+					-39.17,
+					78.24,
+					75.49
+				]
+			},
+			"ruine/ruine_mauer_ecke": {
+				"height": 7.11,
+				"rect": [
+					-1.25,
+					-1.25,
+					2.5,
+					2.5
+				]
+			},
+			"ruine/ruine_mauer_gerade": {
+				"height": 5.18,
+				"rect": [
+					-3.0,
+					-0.75,
+					6.0,
+					1.5
+				]
+			},
+			"ruine/ruine_reaktor": {
+				"height": 45.57,
+				"rect": [
+					-22.75,
+					-22.67,
+					45.25,
+					45.17
+				]
+			},
+			"ruine/ruine_schutzbau": {
+				"height": 50.37,
+				"rect": [
+					-28.97,
+					-25.9,
+					58.03,
+					51.8
+				]
+			},
+			"ruine/ruine_wachturm": {
+				"height": 15.4,
+				"rect": [
+					-3.5,
+					-3.5,
+					7.0,
+					7.0
+				]
+			},
+			"ruine/ruine_werkstor": {
+				"height": 7.67,
+				"rect": [
+					-9.25,
+					-3.43,
+					18.5,
+					6.8
+				]
+			},
+			"ruine/ruine_zaun_ecke": {
+				"height": 3.38,
+				"rect": [
+					-0.25,
+					-0.25,
+					0.5,
+					0.5
+				]
+			},
+			"ruine/ruine_zaun_gerade": {
+				"height": 3.5,
+				"rect": [
+					-3.0,
+					-0.25,
+					6.0,
+					0.5
 				]
 			},
 			"slums/budenzeile": {
@@ -3887,7 +4505,7 @@
 				]
 			},
 			"stadtbauten/lagerhalle": {
-				"height": 8.41,
+				"height": 8.25,
 				"rect": [
 					-12.0,
 					-8.5,
@@ -3968,7 +4586,7 @@
 				]
 			},
 			"vergnuegen/cocktailbar": {
-				"height": 12.75,
+				"height": 13.25,
 				"rect": [
 					-4.0,
 					-5.0,
@@ -4013,7 +4631,7 @@
 				]
 			},
 			"villen/villa_artdeco": {
-				"height": 13.0,
+				"height": 14.5,
 				"rect": [
 					-10.0,
 					-6.0,
@@ -4040,11 +4658,65 @@
 				]
 			},
 			"villen/villa_modern": {
-				"height": 9.25,
+				"height": 10.75,
 				"rect": [
 					-10.0,
 					-5.0,
 					20.0,
+					20.0
+				]
+			},
+			"wachen/bld_feuerwehr": {
+				"height": 14.5,
+				"rect": [
+					-9.5,
+					-8.0,
+					24.75,
+					16.0
+				]
+			},
+			"wachen/bld_klinik": {
+				"height": 16.08,
+				"rect": [
+					-17.0,
+					-12.5,
+					30.75,
+					26.25
+				]
+			},
+			"wachen/bld_polizei": {
+				"height": 17.75,
+				"rect": [
+					-15.75,
+					-9.0,
+					31.0,
+					17.75
+				]
+			},
+			"wachen/bld_rettungswache": {
+				"height": 14.0,
+				"rect": [
+					-9.75,
+					-7.25,
+					18.25,
+					14.5
+				]
+			},
+			"wachen/harbor_water_rescue": {
+				"height": 17.25,
+				"rect": [
+					-9.0,
+					0.0,
+					18.0,
+					14.0
+				]
+			},
+			"wachen/xxl_airfield_fire_station": {
+				"height": 17.75,
+				"rect": [
+					-15.0,
+					0.0,
+					30.5,
 					20.0
 				]
 			},
@@ -4548,11 +5220,13 @@
 			"gewaesser",
 			"zonen",
 			"orte",
+			"liegeplatz",
 			"starts",
 			"umgebung",
 			"rand",
 			"trasse",
 			"wasserbau",
+			"hafenbecken",
 			"startwert",
 			"spielstand_2",
 			"ubahn"
@@ -4631,7 +5305,8 @@
 			"mission",
 			"laden",
 			"tankstelle",
-			"aussicht"
+			"aussicht",
+			"liegeplatz"
 		]
 	},
 	"plants": {
@@ -4985,6 +5660,39 @@
 			"baeume/wuerfelbaum_orange": "Wuerfelbaum Orange",
 			"baeume/wuerfelbaum_rosa": "Wuerfelbaum Rosa",
 			"baeume/wuerfelbaum_winter": "Wuerfelbaum Winter",
+			"baustelle/abrissbagger": "Abrissbagger",
+			"baustelle/abrissbirne": "Abrissbirne",
+			"baustelle/absperrbake": "Absperrbake",
+			"baustelle/bagger": "Bagger",
+			"baustelle/baugrube_rand": "Baugrube Rand",
+			"baustelle/bauschild": "Bauschild",
+			"baustelle/baustrahler": "Baustrahler",
+			"baustelle/bauzaun_leuchte": "Bauzaun Leuchte",
+			"baustelle/bauzaun_modul": "Bauzaun Modul",
+			"baustelle/betonmischer": "Betonmischer",
+			"baustelle/betonpumpe": "Betonpumpe",
+			"baustelle/bewehrung": "Bewehrung",
+			"baustelle/bruchkante_beton": "Bruchkante Beton",
+			"baustelle/bruchkante_stahl": "Bruchkante Stahl",
+			"baustelle/bruchkante_ziegel": "Bruchkante Ziegel",
+			"baustelle/container_buero": "Container Buero",
+			"baustelle/container_schutt": "Container Schutt",
+			"baustelle/geruest_ecke": "Geruest Ecke",
+			"baustelle/geruest_leiter": "Geruest Leiter",
+			"baustelle/geruest_modul": "Geruest Modul",
+			"baustelle/geruest_netz": "Geruest Netz",
+			"baustelle/kipper": "Kipper",
+			"baustelle/kran_oberbau": "Kran Oberbau",
+			"baustelle/kran_turmstueck": "Kran Turmstueck",
+			"baustelle/paletten": "Paletten",
+			"baustelle/radlader": "Radlader",
+			"baustelle/schutt_gross": "Schutt Gross",
+			"baustelle/schutt_klein": "Schutt Klein",
+			"baustelle/schutt_mittel": "Schutt Mittel",
+			"baustelle/stahltraeger": "Stahltraeger",
+			"baustelle/toilettenhaeuschen": "Toilettenhaeuschen",
+			"baustelle/truemmer_balken": "Truemmer Balken",
+			"baustelle/truemmer_platten": "Truemmer Platten",
 			"blumen/balkonkasten_s0": "Balkonkasten S 0",
 			"blumen/beet_lang_s0": "Beet Lang S 0",
 			"blumen/beet_neon_s0": "Beet Neon S 0",
@@ -5418,6 +6126,47 @@
 			}
 		},
 		"tabs": {
+			"Baustelle": [
+				"baustelle/abrissbagger",
+				"baustelle/abrissbirne",
+				"baustelle/absperrbake",
+				"baustelle/bagger",
+				"baustelle/baugrube_rand",
+				"baustelle/bauschild",
+				"baustelle/baustrahler",
+				"baustelle/bauzaun_leuchte",
+				"baustelle/bauzaun_modul",
+				"baustelle/betonmischer",
+				"baustelle/betonpumpe",
+				"baustelle/bewehrung",
+				"baustelle/bruchkante_beton",
+				"baustelle/bruchkante_stahl",
+				"baustelle/bruchkante_ziegel",
+				"baustelle/container_buero",
+				"baustelle/container_schutt",
+				"baustelle/geruest_ecke",
+				"baustelle/geruest_leiter",
+				"baustelle/geruest_modul",
+				"baustelle/geruest_netz",
+				"baustelle/kipper",
+				"baustelle/kran_oberbau",
+				"baustelle/kran_turmstueck",
+				"baustelle/paletten",
+				"baustelle/radlader",
+				"baustelle/schutt_gross",
+				"baustelle/schutt_klein",
+				"baustelle/schutt_mittel",
+				"baustelle/stahltraeger",
+				"baustelle/toilettenhaeuschen",
+				"baustelle/truemmer_balken",
+				"baustelle/truemmer_platten",
+				"props/baustelle_barke",
+				"props/baustelle_barke_neon",
+				"props/baustelle_pylone",
+				"props/baustelle_pylone_neon",
+				"props/bauzaun_modul",
+				"props/bauzaun_modul_neon"
+			],
 			"Blumen & Wiese": [
 				"blumen/balkonkasten_s0",
 				"blumen/beet_lang_s0",
@@ -5698,10 +6447,6 @@
 				"props/asthaufen_neon",
 				"props/baumstumpf_moos",
 				"props/baumstumpf_moos_neon",
-				"props/baustelle_barke",
-				"props/baustelle_barke_neon",
-				"props/baustelle_pylone",
-				"props/baustelle_pylone_neon",
 				"props/bootsanleger",
 				"props/bootsanleger_neon",
 				"props/enten_gruppe",
@@ -5926,8 +6671,6 @@
 				"garten/zaun_mauer",
 				"garten/zaun_metall",
 				"garten/zaun_neon",
-				"props/bauzaun_modul",
-				"props/bauzaun_modul_neon",
 				"props/gitterzaun_halb",
 				"props/gitterzaun_halb_neon",
 				"props/gitterzaun_hoch",
@@ -6104,6 +6847,10 @@
 			"3": [
 				2890.0,
 				1870.0
+			],
+			"5": [
+				5000.0,
+				5000.0
 			]
 		}
 	},

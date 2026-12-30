@@ -29,10 +29,31 @@ const ATTRS: Array[int] = [
 
 ## The mesh of the first descendant whose name ends in [suffix]; null if none.
 static func part(root: Node, suffix: String) -> ArrayMesh:
+	var node := _node(root, suffix)
+	return null if node == null else node.mesh as ArrayMesh
+
+
+static func _node(root: Node, suffix: String) -> MeshInstance3D:
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		if String(node.name).ends_with(suffix):
-			return (node as MeshInstance3D).mesh as ArrayMesh
+			return node as MeshInstance3D
 	return null
+
+
+## The surfaces [param surfs] of the part [param suffix], moved to where its node stands in the
+## model (most stand at its origin).
+static func placed(root: Node3D, suffix: String, surfs: Array) -> Array:
+	var node := _node(root, suffix)
+	var way := Vector3.ZERO if node == null else _place_in(root, node).origin
+	if way.is_zero_approx():
+		return surfs
+	var out := []
+	for surf: Array in surfs:
+		var arrays: Array = (surf[0] as Array).duplicate()
+		var moved := Transform3D(Basis(), way) * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		arrays[Mesh.ARRAY_VERTEX] = moved
+		out.append([arrays, surf[1]])
+	return out
 
 
 ## Meshes of the first elevator of a building: {kabine, tuer_l, tuer_r, anzeige, ruf}; {}

@@ -4,8 +4,8 @@
 //! Every piece keeps its place between the walls: what stood at a wall stands at the same
 //! wall again. If that spot is taken, inside an inner wall or in front of a window, the
 //! nearest free one is used,
-//! else the piece goes into the owner's storage. Own walls that no longer fit are taken down
-//! and paid back, as is a piece the full storage does not take. Nothing gets lost.
+//! else the piece goes into the owner's storage, however full it is. Own walls that no longer fit
+//! are taken down and paid back. Nothing gets lost.
 
 use serde_json::json;
 
@@ -89,11 +89,9 @@ fn stand_einpassen(stand: &mut WohnungStand, l: &mut Lager, typ: &str) -> (usize
     // Pieces whose carrier is missing in the save.
     let lose = |m: &&Stueck| !m.auf.is_empty() && !moebel.iter().any(|t| t.uid == m.auf);
     raus.extend(moebel.iter().filter(lose).cloned());
-    let mut geld = waende(stand, alt, neu);
+    let geld = waende(stand, alt, neu);
     for m in &raus {
-        if !lager::legen(l, &m.teil, &m.farbe, 1) {
-            geld += kat::moebel_by_id(&m.teil).map_or(0, |d| d.preis);
-        }
+        lager::einlagern_vom_umzug(l, &m.teil, &m.farbe, 1);
     }
     stand
         .moebel
@@ -134,11 +132,12 @@ fn platz(
     let mut p = m.clone();
     p.x = anteilig(m.x, hx, alt.breite, neu.breite);
     p.z = anteilig(m.z, hz, alt.tiefe, neu.tiefe);
+    super::einrichtung_decke::hoehe(&mut p, def, neu);
     if def.montage == "wand" {
         return raum.haengen(&p, def, alle);
     }
     let passt =
-        |s: &Stueck| !e::in_wand(&raum.rects, s) && e::pruefen(s, def, neu, alle, None).is_ok();
+        |s: &Stueck| !e::in_wand(&raum.sperren, s) && e::pruefen(s, def, neu, alle, None).is_ok();
     umbau::ringe().find_map(|(dx, dz)| {
         let mut s = p.clone();
         s.x = rund(p.x + dx);

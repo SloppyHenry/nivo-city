@@ -61,11 +61,12 @@ func clear_boxes(group: StringName) -> void:
 
 
 ## Footprint box of a piece: a flat plate under floor pieces, a thin plate on the wall
-## for wall pieces.
+## for wall pieces, a plate on the floor below hung ones.
 static func box_of(def: Dictionary, pos: Vector3, rot: int, wand: String, col: Color) -> Array:
 	var half := HomeEditorSnap.half_size(def, rot)
 	if wand.is_empty():
-		return [pos + Vector3(0.0, 0.012, 0.0), Vector3(half.x * 2.0, 0.01, half.y * 2.0), col]
+		var foot := HomeCeiling.foot(def, pos)
+		return [foot + Vector3(0.0, 0.012, 0.0), Vector3(half.x * 2.0, 0.01, half.y * 2.0), col]
 	var h := float(def.get("hoehe", 0.6))
 	var along_x := wand == "-z" or wand == "+z"
 	var w := float(def.get("breite", 0.8))

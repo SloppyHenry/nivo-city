@@ -52,3 +52,17 @@ fn accidents_are_blamed_on_the_nearest_player() {
     assert_eq!(c.regards.changes.get(&(1, id)), Some(&-30));
     assert!(c.regards.changes.keys().all(|(k, _)| *k == 1));
 }
+
+#[test]
+fn index_of_finds_residents_and_passers_by() {
+    let mut c = city(60, 8.0, 3);
+    let passer = (0..c.walkers.len())
+        .find(|&i| c.walkers[i].resident.is_none() && !c.walkers[i].parked)
+        .expect("quarter has passers-by");
+    let res = resident(&c);
+    assert_eq!(index_of(&c, &key(c.walkers[passer].id)), Some(passer));
+    assert_eq!(index_of(&c, &key(c.walkers[res].id)), Some(res));
+    assert_eq!(index_of(&c, "bew:999999"), None);
+    c.walkers[passer].parked = true;
+    assert_eq!(index_of(&c, &key(c.walkers[passer].id)), None);
+}

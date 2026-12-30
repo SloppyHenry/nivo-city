@@ -57,6 +57,7 @@ func setup(ctx: BuildB6Context) -> void:
 	stop_tool.setup(ctx.map, ctx.scene, ctx.cam, ctx.sv, ctx.history)
 	stop_tool.message.connect(ctx.dock.set_status)
 	areas.setup(ctx, _ground)
+	areas.places.berth_at = _berth
 	areas.starts_changed.connect(func() -> void: start_tool.restore(MapState.capture(_map)))
 	ctx.history.changed.connect(areas.refresh)
 	budget.refresh(_map, _generated_count)
@@ -138,6 +139,14 @@ func _extra_bytes() -> int:
 func _ground(p: Vector2) -> float:
 	var f: HeightField = field.call() if field.is_valid() else null
 	return 0.0 if f == null else f.height_at(p.x, p.y)
+
+
+## Boat berth in the water next to [param p]; Vector3.INF without one.
+func _berth(p: Vector2) -> Vector3:
+	WaterQuery.use_field(field.call() as HeightField if field.is_valid() else null)
+	var probe := BoatPhysics.new()
+	probe.use_world(null)
+	return probe.berth(p)
 
 
 ## Dock "Check" / P: panel without starting the game.

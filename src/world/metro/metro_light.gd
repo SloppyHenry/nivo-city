@@ -7,6 +7,14 @@ extends RefCounted
 const FROM := 0.6
 const TO := 4.0
 const AMBIENT := 0.26
+## The same for figures and trains in the tunnels.
+const TUNNEL := 0.1
+## The light of a station begins to fade this far before its openings and is gone this far
+## behind them (m); the shader of the tunnels does the same.
+const INWARDS := 3.0
+const SPILL := 17.0
+## So far below [constant TO] the stations alone hold their light (m).
+const SETTLED := 0.8
 ## Long rows of lamps close to the camera: less glow than in the city, else it veils the walls.
 const GLOW := 0.5
 const GLOW_FROM := 0.7
@@ -24,8 +32,20 @@ func setup(scene: Node3D) -> void:
 	_outside = scene.get_node_or_null("NightEnvironment") as WorldEnvironment
 
 
-## [param depth] of the figure below the street; [param sealed]: the street cannot be seen.
-func update(cam: Camera3D, depth: float, sealed: bool) -> void:
+## Share of the light of a station [param beyond] m behind its opening (negative: inside).
+static func share(beyond: float) -> float:
+	var t := clampf((SPILL - beyond) / (SPILL + INWARDS), 0.0, 1.0)
+	return t * t
+
+
+## Whether the light no longer follows the depth: from then on the stations hold their own.
+static func is_steady(depth: float) -> bool:
+	return depth >= TO
+
+
+## [param depth] of the figure below the street; [param sealed]: the street cannot be seen;
+## [param riding]: 0..1, how much the light of a car counts, which is as bright as a station.
+func update(cam: Camera3D, depth: float, sealed: bool, riding := 0.0) -> void:
 	var f := smoothstep(FROM, TO, depth)
 	if f <= 0.0 or cam == null or _outside == null:
 		clear()
@@ -39,7 +59,8 @@ func update(cam: Camera3D, depth: float, sealed: bool) -> void:
 			_suns[l as DirectionalLight3D] = (l as DirectionalLight3D).light_energy
 	var out := _outside.environment
 	_env.ambient_light_color = out.ambient_light_color.lerp(NeonPalette.LAMP_SOFT, f)
-	_env.ambient_light_energy = lerpf(out.ambient_light_energy, AMBIENT, f)
+	var own := lerpf(AMBIENT, lerpf(TUNNEL, AMBIENT, riding), smoothstep(TO, TO + SETTLED, depth))
+	_env.ambient_light_energy = lerpf(out.ambient_light_energy, own, f)
 	_env.glow_intensity = out.glow_intensity * lerpf(1.0, GLOW, f)
 	_env.glow_hdr_threshold = lerpf(out.glow_hdr_threshold, GLOW_FROM, f)
 	_env.fog_density = out.fog_density * (1.0 - f)

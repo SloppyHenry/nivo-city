@@ -57,6 +57,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 	var counter := Vector2(float(site["x"]), float(site["z"]))
 	if not player.has_position or player.position.distance_to(counter) > REACH_M:
 		return _refused(msg, "Dafür musst du im Laden stehen")
+	if not str(site["art"]) in ShopRules.COUNTER_KINDS and StoreDesk.walk_in(core, shop_id):
+		return _refused(msg, "Nimm die Ware selbst und geh damit zur Kasse")
 	if str(site["art"]) == ShopRules.FURNITURE:
 		return _furniture(core, msg, player, site)
 	var ctx := {
@@ -71,11 +73,11 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return _refused(msg, ShopRules.UNAVAILABLE_TEXT)
 	if not str(result["fehler"]).is_empty():
 		return _refused(msg, str(result["fehler"]))
-	return _take(core, msg, player, result)
+	return take(core, msg, player, result)
 
 
 ## Books the price and stores what was bought.
-static func _take(
+static func take(
 	core: ServerCore, msg: Dictionary, player: PlayerRecord, result: Dictionary
 ) -> Array[Dictionary]:
 	var look := {}

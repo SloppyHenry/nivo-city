@@ -1,13 +1,8 @@
 class_name RoadTool
 extends RefCounted
-## Build mode road tools: straight (chained), curve ([RoadCurveTool]: start, corner, end or a
-## tangent arc from a street end; the next curve joins tangentially), grid (drag a
-## rectangle), rebuild (change type), move ([RoadMover]). Demolishing streets is part of the
-## central demolish tool ([RoadDemolish]).
-## [BuildMode] passes pointer movement, clicks and cancel in; preview, label and,
-## on click, the change through [RoadEditor] happen here.
+## Build mode road tools: straight, curve, grid, rebuild, move and rename.
 
-enum Mode { STRAIGHT, CURVE, GRID, REBUILD, MOVE }
+enum Mode { STRAIGHT, CURVE, GRID, REBUILD, MOVE, RENAME }
 
 ## Forms that build at the height set with [RoadLift]; the others stay on the terrain.
 const HEIGHT_MODES: Array[Mode] = [Mode.STRAIGHT, Mode.CURVE]
@@ -16,6 +11,8 @@ const HEIGHT_MODES: Array[Mode] = [Mode.STRAIGHT, Mode.CURVE]
 signal previewed(ms: float)
 ## A change was made.
 signal committed(result: Dictionary)
+signal segment_picked(seg_id: int, name_de: String, name_en: String)
+var selected_seg: int = -1
 
 var mode := Mode.STRAIGHT
 var cls_name := "GRID"
@@ -119,6 +116,8 @@ func press() -> bool:
 	match mode:
 		Mode.REBUILD:
 			return _hit_segment(pos)
+		Mode.RENAME:
+			return _pick_segment(pos)
 		Mode.CURVE:
 			return _press_curve()
 		_:
@@ -164,6 +163,16 @@ func _hit_segment(pos: Vector2) -> bool:
 	if not res.is_empty():
 		committed.emit(res)
 	return not res.is_empty()
+
+
+func _pick_segment(pos: Vector2) -> bool:
+	var hit := RoadEdit.nearest_segment(editor.map, pos, 6.0)
+	if hit.is_empty():
+		return false
+	var seg: Dictionary = hit["seg"]
+	selected_seg = int(seg["id"])
+	segment_picked.emit(selected_seg, str(seg.get("name", "")), str(seg.get("name_en", "")))
+	return true
 
 
 ## Candidate lines for the current state.

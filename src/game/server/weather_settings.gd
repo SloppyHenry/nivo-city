@@ -92,3 +92,12 @@ static func sample(seconds: float, settings: Dictionary) -> Dictionary:
 		"naesse": 0.0,
 		"schneedecke": 0.0,
 	}
+
+
+## Lightning strikes after second [param from] up to [param to] for a listener at [param ear]
+## (x, z): ort, staerke, entfernung (m), verzoegerung (s), helligkeit, keim. The same for all
+## players; without the library there are none.
+static func strikes(from: float, to: float, settings: Dictionary, ear: Vector2) -> Array:
+	if not ClassDB.class_exists(NATIVE):
+		return []
+	return ClassDB.class_call_static(NATIVE, &"strikes", from, to, settings, ear)

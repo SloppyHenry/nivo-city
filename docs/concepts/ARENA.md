@@ -20,16 +20,36 @@ is there, so higher ground would show above its floors (`arena_probe.gd menue` c
 | `arena_<section>_kollision-colonly` | floors and walls for the player; ramps instead of steps |
 | `led_aussen_*`, `led_platz_*`, `led_*` | LED walls outside, on the forecourt, inside; UV 0 to 1 |
 | `led_json` at the root | which picture each LED wall shows: `led_`, `cover_` or `plakat_` |
+| `einrichtung_json` at the root | seats and furniture, see below |
 | `plaetze_json` at the root | seats, Blender axes, z = height of the seat; the audience takes those of stands and boxes |
 | `licht_json` at the root | real lights with their section |
 | material `vx_kachel_<name>` | shared surface, linked by `tools/dev/labels.py`; 1 UV = 1 tile |
 
-`ArenaLight` adds a few wide lamps to hall and foyer, so ways and faces can be seen. The hall's part
+`ArenaLight` adds a few wide lamps to hall and foyer and small ones to the dressing rooms and the
+stairs at the sides, so ways and faces can be seen. The hall's part
 is up while people come and go and goes down to `SHOW_LEVEL` while a band plays (`level`).
 
 On the lot the player walks on the collision of the hall (`InteriorBody`), like inside a house.
 Cars and pedestrians are kept out by the outline of the building (`Arena.OUTLINE`), also on the
 server.
+
+## Furniture
+
+The model carries no furniture, only the list (`HouseList`), which `ArenaFurnishing` sorts:
+
+- **Seats** of the stands: `ArenaSeats`, 8 blocks with a coarse stage, no collision.
+- **Lanes at the entrance**: shown with the forecourt.
+- **Trusses that come down** with their chain hoists: one node per row of lamps
+  (`ArenaHall.trusses`), moved by `lower_trusses(0..1)`.
+- **Everything else**: `HouseFurniture`, as in every house, but one node per area (backstage, each
+  floor), because it lights only a limited number of lamps at a time.
+
+Players sit down like in other houses (`HouseSeats`); whoever of the audience sits there makes room.
+Server and players read the places from `resources/world/arena_plaetze.json`. After a new model:
+`tools/dev/arena_plaetze.gd`.
+
+`ArenaFinish` adds what the model lacks: railing at the top of the outer stairs in the foyer, and a
+plain wall in the dressing rooms.
 
 ## Programme
 

@@ -13,25 +13,40 @@ impl CrowdSimNative {
     /// (buildings, street furniture, park pieces); unknown models are skipped.
     #[func]
     fn set_places(&mut self, models: PackedStringArray, data: PackedFloat32Array) {
+        self.plan_places(models, data);
+        self.use_places();
+    }
+
+    /// First half of [`Self::set_places`]: works out the places; [`Self::use_places`] follows
+    /// (in a later frame), so that neither takes long.
+    #[func]
+    fn plan_places(&mut self, models: PackedStringArray, data: PackedFloat32Array) {
         let Some(c) = self.crowd.as_mut() else {
+            return;
+        };
+        let names: Vec<String> = models.as_slice().iter().map(|m| m.to_string()).collect();
+        let list = crowd_visits::places(&names, data.as_slice(), &c.graph);
+        let list = super::crowd_roads::reachable(list, &c.graph, &c.way, &c.places.roads);
+        self.planned_places = Some(list);
+    }
+
+    /// Second half: people leave the old places and live by the planned ones.
+    #[func]
+    fn use_places(&mut self) {
+        let (Some(c), Some(list)) = (self.crowd.as_mut(), self.planned_places.take()) else {
             return;
         };
         for i in 0..c.walkers.len() {
             crowd_visits::cancel(c, i);
         }
-        let names: Vec<String> = models.as_slice().iter().map(|m| m.to_string()).collect();
-        let list = crowd_visits::places(&names, data.as_slice(), &c.graph);
         super::wishes::drop_rides(c);
         let rain = c.places.rain;
         let roads = std::mem::take(&mut c.places.roads);
-        let list = super::crowd_roads::reachable(list, &c.graph, &c.way, &roads);
         c.places = crowd_places::Places::new(list, &c.graph, c.places.hours);
         c.places.rain = rain;
         c.places.roads = roads;
         // New map or city changed: homes and jobs anew from what stands there now.
-        for i in 0..c.walkers.len() {
-            crowd_routine::assign(c, i);
-        }
+        crowd_routine::assign(c, 0..c.walkers.len());
     }
 
     /// Gives about `share` (0..1) of the people a home, a job and a day plan; returns how many.

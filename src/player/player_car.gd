@@ -1,11 +1,6 @@
 class_name PlayerCar
 extends Node3D
-## The drivable player car: Blender GLB scene (type of the taken-over car),
-## driving physics and a camera behind the car or on the driver's seat. Wheels roll and
-## steer, the steering wheel and speedometer follow, brake light and indicators switch.
-##
-## The driving physics live in [CarPhysics] (RefCounted). Only input,
-## display and the camera that smoothly follows the car run here.
+## The player car: GLB scene, physics, ground lights and follow/seat camera.
 
 ## Driver's eye relative to the steering wheel centre (car frame, +z front), and the
 ## fallback eye for models without a steering wheel.
@@ -20,8 +15,8 @@ const LIGHT_RANGE: float = 26.0
 const LIGHT_ANGLE: float = 36.0
 const LIGHT_ENERGY: float = 1.0
 const LIGHT_SPECULAR: float = 0.15
-const LIGHT_ATTENUATION: float = 1.4
-## Position of the headlight on the car.
+const LIGHT_ATTENUATION: float = 0.8
+## Position of the headlight on the car; the front is +z, a spot light shines along -z.
 const LIGHT_POS := Vector3(0.0, 0.7, 1.9)
 ## Effect radius of the player car for plant touches.
 const TOUCH_RADIUS: float = 1.2
@@ -70,6 +65,8 @@ var parts: PlayerCarModel = null
 var model: VehicleModels.Model = null
 ## Shallows, flooded engine and sinking ([CarWater]).
 var water: CarWater = null
+## Ground light volume (headlights) and rear tail/brake spot ([PlayerCarLights]).
+var lights: PlayerCarLights = null
 
 
 ## Gets the roadway from the city and registers the car with [PlantMotion].
@@ -109,16 +106,11 @@ func setup(
 	model = parts.model
 	physics.use_type(model.typ, VehicleBuild.size(model))
 	_top = float(VehicleBuild.spec(model.typ).get("top", CarPhysics.MAX_SPEED))
-	var light := SpotLight3D.new()
-	light.name = "Scheinwerfer"
-	light.position = parts.light_pos(LIGHT_POS)
-	light.spot_range = LIGHT_RANGE
-	light.spot_angle = LIGHT_ANGLE
-	light.spot_attenuation = LIGHT_ATTENUATION
-	light.light_energy = LIGHT_ENERGY
-	light.light_specular = LIGHT_SPECULAR
-	light.light_color = NeonPalette.HEADLIGHT
-	add_child(light)
+	add_child(PlayerCarLights.build_spot(parts.light_pos(LIGHT_POS)))
+	lights = PlayerCarLights.new()
+	lights.name = "Lichtkegel"
+	add_child(lights)
+	lights.setup(model)
 	camera = Camera3D.new()
 	camera.top_level = true
 	add_child(camera)
@@ -142,15 +134,16 @@ func apply_plan(plan: Dictionary) -> void:
 	parts.show_plan(plan)
 	physics.tune(TuningRules.values(plan))
 	var head := str(plan.get("licht", ""))
-	(get_node("Scheinwerfer") as SpotLight3D).light_color = (
-		Color(head) if not head.is_empty() else NeonPalette.HEADLIGHT
-	)
+	var head_col := Color(head) if not head.is_empty() else NeonPalette.HEADLIGHT
+	(get_node("Scheinwerfer") as SpotLight3D).light_color = head_col
+	if lights != null:
+		lights.set_headlight_color(head_col)
 
 
 ## Puts the car at a spot facing [yaw] (0 = +z).
-func place(pos: Vector2, yaw: float) -> void:
+func place(pos: Vector2, yaw: float, near: float = INF) -> void:
 	physics.place(pos, yaw)
-	apply_pose(INF)
+	apply_pose(near)
 	_snap_camera()
 
 
@@ -160,6 +153,8 @@ func park() -> void:
 	set_physics_process(false)
 	engine.stop()
 	(get_node("Scheinwerfer") as SpotLight3D).visible = false
+	if lights != null:
+		lights.visible = false
 	camera.current = false
 
 
@@ -169,6 +164,8 @@ func unpark() -> void:
 	if engine.is_inside_tree():
 		engine.play()
 	(get_node("Scheinwerfer") as SpotLight3D).visible = true
+	if lights != null:
+		lights.visible = true
 	_snap_camera()
 	camera.make_current()
 
@@ -218,6 +215,8 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 		parts.braking = PlayerCarModel.is_braking(brake, throttle, before)
 		parts.steer_input = steer
 		parts.animate(physics, delta)
+		if lights != null:
+			lights.set_braking(parts.braking)
 	if walls != null:
 		physics.collide_walls(walls, half_extent)
 	else:

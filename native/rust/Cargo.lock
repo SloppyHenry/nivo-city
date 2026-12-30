@@ -1989,6 +1989,7 @@ dependencies = [
  "hex",
  "iroh",
  "iroh-mdns-address-lookup",
+ "libc",
  "libm",
  "n0-future",
  "qrcode",
