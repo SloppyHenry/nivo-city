@@ -32,6 +32,11 @@ const NOT_STREETS: Array[String] = [
 	"zonen",
 ]
 
+## Source folders whose content decides what a plan looks like.
+const CODE_DIRS: Array[String] = ["res://src/world", "res://src/core", "res://native/bin"]
+
+## Stamp of the code, see [method code_stamp]; empty until asked.
+static var _stamp := ""
 ## Hash of the street part per sha256 of a map file.
 static var _street_parts: Dictionary[String, String] = {}
 
@@ -53,10 +58,25 @@ static func _key(plan_path: String, map_part: String) -> String:
 	var parts: PackedStringArray = [
 		str(FORMAT), str(CACHE_VERSION), plan_path, MapSource.active_dir, map_part
 	]
+	parts.append(code_stamp())
 	for f: String in _files(plan_path.get_base_dir(), [".json"]):
 		if f.begins_with(plan_path.get_basename()):
 			parts.append(f + FileAccess.get_sha256(f))
 	return "\n".join(parts).sha256_text()
+
+
+## Run from the project, a cache must not outlive the code that made it: branches share the
+## user folder and may carry the same [constant CACHE_VERSION]. Exported games keep the version.
+static func code_stamp() -> String:
+	if not OS.has_feature("editor"):
+		return ""
+	if _stamp.is_empty():
+		var parts := PackedStringArray()
+		for dir: String in CODE_DIRS:
+			for f: String in _files(dir, [".gd", ".so", ".dylib", ".dll"]):
+				parts.append(f + FileAccess.get_sha256(f))
+		_stamp = "\n".join(parts).sha256_text()
+	return _stamp
 
 
 static func _map_file() -> String:
