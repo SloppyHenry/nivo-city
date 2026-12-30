@@ -2,7 +2,7 @@ class_name CityPlaces
 extends RefCounted
 ## Gathers what stands in the city for the crowd sim: every building and every piece of
 ## street furniture as model name plus position and facing. Which of them people stop
-## by (shops, pubs, benches …) the crowd sim decides in Rust from the model name.
+## by (shops, pubs, benches …) the crowd sim decides in Rust from the name ([method HouseKind.named]).
 
 ## Doorstep beside the doorway (m past its edge) and out from the facade (m, past step
 ## and canopy; the crowd sim adds its own 0.9 m).
@@ -50,7 +50,7 @@ func go_on() -> bool:
 		var b := _buildings[_next]
 		var at := _center(b)
 		var front := _front(b, at)
-		_models.append(b.group + "/" + b.model)
+		_models.append(HouseKind.named(b))
 		_data.append_array([at.x, at.y, front.x, front.y])
 		_sight.add_building(b)
 		_next += 1

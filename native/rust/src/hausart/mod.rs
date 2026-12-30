@@ -8,6 +8,7 @@
 
 mod aenderung;
 mod auswahl;
+mod geschaeft;
 mod lage;
 mod node;
 pub mod standort;
@@ -22,6 +23,7 @@ use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
+pub use geschaeft::{Ziel, geschaeft, mit_geschaeft};
 pub use wunsch::{Wunsch, pruefen};
 
 /// Key of the changes in a placed building of `karte.json`.
@@ -47,6 +49,9 @@ pub struct Geschaeft {
     pub en: String,
     /// Shop kind in `leben/geschaefte.json` whose goods are sold; "" = none yet.
     pub waren: String,
+    /// What people on the street come here for.
+    #[serde(default)]
+    pub ziel: Ziel,
     /// Fitting motif above the door and for the sign across the wall; "" = lettering only.
     pub vorne: String,
     pub seitlich: String,
@@ -191,6 +196,7 @@ pub fn geschaefte() -> &'static BTreeMap<String, Geschaeft> {
     &DATEI.geschaefte
 }
 
-fn ohne_ort(modell: &str) -> &str {
-    modell.split('@').next().unwrap_or(modell)
+/// `modell` without its place (`@x,z`) and without its business ([`mit_geschaeft`]).
+pub fn ohne_ort(modell: &str) -> &str {
+    modell.split(['@', '=']).next().unwrap_or(modell)
 }

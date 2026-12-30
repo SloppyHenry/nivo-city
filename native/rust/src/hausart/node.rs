@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::aenderung::betroffen;
 use super::lage::{Rund, Wasser};
 use super::standort::{Klasse, Strassen, Wand, fassung, hat_wohnfassung, stamm};
-use super::{MAX_TEXT, MAX_TEXT_SEITLICH, Wunsch, art, geschaefte, haus, pruefen};
+use super::{MAX_TEXT, MAX_TEXT_SEITLICH, Wunsch, art, geschaefte, haus, mit_geschaeft, pruefen};
 
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -31,6 +31,14 @@ impl HouseKindNative {
         let wunsch = Wunsch::deserialize(&wunsch).unwrap_or_default();
         let text = haus(&model.to_string(), &wunsch).map(|h| json!(h).to_string());
         GString::from(&text.unwrap_or_default())
+    }
+
+    /// The house `model` ("group/model@x,z") with the changes of its map entry as the crowd and
+    /// the shops know it: "group/model", with "=business" where the place or the map chose it.
+    #[func]
+    fn named(model: GString, changes: GString) -> GString {
+        let wunsch: Wunsch = serde_json::from_str(&changes.to_string()).unwrap_or_default();
+        GString::from(&mit_geschaeft(&model.to_string(), &wunsch))
     }
 
     /// What is wrong with the changes of a map entry (JSON); empty = fine.

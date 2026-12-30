@@ -162,14 +162,14 @@ fn chain(g: &mut Graph, a: usize, b: usize) {
 /// Buildings behind every sidewalk, furniture at the kerb, trees between.
 fn furniture() -> (Vec<String>, Vec<f32>, Vec<[f32; 2]>) {
     const HOUSES: [&str; 8] = [
-        "stadt/kleines_wohnhaus",
-        "stadt/eckladen",
-        "stadt/mietshaus",
-        "stadt/buero",
-        "stadt/cafe",
-        "stadt/kleines_wohnhaus",
-        "stadt/baeckerei_laden",
-        "stadt/haus_bar",
+        "haeuser/landhaus_holz",
+        "altstadt/haus_buch",
+        "ortsbau/zeilenbau_riegel",
+        "hochhaeuser/buero_glas",
+        "kulturmeile/cafe",
+        "haeuser/landhaus_holz",
+        "altstadt/haus_baecker",
+        "altstadt/haus_bar",
     ];
     const KERB: [&str; 5] = [
         "moebel/parkbank",

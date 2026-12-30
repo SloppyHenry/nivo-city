@@ -49,7 +49,18 @@ static func shop(key: String, xf: Transform3D, changes: Dictionary) -> Dictionar
 	return shop_of_model(InteriorGame.site_id(key, xf), changes)
 
 
-## The same for a model wherever it will stand.
+## House [param b] as the crowd and the shops know it: "group/model", with "=business" where its
+## place or the map chose one.
+static func named(b: GlbPlacement) -> String:
+	var key := "%s/%s" % [b.group, b.model]
+	if not is_shop(key):
+		return key
+	var id := InteriorGame.site_id(key, b.transform)
+	var changes := "" if b.shop.is_empty() else JSON.stringify(b.shop)
+	return str(ClassDB.class_call_static(NATIVE, &"named", id, changes))
+
+
+## [method shop] for a model wherever it will stand.
 static func shop_of_model(key: String, changes: Dictionary) -> Dictionary:
 	if not is_shop(key.get_slice("@", 0)):
 		return {}
