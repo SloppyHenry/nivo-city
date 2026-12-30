@@ -28,7 +28,10 @@ static func stands_of(key: String) -> Array:
 	if _stands_of.has(key):
 		return _stands_of[key]
 	var out: Array = []
+	var kept := StaffPlan.seats(key)
 	for s: Dictionary in BuildingPlaces.seats(key):
+		if StaffPlan.holds(kept, s["pos"]):
+			continue
 		var turn := Basis(Vector3.UP, deg_to_rad(float(s["rot"])) + PI)
 		var hips := Vector3(HIPS.x, HIPS.y - SitFit.HIP_LIFT, HIPS.z)
 		if str(s["art"]) == BuildingPlaces.BED:

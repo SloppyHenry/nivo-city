@@ -62,6 +62,11 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/furniture/vx_bdb7a9__moebel_stahl_gebuerstet.tres",
 "use_external/path": "res://assets/materials/furniture/vx_bdb7a9__moebel_stahl_gebuerstet.tres"
 },
+"vx_bild_kw_schirm_geraet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/kw_schirm_geraet.tres",
+"use_external/path": "res://assets/materials/pictures/kw_schirm_geraet.tres"
+},
 "vx_d8cdb8__moebel_stoff_fein": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/furniture/vx_d8cdb8__moebel_stoff_fein.tres",

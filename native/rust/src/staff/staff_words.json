@@ -1,0 +1,78 @@
+{
+"operator":{"title":["Leitstand","control desk"],"says":{
+ "normal":[["Volle Leistung, alles im grünen Bereich. So mag ich das.","Full power, everything in the green. Just how I like it."],["Ich halte die Leistung auf den Punkt. Die Stadt merkt davon nichts, und so soll es sein.","I keep the output right on the mark. The city never notices, and that is the point."],["Schau dir die Kurven an: schön ruhig. Bitte nichts anfassen, was leuchtet.","Look at those curves: nice and calm. Please don't touch anything that glows."]],
+ "halb":[["Wir fahren mit halber Leistung. Hochfahren geht nur langsam, Stück für Stück.","We are running at half power. Coming back up takes time, step by step."]],
+ "aus":[["Der Reaktor ist heruntergefahren. Kühlen müssen wir ihn trotzdem weiter.","The reactor is shut down. We still have to keep it cool."]],
+ "alarm":[["Jetzt nicht! Wir arbeiten die Liste ab.","Not now! We are working through the checklist."],["Notabschaltung läuft, die Stäbe sind drin. Bitte zurücktreten!","Emergency shutdown in progress, the rods are in. Please step back!"]]}},
+"lead":{"title":["Schichtleitung","shift lead"],"says":{
+ "normal":[["Willkommen in der Warte. Umsehen ja, Knöpfe drücken bitte nur nach Ansage.","Welcome to the control room. Look around all you like, but no button pushing unless I say so."],["Eine gute Schicht ist eine langweilige Schicht. Heute ist eine gute Schicht.","A good shift is a boring shift. Today is a good shift."],["In einer Stunde ist Übergabe. Bis dahin muss jede Seite im Buch stimmen.","Handover is in an hour. By then every page of the log has to be right."]],
+ "halb":[["Halbe Leistung ist angeordnet. Wir warten auf die Freigabe zum Hochfahren.","Half power is by order. We are waiting for clearance to go up again."]],
+ "aus":[["Wir stehen. Erst wenn alle Prüfungen durch sind, fahren wir wieder an.","We are down. We only start up again once every check is done."]],
+ "alarm":[["Alle auf ihre Posten! Du bleibst bitte hinten an der Wand.","Everyone to their posts! You stay back by the wall, please."]]}},
+"reader":{"title":["Anlagenrundgang","plant rounds"],"says":{
+ "normal":[["Jede Stunde lese ich alle Werte ab. Bildschirm hin oder her, Papier vergisst nichts.","I read every value once an hour. Screens or not, paper never forgets."],["Diese Anzeige hier zittert immer ein bisschen. Die ist halt nervös.","This gauge always trembles a little. It's the nervous one."]],
+ "halb":[["Bei halber Leistung steht jeder Zeiger woanders. Da schaue ich lieber zweimal.","At half power every needle sits somewhere else. I'd rather look twice."]],
+ "aus":[["Fast alle Zeiger liegen unten. Ein ungewohntes Bild.","Nearly all the needles are down. Strange sight."]],
+ "alarm":[["Die halbe Wand blinkt. Ich lese vor, die anderen handeln.","Half the wall is blinking. I read it out, the others act."]]}},
+"guard":{"title":["Werkschutz","site security"],"says":{
+ "normal":[["Schönen guten Tag. Ausweis bitte immer sichtbar tragen.","Good day. Please keep your badge visible at all times."],["Durchs Drehkreuz einzeln, bitte. Nein, auch nicht zu zweit.","One at a time through the turnstile, please. No, not in pairs either."],["Hier kommt niemand ungesehen rein. Dich habe ich auch schon gesehen.","Nobody gets in here unseen. I spotted you a while ago."]],
+ "aus":[["Das Werk steht, aber bewacht wird es trotzdem.","The plant is down, but it still needs guarding."]],
+ "alarm":[["Alarm! Ruhig bleiben und den Weg zum Ausgang nehmen.","Alarm! Stay calm and take the way to the exit."]]}},
+"gate":{"title":["Pforte","gatehouse"],"says":{
+ "normal":[["Lieferung oder Besuch? Die Schranke geht von hier oder aus der Warte auf.","Delivery or visitor? The barrier opens from here or from the control room."],["Links rein, rechts raus. Klingt einfach, ist es für manche aber nicht.","In on the left, out on the right. Sounds simple, but not for everyone."]],
+ "alarm":[["Zufahrt frei halten! Die Feuerwehr muss durch.","Keep the driveway clear! The fire brigade has to get through."]]}},
+"turbine":{"title":["Maschinenhaus","turbine hall"],"says":{
+ "normal":[["Hörst du das gleichmäßige Summen? Wenn sich das ändert, bin ich als Erstes da.","Hear that steady hum? If it ever changes, I'm the first one there."],["Dampf rein, Drehung raus, Strom ans Netz. Mehr Zauberei ist es nicht.","Steam in, spin out, power to the grid. That's all the magic there is."],["Sprich ruhig lauter, hier drin hört man schlecht.","Speak up, it's hard to hear in here."]],
+ "halb":[["Die Turbine läuft mit halbem Dampf. Klingt gleich eine Spur tiefer.","The turbine is on half steam. You can hear it a shade lower."]],
+ "aus":[["Kein Dampf, keine Turbine. So still ist es hier selten.","No steam, no turbine. It's rarely this quiet in here."]],
+ "alarm":[["Die Turbine geht vom Netz! Abstand halten, bis sie steht.","Turbine is tripping off the grid! Keep clear until it stops."]]}},
+"mechanic":{"title":["Werkstatt","workshop"],"says":{
+ "normal":[["Rechts rum fest, links rum los. Und nach fest kommt ab.","Righty tighty, lefty loosey. And after tight comes broken."],["Die Pumpe da hat dreißig Jahre auf dem Buckel. Mit etwas Liebe schafft sie noch mal dreißig.","That pump is thirty years old. With a little love it has another thirty in it."],["Hast du zufällig den Dreizehner gesehen? Der ist immer weg.","Have you seen the thirteen wrench by any chance? It's always gone."]],
+ "aus":[["Endlich Stillstand. Jetzt kommen wir an die Teile, die sonst laufen.","Finally a shutdown. Now we can get at the parts that usually spin."]],
+ "alarm":[["Werkzeug fallen lassen und zum Sammelpunkt, so lautet die Regel.","Drop the tools and head for the meeting point, that's the rule."]]}},
+"electric":{"title":["Elektrotechnik","electrical"],"says":{
+ "normal":[["Hinter jeder Tür hier sitzt Strom. Nur gucken, nicht öffnen.","There's power behind every one of these doors. Look, don't open."],["Eine orange Lampe ist kein Drama. Zwei sind ein Grund, Kaffee kalt werden zu lassen.","One orange lamp is no drama. Two are a reason to let your coffee go cold."]],
+ "aus":[["Wir hängen gerade am Netz von außen. Der Notstrom steht bereit.","We're running on outside power right now. The backup diesels are ready."]],
+ "alarm":[["Der Notstrom muss kommen. Einen Moment bitte!","Backup power has to come up. One moment please!"]]}},
+"pumps":{"title":["Pumpenhaus","pump house"],"says":{
+ "normal":[["Hier kommt das Kühlwasser aus dem Kanal. Ohne uns wird es drüben schnell warm.","This is where the cooling water comes in from the canal. Without us things over there get warm fast."],["Zwei Pumpen laufen, zwei sind in Reserve. Morgen tauschen wir.","Two pumps running, two in reserve. Tomorrow we swap."],["Du glaubst nicht, was alles im Rechen hängt. Letzte Woche ein Fahrrad.","You wouldn't believe what ends up in the rake. Last week, a bicycle."]],
+ "aus":[["Auch wenn der Reaktor steht: Die Pumpen müssen weiterlaufen.","Even with the reactor down, the pumps have to keep going."]],
+ "alarm":[["Volle Pumpenleistung! Jetzt zählt jeder Liter.","Full pumping power! Every litre counts now."]]}},
+"radiation":{"title":["Strahlenschutz","radiation protection"],"says":{
+ "normal":[["Messgerät dabei? Hier drin geht niemand ohne.","Got your dosimeter? Nobody goes in here without one."],["Alles unter dem Grenzwert, weit darunter. Das messe ich lieber selbst nach.","All below the limit, far below. I still prefer to measure it myself."],["Auf dem Rückweg bitte durch die Messschleuse. Es piept nur, wenn es muss.","On your way back, please use the monitor gate. It only beeps when it has to."]],
+ "aus":[["Heruntergefahren heißt nicht harmlos. Der Anzug bleibt an.","Shut down doesn't mean harmless. The suit stays on."]],
+ "alarm":[["Raus aus dem Kontrollbereich, zügig, aber nicht rennen!","Leave the controlled area, quickly, but no running!"]]}},
+"pool":{"title":["Reaktorhalle","reactor hall"],"says":{
+ "normal":[["Das blaue Leuchten im Becken ist echt. Das Wasser darüber schützt uns.","The blue glow in the pool is real. The water above it protects us."],["Bitte nichts in die Taschen stecken, was ins Becken fallen kann.","Please keep nothing in your pockets that could fall into the pool."]],
+ "aus":[["Gute Gelegenheit, Brennelemente zu tauschen. Der Kran steht schon bereit.","A good time to swap fuel assemblies. The crane is ready."]],
+ "alarm":[["Kran anhalten, Halle räumen!","Stop the crane, clear the hall!"]]}},
+"crane":{"title":["Kranführung","crane operator"],"says":{
+ "normal":[["Von hier oben sieht man jeden, der unter der Last stehen will. Bitte nicht machen.","From up here I see everyone who wants to stand under the load. Please don't."],["Langsam anheben, langsam absetzen. Eile hat hier noch nie geholfen.","Lift slowly, set down slowly. Hurry has never helped here."]],
+ "alarm":[["Last sichern, Kran steht. Runter von der Bühne!","Load secured, crane stopped. Off the platform!"]]}},
+"store":{"title":["Lager","stores"],"says":{
+ "normal":[["Jede Schraube hat eine Nummer. Ich kenne die meisten beim Vornamen.","Every screw has a number. I'm on first-name terms with most of them."],["Ohne Zettel keine Ausgabe. Auch nicht für die Schichtleitung.","No slip, no parts. Not even for the shift lead."]],
+ "alarm":[["Lager zu, alle raus. Die Kisten laufen nicht weg.","Store closed, everyone out. The crates won't run away."]]}},
+"lab":{"title":["Labor","laboratory"],"says":{
+ "normal":[["Ich prüfe das Kühlwasser. Es ist sauberer als alles, was aus deinem Hahn kommt.","I test the cooling water. It's cleaner than anything out of your tap."],["Drei Proben am Tag, jeden Tag. Die Tabelle ist länger als der Flur.","Three samples a day, every day. The table is longer than the corridor."]],
+ "alarm":[["Proben sichern, dann raus. In dieser Reihenfolge.","Secure the samples, then get out. In that order."]]}},
+"office":{"title":["Technisches Büro","engineering office"],"says":{
+ "normal":[["Für jede Stunde Betrieb schreiben wir eine Stunde Bericht. Gefühlt.","For every hour of operation we write an hour of reports. Feels like it."],["Ich plane die nächste Wartung. In drei Monaten, auf die Minute genau.","I'm planning the next service. Three months out, to the minute."]],
+ "aus":[["Stillstand kostet. Bei mir klingelt den ganzen Tag das Telefon.","Downtime is expensive. My phone hasn't stopped ringing all day."]],
+ "alarm":[["Ich nehme nur schnell die Pläne mit!","I'm just grabbing the plans!"]]}},
+"trainer":{"title":["Ausbildung","training"],"says":{
+ "normal":[["Setz dich ruhig dazu. Heute lernen wir, warum Wasser so wichtig ist.","Feel free to sit in. Today we learn why water matters so much."],["Wer hier fertig ist, darf irgendwann an die echten Pulte.","Whoever finishes here gets to sit at the real desks one day."]],
+ "alarm":[["Das ist keine Übung! Alle zusammen zum Ausgang.","This is not a drill! Everyone together to the exit."]]}},
+"trainee":{"title":["In Ausbildung","trainee"],"says":{
+ "normal":[["Psst, gleich kommt die Frage mit den Steuerstäben dran.","Shh, the question about the control rods is next."],["Drei Jahre noch, dann sitze ich unten in der Warte.","Three more years and I'll be sitting down in the control room."]],
+ "alarm":[["Ist das jetzt echt? Das ist echt, oder?","Is this real? This is real, isn't it?"]]}},
+"break":{"title":["Pause","on a break"],"says":{
+ "normal":[["Zehn Minuten, dann muss ich wieder rein. Der Kaffee ist stark.","Ten minutes, then I'm back in. The coffee is strong."],["Kantinenklatsch darf ich nicht weitersagen. Frag mich nach dem zweiten Becher.","I can't share canteen gossip. Ask me after the second cup."]],
+ "aus":[["Wenn das Werk steht, sind die Pausen auch nicht länger. Leider.","Breaks don't get longer when the plant is down. Sadly."]],
+ "alarm":[["Und das mitten in der Pause! Los, auf die Posten.","Right in the middle of my break! Come on, to our posts."]]}},
+"cook":{"title":["Kantine","canteen"],"says":{
+ "normal":[["Heute gibt es Linseneintopf. Leuchtet garantiert nicht.","Lentil stew today. Guaranteed not to glow."],["Vierhundert Essen am Tag. Der wahre Kraftstoff kommt von hier.","Four hundred meals a day. The real fuel comes from here."]],
+ "alarm":[["Herd aus und raus!","Stove off and out!"]]}},
+"changing":{"title":["Schichtwechsel","changing shifts"],"says":{
+ "normal":[["Schuhe, Kittel, Handschuhe, Haube. Immer in dieser Reihenfolge.","Shoes, coat, gloves, cap. Always in that order."],["Feierabend! Nur noch umziehen und durch die Schleuse.","Shift's over! Just change and pass the gate."]],
+ "alarm":[["Dann eben halb angezogen. Raus hier!","Half dressed it is, then. Out of here!"]]}}
+}
