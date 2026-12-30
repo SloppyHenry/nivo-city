@@ -10,8 +10,7 @@ extends HudBody
 const PROFILE_SIZE := Vector2(150.0, 36.0)
 const AVATAR := 28.0
 const SLOT := 30.0
-## Free of the menu buttons and of the taller [PadDock], from the bottom edge (also for the
-## [Speedometer]).
+## Free of the menu buttons and of the taller [PadDock], from the bottom edge.
 const ABOVE_BUTTONS := 65.0
 ## (icon, key, key_label, tooltip) of the menu buttons bottom right.
 const BUTTONS := [
@@ -30,6 +29,8 @@ var _bank_chip: PanelContainer
 var _bank: Label
 var _right: HudRightColumn
 var _lamp: HudLamp
+var _battery_chip: PanelContainer
+var _battery: Label
 var _slots: Array[Dictionary] = []
 
 
@@ -44,6 +45,7 @@ func _init(look: HudLook) -> void:
 	add_child(_right)
 	_build_hotbar()
 	_build_buttons()
+	_build_battery()
 
 
 func show_info(info: Dictionary) -> void:
@@ -60,6 +62,8 @@ func show_info(info: Dictionary) -> void:
 	_bank_chip.visible = not _bank.text.is_empty()
 	_right.show_info(info)
 	_lamp.set_lit(bool(info.get("lamp", false)))
+	_battery.text = str(info.get("car", ""))
+	_battery_chip.visible = bool(info.get("driving", false)) and not _battery.text.is_empty()
 	_show_slots(info.get("slots", []))
 
 
@@ -124,6 +128,21 @@ func _chip(parent: Control, id: StringName, color: Color) -> PanelContainer:
 	chip.set_meta(&"label", value)
 	parent.add_child(chip)
 	return chip
+
+
+## Battery and range of the car, bottom right above the menu buttons; only while driving.
+## (The space above the hotbar belongs to the key hints, [HudHint].)
+func _build_battery() -> void:
+	_battery_chip = HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 3))
+	_battery_chip.visible = false
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.add_child(HudParts.icon(&"battery", _look.icon, 12.0))
+	_battery = _label(_look.text, HudParts.SIZE_SMALL)
+	row.add_child(_battery)
+	_battery_chip.add_child(row)
+	_pin_bottom(_battery_chip, 1.0, -ABOVE_BUTTONS)
+	add_child(_battery_chip)
 
 
 func _build_hotbar() -> void:

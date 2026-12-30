@@ -3,11 +3,11 @@ extends RefCounted
 ## What the HUD shows, computed from a [ClientState] snapshot. Pure formatting, no nodes:
 ## every HUD style ([HudFramed]) draws the same dictionary.
 ##
-## Keys: `shown`, `clock`, `cash`, `bank` (texts), `name`, `has_rep`, `standing`, `street` (ints),
-## `shift` (job name or ""), `shift_left` ("1:05"), `shift_progress` (0..1), `goal` (the taken
-## order, "" without one), `offers` (ids of the open offers), `car` (battery of the own car, {}
-## without one, see [Speedometer]), `navi` (route text), `sky` (icon of the clock: moon, cloud,
-## rain, snow), `date` ("Di, 10. Dez. 2030"), `day` (true by day), `place` (where the player is),
+## Keys: `shown`, `clock`, `cash`, `bank` (texts), `name`, `has_rep`, `standing`, `street`
+## (ints), `shift` (job name or ""), `shift_left` ("1:05"), `shift_progress` (0..1), `goal`
+## (the taken order, "" without one), `offers` (ids of the open offers), `car` (battery text,
+## "" without a car), `navi` (route text), `sky` (icon of the clock: moon, cloud, rain,
+## snow), `date` ("Di, 10. Dez. 2030"), `day` (true by day), `place` (where the player is),
 ## `slots` (first [constant SLOTS] item stacks {name, count}). [HudView] adds `lamp` (unseen
 ## offers) and `driving` (in the own car).
 
@@ -45,7 +45,7 @@ static func of(state: ClientState, now: int) -> Dictionary:
 		"street": int(rep.get("strassenruf", 0)),
 		"goal": goal(state.life),
 		"offers": offers(state.life),
-		"car": car_battery(state),
+		"car": car_text(state),
 		"navi": navi_text(state.navi),
 	}
 	info.merge(shift(state.life, now))
@@ -149,15 +149,15 @@ static func offers(life: Dictionary) -> Array[String]:
 
 
 ## Battery and range of the electric car, "" without one.
-static func car_battery(state: ClientState) -> Dictionary:
+static func car_text(state: ClientState) -> String:
 	var car := state.car()
 	if car.is_empty():
-		return {}
-	return {
-		"akku": int(car.get("akku", 0)),
-		"reichweite_m": car.get("reichweite_m", 0),
-		"laedt": state.life.has("ladung"),
-	}
+		return ""
+	var km := float(car.get("reichweite_m", 0)) / 1000.0
+	var out := "Akku %d %% · %.1f km" % [car.get("akku", 0), km]
+	if state.life.has("ladung"):
+		out += " · lädt"
+	return out
 
 
 ## Distance and arrival time to the navigation goal, "" without one.

@@ -36,9 +36,6 @@ static func attach(world: Node) -> void:
 	_add_hud(world.get_node("Hud"), client)
 	var hud_view := world.get_node("Hud/HudView") as HudView
 	hud_view.own_car = func() -> bool: return drive.driving_own
-	hud_view.motion = func() -> Vector2:
-		var speed := 0.0 if drive.car == null else drive.car.physics.speed
-		return Vector2(speed, modes.car_limit)
 	modes.pose_changed.connect(hud_view.show_pose)
 	if GameContext.net_mode != GameContext.Net.NONE:
 		var chat := ChatPanel.new()

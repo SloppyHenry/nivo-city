@@ -170,31 +170,23 @@ func test_sky_icon_follows_weather() -> void:
 	assert_eq(HudInfo.sky({"schnee": 0.5}), &"snow")
 
 
-func test_lamp_and_mission_reach_the_body() -> void:
+func test_lamp_and_battery_reach_the_body() -> void:
 	var body := HudView.body_for(SettingsOptions.HudStyle.NEON) as HudFramed
 	var info := {"shown": true, "name": "A", "has_rep": false, "standing": 0, "street": 0}
 	info.merge({"cash": "1", "bank": "", "clock": "21:19", "shift": "", "shift_left": ""})
-	info.merge({"shift_progress": 0.0, "goal": "", "lamp": true, "car": {}})
+	info.merge({"shift_progress": 0.0, "goal": "", "lamp": true, "car": "Akku 80 %"})
 	body.show_info(info)
 	assert_true(body.find_child("OfferLamp", true, false).visible)
+	assert_false(body._battery_chip.visible, "Akku nur beim Fahren")
 	assert_false(body._right._mission_box.visible, "kein Kasten ohne Mission")
 	info["driving"] = true
 	info["lamp"] = false
 	info["goal"] = "Auftrag: X"
 	body.show_info(info)
+	assert_true(body._battery_chip.visible)
 	assert_false(body.find_child("OfferLamp", true, false).visible)
 	assert_true(body._right._mission_box.visible)
 	body.free()
-
-
-func test_speedometer_texts_and_battery_colour() -> void:
-	var car := {"akku": 82, "reichweite_m": 12345, "laedt": false}
-	assert_eq(Speedometer.battery_text(car, "de_DE"), "82 % · 12,3 km")
-	car["laedt"] = true
-	assert_eq(Speedometer.battery_text(car, "en"), "82 % · 12.3 km · charging")
-	assert_eq(Speedometer.battery_color(19), NeonPalette.TUNNEL_SHOW)
-	assert_eq(Speedometer.battery_color(20), NeonPalette.NEON_GREEN)
-	assert_eq(Speedometer.kmh(-10.0), 36, "rückwärts ohne Vorzeichen")
 
 
 func test_menu_list_height_fits_the_window() -> void:

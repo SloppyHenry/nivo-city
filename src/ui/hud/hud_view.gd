@@ -15,8 +15,6 @@ const MENU_BUTTONS := &"MenuButtons"
 var info: Dictionary = {"shown": false}
 ## Tells whether the driven car is the player's own; the battery only shows then.
 var own_car := Callable()
-## [speed, top speed] of the driven car (m/s), for the [Speedometer].
-var motion := Callable()
 
 var _state: ClientState = null
 var _style := -1
@@ -28,7 +26,6 @@ var _left := 0.0
 var _pos := Vector2.INF
 var _lamp := OfferLamp.new()
 var _driving := false
-var _speedo: Speedometer = null
 var _orders: Control = null
 
 
@@ -75,7 +72,6 @@ func use_style(style: int) -> void:
 		_body.queue_free()
 	_body = body_for(style)
 	add_child(_body)
-	_add_speedometer(style)
 	if _dock != null:
 		_dock.queue_free()
 	_dock = PadDock.new(HudLook.of(style), GameContext.net_mode != GameContext.Net.NONE)
@@ -96,25 +92,11 @@ func show_pose(pos: Vector2, _heading: float, mode: int) -> void:
 		_driving = driving
 		if _state != null:
 			_refresh()
-	if _speedo != null:
-		_speedo.driving = mode == PlayerModeSwitch.Mode.AUTO and bool(info.get("shown", false))
 	if pos.distance_to(_pos) < 0.05:
 		return
 	_pos = pos
 	if _body != null:
 		_body.show_pose(pos)
-
-
-func _add_speedometer(style: int) -> void:
-	if _speedo != null:
-		_speedo.queue_free()
-	_speedo = Speedometer.new(HudLook.of(style))
-	_speedo.motion = func() -> Vector2: return motion.call() if motion.is_valid() else Vector2.ZERO
-	HudParts.pin(
-		_speedo, Control.PRESET_BOTTOM_RIGHT, Vector2(HudBody.EDGE, -HudFramed.ABOVE_BUTTONS)
-	)
-	_speedo.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(_speedo)
 
 
 ## A new body for [param style].
@@ -160,8 +142,6 @@ func _refresh() -> void:
 		_lamp.acknowledge()
 	info["lamp"] = _lamp.is_lit()
 	info["driving"] = _driving
-	if _speedo != null:
-		_speedo.show_car(info.get("car", {}) if _driving and info["shown"] else {})
 	if _body != null:
 		_body.show_info(info)
 	if _dock != null:
