@@ -16,6 +16,12 @@ static var _roofs: Dictionary[String, TriangleMesh] = {}
 ## Takes over the basins of [param houses] and shows them under [param parent] (instead of the
 ## ones before); opens the ground of the world over them.
 static func attach(parent: Node, houses: Array[GlbPlacement]) -> void:
+	var stamp := _stamp(houses)
+	var later := parent.has_meta(NODE)
+	if parent.has_meta(NODE) and parent.get_meta(NODE) == stamp:
+		if HousePools.list.is_empty() != parent.has_node(NODE):
+			return
+	parent.set_meta(NODE, stamp)
 	HousePools.use(houses)
 	GroundOpenings.use_buildings(houses)
 	var old := parent.get_node_or_null(NODE)
@@ -23,13 +29,29 @@ static func attach(parent: Node, houses: Array[GlbPlacement]) -> void:
 		old.name = NODE + "Alt"
 		old.queue_free()
 	if parent.is_inside_tree():
-		parent.get_tree().call_group(WorldGround.GROUP, &"open_pools")
+		var tree := parent.get_tree()
+		var open := tree.call_group.bind(WorldGround.GROUP, &"open_pools")
+		if later:  # a change in the map editor: the ground follows in the next frame
+			tree.process_frame.connect(open, CONNECT_ONE_SHOT)
+		else:
+			open.call()
 	if HousePools.list.is_empty():
 		return
 	var view := PoolView.new()
 	view.name = NODE
 	parent.add_child(view)
 	view.build(houses)
+
+
+## Model and place of every house that opens the ground or holds water.
+static func _stamp(houses: Array[GlbPlacement]) -> Array:
+	var out: Array = []
+	for h: GlbPlacement in houses:
+		var key := h.group + "/" + h.model
+		if ParkingModels.HOLES.has(key) or not BuildingPlaces.basins(key).is_empty():
+			out.append("%s %s" % [key, h.transform])
+	out.sort()
+	return out
 
 
 func build(houses: Array[GlbPlacement]) -> void:

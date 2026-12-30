@@ -6,6 +6,8 @@ extends Node3D
 
 ## Subdivision of the fine stage (4 m).
 const FINE_SUB := 2
+## Time per frame for showing finished tiles (ms).
+const SHOW_MS := 8.0
 
 var field: HeightField
 ## Street plan of the fine stage: cuts and embankments come from it ([ConformedHeight]);
@@ -29,6 +31,8 @@ var _conformed: GroundHeight
 var _near: Image
 var _job_tiles: Array = []
 var _results: Array = []
+## Next tile of [member _job_tiles] to show; -1 = none is waiting.
+var _showing := -1
 var _pending := {}
 var _t_fine := 0
 var _snapshot: HeightField
@@ -109,13 +113,23 @@ func process() -> void:
 	if _prep >= 0 and WorkerThreadPool.is_task_completed(_prep):
 		_start_tiles()
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
-		_finish_fine()
-	if _task < 0 and _prep < 0 and not hold and not _pending.is_empty():
+		WorkerThreadPool.wait_for_group_task_completion(_task)
+		_task = -1
+		_showing = 0
+	if _showing >= 0:
+		_show_fine(INF if WorldLoadScreen.is_active() else SHOW_MS)
+	elif _task < 0 and _prep < 0 and not hold and not _pending.is_empty():
 		_start_fine()
 
 
 func is_busy() -> bool:
-	return _task >= 0 or _prep >= 0 or not _pending.is_empty()
+	return (
+		_task >= 0
+		or _prep >= 0
+		or _showing >= 0
+		or not _pending.is_empty()
+		or (_kit != null and _kit.is_busy())
+	)
 
 
 ## Beenden: laufende Aufgabe abwarten (Ergebnis verwerfen).
@@ -126,6 +140,7 @@ func shutdown() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_group_task_completion(_task)
 		_task = -1
+	_showing = -1
 	_pending.clear()
 
 
@@ -171,16 +186,19 @@ func _start_tiles() -> void:
 	_task = WorkerThreadPool.add_group_task(work, _job_tiles.size(), -1, true, "Gelaende-Fein")
 
 
-func _finish_fine() -> void:
-	WorkerThreadPool.wait_for_group_task_completion(_task)
-	_task = -1
-	for i: int in _job_tiles.size():
+## Shows the finished tiles for [param budget_ms]; those that changed again meanwhile wait.
+func _show_fine(budget_ms: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	while _showing < _job_tiles.size():
+		var i := _showing
 		var t: Vector2i = _job_tiles[i]
-		if _pending.has(t):
-			continue
-		if _results[i] != null:
+		_showing += 1
+		if not _pending.has(t) and _results[i] != null:
 			_set_tile(t, _results[i])
 			_cut.set_tile(t, _results[i][4])
+		if float(Time.get_ticks_usec() - t0) / 1000.0 >= budget_ms:
+			return
+	_showing = -1
 	_cut.publish(self, field)
 	_sea.finish()
 	_job_tiles = []

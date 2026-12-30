@@ -149,7 +149,7 @@ func test_a_yard_is_open_but_has_floors() -> void:
 	assert_true(is_nan(YardModels.height_at(lane.x + 60.0, lane.z + 60.0)))
 	assert_true(is_nan(YardModels.height_at(lane.x, lane.z, 12.0)))
 	assert_false(FootprintGrid.from([], [p]).blocks(lane + Vector3.UP * 0.5))
-	assert_true(CityLife.building_rects([p]).is_empty())
+	assert_true(CitySolids.building_rects([p]).is_empty())
 
 
 func test_cars_pass_the_lanes_and_reach_every_bay() -> void:

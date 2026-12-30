@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 
 use super::crowd::Graph;
+use super::crowd_near::NodeGrid;
 use super::crowd_places::Place;
 use super::crowd_way::Walkway;
 
@@ -84,10 +85,12 @@ pub fn reachable(list: Vec<Place>, graph: &Graph, way: &Walkway, roads: &Roads) 
     if roads.segs.is_empty() {
         return list;
     }
+    let grid = NodeGrid::new(&graph.nodes);
     list.into_iter()
         .filter_map(|mut p| {
-            let mut near: Vec<(f32, usize)> = (graph.nodes.iter().enumerate())
-                .map(|(k, n)| ((n[0] - p.spot[0]).hypot(n[1] - p.spot[1]), k))
+            let mut near: Vec<(f32, usize)> = (grid.around(p.spot, ENTER).into_iter())
+                .map(|k| (graph.nodes[k], k))
+                .map(|(n, k)| ((n[0] - p.spot[0]).hypot(n[1] - p.spot[1]), k))
                 .filter(|&(d, k)| d < ENTER && !graph.neighbors[k].is_empty())
                 .collect();
             near.sort_by(|a, b| a.0.total_cmp(&b.0));

@@ -44,9 +44,9 @@ class Surface:
 			)
 		tris += 2
 
-	## Triangle facing up (winding is flipped if needed).
+	## Triangle facing up (winding is flipped if needed); one standing upright stays as it is.
 	func add_tri(a: Vector3, b: Vector3, c: Vector3) -> void:
-		if turn(a, b, c) < 0.0:
+		if turn(a, b, c) < 0.0 and not StreetClip.is_upright(a, b, c):
 			var tmp := b
 			b = c
 			c = tmp

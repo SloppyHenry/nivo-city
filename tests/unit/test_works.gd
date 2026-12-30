@@ -192,15 +192,3 @@ func test_lamps_next_door_end_at_the_wall() -> void:
 	var room := AABB(Vector3.ZERO, Vector3(10, 4, 6))
 	assert_almost_eq(WorksBoard.short_reach(room, Vector3(5, -3, 3), 9.0), 3.0 + WorksBoard.SPILL)
 	assert_almost_eq(WorksBoard.short_reach(room, Vector3(5, -3, 3), 2.0), 2.0)
-
-
-func test_the_chairs_of_the_shift_are_nobody_elses() -> void:
-	for key: String in WorksCrew.PLACES:
-		for place: Array in WorksCrew.PLACES[key]:
-			var at := place[1] as Vector3
-			for seat: Dictionary in BuildingPlaces.seats(key):
-				assert_true((seat["pos"] as Vector3).distance_to(at) > 0.6, "%s %s" % [key, at])
-			var clip := NightClips.knows(str(place[0]))
-			assert_true(clip, str(place[0]))
-			if str(place[0]) == WorksCrew.SITS:
-				assert_almost_eq(at.y - WorksCrew.stand(place).origin.y, 0.45, 0.01)

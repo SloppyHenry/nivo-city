@@ -104,7 +104,6 @@ func place(placed: Array[GlbPlacement]) -> void:
 	for p: GlbPlacement in mine:
 		_build(p)
 	WorksBoard.hang(self, mine)
-	WorksCrew.hang(self, mine)
 	WindTurbine.hang(self, mine)
 	_look = 0.0
 

@@ -1,0 +1,131 @@
+{
+ "hinweis": "like ../nachtleben/befestigung.json: parts in the hands of people at work",
+ "clips": {
+  "schrauben-loop": {
+   "dauer_s": 5.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_schluessel",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.519824,
+      0.498608,
+      0.479357,
+      0.501388
+     ],
+     "massstab": 1.15
+    }
+   ]
+  },
+  "ventil_drehen-loop": {
+   "dauer_s": 4.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "klemmbrett-loop": {
+   "dauer_s": 8.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_klemmbrett",
+     "knochen": "Fist.L",
+     "ort_m": [
+      0.00302,
+      0.10512,
+      -0.06793
+     ],
+     "drehung_xyzw": [
+      -0.001966,
+      0.706528,
+      -0.707104,
+      0.028614
+     ],
+     "massstab": 1.0
+    },
+    {
+     "teil": "hand_stift",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.673705,
+      0.239997,
+      0.214759,
+      0.665133
+     ],
+     "massstab": 1.5
+    }
+   ]
+  },
+  "pult_bedienen-loop": {
+   "dauer_s": 8.0,
+   "schleife": true,
+   "sitzt": true,
+   "teile": []
+  },
+  "anzeige_lesen-loop": {
+   "dauer_s": 8.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": []
+  },
+  "kaffee_trinken-loop": {
+   "dauer_s": 7.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_tasse",
+     "knochen": "Fist.R",
+     "ort_m": [
+      0.02821,
+      0.10382,
+      -0.03509
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.35
+    }
+   ]
+  },
+  "funken-loop": {
+   "dauer_s": 6.0,
+   "schleife": true,
+   "sitzt": false,
+   "teile": [
+    {
+     "teil": "hand_funkgeraet",
+     "knochen": "Fist.R",
+     "ort_m": [
+      -0.00234,
+      0.10512,
+      -0.04995
+     ],
+     "drehung_xyzw": [
+      0.691526,
+      -0.722106,
+      -0.013036,
+      0.013612
+     ],
+     "massstab": 1.25
+    }
+   ]
+  }
+ }
+}

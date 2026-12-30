@@ -15,6 +15,8 @@ var client: GameClient
 var modes: PlayerModeSwitch
 var machines: WorksMachines
 var night: NightUse
+## Metres to somebody to talk to ([StaffTalk]), INF without one: whoever is nearer has the key.
+var person_far: Callable = func() -> float: return INF
 var _note := HudToast.new("WerkHinweis")
 var _at: WorksMachines.Machine = null
 var _pressed: WorksMachines.Machine = null
@@ -79,6 +81,8 @@ func distance() -> float:
 ## What the use key does here, "" for nothing.
 func verb() -> String:
 	if _at == null or _wait > 0.0 or night != null and night.wants_key():
+		return ""
+	if float(person_far.call()) < _far:
 		return ""
 	return _at.verb()
 

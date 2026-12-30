@@ -71,6 +71,16 @@ static func _do(native: RefCounted, msg: Dictionary, at: Vector3) -> String:
 	return ""
 
 
+## The machines of the works [param site]: {name: [from, to, seconds since]}.
+static func devices(core: ServerCore, site: String) -> Dictionary:
+	var native := _native(core)
+	if native != null:
+		for s: Dictionary in _view(native):
+			if str(s["id"]) == site:
+				return s.get("geraete", {})
+	return {}
+
+
 static func tick(core: ServerCore, delta: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if int(core.get_meta(COUNT, 0)) == 0:

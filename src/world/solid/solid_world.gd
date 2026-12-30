@@ -34,6 +34,11 @@ func clear() -> void:
 	_grid = ClassDB.instantiate(NATIVE) as RefCounted
 
 
+## Everything from [param fresh] instead; figure and car keep their reference.
+func take(fresh: SolidWorld) -> void:
+	_grid = fresh._grid
+
+
 ## The grid itself for other Rust classes ([BoatPhysics]).
 func native() -> RefCounted:
 	return _grid
