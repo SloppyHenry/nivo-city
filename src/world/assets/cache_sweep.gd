@@ -38,10 +38,13 @@ static func sweep(dir: String, keep: Dictionary) -> int:
 			removed += 1
 	for old: String in OLD_DIRS:
 		removed += remove_tree(dir.path_join(old))
-	removed += BuildingMeshCache.sweep()
-	removed += SnowCapFiles.sweep()
-	removed += BuildingNear.sweep()
-	return removed
+	return removed + sweep_models()
+
+
+## Cleans up the building models: outdated entries first, then the near meshes and snow caps
+## that belonged to them; number of deleted files.
+static func sweep_models() -> int:
+	return BuildingMeshCache.sweep() + SnowCapFiles.sweep() + BuildingNear.sweep()
 
 
 ## true for `.tmp` leftovers, files without a location ID and those of foreign locations.
