@@ -169,3 +169,27 @@ func _front(surf: StreetMesher.Surface) -> Vector3:
 		var c := surf.verts[surf.indices[t + 2]]
 		sum += (c - a).cross(b - a) * 0.5
 	return sum
+
+
+## All fronts of curbs of the bundled city are still there after the split into cells.
+func test_no_front_of_a_curb_is_missing_in_the_city() -> void:
+	var basis := PlanBasis.of(CityBuildings.PLAN)
+	var curb := StreetMesher.build(basis.graph, basis.plan).curb
+	var whole := _upright_area(curb)
+	assert_true(whole > 1000.0, "the city has curbs")
+	var sum := 0.0
+	var parts := SurfaceCells.split(curb, RoadStore.CELL)
+	for c: Vector2i in parts:
+		sum += _upright_area(parts[c])
+	assert_true(absf(sum - whole) < whole * 0.001, "%.1f of %.1f m2" % [sum, whole])
+
+
+func _upright_area(surf: StreetMesher.Surface) -> float:
+	var sum := 0.0
+	for t: int in range(0, surf.indices.size(), 3):
+		var a := surf.verts[surf.indices[t]]
+		var b := surf.verts[surf.indices[t + 1]]
+		var c := surf.verts[surf.indices[t + 2]]
+		if StreetClip.is_upright(a, b, c):
+			sum += (b - a).cross(c - a).length() * 0.5
+	return sum

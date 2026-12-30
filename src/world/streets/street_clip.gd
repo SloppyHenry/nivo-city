@@ -17,6 +17,8 @@ const CELL := 8.0
 const EPS := 0.01
 ## Shrink (m) for pieces that don't triangulate ([method _emit_shrunk]).
 const SHRINK := 0.002
+## Share of its area an upright triangle shows from above at most (rounding).
+const UPRIGHT := 0.01
 
 
 ## New surface: [surf] minus all triangles (PackedVector2Array(3)) from [tris].
@@ -263,3 +265,8 @@ static func _keys(tri: PackedVector2Array) -> Array[Vector2i]:
 
 static func _xz(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
+
+
+## True for a triangle without area seen from above, like the front of a curb.
+static func is_upright(a: Vector3, b: Vector3, c: Vector3) -> bool:
+	return absf(_xz(b - a).cross(_xz(c - a))) < UPRIGHT * (b - a).cross(c - a).length()

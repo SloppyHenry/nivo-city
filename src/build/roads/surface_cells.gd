@@ -47,7 +47,7 @@ static func outside_rect(surf: StreetMesher.Surface, rect: Rect2) -> StreetMeshe
 		var box := _box(a, b, c)
 		if not box.intersects(rect, false):
 			out.add_tri(a, b, c)
-		elif StreetMesher.Surface.is_upright(a, b, c):
+		elif StreetClip.is_upright(a, b, c):
 			_upright(out, a, b, c, rect, false)
 		elif not rect.encloses(box):
 			var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
@@ -67,7 +67,7 @@ static func minus_polygons(
 		if not _box(a, b, c).intersects(box, true):
 			out.add_tri(a, b, c)
 			continue
-		if StreetMesher.Surface.is_upright(a, b, c):
+		if StreetClip.is_upright(a, b, c):
 			var middle := _xz((a + b + c) / 3.0)
 			var hit := func(poly: PackedVector2Array) -> bool:
 				return Geometry2D.is_point_in_polygon(middle, poly)
@@ -131,7 +131,7 @@ static func _add_clipped(
 	if rect.encloses(box):
 		out.add_tri(a, b, c)
 		return
-	if StreetMesher.Surface.is_upright(a, b, c):
+	if StreetClip.is_upright(a, b, c):
 		_upright(out, a, b, c, rect, true)
 		return
 	var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])

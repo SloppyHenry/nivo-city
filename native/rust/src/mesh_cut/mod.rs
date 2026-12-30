@@ -150,6 +150,6 @@ impl MeshCutNative {
         let uv: PackedVector2Array = (all.iter())
             .map(|c| Vector2::new(c.uv[0], c.uv[1]))
             .collect();
-        varray![p, uv]
+        varray![&p, &uv]
     }
 }
