@@ -390,6 +390,18 @@
       "sha256": "ddbffd73cfe23a163206c0f9556ee6d895b9a1b9b93dbabb6129b9cb0496f54b",
       "source_package": "neonpixel-baustelle-cozy"
     },
+    "baustelle/baustrahler.glb": {
+      "file": "baustrahler.glb",
+      "group": "baustelle",
+      "sha256": "fecdc876ae1698e5033d4f95d44774ecc5249c2b91f047a689adbf46628b1780",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bauzaun_leuchte.glb": {
+      "file": "bauzaun_leuchte.glb",
+      "group": "baustelle",
+      "sha256": "130718fbe5489669ab42695c301e74d19c5ff9904af48f93c474aa6cfc63afff",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
     "baustelle/bauzaun_modul.glb": {
       "file": "bauzaun_modul.glb",
       "group": "baustelle",

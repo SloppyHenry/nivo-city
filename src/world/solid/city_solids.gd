@@ -16,6 +16,7 @@ static func build(
 	HarbourSights.refresh(life, placed)
 	HarbourLights.refresh(life, placed)
 	WorksLights.refresh(life, placed)
+	SiteLights.refresh(life, placed)
 	if life.solids == null:
 		life.solids = SolidWorld.create()
 	var out := life.solids
