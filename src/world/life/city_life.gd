@@ -222,9 +222,12 @@ func add_vehicles(net: LaneNet, rng: RandomNumberGenerator, steps: StepQueue) ->
 	var first := count if _spread_rng == null else count / 12
 	if lanes.pieces.is_empty():
 		first = 0
-	vehicles.spawn_lanes(first, router, controller, rng)
-	StationCars.attach_in_steps(self, solid_source[2], steps)
-	steps.add(_light_vehicles.bind(0 if lanes.pieces.is_empty() else count - first))
+	steps.add(vehicles.spawn_lanes.bind(first, router, controller, rng))
+	steps.add(
+		func() -> void:
+			StationCars.attach_in_steps(self, solid_source[2], steps)
+			steps.add(_light_vehicles.bind(0 if lanes.pieces.is_empty() else count - first))
+	)
 
 
 ## The headlights; [param left] more cars follow a few per frame.

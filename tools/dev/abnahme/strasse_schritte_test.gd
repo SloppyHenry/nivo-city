@@ -2,13 +2,15 @@ extends "res://tools/dev/abnahme/werkzeug_eingabe_test.gd"
 ## Map editor: a rebuilt street, a new street, and a river drawn and undone follow in small steps
 ## (streets, bridge parts, terrain, houses, lights, sidewalks, lanes, solid things). The result
 ## must be what building everything at once gives, and the city a fresh load of the map shows.
-## Heights are left out of the second comparison: storing the street profiles in the map rounds
-## them, also without any change. Lamps and street furniture are only planned when a map loads.
+## Heights are left out of the second comparison and places may differ by [constant NEAR]: storing
+## the street profiles in the map rounds them, also without any change. Lamps and street furniture are only planned when a map loads.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/strasse_schritte_test.gd
 ## Output as in werkzeug_eingabe_test.gd; further argument: folder of the map. Untyped (--script).
 
 ## Coordinates are compared to this many metres.
 const GRID := 0.05
+## Distance (m) that still counts as the same place after loading.
+const NEAR := 0.12
 
 
 func _initialize() -> void:
@@ -22,6 +24,8 @@ func _run() -> void:
 	await _open()
 	TestKarte.setup(bm, "strasse_schritte")
 	await calm()
+	await _reload()  # the first storing rounds the streets of the map, also without a change
+	TestKarte.setup(bm, "strasse_schritte")
 	await _change()
 	var stepped := _state()
 	var full := await _at_once()
@@ -30,7 +34,12 @@ func _run() -> void:
 	await _reload()
 	var fresh := _state()
 	for part: String in ["Ampeln", "Fußgängerampeln", "Gehwegnetz", "Spuren", "Orte"]:
-		_compare(part + " wie neu geladen", _flat(stepped[part]), _flat(fresh[part]))
+		var off := _far(stepped[part], fresh[part]) + _far(fresh[part], stepped[part])
+		check(
+			part + " wie neu geladen",
+			off.is_empty(),
+			"%d anders %s" % [off.size(), off.slice(0, 4)]
+		)
 	for part: String in ["Häuser", "Gelände"]:
 		_compare(part + " wie neu geladen", stepped[part], fresh[part])
 	TestKarte.cleanup()
@@ -164,13 +173,28 @@ func _at_once() -> Dictionary:
 	return out
 
 
-## Points without their heights.
-func _flat(points: Array) -> Array:
-	return points.map(
-		func(p: String) -> String:
-			var parts := p.split(", ")
-			return p if parts.size() < 3 else "%s, %s" % [parts[0], parts[2]]
+## The points of [param a] (written as in [method _points]) with none of [param b] near them on
+## the map.
+func _far(a: Array, b: Array) -> Array:
+	var there := {}
+	for p: String in b:
+		var at := _flat(p)
+		there.get_or_add(Vector2i((at / NEAR).floor()), []).append(at)
+	return a.filter(
+		func(p: String) -> bool:
+			var at := _flat(p)
+			var c := Vector2i((at / NEAR).floor())
+			for k: int in 9:
+				for q: Vector2 in there.get(c + Vector2i(k % 3 - 1, k / 3 - 1), []):
+					if q.distance_to(at) <= NEAR:
+						return false
+			return true
 	)
+
+
+func _flat(p: String) -> Vector2:
+	var parts := p.trim_prefix("(").trim_suffix(")").split(", ")
+	return Vector2(float(parts[0]), float(parts[-1]))
 
 
 ## Middle height and size of every terrain tile.
