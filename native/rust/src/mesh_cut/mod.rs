@@ -118,4 +118,38 @@ impl MeshCutNative {
         hit.into_iter().for_each(|h| s.cut(h));
         write(&s, &arrays)
     }
+
+    /// The triangle `points` with its `uvs` inside `rect` (xz) or outside of it, as
+    /// [points, uvs] of triangles turned like the given one. For faces that stand upright:
+    /// seen from above they have no area, so cutting outlines there would lose them.
+    #[func]
+    fn by_rect(
+        points: PackedVector3Array,
+        uvs: PackedVector2Array,
+        rect: Rect2,
+        inside: bool,
+    ) -> VarArray {
+        let corner = |i: usize| {
+            let (p, uv) = (points[i], uvs[i]);
+            Corner {
+                p: [p.x, p.y, p.z],
+                uv: [uv.x, uv.y],
+                ..Default::default()
+            }
+        };
+        let mut out = Soup::default();
+        if points.len() == 3 && uvs.len() == 3 {
+            let tri = [corner(0), corner(1), corner(2)];
+            let (a, b) = (rect.position, rect.end());
+            soup::by_rect(&mut out, &tri, [a.x, a.y, b.x, b.y], inside);
+        }
+        let all: Vec<Corner> = out.triangles().flatten().collect();
+        let p: PackedVector3Array = (all.iter())
+            .map(|c| Vector3::new(c.p[0], c.p[1], c.p[2]))
+            .collect();
+        let uv: PackedVector2Array = (all.iter())
+            .map(|c| Vector2::new(c.uv[0], c.uv[1]))
+            .collect();
+        varray![p, uv]
+    }
 }

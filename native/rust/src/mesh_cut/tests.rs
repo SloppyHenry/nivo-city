@@ -1,4 +1,4 @@
-use super::soup::{Corner, Soup};
+use super::soup::{Corner, Soup, by_rect};
 
 fn at(x: f32, z: f32) -> Corner {
     Corner {
@@ -71,4 +71,43 @@ fn what_lies_beside_the_opening_stays_as_it_is() {
     s.index.truncate(3);
     s.cut(&hole(38.0, 38.0, [2.4, 2.4], 0.0));
     assert_eq!(s.index, before[..3]);
+}
+
+/// Front of a curb, 8 cm high and slightly askew, over the border between two cells.
+#[test]
+fn an_upright_face_is_cut_without_loss() {
+    let at = |x: f32, y: f32| Corner {
+        p: [x, y, -549.6 + 0.011 * (x - 507.0)],
+        uv: [x, y],
+        ..Default::default()
+    };
+    let size = |s: &Soup| -> f32 {
+        let one = |[a, b, c]: [Corner; 3]| {
+            0.5 * ((b.p[0] - a.p[0]) * (c.p[1] - a.p[1]) - (c.p[0] - a.p[0]) * (b.p[1] - a.p[1]))
+        };
+        s.triangles().map(one).sum()
+    };
+    let face = [at(530.5, 7.53), at(507.4, 7.73), at(507.4, 7.65)];
+    let whole = Soup {
+        corners: face.to_vec(),
+        index: vec![0, 1, 2],
+    };
+    let mut sum = 0.0;
+    for r in [
+        [480.0, -576.0, 512.0, -544.0],
+        [512.0, -576.0, 544.0, -544.0],
+    ] {
+        let (mut inside, mut outside) = (Soup::default(), Soup::default());
+        by_rect(&mut inside, &face, r, true);
+        by_rect(&mut outside, &face, r, false);
+        assert!(!inside.index.is_empty());
+        assert!((size(&inside) + size(&outside) - size(&whole)).abs() < 1e-3);
+        for c in &inside.corners {
+            assert!(c.p[0] >= r[0] - 1e-3 && c.p[0] <= r[2] + 1e-3);
+            assert!((c.uv[0] - c.p[0]).abs() < 1e-3 && (c.uv[1] - c.p[1]).abs() < 1e-4);
+        }
+        sum += size(&inside);
+    }
+    // Same sign as well: no part is turned round.
+    assert!((sum - size(&whole)).abs() < 1e-3);
 }

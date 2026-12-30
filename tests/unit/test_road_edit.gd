@@ -139,3 +139,33 @@ func test_minus_polygons_removes_footprint() -> void:
 	)
 	var out := SurfaceCells.minus_polygons(s, [hole], Rect2(10, 10, 20, 20))
 	assert_true(absf(RoadSurfaces.area_of(out) - (1600.0 - 400.0)) < 0.5)
+
+
+## The front of a curb over a cell border: seen from above it has no area, yet none of it gets lost.
+func test_upright_faces_stay_when_cells_are_split() -> void:
+	var s := StreetMesher.Surface.new()
+	var lo := [Vector3(507.4741, 7.6474, -549.6175), Vector3(530.5494, 7.5275, -549.3638)]
+	var up := Vector3(0.0, 0.08, 0.0)
+	s.add_tri(lo[1], lo[0] + up, lo[0])
+	s.add_tri(lo[1], lo[1] + up, lo[0] + up)
+	var whole := _front(s)
+	assert_true(whole.z < -1.8, "faces the roadway")
+	var sum := Vector3.ZERO
+	var parts := SurfaceCells.split(s, 32.0)
+	for c: Vector2i in parts:
+		sum += _front(parts[c])
+	assert_true(sum.is_equal_approx(whole), "%s instead of %s" % [sum, whole])
+	var r := Rect2(510.0, -560.0, 9.0, 20.0)
+	var both := _front(SurfaceCells.to_rect(s, r)) + _front(SurfaceCells.outside_rect(s, r))
+	assert_true(both.is_equal_approx(whole), "%s instead of %s" % [both, whole])
+
+
+## Sum of the front normals, as long as the area of their triangles.
+func _front(surf: StreetMesher.Surface) -> Vector3:
+	var sum := Vector3.ZERO
+	for t: int in range(0, surf.indices.size(), 3):
+		var a := surf.verts[surf.indices[t]]
+		var b := surf.verts[surf.indices[t + 1]]
+		var c := surf.verts[surf.indices[t + 2]]
+		sum += (c - a).cross(b - a) * 0.5
+	return sum

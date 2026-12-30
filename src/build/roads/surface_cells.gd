@@ -2,7 +2,10 @@ class_name SurfaceCells
 extends RefCounted
 ## Splits surfaces exactly into rectangles: triangles crossing a cell border
 ## are cut there (the height stays on the triangle plane). This way parts of
-## a surface can be swapped without gaps or overlap at the border.
+## a surface can be swapped without gaps or overlap at the border. Upright triangles
+## (fronts of the curbs) have no area seen from above and are cut in space ([method _upright]).
+
+const NATIVE := &"MeshCutNative"
 
 
 ## Rectangle as a polygon (xz).
@@ -44,6 +47,8 @@ static func outside_rect(surf: StreetMesher.Surface, rect: Rect2) -> StreetMeshe
 		var box := _box(a, b, c)
 		if not box.intersects(rect, false):
 			out.add_tri(a, b, c)
+		elif StreetMesher.Surface.is_upright(a, b, c):
+			_upright(out, a, b, c, rect, false)
 		elif not rect.encloses(box):
 			var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
 			StreetClip.emit_parts(out, Geometry2D.clip_polygons(tri, poly), a, b, c)
@@ -61,6 +66,13 @@ static func minus_polygons(
 		var c := surf.verts[surf.indices[t + 2]]
 		if not _box(a, b, c).intersects(box, true):
 			out.add_tri(a, b, c)
+			continue
+		if StreetMesher.Surface.is_upright(a, b, c):
+			var middle := _xz((a + b + c) / 3.0)
+			var hit := func(poly: PackedVector2Array) -> bool:
+				return Geometry2D.is_point_in_polygon(middle, poly)
+			if not polys.any(hit):
+				out.add_tri(a, b, c)
 			continue
 		var parts: Array = [PackedVector2Array([_xz(a), _xz(b), _xz(c)])]
 		for poly: PackedVector2Array in polys:
@@ -119,8 +131,26 @@ static func _add_clipped(
 	if rect.encloses(box):
 		out.add_tri(a, b, c)
 		return
+	if StreetMesher.Surface.is_upright(a, b, c):
+		_upright(out, a, b, c, rect, true)
+		return
 	var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
 	StreetClip.emit_parts(out, Geometry2D.intersect_polygons(tri, poly), a, b, c)
+
+
+## Adds the part of an upright triangle inside [param rect], or the one outside.
+static func _upright(
+	out: StreetMesher.Surface, a: Vector3, b: Vector3, c: Vector3, rect: Rect2, inside: bool
+) -> void:
+	if not ClassDB.class_exists(NATIVE):
+		return
+	var uv := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
+	var got: Array = ClassDB.class_call_static(
+		NATIVE, &"by_rect", PackedVector3Array([a, b, c]), uv, rect, inside
+	)
+	var p: PackedVector3Array = got[0]
+	for i: int in range(0, p.size(), 3):
+		out.add_tri(p[i], p[i + 1], p[i + 2])
 
 
 static func _box(a: Vector3, b: Vector3, c: Vector3) -> Rect2:

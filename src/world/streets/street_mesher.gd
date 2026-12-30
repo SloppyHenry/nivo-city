@@ -20,6 +20,8 @@ const CURB_WIDTH := StreetRules.CURB_WIDTH
 ## A triangle surface with world UV (uv = xz).
 class Surface:
 	extends RefCounted
+	## Share of its area an upright triangle shows from above at most (rounding).
+	const UPRIGHT := 0.01
 	var verts: PackedVector3Array = PackedVector3Array()
 	var uvs: PackedVector2Array = PackedVector2Array()
 	var indices: PackedInt32Array = PackedInt32Array()
@@ -44,9 +46,9 @@ class Surface:
 			)
 		tris += 2
 
-	## Triangle facing up (winding is flipped if needed).
+	## Triangle facing up (winding is flipped if needed); one standing upright stays as it is.
 	func add_tri(a: Vector3, b: Vector3, c: Vector3) -> void:
-		if turn(a, b, c) < 0.0:
+		if turn(a, b, c) < 0.0 and not is_upright(a, b, c):
 			var tmp := b
 			b = c
 			c = tmp
@@ -56,6 +58,10 @@ class Surface:
 			uvs.append(Vector2(v.x, v.z))
 		indices.append_array(PackedInt32Array([base, base + 1, base + 2]))
 		tris += 1
+
+	## True for a triangle without area seen from above, like the front of a curb.
+	static func is_upright(a: Vector3, b: Vector3, c: Vector3) -> bool:
+		return absf(turn(a, b, c)) < UPRIGHT * (b - a).cross(c - a).length()
 
 	## Winding in the xz plane; > 0 means clockwise seen from above.
 	static func turn(a: Vector3, b: Vector3, c: Vector3) -> float:
