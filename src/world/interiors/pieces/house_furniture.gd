@@ -179,8 +179,7 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 		_mesh(piece.near, plain, xfs, 0.0, near_end)
 	for i: int in piece.extras.size():
 		var look := piece.extra_material(i, str(g["motiv"]))
-		if dead:
-			look = InteriorPiece.without_power(look)
+		look = InteriorPiece.without_power(look) if dead else LivePicture.of(look)
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
 		_mesh(piece.far, plain, xfs, near_end, far_end)

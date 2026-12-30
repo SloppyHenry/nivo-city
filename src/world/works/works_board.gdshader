@@ -30,6 +30,14 @@ float hash(vec2 p) {
 	return fract((p.x + p.y) * p.x * 7.13);
 }
 
+// Same as hash, but another value every few seconds, for each cell at its own time. Also gives how
+// long the value has been there (s).
+float turning(vec2 cell, float h, float every, out float age) {
+	float t = TIME / every + h * 17.0;
+	age = fract(t) * every;
+	return hash(cell + 3.0 + mod(floor(t), 89.0) * vec2(5.0, 11.0));
+}
+
 float blink(float shift) {
 	return step(0.45, fract(TIME * 1.1 + shift * 0.25));
 }
@@ -43,6 +51,32 @@ float line(vec2 p, vec2 a, vec2 b, float wide, float soft) {
 	vec2 d = b - a;
 	float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0);
 	return 1.0 - smoothstep(wide - soft, wide + soft, length(p - a - d * t));
+}
+
+float box(vec2 p, vec2 mid, vec2 half_size) {
+	vec2 d = abs(p - mid) - half_size;
+	return step(max(d.x, d.y), 0.0);
+}
+
+// A figure of seven bars, p from its top left (0 to 1).
+float figure(vec2 p, int n) {
+	const int BARS[10] = int[](119, 36, 93, 109, 46, 107, 123, 37, 127, 111);
+	int b = BARS[n];
+	float on = float(b & 1) * box(p, vec2(0.5, 0.08), vec2(0.30, 0.06));
+	on += float((b >> 1) & 1) * box(p, vec2(0.16, 0.28), vec2(0.08, 0.16));
+	on += float((b >> 2) & 1) * box(p, vec2(0.84, 0.28), vec2(0.08, 0.16));
+	on += float((b >> 3) & 1) * box(p, vec2(0.5, 0.5), vec2(0.30, 0.06));
+	on += float((b >> 4) & 1) * box(p, vec2(0.16, 0.72), vec2(0.08, 0.16));
+	on += float((b >> 5) & 1) * box(p, vec2(0.84, 0.72), vec2(0.08, 0.16));
+	on += float((b >> 6) & 1) * box(p, vec2(0.5, 0.92), vec2(0.30, 0.06));
+	return min(on, 1.0);
+}
+
+// Where the pen number k of a recorder stood at time t, 0 to 1 across the paper.
+float pen(float t, float k) {
+	float s = v_seed * 40.0 + k * 9.0;
+	float sway = 0.10 * sin(t * 0.31 + s) + 0.06 * sin(t * 0.83 + s * 2.0) + 0.025 * sin(t * 2.7 + s);
+	return 0.12 + 0.32 * k + 0.30 * power + sway;
 }
 
 vec3 status(float h) {
@@ -95,7 +129,7 @@ void fragment() {
 			discard;
 		}
 		float deep = clamp(mix(1.0, rods + 0.22 * (h - 0.5), step(0.01, power)), 0.0, 1.0);
-		float a = mix(-2.3, 2.3, deep);
+		float a = mix(-2.3, 2.3, deep) + 0.05 * sin(TIME * (0.2 + 0.3 * h) + h * 40.0);
 		vec2 tip = vec2(sin(a), -cos(a)) * 0.29;
 		float ring = smoothstep(0.30 - soft, 0.30, length(q)) * step(0.5, fract(atan(q.y, q.x) * 1.91));
 		vec3 face = mix(CREAM, INK, ring * 0.7);
@@ -112,8 +146,10 @@ void fragment() {
 		if (max(abs(q.x), abs(q.y)) > 0.44) {
 			discard;
 		}
-		bool lit = h > 0.80;
-		vec3 lamp = status(fract(h * 17.0));
+		float age;
+		float now = turning(cell, h, 24.0, age);
+		bool lit = now > 0.82 && (age > 2.5 || blink(0.0) > 0.5);
+		vec3 lamp = status(fract(now * 17.0));
 		if (alarm > 0.5 && h < 0.42) {
 			lit = blink(floor(h * 8.0)) > 0.5;
 			lamp = h < 0.25 ? RED : AMBER;
@@ -123,8 +159,10 @@ void fragment() {
 		glow = lit ? lamp * (0.85 - 0.6 * bar) : vec3(0.03, 0.03, 0.026) * bar;
 	} else if (v_kind == 4) {
 		// Lamps behind the white labels: only the lit ones.
-		bool lit = h > 0.86;
-		vec3 lamp = status(fract(h * 23.0));
+		float age;
+		float now = turning(cell, h, 31.0, age);
+		bool lit = now > 0.86 && (age > 2.5 || blink(1.0) > 0.5);
+		vec3 lamp = status(fract(now * 23.0));
 		if (alarm > 0.5 && h < 0.2) {
 			lit = blink(floor(h * 20.0)) > 0.5;
 			lamp = RED;
@@ -168,7 +206,7 @@ void fragment() {
 		float on = 1.0 - smoothstep(w, w * 2.0, abs(p.y - wave));
 		on = max(on, 0.25 * step(0.94, fract(p.x * 8.0)) + 0.25 * step(0.94, fract(p.y * 6.0)));
 		vec2 t = floor(p * vec2(26.0, 16.0));
-		on = max(on, 0.8 * step(0.80, p.y) * step(0.45, hash(t)) * step(0.25, fract(p.y * 16.0)));
+		on = max(on, 0.8 * step(0.80, p.y) * step(0.45, hash(t + floor(TIME * 1.6 + t.y * 0.4) * step(12.0, t.x) * vec2(3.0, 0.0))) * step(0.25, fract(p.y * 16.0)));
 		on *= 0.82 + 0.18 * sin(p.y * 260.0);
 		if (alarm > 0.5) {
 			lamp = mix(lamp, RED, blink(0.0) * 0.8);
@@ -183,11 +221,38 @@ void fragment() {
 		}
 		vec3 lamp = status(fract(h * 31.0));
 		tone = lamp * 0.5;
-		glow = lamp * (0.25 + 0.55 * power);
+		float age;
+		float pushed = step(0.9, turning(cell, h, 9.0, age)) * (1.0 - blink(h));
+		glow = lamp * (0.25 + 0.55 * power) * (1.0 - 0.7 * pushed);
 	} else if (v_kind == 10) {
 		// Panels in the ceiling.
 		tone = vec3(0.5);
 		glow = mix(vec3(1.0, 0.86, 0.64), RED * (0.25 + 0.5 * blink(0.0)), alarm) * (0.03 + 0.87 * lamps);
+	} else if (v_kind == 11) {
+		// Recorders: the paper runs down, two pens draw on it at its upper edge.
+		float back = max(UV.y - 0.04, 0.0) * 26.0;
+		float rows = fract((TIME - back) * 0.22);
+		float ruled = max(step(0.94, fract(UV.x * 6.0)), step(0.955, rows));
+		tone = mix(CREAM, vec3(0.50, 0.44, 0.31), ruled * 0.6);
+		vec2 w = vec2(fwidth(UV.x) + 0.012, 0.0);
+		for (int k = 0; k < 2; k++) {
+			float at = pen(TIME - back, float(k));
+			float slope = abs(pen(TIME - back - 0.4, float(k)) - at) * 0.8;
+			vec3 ink = k == 0 ? vec3(0.45, 0.03, 0.02) : vec3(0.02, 0.07, 0.30);
+			float drawn = 1.0 - smoothstep(w.x + slope, (w.x + slope) * 1.7, abs(UV.x - at));
+			tone = mix(tone, ink, drawn * step(0.04, UV.y));
+			tone = mix(tone, INK, step(UV.y, 0.05) * step(abs(UV.x - at), 0.045));
+		}
+		glow = tone * 0.2;
+	} else if (v_kind == 12) {
+		// The value under a recorder in red figures.
+		float value = 100.0 + 800.0 * clamp(pen(floor(TIME * 1.5) / 1.5, 0.0), 0.0, 1.0);
+		int n = int(cell.x);
+		int part = int(value / (n == 0 ? 100.0 : (n == 1 ? 10.0 : 1.0))) % 10;
+		vec2 p = (fract(grid) - 0.18) / 0.64;
+		float on = step(max(abs(p.x - 0.5), abs(p.y - 0.5)), 0.5) * figure(p, part);
+		tone = vec3(0.02, 0.012, 0.012);
+		glow = RED * (on * 0.95 + 0.02);
 	} else {
 		// A row of small lamps.
 		q.y *= 0.9;
@@ -195,7 +260,8 @@ void fragment() {
 			discard;
 		}
 		vec3 lamp = status(fract(h * 13.0));
-		float on = step(0.45, h);
+		float age;
+		float on = step(0.45, h < 0.6 ? h : turning(cell, h, 11.0, age));
 		if (alarm > 0.5) {
 			lamp = RED;
 			on = blink(cell.x);
