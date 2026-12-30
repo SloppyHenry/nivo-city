@@ -2,7 +2,7 @@ class_name LifeRebuild
 extends RefCounted
 ## Streets or houses of a running city changed: renews what lives by them ([CityLife]), in small
 ## steps so that no frame takes long. The heavy counting runs in the background. Done at once
-## ([method StepQueue.finish]) it comes to the same.
+## ([method StepQueue.finish]) it comes to the same. Whoever starts it keeps it until then.
 
 var steps := StepQueue.new()
 
@@ -21,7 +21,7 @@ func _init(life: CityLife) -> void:
 
 
 ## Lights, everything solid, sidewalks, lane network and cars for new streets.
-func traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
+func traffic(graph: StreetGraph, plan: StreetPlanData) -> StepQueue:
 	_graph = graph
 	_plan = plan
 	steps.add_background(func() -> void: _layout = GraphTrafficLayout.build(graph, plan))
@@ -33,22 +33,24 @@ func traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	for job: Callable in solid[1]:
 		steps.add(job)
 	steps.add(_change_cars)
+	return steps
 
 
 ## Everything solid, station cars and the places people visit for the houses [param placed].
-func places(placed: Array[GlbPlacement]) -> void:
+func places(placed: Array[GlbPlacement]) -> StepQueue:
 	var src := _life.solid_source
 	var solid := CitySolids.jobs(_life, src[0], src[1], placed, _set_solids)
 	for job: Callable in solid[0] + solid[1]:
 		steps.add(job)
 	steps.add(func() -> void: StationCars.attach_in_steps(_life, placed, steps))
 	if _life.citizens == null:
-		return
+		return steps
 	var found := CityPlaces.new()
 	steps.add(func() -> void: found.start(placed, _life.furniture_plan))
 	steps.add_while(found.go_on)
 	steps.add(func() -> void: _plan_places(found.result()))
 	steps.add(_use_places)
+	return steps
 
 
 func _plan_places(found: Array) -> void:

@@ -34,7 +34,6 @@ var solid_source: Array = []
 var lots: Array[Rect2] = []
 var ground: CityGroundView = null  # paving, lawns and grass; null on the server
 var _spread_left := 0
-var _config := load(CONFIG) as CityConfig
 var _spread_rng: RandomNumberGenerator = null
 var _lights_pending: TrafficLights = null
 ## Frames the postponed work still waits; 0 after the first image.
@@ -117,8 +116,7 @@ func _build_decor(
 ## same in steps.
 func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	var work := LifeRebuild.new(self)
-	work.traffic(graph, plan)
-	work.steps.finish()
+	work.traffic(graph, plan).finish()
 
 
 ## Takes lights and cars away; [method use_lights] and [method add_vehicles] bring new ones.
@@ -218,7 +216,7 @@ func add_vehicles(net: LaneNet, rng: RandomNumberGenerator, steps: StepQueue) ->
 	vehicles.road = road
 	add_child(vehicles)
 	var count := VehicleTraffic.count_for_lanes(
-		lanes.lane_length(), _config.max_vehicles, Settings.data.graphics.traffic_density
+		lanes.lane_length(), _config().max_vehicles, Settings.data.graphics.traffic_density
 	)
 	if lanes.pieces.is_empty():
 		count = 0
@@ -275,7 +273,7 @@ func _build_citizens(
 	citizens.name = "Citizens"
 	add_child(citizens)
 	var count := CitizenSpawner.target_count(
-		_config.max_citizens, Settings.data.graphics.citizen_density
+		_config().max_citizens, Settings.data.graphics.citizen_density
 	)
 	citizens.spawn_spread(count, walks.graph, controller, rng)
 
@@ -290,8 +288,11 @@ func _with_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 ## The city changed in build mode: people learn the places anew ([CityPlaces]).
 func refresh_places(placed: Array[GlbPlacement]) -> void:
 	var work := LifeRebuild.new(self)
-	work.places(placed)
-	work.steps.finish()
+	work.places(placed).finish()
+
+
+static func _config() -> CityConfig:
+	return load(CONFIG) as CityConfig
 
 
 ## Kept-free zones in front of the entrances (parked cars keep out of them too).
