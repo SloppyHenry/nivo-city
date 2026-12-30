@@ -126,14 +126,15 @@ func _process(delta: float) -> void:
 		_evaluate(INTERVAL)
 	var k := minf(delta * FOLLOW, 1.0)
 	for i: int in mini(_loops.size(), gains.size()):
-		_loops[i].volume_db = lerpf(_loops[i].volume_db, to_db(gains[i]), k)
+		var full := SoundPaths.AMBIENCE_DB if i == 0 else SoundPaths.AMB_LAYER_DB
+		_loops[i].volume_db = lerpf(_loops[i].volume_db, to_db(gains[i], full), k)
 
 
-## Volume of a loop for the gain [param gain] (1 = the old single ambience loop).
-static func to_db(gain: float) -> float:
+## Volume of a loop for the gain [param gain], at 1 the level [param full_db].
+static func to_db(gain: float, full_db := SoundPaths.AMBIENCE_DB) -> float:
 	if gain <= 0.001:
 		return SILENT_DB
-	return maxf(SoundPaths.AMBIENCE_DB + linear_to_db(gain), SILENT_DB)
+	return maxf(full_db + linear_to_db(gain), SILENT_DB)
 
 
 func _evaluate(dt: float) -> void:

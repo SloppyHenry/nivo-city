@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## Regression tests for card 655: detects coplanar overlapping ceiling faces in metro stations,
 ## tunnels, and train cars, and verifies back-face culling prevents wall/roof caps z-fighting.
 
+const Maps := preload("res://tools/dev/ubahn/metro_map.gd")
 const Y_EPS := 0.015
 const MIN_CEILING_Y := 2.2
 
@@ -37,12 +38,22 @@ func test_detector_catches_coplanar_ceiling_faces() -> void:
 
 
 func test_metro_tunnel_and_station_walls_have_no_culled_ceiling_zfight() -> void:
-	var tunnel := MetroKit.mesh("kasten_zweigleisig")
-	assert_eq(
-		_coplanar_ceiling_overlaps(tunnel, true),
-		0,
-		"tunnel ceiling has no coplanar overlapping faces"
-	)
+	var layout := MetroLayout.of(Maps.make())
+	var tunnels := MetroTunnels.create(layout)
+	tunnels.update(layout.halls[0].xf.origin)
+	assert_eq(tunnels.built(), 1)
+	var lids := 0
+	for node: Node in tunnels.get_children():
+		var mesh := (node as MeshInstance3D).mesh as ArrayMesh
+		if mesh != null:
+			assert_eq(_coplanar_ceiling_overlaps(mesh, true), 0, "%s has no overlap" % node.name)
+		var lid := node.get_node_or_null("Wetterdach") as MeshInstance3D
+		if lid != null:
+			lids += 1
+			assert_eq(lid.layers, 1 << (SnowShelter.PASS_LAYER - 1), "only the shelter sees it")
+	assert_eq(lids, 1, "no snow falls into the tunnel")
+	tunnels.free()
+	MetroLayout.forget()
 	for kind: String in ["mittel", "kopf"]:
 		var shell := MetroKit.mesh("flach_" + kind, Color.WHITE, "", [MetroKit.RAILS])
 		for wall: String in ["beton", "fliesen", "glas"]:

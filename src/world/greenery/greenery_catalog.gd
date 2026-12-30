@@ -67,13 +67,13 @@ const TABS: Dictionary = {
 	"Zäune & Garten":
 	[
 		"props/gitterzaun_",
-		"props/bauzaun_",
 		"props/metallzaun_",
 		"props/lattenzaun_",
 		"props/naturzaun",
 		"props/steinmauer_",
 		"garten",
 	],
+	"Baustelle": ["props/bauzaun_", "props/baustelle_", "baustelle"],
 	"Deko":
 	[
 		"park/rutsche",

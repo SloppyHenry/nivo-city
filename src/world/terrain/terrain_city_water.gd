@@ -65,16 +65,15 @@ static func _city_beds(f: HeightField, verts: PackedVector3Array, side: int) -> 
 	pts.resize(w * w)
 	for i: int in pts.size():
 		pts[i] = corner + Vector2(i % w, i / w) * step
-	var s := WaterQuery.at_many(pts)
-	var beds := PackedFloat32Array()
-	beds.resize(pts.size())
+	var beds := WaterQuery.city_beds(WaterQuery.at_many(pts))
 	var any := false
-	for i: int in pts.size():
-		var ws := WaterSample.from_packed(s, i * WaterQuery.STRIDE)
-		var city := ws.wet() and absf(ws.level - WorldGround.Y_WATER) < 0.001
-		city = city and not _map_water(f, pts[i])
-		beds[i] = ws.bed if city else NAN
-		any = any or city
+	for i: int in beds.size():
+		if is_nan(beds[i]):
+			continue
+		if _map_water(f, pts[i]):
+			beds[i] = NAN
+		else:
+			any = true
 	return beds if any else PackedFloat32Array()
 
 

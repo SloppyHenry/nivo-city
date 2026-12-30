@@ -27,6 +27,7 @@ func test_files_are_cc0_in_credits() -> void:
 ## Gains map 1 to the old ambience level and stay silent at 0.
 func test_gain_to_db() -> void:
 	assert_almost_eq(DistrictAmbience.to_db(1.0), SoundPaths.AMBIENCE_DB, 0.01, "Volle Stärke.")
+	assert_almost_eq(DistrictAmbience.to_db(1.0, -16.5), -16.5, 0.01, "Eigener Pegel.")
 	assert_eq(DistrictAmbience.to_db(0.0), DistrictAmbience.SILENT_DB, "Stumm.")
 
 

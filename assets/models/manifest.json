@@ -354,6 +354,192 @@
       "sha256": "a3454c090b678bc8f6007676b6dd84b535fff2ffbdf0f6bec16e75f1e486dcb4",
       "source_package": "neonpixel-bahnhofsviertel-cozy"
     },
+    "baustelle/abrissbagger.glb": {
+      "file": "abrissbagger.glb",
+      "group": "baustelle",
+      "sha256": "686c51612f71aa5cae8930b26e3697a80700bf11b8bf880b485a9a0883db86f8",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/abrissbirne.glb": {
+      "file": "abrissbirne.glb",
+      "group": "baustelle",
+      "sha256": "cbe62f8af78a7555a1ec319e76d4f19baa8b456706ffec990bcd59cb700a191d",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/absperrbake.glb": {
+      "file": "absperrbake.glb",
+      "group": "baustelle",
+      "sha256": "a26930540542683a2a5b0113aa9d8e19f0707945bbc2b990db47cffefbff8b4b",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bagger.glb": {
+      "file": "bagger.glb",
+      "group": "baustelle",
+      "sha256": "07ad5a248f5b299f08a08ff13be8640e28f4711b0b501e901972184209084d92",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/baugrube_rand.glb": {
+      "file": "baugrube_rand.glb",
+      "group": "baustelle",
+      "sha256": "712d0163eb5311d096b1b54c319b823e9ce5981c8eca3547bb223a54824463c5",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bauschild.glb": {
+      "file": "bauschild.glb",
+      "group": "baustelle",
+      "sha256": "ddbffd73cfe23a163206c0f9556ee6d895b9a1b9b93dbabb6129b9cb0496f54b",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bauzaun_modul.glb": {
+      "file": "bauzaun_modul.glb",
+      "group": "baustelle",
+      "sha256": "c5e2e044592cae411e066a59d5a09e4b10925486efffacf0fbd1a6edac976b9f",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/betonmischer.glb": {
+      "file": "betonmischer.glb",
+      "group": "baustelle",
+      "sha256": "b0a8d22d2e9d671d3b00afa1532675d84bd2d7923f3ead13ed8666134338177e",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/betonpumpe.glb": {
+      "file": "betonpumpe.glb",
+      "group": "baustelle",
+      "sha256": "1068d1bea02e102bbf8db37ae83f5adc25065a70360bdf4d2f46e1552e7756a4",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bewehrung.glb": {
+      "file": "bewehrung.glb",
+      "group": "baustelle",
+      "sha256": "eb2ac121cdb452136b01d8a7446d1c47883bcd4bc3ae11b6d8ca021b8c4f5eb2",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bruchkante_beton.glb": {
+      "file": "bruchkante_beton.glb",
+      "group": "baustelle",
+      "sha256": "cd75635a23b7b4a017c3a7f1596601c9b32dcdd6a7330f8f97fb64f22e7f92e0",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bruchkante_stahl.glb": {
+      "file": "bruchkante_stahl.glb",
+      "group": "baustelle",
+      "sha256": "105c591fe33fc4922af1e7deb774839e65dda3c01bfa807ba8c05671f71d158a",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/bruchkante_ziegel.glb": {
+      "file": "bruchkante_ziegel.glb",
+      "group": "baustelle",
+      "sha256": "e5edaac985f9e79e7b7029e99f276fbbcf555005ee9e37e2117232c1acfe14a1",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/container_buero.glb": {
+      "file": "container_buero.glb",
+      "group": "baustelle",
+      "sha256": "0027b1461f99ccbe4749cf66036b7c2d84da30b6a2182ca3c4078e4e8cff2ffe",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/container_schutt.glb": {
+      "file": "container_schutt.glb",
+      "group": "baustelle",
+      "sha256": "dbca7df1ac3c009e53cba6fbb663fcf323db8424e8d49577a9247b1eef436382",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/geruest_ecke.glb": {
+      "file": "geruest_ecke.glb",
+      "group": "baustelle",
+      "sha256": "42c8a3713b0443f7cd6588e5a022c3c8690d11664f3d833e7ebda9f8762cb1fd",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/geruest_leiter.glb": {
+      "file": "geruest_leiter.glb",
+      "group": "baustelle",
+      "sha256": "919cdab259731efd885800804eeb9ad82712aaca76fade2484c620af69edaeda",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/geruest_modul.glb": {
+      "file": "geruest_modul.glb",
+      "group": "baustelle",
+      "sha256": "d36166bf65ab94f4ff80a424153d1dc21b211f0ac2be2816d5464d020a5cf717",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/geruest_netz.glb": {
+      "file": "geruest_netz.glb",
+      "group": "baustelle",
+      "sha256": "519a2a71ce5a90bab5536d59b11bcbacb246e209821b334a1759a89812230613",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/kipper.glb": {
+      "file": "kipper.glb",
+      "group": "baustelle",
+      "sha256": "1ab6a053e69eae8121bf147bad780a87f68c1231723ac31e9f3356c66a5404f5",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/kran_oberbau.glb": {
+      "file": "kran_oberbau.glb",
+      "group": "baustelle",
+      "sha256": "f282afb8b9fbc7cc8b0980bd802c0f6abe8720cba37ff6e5ce1da2cc0d35f1ae",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/kran_turmstueck.glb": {
+      "file": "kran_turmstueck.glb",
+      "group": "baustelle",
+      "sha256": "1ed7660aef3e4c915c5cfcf337cc0aedf5c8ef0feb1181cde0408ded1cf71301",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/paletten.glb": {
+      "file": "paletten.glb",
+      "group": "baustelle",
+      "sha256": "099803412afef16ccf9ac5ce3231e370d4a711d4e08e1e52dbbd01ee4ed2600f",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/radlader.glb": {
+      "file": "radlader.glb",
+      "group": "baustelle",
+      "sha256": "d8a1361546e7cfa6a01f0f88197261c8f356aea900bc4f648aa6b9dcfd95edc3",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/schutt_gross.glb": {
+      "file": "schutt_gross.glb",
+      "group": "baustelle",
+      "sha256": "bab4e116fb9330f1c0bf632a0ce3a5859bb163a785ab7684ff2a46339e684343",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/schutt_klein.glb": {
+      "file": "schutt_klein.glb",
+      "group": "baustelle",
+      "sha256": "8c53bfa48f689725bed56b9a509c793d7642337c79b358a3863c8f78744eb659",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/schutt_mittel.glb": {
+      "file": "schutt_mittel.glb",
+      "group": "baustelle",
+      "sha256": "dbdcc7483ae81faa71a61ab3e102ae6ebb05f03b44eae048082df38f0dcc01e9",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/stahltraeger.glb": {
+      "file": "stahltraeger.glb",
+      "group": "baustelle",
+      "sha256": "6ae62b177e1533a9da95ff81f2780d04f839320fea055a49599d7cb1fa4ced37",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/toilettenhaeuschen.glb": {
+      "file": "toilettenhaeuschen.glb",
+      "group": "baustelle",
+      "sha256": "dd1cca003e2b3d9f246c9fa874d6a306a23318db4b583a4033c12f154bfefa0b",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/truemmer_balken.glb": {
+      "file": "truemmer_balken.glb",
+      "group": "baustelle",
+      "sha256": "0f711d1a7ecc2256841138d5a685503ad3c6379282c1b8159107f03cf2f46c9f",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
+    "baustelle/truemmer_platten.glb": {
+      "file": "truemmer_platten.glb",
+      "group": "baustelle",
+      "sha256": "b6fc8caa03d19ea5ed8b38248b015f320511c3978b2c927d70c1550ec220fcb1",
+      "source_package": "neonpixel-baustelle-cozy"
+    },
     "blumen/balkonkasten.glb": {
       "file": "balkonkasten.glb",
       "group": "blumen",

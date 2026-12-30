@@ -6,6 +6,7 @@ use super::check::{Finding, check};
 use super::doc::Doc;
 use super::route::Route;
 use super::timetable::Timetable;
+use super::tube::Path;
 use super::words::words;
 use crate::underground::UndergroundNative;
 use godot::prelude::*;
@@ -29,6 +30,8 @@ pub(super) fn told(doc: &Doc, f: &Finding) -> VarDictionary {
 pub struct MetroMapNative {
     pub(super) doc: Doc,
     pub(super) times: Option<Timetable>,
+    /// The way through every tunnel, worked out when it is first needed.
+    pub(super) ways: std::cell::OnceCell<Vec<(u32, Path)>>,
 }
 
 #[godot_api]
@@ -37,6 +40,7 @@ impl MetroMapNative {
     #[func]
     fn read(&mut self, json: GString) -> PackedStringArray {
         self.times = None;
+        self.ways = std::cell::OnceCell::new();
         match Doc::parse(&json.to_string()) {
             Ok(d) => {
                 self.doc = d;

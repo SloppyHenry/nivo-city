@@ -84,6 +84,8 @@ func set_tool(id: StringName) -> void:
 
 ## Every frame: updates blocks if the street network changed.
 func process() -> void:
+	if GameContext.play_only:  # a game that loads: nobody builds here
+		return
 	_warm_step()
 	actions.process()
 	actions.band_cache.request(_editor.plan, _editor.edits)
