@@ -8,8 +8,6 @@ extends Node3D
 const STAIRS_NEAR := 40.0
 ## Further away from all stairs than this the street cannot be seen from below (m).
 const SEALED := 11.0
-## The own clock follows the server's smoothly up to this difference (s).
-const SNAP := 0.7
 ## Nothing closer to the camera than this (m) is drawn, in a car more: its poles and walls.
 const NEAR := 0.05
 const NEAR_RIDING := 0.35
@@ -29,7 +27,7 @@ var now := 0.0
 var clock: Callable = Callable()
 var _interiors: InteriorGame
 var _avatar: AvatarController = null
-var _started := false
+var _time := MetroClock.new()
 ## How much the light of a car counts, 0 outside of it.
 var _riding := 0.0
 ## Streets of the city; null once the entrances lie on their terrain.
@@ -101,7 +99,8 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_tick(delta)
+	_time.step(delta, float(clock.call()) if clock.is_valid() else _time.now + delta)
+	now = _time.now
 	_settle()
 	var avatar := _interiors.avatar()
 	if not is_same(avatar, _avatar):
@@ -209,18 +208,6 @@ func _car_of(p: Dictionary) -> Transform3D:
 		if t.line.id == id.x and t.index == id.y:
 			return t.cars[clampi(int(p["stock"]), 0, t.cars.size() - 1)]
 	return Transform3D.IDENTITY
-
-
-## The clock shown runs evenly; the server's corrections are spread over the next seconds.
-func _tick(delta: float) -> void:
-	var target := float(clock.call()) if clock.is_valid() else now + delta
-	now += delta
-	var off := target - now
-	if not _started or absf(off) > SNAP:
-		now = target
-		_started = true
-	else:
-		now += off * minf(delta, 1.0)
 
 
 ## From the street only the platform below the stairs can be seen, no tunnel.
