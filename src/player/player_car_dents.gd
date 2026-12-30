@@ -28,6 +28,15 @@ func show_on(car: PlayerCar, values: PackedFloat32Array) -> void:
 			mat.set_shader_parameter(StringName("delle_%d" % (d + 1)), dent)
 
 
+## Does [param mi] show dents already?
+static func covers(mi: MeshInstance3D) -> bool:
+	for s: int in mi.get_surface_override_material_count():
+		var mat := mi.get_surface_override_material(s) as ShaderMaterial
+		if mat != null and mat.shader == SHADER:
+			return true
+	return false
+
+
 func _convert(car: PlayerCar) -> void:
 	if car.parts == null or car.parts.scene == null:
 		return
@@ -37,6 +46,7 @@ func _convert(car: PlayerCar) -> void:
 		if mi.mesh == null or String(mi.name).contains(VehicleModels.WHEEL_MARK):
 			continue
 		var rel := to_car * mi.global_transform
+		mi.material_overlay = null  # the dented surface lies elsewhere and has its own lamp light
 		for s: int in mi.mesh.get_surface_count():
 			var src := mi.get_active_material(s) as StandardMaterial3D
 			if src == null or src.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:

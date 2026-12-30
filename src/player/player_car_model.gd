@@ -80,6 +80,7 @@ func build(car: Node3D, color: Color, typ: StringName = VehicleModels.PLAYER_TYP
 	look = CarLook.new()
 	look.setup(self, car)
 	SnowShelter.skip(car)
+	LampLight.lay_on(scene)
 	_show_lights()
 
 
@@ -88,6 +89,7 @@ func show_plan(plan: Dictionary) -> void:
 	if look != null:
 		look.apply(plan, TuningRules.values(plan))
 		_wheel_rest.clear()
+		LampLight.lay_on(scene)
 
 
 ## All parts of the scene whose name ends with [param suffix].
