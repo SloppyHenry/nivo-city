@@ -4,6 +4,9 @@ extends RefCounted
 ## parts with openings. Cutting them takes long, so it is done in steps ([member steps]); the
 ## plates before stay until all new ones are ready.
 
+## Corners cut per step (three per triangle).
+const PIECE := 1500
+
 var steps := StepQueue.new()
 ## Layer name -> triangle count.
 var counts := {}
@@ -46,20 +49,29 @@ func drop() -> void:
 	_fresh.clear()
 
 
-## The two parts of one layer: a step each, right after this one.
+## The two parts of one layer, right after this step.
 func _add_pair(
 	labels: Array[String], parts: Array, color: Color, beyond: Array[PackedVector2Array]
 ) -> void:
 	for i: int in [1, 0]:
-		steps.add_next(_add.bind(labels[i], parts[i], color, beyond))
+		var cut: Array[PackedVector3Array] = []
+		steps.add_next(func() -> void: _add(labels[i], cut, color))
+		var tris: PackedVector3Array = parts[i]
+		for at: int in range(0, tris.size(), PIECE):
+			steps.add_next(_cut.bind(tris.slice(at, at + PIECE), beyond, cut))
 
 
-func _add(
-	label: String, tris: PackedVector3Array, color: Color, beyond: Array[PackedVector2Array]
+static func _cut(
+	tris: PackedVector3Array, beyond: Array[PackedVector2Array], out: Array[PackedVector3Array]
 ) -> void:
 	tris = HousePools.cut(tris)
-	if not beyond.is_empty():
-		tris = HarbourMesh.cut_triangles(tris, beyond)
+	out.append(tris if beyond.is_empty() else HarbourMesh.cut_triangles(tris, beyond))
+
+
+func _add(label: String, cut: Array[PackedVector3Array], color: Color) -> void:
+	var tris := PackedVector3Array()
+	for part: PackedVector3Array in cut:
+		tris.append_array(part)
 	counts[label] = tris.size() / 3
 	if tris.is_empty():
 		return
