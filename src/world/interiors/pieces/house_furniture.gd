@@ -31,13 +31,11 @@ const LIGHT_GAP := 4.0
 const LIGHT_GAP_UP := 2.0
 ## Outdoor models with an outline at body height ([SolidShapes]), by folder.
 const OUTLINED: Array[String] = ["props/", "strasse/", "park/", "pflanzen/"]
-## Nobody bumps into these: lamps and signs on walls, wheel stops, the throwing line of darts,
-## rubble, plants and the torn ceiling in the control room of the ruin.
+## Nobody bumps into these: things on walls, wheel stops, rubble and the torn ceiling of a ruin.
 const PASSABLE: Array[String] = [
 	"wandleuchte_",
 	"radstopper",
-	"parkschild_wand",
-	"parkschild_aufsatz",
+	"parkschild_",
 	"parkanzeige_wand",
 	"spursignal_",
 	"nacht_dartscheibe",
