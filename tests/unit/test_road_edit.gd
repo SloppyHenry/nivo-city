@@ -139,3 +139,57 @@ func test_minus_polygons_removes_footprint() -> void:
 	)
 	var out := SurfaceCells.minus_polygons(s, [hole], Rect2(10, 10, 20, 20))
 	assert_true(absf(RoadSurfaces.area_of(out) - (1600.0 - 400.0)) < 0.5)
+
+
+## The front of a curb over a cell border: seen from above it has no area, yet none of it gets lost.
+func test_upright_faces_stay_when_cells_are_split() -> void:
+	var s := StreetMesher.Surface.new()
+	var lo := [Vector3(507.4741, 7.6474, -549.6175), Vector3(530.5494, 7.5275, -549.3638)]
+	var up := Vector3(0.0, 0.08, 0.0)
+	s.add_tri(lo[1], lo[0] + up, lo[0])
+	s.add_tri(lo[1], lo[1] + up, lo[0] + up)
+	var whole := _front(s)
+	assert_true(whole.z < -1.8, "faces the roadway")
+	var sum := Vector3.ZERO
+	var parts := SurfaceCells.split(s, 32.0)
+	for c: Vector2i in parts:
+		sum += _front(parts[c])
+	assert_true(sum.is_equal_approx(whole), "%s instead of %s" % [sum, whole])
+	var r := Rect2(510.0, -560.0, 9.0, 20.0)
+	var both := _front(SurfaceCells.to_rect(s, r)) + _front(SurfaceCells.outside_rect(s, r))
+	assert_true(both.is_equal_approx(whole), "%s instead of %s" % [both, whole])
+
+
+## Sum of the front normals, as long as the area of their triangles.
+func _front(surf: StreetMesher.Surface) -> Vector3:
+	var sum := Vector3.ZERO
+	for t: int in range(0, surf.indices.size(), 3):
+		var a := surf.verts[surf.indices[t]]
+		var b := surf.verts[surf.indices[t + 1]]
+		var c := surf.verts[surf.indices[t + 2]]
+		sum += (c - a).cross(b - a) * 0.5
+	return sum
+
+
+## All fronts of curbs of the bundled city are still there after the split into cells.
+func test_no_front_of_a_curb_is_missing_in_the_city() -> void:
+	var basis := PlanBasis.of(CityBuildings.PLAN)
+	var curb := StreetMesher.build(basis.graph, basis.plan).curb
+	var whole := _upright_area(curb)
+	assert_true(whole > 1000.0, "the city has curbs")
+	var sum := 0.0
+	var parts := SurfaceCells.split(curb, RoadStore.CELL)
+	for c: Vector2i in parts:
+		sum += _upright_area(parts[c])
+	assert_true(absf(sum - whole) < whole * 0.001, "%.1f of %.1f m2" % [sum, whole])
+
+
+func _upright_area(surf: StreetMesher.Surface) -> float:
+	var sum := 0.0
+	for t: int in range(0, surf.indices.size(), 3):
+		var a := surf.verts[surf.indices[t]]
+		var b := surf.verts[surf.indices[t + 1]]
+		var c := surf.verts[surf.indices[t + 2]]
+		if StreetClip.is_upright(a, b, c):
+			sum += (b - a).cross(c - a).length() * 0.5
+	return sum
