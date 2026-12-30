@@ -5,6 +5,8 @@ extends RefCounted
 
 const DIR := "res://assets/models/innen/nachtleben/"
 const FILE := DIR + "befestigung.json"
+## The same for people at work ([StaffLife]).
+const WORK_DIR := "res://assets/models/innen/arbeit/"
 ## Beyond this distance (m) nobody sees what is in the hand.
 const SEEN_M := 30.0
 
@@ -58,13 +60,24 @@ func at(t: float) -> void:
 ## The clip's entry {dauer_s, schleife, sitzt, teile}; {} if unknown.
 static func entry(clip: String) -> Dictionary:
 	if _data.is_empty():
-		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE))
-		_data = (raw as Dictionary).get("clips", {}) if raw is Dictionary else {}
+		for dir: String in [DIR, WORK_DIR]:
+			_data.merge(_clips_in(dir))
 	return _data.get(clip, {})
 
 
+## The clips of the attachment file in [param dir], every part with the file of its model.
+static func _clips_in(dir: String) -> Dictionary:
+	var file := dir + FILE.get_file()
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var clips: Dictionary = (raw as Dictionary).get("clips", {}) if raw is Dictionary else {}
+	for clip: String in clips:
+		for part: Dictionary in clips[clip].get("teile", []):
+			part["datei"] = dir + str(part["teil"]) + ".glb"
+	return clips
+
+
 func _attach(sk: Skeleton3D, part: Dictionary) -> void:
-	var file := DIR + str(part["teil"]) + ".glb"
+	var file := str(part["datei"])
 	var size := StoreRules.size(_ware) if not _ware in WARES else {}
 	var node := _bought(size) if not size.is_empty() else _model(WARES.get(_ware, file))
 	if node == null or sk.find_bone(str(part["knochen"])) < 0:
