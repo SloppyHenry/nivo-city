@@ -1,7 +1,6 @@
 {
-	"_hinweis": "Betretbare Gebäude (GI). Schlüssel = gruppe/modell. Türen: Godot lokal, Mitte der Öffnung am Boden, richtung nach außen (xz). instanz: Sonderort mit Blende statt nahtlos (Gefängnis, Gericht, Wohnung). Vorschläge: tools/dev/innenraum/innenraum_tueren.gd. Konzept: docs/concepts/INTERIORS.md",
+	"_hinweis": "Betretbare Gebäude (GI). Schlüssel = gruppe/modell. art nur bei Räumen, die kein Haus der Stadt sind, sonst aus hausart. Türen: Godot lokal, Mitte der Öffnung am Boden, richtung nach außen (xz). instanz: Sonderort mit Blende statt nahtlos (Gefängnis, Gericht, Wohnung). Vorschläge: tools/dev/innenraum/innenraum_tueren.gd. Konzept: docs/concepts/INTERIORS.md",
 	"altstadt/eckhaus_63": {
-		"art": "wohnhaus",
 		"ganz": true,
 		"tueren": [{"name": "eingang", "x": 0.0, "z": -5.0, "richtung": [0, -1]}]
 	},
@@ -32,7 +31,6 @@
 		]
 	},
 	"hochhaeuser/mt_wohn": {
-		"art": "wohnhaus",
 		"stock_start": 0,
 		"tueren": [{"name": "eingang", "x": 0.0, "z": -8.25, "richtung": [0, -1]}]
 	},

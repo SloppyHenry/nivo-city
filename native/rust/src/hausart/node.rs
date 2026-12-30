@@ -7,7 +7,9 @@ use serde_json::{Value, json};
 use super::aenderung::betroffen;
 use super::lage::{Rund, Wasser};
 use super::standort::{Klasse, Strassen, Wand, fassung, hat_wohnfassung, stamm};
-use super::{MAX_TEXT, MAX_TEXT_SEITLICH, Wunsch, art, geschaefte, haus, mit_geschaeft, pruefen};
+use super::{
+    MAX_TEXT, MAX_TEXT_SEITLICH, Wunsch, art, geschaefte, haus, innen, mit_geschaeft, pruefen,
+};
 
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -21,6 +23,12 @@ impl HouseKindNative {
         let art = art(&model.to_string()).map(|a| json!(a));
         let name = art.as_ref().and_then(Value::as_str).unwrap_or_default();
         GString::from(name)
+    }
+
+    /// What the inside of `model` is like ([`innen`]); "" for models that are no houses.
+    #[func]
+    fn inside(model: GString) -> GString {
+        GString::from(innen(&model.to_string()).unwrap_or_default())
     }
 
     /// The house `model` with the changes of its map entry (JSON, "" = none); "" for models

@@ -18,10 +18,11 @@ mod standort_tests;
 mod tests;
 mod wunsch;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 pub use geschaeft::{Ziel, geschaeft, mit_geschaeft};
 pub use wunsch::{Wunsch, pruefen};
@@ -189,6 +190,28 @@ pub fn hat_wohnungen(modell: &str) -> bool {
         Some(Art::Sonderbau) => (DATEI.sonderbauten_mit_wohnungen.iter()).any(|m| m == modell),
         None => true,
     }
+}
+
+/// Models with a counted storey of flats, or that are one home as a whole.
+static BEWOHNT: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    let text = include_str!("../../../../resources/interiors/einheiten.json");
+    let alle: BTreeMap<String, Value> = serde_json::from_str(text).unwrap_or_default();
+    let hat = |v: &Value| v.as_array().is_some_and(|a| !a.is_empty());
+    (alle.into_iter().filter(|(_, v)| hat(v)))
+        .map(|(m, _)| m)
+        .collect()
+});
+
+/// What the inside of house `modell` is like, for its lift and its music: `laden` or `lokal`
+/// (guests sit there), `wohnhaus` where stairs lead to flats, `dienst` for all other houses.
+pub fn innen(modell: &str) -> Option<&'static str> {
+    Some(match art(modell)? {
+        Art::Wohnhaus => "wohnhaus",
+        Art::Sonderbau => "dienst",
+        Art::Laden if BEWOHNT.contains(ohne_ort(modell)) => "wohnhaus",
+        Art::Laden if geschaeft(modell).is_some_and(|g| g.gaeste) => "lokal",
+        Art::Laden => "laden",
+    })
 }
 
 /// The kinds of business in alphabetical order of their ids.

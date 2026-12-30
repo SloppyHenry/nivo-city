@@ -10,6 +10,8 @@ const FIELD := "laden"
 const HOME_END := "_wohnen"
 const SHOP := "laden"
 const HOME := "wohnhaus"
+## A shop where guests sit.
+const PUB := "lokal"
 const SPECIAL := "sonderbau"
 
 static var _kinds: Dictionary[String, String] = {}
@@ -23,6 +25,20 @@ static func of(key: String) -> String:
 			return ""
 		_kinds[key] = str(ClassDB.class_call_static(NATIVE, &"kind", key))
 	return _kinds[key]
+
+
+## What the inside of [param key] is like ([member InteriorCatalog.ARTS]); "" for no house.
+static func inside(key: String) -> String:
+	if not ClassDB.class_has_method(NATIVE, &"inside"):
+		return ""
+	return str(ClassDB.class_call_static(NATIVE, &"inside", key))
+
+
+## [constant PUB] where guests sit in the shop of [param key], else [constant SHOP]; "" without one.
+static func sales_room(key: String) -> String:
+	if not is_shop(key):
+		return ""
+	return PUB if ShopRooms.has_guests(key) else SHOP
 
 
 ## The model a map names for [param key]: the shop of a home version ([HouseStand]), any other
