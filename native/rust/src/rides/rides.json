@@ -1,0 +1,46 @@
+{
+	"fahrgeschaefte/mondrad": {
+		"hub": [0, 70.75, 0],
+		"radius_m": 63.0,
+		"cabins": 32,
+		"floor_y": -2.75,
+		"cabin_r": 2.72,
+		"speeds": [0.25, 0.62, 0.9],
+		"platform_y": 5.0,
+		"wait_x": 3.2,
+		"wait_z": [3.0, 8.0],
+		"switches": [
+			{"name": "nothalt", "at": [7.8, 5.16, 8.22]},
+			{"name": "start", "at": [7.94, 5.16, 7.8]},
+			{"name": "tempo", "at": [8.0, 5.16, 7.51]},
+			{"name": "stopp", "at": [7.78, 5.16, 7.76]},
+			{"name": "sicherung", "at": [8.06, 5.16, 7.19]},
+			{"name": "schranke", "at": [8.2, 5.16, 7.3]},
+			{"name": "musik", "at": [8.3, 5.16, 7.08]},
+			{"name": "licht", "at": [8.55, 5.16, 6.9]},
+			{"name": "durchsage", "at": [8.98, 5.16, 6.82]}
+		]
+	},
+	"fahrgeschaefte/mondrad_uferplatz": {
+		"hub": [0, 70.75, 0],
+		"radius_m": 63.0,
+		"cabins": 32,
+		"floor_y": -2.75,
+		"cabin_r": 2.72,
+		"speeds": [0.25, 0.62, 0.9],
+		"platform_y": 5.0,
+		"wait_x": 3.2,
+		"wait_z": [3.0, 8.0],
+		"switches": [
+			{"name": "nothalt", "at": [7.8, 5.16, 8.22]},
+			{"name": "start", "at": [7.94, 5.16, 7.8]},
+			{"name": "tempo", "at": [8.0, 5.16, 7.51]},
+			{"name": "stopp", "at": [7.78, 5.16, 7.76]},
+			{"name": "sicherung", "at": [8.06, 5.16, 7.19]},
+			{"name": "schranke", "at": [8.2, 5.16, 7.3]},
+			{"name": "musik", "at": [8.3, 5.16, 7.08]},
+			{"name": "licht", "at": [8.55, 5.16, 6.9]},
+			{"name": "durchsage", "at": [8.98, 5.16, 6.82]}
+		]
+	}
+}

@@ -7,5 +7,7 @@ mod lift;
 mod node;
 mod state;
 
+pub use state::Place;
+
 #[cfg(test)]
 mod tests;
