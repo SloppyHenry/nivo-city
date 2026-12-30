@@ -2,6 +2,8 @@ class_name WindTurbineParts
 extends RefCounted
 ## Pieces a [WindTurbine] is put together from: meshes of the model, the solid hull, the sound.
 
+static var _whole: ArrayMesh = null
+
 
 ## Part [param part] of the model, shown between [param from] and [param to] metres; parts of
 ## the rotor have their origin in its middle.
@@ -18,6 +20,30 @@ static func mesh(
 	mi.visibility_range_end = to
 	holder.add_child(mi)
 	return mi
+
+
+## The house model [param key] in one piece for previews: a turbine with its nacelle and rotor, all
+## others as they are.
+static func whole(key: String) -> Mesh:
+	var near := BuildingAssets.near_mesh(key)
+	if key != WindTurbine.KEY or near == null:
+		return near
+	if _whole != null:
+		return _whole
+	var out := near.duplicate() as ArrayMesh
+	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate()
+	for part: String in WindTurbine.FAR:
+		var at := WindTurbine.HUB if part.begins_with("rotor") else Vector3.ZERO
+		for n: Node in root.find_children("*_" + part, "MeshInstance3D", true, false):
+			var from := (n as MeshInstance3D).mesh
+			for i: int in from.get_surface_count():
+				var st := SurfaceTool.new()
+				st.append_from(from, i, Transform3D(Basis.IDENTITY, at))
+				st.set_material(from.surface_get_material(i))
+				st.commit(out)
+	root.free()
+	_whole = out
+	return out
 
 
 ## The invisible hull of the nacelle: floors, walls, machines and the railing on the roof.

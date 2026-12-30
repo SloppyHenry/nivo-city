@@ -33,7 +33,7 @@ func refresh_preview() -> void:
 	if model_key.is_empty() or not BuildingAssets.exists(model_key):
 		_add_fallback_marker()
 		return
-	var mesh := BuildingAssets.near_mesh(model_key)
+	var mesh := WindTurbineParts.whole(model_key)
 	if mesh == null:
 		_add_fallback_marker()
 		return

@@ -65,6 +65,7 @@ func _go_top(at: Vector3) -> void:
 
 
 func _climb(up: bool, to: float) -> void:
+	await _wait(0.4)  # ladders are looked for ten times a second
 	_check(not _ladder.verb().is_empty(), "Leiter in Reichweite bei %s" % _here(_xf))
 	if _ladder.verb().is_empty():
 		return

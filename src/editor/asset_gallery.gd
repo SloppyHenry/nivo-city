@@ -72,7 +72,7 @@ func _spawn_item(holder: Node3D, key: String, pos: Vector3) -> void:
 	slot.name = key.get_file()
 	slot.position = pos
 	holder.add_child(slot)
-	var mesh := BuildingAssets.near_mesh(key)
+	var mesh := WindTurbineParts.whole(key)
 	var top_y := 4.0
 	if mesh != null:
 		var mi := MeshInstance3D.new()

@@ -12,6 +12,12 @@ func test_the_model_has_all_parts() -> void:
 	root.free()
 
 
+func test_previews_show_it_with_its_rotor() -> void:
+	var box := WindTurbineParts.whole(KEY).get_aabb()
+	assert_almost_eq(box.end.y, 120.0, 0.5, "bis zur Flügelspitze")
+	assert_true(BuildingAssets.near_mesh(KEY).get_aabb().end.y < 80.0, "Turm bleibt für sich")
+
+
 func test_it_can_be_entered() -> void:
 	var entry := InteriorCatalog.load_file().entry(KEY)
 	assert_true(bool(entry.get("ganz", false)), "ganz")
