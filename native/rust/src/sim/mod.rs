@@ -38,6 +38,7 @@ mod crowd_metrics;
 mod crowd_metrics_why;
 pub mod crowd_mood;
 pub mod crowd_moves;
+pub mod crowd_near;
 pub mod crowd_night;
 pub mod crowd_node;
 pub mod crowd_node_bewohner;

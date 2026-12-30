@@ -8,6 +8,7 @@ extends RefCounted
 ## cells along the line), 2. the partial rebuild including the junction surroundings in the
 ## background, inserted on the next [method process], 3. once the editor rests, one full
 ## build that swaps only the cells differing from the partial preview ([RoadExact]).
+## On a map with many streets the plan is worked out in the background too ([RoadPlanJob]).
 
 ## The network was rebuilt: touched tiles and changed lines (xz).
 signal rebuilt(tiles: Array, lines: Array)
@@ -16,6 +17,8 @@ signal rebuilt(tiles: Array, lines: Array)
 const STEP_MS := 8.0
 ## Cells per batch when rebuilding after a terrain change (near ones first, the rest follows).
 const BATCH := 120
+## From this number of segments on the plan is worked out in the background.
+const WIDE := 100
 
 var map: MapData
 ## true while the first terrain sync still needs to be saved.
@@ -30,7 +33,12 @@ var follow := TerrainFollow.new()
 var terrain_edits := 0
 ## Duration of the last plan build in ms.
 var t_plan := 0.0
-var plan: StreetPlanData
+## The streets of the map as it is now (waits for a [RoadPlanJob]).
+var plan: StreetPlanData:
+	get:
+		if _planning != null:
+			_take_plan()
+		return plan
 var rebuild := RoadRebuild.new()
 ## Exact full build at rest (stage 3).
 var exact := RoadExact.new()
@@ -43,9 +51,13 @@ var final_ms := 0.0
 
 var _job: RoadRebuild.Job
 var _job_lines: Array = []
-## Cells of later batches not built yet, sorted by distance.
 var _rest: Array = []
 var _t_click := 0
+var _planning: RoadPlanJob
+## The change whose plan is still open: lines, cells along them, all cells.
+var _open := []
+## What a newer change overtook: called with whether to wait, they return true once ended.
+var _stale: Array[Callable] = []
 
 
 func setup(m: MapData, h: BuildHistory, s: RoadStore, prov: RoadProvisional = null) -> void:
@@ -69,11 +81,10 @@ func apply(label: String, op: Callable) -> Dictionary:
 	return res
 
 
-## Applies [state] (undo/redo) and rebuilds the difference.
-func restore(state: Dictionary) -> void:
+## Applies [state] (undo/redo) and rebuilds the difference to [param current] (the map now).
+func restore(state: Dictionary, current: Dictionary = MapState.capture(map)) -> void:
 	if state.is_empty():
 		return
-	var current := MapState.capture(map)
 	MapState.restore(map, state)
 	edits += 1
 	refresh(RoadDiff.lines(current, state), [], [])
@@ -82,12 +93,15 @@ func restore(state: Dictionary) -> void:
 ## Stage 1 and start of stage 2 for the changed [lines].
 func refresh(lines: Array, spots: Array = [], added: Array = [], erased: Array = []) -> void:
 	_t_click = Time.get_ticks_usec()
+	if map.segments.size() >= WIDE:
+		_refresh_wide(lines, spots, added, erased)
+		return
 	_finish_current()
 	_make_plan()
 	var all := RoadRebuild.dirty_cells(lines, spots)
 	var fast := provisional != null and not (added.is_empty() and erased.is_empty())
 	if fast:
-		_quick_visual(added, erased)
+		provisional.show_change(store, ground, added, erased)
 	else:
 		var quick := RoadRebuild.dirty_cells(lines, [], true)
 		var touched := rebuild.run(store, plan, ground, quick)
@@ -100,12 +114,69 @@ func refresh(lines: Array, spots: Array = [], added: Array = [], erased: Array =
 	exact.want()
 
 
+## [method refresh] without waiting for anything: the rest follows in [method process].
+func _refresh_wide(lines: Array, spots: Array, added: Array, erased: Array) -> void:
+	if provisional != null and not (added.is_empty() and erased.is_empty()):
+		provisional.show_change(store, ground, added, erased)
+	var quick := RoadRebuild.dirty_cells(lines, [], true)
+	var all := RoadRebuild.dirty_cells(lines, spots)
+	var before := _drop_current()
+	all.merge(before[1])
+	_open = [lines + before[0], quick, all]
+	_planning = RoadPlanJob.start(map, ground, follow)
+	exact.want()
+	last_ms = float(Time.get_ticks_usec() - _t_click) / 1000.0
+
+
+## Stops the running change without waiting; returns its lines and the cells still to build.
+func _drop_current() -> Array:
+	var lines: Array = _open[0] if not _open.is_empty() else []
+	var cells: Dictionary = _open[2] if not _open.is_empty() else {}
+	_open = []
+	if _planning != null:
+		_stale.append(_planning.forget)
+		_planning = null
+	if _job != null:
+		lines = lines + _job_lines
+		for r: Rect2 in _job.wins:
+			cells.merge(RoadRebuild.cells_of(r))
+		_stale.append(rebuild.forget.bind(_job))
+		_job = null
+	for c: Vector2i in _rest:
+		cells[c] = true
+	_rest = []
+	return [lines, cells]
+
+
+func _take_plan() -> void:
+	var job := _planning
+	_planning = null
+	plan = job.take()
+
+
+## The plan is there: builds the cells along the line first, then the others.
+func _build_open() -> void:
+	if _open.is_empty():
+		return
+	_job_lines = _open[0]
+	var quick: Dictionary = _open[1]
+	var all: Dictionary = _open[2]
+	_open = []
+	for c: Vector2i in quick:
+		all.erase(c)
+	_rest = all.keys()
+	_job = rebuild.start(plan, ground, quick)
+
+
+## Whether the plan of the last change is still open ([member plan] waits for it).
+func is_planning() -> bool:
+	return _planning != null
+
+
 ## Street plan from the map, heights from the terrain.
 func _make_plan() -> void:
 	var t0 := Time.get_ticks_usec()
-	plan = MapPlan.to_plan(map, ground)
-	if follow != null:
-		follow.apply(plan)
+	plan = RoadPlanJob.make(map, ground, follow)
 	t_plan = float(Time.get_ticks_usec() - t0) / 1000.0
 
 
@@ -161,7 +232,7 @@ func save_cache_if_wanted() -> void:
 		TerrainRoadCache.save(store, map)
 
 
-## Next batch of [member _rest] cells as a background rebuild.
+## Next batch of [member _rest] cells (of later batches, near ones first) in the background.
 func _next_batch() -> void:
 	if _rest.is_empty():
 		return
@@ -174,6 +245,7 @@ func _next_batch() -> void:
 
 ## Inserts only the running rebuild right away (later batches stay in [member _rest]).
 func _finish_current() -> void:
+	_build_open()
 	if _job == null:
 		return
 	rebuild.step(store, _job, INF)
@@ -187,14 +259,19 @@ func _finish_current() -> void:
 ## Call every frame: inserts a finished background rebuild in steps of
 ## [constant STEP_MS] per frame ([force]: waits for everything and inserts it right away).
 func process(force: bool = false) -> void:
+	_stale = _stale.filter(func(ended: Callable) -> bool: return not ended.call(force))
+	if _planning != null and (force or _planning.is_done()):
+		_take_plan()
+	if _planning == null:
+		_build_open()
 	while _job != null and (force or _job.is_done()):
 		if not rebuild.step(store, _job, INF if force else STEP_MS):
 			return
 		var touched := _job.touched.keys()
 		_job = null
-		if provisional != null:
-			provisional.clear()
 		_next_batch()
+		if provisional != null and _job == null:
+			provisional.clear()
 		if _job == null:
 			final_ms = float(Time.get_ticks_usec() - _t_click) / 1000.0
 		rebuilt.emit(touched, _job_lines)
@@ -207,6 +284,12 @@ func process(force: bool = false) -> void:
 
 ## Shutdown: waits for the running background rebuild without inserting it.
 func shutdown() -> void:
+	if _planning != null:
+		_take_plan()
+	_open = []
+	for ended: Callable in _stale:
+		ended.call(true)
+	_stale.clear()
 	rebuild.abandon(_job)
 	_job = null
 	_rest = []
@@ -214,16 +297,4 @@ func shutdown() -> void:
 
 
 func is_busy() -> bool:
-	return _job != null or exact.busy()
-
-
-## Stage 1 without rebuild: cuts out old surfaces, shows new lines as an instant preview.
-func _quick_visual(added: Array, erased: Array) -> void:
-	if not erased.is_empty():
-		var polys: Array = []
-		for d: Dictionary in erased:
-			polys.append_array(RoadStore.footprint(d["line"], d["cls"]))
-		if not polys.is_empty():
-			store.erase_footprints(polys)
-	if not added.is_empty():
-		provisional.show_polys(added, store.materials, ground)
+	return _planning != null or not _open.is_empty() or _job != null or exact.busy()

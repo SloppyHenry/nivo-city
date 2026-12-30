@@ -5,27 +5,64 @@ extends Node3D
 ## every bridge stretch, the lining of every tunnel tube ([TunnelLiningModel]).
 ## Snow comes from [SnowCaps] (procedural caps on every model), like on the
 ## buildings. Only the near models are shown (the `_fern` parts stay hidden).
+## After a change of the streets only the parts that differ are exchanged, a few per frame.
+
+## Time per frame for exchanging parts (ms).
+const BUDGET_MS := 6.0
 
 var _parts: Array = []
+var _idx: StreetKindIndex
+## [file, Transform3D] of every part shown -> its nodes.
+var _shown := {}
+var _steps := StepQueue.new()
 
 
 func _ready() -> void:
 	name = "Bausatzmodelle"
 
 
-## Places the piers of [param idx] (may be null); others go.
+func _process(_delta: float) -> void:
+	if not _steps.is_empty():
+		_steps.run(BUDGET_MS)
+
+
+## Places the parts of [param idx] (may be null); others go. The first ones stand at once,
+## later changes follow over the next frames.
 func sync(idx: StreetKindIndex) -> void:
+	if idx == _idx and idx != null:
+		return
+	_idx = idx
+	var first := _shown.is_empty() and _steps.is_empty()
+	_steps.drop()
+	_steps.add(_collect)
+	_steps.add(_exchange)
+	if first or not is_inside_tree() or WorldLoadScreen.is_active():
+		_steps.finish()
+
+
+## Whether parts still have to be exchanged.
+func is_busy() -> bool:
+	return not _steps.is_empty()
+
+
+## Exchanges all that is left right now.
+func settle() -> void:
+	_steps.finish()
+
+
+func _collect() -> void:
 	_parts = []
-	if idx != null and idx.field != null:
-		var ground := func(x: float, z: float) -> float: return idx.field.height_at(x, z)
-		for p: Array in idx.piers:
-			var q: Vector3 = p[0]
-			if BridgePierModel.covers(q.y - idx.field.height_at(q.x, q.z)):
-				var w := StreetGraph.band_half(maxi(int(p[3]) if p.size() > 3 else 0, 0)) * 2.0
-				_parts.append_array(BridgePierModel.parts(q, p[1], w, ground))
-		_abutments(idx)
-		_tunnels(idx)
-	_show()
+	var idx := _idx
+	if idx == null or idx.field == null:
+		return
+	var ground := func(x: float, z: float) -> float: return idx.field.height_at(x, z)
+	for p: Array in idx.piers:
+		var q: Vector3 = p[0]
+		if BridgePierModel.covers(q.y - idx.field.height_at(q.x, q.z)):
+			var w := StreetGraph.band_half(maxi(int(p[3]) if p.size() > 3 else 0, 0)) * 2.0
+			_parts.append_array(BridgePierModel.parts(q, p[1], w, ground))
+	_abutments(idx)
+	_tunnels(idx)
 
 
 ## Abutments at both ends of every bridge stretch ([BridgeAbutmentModel]) and the edges
@@ -70,21 +107,66 @@ func part_count() -> int:
 	return get_child_count()
 
 
-func _show() -> void:
-	for c: Node in get_children():
-		remove_child(c)
-		c.queue_free()
+## File and place of every part shown, sorted (tests).
+func parts_shown() -> PackedStringArray:
+	var out := PackedStringArray()
+	for key: Array in _shown:
+		for n: Node3D in _shown[key]:
+			out.append("%s %s" % [key[0], n.transform])
+	out.sort()
+	return out
+
+
+## Finds the parts that went and the new ones; they change places in small steps.
+func _exchange() -> void:
+	var old := _shown
+	_shown = {}
+	var fresh: Array = []
 	for part: Array in _parts:
-		_add(str(part[0]), part[1])
+		var key := [str(part[0]), part[1]]
+		var there: Array = old.get(key, [])
+		if there.is_empty():
+			fresh.append(key)
+		else:
+			_shown.get_or_add(key, []).append(there.pop_back())
+	var gone: Array = []
+	for there: Array in old.values():
+		gone.append_array(there)
+	_steps.add_while(_put_next.bind(fresh))
+	_steps.add_while(_take_away.bind(gone))
+	# Parts not standing yet must be known, or a change in between would forget the others.
+	for n: Node3D in gone:
+		_shown.get_or_add([&"", n], []).append(n)
 
 
-func _add(path: String, at: Transform3D) -> void:
+func _take_away(gone: Array) -> bool:
+	if gone.is_empty():
+		return false
+	var n: Node3D = gone.pop_back()
+	_shown.erase([&"", n])
+	remove_child(n)
+	n.queue_free()
+	return not gone.is_empty()
+
+
+func _put_next(fresh: Array) -> bool:
+	if fresh.is_empty():
+		return false
+	var key: Array = fresh.pop_back()
+	var node := _add(key[0], key[1])
+	if node != null:
+		_shown.get_or_add(key, []).append(node)
+	return not fresh.is_empty()
+
+
+func _add(path: String, at: Transform3D) -> Node3D:
 	var scene := load(path) as PackedScene
 	if scene == null:
-		return
+		return null
 	var inst := scene.instantiate() as Node3D
 	inst.transform = at
 	for n: Node in inst.find_children("*_fern", "Node3D", true, false):
 		(n as Node3D).visible = false
 	add_child(inst)
 	SnowCapCover.cover_scene(inst)
+	return inst

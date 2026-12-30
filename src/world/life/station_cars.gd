@@ -48,12 +48,14 @@ static func attach(life: CityLife, placed: Array[GlbPlacement]) -> void:
 	var keys := PackedStringArray()
 	var frames: Array[Transform3D] = []
 	var foots: Array[PackedVector2Array] = []
+	var known := {}
 	for p: GlbPlacement in sites:
+		known[p] = true
 		keys.append(p.group + "/" + p.model)
 		frames.append(p.transform)
 		foots.append(p.footprint)
 	for p: GlbPlacement in placed:
-		if not sites.has(p) and p.footprint.size() > 2:
+		if not known.has(p) and p.footprint.size() > 2:
 			foots.append(p.footprint)
 	NativeTraffic.settle(traffic, keys, frames, foots)
 	if life.server or sites.is_empty():

@@ -16,6 +16,11 @@ static var _roofs: Dictionary[String, TriangleMesh] = {}
 ## Takes over the basins of [param houses] and shows them under [param parent] (instead of the
 ## ones before); opens the ground of the world over them.
 static func attach(parent: Node, houses: Array[GlbPlacement]) -> void:
+	var stamp := _stamp(houses)
+	if parent.has_meta(NODE) and parent.get_meta(NODE) == stamp:
+		if HousePools.list.is_empty() != parent.has_node(NODE):
+			return
+	parent.set_meta(NODE, stamp)
 	HousePools.use(houses)
 	GroundOpenings.use_buildings(houses)
 	var old := parent.get_node_or_null(NODE)
@@ -30,6 +35,16 @@ static func attach(parent: Node, houses: Array[GlbPlacement]) -> void:
 	view.name = NODE
 	parent.add_child(view)
 	view.build(houses)
+
+
+## Model and place of every house that opens the ground or holds water.
+static func _stamp(houses: Array[GlbPlacement]) -> Array:
+	var out: Array = []
+	for h: GlbPlacement in houses:
+		var key := h.group + "/" + h.model
+		if ParkingModels.HOLES.has(key) or not BuildingPlaces.basins(key).is_empty():
+			out.append([key, h.transform])
+	return out
 
 
 func build(houses: Array[GlbPlacement]) -> void:

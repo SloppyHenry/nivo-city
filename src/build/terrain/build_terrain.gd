@@ -216,20 +216,18 @@ func restore() -> void:
 		return
 	_synced = _map.terrain
 	var f := TerrainCodec.decode(_map.terrain) if not _map.terrain.is_empty() else null
-	var old := field.heights.duplicate()
+	var old := HeightField.new()
+	old.copy_from(field)
 	if f == null:
 		f = HeightField.create(field.area(), field.cell)
 	field.copy_from(f)
 	follow.active = not _map.terrain.is_empty()
 	heights_changed.emit()
-	var box := field.diff_box(old)
-	var first := box.size == Vector2(-1, -1)
 	field.take_dirty()
-	if first:
-		view.refresh_all()
-		return
-	view.refresh(field.tiles_in(box.grow(field.cell)))
-	_changed(box.grow(field.cell), box.get_center())
+	view.refresh(field.tiles_unlike(old))
+	var box := field.diff_box(old.heights)
+	if box.size != Vector2(-1, -1):
+		_changed(box.grow(field.cell), box.get_center())
 
 
 ## Adapts streets and houses in area [area] to the terrain. Large areas (generator, whole

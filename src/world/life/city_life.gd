@@ -74,7 +74,7 @@ func build(
 		lamps.layout = layout  # only the positions; poles, heads and light for the image
 	else:
 		lamps.build_layout(layout, BATCH_CELL)
-	_build_traffic_lights(graph, plan)
+	use_lights(GraphTrafficLayout.build(graph, plan))
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
 	blocked.append_array(traffic_layout.ped_positions)
@@ -112,12 +112,23 @@ func _build_decor(
 	return specs
 
 
-## Rebuilds only lights, lane network and cars (build mode after street changes).
+## Rebuilds only lights, lane network and cars (after street changes); [LifeRebuild] does the
+## same in steps.
 func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
+	var work := LifeRebuild.new(self)
+	work.traffic(graph, plan)
+	work.steps.finish()
+
+
+## Takes lights and cars away; [method use_lights] and [method add_vehicles] bring new ones.
+func drop_traffic() -> void:
 	for c: Node in get_children():
 		if c is TrafficLights or c == vehicles:
 			remove_child(c)
 			c.queue_free()
+	vehicles = null
+	_spread_left = 0
+	_lights_pending = null
 	# The initial car build not yet done is skipped, otherwise there would be two of them.
 	_deferred = _deferred.filter(
 		func(job: Callable) -> bool: return job.get_method() != &"_build_vehicles"
@@ -125,11 +136,6 @@ func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	_spread_rng = rng
-	_build_traffic_lights(graph, plan)
-	CitySolids.refresh(self, null, graph, plan)
-	walks = FootpathWalks.build(graph, traffic_layout, solids, plan, walls)
-	controller.crosswalks = walks.crosswalks
-	_build_vehicles(graph, plan, rng)
 
 
 func _release() -> void:
@@ -195,7 +201,11 @@ func _process(_delta: float) -> void:
 
 ## AI cars on the lane network; number by traffic density.
 func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumberGenerator) -> void:
-	lanes = LaneNet.build(graph, plan, traffic_layout, walks.crossings)
+	add_vehicles(LaneNet.build(graph, plan, traffic_layout, walks.crossings), rng)
+
+
+func add_vehicles(net: LaneNet, rng := _spread_rng) -> void:
+	lanes = net
 	SnowTrails.lanes = lanes
 	router = LaneRouter.create(lanes, rng)
 	vehicles = VehicleTraffic.new()
@@ -219,8 +229,8 @@ func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumber
 
 
 ## Light control and light models on the signalled nodes.
-func _build_traffic_lights(graph: StreetGraph, plan: StreetPlanData) -> void:
-	traffic_layout = GraphTrafficLayout.build(graph, plan)
+func use_lights(layout: TrafficLayout) -> void:
+	traffic_layout = layout
 	traffic_layout.block_spacing = BATCH_CELL
 	controller = TrafficLightController.new()
 	controller.name = "TrafficLightController"
@@ -266,16 +276,9 @@ func _with_kit(buildings: Array[GlbPlacement]) -> Array[GlbPlacement]:
 
 ## The city changed in build mode: people learn the places anew ([CityPlaces]).
 func refresh_places(placed: Array[GlbPlacement]) -> void:
-	CitySolids.refresh(self, placed)
-	StationCars.attach(self, placed)
-	if citizens == null:
-		return
-	var places := CityPlaces.collect(placed, furniture_plan)
-	citizens.place_models = places[0]
-	citizens.place_data = places[1]
-	citizens.sight = places[2]
-	if citizens.crowd != null:
-		citizens.crowd.call(&"set_places", places[0], places[1])
+	var work := LifeRebuild.new(self)
+	work.places(placed)
+	work.steps.finish()
 
 
 static func _config() -> CityConfig:
@@ -288,10 +291,7 @@ static func building_rects(buildings: Array[GlbPlacement]) -> Array[Rect2]:
 	for b: GlbPlacement in buildings:
 		if b.footprint.size() < 3 or YardModels.has(YardModels.key_of(b)):
 			continue
-		var r := Rect2(b.footprint[0], Vector2.ZERO)
-		for q: Vector2 in b.footprint:
-			r = r.expand(q)
-		out.append(r)
+		out.append(GlbPlacement.bounds(b.footprint))
 	return out
 
 

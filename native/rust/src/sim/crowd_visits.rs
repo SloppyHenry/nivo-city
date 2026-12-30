@@ -7,6 +7,7 @@ use super::crowd::{Crowd, Graph, State, Walker};
 use super::crowd_crowding::damp_at;
 use super::crowd_dogs;
 use super::crowd_doorstep;
+use super::crowd_near::NodeGrid;
 use super::crowd_night;
 use super::crowd_places::{Kind, Place, Places, Pose, classify, rule};
 use super::crowd_routine;
@@ -76,13 +77,14 @@ const SEAT_RANGE: f32 = 16.0;
 /// Places from model names and `x, z, facing x, facing z` per model; models of no
 /// [`Kind`] are skipped. Visitors stand on the sidewalk side of the place.
 pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
+    let near = NodeGrid::new(&graph.nodes);
     let mut out = Vec::new();
     for (k, m) in models.iter().enumerate() {
         let (Some(kind), Some(d)) = (classify(m), data.get(k * 4..k * 4 + 4)) else {
             continue;
         };
         let pos = [d[0], d[1]];
-        let Some(ni) = nearest(graph, pos) else {
+        let Some(ni) = near.nearest(pos) else {
             continue;
         };
         let node = graph.nodes[ni];
@@ -129,18 +131,13 @@ pub fn places(models: &[String], data: &[f32], graph: &Graph) -> Vec<Place> {
             queue: nightlife::queue(m, pos, [d[2], d[3]]),
         });
         if matches!(kind, Kind::Building | Kind::Home) {
-            out.extend(crowd_doorstep::make(pos, [d[2], d[3]], graph));
+            out.extend(crowd_doorstep::make(pos, [d[2], d[3]], &near, graph));
         }
         if matches!(kind, Kind::Bar | Kind::Club) && front >= 0.5 {
             out.extend(crowd_venue::doors(m, &out[out.len() - 1]));
         }
     }
     out
-}
-
-fn nearest(graph: &Graph, p: [f32; 2]) -> Option<usize> {
-    let d = |a: &[f32; 2]| (a[0] - p[0]).powi(2) + (a[1] - p[1]).powi(2);
-    (0..graph.nodes.len()).min_by(|&a, &b| d(&graph.nodes[a]).total_cmp(&d(&graph.nodes[b])))
 }
 
 /// Walking people who are free now and then look around and may stop by a place.

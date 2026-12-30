@@ -49,6 +49,8 @@ func setup(map: MapData, editor: RoadEditor, sync: HouseSync, history: BuildHist
 ## The rule for the map as it is now.
 func current() -> HouseStand:
 	_watch()
+	if _editor.is_planning():  # the streets as they will be: waits for them
+		return HouseStand.of(_editor.plan, _editor.follow.field)
 	if _stand != null and _task < 0 and not _open:
 		return _stand
 	return HouseStand.of(_editor.plan, _editor.follow.field)
@@ -77,6 +79,8 @@ func _loaded() -> bool:
 
 ## Everything right away (before playing).
 func finish() -> void:
+	if _editor.is_planning():
+		_open = _editor.plan != _plan  # reading the plan waits for it
 	_watch()
 	while _running or _open:
 		if not _running:
@@ -97,6 +101,10 @@ func shutdown() -> void:
 
 ## Notices a new street plan (every change of the network makes one) or terrain.
 func _watch() -> void:
+	if _editor.is_planning():
+		_open = true
+		_since = Time.get_ticks_msec()
+		return
 	var field := _editor.follow.field
 	if _plan == _editor.plan and _field == field and is_same(_terrain, _map.terrain):
 		return
