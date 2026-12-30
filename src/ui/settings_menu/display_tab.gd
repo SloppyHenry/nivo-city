@@ -20,6 +20,7 @@ var _fps_row: OptionRow
 var _show_fps_row: ToggleRow
 var _hud_style_row: OptionRow
 var _route_band_row: ToggleRow
+var _speedo_row: ToggleRow
 var _flashing_row: ToggleRow
 var _language_row: OptionRow
 var _brightness_row: SliderRow
@@ -56,6 +57,8 @@ func _build_rows() -> void:
 	_hud_style_row.value_changed.connect(_on_hud_style)
 	_route_band_row = _add_toggle("Navi-Linie auf der Straße")
 	_route_band_row.toggled.connect(_on_route_band)
+	_speedo_row = _add_toggle("Tacho beim Fahren")
+	_speedo_row.toggled.connect(_on_speedometer)
 	_flashing_row = _add_toggle("Blitzlicht reduzieren")
 	_flashing_row.toggled.connect(_on_reduce_flashing)
 	_language_row = _add_option("Sprache (Neustart)")
@@ -133,6 +136,7 @@ func _refresh_options() -> void:
 	_show_fps_row.set_pressed_silently(d.show_fps)
 	_hud_style_row.set_items(SettingsOptions.HUD_STYLE_LABELS, d.hud_style)
 	_route_band_row.set_pressed_silently(d.show_route_band)
+	_speedo_row.set_pressed_silently(d.show_speedometer)
 	_flashing_row.set_pressed_silently(d.reduce_flashing)
 	_language_row.set_items(
 		SettingsOptions.LANGUAGE_LABELS, SettingsOptions.LANGUAGES.find(d.language)
@@ -209,6 +213,11 @@ func _on_show_fps(value: bool) -> void:
 ## HUD style is safe: the HUD rebuilds itself on the signal.
 func _on_hud_style(index: int) -> void:
 	Settings.data.display.hud_style = index
+	Settings.commit(&"display")
+
+
+func _on_speedometer(value: bool) -> void:
+	Settings.data.display.show_speedometer = value
 	Settings.commit(&"display")
 
 
