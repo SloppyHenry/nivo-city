@@ -5,7 +5,7 @@ extends PanelContainer
 ## out; amber below [constant LOW], below [constant EMPTY] the bar pulses gently (not with
 ## `display.reduce_flashing`). Display only.
 
-const DIAL := Vector2(92.0, 58.0)
+const DIAL := Vector2(92.0, 70.0)
 const RADIUS := 38.0
 ## The arc: from lower left over the top to lower right (radians).
 const FROM := PI * 0.8
