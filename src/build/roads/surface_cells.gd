@@ -45,10 +45,10 @@ static func outside_rect(surf: StreetMesher.Surface, rect: Rect2) -> StreetMeshe
 		var b := surf.verts[surf.indices[t + 1]]
 		var c := surf.verts[surf.indices[t + 2]]
 		var box := _box(a, b, c)
-		if not box.intersects(rect, false):
-			out.add_tri(a, b, c)
-		elif StreetClip.is_upright(a, b, c):
+		if box.intersects(rect, true) and StreetClip.is_upright(a, b, c):
 			_upright(out, a, b, c, rect, false)
+		elif not box.intersects(rect, false):
+			out.add_tri(a, b, c)
 		elif not rect.encloses(box):
 			var tri := PackedVector2Array([_xz(a), _xz(b), _xz(c)])
 			StreetClip.emit_parts(out, Geometry2D.clip_polygons(tri, poly), a, b, c)
