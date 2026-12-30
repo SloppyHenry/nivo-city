@@ -35,6 +35,19 @@ static func hides(mat: Material) -> bool:
 	)
 
 
+## Corners of the large triangles of the built-in wall [param piece] at all places [param xfs].
+static func of_piece(piece: InteriorPiece, xfs: Array[Transform3D]) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if piece.near == null or not ClassDB.class_exists(NATIVE):
+		return out
+	var own := PackedVector3Array()
+	for s: int in piece.near.get_surface_count():
+		own.append_array(_large(piece.near.surface_get_arrays(s)))
+	for xf: Transform3D in xfs:
+		out.append_array(xf * own)
+	return out
+
+
 ## Occluder of the walls [param corners] below [param parent].
 static func hang(corners: PackedVector3Array, parent: Node3D) -> RoomOccluder:
 	var node := RoomOccluder.new()

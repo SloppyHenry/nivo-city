@@ -44,6 +44,8 @@ const PASSABLE: Array[String] = [
 ## Of a barrier only box and foot block; the bar is the third piece of its outline.
 const BARRIER := "parkschranke"
 const BARRIER_PIECES := 2
+## Built-in walls and ceilings: what stands behind them is not drawn ([RoomOccluder]).
+const WALLS: Array[String] = ["kw_warte_wand_", "kw_warte_stab", "kw_warte_kern", "kw_warte_decke"]
 
 static var _told: Dictionary = {}
 
@@ -182,6 +184,8 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
 		_mesh(piece.far, plain, xfs, near_end, far_end)
+	if WALLS.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n)):
+		RoomOccluder.hang(RoomOccluder.of_piece(piece, xfs), self)
 	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
 	if bodies and piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)

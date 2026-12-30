@@ -164,3 +164,20 @@ func test_room_walls_hide_only_from_inside() -> void:
 	assert_false(room._walls.visible)
 	room.show_shell(true)
 	assert_true(room._walls.visible)
+
+
+## The control room of the power plant: its wall of instruments, core picture and ceiling hide
+## the windows and the city behind them.
+func test_built_in_walls_hide_what_is_behind() -> void:
+	var piece := InteriorPiece.new()
+	var wall := _wall(null)
+	piece.near = ArrayMesh.new()
+	piece.near.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, wall[0] as Array)
+	var there := Transform3D(Basis.IDENTITY, Vector3(9, 0, 0))
+	var got := RoomOccluder.of_piece(piece, [Transform3D.IDENTITY, there])
+	assert_eq(got.size(), 12, "the wall at both places")
+	assert_true(got[6].is_equal_approx(got[0] + there.origin))
+	for part: String in ["kw_warte_wand_a", "kw_warte_stab", "kw_warte_kern", "kw_warte_decke"]:
+		var real := load(InteriorPiece.path(part)) as InteriorPiece
+		var hidden := RoomOccluder.of_piece(real, [Transform3D.IDENTITY])
+		assert_true(hidden.size() >= 36, "%s: %d" % [part, hidden.size()])
