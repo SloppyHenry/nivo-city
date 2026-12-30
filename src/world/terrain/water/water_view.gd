@@ -57,10 +57,11 @@ func rebuild() -> void:
 	var keep := _bodies.values()
 	body_count = keep.size() - keep.count(null)
 	for c: Node in get_children():
-		if c != harbour and not keep.has(c):
+		if c != harbour and c != works_view and not keep.has(c):
 			c.queue_free()
-	works_view = WorksView.new()
-	add_child(works_view)
+	if works_view == null:
+		works_view = WorksView.new()
+		add_child(works_view)
 	works_view.rebuild(field, _mat_lake)
 	if is_inside_tree():
 		var mats: Array[WaterMaterial] = [_mat_river, _mat_lake, works_view.basin_material]

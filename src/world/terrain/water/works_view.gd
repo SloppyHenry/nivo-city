@@ -3,7 +3,8 @@ extends Node3D
 ## Visible water structures and falls: walls, quays, basins and dams as modelled parts
 ## ([WorksModels], placed by [WorksPieces]) or, where a model is missing, generated geometry
 ## ([WorksMesh]); the lake behind each dam, the dam overflow and the waterfalls and rapids of
-## all rivers ([FallsMesh]). Rebuilt by [WaterView] together with the rivers and lakes.
+## all rivers ([FallsMesh]). Rebuilt by [WaterView] together with the rivers and lakes;
+## structures that stay the same are kept.
 
 const FALLS_SHADER: Shader = preload("res://src/world/terrain/water/falls.gdshader")
 
@@ -25,6 +26,9 @@ var _sheet := ShaderMaterial.new()
 var _spray := ShaderMaterial.new()
 var _parts: Array = []
 var _pieces := WorksPieces.new()
+## What the structures standing here were built for: list, step, ground.
+var _built: Array = []
+var _falls: Array[Node] = []
 
 
 func _ready() -> void:
@@ -55,21 +59,34 @@ func _ready() -> void:
 ## Rebuilds everything for [param f]; [param lake_mat] draws the dam lakes.
 func rebuild(f: HeightField, lake_mat: Material) -> void:
 	WaveSources.clear_falls()
-	for c: Node in get_children():
-		if c != _pieces:
-			c.queue_free()
-	_parts = []
-	work_count = 0
 	fall_count = 0
+	for c: Node in _falls:
+		c.queue_free()
+	_falls = []
 	var works := f.waters.works
-	for w: Dictionary in works.list:
-		_add_work(f, w, lake_mat)
-		work_count += 1
+	var now := [works.list.duplicate(true), works.step, f.heights]
+	# The water falling over a dam makes waves, so dams always come anew.
+	if now != _built or works.list.any(func(w: Dictionary) -> bool: return w["art"] == "staumauer"):
+		_built = now
+		_show_works(f, lake_mat)
+	var before := get_child_count()
 	for r: PackedFloat32Array in f.waters.rivers:
 		var arrs := FallsMesh.river(r, works.step)
 		fall_count += WorksBuild.falls(r, works.step).size() / 4
 		_add(arrs[0], _sheet)
 		_add(arrs[1], _spray)
+	_falls = get_children().slice(before)
+
+
+func _show_works(f: HeightField, lake_mat: Material) -> void:
+	for c: Node in get_children():
+		if c != _pieces:
+			c.queue_free()
+	_parts = []
+	work_count = 0
+	for w: Dictionary in f.waters.works.list:
+		_add_work(f, w, lake_mat)
+		work_count += 1
 	_pieces.show_parts(_parts)
 
 

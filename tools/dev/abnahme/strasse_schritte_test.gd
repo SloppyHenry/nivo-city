@@ -13,6 +13,9 @@ const GRID := 0.05
 ## Distance (m) that still counts as the same place after loading.
 const NEAR := 0.12
 
+## Place as written in [method _points] -> model (to name what differs).
+var _names := {}
+
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args().slice(1)
@@ -36,10 +39,11 @@ func _run() -> void:
 	var fresh := _state()
 	for part: String in ["Ampeln", "Fußgängerampeln", "Gehwegnetz", "Spuren", "Orte"]:
 		var off := _far(stepped[part], fresh[part]) + _far(fresh[part], stepped[part])
+		var names := off.map(func(p: String) -> String: return _names.get(p, p))
 		check(
 			part + " wie neu geladen",
 			off.is_empty(),
-			"%d anders %s" % [off.size(), off.slice(0, 4)]
+			"%d anders %s" % [off.size(), names.slice(0, 8)]
 		)
 	for part: String in ["Häuser", "Gelände"]:
 		_compare(part + " wie neu geladen", stepped[part], fresh[part])
@@ -150,6 +154,7 @@ func _places(people: CitizenSpawner) -> Array:
 	var out: Array = []
 	for i: int in people.place_models.size() - bm._life.furniture_plan.size():
 		out.append(Vector2(people.place_data[i * 4], people.place_data[i * 4 + 1]))
+		_names[_points([out[-1]])[0]] = people.place_models[i]
 	return out
 
 
