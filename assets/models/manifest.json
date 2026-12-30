@@ -4116,6 +4116,18 @@
       "sha256": "9bc40532ea729d11bfa0c99dac01c08d90e79e6275869efb1281f17b57c56b12",
       "source_package": "nivocity-kraftwerkmoebel"
     },
+    "innen/kraftwerk/kw_garderobe.glb": {
+      "file": "kw_garderobe.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "33cb9319c5b9d334d62ff9bbf4ff4adf76763c2021dbcf16038f68e792629e73",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_garderobe_2.glb": {
+      "file": "kw_garderobe_2.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "d8887ecc96d4cd90dcb4b908c6dbdd2995abb24f45bd5b4244083a29f41830e8",
+      "source_package": "nivocity-blockwarte"
+    },
     "innen/kraftwerk/kw_kranpult.glb": {
       "file": "kw_kranpult.glb",
       "group": "innen/kraftwerk",
@@ -11439,7 +11451,7 @@
     "kraftwerk/kw_kontrolle.glb": {
       "file": "kw_kontrolle.glb",
       "group": "kraftwerk",
-      "sha256": "e0dca0ab6103c72ce1bff7dcc112099e3a58b8ba5017e51e5aa0331474602b0d",
+      "sha256": "0349c9d714c0c310667f1424d058e1765f23fc229481958b46423672a22797aa",
       "source_package": "nivocity-kraftwerk-cozy"
     },
     "kraftwerk/kw_kuehlturm.glb": {
@@ -11463,7 +11475,7 @@
     "kraftwerk/kw_reaktor.glb": {
       "file": "kw_reaktor.glb",
       "group": "kraftwerk",
-      "sha256": "bfa77a2222e6859e6c3fe5c96eeacfb943fca6933f2de46652509e6a9fc8d766",
+      "sha256": "4554e90d1a1df242f8329e5b118d35efebb52403f5ba43505fcdf82aceb071bc",
       "source_package": "nivocity-kraftwerk-cozy"
     },
     "kraftwerk/kw_wachturm.glb": {
