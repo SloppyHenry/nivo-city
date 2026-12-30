@@ -42,6 +42,13 @@ static func key_of(p: GlbPlacement) -> String:
 	return "%s/%s" % [p.group, p.model]
 
 
+## Tells whether [param placed] are the same works in the same places, in whatever order.
+static func stamp(placed: Array[GlbPlacement]) -> String:
+	var all := placed.map(func(p: GlbPlacement) -> String: return p.model + str(p.transform))
+	all.sort()
+	return str(all)
+
+
 ## The name of the works [param key] at [param origin]: the same for server and clients.
 static func id_of(key: String, origin: Vector3) -> String:
 	return "%s@%d,%d" % [key, roundi(origin.x), roundi(origin.z)]
