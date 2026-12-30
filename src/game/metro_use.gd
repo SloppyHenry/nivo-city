@@ -5,6 +5,8 @@ extends Node
 
 ## Seat above the floor of the car (m).
 const SEAT_Y := 0.5
+## The sit clip leans far back; so much further forward (rad) the head stays clear of the wall.
+const LEAN := 0.5
 ## Beside the middle of the car after getting up (m).
 const AISLE := 0.35
 ## No answer yet: the key does nothing (s).
@@ -167,3 +169,5 @@ static func show_seated(body: Avatar, on: bool) -> void:
 		return
 	body.position = SitFit.offset(body, SEAT_Y) if on else Vector3.ZERO
 	body.motion.set_sitting(on)
+	if on:
+		body.motion.lean(LEAN)
