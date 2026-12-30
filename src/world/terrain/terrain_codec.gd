@@ -6,6 +6,7 @@ extends RefCounted
 
 const MAX_CELLS := 1000000
 const MIN_CELL := 2.0
+const GROUND: Array[String] = ["hoehe", "wasser", "boden"]
 const MAX_CELL := 64.0
 
 
@@ -32,8 +33,9 @@ static func encode(f: HeightField) -> Dictionary:
 	return out
 
 
-## Grid from [d]; null for broken data (the map is then read as flat).
-static func decode(d: Dictionary) -> HeightField:
+## Grid from [d]; null for broken data (the map is then read as flat). What is the same in
+## [param known], the data of the grid [param like], is taken from there (undo).
+static func decode(d: Dictionary, known: Dictionary = {}, like: HeightField = null) -> HeightField:
 	var cols := int(d.get("breite", 0))
 	var rows := int(d.get("tiefe", 0))
 	var cell := float(d.get("zelle", 0.0))
@@ -49,15 +51,31 @@ static func decode(d: Dictionary) -> HeightField:
 	if cell < MIN_CELL or cell > MAX_CELL:
 		return null
 	var n := cols * rows
-	var hb := _unpack(d.get("hoehe"), n * 4)
-	var wb := _unpack(d.get("wasser"), n)
-	var sb := _unpack(d.get("boden"), n)
-	if hb.is_empty() or wb.is_empty() or sb.is_empty():
-		return null
 	var f := HeightField.create(Rect2(float(o[0]), float(o[1]), cols * cell, rows * cell), cell)
-	f.water = wb
-	f.soil = sb
+	if like != null and like.heights.size() == n and _same_ground(d, known):
+		f.heights = like.heights.duplicate()
+		f.water = like.water.duplicate()
+		f.soil = like.soil.duplicate()
+	elif not _unpack_ground(f, d):
+		return null
+	return _with_waters(f, d)
+
+
+static func _same_ground(a: Dictionary, b: Dictionary) -> bool:
+	return b.has("hoehe") and GROUND.all(func(k: String) -> bool: return a.get(k) == b.get(k))
+
+
+static func _unpack_ground(f: HeightField, d: Dictionary) -> bool:
+	var n := f.cols * f.rows
+	var hb := _unpack(d.get("hoehe"), n * 4)
+	f.water = _unpack(d.get("wasser"), n)
+	f.soil = _unpack(d.get("boden"), n)
 	f.heights = hb.to_float32_array()
+	return not (hb.is_empty() or f.water.is_empty() or f.soil.is_empty())
+
+
+## Adds rivers, lakes, structures and harbours; null if they are broken.
+static func _with_waters(f: HeightField, d: Dictionary) -> HeightField:
 	var ws := WaterCodec.decode(d.get("gewaesser"), f)
 	if ws == null:
 		return null

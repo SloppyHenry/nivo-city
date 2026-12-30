@@ -11,6 +11,9 @@ const SPEED := 0.45
 ## Height left of a gate that is all the way up (share).
 const ROLLED := 0.06
 
+## Model key -> [method _parts]; the traffic is built anew after every street change.
+static var _known: Dictionary[String, Dictionary] = {}
+
 var _traffic: VehicleTraffic = null
 ## Per bay with a gate: {bay, car: Vehicle or null, node, shut: Transform3D, lift, open, hall}.
 var _gates: Array[Dictionary] = []
@@ -127,6 +130,8 @@ static func _body(mesh: Mesh) -> AnimatableBody3D:
 
 ## Gates by name ending ({mesh, xf}) and the hall ("halle") of model [param key].
 static func _parts(key: String) -> Dictionary:
+	if _known.has(key):
+		return _known[key]
 	var out := {"halle": null}
 	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
 	out["halle"] = InteriorMesh.part(root, InteriorMesh.INNEN)
@@ -136,4 +141,5 @@ static func _parts(key: String) -> Dictionary:
 			if String(mi.name).ends_with(ending) and mi.mesh != null:
 				out[ending] = {"mesh": mi.mesh, "xf": GlbFlattener._relative(mi, root)}
 	root.free()
+	_known[key] = out
 	return out

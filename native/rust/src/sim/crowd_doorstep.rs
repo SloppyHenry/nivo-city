@@ -5,6 +5,7 @@
 //! by `CityPlaces`); buildings whose front is not at a sidewalk get none.
 
 use super::crowd::{Crowd, Graph};
+use super::crowd_near::NodeGrid;
 use super::crowd_places::{Kind, Place, Pose};
 
 /// Doorsteps further than this (m) from the sidewalk are left out.
@@ -15,7 +16,7 @@ const OUT: f32 = 0.9;
 const PAIR: f32 = 0.45;
 
 /// Doorstep of a building at `centre` whose street facade lies at `centre + front`.
-pub fn make(centre: [f32; 2], front: [f32; 2], graph: &Graph) -> Option<Place> {
+pub fn make(centre: [f32; 2], front: [f32; 2], near: &NodeGrid, graph: &Graph) -> Option<Place> {
     let l = (front[0] * front[0] + front[1] * front[1]).sqrt();
     if l < 0.5 {
         return None;
@@ -26,8 +27,7 @@ pub fn make(centre: [f32; 2], front: [f32; 2], graph: &Graph) -> Option<Place> {
         centre[1] + front[1] + f[1] * OUT,
     ];
     let d = |n: &[f32; 2]| (n[0] - spot[0]).powi(2) + (n[1] - spot[1]).powi(2);
-    let node = (0..graph.nodes.len())
-        .min_by(|&a, &b| d(&graph.nodes[a]).total_cmp(&d(&graph.nodes[b])))?;
+    let node = near.nearest(spot)?;
     if d(&graph.nodes[node]) > REACH * REACH {
         return None;
     }
@@ -86,10 +86,15 @@ mod tests {
         }
     }
 
+    fn at(centre: [f32; 2], front: [f32; 2]) -> Option<Place> {
+        let g = walk();
+        make(centre, front, &NodeGrid::new(&g.nodes), &g)
+    }
+
     #[test]
     fn doorstep_lies_in_front_of_the_facade() {
         // Building centre 8 m behind the sidewalk, facade 5 m towards it.
-        let p = make([5.0, 8.0], [0.0, -5.0], &walk()).unwrap();
+        let p = at([5.0, 8.0], [0.0, -5.0]).unwrap();
         assert!((p.spot[0] - 5.0).abs() < 1e-4 && (p.spot[1] - 2.1).abs() < 1e-4);
         assert_eq!(p.face, [0.0, -1.0]);
         assert_eq!(p.kind, Kind::Doorstep);
@@ -97,7 +102,7 @@ mod tests {
 
     #[test]
     fn no_doorstep_away_from_the_sidewalk() {
-        assert!(make([5.0, 30.0], [0.0, -5.0], &walk()).is_none());
-        assert!(make([5.0, 3.0], [0.0, 0.0], &walk()).is_none());
+        assert!(at([5.0, 30.0], [0.0, -5.0]).is_none());
+        assert!(at([5.0, 3.0], [0.0, 0.0]).is_none());
     }
 }

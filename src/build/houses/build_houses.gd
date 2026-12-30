@@ -90,10 +90,12 @@ func process() -> void:
 	_warm_step()
 	actions.process()
 	resettle.process(actions.is_busy())
-	actions.band_cache.request(_editor.plan, _editor.edits)
+	if not _editor.is_planning():
+		actions.band_cache.request(_editor.plan, _editor.edits)
 	if not active and not keep_blocks:
 		return
-	blocks.request(_editor.plan, _editor.edits)
+	if not _editor.is_planning():
+		blocks.request(_editor.plan, _editor.edits)
 	blocks.poll()
 
 
@@ -188,7 +190,7 @@ func restore(roads: BuildRoads, state: Dictionary) -> void:
 	var current := MapState.capture(_map)
 	var same := func(key: String) -> bool: return current[key] == state.get(key, current[key])
 	if not (same.call("nodes") and same.call("segments") and same.call("plazas")):
-		roads.restore(state)
+		roads.restore(state, current)
 	else:
 		MapState.restore(_map, state)
 	sync.apply(current, state)

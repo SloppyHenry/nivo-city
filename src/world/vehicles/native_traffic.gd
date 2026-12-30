@@ -48,16 +48,17 @@ static func settle(
 	keys: PackedStringArray,
 	frames: Array[Transform3D],
 	foots: Array[PackedVector2Array]
-) -> PackedInt64Array:
+) -> Array[Callable]:
 	var ids: PackedInt64Array = t.sim.call(&"set_stations", keys, frames, foots)
+	var out: Array[Callable] = []
 	if ids.is_empty():
-		return ids
+		return out
 	var types := {}
 	for b: Dictionary in t.sim.call(&"stations"):
 		types[int(b["car"])] = StringName(b["vehicle"])
 	for id: int in ids:
-		append(t, Color.WHITE, id, types[id])
-	return ids
+		out.append(append.bind(t, Color.WHITE, id, types[id]))
+	return out
 
 
 ## The node of car [param id], which Rust has just added as its last one.

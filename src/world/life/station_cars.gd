@@ -32,6 +32,14 @@ static func gate_names(key: String) -> PackedStringArray:
 
 ## Puts the cars of [param placed] into their bays (again), if there are any.
 static func attach(life: CityLife, placed: Array[GlbPlacement]) -> void:
+	var steps := StepQueue.new()
+	attach_in_steps(life, placed, steps)
+	steps.finish()
+
+
+## The same with one car at a time as further [param steps]; all must be done before the traffic
+## drives on.
+static func attach_in_steps(life: CityLife, placed: Array[GlbPlacement], steps: StepQueue) -> void:
 	var traffic := life.vehicles
 	if traffic == null or traffic.sim == null or not traffic.sim.has_method(&"set_stations"):
 		return
@@ -48,16 +56,22 @@ static func attach(life: CityLife, placed: Array[GlbPlacement]) -> void:
 	var keys := PackedStringArray()
 	var frames: Array[Transform3D] = []
 	var foots: Array[PackedVector2Array] = []
+	var known := {}
 	for p: GlbPlacement in sites:
+		known[p] = true
 		keys.append(p.group + "/" + p.model)
 		frames.append(p.transform)
 		foots.append(p.footprint)
 	for p: GlbPlacement in placed:
-		if not sites.has(p) and p.footprint.size() > 2:
+		if not known.has(p) and p.footprint.size() > 2:
 			foots.append(p.footprint)
-	NativeTraffic.settle(traffic, keys, frames, foots)
-	if life.server or sites.is_empty():
-		return
+	for car: Callable in NativeTraffic.settle(traffic, keys, frames, foots):
+		steps.add(car)
+	if not life.server and not sites.is_empty():
+		steps.add(_add_gates.bind(traffic, sites))
+
+
+static func _add_gates(traffic: VehicleTraffic, sites: Array[GlbPlacement]) -> void:
 	var gates := StationGates.new()
 	gates.name = GATES
 	traffic.add_child(gates)

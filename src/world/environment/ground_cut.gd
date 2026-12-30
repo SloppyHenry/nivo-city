@@ -14,6 +14,9 @@ static var current := {}
 
 var _tiles := {}
 var _changed := false
+## Cells of the sea and their texture (null without a sea), kept while they stay the same.
+var _sea_cells := PackedByteArray()
+var _sea: ImageTexture
 
 
 ## Squares [param marks] (n², 1 = open) of terrain tile [param t]; empty = none.
@@ -60,16 +63,28 @@ func mask(f: HeightField) -> Dictionary:
 		"size": Vector2(box.size) * edge,
 		"blocks": blocks,
 	}
-	if f.water.find(1) >= 0:
-		var bytes := f.water.duplicate()
-		for i: int in bytes.size():
-			bytes[i] = 255 if bytes[i] != 0 else 0
-		var sea := Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_L8, bytes)
-		out["sea"] = ImageTexture.create_from_image(sea)
+	_see_sea(f)
+	if _sea != null:
+		out["sea"] = _sea
 		out["sea_box"] = {"origin": f.origin, "size": f.area().size}
 	WaterQuery.follow(f)
 	out["beyond"] = WaterQuery.sea_beyond(SeaView.REACH, f.cell * 0.5)
 	return out
+
+
+func _see_sea(f: HeightField) -> void:
+	var size := Vector2i(f.cols, f.rows)
+	if f.water == _sea_cells and (_sea == null or Vector2i(_sea.get_size()) == size):
+		return
+	_sea_cells = f.water.duplicate()
+	_sea = null
+	if f.water.find(1) < 0:
+		return
+	var bytes := f.water.duplicate()
+	for i: int in bytes.size():
+		bytes[i] = 255 if bytes[i] != 0 else 0
+	var sea := Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_L8, bytes)
+	_sea = ImageTexture.create_from_image(sea)
 
 
 static func _image(marks: PackedByteArray) -> Image:

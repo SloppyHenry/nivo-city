@@ -9,6 +9,16 @@ extends RefCounted
 const DOORSTEP_SIDE := 1.0
 const DOORSTEP_OUT := 0.8
 
+## Time per call of [method go_on] (µs).
+const STEP_US := 5000
+
+var _models := PackedStringArray()
+var _data := PackedFloat32Array()
+var _sight := SightBlockers.new()
+var _buildings: Array[GlbPlacement] = []
+var _furniture: Array[StreetFurniturePlanner.FurnitureSpec] = []
+var _next := 0
+
 
 ## Model names, `x, z, facing x, facing z` per model and the [SightBlockers]. For
 ## buildings the "facing" is the way from the middle of the footprint to the entrance
@@ -17,17 +27,43 @@ const DOORSTEP_OUT := 0.8
 static func collect(
 	buildings: Array[GlbPlacement], furniture: Array[StreetFurniturePlanner.FurnitureSpec]
 ) -> Array:
-	var models := PackedStringArray()
-	var data := PackedFloat32Array()
-	for b: GlbPlacement in buildings:
+	var all := CityPlaces.new()
+	all.start(buildings, furniture)
+	while all.go_on():
+		pass
+	return all.result()
+
+
+## The same in steps: this, then [method go_on] as long as it returns true, then
+## [method result].
+func start(
+	buildings: Array[GlbPlacement], furniture: Array[StreetFurniturePlanner.FurnitureSpec]
+) -> void:
+	_buildings = buildings
+	_furniture = furniture
+
+
+## Goes on for [constant STEP_US]; true while something is left.
+func go_on() -> bool:
+	var t0 := Time.get_ticks_usec()
+	while _next < _buildings.size():
+		var b := _buildings[_next]
 		var at := _center(b)
 		var front := _front(b, at)
-		models.append(b.group + "/" + b.model)
-		data.append_array([at.x, at.y, front.x, front.y])
-	for f: StreetFurniturePlanner.FurnitureSpec in furniture:
-		models.append(f.prop)
-		data.append_array([f.position.x, f.position.z, f.facing.x, f.facing.z])
-	return [models, data, SightBlockers.build(buildings)]
+		_models.append(b.group + "/" + b.model)
+		_data.append_array([at.x, at.y, front.x, front.y])
+		_sight.add_building(b)
+		_next += 1
+		if Time.get_ticks_usec() - t0 >= STEP_US:
+			return true
+	for f: StreetFurniturePlanner.FurnitureSpec in _furniture:
+		_models.append(f.prop)
+		_data.append_array([f.position.x, f.position.z, f.facing.x, f.facing.z])
+	return false
+
+
+func result() -> Array:
+	return [_models, _data, _sight]
 
 
 ## Middle of the footprint (xz), else the model origin.

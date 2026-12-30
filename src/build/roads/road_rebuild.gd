@@ -72,6 +72,17 @@ static func windows(cells: Dictionary) -> Array[Rect2]:
 	return out
 
 
+## The cells of window [param rect].
+static func cells_of(rect: Rect2) -> Dictionary:
+	var out := {}
+	var lo := Vector2i((rect.position / RoadStore.CELL).round())
+	var hi := Vector2i((rect.end / RoadStore.CELL).round())
+	for x: int in range(lo.x, hi.x):
+		for z: int in range(lo.y, hi.y):
+			out[Vector2i(x, z)] = true
+	return out
+
+
 ## Surface of a window: partial plan, graph, all surfaces, clipped to [rect].
 static func build_window(
 	plan: StreetPlanData, ground: GroundHeight, rect: Rect2, rim: float = RIM
@@ -166,6 +177,14 @@ func abandon(job: Job) -> void:
 	if job != null and job.task >= 0:
 		WorkerThreadPool.wait_for_group_task_completion(job.task)
 		job.task = -1
+
+
+## Drops the results of [param job] once it has ended ([param wait]: waits for that); true then.
+func forget(wait: bool, job: Job) -> bool:
+	if not wait and not job.is_done():
+		return false
+	abandon(job)
+	return true
 
 
 ## Builds and inserts right away (blocks until done).

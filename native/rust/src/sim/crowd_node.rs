@@ -15,6 +15,8 @@ use super::rng::GodotRng;
 #[class(init, base = RefCounted)]
 pub struct CrowdSimNative {
     pub(super) crowd: Option<Crowd>,
+    /// Places worked out and not in use yet.
+    pub(super) planned_places: Option<Vec<super::crowd_places::Place>>,
 }
 
 /// Werte je Person in [`CrowdSimNative::state`].
