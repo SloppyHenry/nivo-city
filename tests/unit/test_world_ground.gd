@@ -24,26 +24,29 @@ func test_polygon_tris_square() -> void:
 	assert_almost_eq(tris[0].y, -0.4, 1e-4, "Höhe der Schicht")
 
 
-## In a shown world the ground is cut in steps: the old plates stay until the new ones are all
-## there, and these are the same as when cut at once.
+## Cut in steps the old plates stay until the new ones are all there, and these are the same as
+## when cut at once.
 func test_cuts_in_steps() -> void:
-	var blocks: Array[Rect2] = [Rect2(-300, -300, 600, 600)]
-	var mask := {"blocks": blocks}
-	var at_once := WorldGround.new()
-	at_once.build()
-	at_once.cut_for_map(mask)
-	var g := WorldGround.new()
-	(Engine.get_main_loop() as SceneTree).root.add_child(g)
-	var old := g.get_node("Grund")
-	g.cut_for_map(mask)
-	assert_true(is_instance_valid(old) and g.is_processing(), "alte Platten bleiben")
-	var frames := 0
-	while g.is_processing() and frames < 1000:
-		g._process(0.0)
+	var land := {"field": WorldGround.ribbon_tris([[-900, 0], [900, 40], [2500, 700]], 600.0, -0.4)}
+	var tiles := GroundTiles.merged({}, {"blocks": [Rect2(-300, -300, 600, 600)] as Array[Rect2]})
+	var parents: Array[Node3D] = [Node3D.new(), Node3D.new()]
+	var plates: Array[GroundPlates] = []
+	for parent: Node3D in parents:
+		plates.append(GroundPlates.new(GroundMats.new()))
+		plates[-1].start(parent, land, {}, [])
+		plates[-1].steps.finish()
+		plates[-1].start(parent, land, tiles, [])
+	plates[0].steps.finish()
+	var old := parents[1].get_node("Grund")
+	var frames := 1
+	while not plates[1].steps.run(0.0):
+		assert_true(is_instance_valid(old), "alte Platten bleiben")
 		frames += 1
-	assert_true(frames > 1 and not is_instance_valid(old), "in %d Bildern" % frames)
-	assert_eq(g.tri_counts, at_once.tri_counts, "gleiche Dreiecke")
-	for n: Node in at_once.get_children():
-		assert_true(g.has_node(NodePath(n.name)), n.name)
-	g.free()
-	at_once.free()
+	assert_true(frames > 4 and not is_instance_valid(old), "in %d Bildern" % frames)
+	assert_true(int(plates[0].counts["GrundLoch"]) > 0, "geteilt")
+	assert_eq(plates[1].counts, plates[0].counts, "gleiche Dreiecke")
+	for n: Node in parents[0].get_children():
+		var same := parents[1].get_node(NodePath(n.name)) as MeshInstance3D
+		assert_eq(same.mesh.get_faces(), (n as MeshInstance3D).mesh.get_faces(), n.name)
+	for parent: Node3D in parents:
+		parent.free()
