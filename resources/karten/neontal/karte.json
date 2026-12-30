@@ -16539,6 +16539,2806 @@
 				"z": 96.51,
 				"rot": 78.7038514803196,
 				"scale": 1.01218046686512
+			},
+			{
+				"key": "bildschirme/hoch_8x16_burger",
+				"rot": -35.6,
+				"scale": 1.0,
+				"x": -140.56,
+				"y": 10.0,
+				"z": 253.64
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -35.6,
+				"scale": 1.0,
+				"x": -141.37,
+				"y": 27.0,
+				"z": 253.06
+			},
+			{
+				"key": "bildschirme/hoch_4x8_flasche",
+				"rot": -35.6,
+				"scale": 1.0,
+				"x": -138.93,
+				"y": 34.0,
+				"z": 254.81
+			},
+			{
+				"key": "bildschirme/quer_10x6_kino",
+				"rot": -125.6,
+				"scale": 1.0,
+				"x": -140.44,
+				"y": 5.0,
+				"z": 260.83
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -125.6,
+				"scale": 1.0,
+				"x": -140.44,
+				"y": 17.0,
+				"z": 260.83
+			},
+			{
+				"key": "bildschirme/quer_6x4_nudeln",
+				"rot": -125.6,
+				"scale": 1.0,
+				"x": -140.44,
+				"y": 24.0,
+				"z": 260.83
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -125.6,
+				"scale": 1.0,
+				"x": -140.44,
+				"y": 36.0,
+				"z": 260.83
+			},
+			{
+				"key": "bildschirme/hoch_8x16_flasche",
+				"rot": 144.4,
+				"scale": 1.0,
+				"x": -147.29,
+				"y": 11.0,
+				"z": 263.04
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": 144.4,
+				"scale": 1.0,
+				"x": -148.1,
+				"y": 28.0,
+				"z": 262.46
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -154.45,
+				"y": 4.0,
+				"z": 295.34
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -154.29,
+				"y": 7.0,
+				"z": 295.42
+			},
+			{
+				"key": "bildschirme/hoch_6x12_nudeln",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -152.39,
+				"y": 14.0,
+				"z": 291.62
+			},
+			{
+				"key": "bildschirme/quer_6x4_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -155.63,
+				"y": 14.0,
+				"z": 298.11
+			},
+			{
+				"key": "bildschirme/quer_6x4_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -155.63,
+				"y": 19.0,
+				"z": 298.11
+			},
+			{
+				"key": "bildschirme/band_12_cyan",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -122.23,
+				"y": 4.0,
+				"z": 302.02
+			},
+			{
+				"key": "bildschirme/quer_10x6_show",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -122.4,
+				"y": 7.0,
+				"z": 301.94
+			},
+			{
+				"key": "bildschirme/hoch_6x12_flasche",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -124.3,
+				"y": 14.0,
+				"z": 305.74
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -121.05,
+				"y": 14.0,
+				"z": 299.26
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -121.05,
+				"y": 19.0,
+				"z": 299.26
+			},
+			{
+				"key": "bildschirme/dach_10x6_nudeln",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -117.9,
+				"y": 30.25,
+				"z": 304.19
+			},
+			{
+				"key": "bildschirme/band_12_rot",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.3,
+				"y": 4.0,
+				"z": 288.16
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.46,
+				"y": 7.0,
+				"z": 288.08
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.46,
+				"y": 23.0,
+				"z": 288.08
+			},
+			{
+				"key": "bildschirme/quer_10x6_kino",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.46,
+				"y": 33.0,
+				"z": 288.08
+			},
+			{
+				"key": "bildschirme/quer_6x4_flasche",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.79,
+				"y": 42.0,
+				"z": 287.92
+			},
+			{
+				"key": "bildschirme/hoch_8x16_nudeln",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -108.38,
+				"y": 12.0,
+				"z": 283.48
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -107.49,
+				"y": 35.0,
+				"z": 283.93
+			},
+			{
+				"key": "bildschirme/hoch_4x8_rabatt",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -116.68,
+				"y": 36.0,
+				"z": 295.61
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -95.24,
+				"y": 5.0,
+				"z": 247.64
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -89.71,
+				"y": 4.0,
+				"z": 236.98
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -89.88,
+				"y": 7.0,
+				"z": 236.9
+			},
+			{
+				"key": "bildschirme/quer_6x4_kurse",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -89.88,
+				"y": 14.0,
+				"z": 236.9
+			},
+			{
+				"key": "bildschirme/hoch_6x12_stadt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -92.08,
+				"y": 19.0,
+				"z": 240.55
+			},
+			{
+				"key": "bildschirme/quer_6x4_flasche",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -88.53,
+				"y": 19.0,
+				"z": 234.22
+			},
+			{
+				"key": "bildschirme/quer_6x4_nudeln",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -88.53,
+				"y": 24.0,
+				"z": 234.22
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -83.69,
+				"y": 9.0,
+				"z": 231.86
+			},
+			{
+				"key": "bildschirme/hoch_8x16_rabatt",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -82.79,
+				"y": 14.0,
+				"z": 232.31
+			},
+			{
+				"key": "bildschirme/hoch_8x16_burger",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -89.3,
+				"y": 13.0,
+				"z": 245.33
+			},
+			{
+				"key": "bildschirme/dach_10x6_stadt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -85.38,
+				"y": 30.25,
+				"z": 239.15
+			},
+			{
+				"key": "bildschirme/quer_6x4_kino",
+				"rot": 89.9,
+				"scale": 1.0,
+				"x": -105.39,
+				"y": 9.0,
+				"z": 314.97
+			},
+			{
+				"key": "bildschirme/quer_24x12_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.47,
+				"y": 5.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.47,
+				"y": 18.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_show",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.47,
+				"y": 35.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.47,
+				"y": 48.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.47,
+				"y": 61.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kino",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 144.0,
+				"y": 12.0,
+				"z": -221.53
+			},
+			{
+				"key": "bildschirme/hoch_8x16_turnschuh",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 145.0,
+				"y": 25.0,
+				"z": -221.53
+			},
+			{
+				"key": "bildschirme/hoch_6x12_spiel",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 144.0,
+				"y": 46.0,
+				"z": -221.53
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 110.72,
+				"y": 5.0,
+				"z": -156.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 110.72,
+				"y": 12.0,
+				"z": -156.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 110.72,
+				"y": 19.0,
+				"z": -156.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 110.72,
+				"y": 26.0,
+				"z": -156.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 110.72,
+				"y": 36.0,
+				"z": -156.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 110.72,
+				"y": 43.0,
+				"z": -156.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 110.72,
+				"y": 48.0,
+				"z": -156.0
+			},
+			{
+				"key": "bildschirme/hoch_4x8_show",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 113.0,
+				"y": 45.0,
+				"z": -161.28
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 109.16,
+				"y": 4.0,
+				"z": -141.0
+			},
+			{
+				"key": "bildschirme/quer_16x9_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 7.0,
+				"z": -141.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 17.0,
+				"z": -135.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 17.0,
+				"z": -144.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 22.0,
+				"z": -144.0
+			},
+			{
+				"key": "bildschirme/quer_16x9_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 30.0,
+				"z": -141.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.36,
+				"y": 40.0,
+				"z": -146.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.35,
+				"y": 40.0,
+				"z": -137.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 109.72,
+				"y": 45.0,
+				"z": -137.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 109.72,
+				"y": 50.0,
+				"z": -137.0
+			},
+			{
+				"key": "bildschirme/dach_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 113.28,
+				"y": 60.25,
+				"z": -143.24
+			},
+			{
+				"key": "bildschirme/quer_24x12_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 5.0,
+				"z": -119.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 18.0,
+				"z": -119.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 31.0,
+				"z": -119.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 44.0,
+				"z": -111.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 44.0,
+				"z": -123.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 51.0,
+				"z": -123.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 61.0,
+				"z": -119.0
+			},
+			{
+				"key": "bildschirme/band_12_gruen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 86.16,
+				"y": 4.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/hoch_4x8_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 85.97,
+				"y": 7.0,
+				"z": -105.25
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 85.97,
+				"y": 7.0,
+				"z": -99.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 84.22,
+				"y": 16.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 84.22,
+				"y": 23.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 84.22,
+				"y": 30.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/hoch_4x8_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 87.22,
+				"y": 37.0,
+				"z": -105.25
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 87.22,
+				"y": 37.0,
+				"z": -99.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 87.22,
+				"y": 46.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/dach_10x6_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 89.43,
+				"y": 54.25,
+				"z": -102.41
+			},
+			{
+				"key": "bildschirme/quer_24x12_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 5.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 18.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 31.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 44.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 57.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.73,
+				"y": 70.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/quer_16x9_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 64.65,
+				"y": 5.0,
+				"z": -38.51
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 67.22,
+				"y": 15.0,
+				"z": -38.51
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 67.22,
+				"y": 27.0,
+				"z": -38.51
+			},
+			{
+				"key": "bildschirme/quer_16x9_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 67.22,
+				"y": 42.0,
+				"z": -38.51
+			},
+			{
+				"key": "bildschirme/hoch_4x8_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 48.72,
+				"y": 5.0,
+				"z": -21.25
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 38.16,
+				"y": 4.0,
+				"z": -13.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 7.0,
+				"z": -13.0
+			},
+			{
+				"key": "bildschirme/hoch_4x8_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 20.0,
+				"z": -9.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 20.0,
+				"z": -15.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 36.0,
+				"z": -13.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 43.0,
+				"z": -13.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 42.0,
+				"y": 9.0,
+				"z": -19.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 41.0,
+				"y": 32.0,
+				"z": -19.28
+			},
+			{
+				"key": "bildschirme/band_12_cyan",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.9,
+				"y": 4.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 7.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 14.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 21.0,
+				"z": 26.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 21.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 26.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 34.0,
+				"z": 26.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 34.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 39.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 47.0,
+				"z": 26.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 47.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 52.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 60.0,
+				"z": 26.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 60.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 65.0,
+				"z": 19.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 28.0,
+				"y": 48.0,
+				"z": 14.72
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 20.9,
+				"y": 4.0,
+				"z": 40.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 20.37,
+				"y": 7.0,
+				"z": 40.0
+			},
+			{
+				"key": "bildschirme/band_12_rot",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 24.9,
+				"y": 4.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 24.72,
+				"y": 7.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 24.35,
+				"y": 14.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/hoch_6x12_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 25.97,
+				"y": 21.0,
+				"z": 63.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 25.97,
+				"y": 21.0,
+				"z": 55.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 25.97,
+				"y": 26.0,
+				"z": 55.99
+			},
+			{
+				"key": "bildschirme/hoch_4x8_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 23.97,
+				"y": 34.0,
+				"z": 53.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 23.97,
+				"y": 34.0,
+				"z": 60.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 23.97,
+				"y": 43.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/hoch_4x8_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 23.9,
+				"y": 50.0,
+				"z": 53.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 23.92,
+				"y": 50.0,
+				"z": 60.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 29.76,
+				"y": 16.0,
+				"z": 51.1
+			},
+			{
+				"key": "bildschirme/hoch_8x16_rabatt",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 28.76,
+				"y": 27.0,
+				"z": 50.22
+			},
+			{
+				"key": "bildschirme/hoch_8x16_stadt",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 28.76,
+				"y": 44.0,
+				"z": 50.15
+			},
+			{
+				"key": "bildschirme/hoch_4x8_auto",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 43.39,
+				"y": 5.0,
+				"z": -29.62
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 45.85,
+				"y": 5.0,
+				"z": -34.54
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 44.95,
+				"y": 14.0,
+				"z": -32.75
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 44.95,
+				"y": 21.0,
+				"z": -32.75
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 44.95,
+				"y": 28.0,
+				"z": -32.75
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 44.63,
+				"y": 33.0,
+				"z": -32.92
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 50.47,
+				"y": 11.0,
+				"z": -36.46
+			},
+			{
+				"key": "bildschirme/hoch_8x16_auto",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 51.36,
+				"y": 16.0,
+				"z": -36.01
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kurse",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 46.19,
+				"y": 11.0,
+				"z": -25.67
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 45.14,
+				"y": 34.0,
+				"z": -25.78
+			},
+			{
+				"key": "bildschirme/band_12_rot",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 88.0,
+				"y": 4.0,
+				"z": -118.44
+			},
+			{
+				"key": "bildschirme/hoch_6x12_konzert",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 86.04,
+				"y": 7.0,
+				"z": -114.94
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 89.18,
+				"y": 7.0,
+				"z": -121.2
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 89.18,
+				"y": 12.0,
+				"z": -121.2
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 87.83,
+				"y": 20.0,
+				"z": -118.52
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 87.83,
+				"y": 27.0,
+				"z": -118.52
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 87.83,
+				"y": 34.0,
+				"z": -118.52
+			},
+			{
+				"key": "bildschirme/hoch_6x12_auto",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 85.71,
+				"y": 39.0,
+				"z": -115.1
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 89.18,
+				"y": 39.0,
+				"z": -121.2
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 88.85,
+				"y": 44.0,
+				"z": -121.36
+			},
+			{
+				"key": "bildschirme/hoch_8x16_turnschuh",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 94.92,
+				"y": 12.0,
+				"z": -123.11
+			},
+			{
+				"key": "bildschirme/quer_10x6_konzert",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 95.81,
+				"y": 29.0,
+				"z": -122.67
+			},
+			{
+				"key": "bildschirme/hoch_6x12_turnschuh",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 94.19,
+				"y": 36.0,
+				"z": -123.89
+			},
+			{
+				"key": "bildschirme/hoch_8x16_burger",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 203.79,
+				"y": 11.0,
+				"z": -336.78
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 204.79,
+				"y": 28.0,
+				"z": -336.78
+			},
+			{
+				"key": "bildschirme/band_12_rot",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 200.43,
+				"y": 4.0,
+				"z": -329.88
+			},
+			{
+				"key": "bildschirme/hoch_4x8_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 200.25,
+				"y": 7.0,
+				"z": -325.76
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 200.25,
+				"y": 7.0,
+				"z": -331.88
+			},
+			{
+				"key": "bildschirme/hoch_4x8_show",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 199.88,
+				"y": 16.0,
+				"z": -334.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_kino",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 199.88,
+				"y": 16.0,
+				"z": -327.88
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 202.0,
+				"y": 25.0,
+				"z": -329.88
+			},
+			{
+				"key": "bildschirme/hoch_4x8_flasche",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 199.0,
+				"y": 38.0,
+				"z": -334.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 199.0,
+				"y": 38.0,
+				"z": -327.88
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kino",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 220.78,
+				"y": 26.0,
+				"z": -336.78
+			},
+			{
+				"key": "bildschirme/hoch_6x12_turnschuh",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 81.78,
+				"y": 5.0,
+				"z": -193.22
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 84.28,
+				"y": 18.0,
+				"z": -197.55
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.83,
+				"y": 23.0,
+				"z": -198.26
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.83,
+				"y": 30.0,
+				"z": -198.26
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 84.63,
+				"y": 37.0,
+				"z": -197.39
+			},
+			{
+				"key": "bildschirme/quer_6x4_konzert",
+				"rot": 154.2,
+				"scale": 1.0,
+				"x": 77.78,
+				"y": 18.0,
+				"z": -191.93
+			},
+			{
+				"key": "bildschirme/hoch_8x16_show",
+				"rot": 154.2,
+				"scale": 1.0,
+				"x": 76.5,
+				"y": 27.0,
+				"z": -191.57
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 36.64,
+				"y": 10.0,
+				"z": -96.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_turnschuh",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 36.64,
+				"y": 27.0,
+				"z": -96.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_planet",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 37.37,
+				"y": 44.0,
+				"z": -95.22
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 36.19,
+				"y": 57.0,
+				"z": -97.34
+			},
+			{
+				"key": "bildschirme/hoch_4x8_parfuem",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 26.28,
+				"y": 5.0,
+				"z": -73.78
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 26.28,
+				"y": 5.0,
+				"z": -79.28
+			},
+			{
+				"key": "bildschirme/hoch_4x8_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 26.28,
+				"y": 14.0,
+				"z": -80.78
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 26.28,
+				"y": 14.0,
+				"z": -75.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 26.28,
+				"y": 23.0,
+				"z": -77.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 26.28,
+				"y": 30.0,
+				"z": -77.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 24.28,
+				"y": 37.0,
+				"z": -77.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.53,
+				"y": 5.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.53,
+				"y": 12.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.53,
+				"y": 17.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.9,
+				"y": 26.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 28.78,
+				"y": 33.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/hoch_6x12_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.15,
+				"y": 40.0,
+				"z": -86.78
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.15,
+				"y": 40.0,
+				"z": -94.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 28.03,
+				"y": 45.0,
+				"z": -94.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 28.4,
+				"y": 53.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 24.34,
+				"y": 60.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/hoch_6x12_konzert",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 30.28,
+				"y": 7.0,
+				"z": -122.78
+			},
+			{
+				"key": "bildschirme/hoch_6x12_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 30.28,
+				"y": 24.0,
+				"z": -122.78
+			},
+			{
+				"key": "bildschirme/hoch_6x12_parfuem",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 30.28,
+				"y": 41.0,
+				"z": -122.78
+			},
+			{
+				"key": "bildschirme/hoch_6x12_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 30.28,
+				"y": 62.0,
+				"z": -122.78
+			},
+			{
+				"key": "bildschirme/hoch_8x16_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -96.47,
+				"y": 19.0,
+				"z": 168.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_stadt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -96.47,
+				"y": 40.0,
+				"z": 168.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -96.47,
+				"y": 57.0,
+				"z": 158.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -98.47,
+				"y": 70.0,
+				"z": 158.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_stadt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -40.7,
+				"y": 21.0,
+				"z": 69.37
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -42.72,
+				"y": 36.0,
+				"z": 73.4
+			},
+			{
+				"key": "bildschirme/hoch_4x8_rabatt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -40.42,
+				"y": 43.0,
+				"z": 68.4
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -43.83,
+				"y": 43.0,
+				"z": 75.08
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -42.61,
+				"y": 52.0,
+				"z": 73.45
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -45.62,
+				"y": 59.0,
+				"z": 71.94
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kurse",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -50.47,
+				"y": 8.0,
+				"z": 78.22
+			},
+			{
+				"key": "bildschirme/hoch_8x16_stadt",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -50.64,
+				"y": 25.0,
+				"z": 78.55
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -51.19,
+				"y": 42.0,
+				"z": 77.42
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.74,
+				"y": 4.0,
+				"z": 149.91
+			},
+			{
+				"key": "bildschirme/quer_10x6_nudeln",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 7.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 14.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 28.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 38.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/hoch_8x16_planet",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -88.66,
+				"y": 16.0,
+				"z": 154.59
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kurse",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -87.76,
+				"y": 33.0,
+				"z": 155.04
+			},
+			{
+				"key": "bildschirme/hoch_8x16_gesicht",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -82.15,
+				"y": 10.0,
+				"z": 141.57
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -82.15,
+				"y": 27.0,
+				"z": 141.57
+			},
+			{
+				"key": "bildschirme/dach_10x6_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -86.07,
+				"y": 45.25,
+				"z": 147.74
+			},
+			{
+				"key": "bildschirme/hoch_8x16_rabatt",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -109.31,
+				"y": 9.0,
+				"z": 184.96
+			},
+			{
+				"key": "bildschirme/hoch_8x16_burger",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -109.31,
+				"y": 26.0,
+				"z": 184.96
+			},
+			{
+				"key": "bildschirme/hoch_8x16_nudeln",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -109.31,
+				"y": 43.0,
+				"z": 184.96
+			},
+			{
+				"key": "bildschirme/band_12_gruen",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.38,
+				"y": 4.0,
+				"z": 182.47
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 7.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_6x4_kurse",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 14.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 19.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 26.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 33.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_nudeln",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 40.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 47.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/hoch_4x8_nudeln",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -99.54,
+				"y": 54.0,
+				"z": 179.63
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -103.29,
+				"y": 54.0,
+				"z": 184.3
+			},
+			{
+				"key": "bildschirme/hoch_4x8_kurse",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -99.54,
+				"y": 63.0,
+				"z": 179.63
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -103.29,
+				"y": 63.0,
+				"z": 184.3
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.9,
+				"y": 4.0,
+				"z": 110.0
+			},
+			{
+				"key": "bildschirme/hoch_4x8_nudeln",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 7.0,
+				"z": 105.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 7.0,
+				"z": 112.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_stadt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 20.0,
+				"z": 114.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 20.0,
+				"z": 107.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 25.0,
+				"z": 107.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 33.0,
+				"z": 110.0
+			},
+			{
+				"key": "bildschirme/hoch_4x8_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 40.0,
+				"z": 105.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_nudeln",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 40.0,
+				"z": 112.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -68.72,
+				"y": 5.0,
+				"z": 90.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -68.72,
+				"y": 18.0,
+				"z": 90.0
+			},
+			{
+				"key": "bildschirme/quer_24x12_stadt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -68.72,
+				"y": 31.0,
+				"z": 90.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.72,
+				"y": 5.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/hoch_6x12_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.35,
+				"y": 12.0,
+				"z": 26.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.72,
+				"y": 12.0,
+				"z": 18.01
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.35,
+				"y": 17.0,
+				"z": 18.01
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -25.97,
+				"y": 25.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -25.6,
+				"y": 32.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.97,
+				"y": 39.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kurse",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.91,
+				"y": 46.0,
+				"z": 16.01
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.97,
+				"y": 46.0,
+				"z": 24.01
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.97,
+				"y": 51.0,
+				"z": 24.01
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kurse",
+				"rot": -180.0,
+				"scale": 1.0,
+				"x": -27.76,
+				"y": 45.0,
+				"z": 29.79
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.91,
+				"y": 4.0,
+				"z": -12.49
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 7.0,
+				"z": -12.49
+			},
+			{
+				"key": "bildschirme/hoch_6x12_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 14.0,
+				"z": -16.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 14.0,
+				"z": -9.49
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 19.0,
+				"z": -9.49
+			},
+			{
+				"key": "bildschirme/hoch_4x8_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.1,
+				"y": 27.0,
+				"z": -17.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.1,
+				"y": 27.0,
+				"z": -10.49
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.97,
+				"y": 44.0,
+				"z": -12.49
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.6,
+				"y": 51.0,
+				"z": -12.49
+			},
+			{
+				"key": "bildschirme/band_12_cyan",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -44.12,
+				"y": 4.0,
+				"z": 145.79
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -44.28,
+				"y": 7.0,
+				"z": 145.71
+			},
+			{
+				"key": "bildschirme/hoch_4x8_nudeln",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -46.68,
+				"y": 14.0,
+				"z": 150.37
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -43.38,
+				"y": 14.0,
+				"z": 143.92
+			},
+			{
+				"key": "bildschirme/hoch_6x12_stadt",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -38.09,
+				"y": 12.0,
+				"z": 140.66
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.05,
+				"y": 4.0,
+				"z": -232.08
+			},
+			{
+				"key": "bildschirme/quer_10x6_kino",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.22,
+				"y": 7.0,
+				"z": -232.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_show",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 80.49,
+				"y": 14.0,
+				"z": -227.29
+			},
+			{
+				"key": "bildschirme/quer_6x4_konzert",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 83.52,
+				"y": 14.0,
+				"z": -234.7
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 83.97,
+				"y": 19.0,
+				"z": -234.48
+			},
+			{
+				"key": "bildschirme/hoch_6x12_spiel",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 80.49,
+				"y": 27.0,
+				"z": -227.29
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 83.97,
+				"y": 27.0,
+				"z": -234.48
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 83.97,
+				"y": 32.0,
+				"z": -234.48
+			},
+			{
+				"key": "bildschirme/hoch_6x12_auto",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 79.36,
+				"y": 40.0,
+				"z": -227.83
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.85,
+				"y": 40.0,
+				"z": -235.03
+			},
+			{
+				"key": "bildschirme/quer_6x4_show",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.85,
+				"y": 45.0,
+				"z": -235.03
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kino",
+				"rot": 154.2,
+				"scale": 1.0,
+				"x": 74.54,
+				"y": 12.0,
+				"z": -225.96
+			},
+			{
+				"key": "bildschirme/quer_6x4_konzert",
+				"rot": 154.2,
+				"scale": 1.0,
+				"x": 75.44,
+				"y": 29.0,
+				"z": -225.52
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -118.75,
+				"y": 5.0,
+				"z": 224.35
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.17,
+				"y": 4.0,
+				"z": 234.78
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.01,
+				"y": 7.0,
+				"z": 234.86
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.01,
+				"y": 14.0,
+				"z": 234.86
+			},
+			{
+				"key": "bildschirme/hoch_6x12_nudeln",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -122.22,
+				"y": 19.0,
+				"z": 231.29
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -125.35,
+				"y": 19.0,
+				"z": 237.55
+			},
+			{
+				"key": "bildschirme/quer_6x4_stadt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -125.35,
+				"y": 24.0,
+				"z": 237.55
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.01,
+				"y": 32.0,
+				"z": 234.86
+			},
+			{
+				"key": "bildschirme/hoch_4x8_rabatt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -121.44,
+				"y": 39.0,
+				"z": 230.56
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.9,
+				"y": 39.0,
+				"z": 236.65
+			},
+			{
+				"key": "bildschirme/hoch_8x16_flasche",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -131.09,
+				"y": 11.0,
+				"z": 239.46
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -131.99,
+				"y": 28.0,
+				"z": 239.01
+			},
+			{
+				"key": "bildschirme/hoch_8x16_nudeln",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -131.26,
+				"y": 35.0,
+				"z": 239.79
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kurse",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -124.58,
+				"y": 16.0,
+				"z": 226.44
+			},
+			{
+				"key": "bildschirme/hoch_6x12_wellen",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -123.52,
+				"y": 39.0,
+				"z": 226.55
+			},
+			{
+				"key": "bildschirme/dach_10x6_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -128.51,
+				"y": 45.25,
+				"z": 232.61
+			},
+			{
+				"key": "bildschirme/quer_6x4_kurse",
+				"rot": -38.8,
+				"scale": 1.0,
+				"x": -126.51,
+				"y": 12.0,
+				"z": 189.67
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -38.8,
+				"scale": 1.0,
+				"x": -128.07,
+				"y": 17.0,
+				"z": 188.42
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": -38.8,
+				"scale": 1.0,
+				"x": -127.29,
+				"y": 24.0,
+				"z": 189.04
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -38.8,
+				"scale": 1.0,
+				"x": -127.85,
+				"y": 41.0,
+				"z": 188.14
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.57,
+				"y": 11.0,
+				"z": 196.23
+			},
+			{
+				"key": "bildschirme/hoch_4x8_burger",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -125.38,
+				"y": 16.0,
+				"z": 193.5
+			},
+			{
+				"key": "bildschirme/quer_10x6_nudeln",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.57,
+				"y": 25.0,
+				"z": 196.23
+			},
+			{
+				"key": "bildschirme/hoch_4x8_planet",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -125.38,
+				"y": 32.0,
+				"z": 193.5
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.28,
+				"y": 41.0,
+				"z": 196.46
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -135.31,
+				"y": 10.0,
+				"z": 197.43
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kurse",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -134.53,
+				"y": 17.0,
+				"z": 198.06
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -135.31,
+				"y": 34.0,
+				"z": 197.43
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -133.75,
+				"y": 41.0,
+				"z": 198.68
+			},
+			{
+				"key": "bildschirme/quer_6x4_flasche",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -114.66,
+				"y": 5.0,
+				"z": 206.11
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 123.22,
+				"y": 11.0,
+				"z": -273.36
+			},
+			{
+				"key": "bildschirme/quer_10x6_show",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 123.22,
+				"y": 18.0,
+				"z": -273.36
+			},
+			{
+				"key": "bildschirme/quer_6x4_konzert",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 125.01,
+				"y": 25.0,
+				"z": -272.46
+			},
+			{
+				"key": "bildschirme/hoch_8x16_auto",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 124.28,
+				"y": 30.0,
+				"z": -273.24
+			},
+			{
+				"key": "bildschirme/hoch_4x8_parfuem",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 125.46,
+				"y": 47.0,
+				"z": -271.13
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 123.4,
+				"y": 4.0,
+				"z": -262.9
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 126.03,
+				"y": 7.0,
+				"z": -267.17
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 122.0,
+				"y": 7.0,
+				"z": -259.13
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 122.01,
+				"y": 12.0,
+				"z": -259.12
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 122.01,
+				"y": 17.0,
+				"z": -259.12
+			},
+			{
+				"key": "bildschirme/quer_16x9_show",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 123.8,
+				"y": 24.0,
+				"z": -262.7
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 123.8,
+				"y": 34.0,
+				"z": -262.7
+			},
+			{
+				"key": "bildschirme/quer_16x9_konzert",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 124.12,
+				"y": 41.0,
+				"z": -262.54
+			},
+			{
+				"key": "bildschirme/hoch_4x8_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 119.77,
+				"y": 51.0,
+				"z": -256.89
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 123.8,
+				"y": 51.0,
+				"z": -264.94
+			},
+			{
+				"key": "bildschirme/dach_16x9_konzert",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 119.3,
+				"y": 60.25,
+				"z": -264.95
+			},
+			{
+				"key": "bildschirme/hoch_6x12_parfuem",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 114.29,
+				"y": 5.0,
+				"z": -243.97
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.42,
+				"y": 5.0,
+				"z": -250.23
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.42,
+				"y": 10.0,
+				"z": -250.23
+			},
+			{
+				"key": "bildschirme/quer_10x6_konzert",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 116.08,
+				"y": 18.0,
+				"z": -247.55
+			},
+			{
+				"key": "bildschirme/hoch_6x12_show",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 114.34,
+				"y": 25.0,
+				"z": -243.95
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.42,
+				"y": 25.0,
+				"z": -250.23
+			},
+			{
+				"key": "bildschirme/quer_6x4_show",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.42,
+				"y": 30.0,
+				"z": -250.23
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 114.29,
+				"y": 38.0,
+				"z": -243.97
+			},
+			{
+				"key": "bildschirme/quer_6x4_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.42,
+				"y": 38.0,
+				"z": -250.23
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.42,
+				"y": 43.0,
+				"z": -250.23
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 116.08,
+				"y": 51.0,
+				"z": -247.55
+			},
+			{
+				"key": "bildschirme/hoch_4x8_konzert",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 118.38,
+				"y": 58.0,
+				"z": -251.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 115.22,
+				"y": 58.0,
+				"z": -245.74
+			},
+			{
+				"key": "bildschirme/hoch_4x8_spiel",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 118.32,
+				"y": 67.0,
+				"z": -252.02
+			},
+			{
+				"key": "bildschirme/quer_6x4_show",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 115.19,
+				"y": 67.0,
+				"z": -245.76
 			}
 		]
 	},
@@ -16573,22 +19373,6 @@
 			"x": -132.0,
 			"z": -483.5,
 			"rot": 0.0
-		},
-		{
-			"typ": "werbetafel",
-			"x": 114.25,
-			"z": -333.5,
-			"rot": 0.0,
-			"text": "16x9",
-			"hoehe": 13.0
-		},
-		{
-			"typ": "werbetafel",
-			"x": 181.5,
-			"z": -386.8,
-			"rot": 153.4,
-			"text": "6x4",
-			"hoehe": 9.47
 		},
 		{
 			"typ": "flussportal",
