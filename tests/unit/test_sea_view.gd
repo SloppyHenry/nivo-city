@@ -119,7 +119,7 @@ func test_sea_goes_on_outside_and_the_plate_opens_there() -> void:
 		var plate := g.find_child(n, true, false) as MeshInstance3D
 		if plate == null:
 			continue
-		var tris: PackedVector3Array = plate.mesh.surface_get_arrays(0)[0]
+		var tris := plate.mesh.get_faces()
 		assert_false(_covers(tris, Vector2(-1000, 100)), "%s im Westen offen" % n)
 		assert_false(_covers(tris, Vector2(0, 2000)), "%s im Süden offen" % n)
 	g.free()
