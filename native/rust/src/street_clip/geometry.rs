@@ -11,6 +11,8 @@ pub type Tri2 = [Vector2; 3];
 const EPS: f64 = 0.01;
 /// Area threshold (twice the area) below which a triangle is degenerate.
 pub const MIN_AREA2: f64 = 4e-4;
+/// Share of its area an upright triangle shows from above at most (`StreetClip.UPRIGHT`).
+const UPRIGHT: f64 = 0.01;
 
 pub fn xz(v: Vector3) -> Vector2 {
     Vector2::new(v.x, v.z)
@@ -19,6 +21,13 @@ pub fn xz(v: Vector3) -> Vector2 {
 /// Twice the (absolute) area of triangle a-b-c.
 pub fn area2(a: Vector2, b: Vector2, c: Vector2) -> f64 {
     f64::from((b - a).cross(c - a)).abs()
+}
+
+/// True for a triangle without area seen from above, like the front of a curb
+/// (`StreetClip.is_upright`).
+pub fn is_upright(a: Vector3, b: Vector3, c: Vector3) -> bool {
+    let seen = f64::from((xz(b) - xz(a)).cross(xz(c) - xz(a))).abs();
+    seen < UPRIGHT * f64::from((b - a).cross(c - a).length())
 }
 
 /// Reads a GDScript array from `PackedVector2Array(3)`.

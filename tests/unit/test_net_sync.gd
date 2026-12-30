@@ -46,6 +46,33 @@ func test_server_time_follows_and_snaps() -> void:
 	assert_almost_eq(time.seconds, 200.0)
 
 
+## After a hitch of 1 s the engine reports only a part of it, and reports of the server waited.
+func test_server_time_counts_a_hitch_in_full() -> void:
+	var time := ServerTime.new()
+	time.tick(0.016, 1_000_000)
+	time.sync(100.0)
+	time.tick(0.016, 1_016_000)
+	assert_almost_eq(time.seconds, 100.016)
+	time.tick(0.133, 2_016_000)
+	assert_almost_eq(time.seconds, 101.016)
+	time.sync(100.3)
+	assert_almost_eq(time.seconds, 101.016, 0.0001, "an old report does not pull it back")
+	time.tick(0.016, 2_032_000)
+	time.sync(100.932)
+	assert_true(time.seconds < 101.03, "a fresh one does")
+	time.sync(50.0)
+	assert_true(time.seconds < 50.1, "far off: jumps")
+
+
+## Single player: only the frames count, so a pause stops the clock.
+func test_server_time_without_real_time_follows_the_frames() -> void:
+	var time := ServerTime.new()
+	time.tick(0.016)
+	time.sync(100.0)
+	time.tick(0.133)
+	assert_almost_eq(time.seconds, 100.133)
+
+
 func test_two_players_see_the_same_phase() -> void:
 	var timing := TrafficTiming.new()
 	var now: Array[float] = [1234.5]

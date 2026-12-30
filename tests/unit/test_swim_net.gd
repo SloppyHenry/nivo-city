@@ -94,6 +94,45 @@ func test_impossible_height_is_refused() -> void:
 	)
 
 
+func test_jump_is_seen_by_the_others_but_not_too_often() -> void:
+	var a := _join("Anna")
+	var b := _join("Ben")
+	assert_true(JSON.stringify(_got[b]).contains('"%s"' % JumpRules.FLAG), "Server meldet Sprünge")
+	_move(a, Vector2(3, 40), {JumpRules.FLAG: 7})
+	assert_false(_seen(b).has(JumpRules.FLAG), "die erste Zahl ist kein Sprung")
+	_step(1.0)
+	_move(a, Vector2(3, 40), {JumpRules.FLAG: 8})
+	assert_eq(int(_seen(b).get(JumpRules.FLAG, 0)), 1, "Sprung im Stand")
+	_move(a, Vector2(3, 40), {JumpRules.FLAG: 9})
+	assert_eq(int(_seen(b).get(JumpRules.FLAG, 0)), 1, "zu schnell danach")
+	_step(1.0)
+	_move(a, Vector2(3, 40), {JumpRules.FLAG: 10})
+	assert_eq(int(_seen(b).get(JumpRules.FLAG, 0)), 2, "wieder einer")
+
+
+func test_figure_of_another_player_jumps_once_per_count() -> void:
+	var view := RemotePlayers.new()
+	var entry := {"id": "a", "name": "A", "x": 0.0, "z": 0.0, "yaw": 0.0, "modus": 1, "haltung": 0}
+	view.show_players([entry.merged({JumpRules.FLAG: 4})])
+	var figure := view.figure("a")
+	assert_eq(_peak(figure), 0.0, "ein alter Sprung")
+	view.show_players([entry.merged({JumpRules.FLAG: 5})])
+	assert_true(_peak(figure) > 0.4, "springt")
+	assert_eq(figure.body.position.y, 0.0, "und landet")
+	view.show_players([entry.merged({JumpRules.FLAG: 5})])
+	assert_eq(_peak(figure), 0.0, "nur einmal")
+	view.free()
+
+
+## Highest lift of the body within 1.5 s.
+func _peak(figure: RemotePlayer) -> float:
+	var out := 0.0
+	for i: int in 90:
+		figure.advance(1.0e12, 1.0 / 60.0)
+		out = maxf(out, figure.body.position.y)
+	return out
+
+
 func test_old_guest_without_swim_fields_walks_and_is_seen_dry() -> void:
 	var a := _join("Anna")
 	var b := _join("Ben")

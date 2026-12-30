@@ -45,6 +45,10 @@ var mode: int = PlayerModeSwitch.Mode.FUSS
 ## In the water ([SwimRules]): posture and height of the feet; not saved.
 var posture: int = 0
 var height := NAN
+## Jumps on foot ([JumpRules]): counted ones, last reported number (-1 = none), server time.
+var jumps: int = 0
+var jump_number: int = -1
+var jumped_at: float = -1.0
 ## true if a position was ever accepted or taken over from the world state.
 var has_spot: bool = false
 ## Place indoors ([ServerPlace]); {} outdoors.
@@ -89,6 +93,7 @@ func _init(player_id: String = "") -> void:
 func sign_off() -> void:
 	connected = false
 	has_position = false
+	jump_number = -1
 	boarding = 0
 	taken_car = {}
 	left_car = {}

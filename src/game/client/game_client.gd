@@ -101,10 +101,10 @@ func join() -> void:
 func _process(delta: float) -> void:
 	if _link == null or _lost:
 		return
+	server_time.tick(delta, Time.get_ticks_usec() if _remote else -1)
 	_link.poll()
 	if _lost:
 		return
-	server_time.advance(delta)
 	if _remote:
 		_keep_alive(delta)
 	if _lost or not state.welcomed:
