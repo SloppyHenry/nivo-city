@@ -293,7 +293,7 @@ fn stadt() -> Vec<Gebaeude> {
             if i % 2 == 0 {
                 "aemter/rathaus"
             } else {
-                "haeuser/wohnhaus"
+                "haeuser/stadthaus_wohnen"
             },
             300.0 + f64::from(i) * 30.0,
         ));
