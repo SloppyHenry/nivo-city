@@ -77,7 +77,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	InteriorFurniture.add_shapes(data.get("moebel", []), body)
 	_add_lift_floors(body)
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)
-	HouseFurniture.hang(data.get("einrichtung", []), _floor_node, data["lichter"])
+	HouseFurniture.hang(data.get("einrichtung", []), _floor_node, data["lichter"], true)
 	var furnished := not (data.get("einrichtung", []) as Array).is_empty()
 	_add_lights(data["lichter"], furnished)
 	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
