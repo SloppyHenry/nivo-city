@@ -3,7 +3,7 @@ extends "res://tools/dev/kraftwerk/kraftwerk_lauf.gd"
 
 const PARTS: Array[String] = ["weg", "geraete", "bilder", "zeit"]
 const KEY := WindTurbine.KEY
-const SHOTS := "res://.tmp/shots/windrad/"
+const PICTURES := "res://.tmp/shots/windrad/"
 
 var _xf := Transform3D()
 var _mill: WindTurbine = null
@@ -11,7 +11,7 @@ var _ladder: WorksLadder = null
 
 
 func start() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOTS))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PICTURES))
 	if not (await _boot() or await _boot()):
 		print("WINDRAD ERGEBNIS FEHLER: Welt nicht bereit")
 		return
@@ -39,9 +39,9 @@ func start() -> void:
 	print("WINDRAD ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
 
 
-func _shot(label: String) -> void:
+func _picture(label: String) -> void:
 	await get_tree().process_frame
-	get_tree().root.get_texture().get_image().save_png(SHOTS + label + ".png")
+	get_tree().root.get_texture().get_image().save_png(PICTURES + label + ".png")
 
 
 ## Place in the turning nacelle (axes of the model) in the world.
@@ -89,7 +89,7 @@ func _weg() -> void:
 	_check(_here(_xf).z > -1.4, "durch die Tür, jetzt %s" % _here(_xf))
 	_modes.avatar.camera.make_current()
 	await _wait(1.0)
-	await _shot("weg_fuss")
+	await _picture("weg_fuss")
 	var hoist := room.lifts[0] as InteriorHoist
 	for stop: int in [1, 2]:
 		await _wait(3.0)
@@ -108,11 +108,11 @@ func _weg() -> void:
 		var at := _here(_xf)
 		_check(absf(at.y - goal) < 0.15 and at.z < 0.1, "ausgestiegen auf %s" % at)
 	await _wait(1.0)
-	await _shot("weg_turmkopf")
+	await _picture("weg_turmkopf")
 	await _climb(true, 78.25)
 	_check(_mill.aboard(_modes.avatar.position), "in der Gondel %s" % _in_top())
 	await _go_top(Vector3(0.95, 0, 1.6))
-	await _shot("weg_gondel")
+	await _picture("weg_gondel")
 	var tour: Array[Vector3] = [
 		Vector3(0.95, 0, 4.2),
 		Vector3(-0.9, 0, 4.3),
@@ -129,7 +129,7 @@ func _weg() -> void:
 	await _go_top(Vector3(0.9, 0, -4.4))
 	await _go_top(Vector3(0.7, 0, -5.6))
 	_check(_in_top().z < -5.0, "in der Nabe %s" % _in_top())
-	await _shot("weg_nabe")
+	await _picture("weg_nabe")
 	await _go_top(Vector3(0.9, 0, -4.2))
 	await _go_top(Vector3(0.95, 0, -2.6))
 	await _go_top(Vector3(0.9, 0, 3.75))
@@ -138,7 +138,7 @@ func _weg() -> void:
 	_check(absf(_here(_xf).y - 81.8) < 0.15, "auf dem Dach %s" % _in_top())
 	await _go_top(Vector3(-3.5, 0, 5.8))
 	_check(absf(_in_top().x) < 1.8, "Geländer hält %s" % _in_top())
-	await _shot("weg_dach")
+	await _picture("weg_dach")
 	await _go_top(Vector3(-0.2, 0, 4.4))
 	await _climb(false, 78.25)
 	await _go_top(Vector3(0.95, 0, 0.0))
@@ -210,7 +210,7 @@ func _bilder() -> void:
 			_stand(Transform3D(Basis(), Vector3(eye.x, 0, eye.z)), Vector3.ZERO)
 			_look(eye, _xf * (views[v][1] as Vector3))
 			await _wait(4.0)
-			await _shot("%s_%s" % [v, time])
+			await _picture("%s_%s" % [v, time])
 	await _arrive(_xf, KEY)
 	var inner := {
 		"turm": [Vector3(-0.9, 1.9, -1.2), Vector3(0.4, 2.2, 0.6), false],
@@ -233,7 +233,7 @@ func _bilder() -> void:
 		await _wait(2.5)
 		_look(_top(eye) if on_top else _xf * eye, _top(goal) if on_top else _xf * goal)
 		await _wait(0.6)
-		await _shot("innen_" + v)
+		await _picture("innen_" + v)
 	_modes.avatar.visible = true
 
 
