@@ -92,6 +92,65 @@ func test_r_changes_the_height() -> void:
 	assert_eq(_at(Vector2(15, -2), 3.0)["y"], 3.0)
 
 
+func test_video_boards_hang_high_and_only_where_they_fit() -> void:
+	var board := "bildschirme/quer_6x4_nudeln"
+	var houses := [_house()] as Array[GlbPlacement]
+	var s := WallMount.place(board, Vector2(15, -2), houses, 0.5, false)
+	assert_true(s["ok"])
+	assert_true((s["pos"] as Vector2).distance_to(Vector2(15, 0)) < 0.05, str(s["pos"]))
+	var wide := WallMount.place(
+		"bildschirme/quer_24x12_wellen", Vector2(15, -2), houses, 0.0, false
+	)
+	assert_false(wide["ok"], "breiter als die Wand")
+	assert_eq(WallMount.next_height(board, 8.0, false), 8.0 + WallMount.BOARD_STEP)
+	assert_eq(WallMount.next_height(board, 40.0, true), 40.0 + WallMount.STEP)
+	assert_eq(WallMount.next_height(board, 119.0, false), WallMount.MIN_HEIGHT)
+
+
+func test_a_roof_board_stands_on_the_roof() -> void:
+	var houses := [_house()] as Array[GlbPlacement]
+	var s := WallMount.on_top(Vector2(15, 2), houses, NAN)
+	assert_true(s["ok"])
+	assert_almost_eq(float(s["y"]), 6.0, 0.02)
+	assert_true(_front(s).distance_to(Vector2(0, -1)) < 0.01, "schaut über die nächste Kante")
+	assert_eq(WallMount.on_top(Vector2(15, 2), houses, 45.0)["rot"], 45.0)
+	assert_false(WallMount.on_top(Vector2(50, 2), houses, NAN)["ok"], "kein Haus")
+
+
+func test_the_editor_shows_a_form_and_offers_its_motifs() -> void:
+	var key := "bildschirme/hoch_8x16_burger"
+	assert_eq(ModelForms.form_of(key), "bildschirme/hoch_8x16")
+	assert_eq(ModelForms.version_label(key), "Burger")
+	assert_eq(ScreenBoards.MOTIFS.size(), BroadwayScreens.CHANNELS.size())
+	for motif: String in ScreenBoards.MOTIFS:
+		assert_true(BroadwayScreens.CHANNELS.has(motif), motif)
+	for colour: String in ScreenBoards.TICKERS:
+		assert_true(ResourceLoader.exists(BroadwayScreens.DIR + "ticker_%s.png" % colour), colour)
+	for form: String in ScreenBoards.FORMS:
+		assert_true(ResourceLoader.exists("res://assets/models/bildschirme/%s.glb" % form), form)
+	var cards := BuildDockItems.green_items(false, true, {"bildschirme/hoch_8x16": key}).filter(
+		func(it: Dictionary) -> bool: return it["kind"] == "Bildschirme"
+	)
+	assert_eq(cards.size(), ScreenBoards.FORMS.size(), "eine Karte je Form")
+	assert_true(cards.any(func(it: Dictionary) -> bool: return it["key"] == key), "gewähltes Motiv")
+	assert_eq(ModelForms.form_of("baeume/turmbaum_gruen"), "baeume/turmbaum")
+	assert_eq(ModelForms.form_of("props/parkbank_modern"), "")
+
+
+func test_every_board_is_offered_and_shows_the_programme() -> void:
+	var keys: Array[String] = []
+	keys.assign(GreeneryCatalog.tabs()["Bildschirme"])
+	assert_eq(keys.size(), 10 * ScreenBoards.MOTIFS.size() + ScreenBoards.TICKERS.size())
+	for key: String in keys:
+		assert_true(WallMount.applies(key) != ScreenBoards.on_roof(key), key)
+		for mesh: Mesh in [BuildingAssets.near_mesh(key), BuildingAssets.far_mesh(key)]:
+			ScreenBoards.dress(key, mesh)
+			var lit := 0
+			for i: int in mesh.get_surface_count():
+				lit += int(mesh.surface_get_material(i) == ScreenBoards.materials(key)[0])
+			assert_eq(lit, 1, "%s: eine Bildfläche je Stufe" % key)
+
+
 func test_height_is_part_of_the_map() -> void:
 	var o := {"key": SIGN, "x": 1.0, "z": 2.0, "rot": 0.0, "scale": 1.0, "y": 4.5}
 	assert_eq(GreeneryGenerator.to_transform(o).origin, Vector3(1.0, 4.5, 2.0))

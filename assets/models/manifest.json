@@ -552,6 +552,72 @@
       "sha256": "b6fc8caa03d19ea5ed8b38248b015f320511c3978b2c927d70c1550ec220fcb1",
       "source_package": "neonpixel-baustelle-cozy"
     },
+    "bildschirme/band_12.glb": {
+      "file": "band_12.glb",
+      "group": "bildschirme",
+      "sha256": "b3bb7ad7289a099a0571a881329a1629f2a8482fa646b7ee86fabaddfb995688",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/dach_10x6.glb": {
+      "file": "dach_10x6.glb",
+      "group": "bildschirme",
+      "sha256": "7201f9865e773571607b9c11e9cc4b99067c2d14c1f48fd819289388d14a0094",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/dach_16x9.glb": {
+      "file": "dach_16x9.glb",
+      "group": "bildschirme",
+      "sha256": "2977e7a530d5593605ca49500432a6a002914f44fb0da12d9ecb1aa7b3724ed6",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/fahne_2x10.glb": {
+      "file": "fahne_2x10.glb",
+      "group": "bildschirme",
+      "sha256": "290acfe818cab82ac83f1af6fd897a3aabad18166de97a0b657c0f7fa5e6bd7d",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/hoch_4x8.glb": {
+      "file": "hoch_4x8.glb",
+      "group": "bildschirme",
+      "sha256": "2103fa72efddf9bc2dda7cf71c7658eda494c536abc9179854487858149045a1",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/hoch_6x12.glb": {
+      "file": "hoch_6x12.glb",
+      "group": "bildschirme",
+      "sha256": "d5cc6f76a0848210ed62c8ec997d3fe394cbc8c7dfc7de2d2a765474efef2f9c",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/hoch_8x16.glb": {
+      "file": "hoch_8x16.glb",
+      "group": "bildschirme",
+      "sha256": "363bb33c432d00c8ae643b3a795cbd41b0ebd81d6dd8f726fbf0785e8253282b",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_10x6.glb": {
+      "file": "quer_10x6.glb",
+      "group": "bildschirme",
+      "sha256": "aad08edb0e1953c3e3037b17960089d3a5114bf834275c8e4bc7367f2b1cab68",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_16x9.glb": {
+      "file": "quer_16x9.glb",
+      "group": "bildschirme",
+      "sha256": "27d7026615f35cddf52bfb2de66aa1460540783312af0459e43fa36c57292a3a",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_24x12.glb": {
+      "file": "quer_24x12.glb",
+      "group": "bildschirme",
+      "sha256": "6f2f0ee4d38b3e306a02c3491c4376f4f3924cca312a74a224dd663f6a8a7d85",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_6x4.glb": {
+      "file": "quer_6x4.glb",
+      "group": "bildschirme",
+      "sha256": "47df6c8831e1feda9f8bc55702011c4c1557bb5095b3ca67fed4e852fc46004f",
+      "source_package": "nivocity-bildschirme"
+    },
     "blumen/balkonkasten.glb": {
       "file": "balkonkasten.glb",
       "group": "blumen",

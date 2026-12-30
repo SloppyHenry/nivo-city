@@ -76,7 +76,8 @@ static func is_figure_group(group: String) -> bool:
 
 ## Path of the GLB for [key] ("group/model").
 static func path(key: String) -> String:
-	return MODELS_DIR + key + ".glb"
+	var form := ScreenBoards.form_of(key)  # a video board is the model of its form with a motif
+	return MODELS_DIR + (key if form.is_empty() else form) + ".glb"
 
 
 ## Whether the model can be planned with: its GLB is there or [BuildingMeta] knows it.
