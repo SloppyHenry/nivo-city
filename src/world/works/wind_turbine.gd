@@ -249,6 +249,7 @@ func _values() -> String:
 		WorksState.NATIVE, &"wind_values", state[1], _wind
 	)
 	_power = v[1] / FULL_MW
+	_screens.show_cabinet(v, _wind, _levers())
 	var german := AssetLanguage.active() == "de"
 	var out := "%.1f m/s\n%.2f MW\n%.1f %s" % [v[0], v[1], v[2], "U/min" if german else "rpm"]
 	return out.replace(".", ",") if german else out
