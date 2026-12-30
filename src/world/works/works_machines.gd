@@ -92,7 +92,7 @@ func place(placed: Array[GlbPlacement]) -> void:
 	for p: GlbPlacement in placed:
 		if not WorksState.plans(WorksState.key_of(p)).is_empty():
 			mine.append(p)
-	var stamp := str(mine.map(func(p: GlbPlacement) -> String: return p.model + str(p.transform)))
+	var stamp := WorksState.stamp(mine)
 	if stamp == _stamp:
 		return
 	_stamp = stamp

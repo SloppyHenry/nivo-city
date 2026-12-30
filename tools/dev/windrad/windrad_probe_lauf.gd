@@ -222,6 +222,12 @@ func _bilder() -> void:
 	var inner := {
 		"turm": [Vector3(-0.9, 1.9, -1.2), Vector3(0.4, 2.2, 0.6), false],
 		"schrank": [Vector3(0.4, 1.8, -0.9), Vector3(-1.4, 1.5, -0.1), false],
+		"pult": [Vector3(-0.6, 80.1, 4.6), Vector3(-1.5, 79.95, 4.6), true],
+		"schraenke": [Vector3(-0.3, 79.9, 4.4), Vector3(-0.7, 79.6, 5.9), true],
+		"plan": [Vector3(0.2, 80.0, 4.5), Vector3(1.6, 79.95, 4.6), true],
+		"tafel": [Vector3(0.3, 1.9, -0.4), Vector3(-1.45, 1.65, 1.28), false],
+		"gurt": [Vector3(0.0, 1.9, -0.7), Vector3(1.7, 1.7, 0.95), false],
+		"helm": [Vector3(-1.6, 1.8, -4.4), Vector3(-0.8, 1.7, -1.8), false],
 		"schacht": [Vector3(-0.3, 57.9, -0.7), Vector3(0.6, 59.0, 0.4), false],
 		"gondel": [Vector3(1.2, 80.2, 5.6), Vector3(-0.4, 79.7, -1.0), true],
 		"gondel_vorn": [Vector3(1.2, 80.1, -2.7), Vector3(0.1, 79.4, 3.0), true],
