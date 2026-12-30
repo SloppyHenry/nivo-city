@@ -90,7 +90,7 @@ func _surfaces() -> Dictionary:
 	out["graph"] = g
 	var l := LampLayout.new()
 	l.add(Vector3(1, 0, 2), Vector3.RIGHT, LampLayout.Kind.DOUBLE)
-	l.add(Vector3(3, 0, 4), Vector3.LEFT, LampLayout.Kind.OLD, Vector3(0.1, 0.2, 0.0))
+	l.add(Vector3(3, 0, 4), Vector3.LEFT, LampLayout.Kind.OLD)
 	out["lamps"] = l
 	return out
 
@@ -108,7 +108,6 @@ func test_roundtrip_keeps_surfaces() -> void:
 	assert_true(g.cul_nodes.has(1))
 	var l: LampLayout = back["lamps"]
 	assert_eq(l.kinds[1], LampLayout.Kind.OLD)
-	assert_eq(l.lies[1], Vector3(0.1, 0.2, 0.0))
 	assert_eq(l.colors[1], NeonPalette.LAMP_SOFT)
 
 

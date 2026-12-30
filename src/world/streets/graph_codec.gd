@@ -51,12 +51,7 @@ static func encode_lamps(l: LampLayout) -> Dictionary:
 	var kinds := PackedInt32Array()
 	for k: LampLayout.Kind in l.kinds:
 		kinds.append(k)
-	return {
-		"p": PackedVector3Array(l.positions),
-		"f": PackedVector3Array(l.facings),
-		"k": kinds,
-		"l": PackedVector3Array(l.lies),
-	}
+	return {"p": PackedVector3Array(l.positions), "f": PackedVector3Array(l.facings), "k": kinds}
 
 
 static func decode_lamps(d: Dictionary) -> LampLayout:
@@ -64,16 +59,14 @@ static func decode_lamps(d: Dictionary) -> LampLayout:
 		d.get("p") is PackedVector3Array
 		and d.get("f") is PackedVector3Array
 		and d.get("k") is PackedInt32Array
-		and d.get("l") is PackedVector3Array
 	):
 		return null
 	var p: PackedVector3Array = d["p"]
 	var f: PackedVector3Array = d["f"]
 	var k: PackedInt32Array = d["k"]
-	var lies: PackedVector3Array = d["l"]
-	if f.size() != p.size() or k.size() != p.size() or lies.size() != p.size():
+	if f.size() != p.size() or k.size() != p.size():
 		return null
 	var out := LampLayout.new()
 	for i: int in p.size():
-		out.add(p[i], f[i], k[i] as LampLayout.Kind, lies[i])
+		out.add(p[i], f[i], k[i] as LampLayout.Kind)
 	return out

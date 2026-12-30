@@ -73,7 +73,7 @@ func build(
 	if server:
 		lamps.layout = layout  # only the positions; poles, heads and light for the image
 	else:
-		lamps.build_layout(layout, BATCH_CELL)
+		lamps.build_layout(layout, BATCH_CELL).follow(road)
 	_build_traffic_lights(graph, plan)
 	var blocked: Array[Vector3] = lamps.layout.positions.duplicate()
 	blocked.append_array(traffic_layout.vehicle_positions)
