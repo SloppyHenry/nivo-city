@@ -23,7 +23,9 @@ const DOG_BARKS: Array[String] = [
 ]
 const RAIN: String = "res://assets/audio/sfx/rain_loop.wav"
 const WIND: String = "res://assets/audio/sfx/wind_loop.wav"
-const THUNDER: String = "res://assets/audio/sfx/thunder.wav"
+## Building blocks of thunder ([ThunderMixer]): folder and number of files per kind.
+const THUNDER_DIR: String = "res://assets/audio/sfx/thunder/"
+const THUNDER_BLOCKS: Dictionary[String, int] = {"knall": 5, "grollen": 9, "nachhall": 4}
 const UI_CLICK: String = "res://assets/audio/sfx/ui_click.wav"
 const UI_HOVER: String = "res://assets/audio/sfx/ui_hover.wav"
 ## Footsteps: kind (FootSurface) and variant 0..4.
@@ -40,7 +42,7 @@ const AMB_LAYER_DB: float = -16.5
 ## Weather at full strength (rain, wind, thunder).
 const RAIN_DB: float = -10.0
 const WIND_DB: float = -14.0
-const THUNDER_DB: float = -4.0
+const THUNDER_DB: float = -1.0
 const ENGINE_DB: float = -10.0
 const BUILD_DB: float = -10.0
 const STEP_DB: float = -14.0

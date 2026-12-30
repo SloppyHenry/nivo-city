@@ -145,5 +145,5 @@ func test_level_reaches_full_at_one() -> void:
 
 
 func test_sound_files_load() -> void:
-	for path: String in [SoundPaths.RAIN, SoundPaths.WIND, SoundPaths.THUNDER]:
+	for path: String in [SoundPaths.RAIN, SoundPaths.WIND]:
 		assert_true(load(path) is AudioStreamWAV, path)
