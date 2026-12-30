@@ -62,6 +62,7 @@ func _exit_tree() -> void:
 func refresh(tiles: Array) -> void:
 	var t0 := Time.get_ticks_usec()
 	var unseen := WorldLoadScreen.is_active()
+	WaterQuery.field_changed()
 	for t: Vector2i in tiles:
 		var flat := TerrainTileMesher.is_flat(field, t)
 		if flat or not unseen:
@@ -131,11 +132,8 @@ func shutdown() -> void:
 ## Waits for all pending fine tiles (benchmark, test).
 func settle() -> void:
 	while is_busy():
-		if _prep >= 0:
-			WorkerThreadPool.wait_for_task_completion(_prep)
-		elif _task >= 0:
-			WorkerThreadPool.wait_for_group_task_completion(_task)
 		process()
+		OS.delay_usec(500)
 
 
 func _start_fine() -> void:

@@ -6,8 +6,7 @@ use crate::water::query::city::{City, CityRiver};
 fn scene(wet: impl Fn(i32, i32) -> bool) -> Scene {
     let (cols, rows) = (20, 12);
     let on = |i: i32| wet(i % cols, i / cols);
-    let mut s = Scene::default();
-    s.field = Field {
+    let field = Field {
         heights: (0..cols * rows)
             .map(|i| if on(i) { -4.0 } else { 2.0 })
             .collect(),
@@ -18,7 +17,10 @@ fn scene(wet: impl Fn(i32, i32) -> bool) -> Scene {
         oz: 0.0,
         cell: 8.0,
     };
-    s
+    Scene {
+        field,
+        ..Default::default()
+    }
 }
 
 const ALL: Cells = Cells {

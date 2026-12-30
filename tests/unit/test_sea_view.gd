@@ -149,3 +149,26 @@ func test_filled_sea_disappears() -> void:
 		left += 0 if c.is_queued_for_deletion() else 1
 	assert_true(before > 0 and left == 0, "aufgeschüttet: %d Flächen übrig" % left)
 	v.free()
+
+
+## Brush, undo and loading go through [method TerrainView.refresh]: the sea follows at once.
+func test_the_sea_follows_the_brush() -> void:
+	var f := _field(false)
+	var view := TerrainView.new()
+	var sea := SeaView.new()
+	(view.get("_sea") as Node).free()
+	view.set("_sea", sea)
+	view.field = f
+	WaterQuery.use_field(f)
+	assert_false(WaterQuery.at(Vector2(0, 0)).wet(), "erst Land")
+	view.refresh_all()
+	for iz: int in f.rows:
+		for ix: int in f.cols:
+			if f.center_of(ix, iz).x < EDGE:
+				f.water[f.idx(ix, iz)] = 1
+				f.heights[f.idx(ix, iz)] = -3.0
+	view.refresh_all()
+	view.settle()
+	assert_true(sea.get_child_count() > 0, "Flächen da: %d" % sea.get_child_count())
+	sea.free()
+	view.free()
