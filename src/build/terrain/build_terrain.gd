@@ -63,6 +63,7 @@ func setup(
 	brush.field = field
 	stroke.brush = brush
 	view.field = field
+	view.bed.store = roads.store
 	follow.field = field
 	scene.add_child(view)
 	dock.add_extra(bar)
