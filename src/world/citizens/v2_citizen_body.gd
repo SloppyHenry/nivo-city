@@ -228,7 +228,7 @@ static func _colors(profile: CitizenProfile, h: int) -> Dictionary:
 		"jacke": profile.jacket_color if profile.has_jacket else profile.top_color.darkened(0.2),
 		"schuhe": NeonPalette.NIGHT_SKY,
 		"haar": profile.hair_color,
-		"kopfbedeckung": profile.hair_color,
+		"kopfbedeckung": profile.hat_color if profile.hat else profile.hair_color,
 		"gehaeuse": cases[posmod(h >> 4, cases.size())],
 		"gesicht": neons[posmod(h >> 8, neons.size())],
 	}
@@ -257,11 +257,9 @@ static func _hair_id(profile: CitizenProfile) -> String:
 
 
 static func _hat_id(profile: CitizenProfile) -> String:
-	if profile.accessory == CitizenProfile.Accessory.HEADPHONES:
-		return "kopfhoerer"
-	if profile.hair_style == CitizenProfile.HairStyle.CAP:
-		return "cap"
-	return "keine"
+	var phones := profile.accessory == CitizenProfile.Accessory.HEADPHONES
+	var rolled := "cap" if profile.hair_style == CitizenProfile.HairStyle.CAP else "keine"
+	return profile.hat if profile.hat else "kopfhoerer" if phones else rolled
 
 
 static func _profile_hash(p: CitizenProfile) -> int:

@@ -62,6 +62,8 @@ emission_energy_multiplier = %s
 emission_texture = ExtResource("1")
 texture_filter = 5
 """
+# Pictures of things without power or under dust: no light of their own.
+DULL = "ruine_"
 CUT_OUT = "transparency = 1\ncull_mode = 2\n"
 GLOW = {
     "neon_": 2.2,
@@ -122,6 +124,8 @@ def picture_material(name: str, write: bool) -> str | None:
     file.parent.mkdir(parents=True, exist_ok=True)
     glow = next((v for k, v in GLOW.items() if motif.startswith(k)), 0.12)
     text = PICTURE_MATERIAL % (picture, motif, glow)
+    if motif.startswith(DULL):
+        text = "".join(row for row in text.splitlines(True) if not row.startswith("emission_"))
     if motif.startswith("neon_"):
         text += CUT_OUT
     file.write_text(text, encoding="utf-8")

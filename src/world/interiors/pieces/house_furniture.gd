@@ -30,15 +30,16 @@ const LIGHT_GAP := 4.0
 const LIGHT_GAP_UP := 2.0
 ## Outdoor models with an outline at body height ([SolidShapes]), by folder.
 const OUTLINED: Array[String] = ["props/", "strasse/", "park/", "pflanzen/"]
-## Nobody bumps into these: lamps and signs on walls, wheel stops, the throwing line of darts.
+## Nobody bumps into these: things on walls, wheel stops, rubble and the torn ceiling of a ruin.
 const PASSABLE: Array[String] = [
 	"wandleuchte_",
 	"radstopper",
-	"parkschild_wand",
-	"parkschild_aufsatz",
+	"parkschild_",
 	"parkanzeige_wand",
 	"spursignal_",
 	"nacht_dartscheibe",
+	"ruine_lose_",
+	"ruine_warte_decke",
 ]
 ## Of a barrier only box and foot block; the bar is the third piece of its outline.
 const BARRIER := "parkschranke"
@@ -183,8 +184,7 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 		_mesh(piece.near, plain, xfs, 0.0, near_end)
 	for i: int in piece.extras.size():
 		var look := piece.extra_material(i, str(g["motiv"]))
-		if dead:
-			look = InteriorPiece.without_power(look)
+		look = InteriorPiece.without_power(look) if dead else LivePicture.of(look)
 		_mesh(piece.extras[i], look, xfs, 0.0, near_end)
 	if piece.far != null and biggest >= SMALL:
 		_mesh(piece.far, plain, xfs, near_end, far_end)
