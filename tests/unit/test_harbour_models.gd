@@ -91,9 +91,9 @@ func test_across_the_canal() -> void:
 	assert_almost_eq(y, 0.03, 0.02, "down to the path")
 	assert_true(is_nan(WalkDecks.height_at(3.0, 0.0, 0.0)), "water beside it")
 	var edges := SolidShapes.of(key)
-	assert_true(edges.size() >= 10, "both parapets are solid")
-	for i: int in range(0, edges.size(), 5):
-		assert_true(absf(edges[i + 1]) - edges[i + 3] > 2.2, "the path stays free")
+	assert_true(edges.size() >= 9, "both parapets are solid")
+	for i: int in range(1, edges.size(), 4):
+		assert_true(absf(edges[i]) - edges[i + 2] > 2.2, "the path stays free")
 
 
 func test_ships_lie_in_the_water() -> void:
