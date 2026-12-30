@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://de5n85qdorlgt"
-path="res://.godot/imported/kw_warte_pfeiler.glb-b088621d7b82bb881b1abd57d2dfbdcc.scn"
+uid="uid://c46vv81637jn4"
+path="res://.godot/imported/kw_warte_besprechung.glb-d6e96e23ebc65f33d035be6bd9906396.scn"
 
 [deps]
 
-source_file="res://assets/models/innen/kraftwerk/kw_warte_pfeiler.glb"
-dest_files=["res://.godot/imported/kw_warte_pfeiler.glb-b088621d7b82bb881b1abd57d2dfbdcc.scn"]
+source_file="res://assets/models/innen/kraftwerk/kw_warte_besprechung.glb"
+dest_files=["res://.godot/imported/kw_warte_besprechung.glb-d6e96e23ebc65f33d035be6bd9906396.scn"]
 
 [params]
 

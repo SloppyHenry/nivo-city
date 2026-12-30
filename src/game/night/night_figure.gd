@@ -24,12 +24,14 @@ var _leaving := false
 var _on_screen: VisibleOnScreenNotifier3D
 
 
-## Builds the body of [param p_person]; the same number always looks the same.
-func setup(p_person: int) -> void:
+## Builds the body of [param p_person]; the same number always looks the same, unless
+## [param profile] says how.
+func setup(p_person: int, profile: CitizenProfile = null) -> void:
 	person = p_person
-	var rng := RandomNumberGenerator.new()
-	rng.seed = p_person
-	var profile := CitizenProfileGenerator.generate(rng)
+	if profile == null:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = p_person
+		profile = CitizenProfileGenerator.generate(rng)
 	profile.accessory = CitizenProfile.Accessory.NONE
 	var body := V2CitizenBody.new()
 	add_child(body)

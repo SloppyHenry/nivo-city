@@ -4020,10 +4020,22 @@
       "sha256": "23f97d8c90e6985273e5841607fc67845dfcf24b03a5c80438adeb5d5caaf104",
       "source_package": "nivocity-kraftwerkmoebel"
     },
+    "innen/kraftwerk/kw_warte_akten.glb": {
+      "file": "kw_warte_akten.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "c3c6ebddaf62315d8a65f13d8b674316ffa2f3ea257d518e362c34e504d4af4f",
+      "source_package": "nivocity-blockwarte"
+    },
     "innen/kraftwerk/kw_warte_anzeige.glb": {
       "file": "kw_warte_anzeige.glb",
       "group": "innen/kraftwerk",
       "sha256": "afb4c14a4713ceef887342a43aa42d62365f42d1774694b3547bc15aa12d8c4b",
+      "source_package": "nivocity-blockwarte"
+    },
+    "innen/kraftwerk/kw_warte_besprechung.glb": {
+      "file": "kw_warte_besprechung.glb",
+      "group": "innen/kraftwerk",
+      "sha256": "33908f207cb5fccf72af01e3abd8441be64900d39d35a75c1c68c766d5348cff",
       "source_package": "nivocity-blockwarte"
     },
     "innen/kraftwerk/kw_warte_decke.glb": {
@@ -4036,12 +4048,6 @@
       "file": "kw_warte_kern.glb",
       "group": "innen/kraftwerk",
       "sha256": "5f3d590862a08bf13a65480d61d9e0f5b1b3dd3bd0a883ef6aecbed58606e564",
-      "source_package": "nivocity-blockwarte"
-    },
-    "innen/kraftwerk/kw_warte_pfeiler.glb": {
-      "file": "kw_warte_pfeiler.glb",
-      "group": "innen/kraftwerk",
-      "sha256": "5419e9fe5da30ca6020e5e685824615cf4561ec6299fa58c42c22e02361d3313",
       "source_package": "nivocity-blockwarte"
     },
     "innen/kraftwerk/kw_warte_pult_kreislauf.glb": {
