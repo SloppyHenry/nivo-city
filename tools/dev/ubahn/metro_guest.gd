@@ -92,6 +92,10 @@ func _note(train: Object) -> void:
 				await process_frame
 			else:
 				await RenderingServer.frame_post_draw
+		# Without a window there is no finished picture: `process_frame` comes before the nodes
+		# have run, a timer after them. Read in between, the figures are one step behind the train.
+		if DisplayServer.get_name() == "headless":
+			await create_timer(0.0).timeout
 		var car: Transform3D = train.cars[1]
 		var note := {"t": next, "train": train.index, "v": _speed(train)}
 		note["zug"] = [car.origin.x, car.origin.y, car.origin.z]
