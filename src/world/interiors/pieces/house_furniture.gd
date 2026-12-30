@@ -18,8 +18,7 @@ const REACH := 65.0
 ## Time per frame for putting up (ms), and how often the waiting cells are sorted anew (s).
 const BUDGET_USEC := 1500
 const SORT_EVERY := 0.3
-## Pieces loading at once.
-const LOADS := 6
+const LOADS := 6  # pieces loading at once
 ## Lights of the pieces; only those within [constant LIGHT_FADE] (m) are lit.
 const MAX_LIGHTS := 48
 const LIGHT_FADE := 9.0
@@ -195,6 +194,7 @@ func _put(g: Dictionary, piece: InteriorPiece) -> void:
 	var passable := PASSABLE.any(func(n: String) -> bool: return str(g["teil"]).begins_with(n))
 	if bodies and piece.is_solid() and not passable:
 		_solid(str(g["teil"]), piece, xfs)
+	ClockHands.hang(str(g["teil"]), xfs, self)
 	for xf: Transform3D in xfs if not dead else []:
 		_light(piece, xf, g)
 
