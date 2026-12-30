@@ -7,6 +7,8 @@ extends RefCounted
 ## with the everyday clips.
 
 const GLB := "res://assets/models/nivopixelv2/clips/nachtclips.glb"
+## Clips of people at work.
+const WORK_GLB := "res://assets/models/nivopixelv2/clips/arbeitsclips.glb"
 const PREFIX := "nacht_"
 
 static var _source: AnimationLibrary
@@ -46,12 +48,17 @@ static func ensure(ap: AnimationPlayer, clip: String) -> StringName:
 static func library() -> AnimationLibrary:
 	if _source != null:
 		return _source
-	var packed := load(GLB) as PackedScene
-	if packed == null:
-		return null
-	var scene := packed.instantiate()
-	var ap := scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if ap != null:
-		_source = ap.get_animation_library("")
-	scene.free()
+	for file: String in [GLB, WORK_GLB]:
+		var packed := load(file) as PackedScene
+		if packed == null:
+			continue
+		var scene := packed.instantiate()
+		var ap := scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if ap != null:
+			if _source == null:
+				_source = AnimationLibrary.new()
+			var clips := ap.get_animation_library("")
+			for clip: StringName in clips.get_animation_list():
+				_source.add_animation(clip, clips.get_animation(clip))
+		scene.free()
 	return _source

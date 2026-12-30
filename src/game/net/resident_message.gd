@@ -4,6 +4,7 @@ extends RefCounted
 ## `bewohner` (`bew:<id>`); the server answers with `bewohner_antwort` (name, what they are
 ## up to by their day plan, relationship) and the person becomes a contact. With `geschenk`
 ## (item id) one piece of the inventory is given to them and they like the player more.
+## Staff at work ([StaffDesk]) are `dienst:<building>#<number>` and answer in `sprache`.
 
 const BEWOHNER_ANSPRECHEN := "bewohner_ansprechen"
 const BEWOHNER_ANTWORT := "bewohner_antwort"
@@ -41,7 +42,7 @@ const FIELDS: Dictionary = {
 	},
 }
 const OPTIONAL: Dictionary = {
-	BEWOHNER_ANSPRECHEN: {"geschenk": GameMessage.Kind.TEXT},
+	BEWOHNER_ANSPRECHEN: {"geschenk": GameMessage.Kind.TEXT, "sprache": GameMessage.Kind.TEXT},
 	BEWOHNER_ANTWORT: {"anfrage_id": GameMessage.Kind.WHOLE, "wunsch": GameMessage.Kind.TEXT},
 	BEWOHNER_AUFTRAG:
 	{

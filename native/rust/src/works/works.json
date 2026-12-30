@@ -79,11 +79,11 @@
 	},
 	"ruine/ruine_kontrolle": {
 		"geraete": [
-			{"name": "leistung", "at": [-9.1, 4.0, -4.75], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Reaktor anfahren", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
-			{"name": "notabschaltung", "at": [-4.6, 4.0, -4.75], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Notabschaltung drücken", ""], "meldung": ["", "Der Knopf klemmt. Hier ist längst alles abgeschaltet"]},
-			{"name": "sirene", "at": [-10.1, 4.0, -2.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 5, "texte": ["Sirene auslösen", ""], "meldung": ["", "Die Sirene heult noch einmal auf, dann ist die Batterie leer"], "ton": "sirene", "tonort": [-9.25, 15.5, 5.0]},
-			{"name": "schranke", "at": [-10.1, 4.0, -6.9], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Werkstor öffnen", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
-			{"name": "durchsage", "at": [-4.6, 4.0, -6.85], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Durchsage machen", ""], "meldung": ["", "Aus dem Mikrofon kommt nur Rauschen"]}
+			{"name": "leistung", "at": [-9.233, 4.0, -4.452], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Reaktor anfahren", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "notabschaltung", "at": [-10.221, 4.0, -3.124], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Notabschaltung drücken", ""], "meldung": ["", "Der Knopf klemmt. Hier ist längst alles abgeschaltet"]},
+			{"name": "sirene", "at": [0.126, 4.0, -4.74], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 5, "texte": ["Sirene auslösen", ""], "meldung": ["", "Die Sirene heult noch einmal auf, dann ist die Batterie leer"], "ton": "sirene", "tonort": [-9.25, 15.5, 5.0]},
+			{"name": "schranke", "at": [-1.283, 4.0, -5.065], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Werkstor öffnen", ""], "meldung": ["", "Kein Strom, alles bleibt dunkel"]},
+			{"name": "durchsage", "at": [-5.557, 4.0, -5.43], "stellungen": [[0, 0, 0], [0, 0, 0]], "dauer_s": 1.5, "texte": ["Durchsage machen", ""], "meldung": ["", "Aus dem Mikrofon kommt nur Rauschen"]}
 		]
 	},
 	"ruine/ruine_halle": {
