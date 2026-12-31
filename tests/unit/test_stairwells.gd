@@ -77,6 +77,18 @@ func _below(bad: PackedStringArray, m: InteriorModel) -> PackedStringArray:
 	return out
 
 
+func test_the_wall_between_the_flights_is_plastered() -> void:
+	var cat := InteriorCatalog.load_file()
+	for key: String in ["stadtbauten/gruenderzeit", "altstadt/haus_fachwerk"]:
+		var scene := load(BuildingAssets.path(key)) as PackedScene
+		var m := InteriorModel.from_scene(key, scene, cat.entry(key))
+		var plaster := 0
+		for mesh: ArrayMesh in m.floor_data(0, false)["meshes"]:
+			for s: int in mesh.get_surface_count():
+				plaster += int(mesh.surface_get_material(s) == StairSpine.PLASTER)
+		assert_true(plaster > 0, key)
+
+
 ## The points of all flights of model [param key] (model local).
 func _flights(key: String) -> PackedVector3Array:
 	var out := PackedVector3Array()
