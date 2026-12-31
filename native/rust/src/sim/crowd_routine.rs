@@ -408,10 +408,7 @@ mod tests {
             sidewalk_y: 0.0,
         };
         let list = places(
-            &[
-                "irgendwo/kleines_wohnhaus".into(),
-                "irgendwo/eckladen".into(),
-            ],
+            &["haeuser/landhaus_holz".into(), "altstadt/haus_buch".into()],
             &[5.0, 0.0, 0.0, 0.0, 5.0, 100.0, 0.0, 0.0],
             &graph,
         );

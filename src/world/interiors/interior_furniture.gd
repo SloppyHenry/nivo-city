@@ -14,9 +14,9 @@ static var _scenes: Dictionary = {}
 
 
 ## Pieces {part, pos: Vector2, turns, size, height} for the shop rooms on the
-## ground floor of [rooms] (Blender x/y); empty without `moebel` in [entry].
+## ground floor of [rooms] (Blender x/y); empty without a shop in [entry].
 static func plan(rooms: Array, entry: Dictionary) -> Array:
-	var kind := str(entry.get("moebel", ""))
+	var kind := str(entry.get("geschaeft", ""))
 	if kind.is_empty() or not ClassDB.class_exists(NATIVE):
 		return []
 	var doors: Array = entry.get("tueren", [])
@@ -29,7 +29,7 @@ static func plan(rooms: Array, entry: Dictionary) -> Array:
 		var xs: Array = room["x"]
 		var ys: Array = room["y"]
 		var rect := Rect2(xs[0], -float(ys[1]), xs[1] - xs[0], ys[1] - ys[0])
-		out.append_array(furnish(rect, door_x, kind == "lokal"))
+		out.append_array(furnish(rect, door_x, kind == HouseKind.PUB))
 	return out
 
 

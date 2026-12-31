@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 ## and in a single-player save. The rules themselves are tested in Rust (`umzug_tests.rs`).
 
 const TOWER := "hochhaeuser/mt_wohn"
-const BLOCK := "hochhaeuser/mt_eck"
+const BLOCK := "hochhaeuser/mt_loft"
 const HOTEL := "hochhaeuser/hotel_neon"
 
 var _root_before: String = ""
@@ -105,7 +105,7 @@ func test_the_notice_comes_once_with_the_login() -> void:
 		return
 	var core := _reload(_core(_city({Vector2(100, 100): TOWER})))
 	HomeMove.run(core, _city({Vector2(300, 0): BLOCK}), null)
-	assert_true(core.record("anna").notice.contains("du wohnst jetzt im Haus „Mt Eck“"))
+	assert_true(core.record("anna").notice.contains("du wohnst jetzt im Haus „Mt Loft“"))
 	var lines := func(replies: Array[Dictionary]) -> int:
 		return (
 			replies.filter(func(m: Dictionary) -> bool: return m["typ"] == ChatMessage.CHAT).size()

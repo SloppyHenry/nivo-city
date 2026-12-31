@@ -467,31 +467,14 @@ pub fn traegt_kopfhoerer(m: &Musik, ort: &str) -> bool {
         && !ort.starts_with(RADIO)
 }
 
-#[derive(Deserialize)]
-struct Innenraum {
-    #[serde(default)]
-    art: String,
-    #[serde(default)]
-    moebel: String,
-}
-
-/// Interior kinds of the buildings (generated list, hand entries win).
-static INNENRAEUME: LazyLock<std::collections::HashMap<String, (String, String)>> =
-    LazyLock::new(|| {
-        let mut out = std::collections::HashMap::new();
-        for text in [
-            include_str!("../../../../resources/interiors/gebaeude.json"),
-            include_str!("../../../../resources/interiors/innenraeume.json"),
-        ] {
-            let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
-            for (key, e) in v.as_object().into_iter().flatten() {
-                if let Ok(i) = serde_json::from_value::<Innenraum>(e.clone()) {
-                    out.insert(key.clone(), (i.art, i.moebel));
-                }
-            }
-        }
-        out
-    });
+/// Kinds of the interiors that are no house of the city, or that say it themselves.
+static INNENRAEUME: LazyLock<std::collections::HashMap<String, String>> = LazyLock::new(|| {
+    let text = include_str!("../../../../resources/interiors/innenraeume.json");
+    let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
+    (v.as_object().into_iter().flatten())
+        .filter_map(|(key, e)| Some((key.clone(), e.get("art")?.as_str()?.to_string())))
+        .collect()
+});
 
 /// Power station, its ruin and wind turbines: machines are at work there, or nobody at all; no music.
 const WERKE: [&str; 3] = ["kraftwerk/", "ruine/", "arbeit/windkraftanlage"];
@@ -505,7 +488,7 @@ pub fn ort_sender(gebaeude: &str) -> Option<&'static str> {
     if WERKE.iter().any(|w| key.starts_with(w)) {
         return None;
     }
-    let (art, moebel) = INNENRAEUME.get(key)?;
+    let art = (INNENRAEUME.get(key).map(String::as_str)).or_else(|| crate::hausart::innen(key))?;
     let name = key.rsplit('/').next().unwrap_or("");
     if ["kino"].iter().any(|n| name.contains(n)) {
         return Some("kino");
@@ -513,10 +496,13 @@ pub fn ort_sender(gebaeude: &str) -> Option<&'static str> {
     if ["arcade", "spielhalle"].iter().any(|n| name.contains(n)) {
         return Some("pixelpark");
     }
-    match (art.as_str(), moebel.as_str()) {
-        ("lokal", _) | (_, "lokal") => Some("blaue_stunde"),
-        ("laden", _) | (_, "laden") => Some("nachtschicht"),
-        ("dienst", _) => Some("klavierbar"),
+    if name.contains("karaoke") {
+        return Some("blaue_stunde");
+    }
+    match art {
+        "lokal" => Some("blaue_stunde"),
+        "laden" => Some("nachtschicht"),
+        "dienst" => Some("klavierbar"),
         _ => None,
     }
 }

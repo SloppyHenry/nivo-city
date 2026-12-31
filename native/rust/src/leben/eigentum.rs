@@ -7,7 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::{Fehler, Leben};
-use crate::interior::nutzung;
+use crate::hausart;
 use crate::interior::wohnung::{self, Adresse};
 
 /// Most bought apartments per player.
@@ -78,7 +78,7 @@ fn lesbar(text: &str) -> Result<Adresse, Fehler> {
 /// Buys apartment `text` for its price; returns the price to book. `cash`: what may be paid.
 pub fn kaufen(leben: &mut Leben, text: &str, cash: i64, jetzt: i64) -> Result<i64, Fehler> {
     let a = lesbar(text)?;
-    if !nutzung::hat_wohnungen(&a.haus) {
+    if !hausart::hat_wohnungen(&a.haus) {
         return Err(Fehler::WohnungNichtZuVerkaufen);
     }
     let text = a.text();

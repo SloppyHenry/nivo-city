@@ -83,7 +83,7 @@ static ALL: LazyLock<Data> =
 
 /// The house `model` ("group/name"), if it has points of use.
 pub fn house(model: &str) -> Option<&'static House> {
-    ALL.haeuser.get(model)
+    ALL.haeuser.get(crate::hausart::ohne_ort(model))
 }
 
 pub fn models() -> impl Iterator<Item = &'static str> {

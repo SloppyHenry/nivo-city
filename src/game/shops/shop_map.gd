@@ -33,7 +33,7 @@ static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 		if door.is_empty():
 			continue
 		houses.append({"xf": b.transform, "modell": b.group + "/" + b.model})
-		models.append(b.group + "/" + b.model)
+		models.append(HouseKind.named(b))
 		var at: Vector3 = door["pos"]
 		var out: Vector2 = door["dir"]
 		data.append_array([at.x, at.z, out.x, out.y, float(door["width"])])

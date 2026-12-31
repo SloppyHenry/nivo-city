@@ -188,6 +188,47 @@ fn flats_only_where_there_are_floors() {
 }
 
 #[test]
+fn hotels_hospital_town_halls_and_broadway_have_no_flats() {
+    for id in [
+        "hochhaeuser/hotel_neon@10,-20",
+        "bahnhofsviertel/hotel_luna",
+        "bahnhofsviertel/motel",
+        "kulturmeile/rathaus_klein",
+        "oeffentlich/krankenhaus@1,2",
+        "wahrzeichen/rathaus",
+        "broadway/insel_trapez_l@0,0",
+        "stadtbauten/supermarkt",
+    ] {
+        assert!(!hat_wohnungen(id), "{id}");
+    }
+    for id in [
+        "hochhaeuser/mt_wohn@10,-20",
+        "altstadt/haus_erker",
+        "altstadt/haus_erker_wohnen",
+        "hochhaeuser/podium",
+        "wolkenkratzer/wk_glas@1,2",
+        "altstadt/no_longer_there",
+        "",
+    ] {
+        assert!(hat_wohnungen(id), "{id}");
+    }
+}
+
+/// Nobody loses a home: every model with flats on its floors is one of them, apart from the
+/// ones that only have rooms.
+#[test]
+fn every_model_with_counted_flats_has_flats() {
+    let zahlen = lesen(&projekt("resources/interiors/einheiten.json"));
+    let mit: Vec<&String> = (zahlen.as_object().unwrap().iter())
+        .filter(|(m, v)| art(m).is_some() && v.as_array().is_some_and(|a| !a.is_empty()))
+        .map(|(m, _)| m)
+        .collect();
+    assert!(mit.len() > 40);
+    let ohne: Vec<_> = mit.iter().filter(|m| !hat_wohnungen(m)).collect();
+    assert!(ohne.is_empty(), "{ohne:?}");
+}
+
+#[test]
 fn the_upright_sign_shows_its_motif_or_the_kind_of_business() {
     let buch = laden("altstadt/haus_buch", json!({})).seitlich.unwrap();
     assert_eq!((buch.motiv.as_str(), buch.de.as_str()), ("hoch_buch", ""));

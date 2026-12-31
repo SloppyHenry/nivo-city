@@ -4,6 +4,7 @@
 
 mod config;
 mod depth;
+mod lettering;
 mod letters;
 mod plan;
 mod shops;
@@ -19,7 +20,8 @@ mod tests;
 pub use config::Config;
 use depth::Tri;
 use godot::prelude::*;
-use plan::{House, Item, Model};
+use plan::{House, Item, Model, Pictures};
+use shops::Letter;
 use spots::{STRIDE, Spot};
 
 /// Collects the surfaces of one building model and finds its places for neon.
@@ -94,14 +96,17 @@ pub struct CityNeonNative;
 
 #[godot_api]
 impl CityNeonNative {
-    /// `config` and `motifs`: JSON texts (`Config`, list of `Motif`). Models by index with their
+    /// `config`: JSON text (`Config`); `motifs` and `letters` as in `ShopSignsNative.setup`. Models by index with their
     /// spots ([`NeonModelNative::spots`]) and footprints; houses by index of their model.
-    /// Result: per kind (tubes, signs, pools) transforms, colors, motifs and phases.
+    /// Result: per kind (tubes, signs, pools) transforms, colors, motifs and phases, and the
+    /// letters as in `ShopSignsNative.take`.
     #[func]
     #[allow(clippy::too_many_arguments)]
     fn plan(
         config: GString,
         motifs: GString,
+        letters: GString,
+        english: bool,
         models: PackedStringArray,
         spots: Array<PackedFloat32Array>,
         feet: Array<Rect2>,
@@ -118,6 +123,15 @@ impl CityNeonNative {
                 godot_error!("city neon: motifs: {e}");
                 Vec::new()
             });
+        let letters = serde_json::from_str(&letters.to_string()).unwrap_or_else(|e| {
+            godot_error!("city neon: letters: {e}");
+            letters::Letters::default()
+        });
+        let pictures = Pictures {
+            motifs,
+            letters,
+            english,
+        };
         let models: Vec<Model> = models
             .as_slice()
             .iter()
@@ -144,7 +158,7 @@ impl CityNeonNative {
                 area: area.to_string(),
             })
             .collect();
-        let p = plan::plan(&cfg, &motifs, &models, &houses);
+        let p = plan::plan(&cfg, &pictures, &models, &houses);
         let mut out = VarDictionary::new();
         for (name, items) in [
             ("tubes", &p.tubes),
@@ -153,6 +167,7 @@ impl CityNeonNative {
         ] {
             out.set(name, &lists(items));
         }
+        out.set("letters", &letter_list(&p.letters));
         out
     }
 }
@@ -202,5 +217,22 @@ fn lists(items: &[Item]) -> VarDictionary {
     out.set("colors", &colors);
     out.set("motifs", &motifs);
     out.set("phases", &phases);
+    out
+}
+
+/// Letters as lists: transforms, colors, places in the atlas.
+fn letter_list(letters: &[Letter]) -> VarDictionary {
+    let v = |a: [f32; 3]| Vector3::new(a[0], a[1], a[2]);
+    let transforms: Array<Transform3D> = (letters.iter())
+        .map(|l| Transform3D::new(Basis::from_cols(v(l.x), v(l.y), v(l.z)), v(l.at)))
+        .collect();
+    let colors: PackedInt32Array = letters.iter().map(|l| l.color as i32).collect();
+    let uvs: PackedColorArray = (letters.iter())
+        .map(|l| Color::from_rgba(l.uv[0], l.uv[1], l.uv[2], l.uv[3]))
+        .collect();
+    let mut out = VarDictionary::new();
+    out.set("transforms", &transforms);
+    out.set("colors", &colors);
+    out.set("uvs", &uvs);
     out
 }
