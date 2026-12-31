@@ -237,7 +237,8 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
 	_dug = ex.has(BuildingPlaces.WATER) or not InteriorCellar.rooms(ex).is_empty()
-	pieces = GuestPictures.hung(key, HarbourModels.furnished(key, HouseList.read(ex)))
+	pieces = StoreRefit.emptied(key, HouseList.read(ex))
+	pieces = GuestPictures.hung(key, HarbourModels.furnished(key, pieces))
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	room_meta = {

@@ -38,7 +38,8 @@ impl EinkaufNative {
             .map(|(k, r)| {
                 let eigen: Vec<&str> = r.plaene.iter().map(|p| p.art.as_str()).collect();
                 let v = json!({"raum": r.raum, "boden": r.boden, "tuer": r.tuer, "ganz": r.ganz,
-                    "eigen": eigen});
+                    "eigen": eigen, "neu": r.neu,
+                    "weitere": r.weitere.iter().map(|n| n.raum).collect::<Vec<_>>()});
                 (k.clone(), v)
             })
             .collect();
@@ -49,7 +50,7 @@ impl EinkaufNative {
     /// goods in `masse`; "" if one cannot walk through it.
     #[func]
     fn plan(model: GString, kind: GString) -> GString {
-        let Some(p) = art(&kind.to_string()).and_then(|a| plan::plan(&model.to_string(), a)) else {
+        let Some(p) = finden(&model, &kind) else {
             return GString::new();
         };
         let groessen: serde_json::Map<String, Value> = p
@@ -66,7 +67,7 @@ impl EinkaufNative {
     /// piece of a compartment is the first to go.
     #[func]
     fn pieces(model: GString, kind: GString) -> PackedFloat32Array {
-        let p = art(&kind.to_string()).and_then(|a| plan::plan(&model.to_string(), a));
+        let p = finden(&model, &kind);
         let faecher = p.map(|p| p.faecher).unwrap_or_default();
         let lagen = faecher.iter().flat_map(auslage::lagen);
         lagen
@@ -110,6 +111,9 @@ impl EinkaufNative {
         let Some(plan) = plan::plan(&model.to_string(), art) else {
             return false;
         };
+        if plan.faecher.is_empty() {
+            return false; // served at the counter
+        }
         self.laeden.insert(id, Laden::neu(plan, art));
         true
     }
@@ -228,6 +232,15 @@ impl EinkaufNative {
     fn view(&self, shop: GString) -> GString {
         let l = self.laeden.get(&shop.to_string());
         text(&l.map_or(json!({"fehlt": [], "kunden": {}}), Laden::ansicht))
+    }
+}
+
+/// The plan for a kind of shop, or for the business in the name of the house without one.
+fn finden(model: &GString, kind: &GString) -> Option<plan::Plan> {
+    let modell = model.to_string();
+    match art(&kind.to_string()) {
+        Some(a) => plan::plan(&modell, a),
+        None => plan::nach_wahl(&modell, None),
     }
 }
 

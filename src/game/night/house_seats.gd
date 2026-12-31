@@ -23,13 +23,18 @@ static var _squares_of: Dictionary[String, Dictionary] = {}
 var _kinds := PackedByteArray()
 
 
-## The stands of house [param key], shared by all houses of that model.
+## The stands of house [param key], shared by all houses of that model (and business, if its
+## shop follows the map).
 static func stands_of(key: String) -> Array:
 	if _stands_of.has(key):
 		return _stands_of[key]
 	var out: Array = []
 	var kept := StaffPlan.seats(key)
-	for s: Dictionary in BuildingPlaces.seats(key):
+	var model := key.get_slice("=", 0)
+	var fixed := BuildingPlaces.seats(model).filter(
+		func(s: Dictionary) -> bool: return not StoreRefit.holds(model, s["pos"])
+	)
+	for s: Dictionary in fixed + StoreRefit.seats(key):
 		if StaffPlan.holds(kept, s["pos"]):
 			continue
 		var turn := Basis(Vector3.UP, deg_to_rad(float(s["rot"])) + PI)

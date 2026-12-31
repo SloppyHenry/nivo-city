@@ -1,0 +1,132 @@
+extends Node
+## Sequence for [code]laden_wahl.gd[/code].
+
+const DIR := "user://laden_wahl/"
+const EYE := 1.75
+
+var _modes: PlayerModeSwitch = null
+var _game: InteriorGame = null
+var _cam: Camera3D = null
+var _model := "stadtbauten/gruenderzeit"
+
+
+func start(args: PackedStringArray) -> void:
+	var only: PackedStringArray = []
+	for a: String in args:
+		if a.begins_with("--nur="):
+			only = a.trim_prefix("--nur=").split(",")
+		if a.begins_with("--modell="):
+			_model = a.trim_prefix("--modell=")
+	if not await _boot():
+		print("LADEN WAHL: Welt nicht bereit")
+		return
+	await _wait(12.0)
+	_cam = Camera3D.new()
+	_cam.fov = 78.0
+	_cam.near = 0.05
+	get_tree().current_scene.add_child(_cam)
+	var refits := _refits()
+	var sites := {}
+	for i: int in _game.site_count():
+		var key := _game.streamer.site_key(i)
+		var house := InteriorGame.site_id(key, _game.streamer.site_transform(i))
+		var business := str(refits.get(house, "")).get_slice("=", 1)
+		if key == _model and not sites.has(business):
+			sites[business] = i
+	print("LADEN WAHL: %s" % [sites.keys()])
+	for business: String in sites:
+		if only.is_empty() or only.has(business):
+			await _visit(business, sites[business], args.has("--treppe"))
+	print("LADEN WAHL FERTIG")
+
+
+func _refits() -> Dictionary:
+	for n: Node in get_tree().current_scene.find_children("*", "ShopSpot", true, false):
+		return (n as ShopSpot).map.refits
+	return {}
+
+
+func _boot() -> bool:
+	for i: int in 6000:
+		await get_tree().process_frame
+		var w := get_tree().current_scene
+		if w == null or not w.has_node("InteriorGame") or WorldLoadScreen.is_active() or i < 300:
+			continue
+		_modes = w.get_node("PlayerModeSwitch") as PlayerModeSwitch
+		_game = w.get_node("InteriorGame") as InteriorGame
+		if _modes.avatar != null and _game.site_count() > 0:
+			return true
+		if i % 200 == 0:
+			_modes.put(Vector2(0, 0), 0.0, 1)
+	return false
+
+
+func _visit(business: String, site: int, stairs: bool) -> void:
+	var s := _game.streamer
+	var xf := s.site_transform(site)
+	var rooms := StoreRefit.areas(_model)
+	var ground := float(StoreRules.rooms()[_model]["boden"])
+	var door: Vector3 = StoreRules.door(_model)["pos"]
+	var front := xf * (door + Vector3(0, 0, -5.0))
+	_modes.put(Vector2(front.x, front.z), 0.0, 1)
+	await _wait(3.0)
+	await _until(func() -> bool: return s.room_of(site) != null)
+	await _wait(3.0)
+	await _shot(
+		xf, door + Vector3(1.2, EYE, -3.2), door + Vector3(0, 1.4, 1.0), business + "_aussen"
+	)
+	var r := rooms[0]
+	var mid := Vector3(r.get_center().x, ground + 0.1, r.get_center().y)
+	_modes.avatar.global_position = xf * Vector3(door.x, ground + 0.1, r.position.y + 0.6)
+	await _wait(4.0)
+	print("LADEN %s: Raum %s Ort %s" % [business, s.room_of(site) != null, _game.place])
+	var low := Vector3(r.position.x + 0.35, ground + EYE, r.position.y + 0.35)
+	var high := Vector3(r.end.x - 0.35, ground + EYE, r.end.y - 0.35)
+	var look := mid + Vector3(0, 0.9, 0)
+	await _shot(xf, Vector3(door.x, ground + EYE, r.position.y + 0.3), look, business + "_innen")
+	await _shot(xf, low, look, business + "_links")
+	await _shot(xf, high, look, business + "_hinten")
+	if stairs:
+		await _climb(xf, site)
+
+
+## The stairwell from every floor: up, down and to the outer wall.
+func _climb(xf: Transform3D, site: int) -> void:
+	var room := _game.streamer.room_of(site)
+	for r: Dictionary in room.model.rooms():
+		if str(r.get("typ", "")) != "treppenhaus" or int(r.get("etage", 0)) != 0:
+			continue
+		var x: Array = r["x"]
+		var y: Array = r["y"]
+		var at := Vector3((float(x[0]) + float(x[1])) * 0.5, 0, -(float(y[0]) + float(y[1])) * 0.5)
+		for floor_nr: int in room.floors():
+			var up := floor_nr * room.model.floor_height
+			_modes.avatar.global_position = xf * (at + Vector3(0, up + 0.6, 0))
+			await _wait(1.5)
+			var eye := at + Vector3(0, up + 0.3 + EYE, 0)
+			for look: Array in [["hoch", Vector3(0.4, 3, 0.6)], ["aus", Vector3(0, 0.2, 3)]]:
+				await _shot(
+					xf, eye, eye + (look[1] as Vector3), "treppe%d_%s" % [floor_nr, look[0]]
+				)
+		return
+
+
+func _shot(xf: Transform3D, from: Vector3, to: Vector3, label: String) -> void:
+	_cam.global_position = xf * from
+	_cam.look_at(xf * to)
+	_cam.make_current()
+	await _wait(1.0)
+	_cam.make_current()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().root.get_texture().get_image().save_png(DIR + label + ".png")
+
+
+func _until(done: Callable) -> void:
+	var t_end := Time.get_ticks_msec() + 15000
+	while not done.call() and Time.get_ticks_msec() < t_end:
+		await get_tree().process_frame
+
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout

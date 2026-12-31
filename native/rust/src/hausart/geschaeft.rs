@@ -31,6 +31,17 @@ pub fn mit_geschaeft(modell: &str, wunsch: &Wunsch) -> String {
     }
 }
 
+/// Id of the business in the house `modell` ("group/model" or "group/model=business").
+pub fn geschaeft_id(modell: &str) -> Option<&str> {
+    let standard = DATEI.laeden.get(ohne_ort(modell))?;
+    let eigen = modell.split_once('=').map(|(_, g)| g);
+    Some(
+        eigen
+            .filter(|g| geschaefte().contains_key(*g))
+            .unwrap_or(&standard.geschaeft),
+    )
+}
+
 /// Business in the house `modell` ("group/model" or "group/model=business"); `None` for all
 /// that is no shop.
 pub fn geschaeft(modell: &str) -> Option<&'static Geschaeft> {
