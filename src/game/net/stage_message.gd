@@ -24,6 +24,7 @@ const ANSWERS: Array[String] = [
 	ParkingMessage.PARKEN_STAND,
 	ParkingMessage.PARKEN_UMGESETZT,
 	WorksMessage.WERK_STAND,
+	RideMessage.FAHRT_STAND,
 	MetroMessage.UBAHN_STAND,
 	BoatMessage.LIST,
 ]

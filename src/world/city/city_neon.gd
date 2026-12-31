@@ -3,8 +3,8 @@ extends Node3D
 ## Neon added to the finished houses: tubes along roof edges, signs, letters on roofs, billboards
 ## and their light on the ground. Which house gets what is decided in Rust (`CityNeonNative`)
 ## from the shape of the models and `resources/config/city_neon.json`; nothing is part of the
-## house models. The signs come from one atlas (`city_neon_signs.json`). The signs of the shops
-## follow from their business: [ShopSigns].
+## house models. The signs come from one atlas (`city_neon_signs.json`) or are lettering; what
+## they show follows from the house ([HouseKind]). The signs of the shops: [ShopSigns].
 
 const NATIVE := &"CityNeonNative"
 const CONFIG := "res://resources/config/city_neon.json"
@@ -107,10 +107,12 @@ static func build(houses: Array[GlbPlacement], config: String = "") -> CityNeon:
 	var node := CityNeon.new()
 	node.name = "CityNeon"
 	var text := config if not config.is_empty() else FileAccess.get_file_as_string(CONFIG)
-	node._fill(_plan(houses, text))
+	var plan := _plan(houses, text)
+	node._fill(plan)
 	node.shops = ShopSigns.create(node._alive[1], _material(POOL_SHADER))
 	if node.shops != null:
 		node.add_child(node.shops)
+		node.shops.write(node, plan["letters"])
 		node.shops.sync(houses)
 	return node
 
@@ -136,8 +138,10 @@ static func _plan(houses: Array[GlbPlacement], config: String) -> Dictionary:
 		places.append(p.transform)
 		areas.append(p.area_name)
 	var motifs := FileAccess.get_file_as_string(SIGNS)
+	var letters := FileAccess.get_file_as_string(ShopSigns.LETTERS)
+	var english := AssetLanguage.active() == "en"
 	return ClassDB.class_call_static(
-		NATIVE, &"plan", config, motifs, models, spots, feet, of, places, areas
+		NATIVE, &"plan", config, motifs, letters, english, models, spots, feet, of, places, areas
 	)
 
 
@@ -217,10 +221,11 @@ func _lights(items: Dictionary, palette: Array[Color]) -> void:
 	var motifs: PackedInt32Array = items["motifs"]
 	for i: int in motifs.size():
 		var kind: String = _motifs()[motifs[i]]["kind"]
-		if kind != "band" and kind != "blade":
+		if kind == "roof" or kind == "board":
 			continue
 		var t: Transform3D = items["transforms"][i]
-		var out := t.basis.z.normalized() if kind == "band" else Vector3.ZERO
+		var flat := t.basis.x.length() > t.basis.y.length()
+		var out := t.basis.z.normalized() if flat else Vector3.ZERO
 		var foot := t.origin.y - t.basis.y.length() * 0.5 - LIGHT_DOWN
 		var at := Vector3(t.origin.x, foot, t.origin.z) + out * LIGHT_OUT
 		light_points.append(at)

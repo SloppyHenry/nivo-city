@@ -3,7 +3,11 @@
 
 use super::config::{Config, Level, Motif};
 use super::depth::Side;
+use super::lettering;
+use super::letters::Letters;
+use super::shops::{BLANK, Letter};
 use super::spots::{Kind, Spot};
+use crate::hausart;
 use std::collections::HashMap;
 
 type V = [f32; 3];
@@ -19,6 +23,8 @@ const PANEL: f32 = 0.2;
 const GAP: f32 = 0.15;
 const BAND_HIGH: [f32; 2] = [0.55, 1.1];
 const BLADE_WIDE: [f32; 2] = [0.8, 1.7];
+/// Longest text down a sign across the wall where a picture fits as well (characters).
+const COLUMN_LONG: usize = 9;
 const ROOF_HIGH: [f32; 2] = [1.2, 3.5];
 const BOARD_WIDE: [f32; 2] = [3.2, 9.0];
 /// Width of one shop (m); a longer strip gets several signs.
@@ -53,6 +59,15 @@ pub struct Plan {
     pub tubes: Vec<Item>,
     pub signs: Vec<Item>,
     pub pools: Vec<Item>,
+    /// Lettering on the blank panels among the signs.
+    pub letters: Vec<Letter>,
+}
+
+/// What signs can show: the pictures of the atlas and letters, in the language of the game.
+pub struct Pictures {
+    pub motifs: Vec<Motif>,
+    pub letters: Letters,
+    pub english: bool,
 }
 
 pub struct Model {
@@ -185,7 +200,7 @@ impl Town<'_> {
     }
 }
 
-pub fn plan(cfg: &Config, motifs: &[Motif], models: &[Model], houses: &[House]) -> Plan {
+pub fn plan(cfg: &Config, pictures: &Pictures, models: &[Model], houses: &[House]) -> Plan {
     let mut town = Town {
         models,
         houses,
@@ -200,10 +215,13 @@ pub fn plan(cfg: &Config, motifs: &[Motif], models: &[Model], houses: &[House]) 
     }
     let mut out = Plan::default();
     for i in 0..houses.len() {
-        one(cfg, motifs, &town, i, &mut out);
+        one(cfg, pictures, &town, i, &mut out);
     }
     out
 }
+
+/// A picture, or the blank panel with a text.
+type Content = (usize, Option<&'static str>);
 
 /// A house while it is being dressed.
 struct Work<'a> {
@@ -212,6 +230,8 @@ struct Work<'a> {
     dice: Dice,
     main: usize,
     accent: usize,
+    /// What the signs of the house show already.
+    shown: Vec<Content>,
 }
 
 impl Work<'_> {
@@ -230,6 +250,39 @@ impl Work<'_> {
         (!fit.is_empty()).then(|| fit[self.dice.pick(fit.len())])
     }
 
+    /// What the next sign on a special building shows; nothing twice while there is a choice.
+    fn content(&mut self, p: &Pictures, upright: bool) -> Option<Content> {
+        let fit = hausart::schilder(&self.model.key)?;
+        let find = |name: &str| p.motifs.iter().position(|m| m.name == name);
+        let names = if upright { &fit.seitlich } else { &fit.vorne };
+        let mut all: Vec<Content> = (names.iter().filter_map(|n| find(n)))
+            .map(|m| (m, None))
+            .collect();
+        let most = if upright && !all.is_empty() {
+            COLUMN_LONG
+        } else {
+            usize::MAX
+        };
+        if let Some(blank) = find(BLANK) {
+            let texts = (fit.texte.iter()).map(|t| if p.english { &t.en } else { &t.de });
+            all.extend(
+                texts
+                    .filter(|t| t.chars().count() <= most)
+                    .map(|t| (blank, Some(t.as_str()))),
+            );
+        }
+        let new: Vec<Content> = (all.iter().copied())
+            .filter(|c| !self.shown.contains(c))
+            .collect();
+        let from = if new.is_empty() { all } else { new };
+        if from.is_empty() {
+            return None;
+        }
+        let content = from[self.dice.pick(from.len())];
+        self.shown.push(content);
+        Some(content)
+    }
+
     /// Flat sign on a wall that reads from outside: middle `q`, width and height.
     fn flat(&self, side: Side, q: V, size: [f32; 2], color: usize, motif: usize) -> Item {
         let (at, _, out) = self.wall(side, q);
@@ -246,7 +299,7 @@ impl Work<'_> {
     }
 }
 
-fn one(cfg: &Config, motifs: &[Motif], town: &Town, i: usize, out: &mut Plan) {
+fn one(cfg: &Config, pictures: &Pictures, town: &Town, i: usize, out: &mut Plan) {
     let house = &town.houses[i];
     let model = &town.models[house.model];
     let level = cfg.level(&model.key);
@@ -264,10 +317,11 @@ fn one(cfg: &Config, motifs: &[Motif], town: &Town, i: usize, out: &mut Plan) {
         dice,
         main: colors[main],
         accent: colors[accent],
+        shown: Vec::new(),
     };
     tubes(&mut w, &level, share, out);
-    signs(&mut w, &level, share, motifs, out);
-    boards(&mut w, &level, share, motifs, town, i, out);
+    signs(&mut w, &level, share, pictures, out);
+    boards(&mut w, &level, share, &pictures.motifs, town, i, out);
 }
 
 /// Rings along the roof edges and upright tubes at the corners of the front.
@@ -344,7 +398,7 @@ fn tubes(w: &mut Work, level: &Level, share: f32, out: &mut Plan) {
 }
 
 /// Upright signs in front of the house, signs above the ground floor, each with a light pool.
-fn signs(w: &mut Work, level: &Level, share: f32, motifs: &[Motif], out: &mut Plan) {
+fn signs(w: &mut Work, level: &Level, share: f32, pictures: &Pictures, out: &mut Plan) {
     let count = [
         w.dice.count(level.blade * share),
         w.dice.count(level.band * share),
@@ -352,9 +406,10 @@ fn signs(w: &mut Work, level: &Level, share: f32, motifs: &[Motif], out: &mut Pl
     let mut blades = of(w.model, Kind::Blade);
     for n in 0..count[0].min(blades.len()) {
         let s = blades.swap_remove(w.dice.pick(blades.len()));
-        if let Some(motif) = w.motif(motifs, "blade") {
+        if let Some((motif, text)) = w.content(pictures, true) {
             let color = if n % 2 == 0 { w.accent } else { w.main };
             blade(w, &s, motif, color, out);
+            write(pictures, text, true, out);
         }
     }
     // A long strip holds several shops.
@@ -369,10 +424,19 @@ fn signs(w: &mut Work, level: &Level, share: f32, motifs: &[Motif], out: &mut Pl
     }
     for n in 0..count[1].min(shops.len()) {
         let s = shops.swap_remove(w.dice.pick(shops.len()));
-        if let Some(motif) = w.motif(motifs, "band") {
+        if let Some((motif, text)) = w.content(pictures, false) {
             let color = if n % 2 == 0 { w.main } else { w.accent };
             band(w, &s, motif, color, out);
+            write(pictures, text, false, out);
         }
+    }
+}
+
+/// Puts `text` on the sign hung last.
+fn write(pictures: &Pictures, text: Option<&str>, upright: bool, out: &mut Plan) {
+    if let (Some(text), Some(sign)) = (text, out.signs.last()) {
+        let letters = lettering::write(&pictures.letters, sign, upright, text);
+        out.letters.extend(letters);
     }
 }
 

@@ -22,6 +22,7 @@ static func of(type: String) -> Dictionary:
 		StageMessage.FIELDS,
 		ParkingMessage.FIELDS,
 		WorksMessage.FIELDS,
+		RideMessage.FIELDS,
 		CinemaMessage.FIELDS,
 		MetroMessage.FIELDS,
 	]:

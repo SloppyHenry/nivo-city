@@ -70,8 +70,7 @@
    "job": "break",
    "dress": "blue",
    "round": [
-    {"clip": "kaffee_trinken-loop", "at": [7.6, 0, 2.9], "to": [6.8, 2.3], "s": 50},
-    {"clip": "reden-loop", "at": [7.6, 0, 2.9], "to": [6.8, 2.3], "s": 20}
+    {"clip": "sitzen-loop", "at": [7.65, 0.512, -4.155], "to": [7.65, -4.75], "s": 60, "seat": true}
    ],
    "alarm_clip": "warten-loop"
   },
@@ -79,8 +78,7 @@
    "job": "break",
    "dress": "white",
    "round": [
-    {"clip": "reden-loop", "at": [6.6, 0, 2.3], "to": [7.5, 2.9], "s": 30},
-    {"clip": "kaffee_trinken-loop", "at": [6.6, 0, 2.3], "to": [7.5, 2.9], "s": 25}
+    {"clip": "sitzen-loop", "at": [8.35, 0.512, -5.345], "to": [8.35, -4.75], "s": 60, "seat": true}
    ],
    "alarm_clip": "warten-loop"
   },
@@ -88,9 +86,9 @@
    "job": "cook",
    "dress": "cook",
    "round": [
-    {"clip": "tippen-loop", "at": [4.95, 0, 4.4], "to": [4.1, 4.4], "s": 26},
-    {"clip": "tippen-loop", "at": [4.95, 0, 5.6], "to": [4.1, 5.6], "s": 26},
-    {"clip": "warten-loop", "at": [4.95, 0, 3.7], "to": [7, 3.7], "s": 10}
+    {"clip": "tippen-loop", "at": [5.75, 0, -2.08], "to": [5.75, -2.95], "s": 26},
+    {"clip": "tippen-loop", "at": [7.5, 0, -2.08], "to": [7.5, -2.95], "s": 26},
+    {"clip": "warten-loop", "at": [6.6, 0, -2.08], "to": [6.6, -4], "s": 10}
    ],
    "alarm_clip": "reden-loop"
   },

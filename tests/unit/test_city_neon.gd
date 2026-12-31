@@ -35,6 +35,8 @@ func _plan(config: String, count: int) -> Dictionary:
 		&"plan",
 		config,
 		FileAccess.get_file_as_string(CityNeon.SIGNS),
+		FileAccess.get_file_as_string(ShopSigns.LETTERS),
+		false,
 		PackedStringArray(["haeuser/block"]),
 		spots,
 		feet,

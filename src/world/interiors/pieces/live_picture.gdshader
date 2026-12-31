@@ -277,6 +277,46 @@ vec3 machine(vec3 tone, vec2 p, float soft) {
 	return mix(tone, GREEN, disc(p, vec2(436.0, 66.0), 13.0, soft) * (0.35 + 0.65 * step(0.4, fract(TIME * 0.8 + v_seed))));
 }
 
+// Flow picture of the works: pulses run along the printed pipes and wires, the turbine shimmers,
+// the windows of the town change.
+vec3 flow(vec3 tone, vec2 p) {
+	// From and to of each piece of pipe, in the direction of the flow; the last ones are wires.
+	const int PIPES = 20;
+	const int WIRES = 14;
+	const vec4 WAYS[PIPES] = vec4[](vec4(366.0, 208.0, 651.0, 208.0), vec4(651.0, 340.0, 519.0, 340.0), vec4(519.0, 340.0, 519.0, 311.0), vec4(519.0, 311.0, 366.0, 311.0), vec4(684.0, 121.0, 684.0, 69.0), vec4(684.0, 69.0, 962.0, 69.0), vec4(962.0, 69.0, 962.0, 172.0), vec4(1134.0, 417.0, 684.0, 417.0), vec4(684.0, 417.0, 684.0, 388.0), vec4(1459.0, 373.0, 1719.0, 373.0), vec4(1719.0, 373.0, 1719.0, 300.0), vec4(1719.0, 300.0, 1891.0, 300.0), vec4(1810.0, 453.0, 1459.0, 453.0), vec4(1459.0, 453.0, 1459.0, 424.0), vec4(1635.0, 190.0, 1712.0, 190.0), vec4(1712.0, 190.0, 1712.0, 48.0), vec4(1712.0, 48.0, 2147.0, 48.0), vec4(2147.0, 48.0, 2147.0, 150.0), vec4(2147.0, 150.0, 2213.0, 150.0), vec4(2213.0, 150.0, 2480.0, 172.0));
+	const float STARTS[PIPES] = float[](0.0, 0.0, 132.0, 161.0, 0.0, 51.0, 329.0, 0.0, 450.0, 0.0, 260.0, 333.0, 0.0, 351.0, 0.0, 77.0, 219.0, 655.0, 757.0, 823.0);
+	float bright = smoothstep(0.12, 0.35, max(tone.r, max(tone.g, tone.b)));
+	float shine = 0.0;
+	float pipe = 0.0;
+	for (int i = 0; i < PIPES; i++) {
+		vec2 way = WAYS[i].zw - WAYS[i].xy;
+		float far = length(way);
+		float at = clamp(dot(p - WAYS[i].xy, way) / (far * far), 0.0, 1.0);
+		if (distance(p, WAYS[i].xy + way * at) < 15.0) {
+			pipe = 1.0;
+			bool wire = i >= WIRES;
+			float run = (STARTS[i] + at * far) / (wire ? 190.0 : 110.0) - TIME * (wire ? 2.2 : 0.9);
+			shine = max(shine, smoothstep(0.55, 0.95, abs(fract(run) - 0.5) * 2.0));
+		}
+	}
+	float runs = smoothstep(0.02, 0.15, power);
+	tone *= mix(1.0, mix(0.45, 1.9, shine), bright * runs * pipe);
+	// Blades of the turbine, one after the other
+	float blades = box(p, vec2(945.0, 100.0), vec2(330.0, 245.0), 2.0) * bright;
+	tone *= 1.0 + 0.6 * runs * blades * smoothstep(0.6, 1.0, sin(p.x * 0.019 - TIME * 5.0));
+	// Lights of the generator and of the town
+	vec2 lamp = floor(vec2((p.x - 1475.0) / 45.0, 0.0));
+	if (lamp.x >= 0.0 && lamp.x < 3.0 && abs(p.y - 221.0) < 20.0) {
+		float glow = 0.55 + 0.75 * runs * step(0.4, fract(TIME * 0.7 - lamp.x * 0.33));
+		tone *= mix(1.0, glow, smoothstep(0.25, 0.5, tone.r));
+	}
+	vec2 window = floor((p - vec2(2399.0, 316.0)) / vec2(35.5, 28.0));
+	if (window.x >= 0.0 && window.y >= 0.0 && turning(window, 7.0) > 0.7) {
+		tone = mix(tone, DIM, smoothstep(0.3, 0.4, tone.r));
+	}
+	return tone;
+}
+
 void fragment() {
 	vec2 p = UV * canvas;
 	float soft = clamp(length(fwidth(p)) * 0.5, 0.5, 40.0);
@@ -302,6 +342,8 @@ void fragment() {
 		tone = cabinet(tone, p, soft);
 	} else if (kind == 10) {
 		tone = machine(tone, p, soft);
+	} else if (kind == 11) {
+		tone = flow(tone, p);
 	}
 	ALBEDO = tone;
 	// The door of a cabinet is painted metal: only its screen and lamps shine.

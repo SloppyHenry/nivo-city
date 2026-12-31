@@ -48,7 +48,8 @@ pub struct Motif {
     pub name: String,
     /// "band", "blade", "roof", "board" or "panel" (dark, behind lettering).
     pub kind: String,
-    /// Building groups or models it fits; empty = everywhere.
+    /// Roof letters and billboards: building groups or models it fits; empty = everywhere. The
+    /// signs on the walls follow from what the house is ([`crate::hausart`]).
     pub houses: Vec<String>,
 }
 

@@ -51,6 +51,26 @@ func test_the_top_is_solid_and_takes_a_figure_along() -> void:
 	assert_false(WindTurbine.ABOARD.has_point(Vector3(4.0, 79.0, 0.0)), "nicht daneben")
 
 
+## Rain and snow stay out while somebody is inside; the lid itself is never seen.
+func test_the_nacelle_has_a_lid_against_rain() -> void:
+	var holder := Node3D.new()
+	var p := GlbPlacement.new()
+	p.group = "arbeit"
+	p.model = "windkraftanlage"
+	WindTurbine.hang(holder, [p] as Array[GlbPlacement])
+	var lids := holder.find_children("Wetterdach", "MeshInstance3D", true, false)
+	assert_eq(lids.size(), 1, "ein Wetterdach")
+	var lid := lids[0] as MeshInstance3D
+	assert_eq(lid.layers, 1 << (SnowShelter.PASS_LAYER - 1), "nur für die Wetterkarte")
+	assert_false(lid.visible, "aus, solange niemand drin ist")
+	var box := AABB(WindTurbine.LID_AT - WindTurbine.LID * 0.5, WindTurbine.LID)
+	var room := WindTurbine.ABOARD
+	assert_true(box.position.x < room.position.x and box.end.x > room.end.x, "breit genug")
+	assert_true(box.position.z < room.position.z and box.end.z > room.end.z, "lang genug")
+	assert_true(box.position.y > WindTurbine.ROOF + SnowShelter.ROOM_LIFT, "über der Decke")
+	holder.free()
+
+
 ## The cabinet shows what the levers and the display say.
 func test_cabinet_follows_the_turbine() -> void:
 	var foot := Node3D.new()

@@ -35,11 +35,15 @@ static func keys_of(quarter: String) -> Array[String]:
 
 
 ## Models that filling a block or strip may draw: [method keys_of] without the pubs, bars and
-## clubs, which need a terrace, a corner or the bank and are placed by hand ([NightlifeModels]).
+## clubs, which need a terrace, a corner or the bank and are placed by hand ([NightlifeModels]),
+## and without the rides ([RideModel]).
 static func fill_keys(quarter: String) -> Array[String]:
-	return keys_of(quarter).filter(
-		func(k: String) -> bool: return not NightlifeModels.TERRACE_M.has(k)
-	)
+	return keys_of(quarter).filter(func(k: String) -> bool: return not by_hand(k))
+
+
+## Whether [param key] is only placed by hand, never drawn to fill something.
+static func by_hand(key: String) -> bool:
+	return NightlifeModels.TERRACE_M.has(key) or key.begins_with(RideModel.GROUP)
 
 
 ## Model → Rect2 (footprint) for [keys].

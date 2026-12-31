@@ -1,31 +1,14 @@
-//! Venues of the night: which models are bars and clubs (by the words in their names, so new
-//! houses of these kinds work at once), when they are open, where people stand in front of
-//! them, and the queue at a club.
+//! Venues of the night: which houses are bars and clubs (`hausart`), when they are open, where
+//! people stand in front of them, and the queue at a club.
 
 use super::crowd::Crowd;
 use super::crowd_places::{Kind, Place, Places};
 use super::crowd_visits::{Phase, Stage, Visit};
 use super::nightlife;
+use crate::hausart::{self, Ziel};
 
-/// Model groups whose names may contain such words without being a house.
-const NO_VENUES: [&str; 5] = [
-    "dachbausatz",
-    "innen",
-    "fahrzeuge",
-    "menschen",
-    "strassenkehren",
-];
-const CLUBS: [&str; 5] = ["club", "disco", "disko", "party", "livemusik"];
-const BARS: [&str; 8] = [
-    "kneipe",
-    "shisha",
-    "lounge",
-    "karaoke",
-    "taverne",
-    "brauhaus",
-    "biergarten",
-    "irish_pub",
-];
+/// The one venue that is no house.
+const BOAT: &str = "partyschiff/partyschiff";
 
 /// Groups in front of a venue stand this far (m) beside the door; the second one of a club
 /// further on, since the queue takes the other side.
@@ -41,20 +24,12 @@ const LINE_OUT: f32 = 0.35;
 pub const LINE_MAX: usize = 6;
 pub const DOORMAN: f32 = 2.0;
 
-/// Kind of the venue `model` ("group/name" or just the name), if it is one.
+/// Kind of the venue in house `model`, if there is one.
 pub fn classify(model: &str) -> Option<Kind> {
-    let (group, name) = model.rsplit_once('/').unwrap_or(("", model));
-    if NO_VENUES.contains(&group) {
-        return None;
-    }
-    let has = |words: &[&str]| words.iter().any(|w| name.contains(w));
-    let word = |w: &str| name.split('_').any(|part| part == w);
-    if has(&CLUBS) {
-        Some(Kind::Club)
-    } else if has(&BARS) || word("pub") || name.split('_').any(|part| part.ends_with("bar")) {
-        Some(Kind::Bar)
-    } else {
-        None
+    match hausart::geschaeft(model).map(|g| g.ziel) {
+        Some(Ziel::Bar) => Some(Kind::Bar),
+        Some(Ziel::Club) => Some(Kind::Club),
+        _ => (model == BOAT).then_some(Kind::Club),
     }
 }
 
@@ -232,22 +207,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn venues_are_found_by_their_words() {
+    fn venues_are_found_by_their_business() {
         for bar in [
             "altstadt/haus_bar",
+            "altstadt/haus_hoch=bar",
+            "koreatown/noraebang",
             "vergnuegen/cocktailbar",
-            "nachtleben/kneipe_schmal",
+            "nachtleben/kneipe_ecke",
             "nachtleben/strandbar",
             "nachtleben/shisha_lounge",
-            "nachtleben/pub_gross",
+            "nachtleben/irish_pub",
         ] {
             assert_eq!(classify(bar), Some(Kind::Bar), "{bar}");
         }
         for club in [
             "vergnuegen/nachtclub",
             "kulturmeile/jazzclub",
-            "nachtleben/disco",
-            "nachtleben/partyschiff",
+            "nachtleben/grossraumdisco",
+            BOAT,
         ] {
             assert_eq!(classify(club), Some(Kind::Club), "{club}");
         }
@@ -255,7 +232,8 @@ mod tests {
             "dachbausatz/neonfahne_bar",
             "innen/barhocker",
             "aemter/republik",
-            "haeuser/barbier",
+            "altstadt/haus_bar_wohnen",
+            "altstadt/haus_hoch",
             "haeuser/stadthaus_laden",
         ] {
             assert_eq!(classify(other), None, "{other}");

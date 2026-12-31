@@ -10,7 +10,7 @@
 //! Nothing else is ever deleted: without a fitting house the entry stays as it is and the log
 //! says so.
 //!
-//! Homes in a house that holds no apartments any more (`interior/nutzung.rs`: hotels, the
+//! Homes in a house that holds no apartments any more (`hausart`: hotels, the
 //! hospital, ...) move the same way, although the house itself still stands.
 //!
 //! A world whose ids are all known comes back unchanged, so a second load does nothing.
@@ -25,8 +25,8 @@ use super::einpassen;
 use super::einrichtung::Wohnungen;
 use super::wohnen::{self, Haus};
 use super::{Leben, wohnung_raum};
+use crate::hausart;
 use crate::hausart::standort::stamm;
-use crate::interior::nutzung;
 use crate::interior::wohnung::{self, Adresse, Stil};
 
 /// A house of the same model this close to the old place is the same house, only moved (m).
@@ -50,7 +50,7 @@ pub struct Gebaeude {
 impl Gebaeude {
     /// Whether `a` names a unit of this building.
     fn gibt_es(&self, a: &Adresse) -> bool {
-        nutzung::hat_wohnungen(&self.id) && gibt_es(&self.zaehlung, a)
+        hausart::hat_wohnungen(&self.id) && gibt_es(&self.zaehlung, a)
     }
 }
 
@@ -294,7 +294,7 @@ fn gibt_es(zaehlung: &[i64], a: &Adresse) -> bool {
 fn einheit(g: &Gebaeude, alt: &Adresse, frei: &dyn Fn(&str) -> bool) -> Option<Adresse> {
     let neu = |stock: i64, nr: i64| wohnung::adresse(&format!("{}#{stock}.{nr}", g.id));
     let alle: Vec<Adresse> = match g.zaehlung.as_slice() {
-        _ if !nutzung::hat_wohnungen(&g.id) => Vec::new(),
+        _ if !hausart::hat_wohnungen(&g.id) => Vec::new(),
         [n @ ..=-1] if alt.ganz() => neu(0, -n).into_iter().collect(),
         [] | [..=-1] => Vec::new(),
         _ if alt.ganz() => Vec::new(),
@@ -357,7 +357,7 @@ fn gekaufte(
         let Some(ziel) = ziel else {
             // The house stands, only this apartment is gone for good.
             let umgebaut = (kennung.get(gleich.as_str()))
-                .is_some_and(|g| !g.zaehlung.is_empty() && nutzung::hat_wohnungen(&g.id));
+                .is_some_and(|g| !g.zaehlung.is_empty() && hausart::hat_wohnungen(&g.id));
             let leben = &mut spieler.get_mut(&id).expect("known player").leben;
             if let Some(a) = umgebaut
                 .then(|| abloesung::abloesen(leben, w, &id, &von, jetzt))

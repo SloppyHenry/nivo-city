@@ -8,8 +8,10 @@
 
 mod aenderung;
 mod auswahl;
+mod geschaeft;
 mod lage;
 mod node;
+mod sonderbau;
 pub mod standort;
 #[cfg(test)]
 mod standort_tests;
@@ -17,11 +19,14 @@ mod standort_tests;
 mod tests;
 mod wunsch;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
+pub use geschaeft::{Ziel, geschaeft, mit_geschaeft};
+pub use sonderbau::schilder;
 pub use wunsch::{Wunsch, pruefen};
 
 /// Key of the changes in a placed building of `karte.json`.
@@ -47,6 +52,9 @@ pub struct Geschaeft {
     pub en: String,
     /// Shop kind in `leben/geschaefte.json` whose goods are sold; "" = none yet.
     pub waren: String,
+    /// What people on the street come here for.
+    #[serde(default)]
+    pub ziel: Ziel,
     /// Fitting motif above the door and for the sign across the wall; "" = lettering only.
     pub vorne: String,
     pub seitlich: String,
@@ -95,6 +103,10 @@ struct Datei {
     laeden: BTreeMap<String, Standard>,
     wohnhaeuser: Vec<String>,
     sonderbauten: Vec<String>,
+    /// Towers of [`Art::Sonderbau`] with flats on their floors; all others have rooms only.
+    sonderbauten_mit_wohnungen: Vec<String>,
+    /// Purpose of special buildings to the signs that fit it.
+    sonderbau_schilder: BTreeMap<String, sonderbau::Schilder>,
     #[cfg_attr(not(test), allow(dead_code))]
     keine_haeuser: Vec<String>,
     #[cfg_attr(not(test), allow(dead_code))]
@@ -177,11 +189,47 @@ pub fn reklame_erlaubt(modell: &str) -> bool {
     art(modell) != Some(Art::Wohnhaus)
 }
 
+/// Whether people can rent, buy or live in flats of `modell`: in homes, in shops with floors for
+/// them and in a few towers. Hotels, wards and offices have numbered rooms, but no flats. In a
+/// model this version does not know the homes of old saves stay.
+pub fn hat_wohnungen(modell: &str) -> bool {
+    let modell = ohne_ort(modell);
+    match art(modell) {
+        Some(Art::Wohnhaus) => true,
+        Some(Art::Laden) => (DATEI.laeden.get(modell)).is_some_and(|s| s.wohnungen.is_some()),
+        Some(Art::Sonderbau) => (DATEI.sonderbauten_mit_wohnungen.iter()).any(|m| m == modell),
+        None => true,
+    }
+}
+
+/// Models with a counted storey of flats, or that are one home as a whole.
+static BEWOHNT: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    let text = include_str!("../../../../resources/interiors/einheiten.json");
+    let alle: BTreeMap<String, Value> = serde_json::from_str(text).unwrap_or_default();
+    let hat = |v: &Value| v.as_array().is_some_and(|a| !a.is_empty());
+    (alle.into_iter().filter(|(_, v)| hat(v)))
+        .map(|(m, _)| m)
+        .collect()
+});
+
+/// What the inside of house `modell` is like, for its lift and its music: `laden` or `lokal`
+/// (guests sit there), `wohnhaus` where stairs lead to flats, `dienst` for all other houses.
+pub fn innen(modell: &str) -> Option<&'static str> {
+    Some(match art(modell)? {
+        Art::Wohnhaus => "wohnhaus",
+        Art::Sonderbau => "dienst",
+        Art::Laden if BEWOHNT.contains(ohne_ort(modell)) => "wohnhaus",
+        Art::Laden if geschaeft(modell).is_some_and(|g| g.gaeste) => "lokal",
+        Art::Laden => "laden",
+    })
+}
+
 /// The kinds of business in alphabetical order of their ids.
 pub fn geschaefte() -> &'static BTreeMap<String, Geschaeft> {
     &DATEI.geschaefte
 }
 
-fn ohne_ort(modell: &str) -> &str {
-    modell.split('@').next().unwrap_or(modell)
+/// `modell` without its place (`@x,z`) and without its business ([`mit_geschaeft`]).
+pub fn ohne_ort(modell: &str) -> &str {
+    modell.split(['@', '=']).next().unwrap_or(modell)
 }

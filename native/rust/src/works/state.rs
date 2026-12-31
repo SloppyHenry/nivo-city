@@ -64,7 +64,7 @@ pub struct Place {
 }
 
 impl Place {
-    fn local(&self, p: [f64; 3]) -> [f64; 3] {
+    pub fn local(&self, p: [f64; 3]) -> [f64; 3] {
         let d = [p[0] - self.o[0], p[1] - self.o[1], p[2] - self.o[2]];
         [
             d[0] * self.x[0] + d[2] * self.x[2],

@@ -308,7 +308,7 @@ func _block(from: Vector3, to: Vector3) -> Variant:
 	if below != null:
 		return below
 	if not _in_flat() and _closest(to, true) < 0 and _closest(from, true) < 0:
-		if ArenaHall.at(halls, to) == null:
+		if ArenaHall.at(halls, to) == null and not RideGround.has(to) and not RideGround.has(from):
 			return null
 	if streamer.is_riding() or _panel != null or editor.active or look_open:
 		return from
@@ -326,7 +326,12 @@ func _clip(pivot: Vector3, at: Vector3) -> Vector3:
 	if metro != null and metro.walk.below():
 		return metro.clip(pivot, at)
 	var site := _closest(pivot, true)
-	if not _in_flat() and site < 0 and ArenaHall.at(halls, pivot) == null:
+	if (
+		not _in_flat()
+		and site < 0
+		and ArenaHall.at(halls, pivot) == null
+		and not RideGround.has(pivot)
+	):
 		return at
 	var cam := InteriorBody.clip_camera(_avatar.get_world_3d().direct_space_state, pivot, at)
 	# An apartment has walls of its own; the street door of the house does not count there.

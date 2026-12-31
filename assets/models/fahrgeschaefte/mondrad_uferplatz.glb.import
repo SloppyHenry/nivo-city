@@ -1,0 +1,204 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cfh36m654fekh"
+path="res://.godot/imported/mondrad_uferplatz.glb-ba2e4f90d68cbed38f3ffeac1f4ec2b7.scn"
+
+[deps]
+
+source_file="res://assets/models/fahrgeschaefte/mondrad_uferplatz.glb"
+dest_files=["res://.godot/imported/mondrad_uferplatz.glb-ba2e4f90d68cbed38f3ffeac1f4ec2b7.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"vx_bild_fg_leuchten": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/fg_leuchten.tres",
+"use_external/path": "res://assets/materials/pictures/fg_leuchten.tres"
+},
+"vx_bild_fg_mond": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/fg_mond.tres",
+"use_external/path": "res://assets/materials/pictures/fg_mond.tres"
+},
+"vx_bild_fg_schirm_kabine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/fg_schirm_kabine.tres",
+"use_external/path": "res://assets/materials/pictures/fg_schirm_kabine.tres"
+},
+"vx_bild_fg_schirm_kamera": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/fg_schirm_kamera.tres",
+"use_external/path": "res://assets/materials/pictures/fg_schirm_kamera.tres"
+},
+"vx_bild_fg_schirm_licht": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/fg_schirm_licht.tres",
+"use_external/path": "res://assets/materials/pictures/fg_schirm_licht.tres"
+},
+"vx_bild_fg_schirm_traeger": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/fg_schirm_traeger.tres",
+"use_external/path": "res://assets/materials/pictures/fg_schirm_traeger.tres"
+},
+"vx_bild_fg_schirm_werte": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/fg_schirm_werte.tres",
+"use_external/path": "res://assets/materials/pictures/fg_schirm_werte.tres"
+},
+"vx_ffffff__aussen_gehwegplatten": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ffffff__aussen_gehwegplatten.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ffffff__aussen_gehwegplatten.tres"
+},
+"vx_ffffff__aussen_granitsockel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ffffff__aussen_granitsockel.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ffffff__aussen_granitsockel.tres"
+},
+"vx_ffffff__aussen_klinker": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ffffff__aussen_klinker.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ffffff__aussen_klinker.tres"
+},
+"vx_ffffff__aussen_metallpaneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ffffff__aussen_metallpaneel.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ffffff__aussen_metallpaneel.tres"
+},
+"vx_ffffff__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ffffff__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ffffff__moebel_blech_lack.tres"
+},
+"vx_ffffff__moebel_leder": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ffffff__moebel_leder.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ffffff__moebel_leder.tres"
+},
+"vx_ffffff__moebel_teppichflor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_ffffff__moebel_teppichflor.tres",
+"use_external/path": "res://assets/materials/furniture/vx_ffffff__moebel_teppichflor.tres"
+},
+"vx_flaeche_boden_dielen_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_dielen_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_dielen_eiche.tres"
+},
+"vx_flaeche_boden_fischgraet_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_fischgraet_eiche.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_flur_boden_terrazzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/flur_boden_terrazzo.tres",
+"use_external/path": "res://assets/materials/surfaces/flur_boden_terrazzo.tres"
+},
+"vx_flaeche_hafen_decke_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/hafen_decke_bretter.tres",
+"use_external/path": "res://assets/materials/surfaces/hafen_decke_bretter.tres"
+},
+"vx_flaeche_kino_decke_creme": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_decke_creme.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_decke_creme.tres"
+},
+"vx_flaeche_kino_wc_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_wc_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_wc_boden.tres"
+},
+"vx_flaeche_kino_wc_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_wc_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_wc_wand.tres"
+},
+"vx_flaeche_klinik_wand_band": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/klinik_wand_band.tres",
+"use_external/path": "res://assets/materials/surfaces/klinik_wand_band.tres"
+},
+"vx_flaeche_kw_leitwarte_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kw_leitwarte_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/kw_leitwarte_wand.tres"
+},
+"vx_flaeche_laden_wand_lamellen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/laden_wand_lamellen.tres",
+"use_external/path": "res://assets/materials/surfaces/laden_wand_lamellen.tres"
+},
+"vx_flaeche_lager_boden_beton": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_boden_beton.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_boden_beton.tres"
+},
+"vx_flaeche_lager_wand_ziegel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lager_wand_ziegel.tres",
+"use_external/path": "res://assets/materials/surfaces/lager_wand_ziegel.tres"
+},
+"vx_flaeche_lobby_wand_nuss": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lobby_wand_nuss.tres",
+"use_external/path": "res://assets/materials/surfaces/lobby_wand_nuss.tres"
+},
+"vx_flaeche_tuer_lack_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/tuer_lack_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/tuer_lack_petrol.tres"
+},
+"vx_flaeche_tuer_metall_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/tuer_metall_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/tuer_metall_petrol.tres"
+},
+"vx_flaeche_wohn_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_putz.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

@@ -76,8 +76,6 @@ pub struct Art {
     /// How many shops of this kind a city gets at most (vending machines: see
     /// `geschaeft_ort.rs`).
     pub anzahl: usize,
-    /// Parts of model names that fit this kind, best first.
-    pub modelle: Vec<String>,
     /// `regal` (take it yourself), `theke` (the staff hands it over), `kleidung` (fitting
     /// room), `elektro` (display devices), `ausstellung` (order what is on show), `friseur`
     /// or `karte` (ordered at the counter, nothing to walk through).

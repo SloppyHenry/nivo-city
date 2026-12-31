@@ -1,6 +1,8 @@
 use super::config::{Config, Motif};
 use super::depth::{Side, Tri};
-use super::plan::{House, Model, plan};
+use super::letters::Letters;
+use super::plan::{House, Item, Model, Pictures, plan};
+use super::shops::BLANK;
 use super::spots::{Kind, STRIDE, Spot, find};
 
 /// Triangles of a box from `lo` to `hi`.
@@ -106,6 +108,10 @@ fn spots_survive_the_flat_list() {
 }
 
 fn city(houses: &[House], amount: f32) -> super::plan::Plan {
+    town(["shop/a", "church/b"], houses, amount)
+}
+
+fn town(keys: [&str; 2], houses: &[House], amount: f32) -> super::plan::Plan {
     let cfg: Config = serde_json::from_str(&format!(
         r#"{{"colors": ["cyan", "violet"],
         "levels": {{"full": {{"edge": 1, "rings": 2.0, "corner": 1, "strip": 1, "blade": 1, "band": 1,
@@ -114,20 +120,25 @@ fn city(houses: &[House], amount: f32) -> super::plan::Plan {
         "quarters": {{"": {{"factor": {amount}, "colors": ["violet", "cyan"]}}}}}}"#
     ))
     .unwrap();
-    let motif = |kind: &str| Motif {
-        name: kind.into(),
-        kind: kind.into(),
-        houses: vec![],
+    let read = |text: &str| -> Vec<Motif> { serde_json::from_str(text).unwrap() };
+    let pictures = Pictures {
+        motifs: read(include_str!(
+            "../../../../resources/config/city_neon_signs.json"
+        )),
+        letters: serde_json::from_str::<Letters>(include_str!(
+            "../../../../resources/config/neon_letters.json"
+        ))
+        .unwrap(),
+        english: false,
     };
-    let motifs = ["band", "blade", "roof", "board"].map(motif);
     let (spots, lit) = find(&tower());
-    let models = ["shop/a", "church/b"].map(|key| Model {
+    let models = keys.map(|key| Model {
         key: key.into(),
         spots: spots.clone(),
         lit,
         foot: [-6.0, 6.0, -5.0, 5.0],
     });
-    plan(&cfg, &motifs, &models, houses)
+    plan(&cfg, &pictures, &models, houses)
 }
 
 fn house(model: usize, x: f32, z: f32) -> House {
@@ -144,7 +155,7 @@ fn a_house_keeps_its_neon_when_others_come() {
     let alone = city(&[house(0, 0.0, 0.0)], 1.0);
     let both = city(&[house(0, 0.0, 0.0), house(0, 200.0, 0.0)], 1.0);
     assert!(alone.tubes.len() >= 8);
-    assert_eq!(alone.signs.len(), 4);
+    assert_eq!(alone.signs.len(), 3, "two on the walls and a billboard");
     for (a, b) in alone.signs.iter().zip(&both.signs) {
         assert_eq!((a.at, a.color, a.motif), (b.at, b.color, b.motif));
     }
@@ -168,4 +179,40 @@ fn signs_read_from_outside() {
         ];
         assert!(n[0] * s.z[0] + n[1] * s.z[1] + n[2] * s.z[2] > 0.0);
     }
+}
+
+#[test]
+fn a_hall_says_what_it_is_with_letters_on_the_panel() {
+    let motifs: Vec<Motif> = serde_json::from_str(include_str!(
+        "../../../../resources/config/city_neon_signs.json"
+    ))
+    .unwrap();
+    let blank = motifs.iter().position(|m| m.name == BLANK).unwrap();
+    let p = town(
+        ["stadtbauten/lagerhalle", "church/b"],
+        &(0..12)
+            .map(|i| house(0, i as f32 * 60.0, 0.0))
+            .collect::<Vec<_>>(),
+        1.0,
+    );
+    let panels: Vec<&Item> = p.signs.iter().filter(|s| s.motif == blank).collect();
+    assert!(panels.len() > 6, "only {}", panels.len());
+    assert!(!p.letters.is_empty());
+    for l in &p.letters {
+        // Every letter lies on a face of a panel and inside its outline.
+        let on = panels.iter().any(|s| {
+            let part = |axis: [f32; 3]| {
+                let d: f32 = (0..3).map(|k| (l.at[k] - s.at[k]) * axis[k]).sum();
+                d.abs() / axis.iter().map(|c| c * c).sum::<f32>()
+            };
+            part(s.x) < 0.5 && part(s.y) < 0.5 && (0.5..1.0).contains(&part(s.z))
+        });
+        assert!(on, "letter at {:?}", l.at);
+    }
+}
+
+#[test]
+fn neutral_houses_get_pictures_only() {
+    let p = city(&[house(0, 0.0, 0.0)], 1.0);
+    assert!(p.letters.is_empty() && p.signs.len() == 3);
 }

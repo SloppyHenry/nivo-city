@@ -16,20 +16,16 @@ SIZE = 2048
 # Height with the pictures of the shops.
 TALL = 2560
 GAP = 2
-# Group no model has: such a picture hangs only on the shops that name it (hausarten.json).
-SHOPS_ONLY = ["hausart"]
 # Plain dark panel behind lettering.
 BLANK = {"name": "leer", "kind": "panel"}
 BLANK_SIDE = 16
 # In packing order: tall pictures first.
 KINDS = {"hoch": "blade", "tafel": "board", "dach": "roof", "quer": "band"}
-OLD_TOWNS = ["altstadt", "koreatown", "chinatown", "little_italy", "haeuser"]
 CENTER = ["bahnhofsviertel", "kulturmeile", "stadtbauten"]
 TOWERS = ["hochhaeuser", "wolkenkratzer"]
-# House groups per use; an empty list means every house.
+# House groups of the letters on roofs per use. Signs on walls follow from the house
+# (hausarten.json), billboards hang everywhere.
 HOUSES = {
-    "lokal": OLD_TOWNS + CENTER,
-    "laden": OLD_TOWNS + CENTER,
     "hotel": TOWERS + CENTER,
     "buero": TOWERS + ["bahnhofsviertel", "stadtbauten", "industrie", "werkviertel", "hafen"],
 }
@@ -69,10 +65,10 @@ def pack(folder: Path) -> None:
             {
                 "name": Path(entry["datei"]).stem,
                 "kind": KINDS[entry["art"]],
-                "houses": [] if entry["art"] == "tafel" else HOUSES.get(entry["fuer"], []),
                 "rect": [x, y, picture.width, picture.height],
                 "level": level(picture),
             }
+            | ({"houses": HOUSES.get(entry["fuer"], [])} if entry["art"] == "dach" else {})
             | ({"dying": [DYING.index(broken["art"]), *broken["feld"]]} if broken else {})
         )
         x += picture.width + GAP
@@ -106,9 +102,7 @@ def add(folder: Path) -> None:
         atlas.paste(picture, (x, y))
         rect = [x, y, picture.width, picture.height]
         glow = level(picture)
-        motifs.append(
-            {"name": name, "kind": kind, "houses": SHOPS_ONLY, "rect": rect, "level": glow}
-        )
+        motifs.append({"name": name, "kind": kind, "rect": rect, "level": glow})
         x += picture.width + GAP
         row = max(row, picture.height)
     save(atlas, motifs)

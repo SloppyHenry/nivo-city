@@ -33,6 +33,9 @@ static func of(avatar: AvatarController, car: PlayerCar = null) -> Dictionary:
 	var p := int(avatar.swim.posture)
 	var at := avatar.position
 	var out := {"haltung": p, JumpRules.FLAG: avatar.jump.count}
-	if p != AvatarSwim.Posture.DRY or SwimRules.on_deck(at.y, Vector2(at.x, at.z)):
+	var high := (
+		SwimRules.on_deck(at.y, Vector2(at.x, at.z)) or RideGround.has(avatar.global_position)
+	)
+	if p != AvatarSwim.Posture.DRY or high:
 		out["hoehe"] = at.y
 	return out

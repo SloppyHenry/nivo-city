@@ -1,7 +1,8 @@
 extends SceneTree
 ## Writes `resources/interiors/gebaeude.json`: one entry for every house model of
 ## the city. Models with rooms of their own get a door, the others also an outline
-## for a generated interior. Run after new models arrive, best with their groups or keys
+## for a generated interior; what a house is comes from [HouseKind]. Run after new models
+## arrive, best with their groups or keys
 ## (the other entries stay as they are):
 ##   godot --headless --path . -s res://tools/dev/innenraum/gebaeude_katalog.gd [-- <group or key>…]
 
@@ -27,21 +28,9 @@ const DRIVES: PackedStringArray = ["xxl_terminal_main"]
 const BEHIND := 1.0
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}
-## Shops and pubs below apartments: open to walk in, so the house is not sold whole
-## ([method FlatDoors.is_house]). Models without furniture of their own get some of this kind.
-const FURNISH := {
-	"haeuser/stadthaus_laden": "laden",
-	"altstadt/haus_baecker": "laden",
-	"altstadt/haus_bar": "lokal",
-	"altstadt/haus_buch": "laden",
-	"kulturmeile/cafe": "lokal",
-	"bahnhofsviertel/imbiss_zeile": "lokal",
-	"bahnhofsviertel/pfandhaus": "laden",
-	"chinatown/pagodenhaus": "laden",
-	"chinatown/teehaus": "lokal",
-	"koreatown/pc_bang": "lokal",
-	"vergnuegen/cocktailbar": "lokal",
-}
+
+## Field of the models of rides ([RideModel]).
+const RIDE := "fahrgeschaeft_json"
 
 
 func _initialize() -> void:
@@ -80,9 +69,9 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	var shell: Mesh = InteriorMesh.part(root_node, InteriorMesh.AUSSEN)
 	if shell == null:
 		shell = BuildingAssets.near_mesh(key)
-	var out := {"art": _art(ex)}
-	if FURNISH.has(key):
-		out["moebel"] = FURNISH[key]
+	var out := {}
+	if HouseKind.inside(key).is_empty():
+		out["art"] = "dienst"  # a machine with rooms, like the wind turbine
 	if rooms.length() > 2:
 		# The cabin of the cooling tower rides inside one tall room ([InteriorHoist]).
 		var swaps_floors := str(ex.get("aufzuege", "")).contains("kabine")
@@ -108,17 +97,6 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	out["rect"] = _round([rect.position.x, rect.position.y, rect.end.x, rect.end.y])
 	out["tueren"] = [_door(x, rect.position.y)]
 	return out
-
-
-static func _art(ex: Dictionary) -> String:
-	if _is_works(ex) or ex.has("dienst"):  # fire brigade, police, hospital
-		return "dienst"
-	var use := str(ex.get("nutzung", "wohnen"))
-	if ex.has("nachtleben_json") or use in ["cafe", "diner", "imbiss"]:
-		return "lokal"
-	if use in ["supermarkt", "kaufhaus", "galerie", "tankstelle"]:
-		return "laden"
-	return "wohnhaus" if use in ["wohnen", "hotel"] else "dienst"
 
 
 static func _is_works(ex: Dictionary) -> bool:
@@ -221,9 +199,11 @@ static func _door(x: float, z: float) -> Dictionary:
 ## Doors of a model with an exact outline and a full list of its rooms, without those that
 ## lead onto a terrace above the entrance or into no room. The lowest ones come first.
 static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
+	var any := GlbMeta.extras(root_node).has(RIDE)  # its rooms are only reached from outside
 	var doors := BuildingEntrances.read(root_node).filter(
 		func(e: Dictionary) -> bool:
-			return str(e["art"]) == BuildingEntrances.DOOR and _leads_in(root_node, e)
+			var counts := any or str(e["art"]) == BuildingEntrances.DOOR
+			return counts and _leads_in(root_node, e)
 	)
 	doors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	if DRIVES.has(str(GlbMeta.extras(root_node).get("prop", ""))):

@@ -45,6 +45,8 @@ var mode: int = PlayerModeSwitch.Mode.FUSS
 ## In the water ([SwimRules]): posture and height of the feet; not saved.
 var posture: int = 0
 var height := NAN
+## Near a ride ([RidesDesk]) the height counts on land as well; not saved.
+var by_ride: bool = false
 ## Jumps on foot ([JumpRules]): counted ones, last reported number (-1 = none), server time.
 var jumps: int = 0
 var jump_number: int = -1
