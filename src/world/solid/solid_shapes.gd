@@ -19,6 +19,7 @@ const SOFT: Array[String] = ["buesche", "blumen", "gras", "pflanzen", "dachbausa
 ## Houses one drives through or whose deck one walks on: cut like a street model, without the
 ## booms (they move), the middle stage (it has them down) and stairs ([WorksStairs]).
 const GATES: Array[String] = [
+	"koeln_wahrzeichen/rheinseilbahn",
 	"kraftwerk/kw_einlauf",
 	"kraftwerk/kw_werkstor",
 	"ruine/ruine_einlauf",

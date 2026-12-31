@@ -92,14 +92,20 @@ func _tor() -> void:
 		await _wait(2.0)
 
 
-## Sits in the traffic car nearest to [param at], as the start of a game does.
-func _get_in(at: Vector2) -> bool:
+## Walks up to the own car and gets in with the key, so the server knows who drives.
+func _get_in() -> bool:
 	if _modes.mode == PlayerModeSwitch.Mode.AUTO:
 		return true
 	var w := get_tree().current_scene
 	var drive := w.find_child("DriveController", true, false) as DriveController
-	var life := w.find_child("CityLife", true, false) as CityLife
-	BuildPlayer.car_at({"pos": at, "dir": Vector2.DOWN}, life, drive, _modes)
+	if drive.own == null:
+		print("  kein eigener Wagen")
+		return false
+	var yaw := drive.own.physics.yaw
+	var side := Vector3(cos(yaw), 0, -sin(yaw)) * 1.9
+	_stand(Transform3D(Basis(), drive.own.position - side), Vector3.ZERO)
+	await _wait(3.0)
+	_press(KEY_F)
 	await _wait(2.0)
 	return _modes.mode == PlayerModeSwitch.Mode.AUTO and drive.car != null
 
@@ -108,7 +114,7 @@ func _get_in(at: Vector2) -> bool:
 func _through(xf: Transform3D, booms: Array[ParkingBoom], way: float, lane: float) -> void:
 	var at := Vector2(xf.origin.x, xf.origin.z)
 	var name := "Tor %s Richtung %+d Spur %+d" % [at, way, lane]
-	if not await _get_in(at):
+	if not await _get_in():
 		_check(false, name + ": im Auto")
 		return
 	var w := get_tree().current_scene
