@@ -51,6 +51,7 @@ pub mod geschaeft;
 mod geschaeft_figur;
 pub mod geschaeft_kasse;
 mod geschaeft_node;
+pub(crate) mod geschaeft_offen;
 pub mod geschaeft_ort;
 #[cfg(test)]
 mod geschaeft_tests;

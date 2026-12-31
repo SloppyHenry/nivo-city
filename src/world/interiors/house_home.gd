@@ -48,6 +48,7 @@ func _init() -> void:
 	name = "HausEinrichtung"
 	hint = ActionPrompt.new()
 	hint.name = "HausEinrichtenHinweis"
+	hint.keys = "E"
 	hint.text_source = func() -> String: return _verb
 	_stage_look.pieces_only = true
 
