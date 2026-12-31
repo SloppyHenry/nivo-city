@@ -2,7 +2,7 @@
 """Fits an exported model of the big wheel to what the game expects of a house.
 
 - The cornice of the platform, 10 cm above the last step of the stairs, goes down to the floor.
-- The screens of the desk are lit from the side of the operator.
+- The screens of the desk face the operator.
 - Doors of rooms are called `mondrad_tuer_…` and know how far they open (`oeffnen_grad`); a turn
   of their node goes into the mesh, as the game reads only where a leaf hangs.
 
@@ -18,7 +18,7 @@ TOP = 5.11
 SIDE = 21.0  # the cornice ends out there, the stringers of the stairs do not
 STRIPS = ((16.99, 17.16), (-13.16, -12.99))
 SCREENS = "pult_schirme"
-FLIPPED = "normalen_vorn"
+FLIPPED = "zum_bediener"
 DOOR = "tuer_"
 PREFIX = "mondrad_"
 
@@ -84,16 +84,24 @@ def level_cornice(m: Model) -> int:
     return moved
 
 
-def light_screens(m: Model) -> int:
+def turn_screens(m: Model) -> int:
     node = m.node(SCREENS)
     if node.setdefault("extras", {}).get(FLIPPED):
         return 0
     node["extras"][FLIPPED] = True
-    for prim in m.primitives(node):
-        for at in m.places(prim["attributes"]["NORMAL"], 12):
+    prims = m.primitives(node)
+    for index in {p["attributes"]["NORMAL"] for p in prims}:
+        for at in m.places(index, 12):
             n = struct.unpack_from("<3f", m.blob, at)
             struct.pack_into("<3f", m.blob, at, *(-c for c in n))
-    return len(m.primitives(node))
+    for index in {p["indices"] for p in prims}:  # all screens may share one list
+        kind = {5123: "<H", 5125: "<I"}[m.doc["accessors"][index]["componentType"]]
+        ats = m.places(index, struct.calcsize(kind))
+        for i in range(0, len(ats), 3):
+            b, c = (struct.unpack_from(kind, m.blob, ats[i + k])[0] for k in (1, 2))
+            struct.pack_into(kind, m.blob, ats[i + 1], c)
+            struct.pack_into(kind, m.blob, ats[i + 2], b)
+    return len(prims)
 
 
 def name_doors(m: Model) -> int:
@@ -131,10 +139,10 @@ def name_doors(m: Model) -> int:
 def main() -> None:
     for path in sys.argv[1:]:
         m = Model(path)
-        done = (level_cornice(m), light_screens(m), name_doors(m))
+        done = (level_cornice(m), turn_screens(m), name_doors(m))
         if any(done):
             m.save(path)
-        print("%s: %d points lowered, %d screens turned to the light, %d doors named" % (path, *done))
+        print("%s: %d points lowered, %d screens turned, %d doors named" % (path, *done))
 
 
 if __name__ == "__main__":

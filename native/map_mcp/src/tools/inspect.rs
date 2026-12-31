@@ -116,7 +116,7 @@ fn catalog_tool(a: &Value) -> Out {
             let home = raw["buildings"]["home"].as_str().unwrap_or("");
             json!({"quarters_of_home_city": raw["buildings"]["cities"][home],
                 "only_by_houses_place": raw["buildings"]["by_hand"],
-                "by_hand_note": "Pubs, bars and clubs: never drawn when streets or zones are filled. The rect includes the terrace, which must not lie on the sidewalk; kneipe_ecke needs a street corner (+x side on the second street), strandbar the water bank.",
+                "by_hand_note": "Pubs, bars and clubs: never drawn when streets or zones are filled. The rect includes the terrace, which must not lie on the sidewalk; kneipe_ecke needs a street corner (+x side on the second street), strandbar the water bank. RIDES: big wheels people ride in; keep tall houses 65 m to its left and right free, that wide is the wheel.",
                 "models": keep(&raw["buildings"]["models"]),
                 "note": "rect = [x, z, width, depth] of the footprint in local coordinates; the front is local -z."})
         }

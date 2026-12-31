@@ -21,6 +21,10 @@
 				"nachtleben/livemusik",
 				"nachtleben/rooftop_bar"
 			],
+			"RIDES": [
+				"fahrgeschaefte/mondrad",
+				"fahrgeschaefte/mondrad_uferplatz"
+			],
 			"UFER": [
 				"nachtleben/strandbar"
 			]
@@ -436,8 +440,6 @@
 					"chinatown/paifang",
 					"chinatown/teehaus",
 					"chinatown/wohnhaus_schilder",
-					"fahrgeschaefte/mondrad",
-					"fahrgeschaefte/mondrad_uferplatz",
 					"fahrzeughandel/autohaus",
 					"fahrzeughandel/gebrauchtwagenplatz",
 					"fahrzeughandel/schrottplatz",
@@ -2259,19 +2261,19 @@
 			"fahrgeschaefte/mondrad": {
 				"height": 76.94,
 				"rect": [
-					-21.8,
-					-12.8,
-					43.6,
-					29.6
+					-29.4,
+					-21.3,
+					58.8,
+					45.6
 				]
 			},
 			"fahrgeschaefte/mondrad_uferplatz": {
 				"height": 79.66,
 				"rect": [
-					-21.8,
-					-12.8,
-					43.6,
-					29.6
+					-30.0,
+					-31.0,
+					60.0,
+					73.5
 				]
 			},
 			"fahrzeughandel/autohaus": {

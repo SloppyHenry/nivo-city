@@ -76,7 +76,7 @@ func _fahrt() -> void:
 	var top := 0.0
 	var off := 0.0
 	var from := Time.get_ticks_msec()
-	var shots := {40.0: "gondel_40", 100.0: "gondel_100", 134.0: "gondel_oben"}
+	var shots := {40.0: "gondel_40", 100.0: "gondel_100", 130.4: "gondel_oben"}
 	Engine.time_scale = 8.0
 	while Time.get_ticks_msec() - from < 200000:
 		await get_tree().physics_frame
@@ -197,6 +197,7 @@ func _bilder() -> void:
 		"vorn": [xf * Vector3(6, 2, 42), xf * Vector3(0, 14, 0)],
 		"weit": [xf * Vector3(150, 30, 420), xf * Vector3(0, 60, 0)],
 		"steig": [xf * Vector3(-14, 9, 16), xf * Vector3(2, 6, 0)],
+		"platz": [plaza * Vector3(-20, 3.5, 33), plaza * Vector3(4, 1.5, 22)],
 		"ufer": [plaza * Vector3(-45, 22, 60), plaza * Vector3(0, 10, 0)],
 	}
 	for v: String in views:

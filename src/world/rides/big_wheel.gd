@@ -57,6 +57,7 @@ func _build(key: String, model: Node3D) -> void:
 	ground = RideGround.of(key, model)
 	ground.also = func(at: Vector3) -> bool: return RideState.cabin_at(site, at) >= 0
 	add_child(ground)
+	add_child(RidePlaza.of(model))
 	desk.build(site, plan, model.find_child("mondrad_bedienung", true, false) as Node3D, ways)
 	add_child(desk)
 	_build_wheel(model)

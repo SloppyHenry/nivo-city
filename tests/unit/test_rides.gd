@@ -1,4 +1,4 @@
-extends GutTest
+extends "res://tests/test_case.gd"
 ## The rides: the measures of the rules fit the models, the server lets people ride and work the
 ## desk, and nothing that moves stays behind in the house.
 
@@ -46,9 +46,8 @@ func test_the_measures_fit_the_models() -> void:
 		var plan: Dictionary = RideModel.plans()[key]
 		var root := RideModel.open(key)
 		var hub := root.find_child("antrieb_01", true, false) as Node3D
-		assert_almost_eq(
-			InteriorModel._local_pos(root, hub), RideModel.vec(plan["hub"]), Vector3.ONE * 0.05
-		)
+		var off := InteriorModel._local_pos(root, hub).distance_to(RideModel.vec(plan["hub"]))
+		assert_almost_eq(off, 0.0, 0.05)
 		for i: int in int(plan["cabins"]):
 			var cabin := root.find_child("traeger_%02d" % (i + 1), true, false) as Node3D
 			var way := cabin.position
@@ -60,19 +59,19 @@ func test_only_what_stands_still_is_left_of_the_house() -> void:
 	var root := RideModel.open(WHEEL)
 	RideModel.strip(WHEEL, root)
 	for part: String in ["antrieb_01", "mondrad_bedienung", "schranke_01_l", "steigtor_01_ein_l"]:
-		assert_null(root.find_child(part, true, false), part)
-	assert_not_null(root.find_child("mondrad_tuer_kasse", true, false), "doors of rooms stay")
+		assert_true(root.find_child(part, true, false) == null, part)
+	assert_true(root.find_child("mondrad_tuer_kasse", true, false) != null, "doors stay")
 	root.free()
 
 
 func test_every_switch_of_the_desk_has_a_text() -> void:
 	for s: Dictionary in RideModel.plans()[WHEEL]["switches"]:
-		assert_has(WheelDesk.TEXTS, str(s["name"]))
+		assert_true(WheelDesk.TEXTS.has(str(s["name"])), str(s["name"]))
 
 
 func test_the_wheel_stops_for_who_waits_and_goes_on() -> void:
 	var core := _core()
-	assert_gt(float(_state(core)["rad"]["speed"]), -0.01)
+	assert_true(float(_state(core)["rad"]["speed"]) > -0.01)
 	_put(core, Vector3(0.0, 5.0, 5.0))
 	assert_true(_run(core, 60.0, func() -> bool: return bool(_state(core)["rad"]["doors_open"])))
 	_put(core, Vector3(300.0, 0.0, 0.0))
@@ -101,5 +100,11 @@ func test_the_light_programs_start_as_painted() -> void:
 
 
 func test_both_need_their_whole_ground() -> void:
-	assert_gt(BuildingAssets.rect(WHEEL).size.x, 50.0)
-	assert_gt(BuildingAssets.rect(PLAZA).size.y, 70.0)
+	assert_true(BuildingAssets.rect(WHEEL).size.x > 50.0)
+	assert_true(BuildingAssets.rect(PLAZA).size.y > 70.0)
+
+
+func test_no_wheel_comes_by_itself() -> void:
+	for quarter: String in HouseCatalog.quarters():
+		var found := HouseCatalog.fill_keys(quarter).filter(RideModel.known)
+		assert_eq(found.size(), 0, quarter)
