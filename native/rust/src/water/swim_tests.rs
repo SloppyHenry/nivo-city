@@ -127,6 +127,15 @@ fn server_judges_heights_and_speeds() {
 }
 
 #[test]
+fn a_new_number_is_a_jump_but_not_faster_than_one_can() {
+    assert!(!new_jump(3, -1, 9.0), "the first number tells of nothing");
+    assert!(new_jump(4, 3, 0.82));
+    assert!(new_jump(0, 999, 0.82), "numbers start again");
+    assert!(!new_jump(4, 4, 9.0));
+    assert!(!new_jump(5, 4, 0.2));
+}
+
+#[test]
 fn pets_wade_swim_or_wait_and_never_sink_into_the_ground() {
     assert_eq!(pet(f32::NAN, 0.0, 0.6, true), (0.0, DRY));
     assert_eq!(pet(0.0, -0.2, 0.6, false), (-0.2, DRY));

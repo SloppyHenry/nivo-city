@@ -53,11 +53,12 @@ static func create(p_hall: MetroLayout.Hall, layout: MetroLayout, color: Color) 
 	return out
 
 
-## Puts all entrances on [param ground].
-func settle(ground: GroundHeight) -> void:
+## Puts all entrances on the ground beside the streets [param road] and closes the edges of the
+## pavement around them.
+func settle(road: RoadHeight) -> void:
 	for mouth: Node in mouths.get_children():
 		if mouth is MetroMouth:
-			(mouth as MetroMouth).settle(ground)
+			(mouth as MetroMouth).settle(road)
 
 
 func _build_modules(color: Color) -> void:

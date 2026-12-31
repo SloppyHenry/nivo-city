@@ -57,6 +57,7 @@ mod show;
 mod sim;
 mod solid;
 mod staff;
+mod street_bed;
 mod street_clip;
 mod street_cover;
 #[allow(dead_code)] // the map server uses the rest

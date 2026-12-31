@@ -4,6 +4,9 @@ extends Node
 const SHOTS := "res://.tmp/shots/npc/"
 const WATCH_S := 25.0
 
+## Longest wait for a knocked out person to stand again (ambulance wait plus treatment).
+const UP_WITHIN := 110.0
+
 var _fails := 0
 var _modes: PlayerModeSwitch
 var _city: CityLife
@@ -173,7 +176,12 @@ func _strike() -> void:
 	_look(who.position + Vector3(2.0, 2.2, 2.6), who.position)
 	await _wait(0.1)
 	await _shot("3_ko")
-	await _wait(16.0)
+	# Since the ambulance, someone knocked out may lie for up to 75 s until it has been.
+	var waited := 0.0
+	while who.body.has_meta(&"ko") and waited < UP_WITHIN:
+		await _wait(1.0)
+		waited += 1.0
+	print("  steht nach %.0f s" % waited)
 	_check(not who.body.has_meta(&"ko"), "steht wieder auf")
 	_look(who.position + Vector3(2.0, 2.2, 2.6), who.position + Vector3.UP)
 	await _shot("4_wieder_auf")

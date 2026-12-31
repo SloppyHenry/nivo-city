@@ -34,7 +34,7 @@ func place(placed: Array[GlbPlacement]) -> void:
 		var layout: Dictionary = WorksState.layouts().get(WorksState.key_of(p), {})
 		if layout.has("schranken"):
 			mine.append(p)
-	var stamp := str(mine.map(func(p: GlbPlacement) -> String: return p.model + str(p.transform)))
+	var stamp := WorksState.stamp(mine)
 	if stamp != _stamp:
 		_stamp = stamp
 		gates.clear()

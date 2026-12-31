@@ -90,9 +90,17 @@ static func write(cache: String, meshes: BuildingNearMeshes) -> bool:
 
 
 ## Deletes files whose model is no longer in [BuildingMeshCache]; number of deleted files.
-static func sweep() -> int:
+## Files younger than [param min_age] seconds stay: [method write] runs before the model's entry
+## is stored, so another process may be about to add it.
+static func sweep(min_age: int = BuildingMeshCache.TMP_SECONDS) -> int:
+	if not DirAccess.dir_exists_absolute(DIR):
+		return 0
 	var removed := 0
+	var now := int(Time.get_unix_time_from_system())
 	for f: String in DirAccess.get_files_at(DIR):
-		if not FileAccess.file_exists(BuildingMeshCache.DIR.path_join(f)):
-			removed += int(DirAccess.remove_absolute(DIR.path_join(f)) == OK)
+		if FileAccess.file_exists(BuildingMeshCache.DIR.path_join(f)):
+			continue
+		var file := DIR.path_join(f)
+		if now - int(FileAccess.get_modified_time(file)) >= min_age:
+			removed += int(DirAccess.remove_absolute(file) == OK)
 	return removed

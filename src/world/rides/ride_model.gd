@@ -74,10 +74,10 @@ static func standing(key: String, scene: PackedScene) -> Node3D:
 	return root
 
 
-## The mesh to show a house [param key] before it stands: at a ride with everything that moves.
+## The mesh to show a house [param key] before it stands: with everything that moves.
 static func whole_mesh(key: String) -> Mesh:
 	if not known(key):
-		return BuildingAssets.near_mesh(key)
+		return WindTurbineParts.whole(key)
 	var root := open(key)
 	var out := GlbFlattener.flatten(root, BuildingAssets.FAR_AND_MID, true)
 	root.free()

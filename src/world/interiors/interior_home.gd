@@ -100,7 +100,7 @@ func door_gap(p: Vector3) -> float:
 ## Is [p] facing the wall editor trigger inside the apartment?
 func at_editor_trigger(p: Vector3, yaw: float) -> bool:
 	var r := room()
-	if use_aimed or r == null or r.model == null:
+	if use_aimed or pets_aimed or garage_aimed or r == null or r.model == null:
 		return false
 	var trg := r.to_global(furnishing.trigger_local_pos(r))
 	var delta := Vector2(trg.x - p.x, trg.z - p.z)

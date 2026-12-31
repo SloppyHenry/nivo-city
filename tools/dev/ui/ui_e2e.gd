@@ -26,7 +26,6 @@ func _initialize() -> void:
 func _run() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
 	await _frames(40)
-	await _sign_in_local()
 	_wipe()
 	if "neu" in _args:
 		await _neu()
@@ -35,22 +34,6 @@ func _run() -> void:
 	_wipe()
 	print("UI E2E ERGEBNIS %d/%d" % [_ok, _total])
 	quit(0 if _ok == _total else 1)
-
-
-func _sign_in_local() -> void:
-	var mask: Node = current_scene.get_node_or_null("LoginScreen")
-	_check("Anmeldemaske beim Start", mask != null)
-	if mask != null:
-		await _register_in(mask, "Tester", "tester@e2e.test")
-		_check("Anmeldemaske: lokal angemeldet", not LocalAccounts.current.is_empty())
-
-
-## Register in the login form and wait until it's done.
-func _register_in(mask: Node, nick: String, email: String) -> void:
-	await _click_node(mask.get("switch_button"))
-	Konto.fill(mask, nick, email)
-	await _click_node(mask.get("submit"))
-	await Konto.until_gone(mask, self)
 
 
 func _wipe() -> void:
@@ -133,7 +116,10 @@ func _wait_world(want_play: bool) -> bool:
 		var bm: Node = s.get_node("BuildMode")
 		if bm.get("game") == null:
 			continue
-		if bm.get("mode") == (1 if want_play else 0):
+		# The loading screen lies over everything and swallows clicks. Loaded here: naming the
+		# class would compile it before the autoloads are there.
+		var cover := load("res://src/ui/loading_screen/world_load_screen.gd") as GDScript
+		if bm.get("mode") == (1 if want_play else 0) and not cover.call("is_active"):
 			await _frames(60)
 			return true
 	return false

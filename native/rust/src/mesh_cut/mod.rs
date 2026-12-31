@@ -1,6 +1,7 @@
 //! Openings in finished ground meshes (stairs of the subway): streets, pavements, lawns and
 //! terrain keep their own meshers and are cut right before they are shown.
 
+pub mod lining;
 pub mod soup;
 #[cfg(test)]
 mod tests;
@@ -82,6 +83,20 @@ pub fn write(s: &Soup, like: &VarArray) -> VarArray {
     out
 }
 
+/// Corners of what is left of a triangle without `cutters` (xz); it keeps its direction.
+pub fn left_of(tri: [Vector3; 3], cutters: impl Iterator<Item = [Vector2; 3]>) -> Vec<Vector3> {
+    let corner = |p: Vector3| Corner {
+        p: [p.x, p.y, p.z],
+        ..Default::default()
+    };
+    let holes: Vec<_> = cutters.map(|t| t.map(|p| [p.x, p.y])).collect();
+    let left = Soup::left_of(tri.map(corner), &holes);
+    let corners = left.triangles().flatten();
+    corners
+        .map(|c| Vector3::new(c.p[0], c.p[1], c.p[2]))
+        .collect()
+}
+
 /// Static interface for GDScript.
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -119,6 +134,18 @@ impl MeshCutNative {
         write(&s, &arrays)
     }
 
+    /// The upright triangle `points` without the triangles `cutters` (three points each, xz).
+    #[func]
+    fn left_of(points: PackedVector3Array, cutters: PackedVector2Array) -> PackedVector3Array {
+        let &[a, b, c] = points.as_slice() else {
+            return points;
+        };
+        let holes = cutters.as_slice().as_chunks::<3>().0;
+        left_of([a, b, c], holes.iter().copied())
+            .into_iter()
+            .collect()
+    }
+
     /// The triangle `points` with its `uvs` inside `rect` (xz) or outside of it, as
     /// [points, uvs] of triangles turned like the given one. For faces that stand upright:
     /// seen from above they have no area, so cutting outlines there would lose them.
@@ -151,5 +178,27 @@ impl MeshCutNative {
             .map(|c| Vector2::new(c.uv[0], c.uv[1]))
             .collect();
         varray![&p, &uv]
+    }
+
+    /// Mesh arrays of a wall below `rim` down to height `low`, seen from `middle`; empty if
+    /// there is nothing to close.
+    #[func]
+    fn lining(rim: PackedVector3Array, low: f32, middle: Vector3) -> VarArray {
+        let rim: Vec<[f32; 3]> = rim.as_slice().iter().map(|p| [p.x, p.y, p.z]).collect();
+        let (points, normals) = lining::wall(&rim, low, [middle.x, middle.y, middle.z]);
+        let mut out = VarArray::new();
+        if points.is_empty() {
+            return out;
+        }
+        let v3 = |a: &[f32; 3]| Vector3::new(a[0], a[1], a[2]);
+        out.resize(ArrayType::MAX.ord() as usize, &Variant::nil());
+        let mut set = |t: ArrayType, v: Variant| out.set(t.ord() as usize, &v);
+        let all: PackedVector3Array = points.iter().map(v3).collect();
+        set(ArrayType::VERTEX, all.to_variant());
+        let all: PackedVector3Array = normals.iter().map(v3).collect();
+        set(ArrayType::NORMAL, all.to_variant());
+        let index = PackedInt32Array::from(lining::index(points.len()).as_slice());
+        set(ArrayType::INDEX, index.to_variant());
+        out
     }
 }

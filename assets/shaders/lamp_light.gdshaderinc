@@ -1,0 +1,44 @@
+// Light of the street lamps on things below them (LampLight): the light spot of a lamp is drawn on
+// the ground only, and the real lamp lights are weak. A grid holds the lamps around every place.
+global uniform sampler2D lamp_cells : filter_nearest, repeat_disable;
+// Corner of the grid (x, z), edge of a cell (m), cells per row (0 = no lamps).
+global uniform vec4 lamp_grid;
+
+// As LampLight: lamps per cell, reach (m).
+const int LAMPS_PER_CELL = 4;
+const float LAMP_REACH = 6.5;
+const float LAMP_HEAD = 4.6;
+const float LAMP_STRENGTH = 1.2;
+// Share that reaches faces turned away from the lamp, thrown back by the bright ground.
+const float LAMP_BOUNCE = 0.25;
+
+// p and n in the world.
+vec3 lamp_light(vec3 p, vec3 n) {
+	ivec2 cell = ivec2(floor((p.xz - lamp_grid.xy) / lamp_grid.z));
+	int width = int(lamp_grid.w);
+	if (width == 0 || cell.x < 0 || cell.y < 0 || cell.x >= width) {
+		return vec3(0.0);
+	}
+	vec3 sum = vec3(0.0);
+	if (cell.y >= textureSize(lamp_cells, 0).y) {
+		return sum;
+	}
+	for (int i = 0; i < LAMPS_PER_CELL; i++) {
+		vec4 lamp = texelFetch(lamp_cells, ivec2(cell.x * LAMPS_PER_CELL + i, cell.y), 0);
+		if (lamp.w <= 0.0) {
+			break;
+		}
+		float up = p.y - lamp.y;
+		float d = length(p.xz - lamp.xz) / LAMP_REACH;
+		if (d >= 1.0 || up < -1.0 || up > LAMP_HEAD) {
+			continue;
+		}
+		float fade = (1.0 - d * d) * (1.0 - d * d) * (1.0 - 0.45 * d);
+		vec3 to_head = normalize(vec3(lamp.x, lamp.y + LAMP_HEAD, lamp.z) - p);
+		float facing = mix(max(dot(n, to_head), 0.0), 1.0, LAMP_BOUNCE);
+		int c = int(lamp.w);
+		vec3 tint = vec3(float(c >> 16), float((c >> 8) & 255), float(c & 255)) / 255.0;
+		sum += tint * tint * (fade * facing * LAMP_STRENGTH);
+	}
+	return sum;
+}
