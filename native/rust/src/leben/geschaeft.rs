@@ -73,8 +73,8 @@ pub struct Art {
     /// Opening hours in game hours; equal means always open, past midnight is allowed.
     pub oeffnet: f64,
     pub schliesst: f64,
-    /// How many shops of this kind a city gets at most (vending machines: see
-    /// `geschaeft_ort.rs`).
+    /// How many shops of this kind are spread over the city first; every further house that
+    /// sells it opens too (`geschaeft_offen.rs`; vending machines: see `geschaeft_ort.rs`).
     pub anzahl: usize,
     /// `regal` (take it yourself), `theke` (the staff hands it over), `kleidung` (fitting
     /// room), `elektro` (display devices), `ausstellung` (order what is on show), `friseur`
