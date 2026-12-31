@@ -48,7 +48,7 @@ pub fn list() -> Vec<Value> {
 }
 
 pub fn call(s: &mut Session, name: &str, args: &Value) -> Value {
-    if let Some(e) = unknown_arg(&specs(), name, args) {
+    if let Some(e) = unknown_arg(&list(), name, args) {
         return json!({"content": [{"type": "text", "text": e}], "isError": true});
     }
     s.live.begin(name, args);
