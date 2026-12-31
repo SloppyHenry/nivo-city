@@ -159,6 +159,10 @@ func test_the_switch_hangs_on_the_inside_of_the_wall_beside_the_door() -> void:
 		assert_true(switch != null, "%s has a switch" % type)
 		if switch != null:
 			var way := (switch.position - room.door_point()).dot(Vector3(-out.z, 0.0, out.x))
+			assert_true(absf(way) >= HomeLights.FRAME_HALF + 0.06, "%s: beside the frame" % type)
+			assert_true(
+				model.inside.grow(-0.1).has_point(switch.position), "%s: in the room" % type
+			)
 			var free := absf(way - WorkshopSpot.side_in(room))
 			assert_true(free >= HomeLights.PICTURE_GAP - 0.01, "%s: clear of the car" % type)
 		holder.free()
