@@ -9,8 +9,10 @@ const GROUP := "fahrgeschaefte/"
 const MOVING: PackedStringArray = [
 	"antrieb_01", "antrieb_01_mitte", "antrieb_01_fern", "mondrad_bedienung"
 ]
+## Stages for the distance; the rooms are built from the near one alone.
+const STAGES: PackedStringArray = ["mondrad_mitte", "mondrad_fern"]
 const BOOTHS := "mondrad_bewegt"
-const ROOM_DOOR := "tuer_"
+const ROOM_DOOR := "mondrad_tuer_"
 
 static var _plans: Dictionary = {}
 
@@ -38,11 +40,7 @@ static func vec(raw: Array) -> Vector3:
 static func strip(key: String, root: Node3D) -> void:
 	if not key.begins_with(GROUP):
 		return
-	for name: String in MOVING:
-		var part := root.find_child(name, true, false)
-		if part != null:
-			part.get_parent().remove_child(part)
-			part.free()
+	_take(root, MOVING)
 	var booths := root.find_child(BOOTHS, true, false)
 	for part: Node in booths.get_children() if booths != null else []:
 		if not part.name.begins_with(ROOM_DOOR):
@@ -50,10 +48,29 @@ static func strip(key: String, root: Node3D) -> void:
 			part.free()
 
 
-## A copy of [param scene] with only what stands still of the model [param key].
+## Leaves that are no wall of the unsplit house [param root]: those of all entrances, and at a
+## ride every door of its rooms.
+static func doors(root: Node3D) -> PackedStringArray:
+	var out := BuildingAssets.LEAVES.duplicate()
+	for part: Node in root.find_children(ROOM_DOOR + "*", "MeshInstance3D", true, false):
+		out.append(String(part.name))
+	return out
+
+
+static func _take(root: Node3D, names: PackedStringArray) -> void:
+	for name: String in names:
+		var part := root.find_child(name, true, false)
+		if part != null:
+			part.get_parent().remove_child(part)
+			part.free()
+
+
+## A copy of [param scene] for the rooms, with only what stands still of the model [param key].
 static func standing(key: String, scene: PackedScene) -> Node3D:
 	var root := scene.instantiate() as Node3D
 	strip(key, root)
+	if key.begins_with(GROUP):
+		_take(root, STAGES)
 	return root
 
 

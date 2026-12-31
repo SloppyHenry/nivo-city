@@ -16,10 +16,12 @@ const TEXTS: Dictionary[String, String] = {
 	"durchsage": "Durchsage",
 }
 const LIGHTS := 8
+const SCREENS := "pult_schirme"
 
 var site := ""
 var _switches: Array = []
 var _parts: Dictionary[String, RidePart] = {}
+var _screen: WheelScreen = null
 
 
 func build(p_site: String, plan: Dictionary, model: Node3D, ways: Dictionary) -> void:
@@ -33,6 +35,8 @@ func build(p_site: String, plan: Dictionary, model: Node3D, ways: Dictionary) ->
 		mi.visibility_range_end = SHOW_M
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+		if mi.name == SCREENS:
+			_screen = WheelScreen.on(mi)
 		if ways.has(String(mi.name)):
 			_parts[String(mi.name)] = RidePart.of(mi, ways[String(mi.name)])
 
@@ -40,6 +44,8 @@ func build(p_site: String, plan: Dictionary, model: Node3D, ways: Dictionary) ->
 ## Shows [param news] ([method RideState.of]) and [param pose] ([method RideState.pose]).
 func show_state(news: Dictionary, pose: PackedFloat64Array) -> void:
 	var wheel: Dictionary = news.get("rad", {})
+	if _screen != null:
+		_screen.show_state(news, pose)
 	_put("pult_fahrhebel", float(news.get("stufe", 1)) * 0.5)
 	_put("pult_not_halt", float(bool(wheel.get("emergency", false))))
 	_put("pult_start", float(pose[1] > 0.0))

@@ -10,6 +10,9 @@ const AGAIN := &"fahrgeschaefte_wieder"
 const MAX_ID := 120
 ## Everyone hears of all rides at least this often (s), so that nobody drifts apart.
 const AGAIN_S := 20.0
+const SITES := &"fahrgeschaefte_orte"
+## Within this distance on the map (m) the height of a figure counts: rim and plaza.
+const NEAR := 75.0
 const _WALK := PlayerModeSwitch.Mode.FUSS
 
 
@@ -34,6 +37,10 @@ static func place_raw(core: ServerCore, list: Array) -> void:
 	if native == null:
 		native = ClassDB.instantiate(RideModel.NATIVE)
 		core.set_meta(META, native)
+	var places := PackedVector2Array()
+	for e: Dictionary in list:
+		places.append(Vector2(float(e["o"][0]), float(e["o"][2])))
+	core.set_meta(SITES, places)
 	core.set_meta(COUNT, native.call(&"set_sites", JSON.stringify(list)))
 
 
@@ -68,8 +75,10 @@ static func tick(core: ServerCore, delta: float) -> Array[Dictionary]:
 		return out
 	var native := _native(core)
 	var walkers := PackedVector3Array()
+	var places: PackedVector2Array = core.get_meta(SITES)
 	for p: PlayerRecord in core.online():
-		if p.has_position and p.mode == _WALK:
+		p.by_ride = p.has_position and _near(places, p.position)
+		if p.by_ride and p.mode == _WALK and is_finite(p.height):
 			walkers.append(Vector3(p.position.x, p.height, p.position.y))
 	native.call(&"tick", delta, walkers)
 	var again := float(core.get_meta(AGAIN, 0.0)) + delta
@@ -80,6 +89,13 @@ static func tick(core: ServerCore, delta: float) -> Array[Dictionary]:
 			out.append(RideMessage.state(p.id, view))
 	core.set_meta(AGAIN, again)
 	return out
+
+
+static func _near(places: PackedVector2Array, at: Vector2) -> bool:
+	for place: Vector2 in places:
+		if place.distance_to(at) < NEAR:
+			return true
+	return false
 
 
 static func _view(native: RefCounted) -> Array:

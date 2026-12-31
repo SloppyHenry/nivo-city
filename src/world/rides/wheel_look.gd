@@ -20,8 +20,9 @@ var _glow: StandardMaterial3D = null
 var _shown := Color.TRANSPARENT
 
 
-## All meshes below [param part] in one, without those ending in one of [param skip].
+## All meshes below [param part] around its own middle in one, without those ending in one of [param skip].
 func merged(part: Node3D, skip: PackedStringArray) -> ArrayMesh:
+	part.transform = Transform3D()  # flattening counts the place of the part itself
 	var mesh := GlbFlattener.flatten(part, skip)
 	return _own(mesh)
 

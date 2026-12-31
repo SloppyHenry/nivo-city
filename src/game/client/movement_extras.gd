@@ -29,6 +29,9 @@ static func of(avatar: AvatarController, car: PlayerCar = null) -> Dictionary:
 		return {}
 	var p := int(avatar.swim.posture)
 	var at := avatar.position
-	if p == AvatarSwim.Posture.DRY and not SwimRules.on_deck(at.y, Vector2(at.x, at.z)):
+	var high := (
+		SwimRules.on_deck(at.y, Vector2(at.x, at.z)) or RideGround.has(avatar.global_position)
+	)
+	if p == AvatarSwim.Posture.DRY and not high:
 		return {"haltung": p}
 	return {"haltung": p, "hoehe": avatar.position.y}

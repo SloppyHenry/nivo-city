@@ -45,6 +45,8 @@ var mode: int = PlayerModeSwitch.Mode.FUSS
 ## In the water ([SwimRules]): posture and height of the feet; not saved.
 var posture: int = 0
 var height := NAN
+## Near a ride ([RidesDesk]) the height counts on land as well; not saved.
+var by_ride: bool = false
 ## true if a position was ever accepted or taken over from the world state.
 var has_spot: bool = false
 ## Place indoors ([ServerPlace]); {} outdoors.

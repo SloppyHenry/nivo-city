@@ -7,9 +7,9 @@ const AT := Vector3(330.0, 0.0, 250.0)
 const DESK := Vector3(9.3, 5.16, 8.2)
 const COUNTED := 240
 const WAY: Array[Vector3] = [
-	Vector3(0.5, 0.0, 26.0),
-	Vector3(0.5, 5.0, 16.0),
-	Vector3(0.6, 5.0, 12.0),
+	Vector3(1.5, 0.0, 26.0),
+	Vector3(1.5, 5.0, 16.0),
+	Vector3(1.4, 5.0, 12.0),
 	Vector3(0.2, 5.0, 5.0)
 ]
 
@@ -18,6 +18,8 @@ var _bare := false
 
 func start() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PICTURES))
+	var free := load("res://tools/dev/innenraum/innen_start.gd") as GDScript
+	get_tree().process_frame.connect(func() -> void: free.call(&"free_run"))
 	if not (await _boot() or await _boot()):
 		print("RIESENRAD ERGEBNIS FEHLER: Welt nicht bereit")
 		return
@@ -133,11 +135,15 @@ func _pult() -> void:
 	_modes.avatar.camera.make_current()
 	_check(_here(xf).distance_to(DESK) < 0.6, "am Pult, %s" % _here(xf))
 	var found := {}
-	for turn: int in 36:
-		_modes.avatar.yaw = turn * TAU / 36.0
-		await _wait(0.15)
-		if not use._switch.is_empty() and use._wheel != null:
-			found[use._switch] = use.verb()
+	for place: Vector3 in [DESK, DESK + Vector3(-0.5, 0.0, 0.1), DESK + Vector3(-0.2, 0.0, -0.4)]:
+		_stand(xf, place)
+		for turn: int in 72:
+			_modes.avatar.yaw = turn * TAU / 72.0
+			await _wait(0.12)
+			if not use._switch.is_empty() and use._wheel != null:
+				found[use._switch] = use.verb()
+	_stand(xf, DESK)
+	await _wait(1.0)
 	print("  Schalter %s" % found)
 	_check(found.size() == WheelDesk.TEXTS.size(), "alle Schalter erreichbar")
 	for key: String in ["tempo", "licht", "durchsage", "schranke", "nothalt"]:
@@ -147,11 +153,13 @@ func _pult() -> void:
 		_check(str(RideState.of(wheel.site)) != was, "Schalter " + key)
 	await _wait(3.0)
 	_check(RideState.pose(wheel.site)[1] == 0.0, "Not-Halt hält das Rad an")
-	_look(xf * Vector3(9.6, 7.0, 9.2), xf * Vector3(8.0, 6.0, 7.2))
+	_modes.avatar.visible = false
+	_look(xf * Vector3(9.5, 7.0, 8.6), xf * Vector3(8.0, 6.1, 7.2))
 	await _wait(1.0)
 	await _shot("pult")
 	_look(xf * Vector3(14.5, 8.0, 13.0), xf * Vector3(6.0, 6.0, 5.0))
 	await _wait(1.0)
+	_modes.avatar.visible = true
 	await _shot("kanzel")
 	for key: String in ["nothalt", "start", "schranke"]:
 		RideState.work(wheel.site, key, _modes.avatar.global_position)
@@ -173,10 +181,10 @@ func _raeume() -> void:
 		await _wait(0.8)
 		await _walk_to(xf * (door - out * 1.6))
 		var deep := (door - _here(xf)).dot(out)
-		_check(deep > 1.2, "durch die Tür %s, jetzt %s" % [d.get("name", ""), _here(xf)])
+		_check(deep > 1.2, "durch die Tür %s, jetzt %s" % [door, _here(xf)])
 		_modes.avatar.camera.make_current()
 		await _wait(0.8)
-		await _shot("raum_%s" % str(d.get("name", door)).validate_filename())
+		await _shot("raum_%d_%d" % [door.x, door.z])
 
 
 func _bilder() -> void:

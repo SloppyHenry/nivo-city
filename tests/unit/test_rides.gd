@@ -61,7 +61,7 @@ func test_only_what_stands_still_is_left_of_the_house() -> void:
 	RideModel.strip(WHEEL, root)
 	for part: String in ["antrieb_01", "mondrad_bedienung", "schranke_01_l", "steigtor_01_ein_l"]:
 		assert_null(root.find_child(part, true, false), part)
-	assert_not_null(root.find_child("tuer_kasse", true, false), "doors of rooms stay")
+	assert_not_null(root.find_child("mondrad_tuer_kasse", true, false), "doors of rooms stay")
 	root.free()
 
 

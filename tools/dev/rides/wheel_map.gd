@@ -3,6 +3,8 @@ extends RefCounted
 
 const DIR := "user://karten_e2e/riesenrad_probe"
 const G := "fahrgeschaefte/"
+## The sequence needs a map with a place to go out.
+const BAR := {"key": "vergnuegen/cocktailbar", "x": -150.0, "z": 150.0, "rot": 0.0}
 ## [model, x, z, rot]
 const PLACED: Array[Array] = [
 	["mondrad", 330.0, 250.0, 0.0],
@@ -17,6 +19,7 @@ static func use(rides := true) -> void:
 	var path := DIR.path_join(MapData.FILE)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var list: Array = data["gebaeude"]["gesetzt"]
+	list.append(BAR)
 	for e: Array in PLACED if rides else []:
 		list.append({"key": G + str(e[0]), "x": e[1], "z": e[2], "rot": e[3]})
 	var file := FileAccess.open(path, FileAccess.WRITE)
