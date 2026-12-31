@@ -9,6 +9,8 @@ const FLIGHTS := "treppenlaeufe"
 const ROOM := "treppenhaus"
 ## From inside the stairwell through the walls around it (m).
 const WALL := 0.55
+## From inside the stairwell to the outer face of its walls (m).
+const FRAME := 0.3
 ## The floor changes when a figure is this share of a storey above or below its own.
 const CHANGE := 0.55
 const SEAM := 0.03
@@ -44,6 +46,11 @@ static func of(
 	out._inner = out._cut(inner)
 	out._shell = out._cut(shell)
 	return out
+
+
+## Ground of the stairwell of [param m] with its walls and door frames, but not what stands beside.
+static func walled(m: InteriorModel) -> Rect2:
+	return Rect2() if m.stairwell == null else m.stairwell.ground.grow(FRAME - WALL)
 
 
 func _cut(surfs: Array) -> Array:
@@ -118,7 +125,7 @@ static func hang(m: InteriorModel, index: int, parent: Node3D) -> void:
 	if m.stairwell == null:
 		return
 	for leaf: Dictionary in m.leaves:
-		if not leaf["treppe"] or int(leaf["etage"]) == index:
+		if int(leaf["etage"]) == index or not of_stairs(leaf):
 			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = leaf["mesh"]
@@ -126,3 +133,8 @@ static func hang(m: InteriorModel, index: int, parent: Node3D) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		InteriorLook.apply(mi)
 		parent.add_child(mi)
+
+
+## Whether [param leaf] ([method InteriorLeaves.read]) closes the stairwell: to a floor or the roof.
+static func of_stairs(leaf: Dictionary) -> bool:
+	return leaf["treppe"] or str(leaf["name"]).ends_with(InteriorLeaves.ROOF_DOOR)

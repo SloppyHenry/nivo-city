@@ -36,12 +36,29 @@ static func surfaces(root: Node3D, key: String, read: Dictionary) -> Array:
 	var out := []
 	var moving := StationCars.gate_names(key) + WorksMachines.part_names(key)
 	for mi: MeshInstance3D in nodes(root, moving):
-		var at := InteriorModel._local_pos(root, mi)
-		var list := []
-		for surf: Array in InteriorMesh.surfaces(mi.mesh, read):
-			var arrays: Array = (surf[0] as Array).duplicate()
-			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			arrays[Mesh.ARRAY_VERTEX] = Transform3D(Basis.IDENTITY, at) * points
-			list.append([arrays, surf[1]])
-		out.append(list)
+		out.append(_placed(root, mi, read))
 	return out
+
+
+## Surfaces of the doors to the roof that have no room to swing: they stand like the wall around
+## them, else the top of the stairs lies open.
+static func shut_doors(root: Node3D, read: Dictionary) -> Array:
+	var out := []
+	for node: Node in root.find_children(
+		"*" + InteriorLeaves.ROOF_DOOR, "MeshInstance3D", true, false
+	):
+		var angle: Variant = GlbMeta.extras(node).get(InteriorLeaves.ANGLE)
+		if angle != null and is_zero_approx(float(angle)):
+			out.append_array(_placed(root, node as MeshInstance3D, read))
+	return out
+
+
+static func _placed(root: Node3D, mi: MeshInstance3D, read: Dictionary) -> Array:
+	var at := InteriorModel._local_pos(root, mi)
+	var list := []
+	for surf: Array in InteriorMesh.surfaces(mi.mesh, read):
+		var arrays: Array = (surf[0] as Array).duplicate()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		arrays[Mesh.ARRAY_VERTEX] = Transform3D(Basis.IDENTITY, at) * points
+		list.append([arrays, surf[1]])
+	return list

@@ -97,13 +97,13 @@ static func from_scene(
 		root, InteriorMesh.AUSSEN, InteriorMesh.surfaces(m._shell, read)
 	)
 	m._shell_s = LighthouseShaft.open(m.key, m._shell_s)
+	m._shell_s += InteriorStill.shut_doors(root, read) if m._shell != null else []
 	m.inside = m.bounds
 	if m._inner != null:
 		m.inside = InteriorRooms.around(m, InteriorMesh.bounds_of(m._inner_s))
 	m._ceiling_s = InteriorMesh.surfaces(m._ceiling, read)
-	var furniture := InteriorMesh.part(root, InteriorMesh.MOEBEL) if m._inner != null else null
-	if furniture != null:
-		m._extra.append(furniture)
+	if m._inner != null and InteriorMesh.part(root, InteriorMesh.MOEBEL) != null:
+		m._extra.append(InteriorMesh.part(root, InteriorMesh.MOEBEL))
 	for mesh: ArrayMesh in m._extra:
 		m._extra_s.append(InteriorMesh.surfaces(mesh, read))
 	m._extra_s.append_array(InteriorStill.surfaces(root, m.key, read))
@@ -119,13 +119,14 @@ static func from_scene(
 			m._extra_s.append(cellar)
 	for node: Node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
-		var at := _local_pos(root, light)
-		m._lights.append({"pos": at, "farbe": light.light_color, "name": String(light.name)})
+		var one := {"pos": _local_pos(root, light), "farbe": light.light_color}
+		m._lights.append(one.merged({"name": String(light.name)}))
 	m._lights = InteriorCellar.thinned(m._lights)
 	m._halls = HallLights.plan(extras, m._lights, m._rooms)
 	root.free()
 	m.stairwell = InteriorStairwell.of(extras, m, m._inner_s, m._shell_s)
-	if not StoreRooms.clear(m.key, [m._inner_s] + m._extra_s) and m.pieces.is_empty():
+	var lists: Array = [m._inner_s] + m._extra_s
+	if not StoreRooms.clear(m.key, lists, InteriorStairwell.walled(m)) and m.pieces.is_empty():
 		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
 
