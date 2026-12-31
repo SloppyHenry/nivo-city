@@ -503,6 +503,7 @@
 					"hafen/harbor_mod_kai_12m",
 					"hafen/harbor_mod_pier_12m",
 					"hafen/kai_modul",
+					"hafen/kanalbruecke",
 					"hafen/kuehlhaus",
 					"hafen/lagerhaus",
 					"hafen/schmuggelboot",
@@ -2873,6 +2874,15 @@
 					-2.12,
 					12.0,
 					4.24
+				]
+			},
+			"hafen/kanalbruecke": {
+				"height": 10.0,
+				"rect": [
+					-2.55,
+					-7.0,
+					5.1,
+					14.0
 				]
 			},
 			"hafen/kuehlhaus": {
@@ -6076,6 +6086,10 @@
 			"props/hydrant_neon": "Hydrant Neon",
 			"props/infotafel_park": "Infotafel Park",
 			"props/infotafel_park_neon": "Infotafel Park Neon",
+			"props/kanalgelaender": "Kanalgelaender",
+			"props/kanalgelaender_neon": "Kanalgelaender Neon",
+			"props/kanalgelaender_pfosten": "Kanalgelaender Pfosten",
+			"props/kanalgelaender_pfosten_neon": "Kanalgelaender Pfosten Neon",
 			"props/kiesel_fleck": "Kiesel Fleck",
 			"props/kiesel_fleck_neon": "Kiesel Fleck Neon",
 			"props/lattenzaun_gerade": "Lattenzaun Gerade",
@@ -6803,6 +6817,10 @@
 				"props/holzstapel_dach_neon",
 				"props/holzsteg",
 				"props/holzsteg_neon",
+				"props/kanalgelaender",
+				"props/kanalgelaender_neon",
+				"props/kanalgelaender_pfosten",
+				"props/kanalgelaender_pfosten_neon",
 				"props/kiesel_fleck",
 				"props/kiesel_fleck_neon",
 				"props/moos_erdhuegel",

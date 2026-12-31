@@ -15853,11 +15853,23 @@
       "sha256": "556528692c485853c72f2cd7cfc77aed5928e523634280f73f6bd3ba06a07c06",
       "source_package": "nivocity-kanalteile"
     },
+    "props/kanalgelaender_neon.glb": {
+      "file": "export/kanalgelaender_neon.glb",
+      "group": "props",
+      "sha256": "38b4767598d7896709ccbabe1be7e2407d153194894bb3aa7fa7d7bf6038ef58",
+      "source_package": "nivocity-kanalgelaender-neon"
+    },
     "props/kanalgelaender_pfosten.glb": {
       "file": "export/kanalgelaender_pfosten.glb",
       "group": "props",
       "sha256": "0344f7bd737f42d6dab5abe5635943fccf06264e75b7e43b5756f6f3950b93d9",
       "source_package": "nivocity-kanalteile"
+    },
+    "props/kanalgelaender_pfosten_neon.glb": {
+      "file": "export/kanalgelaender_pfosten_neon.glb",
+      "group": "props",
+      "sha256": "3a4eff950c60a605696a5f8b3c8d8c48509c3ac6f068574f4c3563edc5abe401",
+      "source_package": "nivocity-kanalgelaender-neon"
     },
     "props/kiesel_fleck.glb": {
       "file": "kiesel_fleck.glb",

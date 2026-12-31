@@ -10,7 +10,12 @@ const MARGIN := 1.0
 ## Half size of the probe square for things without a footprint (trees, benches) in m.
 const POINT_HALF := 0.75
 ## Made for the edge of the water: these stay where the map puts them.
-const AT_EDGE: PackedStringArray = ["props/kanalgelaender", "props/kanalgelaender_pfosten"]
+const AT_EDGE: PackedStringArray = [
+	"props/kanalgelaender",
+	"props/kanalgelaender_neon",
+	"props/kanalgelaender_pfosten",
+	"props/kanalgelaender_pfosten_neon",
+]
 
 ## Switches the filter off (before/after comparisons in tests and tools).
 static var off := false
