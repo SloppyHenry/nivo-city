@@ -107,7 +107,7 @@ STYLES = {
 }  # fmt: skip
 # Parts of these folders that are no buildings.
 NO_HOUSE = re.compile(
-    r"arbeit/(rack|wind)|bahnhofsviertel/taxistand|chinatown/(laternen|marktzeile|paifang)"
+    r"arbeit/(rack|wind)|bahnhofsviertel/taxistand|chinatown/paifang"
     r"|hafen/(container|hafenkran|schmuggel|kai|harbor_(mod|ferry))|industrie/(container|portalkran|rohr|ladekai)"
     r"|justiz/gefaengnis_hof|koeln_wahrzeichen/(rheinseilbahn|seilbahn_(kabine|pylon)|.*bruecke)"
     r"|little_italy/lichter|slums/(marktstand|garkueche)|broadway/(werbetafel|insel_spitze)"
@@ -117,6 +117,14 @@ BRICK, ASHLAR, TUFF = "ziegel", "sandsteinquader", "tuffstein"
 RUBBLE, PANEL, PLASTER = "bruchstein", "metallpaneel", "putz_glatt"
 # Model (or folder/) -> {material: tile | [walls, tops] | ""}; "class:" picks for a whole class.
 FIXED = {
+    # Stalls and lanterns: boards that take the light of the street like the houses around them.
+    "chinatown/marktzeile": {
+        "vx_6a1a1e": ["holzverschalung", "holzschindeln"],
+        "vx_8a1a1e": ["holzverschalung", "holzschindeln"],
+        "vx_5a3a24": ["holzverschalung", "holzverschalung"],
+        "vx_16131d": "metallpaneel",
+    },
+    "chinatown/laternenkette": {"vx_2a2836": "metallpaneel", "vx_3a2a10": ["holzverschalung", "holzverschalung"]},
     "altstadt/haus_baecker": {"class:red": BRICK, "class:steep": "dachpfannen"},
     "altstadt/haus_buch": {"class:grey": ASHLAR, "vx_8c837a": ["schiefer", "schiefer"]},
     "altstadt/haus_schmal": {"class:ochre": PLASTER, "class:steep": "dachpfannen", "vx_e0ac68": "holzverschalung"},
