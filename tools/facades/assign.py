@@ -216,6 +216,9 @@ FIXED = {
         "vx_4e545c": PANEL, "vx_2a3440": ""},
     "koeln_wahrzeichen/unicenter": {"vx_86543f": "betonplatten", "vx_94604a": "betonplatten",
         "vx_e2ddd2": "sichtbeton", "vx_b8b0a2": ["sichtbeton", "gehwegplatten"], "vx_2c3036": ""},
+    # Its walls carry finished surfaces of their own.
+    "wahrzeichen/sternwarte": {"class:" + c: "" for c in ("red", "rose", "ochre", "sand", "grey", "teal", "light",
+        "pale", "vivid", "dark", "steel", "night", "steep", "flat", "terrace")},
     "wahrzeichen/": {"vx_4a4452": ASHLAR, "vx_5a5462": ASHLAR, "vx_3a3442": ["granitsockel", "bitumen"],
         "vx_2e5a52": ["kupfer"] * 2, "vx_3a4a5a": [PANEL, "stehfalz"], "vx_262230": ["", "bitumen"]},
     "weltwahrzeichen/": {"vx_3e3a4a": [PANEL, "gehwegplatten"], "vx_26242e": PANEL, "vx_2c2836": PANEL,

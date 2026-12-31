@@ -21,6 +21,7 @@ const LANDMARKS := {
 	"wahrzeichen/bibliothek": ["Bibliothek", "Library", &"orders"],
 	"wahrzeichen/oper": ["Oper", "Opera", &"speaker"],
 	"wahrzeichen/rathaus": ["Rathaus", "City hall", &"flag"],
+	"wahrzeichen/sternwarte": ["Sternwarte", "Observatory", &"sparkle"],
 	"wachen/bld_klinik": ["Klinik", "Hospital", &"heart"],
 	"wachen/bld_polizei": ["Polizei", "Police", &"alert"],
 	"freizeit/xxl_kino": ["Kino Lumo", "Lumo cinema", &"video"],

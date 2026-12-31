@@ -18,6 +18,7 @@ var night: NightUse
 ## Metres to somebody to talk to ([StaffTalk]), INF without one: whoever is nearer has the key.
 var person_far: Callable = func() -> float: return INF
 var _note := HudToast.new("WerkHinweis")
+var _eye := EyepieceView.new()
 var _at: WorksMachines.Machine = null
 var _pressed: WorksMachines.Machine = null
 var _far := INF
@@ -38,6 +39,7 @@ static func attach(game: Node, p_client: GameClient) -> void:
 	game.add_child(out)
 	var hud := game.get_node_or_null("Hud")
 	if hud != null:
+		hud.add_child(out._eye)
 		hud.add_child(out._note)
 		hud.add_child(ActionPrompt.use_key("WerkPrompt", out.verb))
 
@@ -80,7 +82,7 @@ func distance() -> float:
 
 ## What the use key does here, "" for nothing.
 func verb() -> String:
-	if _at == null or _wait > 0.0 or night != null and night.wants_key():
+	if _at == null or _wait > 0.0 or _eye.visible or night != null and night.wants_key():
 		return ""
 	if float(person_far.call()) < _far:
 		return ""
@@ -116,6 +118,11 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Works the machine in reach.
 func press() -> void:
 	_wait = WAIT_S
+	if _at.plan.has(EyepieceView.FIELD):
+		var why := _eye.open(_at, modes.avatar)
+		if not why.is_empty():
+			_say(why)
+		return
 	_pressed = _at
 	WorksState.work(_at.site, _at.key, _at.label())
 

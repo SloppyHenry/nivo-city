@@ -1,0 +1,39 @@
+class_name WorksReach
+extends RefCounted
+## Which of the machines of the works somebody means with the use key.
+
+
+## The machine of [param near] whose desk somebody at [param at] can reach ([param limit]: metres
+## aside and up), null without one. Of buttons that lie side by side (`zeigen`) the one nearest to
+## the middle of the picture of [param cam] counts.
+static func pick(
+	near: Array[WorksMachines.Machine], cam: Camera3D, at: Vector3, limit: Vector2
+) -> WorksMachines.Machine:
+	var best := limit.x
+	var closest := limit.x
+	var aside := INF
+	var out: WorksMachines.Machine = null
+	var button: WorksMachines.Machine = null
+	for m: WorksMachines.Machine in near:
+		var way := m.desk() - at
+		var far := Vector2(way.x, way.z).length()
+		if absf(way.y) >= limit.y or far >= limit.x or m.verb().is_empty():
+			continue
+		if not bool(m.plan.get("zeigen", false)):
+			if far < best:
+				best = far
+				out = m
+			continue
+		closest = minf(closest, far)
+		var off := off_view(cam, m.desk())
+		if off < aside:
+			aside = off
+			button = m
+	return button if button != null and closest <= best else out
+
+
+## Angle between the view of [param cam] and [param at]; 0 without a camera.
+static func off_view(cam: Camera3D, at: Vector3) -> float:
+	if cam == null:
+		return 0.0
+	return (-cam.global_basis.z).angle_to(at - cam.global_position)

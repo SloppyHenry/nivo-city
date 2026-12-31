@@ -31,12 +31,33 @@ pub struct Plan {
     /// Puts another machine of the house into a position.
     #[serde(default, rename = "setzt")]
     pub sets: Option<(String, usize)>,
+    /// Puts several machines of the house into positions, once all of them stand still.
+    #[serde(default, rename = "stellt")]
+    pub puts: Vec<(String, usize)>,
+    /// Moves another machine on by so many positions, once it stands still.
+    #[serde(default, rename = "schiebt")]
+    pub pushes: Option<(String, i64)>,
+    /// The first position follows the last one, and a turn takes the short way.
+    #[serde(default, rename = "rund")]
+    pub round: bool,
+    /// Metres or degrees per second across, instead of [`TEMPO`].
+    #[serde(default)]
+    pub tempo: Option<f64>,
     /// Holds the barriers of the nearest gate open.
     #[serde(default, rename = "schranken")]
     pub gates: bool,
     /// Stands in the nacelle of a wind turbine and turns with it.
     #[serde(default, rename = "an_gondel")]
     pub on_nacelle: bool,
+}
+
+/// Way from `a` to `b` in the third number of a position, for a round machine the short one.
+fn turn(plan: &Plan, a: f64, b: f64) -> f64 {
+    if plan.round && plan.axis.is_some() {
+        (b - a + 180.0).rem_euclid(360.0) - 180.0
+    } else {
+        b - a
+    }
 }
 
 /// Seconds of the three parts of a move: up, across, down.
@@ -46,7 +67,9 @@ fn legs(plan: &Plan, a: [f64; 3], b: [f64; 3]) -> ([f64; 3], f64) {
     } else {
         TEMPO[0]
     };
-    let flat = ((b[0] - a[0]).abs() / TEMPO[0]).max((b[2] - a[2]).abs() / across);
+    let across = plan.tempo.unwrap_or(across);
+    let along = plan.tempo.unwrap_or(TEMPO[0]);
+    let flat = ((b[0] - a[0]).abs() / along).max(turn(plan, a[2], b[2]).abs() / across);
     // Across only with the load lifted.
     let top = if flat > 0.0 && plan.axis != Some([1.0, 0.0, 0.0]) {
         a[1].max(b[1]).max(0.0)
@@ -85,7 +108,8 @@ pub fn pose(plan: &Plan, from: usize, to: usize, t: f64) -> [f64; 4] {
         mix(top, b[1], part(up + flat, down))
     };
     let done = (t / seconds(plan, from, to)).min(1.0);
-    [mix(a[0], b[0], across), y, mix(a[2], b[2], across), done]
+    let angle = a[2] + turn(plan, a[2], b[2]) * across;
+    [mix(a[0], b[0], across), y, angle, done]
 }
 
 #[derive(Clone, Debug)]
@@ -126,6 +150,17 @@ impl Device {
 
     pub fn next(&mut self) {
         self.go((self.to + 1) % self.plan.spots.len());
+    }
+
+    /// Position `by` further on; a machine that is not round stops at its ends.
+    pub fn further(&self, by: i64) -> usize {
+        let (count, to) = (self.plan.spots.len() as i64, self.to as i64 + by);
+        let to = if self.plan.round {
+            to.rem_euclid(count)
+        } else {
+            to.clamp(0, count - 1)
+        };
+        to as usize
     }
 
     /// Returns whether it went back by itself.
