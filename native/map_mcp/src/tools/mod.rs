@@ -48,6 +48,9 @@ pub fn list() -> Vec<Value> {
 }
 
 pub fn call(s: &mut Session, name: &str, args: &Value) -> Value {
+    if let Some(e) = unknown_arg(&list(), name, args) {
+        return json!({"content": [{"type": "text", "text": e}], "isError": true});
+    }
     s.live.begin(name, args);
     let r = maps::call(s, name, args)
         .or_else(|| inspect::call(s, name, args))
@@ -65,6 +68,19 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> Value {
         Ok(content) => json!({"content": content}),
         Err(e) => json!({"content": [{"type": "text", "text": e}], "isError": true}),
     }
+}
+
+/// A misspelt parameter would be dropped silently and the call would do something else than
+/// asked, so it is refused with the names the tool knows.
+fn unknown_arg(specs: &[Value], name: &str, args: &Value) -> Option<String> {
+    let spec = specs.iter().find(|t| t["name"] == name)?;
+    let known = spec["inputSchema"]["properties"].as_object()?;
+    let bad = args.as_object()?.keys().find(|k| !known.contains_key(*k))?;
+    let names: Vec<&str> = known.keys().map(String::as_str).collect();
+    Some(format!(
+        "unknown parameter {bad} of {name}; it takes: {}",
+        names.join(", ")
+    ))
 }
 
 /// Runs one change on the map named in `a` (undoable, rolled back on an error).
@@ -207,4 +223,21 @@ pub fn p_str(d: &str) -> Value {
 
 pub fn p_enum(d: &str, vals: &[&str]) -> Value {
     json!({"type": "string", "description": d, "enum": vals})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn misspelt_parameters_are_refused() {
+        let list = [spec("t", "d", json!({"map": {}, "x": {}}), &["map"])];
+        let said = unknown_arg(&list, "t", &json!({"map": "a", "X": 1}));
+        assert_eq!(
+            said.as_deref(),
+            Some("unknown parameter X of t; it takes: map, x")
+        );
+        assert!(unknown_arg(&list, "t", &json!({"map": "a", "x": 1})).is_none());
+        assert!(unknown_arg(&list, "other", &json!({"y": 1})).is_none());
+    }
 }
