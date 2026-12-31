@@ -45,8 +45,6 @@ var _press := GrassPress.new()
 var _todo := PackedFloat32Array()
 var _done := PackedFloat32Array()
 var _middle := Vector2.INF
-## Ground under the camera (m).
-var _ground_y := 0.0
 var _last_center := Vector2(INF, INF)
 ## [member DrawnGround.version] the patches stand on.
 var _ground_version := 0
@@ -148,7 +146,7 @@ func _process(delta: float) -> void:
 	var at := cam.global_position
 	var center := Vector2(at.x, at.z)
 	if multimesh.visible_instance_count + _near.multimesh.visible_instance_count > 0:
-		_press.update(delta, _field, get_tree(), Vector3(at.x, _ground_y, at.z), RADIUS)
+		_press.update(delta, _field, get_tree(), center, RADIUS, ground_y)
 	if _middle != Vector2.INF:
 		_advance()
 	elif _last_center.distance_to(center) >= RECENTER_M or _ground_version != DrawnGround.version:
@@ -184,11 +182,8 @@ func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 	if _home_box.has_volume():
 		rows = outside(rows, _home, _home_box)
 	# The visibility range counts from the middle of this box, so it moves along.
-	var y := DrawnGround.height_at(center.x, center.y)
-	if is_nan(y):
-		y = road.ground_at(center.x, center.y)
-	_ground_y = 0.0 if is_nan(y) else y
-	var middle := Vector3(center.x, _ground_y, center.y)
+	var y := ground_y(center)
+	var middle := Vector3(center.x, 0.0 if is_nan(y) else y, center.y)
 	var box := AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
 	var mat := material_override as ShaderMaterial
 	mat.set_shader_parameter("on_terrain", 1.0 if road.terrain() is HeightField else 0.0)
@@ -200,6 +195,12 @@ func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 		part.resize(MAX_INSTANCES * ROW)
 		node.multimesh.buffer = part
 		node.custom_aabb = box
+
+
+## Height of the ground at [param p] (xz) as it is drawn; NAN without any.
+func ground_y(p: Vector2) -> float:
+	var y := DrawnGround.height_at(p.x, p.y)
+	return road.ground_at(p.x, p.y) if is_nan(y) else y
 
 
 ## [param rows] without the patches that reach into [param box]; [param into]: world to box.
