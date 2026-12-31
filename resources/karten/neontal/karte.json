@@ -1854,41 +1854,47 @@
 		{
 			"id": 335.0,
 			"x": -404.0,
-			"z": 1090.0,
+			"z": 1092.0,
 			"y": 0.0
 		},
 		{
 			"id": 336.0,
+			"x": -508.0,
+			"z": 1334.0,
+			"y": 0.0
+		},
+		{
+			"id": 337.0,
 			"x": -672.0,
 			"z": 1287.0,
 			"y": 0.0
 		},
 		{
-			"id": 337.0,
+			"id": 338.0,
 			"x": 1090.0,
 			"z": 1210.0,
 			"y": 0.0
 		},
 		{
-			"id": 338.0,
+			"id": 339.0,
 			"x": 1290.0,
 			"z": 1080.0,
 			"y": 0.0
 		},
 		{
-			"id": 339.0,
+			"id": 340.0,
 			"x": 1420.0,
 			"z": 1120.0,
 			"y": 0.0
 		},
 		{
-			"id": 340.0,
+			"id": 341.0,
 			"x": 1500.0,
 			"z": 1180.0,
 			"y": 0.0
 		},
 		{
-			"id": 341.0,
+			"id": 342.0,
 			"x": 1310.0,
 			"z": 1290.0,
 			"y": 0.0
@@ -11718,19 +11724,14 @@
 		{
 			"id": 231.0,
 			"a": 332.0,
-			"b": 333.0,
+			"b": 336.0,
 			"class": "LANE",
 			"kind": "strasse",
 			"name": "Werkhof",
 			"points": [
 				[
 					-404,
-					1336,
-					0.0
-				],
-				[
-					-520,
-					1336,
+					1334,
 					0.0
 				]
 			]
@@ -11739,123 +11740,203 @@
 			"id": 232.0,
 			"a": 334.0,
 			"b": 251.0,
-			"class": "LANE",
-			"kind": "strasse",
+			"class": "GRAVEL",
+			"kind": "parkweg",
 			"name": "Notausfahrt",
 			"points": [
 				[
-					-567.52,
-					1272.7,
+					-567.29,
+					1272.86,
 					0.0
 				],
 				[
-					-569.5,
-					1269.48,
+					-569.06,
+					1269.85,
 					0.0
 				],
 				[
-					-571.86,
-					1265.63,
+					-571.18,
+					1266.27,
 					0.0
 				],
 				[
-					-574.5,
-					1261.44,
+					-573.5,
+					1262.36,
 					0.0
 				],
 				[
-					-577.33,
-					1257.19,
+					-575.88,
+					1258.41,
 					0.0
 				],
 				[
-					-580.25,
-					1253.18,
+					-578.19,
+					1254.69,
 					0.0
 				],
 				[
-					-583.17,
-					1249.69,
+					-580.27,
+					1251.46,
 					0.0
 				],
 				[
-					-586.0,
-					1247.0,
+					-582.0,
+					1249.0,
 					0.0
 				],
 				[
-					-588.49,
-					1244.96,
+					-583.38,
+					1247.27,
 					0.0
 				],
 				[
-					-590.64,
-					1243.23,
+					-584.56,
+					1246.0,
 					0.0
 				],
 				[
-					-592.69,
-					1241.83,
+					-585.59,
+					1245.1,
 					0.0
 				],
 				[
-					-594.88,
-					1240.75,
+					-586.5,
+					1244.49,
 					0.0
 				],
 				[
-					-597.46,
-					1240.02,
+					-587.35,
+					1244.08,
 					0.0
 				],
 				[
-					-600.67,
-					1239.64,
+					-588.19,
+					1243.78,
 					0.0
 				],
 				[
-					-604.77,
-					1239.63,
+					-589.05,
+					1243.52,
 					0.0
 				],
 				[
-					-610.0,
-					1240.0,
+					-590.0,
+					1243.2,
 					0.0
 				],
 				[
-					-616.48,
-					1240.83,
+					-591.0,
+					1242.91,
 					0.0
 				],
 				[
-					-624.03,
-					1242.15,
+					-592.0,
+					1242.76,
 					0.0
 				],
 				[
-					-632.44,
-					1243.88,
+					-593.0,
+					1242.71,
 					0.0
 				],
 				[
-					-641.5,
-					1245.94,
+					-594.0,
+					1242.75,
 					0.0
 				],
 				[
-					-651.0,
-					1248.26,
+					-595.0,
+					1242.83,
 					0.0
 				],
 				[
-					-660.72,
-					1250.76,
+					-596.0,
+					1242.92,
 					0.0
 				],
 				[
-					-670.46,
-					1253.36,
+					-597.0,
+					1242.99,
+					0.0
+				],
+				[
+					-598.0,
+					1243.0,
+					0.0
+				],
+				[
+					-598.55,
+					1242.88,
+					0.0
+				],
+				[
+					-598.45,
+					1242.64,
+					0.0
+				],
+				[
+					-598.1,
+					1242.34,
+					0.0
+				],
+				[
+					-597.88,
+					1242.06,
+					0.0
+				],
+				[
+					-598.17,
+					1241.89,
+					0.0
+				],
+				[
+					-599.36,
+					1241.91,
+					0.0
+				],
+				[
+					-601.84,
+					1242.18,
+					0.0
+				],
+				[
+					-606.0,
+					1242.8,
+					0.0
+				],
+				[
+					-612.05,
+					1243.72,
+					0.0
+				],
+				[
+					-619.72,
+					1244.86,
+					0.0
+				],
+				[
+					-628.65,
+					1246.21,
+					0.0
+				],
+				[
+					-638.5,
+					1247.76,
+					0.0
+				],
+				[
+					-648.91,
+					1249.52,
+					0.0
+				],
+				[
+					-659.53,
+					1251.49,
+					0.0
+				],
+				[
+					-670.01,
+					1253.65,
 					0.0
 				],
 				[
@@ -11864,38 +11945,38 @@
 					0.0
 				],
 				[
-					-690.07,
-					1258.95,
+					-690.26,
+					1258.82,
 					0.0
 				],
 				[
-					-701.17,
-					1262.41,
+					-701.45,
+					1262.21,
 					0.0
 				],
 				[
-					-712.78,
-					1266.16,
+					-713.08,
+					1265.96,
 					0.0
 				],
 				[
-					-724.38,
-					1270.0,
+					-724.62,
+					1269.82,
 					0.0
 				],
 				[
-					-735.42,
-					1273.71,
+					-735.6,
+					1273.59,
 					0.0
 				],
 				[
-					-745.39,
-					1277.09,
+					-745.48,
+					1277.03,
 					0.0
 				],
 				[
-					-753.76,
-					1279.93,
+					-753.79,
+					1279.91,
 					0.0
 				]
 			]
@@ -11903,7 +11984,7 @@
 		{
 			"id": 233.0,
 			"a": 250.0,
-			"b": 336.0,
+			"b": 337.0,
 			"class": "GRAVEL",
 			"kind": "parkweg",
 			"name": "Leinpfad",
@@ -12108,7 +12189,7 @@
 		{
 			"id": 234.0,
 			"a": 329.0,
-			"b": 337.0,
+			"b": 338.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Südwaldweg",
@@ -12512,8 +12593,8 @@
 		},
 		{
 			"id": 235.0,
-			"a": 337.0,
-			"b": 338.0,
+			"a": 338.0,
+			"b": 339.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Fuchsrunde",
@@ -12597,8 +12678,8 @@
 		},
 		{
 			"id": 236.0,
-			"a": 338.0,
-			"b": 339.0,
+			"a": 339.0,
+			"b": 340.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Fuchsrunde",
@@ -12642,8 +12723,8 @@
 		},
 		{
 			"id": 237.0,
-			"a": 339.0,
-			"b": 340.0,
+			"a": 340.0,
+			"b": 341.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Fuchsrunde",
@@ -12687,8 +12768,8 @@
 		},
 		{
 			"id": 238.0,
-			"a": 340.0,
-			"b": 341.0,
+			"a": 341.0,
+			"b": 342.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Fuchsrunde",
@@ -12772,8 +12853,8 @@
 		},
 		{
 			"id": 239.0,
-			"a": 341.0,
-			"b": 337.0,
+			"a": 342.0,
+			"b": 338.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Fuchsrunde",
@@ -12857,8 +12938,8 @@
 		},
 		{
 			"id": 240.0,
-			"a": 340.0,
-			"b": 340.0,
+			"a": 341.0,
+			"b": 341.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Dachspfad",
@@ -13182,7 +13263,7 @@
 		},
 		{
 			"id": 241.0,
-			"a": 338.0,
+			"a": 339.0,
 			"b": 202.0,
 			"class": "FOREST",
 			"kind": "parkweg",
@@ -13268,7 +13349,7 @@
 		{
 			"id": 242.0,
 			"a": 221.0,
-			"b": 337.0,
+			"b": 338.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Waldzugang",
@@ -13352,8 +13433,8 @@
 		},
 		{
 			"id": 243.0,
-			"a": 341.0,
-			"b": 339.0,
+			"a": 342.0,
+			"b": 340.0,
 			"class": "FOREST",
 			"kind": "parkweg",
 			"name": "Farnpfad",
@@ -15434,6 +15515,16 @@
 			"x": -783.0,
 			"z": 62.0,
 			"radius": 11.0
+		},
+		{
+			"x": -508.0,
+			"z": 1334.0,
+			"radius": 9.0
+		},
+		{
+			"x": -404.0,
+			"z": 1092.0,
+			"radius": 9.0
 		}
 	],
 	"gebaeude": {
@@ -37762,3770 +37853,1964 @@
 				"scale": 1.52
 			},
 			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 839.38,
-				"z": 1281.97,
-				"rot": 228.2,
-				"scale": 1.338
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1360.68,
-				"z": 1316.55,
-				"rot": 265.2,
-				"scale": 1.293
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 228.57,
-				"z": 1292.07,
+				"key": "buesche/farn_s0",
+				"x": 33.44,
+				"z": 1293.48,
 				"rot": 306.0,
-				"scale": 1.51
+				"scale": 0.957
 			},
 			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1722.88,
-				"z": 1233.5,
-				"rot": 265.3,
-				"scale": 1.659
+				"key": "buesche/farn_s0",
+				"x": 47.0,
+				"z": 1290.29,
+				"rot": 197.3,
+				"scale": 1.074
 			},
 			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1198.12,
-				"z": 1033.18,
-				"rot": 224.6,
-				"scale": 1.854
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1208.19,
-				"z": 1252.83,
+				"key": "buesche/farn_s0",
+				"x": 60.84,
+				"z": 1288.68,
 				"rot": 111.8,
-				"scale": 1.34
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1266.16,
-				"z": 1266.17,
-				"rot": 345.4,
-				"scale": 1.661
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1431.58,
-				"z": 1300.18,
-				"rot": 3.5,
-				"scale": 1.894
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -498.68,
-				"z": 1040.96,
-				"rot": 280.0,
-				"scale": 2.042
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1872.01,
-				"z": 1188.22,
-				"rot": 179.1,
-				"scale": 1.666
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -172.75,
-				"z": 1241.57,
-				"rot": 313.8,
-				"scale": 1.702
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -537.09,
-				"z": 1035.18,
-				"rot": 13.4,
-				"scale": 1.381
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1259.6,
-				"z": 1266.21,
-				"rot": 15.4,
-				"scale": 2.077
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -476.36,
-				"z": 1063.72,
-				"rot": 208.0,
-				"scale": 1.857
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -351.61,
-				"z": 1202.78,
-				"rot": 59.7,
-				"scale": 1.891
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1672.84,
-				"z": 1056.26,
-				"rot": 351.2,
-				"scale": 1.943
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1865.71,
-				"z": 1031.41,
-				"rot": 111.0,
-				"scale": 1.361
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 151.36,
-				"z": 1297.85,
-				"rot": 87.2,
-				"scale": 1.545
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1344.33,
-				"z": 1072.15,
-				"rot": 156.9,
-				"scale": 2.061
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1246.98,
-				"z": 1116.47,
-				"rot": 315.2,
-				"scale": 1.985
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1905.21,
-				"z": 1128.93,
-				"rot": 324.1,
-				"scale": 1.285
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1708.72,
-				"z": 1030.84,
-				"rot": 307.1,
-				"scale": 1.484
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1717.21,
-				"z": 1011.51,
-				"rot": 291.4,
-				"scale": 2.084
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1780.21,
-				"z": 990.55,
-				"rot": 301.1,
-				"scale": 1.348
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1203.1,
-				"z": 998.99,
-				"rot": 301.7,
-				"scale": 1.787
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1906.63,
-				"z": 1059.55,
-				"rot": 176.7,
-				"scale": 1.582
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1352.9,
-				"z": 1070.89,
-				"rot": 68.0,
-				"scale": 1.426
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1755.34,
-				"z": 1050.93,
-				"rot": 59.4,
-				"scale": 1.364
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1573.14,
-				"z": 1220.96,
-				"rot": 49.1,
-				"scale": 2.041
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1265.99,
-				"z": 1276.92,
-				"rot": 233.0,
-				"scale": 1.638
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1176.34,
-				"z": 1284.57,
-				"rot": 128.4,
-				"scale": 1.734
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1756.6,
-				"z": 1046.52,
-				"rot": 191.6,
-				"scale": 1.497
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1403.89,
-				"z": 1297.31,
-				"rot": 335.1,
-				"scale": 1.981
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1158.28,
-				"z": 1122.83,
-				"rot": 316.1,
-				"scale": 1.84
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1242.98,
-				"z": 1257.04,
-				"rot": 299.6,
-				"scale": 1.498
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1599.71,
-				"z": 1218.78,
-				"rot": 187.8,
-				"scale": 1.268
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1696.23,
-				"z": 1291.35,
-				"rot": 54.7,
-				"scale": 1.507
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1545.37,
-				"z": 1232.56,
-				"rot": 1.9,
-				"scale": 1.383
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1647.2,
-				"z": 1122.12,
-				"rot": 62.4,
-				"scale": 1.547
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1678.92,
-				"z": 1095.22,
-				"rot": 356.6,
-				"scale": 2.027
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 167.69,
-				"z": 1291.95,
-				"rot": 241.4,
-				"scale": 1.87
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -349.53,
-				"z": 1181.68,
-				"rot": 22.7,
-				"scale": 1.917
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1347.06,
-				"z": 1075.78,
-				"rot": 220.6,
-				"scale": 1.856
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1547.08,
-				"z": 1241.5,
-				"rot": 196.6,
-				"scale": 1.94
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1435.33,
-				"z": 1309.04,
-				"rot": 278.2,
-				"scale": 1.289
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -536.63,
-				"z": 1069.63,
-				"rot": 114.0,
-				"scale": 1.502
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1795.05,
-				"z": 992.77,
-				"rot": 334.4,
-				"scale": 1.707
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1357.85,
-				"z": 1076.26,
-				"rot": 212.6,
-				"scale": 1.28
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1773.64,
-				"z": 1280.26,
-				"rot": 64.2,
-				"scale": 1.532
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1366.72,
-				"z": 1129.37,
-				"rot": 355.1,
-				"scale": 1.973
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1156.49,
-				"z": 1161.17,
-				"rot": 311.5,
-				"scale": 1.889
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1137.65,
-				"z": 1274.16,
-				"rot": 47.3,
-				"scale": 1.801
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1164.44,
-				"z": 1122.01,
-				"rot": 177.3,
-				"scale": 1.528
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1183.01,
-				"z": 1111.04,
-				"rot": 278.9,
-				"scale": 1.646
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1682.05,
-				"z": 1084.55,
-				"rot": 131.1,
-				"scale": 1.849
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1787.73,
-				"z": 978.9,
-				"rot": 145.9,
-				"scale": 1.98
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1187.96,
-				"z": 1286.09,
-				"rot": 261.5,
-				"scale": 1.956
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -74.98,
-				"z": 1255.23,
-				"rot": 333.9,
-				"scale": 1.739
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1151.0,
-				"z": 1156.97,
-				"rot": 302.1,
-				"scale": 1.413
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1502.11,
-				"z": 1141.86,
-				"rot": 259.1,
-				"scale": 1.476
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1579.26,
-				"z": 1200.75,
-				"rot": 25.0,
-				"scale": 1.746
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -122.29,
-				"z": 1281.71,
-				"rot": 173.1,
-				"scale": 1.553
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1442.19,
-				"z": 1103.33,
-				"rot": 45.4,
-				"scale": 1.423
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1196.03,
-				"z": 1260.56,
-				"rot": 75.3,
-				"scale": 1.634
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1376.42,
-				"z": 1315.73,
-				"rot": 108.5,
-				"scale": 1.509
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1328.22,
-				"z": 1317.11,
-				"rot": 296.9,
-				"scale": 1.358
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 352.12,
-				"z": 1288.13,
-				"rot": 288.5,
-				"scale": 2.021
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": -356.5,
-				"z": 1259.29,
-				"rot": 184.6,
-				"scale": 1.977
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 391.15,
-				"z": 1293.81,
-				"rot": 156.7,
-				"scale": 1.699
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1403.88,
-				"z": 1078.76,
-				"rot": 333.8,
-				"scale": 1.416
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1683.99,
-				"z": 1104.28,
-				"rot": 233.7,
-				"scale": 1.486
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1298.76,
-				"z": 1300.04,
-				"rot": 269.9,
-				"scale": 1.926
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -549.69,
-				"z": 1057.55,
-				"rot": 35.0,
-				"scale": 1.539
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1851.07,
-				"z": 1070.44,
-				"rot": 4.1,
-				"scale": 1.64
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -369.73,
-				"z": 1262.83,
-				"rot": 59.6,
-				"scale": 1.619
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1331.96,
-				"z": 1277.56,
-				"rot": 256.7,
-				"scale": 2.029
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1247.72,
-				"z": 1026.8,
-				"rot": 346.2,
-				"scale": 1.865
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -168.91,
-				"z": 1234.18,
-				"rot": 203.2,
-				"scale": 1.46
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1269.95,
-				"z": 1029.92,
-				"rot": 321.9,
-				"scale": 1.869
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 976.2,
-				"z": 1275.15,
-				"rot": 359.3,
-				"scale": 1.331
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1118.47,
-				"z": 1143.48,
-				"rot": 228.7,
-				"scale": 1.498
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1561.58,
-				"z": 1174.82,
-				"rot": 334.3,
-				"scale": 1.751
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1215.43,
-				"z": 1267.07,
-				"rot": 352.6,
-				"scale": 1.455
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1334.87,
-				"z": 1298.38,
-				"rot": 43.3,
-				"scale": 1.311
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1808.85,
-				"z": 1023.13,
-				"rot": 156.9,
-				"scale": 1.852
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1763.91,
-				"z": 1234.62,
-				"rot": 132.2,
-				"scale": 1.447
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1126.55,
-				"z": 1136.15,
-				"rot": 275.6,
-				"scale": 1.673
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1633.63,
-				"z": 1270.32,
-				"rot": 189.1,
-				"scale": 2.035
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1735.16,
-				"z": 1070.28,
-				"rot": 116.4,
-				"scale": 1.844
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 756.49,
-				"z": 1261.04,
-				"rot": 129.6,
-				"scale": 2.05
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -567.01,
-				"z": 1043.02,
-				"rot": 7.7,
-				"scale": 1.796
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1877.44,
-				"z": 1201.01,
-				"rot": 216.5,
-				"scale": 1.732
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1233.31,
-				"z": 1063.13,
-				"rot": 262.8,
-				"scale": 1.923
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1698.44,
-				"z": 1232.03,
-				"rot": 258.1,
-				"scale": 1.922
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1156.24,
-				"z": 1026.03,
-				"rot": 255.8,
-				"scale": 1.274
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": -478.44,
-				"z": 1056.61,
-				"rot": 72.6,
-				"scale": 1.537
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1233.52,
-				"z": 1070.66,
-				"rot": 298.1,
-				"scale": 1.339
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1338.84,
-				"z": 1280.6,
-				"rot": 233.2,
-				"scale": 1.471
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1302.4,
-				"z": 1260.19,
-				"rot": 306.0,
-				"scale": 2.022
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -344.77,
-				"z": 1300.8,
-				"rot": 74.8,
-				"scale": 1.884
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -368.72,
-				"z": 1206.83,
-				"rot": 133.5,
-				"scale": 1.483
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1040.2,
-				"z": 1246.56,
-				"rot": 155.0,
-				"scale": 1.528
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -331.61,
-				"z": 1337.26,
-				"rot": 188.5,
-				"scale": 1.285
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1308.79,
-				"z": 1240.27,
-				"rot": 8.2,
-				"scale": 1.652
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1559.92,
-				"z": 1136.83,
-				"rot": 17.4,
-				"scale": 1.486
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 356.01,
-				"z": 1286.36,
-				"rot": 230.0,
-				"scale": 2.057
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -375.8,
-				"z": 1298.29,
-				"rot": 231.4,
-				"scale": 1.908
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1735.08,
-				"z": 1241.44,
-				"rot": 133.2,
-				"scale": 1.938
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1378.6,
-				"z": 1303.93,
-				"rot": 1.6,
-				"scale": 2.089
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 385.56,
-				"z": 1291.28,
-				"rot": 205.8,
-				"scale": 1.42
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": -350.76,
-				"z": 1332.95,
-				"rot": 142.2,
-				"scale": 1.478
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1475.22,
-				"z": 1264.58,
-				"rot": 63.3,
-				"scale": 1.84
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -375.66,
-				"z": 1262.67,
-				"rot": 45.0,
-				"scale": 1.403
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 781.24,
-				"z": 1268.61,
-				"rot": 226.1,
-				"scale": 1.551
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -356.52,
-				"z": 1305.56,
-				"rot": 347.3,
-				"scale": 1.836
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1164.79,
-				"z": 1148.45,
-				"rot": 78.8,
-				"scale": 1.26
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1711.43,
-				"z": 1250.42,
-				"rot": 139.5,
-				"scale": 1.466
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -322.61,
-				"z": 1288.72,
-				"rot": 70.0,
-				"scale": 1.904
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1876.88,
-				"z": 1174.2,
-				"rot": 30.4,
-				"scale": 1.389
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 391.18,
-				"z": 1285.06,
-				"rot": 305.6,
-				"scale": 1.941
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -439.39,
-				"z": 1040.78,
-				"rot": 249.0,
-				"scale": 2.045
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1013.56,
-				"z": 1268.35,
-				"rot": 137.0,
-				"scale": 1.557
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1578.68,
-				"z": 1159.54,
-				"rot": 130.2,
-				"scale": 1.948
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1509.66,
-				"z": 1199.23,
-				"rot": 84.7,
-				"scale": 1.568
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1025.96,
-				"z": 1241.1,
-				"rot": 206.2,
-				"scale": 1.612
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1910.43,
-				"z": 1072.43,
-				"rot": 295.3,
-				"scale": 1.979
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 962.55,
-				"z": 1267.83,
-				"rot": 324.5,
-				"scale": 1.343
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1371.01,
-				"z": 1129.72,
-				"rot": 59.3,
-				"scale": 1.612
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1793.67,
-				"z": 1200.93,
-				"rot": 112.1,
-				"scale": 2.037
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1800.52,
-				"z": 1259.26,
-				"rot": 343.6,
-				"scale": 1.818
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -221.4,
-				"z": 1306.18,
-				"rot": 124.4,
-				"scale": 2.008
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": -550.39,
-				"z": 1043.55,
-				"rot": 185.1,
-				"scale": 1.391
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1898.8,
-				"z": 1043.8,
-				"rot": 262.1,
-				"scale": 2.01
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1769.01,
-				"z": 998.4,
-				"rot": 4.0,
-				"scale": 1.823
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -50.42,
-				"z": 1285.23,
-				"rot": 52.2,
-				"scale": 1.626
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 748.95,
-				"z": 1268.46,
-				"rot": 27.9,
-				"scale": 1.288
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1281.14,
-				"z": 1057.33,
-				"rot": 167.2,
-				"scale": 1.653
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1491.01,
-				"z": 1260.26,
-				"rot": 296.0,
-				"scale": 1.777
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -550.0,
-				"z": 1048.08,
-				"rot": 267.5,
-				"scale": 1.622
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -228.04,
-				"z": 1315.12,
-				"rot": 5.4,
-				"scale": 1.415
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": -200.75,
-				"z": 1246.58,
-				"rot": 139.1,
-				"scale": 1.576
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -215.49,
-				"z": 1233.49,
-				"rot": 355.7,
-				"scale": 1.995
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 983.77,
-				"z": 1256.05,
-				"rot": 270.0,
-				"scale": 1.667
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1867.81,
-				"z": 1075.88,
-				"rot": 232.9,
-				"scale": 1.341
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1249.66,
-				"z": 1069.7,
-				"rot": 96.2,
-				"scale": 1.872
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1851.8,
-				"z": 1155.9,
-				"rot": 248.6,
-				"scale": 1.673
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -408.51,
-				"z": 1053.33,
-				"rot": 260.2,
-				"scale": 1.25
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1137.77,
-				"z": 1221.97,
-				"rot": 277.4,
-				"scale": 1.445
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1892.21,
-				"z": 1114.11,
-				"rot": 85.1,
-				"scale": 1.788
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1325.68,
-				"z": 1194.09,
-				"rot": 273.7,
-				"scale": 1.688
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1364.54,
-				"z": 1169.56,
-				"rot": 205.0,
-				"scale": 2.062
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1702.94,
-				"z": 1092.17,
-				"rot": 16.3,
-				"scale": 2.05
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -286.51,
-				"z": 1239.98,
-				"rot": 150.8,
-				"scale": 1.817
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1636.44,
-				"z": 1285.04,
-				"rot": 193.5,
-				"scale": 1.302
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1094.36,
-				"z": 1233.53,
-				"rot": 320.9,
-				"scale": 1.623
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1218.17,
-				"z": 1052.86,
-				"rot": 275.5,
-				"scale": 1.85
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1113.52,
-				"z": 1201.33,
-				"rot": 2.6,
-				"scale": 1.831
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -142.17,
-				"z": 1286.59,
-				"rot": 165.5,
-				"scale": 1.908
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -228.43,
-				"z": 1307.22,
-				"rot": 81.2,
-				"scale": 1.278
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1214.1,
-				"z": 1114.32,
-				"rot": 205.6,
-				"scale": 1.867
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1605.98,
-				"z": 1271.17,
-				"rot": 237.9,
-				"scale": 1.502
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1364.94,
-				"z": 1142.4,
-				"rot": 31.5,
-				"scale": 1.486
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 864.84,
-				"z": 1279.08,
-				"rot": 200.8,
-				"scale": 1.397
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -84.18,
-				"z": 1288.06,
-				"rot": 3.9,
-				"scale": 2.05
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1151.48,
-				"z": 1267.44,
-				"rot": 282.5,
-				"scale": 2.071
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -318.8,
-				"z": 1331.66,
-				"rot": 66.4,
-				"scale": 1.328
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1189.55,
-				"z": 1257.03,
-				"rot": 157.9,
-				"scale": 1.687
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1621.14,
-				"z": 1089.54,
-				"rot": 315.3,
-				"scale": 1.969
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 772.09,
-				"z": 1271.89,
-				"rot": 22.7,
-				"scale": 2.031
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1523.04,
-				"z": 1215.28,
-				"rot": 261.6,
-				"scale": 1.75
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1079.48,
-				"z": 1251.33,
-				"rot": 333.1,
-				"scale": 1.648
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1417.15,
-				"z": 1168.69,
-				"rot": 156.9,
-				"scale": 2.009
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1266.66,
-				"z": 1044.51,
-				"rot": 326.9,
-				"scale": 1.968
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1899.27,
-				"z": 1084.43,
-				"rot": 272.0,
-				"scale": 1.639
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1367.18,
-				"z": 1303.14,
-				"rot": 24.1,
-				"scale": 1.269
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1826.67,
-				"z": 1050.4,
-				"rot": 165.4,
-				"scale": 1.416
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 883.88,
-				"z": 1297.88,
-				"rot": 16.9,
-				"scale": 1.37
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 345.89,
-				"z": 1266.35,
-				"rot": 112.3,
-				"scale": 1.801
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1325.38,
-				"z": 1071.74,
-				"rot": 141.9,
-				"scale": 1.806
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -328.66,
-				"z": 1305.47,
-				"rot": 39.3,
-				"scale": 1.649
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -483.99,
-				"z": 1062.36,
-				"rot": 0.2,
-				"scale": 2.017
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1651.57,
-				"z": 1246.77,
-				"rot": 142.4,
-				"scale": 1.83
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1379.94,
-				"z": 1270.99,
-				"rot": 292.2,
-				"scale": 1.99
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1768.06,
-				"z": 1224.62,
-				"rot": 302.8,
-				"scale": 1.293
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1176.01,
-				"z": 1299.35,
-				"rot": 20.6,
-				"scale": 1.958
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1235.41,
-				"z": 1020.55,
-				"rot": 115.3,
-				"scale": 1.535
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -258.35,
-				"z": 1331.54,
-				"rot": 334.4,
-				"scale": 1.991
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1884.76,
-				"z": 1062.46,
-				"rot": 55.8,
-				"scale": 1.58
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1201.66,
-				"z": 1140.69,
-				"rot": 275.9,
-				"scale": 1.922
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1261.75,
-				"z": 1014.0,
-				"rot": 164.1,
-				"scale": 1.579
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1254.71,
-				"z": 1252.92,
-				"rot": 53.2,
-				"scale": 1.881
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1397.1,
-				"z": 1265.16,
-				"rot": 292.3,
-				"scale": 1.854
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1380.02,
-				"z": 1201.95,
-				"rot": 193.1,
-				"scale": 1.491
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1788.74,
-				"z": 1225.78,
-				"rot": 258.2,
-				"scale": 1.787
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1220.79,
-				"z": 1114.37,
-				"rot": 202.7,
-				"scale": 1.82
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1910.73,
-				"z": 1074.93,
-				"rot": 236.5,
-				"scale": 1.748
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1772.95,
-				"z": 1265.39,
-				"rot": 62.5,
-				"scale": 2.01
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1870.45,
-				"z": 1108.98,
-				"rot": 298.4,
-				"scale": 1.337
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 927.86,
-				"z": 1272.75,
-				"rot": 25.3,
-				"scale": 1.437
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1200.98,
-				"z": 1290.83,
-				"rot": 72.6,
-				"scale": 2.037
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1234.75,
-				"z": 1077.54,
-				"rot": 348.4,
-				"scale": 1.376
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1215.95,
-				"z": 1309.63,
-				"rot": 212.4,
-				"scale": 1.274
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -354.93,
-				"z": 1182.08,
-				"rot": 70.9,
-				"scale": 2.071
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1360.94,
-				"z": 1279.43,
-				"rot": 57.2,
-				"scale": 1.718
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1705.45,
-				"z": 1044.68,
-				"rot": 301.2,
-				"scale": 1.763
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 587.23,
-				"z": 1278.84,
-				"rot": 33.0,
-				"scale": 1.482
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 235.58,
-				"z": 1300.21,
-				"rot": 71.4,
-				"scale": 1.401
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 135.73,
-				"z": 1298.23,
-				"rot": 205.0,
-				"scale": 2.057
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1383.76,
-				"z": 1252.2,
-				"rot": 193.2,
-				"scale": 2.043
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1507.9,
-				"z": 1244.91,
-				"rot": 297.6,
-				"scale": 1.894
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1632.69,
-				"z": 1225.65,
-				"rot": 276.4,
-				"scale": 1.84
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1832.09,
-				"z": 1245.59,
-				"rot": 120.3,
-				"scale": 2.025
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1359.18,
-				"z": 1169.33,
-				"rot": 28.2,
-				"scale": 1.547
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -282.81,
-				"z": 1333.77,
-				"rot": 171.0,
-				"scale": 2.028
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1175.56,
-				"z": 1088.61,
-				"rot": 350.8,
-				"scale": 1.847
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1555.68,
-				"z": 1247.28,
-				"rot": 107.8,
-				"scale": 2.039
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1601.25,
-				"z": 1168.18,
-				"rot": 12.0,
-				"scale": 1.88
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1903.0,
-				"z": 1062.0,
-				"rot": 208.6,
-				"scale": 1.903
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1117.79,
-				"z": 1133.45,
-				"rot": 291.5,
-				"scale": 1.348
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1502.31,
-				"z": 1246.49,
-				"rot": 6.0,
-				"scale": 1.918
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1165.7,
-				"z": 1295.81,
-				"rot": 232.6,
-				"scale": 2.035
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": -277.37,
-				"z": 1249.99,
-				"rot": 47.2,
-				"scale": 1.986
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -128.43,
-				"z": 1246.91,
-				"rot": 227.5,
-				"scale": 1.666
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": -227.1,
-				"z": 1280.36,
-				"rot": 12.0,
-				"scale": 1.828
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 1301.66,
-				"z": 1062.61,
-				"rot": 308.5,
-				"scale": 1.312
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 994.07,
-				"z": 1272.69,
-				"rot": 341.7,
-				"scale": 1.277
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1858.33,
-				"z": 1114.51,
-				"rot": 84.4,
-				"scale": 1.262
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -89.22,
-				"z": 1295.23,
-				"rot": 69.2,
-				"scale": 1.358
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1248.95,
-				"z": 1062.01,
-				"rot": 284.9,
-				"scale": 1.972
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1684.92,
-				"z": 1036.36,
-				"rot": 78.9,
-				"scale": 1.924
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1347.27,
-				"z": 1176.32,
-				"rot": 171.6,
-				"scale": 1.393
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1886.67,
-				"z": 1154.02,
-				"rot": 131.0,
-				"scale": 1.423
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": -472.48,
-				"z": 1042.42,
-				"rot": 18.9,
-				"scale": 1.914
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1729.76,
-				"z": 1019.26,
-				"rot": 324.0,
-				"scale": 1.753
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1809.43,
-				"z": 984.3,
-				"rot": 67.2,
-				"scale": 1.718
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 1143.99,
-				"z": 1168.18,
-				"rot": 149.4,
-				"scale": 1.251
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1386.15,
-				"z": 1187.02,
-				"rot": 306.2,
-				"scale": 2.097
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -202.29,
-				"z": 1288.38,
-				"rot": 208.4,
-				"scale": 1.74
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1455.31,
-				"z": 1302.44,
-				"rot": 129.5,
-				"scale": 1.736
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 545.37,
-				"z": 1281.13,
-				"rot": 58.3,
-				"scale": 2.064
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 111.67,
-				"z": 1288.02,
-				"rot": 19.9,
-				"scale": 1.629
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1624.9,
-				"z": 1096.03,
-				"rot": 98.2,
-				"scale": 1.826
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1867.76,
-				"z": 1219.16,
-				"rot": 160.9,
-				"scale": 1.844
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1730.91,
-				"z": 1280.59,
-				"rot": 182.3,
-				"scale": 1.819
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 625.04,
-				"z": 1299.89,
-				"rot": 291.5,
-				"scale": 1.949
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -374.55,
-				"z": 1176.43,
-				"rot": 267.7,
-				"scale": 1.262
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1588.62,
-				"z": 1174.01,
-				"rot": 189.9,
-				"scale": 1.953
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1665.76,
-				"z": 1237.3,
-				"rot": 175.1,
-				"scale": 1.546
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1489.35,
-				"z": 1118.04,
-				"rot": 254.7,
-				"scale": 1.63
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1450.49,
-				"z": 1303.69,
-				"rot": 285.1,
-				"scale": 1.97
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 911.16,
-				"z": 1291.32,
-				"rot": 172.9,
-				"scale": 1.894
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1458.25,
-				"z": 1180.0,
-				"rot": 84.8,
-				"scale": 1.726
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 1145.59,
-				"z": 1117.15,
-				"rot": 263.0,
-				"scale": 1.972
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -581.75,
-				"z": 1051.1,
-				"rot": 284.1,
-				"scale": 1.483
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": -555.33,
-				"z": 1069.25,
-				"rot": 184.1,
-				"scale": 1.561
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1723.0,
-				"z": 1237.89,
-				"rot": 351.0,
-				"scale": 1.682
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": -509.07,
-				"z": 1043.58,
-				"rot": 91.0,
-				"scale": 1.506
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 1857.92,
-				"z": 1224.36,
-				"rot": 252.4,
-				"scale": 1.922
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1164.59,
-				"z": 1030.94,
-				"rot": 94.4,
-				"scale": 1.343
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 1554.94,
-				"z": 1194.52,
-				"rot": 89.1,
-				"scale": 1.68
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 32.2,
-				"z": 1288.77,
-				"rot": 339.7,
-				"scale": 1.194
+				"scale": 0.887
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 45.77,
-				"z": 1285.03,
+				"x": 73.47,
+				"z": 1278.99,
+				"rot": 28.0,
+				"scale": 0.853
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 87.78,
+				"z": 1278.37,
+				"rot": 335.5,
+				"scale": 0.852
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 101.66,
+				"z": 1286.33,
+				"rot": 277.0,
+				"scale": 1.003
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 116.32,
+				"z": 1282.22,
+				"rot": 55.3,
+				"scale": 1.042
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 130.12,
+				"z": 1285.23,
+				"rot": 202.7,
+				"scale": 0.875
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 143.7,
+				"z": 1288.61,
+				"rot": 271.4,
+				"scale": 0.854
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 157.25,
+				"z": 1291.82,
+				"rot": 47.2,
+				"scale": 1.049
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 170.94,
+				"z": 1294.04,
+				"rot": 303.5,
+				"scale": 0.999
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 183.73,
+				"z": 1303.05,
+				"rot": 14.9,
+				"scale": 1.147
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 198.1,
+				"z": 1302.42,
+				"rot": 76.0,
+				"scale": 1.166
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 211.9,
+				"z": 1296.46,
+				"rot": 301.7,
+				"scale": 1.071
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 226.48,
+				"z": 1299.53,
+				"rot": 81.6,
+				"scale": 0.86
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 238.95,
+				"z": 1290.97,
+				"rot": 59.4,
+				"scale": 0.897
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 252.48,
+				"z": 1287.63,
+				"rot": 128.0,
+				"scale": 1.077
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 267.47,
+				"z": 1289.43,
+				"rot": 74.8,
+				"scale": 0.903
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 279.32,
+				"z": 1279.55,
+				"rot": 235.4,
+				"scale": 1.176
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 292.94,
+				"z": 1275.86,
+				"rot": 249.8,
+				"scale": 1.187
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 307.11,
+				"z": 1274.25,
+				"rot": 187.8,
+				"scale": 0.857
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 321.31,
+				"z": 1272.9,
+				"rot": 80.3,
+				"scale": 1.006
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 335.22,
+				"z": 1277.95,
+				"rot": 62.4,
+				"scale": 0.972
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 348.46,
+				"z": 1281.16,
+				"rot": 310.1,
+				"scale": 1.085
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 362.33,
+				"z": 1282.3,
+				"rot": 186.8,
+				"scale": 1.064
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 375.26,
+				"z": 1287.63,
+				"rot": 278.2,
+				"scale": 0.866
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 390.46,
+				"z": 1286.12,
+				"rot": 32.3,
+				"scale": 0.888
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 401.94,
+				"z": 1295.95,
+				"rot": 212.6,
+				"scale": 0.862
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 417.15,
+				"z": 1294.23,
+				"rot": 348.6,
+				"scale": 1.173
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 429.52,
+				"z": 1302.54,
+				"rot": 270.8,
+				"scale": 1.089
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 444.08,
+				"z": 1298.81,
+				"rot": 222.5,
+				"scale": 1.004
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 457.42,
+				"z": 1297.39,
+				"rot": 127.7,
+				"scale": 0.977
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 470.71,
+				"z": 1295.34,
+				"rot": 309.3,
+				"scale": 1.061
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 486.2,
+				"z": 1297.73,
+				"rot": 333.9,
+				"scale": 1.051
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 496.81,
+				"z": 1286.52,
+				"rot": 259.1,
+				"scale": 0.943
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 509.77,
+				"z": 1281.23,
+				"rot": 119.3,
+				"scale": 1.018
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 524.66,
+				"z": 1280.82,
+				"rot": 343.8,
+				"scale": 1.06
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 536.07,
+				"z": 1270.38,
+				"rot": 139.2,
+				"scale": 0.889
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 551.01,
+				"z": 1274.76,
+				"rot": 45.6,
+				"scale": 0.983
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 564.22,
+				"z": 1274.39,
+				"rot": 184.6,
+				"scale": 1.149
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 579.16,
+				"z": 1268.98,
+				"rot": 83.5,
+				"scale": 1.078
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 592.7,
+				"z": 1273.38,
+				"rot": 214.0,
+				"scale": 1.2
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 604.03,
+				"z": 1283.39,
+				"rot": 67.0,
+				"scale": 0.884
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 617.58,
+				"z": 1287.05,
+				"rot": 270.1,
+				"scale": 1.016
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 632.43,
+				"z": 1287.25,
+				"rot": 111.9,
+				"scale": 1.1
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 646.01,
+				"z": 1290.35,
+				"rot": 260.5,
+				"scale": 0.941
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 657.8,
+				"z": 1300.18,
+				"rot": 321.9,
+				"scale": 1.105
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 671.98,
+				"z": 1303.04,
+				"rot": 203.2,
+				"scale": 1.17
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 686.5,
+				"z": 1301.93,
+				"rot": 334.3,
+				"scale": 1.056
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 700.58,
+				"z": 1298.98,
+				"rot": 43.3,
+				"scale": 0.875
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 711.87,
+				"z": 1289.08,
+				"rot": 234.6,
+				"scale": 0.979
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 724.82,
+				"z": 1284.12,
+				"rot": 235.8,
+				"scale": 1.073
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 736.75,
+				"z": 1276.68,
+				"rot": 116.4,
+				"scale": 1.095
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 749.7,
+				"z": 1271.07,
+				"rot": 282.8,
+				"scale": 0.935
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 762.63,
+				"z": 1265.31,
+				"rot": 216.5,
+				"scale": 1.048
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 778.09,
+				"z": 1267.6,
+				"rot": 186.3,
+				"scale": 0.959
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 791.17,
+				"z": 1259.71,
+				"rot": 10.1,
+				"scale": 1.134
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 805.6,
+				"z": 1260.84,
+				"rot": 107.9,
+				"scale": 1.033
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 817.16,
+				"z": 1270.27,
+				"rot": 306.0,
+				"scale": 1.168
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 829.73,
+				"z": 1275.97,
+				"rot": 198.4,
+				"scale": 0.98
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 841.93,
+				"z": 1282.86,
+				"rot": 337.7,
+				"scale": 1.075
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 857.39,
+				"z": 1282.02,
+				"rot": 4.6,
+				"scale": 0.927
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 870.05,
+				"z": 1286.29,
+				"rot": 306.1,
+				"scale": 0.892
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 883.87,
+				"z": 1292.96,
+				"rot": 106.6,
+				"scale": 1.005
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 897.17,
+				"z": 1284.75,
+				"rot": 321.6,
+				"scale": 1.081
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 911.08,
+				"z": 1284.4,
+				"rot": 142.2,
+				"scale": 0.944
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 924.61,
+				"z": 1281.35,
+				"rot": 137.5,
+				"scale": 1.154
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 939.78,
+				"z": 1284.87,
+				"rot": 127.6,
+				"scale": 0.966
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 951.54,
+				"z": 1274.18,
+				"rot": 78.8,
+				"scale": 0.854
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 966.74,
+				"z": 1276.43,
+				"rot": 25.6,
+				"scale": 1.199
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 978.51,
+				"z": 1267.25,
+				"rot": 160.1,
+				"scale": 1.173
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 993.56,
+				"z": 1267.84,
+				"rot": 336.7,
+				"scale": 1.002
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 1006.93,
+				"z": 1263.07,
+				"rot": 203.8,
+				"scale": 1.035
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1016.46,
+				"z": 1250.43,
+				"rot": 134.9,
+				"scale": 0.875
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1031.94,
+				"z": 1249.7,
+				"rot": 219.2,
+				"scale": 1.123
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1041.42,
+				"z": 1238.21,
+				"rot": 59.3,
+				"scale": 0.999
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1056.42,
+				"z": 1235.75,
+				"rot": 312.9,
+				"scale": 0.906
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 1068.08,
+				"z": 1227.94,
+				"rot": 280.0,
+				"scale": 0.972
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1079.76,
+				"z": 1220.23,
+				"rot": 56.7,
+				"scale": 0.938
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1096.68,
+				"z": 1208.01,
+				"rot": 52.2,
+				"scale": 1.005
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 1100.5,
+				"z": 1192.65,
+				"rot": 350.6,
+				"scale": 1.077
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1114.82,
+				"z": 1186.54,
+				"rot": 296.0,
+				"scale": 1.067
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1123.51,
+				"z": 1175.57,
+				"rot": 118.0,
+				"scale": 0.872
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1133.74,
+				"z": 1166.05,
+				"rot": 343.7,
+				"scale": 0.994
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1143.76,
+				"z": 1156.48,
+				"rot": 71.2,
+				"scale": 1.076
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1148.85,
+				"z": 1141.36,
+				"rot": 68.9,
+				"scale": 1.041
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1164.47,
+				"z": 1138.48,
+				"rot": 200.4,
+				"scale": 1.103
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1172.13,
+				"z": 1124.91,
+				"rot": 46.1,
+				"scale": 0.886
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1187.05,
+				"z": 1122.39,
+				"rot": 287.5,
+				"scale": 1.116
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 1196.03,
+				"z": 1109.98,
+				"rot": 299.5,
+				"scale": 0.866
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1207.85,
+				"z": 1102.42,
+				"rot": 172.0,
+				"scale": 0.985
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1220.85,
+				"z": 1096.68,
+				"rot": 153.2,
+				"scale": 1.092
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1236.59,
+				"z": 1097.42,
+				"rot": 130.6,
+				"scale": 0.852
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1249.32,
+				"z": 1092.29,
+				"rot": 35.8,
+				"scale": 0.962
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1262.04,
+				"z": 1086.93,
+				"rot": 205.6,
+				"scale": 1.104
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1275.64,
+				"z": 1085.78,
+				"rot": 77.9,
+				"scale": 1.155
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1289.35,
+				"z": 1082.63,
+				"rot": 3.9,
+				"scale": 1.179
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 1303.16,
+				"z": 1077.69,
+				"rot": 321.0,
+				"scale": 0.877
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1317.44,
+				"z": 1079.07,
+				"rot": 315.3,
+				"scale": 1.146
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1329.76,
+				"z": 1088.56,
+				"rot": 111.2,
+				"scale": 1.12
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1343.33,
+				"z": 1091.25,
+				"rot": 145.9,
+				"scale": 1.143
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1356.12,
+				"z": 1096.9,
+				"rot": 76.5,
+				"scale": 1.114
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1369.07,
+				"z": 1101.94,
+				"rot": 67.1,
+				"scale": 1.032
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1382.27,
+				"z": 1106.27,
+				"rot": 73.0,
+				"scale": 0.866
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1397.57,
+				"z": 1106.22,
+				"rot": 129.8,
+				"scale": 1.11
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1410.31,
+				"z": 1112.12,
+				"rot": 60.4,
+				"scale": 0.888
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1420.16,
+				"z": 1124.03,
+				"rot": 259.7,
+				"scale": 1.181
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1433.0,
+				"z": 1129.54,
+				"rot": 210.9,
+				"scale": 1.134
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1445.06,
+				"z": 1136.55,
+				"rot": 18.3,
+				"scale": 0.87
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1460.52,
+				"z": 1137.35,
+				"rot": 32.4,
+				"scale": 1.197
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 1469.9,
+				"z": 1148.87,
+				"rot": 313.7,
+				"scale": 1.146
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1484.05,
+				"z": 1153.48,
+				"rot": 84.9,
+				"scale": 0.945
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1490.4,
+				"z": 1166.48,
+				"rot": 57.9,
+				"scale": 0.88
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1502.41,
+				"z": 1175.95,
+				"rot": 292.3,
+				"scale": 1.099
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1503.71,
+				"z": 1191.47,
+				"rot": 146.0,
+				"scale": 1.101
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 1500.79,
+				"z": 1205.7,
+				"rot": 241.5,
+				"scale": 1.061
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1496.25,
+				"z": 1219.36,
+				"rot": 62.5,
+				"scale": 1.163
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1483.57,
+				"z": 1228.38,
+				"rot": 351.9,
+				"scale": 1.144
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1481.36,
+				"z": 1243.78,
+				"rot": 84.2,
+				"scale": 1.01
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1472.15,
+				"z": 1254.71,
+				"rot": 25.9,
+				"scale": 0.979
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 1462.63,
+				"z": 1265.86,
+				"rot": 242.5,
+				"scale": 1.096
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1450.26,
+				"z": 1273.66,
+				"rot": 98.1,
+				"scale": 1.009
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 1436.89,
+				"z": 1278.82,
+				"rot": 84.1,
+				"scale": 0.996
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 1422.01,
+				"z": 1278.17,
+				"rot": 163.8,
+				"scale": 1.023
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1408.25,
+				"z": 1279.64,
+				"rot": 296.1,
+				"scale": 0.967
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 1380.93,
+				"z": 1283.0,
+				"rot": 328.5,
+				"scale": 1.131
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1367.68,
+				"z": 1292.5,
+				"rot": 151.0,
+				"scale": 0.955
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1353.17,
+				"z": 1285.4,
+				"rot": 266.9,
+				"scale": 0.905
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1339.45,
+				"z": 1293.44,
+				"rot": 308.0,
+				"scale": 0.856
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1325.35,
+				"z": 1287.4,
+				"rot": 332.6,
+				"scale": 1.131
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1311.39,
+				"z": 1293.66,
+				"rot": 328.5,
+				"scale": 1.198
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1297.41,
+				"z": 1287.5,
+				"rot": 295.1,
+				"scale": 1.15
+			},
+			{
+				"key": "gras/moos_platte_s0",
+				"x": 1283.22,
+				"z": 1292.15,
+				"rot": 66.9,
+				"scale": 1.04
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1269.12,
+				"z": 1291.48,
+				"rot": 4.2,
+				"scale": 1.034
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1255.02,
+				"z": 1290.4,
+				"rot": 305.7,
+				"scale": 0.868
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1241.2,
+				"z": 1287.6,
+				"rot": 306.8,
+				"scale": 1.1
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1228.42,
+				"z": 1279.02,
+				"rot": 227.9,
+				"scale": 0.924
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 1213.26,
+				"z": 1283.66,
+				"rot": 356.5,
+				"scale": 0.915
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1199.65,
+				"z": 1279.65,
+				"rot": 337.4,
+				"scale": 0.893
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1188.43,
+				"z": 1268.36,
+				"rot": 208.4,
+				"scale": 1.052
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1175.68,
+				"z": 1263.62,
+				"rot": 168.8,
+				"scale": 1.019
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1162.69,
+				"z": 1259.08,
+				"rot": 160.7,
+				"scale": 1.05
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1151.1,
+				"z": 1251.6,
+				"rot": 194.8,
+				"scale": 1.12
+			},
+			{
+				"key": "gras/fels_klein_s0",
+				"x": 1135.6,
+				"z": 1249.43,
+				"rot": 291.5,
+				"scale": 1.138
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1113.29,
+				"z": 1232.29,
+				"rot": 287.5,
+				"scale": 0.919
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1106.13,
+				"z": 1218.77,
+				"rot": 356.0,
+				"scale": 1.002
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 1094.85,
+				"z": 1210.32,
+				"rot": 295.7,
+				"scale": 1.093
+			},
+			{
+				"key": "props/baumstumpf_moos",
+				"x": 1506.98,
+				"z": 1181.03,
+				"rot": 84.8,
+				"scale": 1.046
+			},
+			{
+				"key": "props/moosfelsen",
+				"x": 1519.83,
+				"z": 1175.61,
+				"rot": 125.5,
+				"scale": 1.126
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 1532.96,
+				"z": 1170.75,
+				"rot": 293.1,
+				"scale": 1.021
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1545.9,
+				"z": 1165.33,
+				"rot": 250.0,
+				"scale": 0.938
+			},
+			{
+				"key": "buesche/farn_s0",
+				"x": 1558.2,
+				"z": 1158.37,
+				"rot": 278.6,
+				"scale": 0.949
+			},
+			{
+				"key": "blumen/leuchtpilze_s0",
+				"x": 1571.14,
+				"z": 1152.88,
+				"rot": 68.9,
+				"scale": 0.879
+			},
+			{
+				"key": "blumen/fliegenpilze_s0",
+				"x": 1580.93,
+				"z": 1140.95,
+				"rot": 303.5,
+				"scale": 1.067
+			},
+			{
+				"key": "pflanzen/busch_moos",
+				"x": 1594.13,
+				"z": 1136.05,
+				"rot": 167.8,
+				"scale": 1.089
+			},
+			{
+				"key": "pflanzen/busch_beeren",
+				"x": 1606.0,
+				"z": 1128.83,
 				"rot": 159.4,
 				"scale": 1.027
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 59.38,
-				"z": 1281.02,
+				"x": 1616.99,
+				"z": 1120.44,
 				"rot": 196.0,
 				"scale": 0.922
 			},
 			{
 				"key": "props/baumstumpf_moos",
-				"x": 73.49,
-				"z": 1279.16,
+				"x": 1628.24,
+				"z": 1112.57,
 				"rot": 53.3,
 				"scale": 0.915
 			},
 			{
 				"key": "gras/fels_klein_s0",
-				"x": 87.81,
-				"z": 1279.05,
+				"x": 1639.6,
+				"z": 1104.62,
 				"rot": 99.8,
 				"scale": 0.998
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 102.13,
-				"z": 1280.31,
+				"x": 1650.6,
+				"z": 1096.06,
 				"rot": 263.8,
 				"scale": 0.967
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 116.38,
-				"z": 1281.9,
+				"x": 1660.73,
+				"z": 1086.38,
 				"rot": 144.6,
 				"scale": 0.906
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 128.7,
-				"z": 1291.0,
+				"x": 1675.39,
+				"z": 1081.99,
 				"rot": 4.7,
 				"scale": 1.112
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 142.38,
-				"z": 1293.99,
+				"x": 1685.97,
+				"z": 1072.99,
 				"rot": 181.0,
 				"scale": 1.079
 			},
 			{
 				"key": "gras/fels_klein_s0",
-				"x": 155.7,
-				"z": 1298.91,
+				"x": 1698.16,
+				"z": 1066.29,
 				"rot": 274.4,
 				"scale": 0.923
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 169.81,
-				"z": 1300.44,
+				"x": 1709.04,
+				"z": 1057.48,
 				"rot": 90.6,
 				"scale": 0.976
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 184.66,
-				"z": 1295.73,
+				"x": 1716.92,
+				"z": 1044.15,
 				"rot": 5.1,
 				"scale": 1.071
 			},
 			{
 				"key": "gras/moos_platte_s0",
-				"x": 198.1,
-				"z": 1302.35,
+				"x": 1731.94,
+				"z": 1041.3,
 				"rot": 263.2,
 				"scale": 0.866
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 212.39,
-				"z": 1301.73,
+				"x": 1743.8,
+				"z": 1033.99,
 				"rot": 192.9,
 				"scale": 1.051
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 225.29,
-				"z": 1293.22,
+				"x": 1752.53,
+				"z": 1021.28,
 				"rot": 51.2,
 				"scale": 0.964
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 240.5,
-				"z": 1297.23,
+				"x": 1768.1,
+				"z": 1021.27,
 				"rot": 60.6,
 				"scale": 1.009
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 254.12,
-				"z": 1293.63,
+				"x": 1780.55,
+				"z": 1016.31,
 				"rot": 329.1,
 				"scale": 0.973
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 265.57,
-				"z": 1282.34,
+				"x": 1793.16,
+				"z": 1006.08,
 				"rot": 288.9,
 				"scale": 1.015
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 281.15,
-				"z": 1286.41,
+				"x": 1806.25,
+				"z": 1015.35,
 				"rot": 219.3,
 				"scale": 1.097
 			},
 			{
 				"key": "blumen/fliegenpilze_s0",
-				"x": 292.97,
-				"z": 1275.96,
+				"x": 1821.67,
+				"z": 1012.94,
 				"rot": 81.7,
 				"scale": 1.073
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 308.21,
-				"z": 1281.0,
+				"x": 1830.43,
+				"z": 1026.47,
 				"rot": 295.1,
 				"scale": 1.18
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 321.64,
-				"z": 1278.58,
+				"x": 1842.01,
+				"z": 1033.55,
 				"rot": 254.4,
 				"scale": 1.048
 			},
 			{
 				"key": "blumen/fliegenpilze_s0",
-				"x": 335.08,
-				"z": 1279.56,
+				"x": 1851.49,
+				"z": 1043.35,
 				"rot": 58.6,
 				"scale": 0.904
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 348.8,
-				"z": 1279.55,
+				"x": 1861.8,
+				"z": 1052.32,
 				"rot": 161.1,
 				"scale": 1.039
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 362.29,
-				"z": 1282.45,
+				"x": 1869.7,
+				"z": 1063.41,
 				"rot": 1.0,
 				"scale": 0.924
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 375.47,
-				"z": 1286.97,
+				"x": 1875.03,
+				"z": 1075.77,
 				"rot": 168.8,
 				"scale": 1.003
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 388.98,
-				"z": 1290.58,
+				"x": 1879.13,
+				"z": 1088.54,
 				"rot": 36.4,
 				"scale": 1.036
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 403.85,
-				"z": 1290.24,
+				"x": 1885.18,
+				"z": 1102.01,
 				"rot": 43.1,
 				"scale": 0.921
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 417.21,
-				"z": 1294.03,
+				"x": 1884.82,
+				"z": 1116.31,
 				"rot": 344.6,
 				"scale": 1.008
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 429.49,
-				"z": 1302.66,
+				"x": 1877.43,
+				"z": 1129.43,
 				"rot": 155.6,
 				"scale": 0.88
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 444.14,
-				"z": 1297.72,
+				"x": 1881.03,
+				"z": 1144.69,
 				"rot": 272.8,
 				"scale": 0.977
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 457.54,
-				"z": 1298.52,
+				"x": 1875.92,
+				"z": 1157.92,
 				"rot": 49.4,
 				"scale": 0.967
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 472.15,
-				"z": 1300.71,
+				"x": 1866.08,
+				"z": 1169.23,
 				"rot": 293.1,
 				"scale": 1.158
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 486.24,
-				"z": 1297.83,
+				"x": 1858.47,
+				"z": 1180.69,
 				"rot": 212.6,
 				"scale": 0.901
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 496.8,
-				"z": 1286.51,
+				"x": 1856.37,
+				"z": 1195.79,
 				"rot": 259.0,
 				"scale": 1.019
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 509.05,
-				"z": 1279.53,
+				"x": 1847.94,
+				"z": 1207.74,
 				"rot": 114.2,
 				"scale": 0.948
 			},
 			{
 				"key": "props/baumstumpf_moos",
-				"x": 522.44,
-				"z": 1274.82,
+				"x": 1836.57,
+				"z": 1216.7,
 				"rot": 242.5,
 				"scale": 1.073
 			},
 			{
 				"key": "props/baumstumpf_moos",
-				"x": 536.24,
-				"z": 1271.03,
+				"x": 1824.49,
+				"z": 1224.36,
 				"rot": 236.0,
 				"scale": 0.984
 			},
 			{
 				"key": "gras/fels_klein_s0",
-				"x": 550.89,
-				"z": 1273.59,
+				"x": 1809.65,
+				"z": 1226.71,
 				"rot": 275.8,
 				"scale": 0.963
 			},
 			{
 				"key": "blumen/fliegenpilze_s0",
-				"x": 564.32,
-				"z": 1273.26,
+				"x": 1797.23,
+				"z": 1232.67,
 				"rot": 14.7,
 				"scale": 0.983
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 577.91,
-				"z": 1274.33,
+				"x": 1784.87,
+				"z": 1238.88,
 				"rot": 68.3,
 				"scale": 1.194
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 590.97,
-				"z": 1278.68,
+				"x": 1771.61,
+				"z": 1243.03,
 				"rot": 174.0,
 				"scale": 0.878
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 606.11,
-				"z": 1277.66,
+				"x": 1760.15,
+				"z": 1252.81,
 				"rot": 23.0,
 				"scale": 1.053
 			},
 			{
 				"key": "gras/fels_klein_s0",
-				"x": 617.35,
-				"z": 1287.67,
+				"x": 1745.16,
+				"z": 1251.4,
 				"rot": 37.3,
 				"scale": 1.1
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 632.57,
-				"z": 1286.87,
+				"x": 1732.89,
+				"z": 1260.52,
 				"rot": 276.5,
 				"scale": 1.127
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 645.85,
-				"z": 1290.87,
+				"x": 1718.89,
+				"z": 1263.45,
 				"rot": 303.5,
 				"scale": 0.926
 			},
 			{
 				"key": "blumen/fliegenpilze_s0",
-				"x": 657.67,
-				"z": 1300.82,
+				"x": 1704.31,
+				"z": 1258.16,
 				"rot": 231.6,
 				"scale": 1.009
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 672.35,
-				"z": 1297.15,
+				"x": 1690.63,
+				"z": 1263.93,
 				"rot": 52.1,
 				"scale": 1.144
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 685.74,
-				"z": 1296.35,
+				"x": 1676.43,
+				"z": 1263.56,
 				"rot": 74.1,
 				"scale": 0.873
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 700.64,
-				"z": 1299.17,
+				"x": 1663.22,
+				"z": 1256.23,
 				"rot": 102.4,
 				"scale": 1.2
 			},
 			{
 				"key": "gras/moos_platte_s0",
-				"x": 713.96,
-				"z": 1294.09,
+				"x": 1649.47,
+				"z": 1254.44,
 				"rot": 268.2,
 				"scale": 1.088
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 724.73,
-				"z": 1283.92,
+				"x": 1634.63,
+				"z": 1256.44,
 				"rot": 19.5,
 				"scale": 0.901
 			},
 			{
 				"key": "gras/moos_platte_s0",
-				"x": 737.3,
-				"z": 1277.79,
+				"x": 1621.04,
+				"z": 1252.95,
 				"rot": 128.2,
 				"scale": 1.103
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 749.91,
-				"z": 1271.52,
+				"x": 1607.49,
+				"z": 1249.0,
 				"rot": 171.8,
 				"scale": 1.071
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 764.94,
-				"z": 1271.09,
+				"x": 1595.97,
+				"z": 1239.17,
 				"rot": 81.2,
 				"scale": 1.144
 			},
 			{
 				"key": "gras/moos_platte_s0",
-				"x": 776.41,
-				"z": 1261.0,
+				"x": 1580.82,
+				"z": 1239.48,
 				"rot": 121.7,
 				"scale": 0.932
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 790.89,
-				"z": 1264.31,
+				"x": 1570.67,
+				"z": 1228.34,
 				"rot": 268.8,
 				"scale": 1.156
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 803.9,
-				"z": 1267.32,
+				"x": 1559.72,
+				"z": 1219.82,
 				"rot": 279.9,
 				"scale": 1.006
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 819.73,
-				"z": 1264.11,
+				"x": 1543.63,
+				"z": 1218.52,
 				"rot": 139.8,
 				"scale": 1.196
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 832.04,
-				"z": 1271.36,
+				"x": 1533.1,
+				"z": 1209.06,
 				"rot": 122.6,
 				"scale": 0.863
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 842.38,
-				"z": 1281.97,
+				"x": 1525.04,
+				"z": 1196.66,
 				"rot": 348.7,
 				"scale": 1.04
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 857.22,
-				"z": 1282.53,
+				"x": 1510.74,
+				"z": 1192.14,
 				"rot": 321.7,
 				"scale": 1.09
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 869.45,
-				"z": 1292.24,
+				"x": 1287.48,
+				"z": 1073.66,
 				"rot": 284.3,
 				"scale": 1.131
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 883.54,
-				"z": 1285.97,
+				"x": 1272.18,
+				"z": 1070.14,
 				"rot": 207.7,
 				"scale": 0.956
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 898.15,
-				"z": 1292.66,
+				"x": 1266.28,
+				"z": 1055.3,
 				"rot": 158.1,
 				"scale": 1.002
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 912.29,
-				"z": 1291.0,
+				"x": 1255.39,
+				"z": 1046.29,
 				"rot": 35.0,
 				"scale": 1.107
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 925.81,
-				"z": 1286.56,
+				"x": 1242.97,
+				"z": 1039.39,
 				"rot": 253.0,
 				"scale": 1.089
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 939.84,
-				"z": 1285.1,
+				"x": 1232.17,
+				"z": 1030.06,
 				"rot": 23.0,
 				"scale": 0.853
 			},
 			{
 				"key": "gras/moos_platte_s0",
-				"x": 951.41,
-				"z": 1273.69,
+				"x": 1216.04,
+				"z": 1029.44,
 				"rot": 352.5,
 				"scale": 1.114
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 965.26,
-				"z": 1271.55,
+				"x": 1205.07,
+				"z": 1020.61,
 				"rot": 14.7,
 				"scale": 0.975
 			},
 			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 978.37,
-				"z": 1266.82,
-				"rot": 136.5,
-				"scale": 1.156
+				"key": "pflanzen/busch_moos",
+				"x": 994.56,
+				"z": 1192.18,
+				"rot": 170.2,
+				"scale": 1.075
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 991.6,
-				"z": 1262.47,
-				"rot": 101.5,
-				"scale": 0.96
+				"x": 1008.08,
+				"z": 1195.9,
+				"rot": 184.0,
+				"scale": 0.917
 			},
 			{
-				"key": "props/moosfelsen",
-				"x": 1006.89,
-				"z": 1262.97,
-				"rot": 328.0,
-				"scale": 1.016
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1017.16,
-				"z": 1251.79,
-				"rot": 69.3,
-				"scale": 1.161
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1032.02,
-				"z": 1249.84,
-				"rot": 12.4,
-				"scale": 1.016
+				"key": "buesche/farn_s0",
+				"x": 1021.85,
+				"z": 1198.56,
+				"rot": 36.7,
+				"scale": 1.062
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 1043.99,
-				"z": 1242.41,
+				"x": 1035.66,
+				"z": 1200.96,
 				"rot": 249.7,
 				"scale": 0.985
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 1056.58,
-				"z": 1236.0,
+				"x": 1049.11,
+				"z": 1205.04,
 				"rot": 54.6,
 				"scale": 0.938
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 1067.8,
-				"z": 1227.51,
+				"x": 1063.02,
+				"z": 1206.94,
 				"rot": 109.6,
 				"scale": 1.002
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 1079.68,
-				"z": 1220.11,
+				"x": 1076.63,
+				"z": 1210.21,
 				"rot": 281.6,
 				"scale": 1.061
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1096.04,
-				"z": 1207.41,
+				"x": 1315.2,
+				"z": 1285.99,
 				"rot": 156.2,
 				"scale": 1.189
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1105.1,
-				"z": 1196.62,
+				"x": 1321.5,
+				"z": 1273.46,
 				"rot": 268.2,
 				"scale": 1.075
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 1114.67,
-				"z": 1186.41,
+				"x": 1328.55,
+				"z": 1261.36,
 				"rot": 277.9,
 				"scale": 1.049
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 1124.34,
-				"z": 1176.3,
+				"x": 1335.6,
+				"z": 1249.28,
 				"rot": 253.9,
 				"scale": 1.053
 			},
 			{
 				"key": "gras/moos_platte_s0",
-				"x": 1128.79,
-				"z": 1161.42,
+				"x": 1336.26,
+				"z": 1233.67,
 				"rot": 200.1,
 				"scale": 1.056
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1138.53,
-				"z": 1151.16,
+				"x": 1342.84,
+				"z": 1221.23,
 				"rot": 261.9,
 				"scale": 1.152
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 1149.77,
-				"z": 1142.43,
+				"x": 1350.93,
+				"z": 1209.68,
 				"rot": 324.9,
 				"scale": 0.953
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1164.62,
-				"z": 1138.68,
+				"x": 1363.75,
+				"z": 1201.3,
 				"rot": 182.3,
 				"scale": 1.009
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1171.71,
-				"z": 1124.26,
+				"x": 1365.24,
+				"z": 1185.29,
 				"rot": 146.7,
 				"scale": 1.079
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1183.81,
-				"z": 1117.04,
+				"x": 1373.74,
+				"z": 1174.07,
 				"rot": 185.2,
 				"scale": 1.092
 			},
 			{
 				"key": "blumen/fliegenpilze_s0",
-				"x": 1196.5,
-				"z": 1110.81,
+				"x": 1383.1,
+				"z": 1163.55,
 				"rot": 128.4,
 				"scale": 1.154
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1210.98,
-				"z": 1108.03,
+				"x": 1395.28,
+				"z": 1155.27,
 				"rot": 321.1,
 				"scale": 1.17
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1220.64,
-				"z": 1096.25,
+				"x": 1399.06,
+				"z": 1140.44,
 				"rot": 354.6,
 				"scale": 0.901
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 1233.79,
-				"z": 1090.85,
+				"x": 1408.1,
+				"z": 1129.74,
 				"rot": 279.8,
 				"scale": 1.032
 			},
 			{
-				"key": "props/baumstumpf_moos",
-				"x": 1248.92,
-				"z": 1091.12,
-				"rot": 293.5,
-				"scale": 0.985
+				"key": "buesche/farn_s0",
+				"x": -215.19,
+				"z": 1275.43,
+				"rot": 138.9,
+				"scale": 0.977
 			},
 			{
-				"key": "gras/fels_klein_s0",
-				"x": 1260.65,
-				"z": 1081.05,
-				"rot": 325.9,
-				"scale": 1.165
+				"key": "buesche/farn_s0",
+				"x": -224.97,
+				"z": 1285.15,
+				"rot": 233.4,
+				"scale": 1.118
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1274.89,
-				"z": 1079.2,
-				"rot": 275.2,
-				"scale": 1.116
+				"x": -234.44,
+				"z": 1295.06,
+				"rot": 335.2,
+				"scale": 1.102
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1303.21,
-				"z": 1076.39,
+				"x": -241.08,
+				"z": 1309.84,
 				"rot": 36.2,
 				"scale": 1.075
 			},
 			{
 				"key": "pflanzen/busch_beeren",
-				"x": 1317.46,
-				"z": 1078.89,
+				"x": -254.6,
+				"z": 1315.22,
 				"rot": 339.5,
 				"scale": 1.076
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1331.25,
-				"z": 1082.61,
+				"x": -268.56,
+				"z": 1318.28,
 				"rot": 72.9,
 				"scale": 1.106
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1342.89,
-				"z": 1092.62,
+				"x": -283.46,
+				"z": 1314.33,
 				"rot": 13.8,
 				"scale": 1.079
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1356.54,
-				"z": 1095.71,
+				"x": -297.05,
+				"z": 1317.15,
 				"rot": 86.1,
 				"scale": 1.143
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 1369.63,
-				"z": 1100.45,
+				"x": -310.85,
+				"z": 1317.97,
 				"rot": 83.6,
 				"scale": 0.902
 			},
 			{
 				"key": "gras/moos_platte_s0",
-				"x": 1384.52,
-				"z": 1100.94,
+				"x": -325.03,
+				"z": 1322.54,
 				"rot": 149.0,
 				"scale": 0.929
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1397.87,
-				"z": 1105.56,
+				"x": -339.93,
+				"z": 1319.76,
 				"rot": 274.5,
 				"scale": 1.127
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1410.7,
-				"z": 1111.3,
+				"x": -351.83,
+				"z": 1309.6,
 				"rot": 352.7,
 				"scale": 0.958
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1422.75,
-				"z": 1118.6,
+				"x": -357.84,
+				"z": 1296.17,
 				"rot": 179.0,
 				"scale": 0.982
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1435.53,
-				"z": 1124.4,
-				"rot": 15.2,
-				"scale": 0.951
+				"x": -366.19,
+				"z": 1254.92,
+				"rot": 229.9,
+				"scale": 0.938
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 1448.38,
-				"z": 1130.17,
-				"rot": 9.1,
-				"scale": 0.919
+				"x": -366.5,
+				"z": 1240.91,
+				"rot": 120.5,
+				"scale": 1.063
 			},
 			{
-				"key": "pflanzen/busch_moos",
-				"x": 1457.77,
-				"z": 1142.24,
-				"rot": 219.4,
-				"scale": 1.096
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1473.23,
-				"z": 1143.81,
-				"rot": 162.8,
-				"scale": 1.03
+				"key": "gras/fels_klein_s0",
+				"x": -360.37,
+				"z": 1227.08,
+				"rot": 5.0,
+				"scale": 1.117
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1484.18,
-				"z": 1153.34,
+				"x": -364.76,
+				"z": 1212.97,
 				"rot": 228.0,
 				"scale": 1.104
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1490.36,
-				"z": 1166.51,
+				"x": -359.68,
+				"z": 1199.05,
 				"rot": 312.3,
 				"scale": 1.062
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1502.64,
-				"z": 1175.86,
+				"x": -365.93,
+				"z": 1185.03,
 				"rot": 89.5,
 				"scale": 0.899
 			},
 			{
 				"key": "props/baumstumpf_moos",
-				"x": 1504.34,
-				"z": 1191.55,
+				"x": -365.74,
+				"z": 1170.96,
 				"rot": 150.2,
 				"scale": 1.134
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1500.67,
-				"z": 1205.66,
+				"x": -364.02,
+				"z": 1156.85,
 				"rot": 276.5,
 				"scale": 1.122
 			},
 			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1490.31,
-				"z": 1216.6,
-				"rot": 84.0,
-				"scale": 0.85
-			},
-			{
 				"key": "gras/fels_klein_s0",
-				"x": 1484.13,
-				"z": 1228.73,
-				"rot": 103.6,
-				"scale": 0.958
+				"x": -403.61,
+				"z": 1060.84,
+				"rot": 241.8,
+				"scale": 1.143
 			},
 			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1482.12,
-				"z": 1244.37,
-				"rot": 48.8,
-				"scale": 1.172
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": 1473.22,
-				"z": 1255.81,
-				"rot": 309.5,
-				"scale": 1.186
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1462.05,
-				"z": 1265.03,
-				"rot": 162.9,
-				"scale": 0.912
+				"key": "pflanzen/busch_moos",
+				"x": -419.2,
+				"z": 1061.74,
+				"rot": 32.4,
+				"scale": 0.976
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1447.73,
-				"z": 1268.18,
+				"x": -431.42,
+				"z": 1053.08,
 				"rot": 199.3,
 				"scale": 0.966
 			},
 			{
 				"key": "blumen/leuchtpilze_s0",
-				"x": 1435.15,
-				"z": 1273.49,
+				"x": -445.34,
+				"z": 1050.27,
 				"rot": 38.8,
 				"scale": 0.969
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1423.36,
-				"z": 1282.63,
+				"x": -459.78,
+				"z": 1053.98,
 				"rot": 154.0,
 				"scale": 0.937
 			},
 			{
 				"key": "pflanzen/busch_moos",
-				"x": 1409.49,
-				"z": 1285.76,
+				"x": -473.72,
+				"z": 1053.2,
 				"rot": 170.0,
 				"scale": 0.975
 			},
 			{
-				"key": "pflanzen/busch_moos",
-				"x": 1381.5,
-				"z": 1289.72,
-				"rot": 295.7,
-				"scale": 1.11
-			},
-			{
 				"key": "buesche/farn_s0",
-				"x": 1367.52,
-				"z": 1290.58,
-				"rot": 50.9,
-				"scale": 1.018
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": 1353.49,
-				"z": 1292.01,
-				"rot": 28.3,
-				"scale": 0.862
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1339.27,
-				"z": 1285.57,
-				"rot": 25.8,
-				"scale": 0.877
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": 1325.35,
-				"z": 1286.84,
-				"rot": 78.1,
-				"scale": 1.053
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1297.32,
-				"z": 1292.47,
-				"rot": 324.4,
-				"scale": 0.86
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1283.26,
-				"z": 1291.47,
-				"rot": 228.5,
-				"scale": 1.171
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1269.7,
-				"z": 1285.09,
-				"rot": 77.4,
-				"scale": 0.957
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": 1255.96,
-				"z": 1283.18,
-				"rot": 233.2,
-				"scale": 1.128
+				"x": -487.44,
+				"z": 1046.42,
+				"rot": 208.7,
+				"scale": 0.974
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1241.04,
-				"z": 1288.61,
-				"rot": 175.2,
-				"scale": 1.025
+				"x": -501.57,
+				"z": 1046.36,
+				"rot": 41.0,
+				"scale": 1.101
 			},
 			{
-				"key": "gras/moos_platte_s0",
-				"x": 1227.15,
-				"z": 1286.44,
-				"rot": 256.7,
-				"scale": 1.055
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1214.68,
-				"z": 1277.08,
-				"rot": 139.2,
-				"scale": 0.875
+				"key": "pflanzen/busch_beeren",
+				"x": -515.64,
+				"z": 1047.76,
+				"rot": 39.3,
+				"scale": 0.97
 			},
 			{
 				"key": "props/moosfelsen",
-				"x": 1201.31,
-				"z": 1273.42,
-				"rot": 71.6,
-				"scale": 0.926
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1186.27,
-				"z": 1274.92,
-				"rot": 138.3,
-				"scale": 1.081
+				"x": -529.38,
+				"z": 1053.81,
+				"rot": 275.2,
+				"scale": 0.958
 			},
 			{
 				"key": "buesche/farn_s0",
-				"x": 1175.18,
-				"z": 1264.77,
-				"rot": 337.2,
-				"scale": 1.091
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1160.24,
-				"z": 1263.48,
-				"rot": 319.4,
-				"scale": 0.893
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1147.91,
-				"z": 1256.49,
-				"rot": 275.9,
-				"scale": 1.139
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1136.19,
-				"z": 1248.61,
-				"rot": 263.4,
-				"scale": 0.972
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1113.53,
-				"z": 1231.98,
-				"rot": 154.7,
-				"scale": 0.889
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1102.68,
-				"z": 1223.12,
-				"rot": 175.0,
-				"scale": 0.854
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1091.22,
-				"z": 1215.25,
-				"rot": 82.7,
-				"scale": 0.931
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1504.06,
-				"z": 1174.26,
-				"rot": 228.3,
-				"scale": 1.006
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1517.36,
-				"z": 1169.64,
-				"rot": 136.5,
-				"scale": 0.982
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": 1532.7,
-				"z": 1170.13,
-				"rot": 84.7,
-				"scale": 0.914
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1545.54,
-				"z": 1164.48,
-				"rot": 36.5,
-				"scale": 1.007
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1558.39,
-				"z": 1158.81,
-				"rot": 160.1,
-				"scale": 1.149
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1568.35,
-				"z": 1146.82,
-				"rot": 226.8,
-				"scale": 0.87
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1580.86,
-				"z": 1140.8,
-				"rot": 252.5,
-				"scale": 0.876
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1596.48,
-				"z": 1140.77,
-				"rot": 5.9,
-				"scale": 1.154
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1609.03,
-				"z": 1134.27,
-				"rot": 1.4,
-				"scale": 1.16
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1617.96,
-				"z": 1121.93,
-				"rot": 45.3,
-				"scale": 1.194
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1628.36,
-				"z": 1112.73,
-				"rot": 167.1,
-				"scale": 0.935
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1643.55,
-				"z": 1109.44,
-				"rot": 60.9,
-				"scale": 1.116
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1654.47,
-				"z": 1100.55,
-				"rot": 304.0,
-				"scale": 0.871
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1660.73,
-				"z": 1086.38,
-				"rot": 116.6,
-				"scale": 0.939
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1671.88,
-				"z": 1077.81,
-				"rot": 326.3,
-				"scale": 1.177
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1682.66,
-				"z": 1068.71,
-				"rot": 207.5,
-				"scale": 1.016
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1697.43,
-				"z": 1065.22,
-				"rot": 195.0,
-				"scale": 1.018
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1705.77,
-				"z": 1052.53,
-				"rot": 160.7,
-				"scale": 1.081
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1721.09,
-				"z": 1050.2,
-				"rot": 103.4,
-				"scale": 0.982
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": 1729.03,
-				"z": 1037.02,
-				"rot": 64.3,
-				"scale": 0.983
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1740.3,
-				"z": 1028.49,
-				"rot": 206.7,
-				"scale": 0.998
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1755.57,
-				"z": 1026.75,
-				"rot": 258.2,
-				"scale": 1.11
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1767.63,
-				"z": 1020.18,
-				"rot": 53.7,
-				"scale": 1.185
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1780.17,
-				"z": 1014.9,
-				"rot": 220.4,
-				"scale": 1.114
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1793.19,
-				"z": 1007.04,
-				"rot": 358.4,
-				"scale": 0.865
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1806.43,
-				"z": 1014.59,
-				"rot": 232.8,
-				"scale": 1.088
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1821.7,
-				"z": 1012.89,
-				"rot": 316.3,
-				"scale": 1.043
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1830.94,
-				"z": 1025.62,
-				"rot": 19.4,
-				"scale": 0.968
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1845.98,
-				"z": 1028.4,
-				"rot": 45.5,
-				"scale": 0.927
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": 1856.52,
-				"z": 1038.14,
-				"rot": 40.0,
-				"scale": 1.145
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1860.71,
-				"z": 1053.21,
-				"rot": 24.9,
-				"scale": 0.966
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1874.65,
-				"z": 1060.41,
-				"rot": 280.5,
-				"scale": 1.028
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1874.51,
-				"z": 1075.97,
-				"rot": 272.0,
-				"scale": 0.875
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1878.65,
-				"z": 1088.62,
-				"rot": 260.5,
-				"scale": 1.044
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1884.72,
-				"z": 1102.03,
-				"rot": 348.1,
-				"scale": 1.111
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1884.21,
-				"z": 1116.25,
-				"rot": 250.1,
-				"scale": 1.112
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1883.1,
-				"z": 1130.48,
-				"rot": 101.8,
-				"scale": 0.951
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1880.41,
-				"z": 1144.52,
-				"rot": 154.9,
-				"scale": 1.022
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1876.38,
-				"z": 1158.07,
-				"rot": 93.6,
-				"scale": 0.9
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1866.21,
-				"z": 1169.28,
-				"rot": 0.1,
-				"scale": 1.198
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1864.01,
-				"z": 1183.68,
-				"rot": 206.3,
-				"scale": 1.189
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1856.95,
-				"z": 1196.23,
-				"rot": 76.0,
-				"scale": 1.111
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1842.89,
-				"z": 1202.42,
-				"rot": 0.4,
-				"scale": 1.194
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1836.97,
-				"z": 1217.25,
-				"rot": 23.9,
-				"scale": 1.016
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1821.19,
-				"z": 1218.7,
-				"rot": 142.4,
-				"scale": 1.123
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1812.25,
-				"z": 1231.17,
-				"rot": 258.1,
-				"scale": 1.148
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1796.8,
-				"z": 1231.78,
-				"rot": 30.1,
-				"scale": 1.139
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1787.08,
-				"z": 1244.42,
-				"rot": 300.5,
-				"scale": 0.951
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": 1773.91,
-				"z": 1249.64,
-				"rot": 162.5,
-				"scale": 1.1
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1758.39,
-				"z": 1247.46,
-				"rot": 10.8,
-				"scale": 0.979
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1745.04,
-				"z": 1250.93,
-				"rot": 64.4,
-				"scale": 1.043
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1731.9,
-				"z": 1255.36,
-				"rot": 273.2,
-				"scale": 0.966
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1718.87,
-				"z": 1263.32,
-				"rot": 338.9,
-				"scale": 1.004
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1704.96,
-				"z": 1264.86,
-				"rot": 254.3,
-				"scale": 1.19
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 1690.63,
-				"z": 1264.64,
-				"rot": 40.9,
-				"scale": 1.085
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1676.86,
-				"z": 1258.52,
-				"rot": 348.8,
-				"scale": 1.153
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1662.32,
-				"z": 1262.03,
-				"rot": 18.7,
-				"scale": 0.933
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1649.73,
-				"z": 1253.24,
-				"rot": 27.9,
-				"scale": 1.04
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1634.59,
-				"z": 1256.57,
-				"rot": 168.9,
-				"scale": 1.147
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1622.69,
-				"z": 1246.7,
-				"rot": 37.8,
-				"scale": 1.138
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": 1609.53,
-				"z": 1242.35,
-				"rot": 200.3,
-				"scale": 1.096
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1594.09,
-				"z": 1244.59,
-				"rot": 181.1,
-				"scale": 0.915
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1583.56,
-				"z": 1233.18,
-				"rot": 158.1,
-				"scale": 0.901
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1571.57,
-				"z": 1226.72,
-				"rot": 163.7,
-				"scale": 0.857
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1556.15,
-				"z": 1225.3,
-				"rot": 112.6,
-				"scale": 1.108
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1544.12,
-				"z": 1217.85,
-				"rot": 177.5,
-				"scale": 0.994
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1536.21,
-				"z": 1205.04,
-				"rot": 249.3,
-				"scale": 1.092
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1521.6,
-				"z": 1200.96,
-				"rot": 56.9,
-				"scale": 1.018
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1510.87,
-				"z": 1191.98,
-				"rot": 101.5,
-				"scale": 1.162
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1287.08,
-				"z": 1074.15,
-				"rot": 74.8,
-				"scale": 1.118
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1272.0,
-				"z": 1070.36,
-				"rot": 24.7,
-				"scale": 1.029
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1265.53,
-				"z": 1056.22,
-				"rot": 308.5,
-				"scale": 1.181
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1255.33,
-				"z": 1046.37,
-				"rot": 114.5,
-				"scale": 1.129
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1239.46,
-				"z": 1044.25,
-				"rot": 49.7,
-				"scale": 1.169
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1231.52,
-				"z": 1031.08,
-				"rot": 236.7,
-				"scale": 1.053
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1219.64,
-				"z": 1023.6,
-				"rot": 359.8,
-				"scale": 1.132
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1208.21,
-				"z": 1015.36,
-				"rot": 223.4,
-				"scale": 1.014
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 994.39,
-				"z": 1192.96,
-				"rot": 83.3,
-				"scale": 1.119
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1008.22,
-				"z": 1195.3,
-				"rot": 306.7,
-				"scale": 1.074
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1023.31,
-				"z": 1191.82,
-				"rot": 25.3,
-				"scale": 0.959
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1035.57,
-				"z": 1201.36,
-				"rot": 317.5,
-				"scale": 0.895
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": 1049.11,
-				"z": 1205.01,
-				"rot": 254.1,
-				"scale": 1.144
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1064.3,
-				"z": 1200.93,
-				"rot": 239.4,
-				"scale": 0.913
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1076.64,
-				"z": 1210.2,
-				"rot": 244.0,
-				"scale": 0.959
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": 1315.58,
-				"z": 1286.2,
-				"rot": 35.2,
-				"scale": 1.129
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1316.2,
-				"z": 1270.66,
-				"rot": 155.3,
-				"scale": 1.005
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1322.97,
-				"z": 1258.39,
-				"rot": 308.7,
-				"scale": 1.079
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": 1330.54,
-				"z": 1246.54,
-				"rot": 238.4,
-				"scale": 0.87
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": 1341.2,
-				"z": 1236.42,
-				"rot": 348.8,
-				"scale": 1.113
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": 1348.56,
-				"z": 1224.56,
-				"rot": 162.6,
-				"scale": 0.973
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1350.21,
-				"z": 1209.24,
-				"rot": 265.9,
-				"scale": 1.194
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1362.85,
-				"z": 1200.7,
-				"rot": 9.6,
-				"scale": 1.097
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": 1371.59,
-				"z": 1189.84,
-				"rot": 282.5,
-				"scale": 0.918
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 1379.45,
-				"z": 1178.33,
-				"rot": 297.2,
-				"scale": 1.106
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": 1387.64,
-				"z": 1167.03,
-				"rot": 213.2,
-				"scale": 1.118
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": 1391.32,
-				"z": 1152.19,
-				"rot": 289.6,
-				"scale": 0.884
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 1400.32,
-				"z": 1141.44,
-				"rot": 213.8,
-				"scale": 1.138
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 1413.02,
-				"z": 1133.61,
-				"rot": 238.4,
-				"scale": 1.146
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -215.37,
-				"z": 1275.28,
-				"rot": 198.8,
-				"scale": 0.922
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": -224.94,
-				"z": 1285.18,
-				"rot": 136.0,
-				"scale": 0.953
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": -234.26,
-				"z": 1295.25,
-				"rot": 140.3,
-				"scale": 1.15
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": -244.21,
-				"z": 1303.98,
-				"rot": 332.0,
-				"scale": 0.944
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -254.63,
-				"z": 1315.13,
-				"rot": 334.2,
-				"scale": 0.867
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": -270.15,
-				"z": 1311.99,
-				"rot": 203.6,
-				"scale": 1.189
-			},
-			{
-				"key": "blumen/fliegenpilze_s0",
-				"x": -282.53,
-				"z": 1321.66,
-				"rot": 134.4,
-				"scale": 0.853
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": -297.07,
-				"z": 1316.82,
-				"rot": 263.6,
-				"scale": 0.935
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -310.83,
-				"z": 1324.21,
-				"rot": 252.8,
-				"scale": 0.859
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -324.54,
-				"z": 1316.48,
-				"rot": 240.6,
-				"scale": 1.12
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": -336.95,
-				"z": 1313.76,
-				"rot": 246.3,
-				"scale": 1.149
-			},
-			{
-				"key": "props/baumstumpf_moos",
-				"x": -345.42,
-				"z": 1305.0,
-				"rot": 215.9,
-				"scale": 0.888
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -352.84,
-				"z": 1294.04,
-				"rot": 146.7,
-				"scale": 1.013
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": -360.33,
-				"z": 1255.1,
-				"rot": 352.9,
-				"scale": 0.953
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": -366.53,
-				"z": 1240.91,
-				"rot": 143.0,
-				"scale": 1.092
-			},
-			{
-				"key": "gras/fels_klein_s0",
-				"x": -360.25,
-				"z": 1227.08,
-				"rot": 38.1,
-				"scale": 0.993
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": -366.08,
-				"z": 1212.95,
-				"rot": 50.4,
-				"scale": 0.881
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -358.0,
-				"z": 1199.07,
-				"rot": 88.1,
-				"scale": 0.887
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -365.59,
-				"z": 1185.03,
-				"rot": 338.1,
-				"scale": 0.904
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -365.18,
-				"z": 1170.97,
-				"rot": 305.3,
-				"scale": 1.09
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": -358.73,
-				"z": 1157.21,
-				"rot": 267.3,
-				"scale": 0.951
-			},
-			{
-				"key": "pflanzen/busch_beeren",
-				"x": -404.05,
-				"z": 1061.74,
-				"rot": 40.9,
-				"scale": 0.959
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": -419.52,
-				"z": 1062.71,
-				"rot": 341.6,
-				"scale": 1.158
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -431.33,
-				"z": 1052.6,
-				"rot": 244.7,
-				"scale": 0.951
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": -446.16,
-				"z": 1057.35,
-				"rot": 70.4,
-				"scale": 0.915
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": -459.85,
-				"z": 1054.84,
-				"rot": 356.3,
-				"scale": 1.016
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -473.77,
-				"z": 1053.85,
-				"rot": 275.1,
-				"scale": 0.988
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": -487.47,
-				"z": 1047.51,
-				"rot": 41.4,
-				"scale": 0.876
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": -501.52,
-				"z": 1053.4,
-				"rot": 74.2,
-				"scale": 1.111
-			},
-			{
-				"key": "gras/moos_platte_s0",
-				"x": -515.42,
-				"z": 1053.23,
-				"rot": 232.2,
-				"scale": 1.171
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": -529.71,
-				"z": 1047.33,
-				"rot": 201.8,
-				"scale": 0.932
-			},
-			{
-				"key": "pflanzen/busch_beeren",
 				"x": -543.72,
-				"z": 1049.04,
-				"rot": 293.4,
-				"scale": 1.074
+				"z": 1048.98,
+				"rot": 28.2,
+				"scale": 0.938
 			},
 			{
-				"key": "props/moosfelsen",
-				"x": -556.94,
-				"z": 1056.9,
-				"rot": 91.1,
-				"scale": 0.977
+				"key": "buesche/farn_s0",
+				"x": -556.89,
+				"z": 1057.29,
+				"rot": 208.9,
+				"scale": 1.065
 			},
 			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": -571.7,
-				"z": 1053.46,
-				"rot": 198.6,
-				"scale": 1.185
+				"key": "buesche/farn_s0",
+				"x": -571.77,
+				"z": 1053.15,
+				"rot": 312.6,
+				"scale": 1.009
 			},
 			{
-				"key": "pflanzen/busch_beeren",
-				"x": -583.49,
-				"z": 1063.03,
-				"rot": 340.2,
-				"scale": 0.91
+				"key": "buesche/farn_s0",
+				"x": -583.24,
+				"z": 1063.69,
+				"rot": 137.4,
+				"scale": 1.072
 			},
 			{
 				"key": "props/picknicktisch",
@@ -41816,8 +40101,8 @@
 			},
 			{
 				"key": "props/wegweiser_park",
-				"x": 1186,
-				"z": 1006,
+				"x": 1192,
+				"z": 1012,
 				"rot": 0.0,
 				"scale": 1.0
 			},

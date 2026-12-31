@@ -57,9 +57,7 @@ static func forest(rng: RandomNumberGenerator) -> Array[Image]:
 				glow.set_pixel(x, y, NeonPalette.PATH_GLOW_FOREST)
 			elif roll < LEAF_SHARE:
 				var leaf := (
-					NeonPalette.LEAF_AUTUMN_DARK
-					if rng.randf() < 0.5
-					else base.lightened(0.16)
+					NeonPalette.LEAF_AUTUMN_DARK if rng.randf() < 0.5 else base.lightened(0.16)
 				)
 				img.set_pixel(x, y, leaf)
 	return [img, glow]
