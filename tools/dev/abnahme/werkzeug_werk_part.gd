@@ -46,16 +46,23 @@ static func _title(t: Object) -> String:
 	return " | ".join(rows)
 
 
+## Back to "Auswählen"; Esc with nothing left to cancel would leave the editor.
+static func _leave(t: Object) -> void:
+	for i: int in 4:
+		if t.tool() != "select":
+			await t.key(KEY_ESCAPE)
+
+
 static func _pick(t: Object, name: String, at: Vector2, want: String) -> void:
 	await t.click(at)
 	await t.shot("werk_" + name.to_lower().validate_filename().replace(" ", "_"))
 	var said := _title(t)
 	t.check("Anklicken: " + name, want in said, said)
-	await t.key(KEY_ESCAPE)
+	if t.dock.props.visible:
+		await t.key(KEY_ESCAPE)
 
 
 static func _look(t: Object) -> void:
-	await t.key(KEY_ESCAPE)
 	await _pick(t, "Reaktor", REACTOR, "eaktor")
 	await _pick(t, "Zufahrt", _line(t, "COLLECTOR", Vector2(-200, 1266))["at"], "Sammler")
 	await _pick(t, "Waldweg", _line(t, "FOREST", Vector2(1200, 1100))["at"], "Waldweg")
@@ -78,7 +85,7 @@ static func _props(t: Object) -> void:
 	await t.press(_button(t, "Bearbeiten"))
 	var key: String = t.bm.houses.bar.green_key()
 	t.check("Baum: Bearbeiten nimmt die Art", t.tool() == "green" and "baeume/" in key, key)
-	await t.key(KEY_ESCAPE)
+	await _leave(t)
 	var b0 := _basins(t)
 	await t.click(INLET)
 	await t.press(_button(t, "Entfernen"))
@@ -131,8 +138,7 @@ static func _streets(t: Object) -> void:
 	await t.undo()
 	off = RoadEdit.node_pos(t.map, int(path["seg"]["a"])).distance_to(from)
 	t.check("Waldweg: Strg+Z", off < 0.01, off)
-	await t.key(KEY_ESCAPE)
-	await t.key(KEY_ESCAPE)
+	await _leave(t)
 
 
 static func _basins(t: Object) -> int:
@@ -156,7 +162,7 @@ static func _water(t: Object) -> void:
 	await t.idle()
 	var same: bool = state == [t.map.segments.size(), t.map.greenery_objects.size()]
 	t.check("Klick auf die Vela reißt nichts anderes ab", same and _basins(t) == n0 - 1)
-	await t.key(KEY_ESCAPE)
+	await _leave(t)
 	await t.choose("water")
 	var w: Object = t.input.water
 	await t.press(t.bar_button("Hafenbecken"))
@@ -167,8 +173,7 @@ static func _water(t: Object) -> void:
 	await t.idle()
 	t.check("Kanal neu graben", _basins(t) == n0, _basins(t))
 	await t.shot("werk_kanal_neu")
-	await t.key(KEY_ESCAPE)
-	await t.key(KEY_ESCAPE)
+	await _leave(t)
 	while t.bm.history.can_undo():
 		await t.undo()
 	t.check("Kanal: alles zurück", _basins(t) == n0, _basins(t))
@@ -193,14 +198,14 @@ static func _trees(t: Object) -> void:
 	await t.shot("werk_baeume_weg")
 	await t.undo()
 	t.check("Bäume: Strg+Z", t.map.greenery_objects.size() == n0)
-	await t.key(KEY_ESCAPE)
+	await _leave(t)
 	await t.choose("green")
 	await t.key(KEY_1, true)
 	await t.click(at + Vector2(3, 2))
 	await t.idle()
 	var n1: int = t.map.greenery_objects.size()
 	t.check("Baum pflanzen", n1 == n0 + 1, "%d -> %d" % [n0, n1])
-	await t.key(KEY_ESCAPE)
+	await _leave(t)
 
 
 ## Saves the one tree more with Ctrl+S, plants another, loads the map: only the saved one is there.
