@@ -19956,6 +19956,986 @@
 				"x": 117.87,
 				"y": 41.0,
 				"z": -251.13
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -435.3,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -432.7,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -430.8,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -437.0,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": -440.25,
+				"z": -436.9,
+				"rot": 43,
+				"scale": 1.04
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -394.91,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -390.41,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -399.78,
+				"z": -436.9,
+				"rot": 139,
+				"scale": 1.01
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -348.96,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -346.36,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -344.46,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": -353.36,
+				"z": -436.9,
+				"rot": 237,
+				"scale": 1.08
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -310.6,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -308.0,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -306.1,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": -315.34,
+				"z": -436.9,
+				"rot": 247,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": -301.07,
+				"z": -436.9,
+				"rot": 39,
+				"scale": 0.89
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -262.47,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -259.87,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -257.97,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -264.17,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": -267.35,
+				"z": -436.9,
+				"rot": 323,
+				"scale": 0.9
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -221.91,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -217.41,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -226.67,
+				"z": -436.9,
+				"rot": 177,
+				"scale": 1.07
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -183.77,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -181.17,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -179.27,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -188.63,
+				"z": -436.9,
+				"rot": 215,
+				"scale": 1.07
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -94.76,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -92.16,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -90.26,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -96.46,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -99.35,
+				"z": -436.9,
+				"rot": 251,
+				"scale": 1.08
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -51.55,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -47.05,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -55.83,
+				"z": -436.9,
+				"rot": 84,
+				"scale": 0.93
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -3.11,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -0.51,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 1.39,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": -7.33,
+				"z": -436.9,
+				"rot": 356,
+				"scale": 1.05
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 46.75,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 49.35,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 51.25,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": 41.45,
+				"z": -436.9,
+				"rot": 137,
+				"scale": 1.03
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 56.33,
+				"z": -436.9,
+				"rot": 2,
+				"scale": 0.92
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 89.55,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 92.15,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 94.05,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 87.85,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 84.67,
+				"z": -436.9,
+				"rot": 349,
+				"scale": 0.97
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 136.28,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 140.78,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 130.95,
+				"z": -436.9,
+				"rot": 179,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 181.68,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 184.28,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 186.18,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 176.45,
+				"z": -436.9,
+				"rot": 331,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 280.06,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 282.66,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 284.56,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 278.36,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 274.96,
+				"z": -436.9,
+				"rot": 119,
+				"scale": 0.99
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 324.94,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 329.44,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 320.7,
+				"z": -436.9,
+				"rot": 60,
+				"scale": 1.1
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 368.07,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 370.67,
+				"z": -438.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 372.57,
+				"z": -438.9,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 363.68,
+				"z": -436.9,
+				"rot": 112,
+				"scale": 1.02
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -419.3,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -416.7,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -414.8,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -421.0,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -424.18,
+				"z": -456.4,
+				"rot": 244,
+				"scale": 1.06
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -381.24,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -376.74,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -385.82,
+				"z": -456.4,
+				"rot": 212,
+				"scale": 0.9
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": -345.69,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -345.69,
+				"z": -455.4,
+				"rot": 288,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -340.69,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -311.17,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -308.57,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -306.67,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -316.07,
+				"z": -456.4,
+				"rot": 150,
+				"scale": 1.01
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -301.93,
+				"z": -456.4,
+				"rot": 242,
+				"scale": 0.92
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -270.03,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -267.43,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -265.53,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -271.73,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -274.88,
+				"z": -456.4,
+				"rot": 288,
+				"scale": 0.92
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -232.91,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -228.41,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -238.03,
+				"z": -456.4,
+				"rot": 189,
+				"scale": 1.07
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": -187.71,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -187.71,
+				"z": -455.4,
+				"rot": 254,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -182.71,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -71.68,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -67.18,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -76.65,
+				"z": -456.4,
+				"rot": 124,
+				"scale": 0.92
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": -25.54,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -25.54,
+				"z": -455.4,
+				"rot": 250,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -20.54,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 18.66,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 21.26,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 23.16,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 13.8,
+				"z": -456.4,
+				"rot": 165,
+				"scale": 1.1
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 28.23,
+				"z": -456.4,
+				"rot": 61,
+				"scale": 0.99
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 58.4,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 61.0,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 62.9,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 56.7,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": 53.31,
+				"z": -456.4,
+				"rot": 350,
+				"scale": 1.05
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 96.0,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 100.5,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 90.51,
+				"z": -456.4,
+				"rot": 120,
+				"scale": 1.0
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 134.35,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 134.35,
+				"z": -455.4,
+				"rot": 350,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 139.35,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 177.11,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 179.71,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 181.61,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 171.82,
+				"z": -456.4,
+				"rot": 311,
+				"scale": 0.93
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 186.6,
+				"z": -456.4,
+				"rot": 104,
+				"scale": 0.91
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 253.42,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 257.92,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 248.96,
+				"z": -456.4,
+				"rot": 62,
+				"scale": 1.03
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 293.64,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 293.64,
+				"z": -455.4,
+				"rot": 312,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 298.64,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 334.08,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 336.68,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 338.58,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 328.81,
+				"z": -456.4,
+				"rot": 183,
+				"scale": 1.04
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 343.21,
+				"z": -456.4,
+				"rot": 332,
+				"scale": 1.02
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 371.54,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 374.14,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 376.04,
+				"z": -453.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 369.84,
+				"z": -453.35,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 366.59,
+				"z": -456.4,
+				"rot": 284,
+				"scale": 0.98
 			}
 		]
 	},
@@ -20101,7 +21081,8 @@
 						-440.0
 					]
 				],
-				"tiefe": 2.5
+				"tiefe": 2.5,
+				"belag": "pflaster"
 			}
 		]
 	},

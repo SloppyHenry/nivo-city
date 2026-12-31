@@ -15,10 +15,12 @@ const NEAR := 2.9
 ## Width of the paved strip on the quays in m; no grass grows there.
 const QUAY := 6.0
 const GRASS := 0.4
+## Slabs of the sidewalks on the quays instead of concrete (map key `belag`).
+const SLABS := "pflaster"
 
 ## One {"punkte": PackedVector2Array, "tiefe": float, "nah", "kai": PackedVector2Array,
-## "box": Rect2} per basin; "nah" is the outline [constant NEAR] wider, "kai" the one with the
-## paved strip, "box" the bounds of that.
+## "box": Rect2, "belag": "" or [constant SLABS]} per basin; "nah" is the outline
+## [constant NEAR] wider, "kai" the one with the paved strip, "box" the bounds of that.
 var list: Array[Dictionary] = []
 
 
@@ -26,13 +28,30 @@ func is_empty() -> bool:
 	return list.is_empty()
 
 
-func add(points: PackedVector2Array, depth: float) -> void:
+func add(points: PackedVector2Array, depth: float, cover := "") -> void:
 	var quay := _wider(points, QUAY + GRASS)
 	var box := Rect2(quay[0], Vector2.ZERO)
 	for p: Vector2 in quay:
 		box = box.expand(p)
 	var near := _wider(points, NEAR)
-	list.append({"punkte": points, "tiefe": depth, "nah": near, "kai": quay, "box": box})
+	list.append(
+		{"punkte": points, "tiefe": depth, "nah": near, "kai": quay, "box": box, "belag": cover}
+	)
+
+
+## Independent list with the same basins (the background mesher may still read this one).
+func copy() -> HarbourBasins:
+	var out := HarbourBasins.new()
+	out.list = list.duplicate()
+	return out
+
+
+## Index of the basin [param p] (xz) lies in, -1 for none.
+func index_at(p: Vector2) -> int:
+	for i: int in list.size():
+		if Geometry2D.is_point_in_polygon(p, list[i]["punkte"]):
+			return i
+	return -1
 
 
 static func _wider(points: PackedVector2Array, by: float) -> PackedVector2Array:
@@ -93,14 +112,17 @@ func depths() -> PackedFloat32Array:
 	return out
 
 
-## `[{"punkte": [[x, z], …], "tiefe": m}, …]` for the map.
+## `[{"punkte": [[x, z], …], "tiefe": m, "belag": …}, …]` for the map; no cover: concrete.
 func encode() -> Array:
 	var out: Array = []
 	for h: Dictionary in list:
 		var pts: Array = []
 		for p: Vector2 in h["punkte"] as PackedVector2Array:
 			pts.append([snappedf(p.x, 0.01), snappedf(p.y, 0.01)])
-		out.append({"punkte": pts, "tiefe": snappedf(float(h["tiefe"]), 0.001)})
+		var e := {"punkte": pts, "tiefe": snappedf(float(h["tiefe"]), 0.001)}
+		if h["belag"] == SLABS:
+			e["belag"] = SLABS
+		out.append(e)
 	return out
 
 
@@ -118,7 +140,7 @@ static func decode(v: Variant) -> HarbourBasins:
 		var depth: Variant = (e as Dictionary).get("tiefe")
 		if pts.is_empty() or not _num(depth) or float(depth) <= 0.0 or float(depth) > MAX_DEPTH:
 			return null
-		out.add(pts, float(depth))
+		out.add(pts, float(depth), SLABS if str(e.get("belag")) == SLABS else "")
 	return out
 
 
