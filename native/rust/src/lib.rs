@@ -65,6 +65,7 @@ mod street_cover;
 mod street_cut;
 mod street_height;
 mod street_kind;
+mod street_light;
 mod street_profile;
 mod street_seams;
 mod street_sweep;

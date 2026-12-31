@@ -6,6 +6,7 @@ render_mode cull_back;
 #include "res://assets/shaders/shop_room.gdshaderinc"
 #include "res://assets/shaders/shop_picture.gdshaderinc"
 #include "res://assets/shaders/entrance_light.gdshaderinc"
+#include "res://assets/shaders/street_light.gdshaderinc"
 
 uniform float energy_scale = 4.0;
 // Foliage (green-dominant vertex colors, e.g. street trees in the kit): green
@@ -43,6 +44,8 @@ uniform float tile_mean = 0.604;
 uniform float tile_relief = 1.7;
 // Off only to measure what the tiles cost.
 uniform bool tiles_on = true;
+// Beyond this distance (m) the light of the street on the walls is too small to see.
+const float STREET_LIGHT_TO = 110.0;
 const int DEPTH_STEPS = 14;
 const vec2 DEPTH_FADE = vec2(9.0, 16.0);
 
@@ -173,6 +176,10 @@ void fragment() {
 				EMISSION += ALBEDO * entrance_light(to_lamp, normalize(v_side));
 			}
 		}
+	}
+	if (v_energy < 0.1 && street_light_grid.z > 0.5 && length(v_ray) < STREET_LIGHT_TO) {
+		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
+		EMISSION += ALBEDO * street_light(v_world, wn, wn, 1.0, 0.0).spread * SL_WALL;
 	}
 	ROUGHNESS = window ? 0.04 : 0.9;
 }

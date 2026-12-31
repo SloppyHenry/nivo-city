@@ -1,0 +1,56 @@
+extends "res://tests/test_case.gd"
+## The light of lamps, signs and windows reaches the shaders ([StreetLight]).
+
+
+func test_grid_holds_every_kind_of_light() -> void:
+	if not ClassDB.class_exists(StreetLight.NATIVE):
+		return
+	var sign := Transform3D(Basis.from_scale(Vector3(4, 1, 3)), Vector3(20, 0, 0))
+	var pane := Transform3D(Basis.from_scale(Vector3(2, 1.8, 1)), Vector3(40, 0, 0))
+	var signs: Array[Transform3D] = [sign]
+	var panes: Array[Transform3D] = [pane]
+	var g: Dictionary = ClassDB.class_call_static(
+		StreetLight.NATIVE,
+		&"grid",
+		PackedVector3Array([Vector3.ZERO]),
+		PackedColorArray([Color.WHITE]),
+		signs,
+		PackedColorArray([Color.RED]),
+		PackedVector3Array([Vector3(60, 0, 0)]),
+		panes,
+		PackedFloat32Array([0.6]),
+		Color.WHITE
+	)
+	var grid: Vector4 = g["grid"]
+	assert_true(grid.z >= 8.0 and grid.w >= 1.0, "four lights in a row: %s" % grid)
+	var data: PackedByteArray = g["data"]
+	assert_eq(data.size(), int(g["width"]) * int(g["height"]) * 16)
+	var kinds := {}
+	for cell: int in int(grid.z * grid.w):
+		var from := int(data.decode_float(cell * 16))
+		for i: int in int(data.decode_float(cell * 16 + 4)):
+			kinds[int(data.decode_float((from + i * 3 + 1) * 16))] = true
+	assert_eq(kinds.size(), 3, "lamps, signs and panes")
+
+
+func test_signs_start_at_their_wall() -> void:
+	var owner := Node3D.new()
+	var deep := 3.0
+	var middle := Vector3(0, CityNeon.POOL_Y, deep * 0.5 - CityNeon.POOL_WALL)
+	var pool := Transform3D(Basis.from_scale(Vector3(4, 1, deep)), middle)
+	StreetLight.set_signs(owner, [pool], [Color.RED] as Array[Color])
+	var feet: Array = StreetLight._signs[owner.get_instance_id()]["feet"]
+	assert_true((feet[0] as Transform3D).origin.is_zero_approx(), "at the wall")
+	StreetLight._forget(owner.get_instance_id())
+	owner.free()
+
+
+func test_snow_gives_the_light_back() -> void:
+	var mat := StandardMaterial3D.new()
+	StreetLight.put_on(mat, Color.WHITE)
+	var light := mat.next_pass
+	SnowLayer.put_on(mat)
+	SnowLayer.show_cover(1.0)
+	assert_true(mat.next_pass != light, "snow lies on it")
+	SnowLayer.show_cover(0.0)
+	assert_eq(mat.next_pass, light)

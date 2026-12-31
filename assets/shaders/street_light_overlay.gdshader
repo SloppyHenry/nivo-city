@@ -1,0 +1,15 @@
+// Light of lamps, signs and windows on a plain material of the streets (StreetLight.put_on), as a
+// last pass over it: adds what a surface of this color throws back.
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_back, fog_disabled, shadows_disabled;
+
+#include "res://assets/shaders/street_light.gdshaderinc"
+
+uniform vec4 color : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+uniform float strength = 4.0;
+
+void fragment() {
+	vec3 p = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 n = mat3(INV_VIEW_MATRIX) * NORMAL;
+	ALBEDO = color.rgb * street_light(p, n, vec3(0.0, 1.0, 0.0), 1.0, 0.0).spread * strength;
+}

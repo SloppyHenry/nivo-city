@@ -18,6 +18,8 @@ const SPACING := 40.0
 ## The pools lie just above the sidewalk (m).
 const POOL_Y := 0.22
 const POOL_END := 90.0
+## They start this far behind the wall (m), as `pool` in Rust.
+const POOL_WALL := 0.3
 ## Real lights for the [LightBudget]: a sign lights the wall and street from here (m).
 const LIGHT_OUT := 1.2
 const LIGHT_DOWN := 0.6
@@ -111,6 +113,7 @@ static func build(houses: Array[GlbPlacement], config: String = "") -> CityNeon:
 	var text := config if not config.is_empty() else FileAccess.get_file_as_string(CONFIG)
 	var plan := _plan(houses, text)
 	node._fill(plan)
+	StreetLight.set_houses(houses, plan["panes"])
 	node.shops = ShopSigns.create(node._alive[1], _material(POOL_SHADER))
 	if node.shops != null:
 		node.add_child(node.shops)
@@ -196,7 +199,11 @@ func _fill(plan: Dictionary) -> void:
 			t = _smaller(t, WEAK_POOL)
 		plan["pools"]["transforms"][i] = t.translated(Vector3.UP * POOL_Y)
 	_batch("Pools", plane, plan["pools"], shine, _material(POOL_SHADER), 0)
-	(get_node("Pools") as QuarterBatchNode).end_override = POOL_END
+	var pools := get_node("Pools") as QuarterBatchNode
+	pools.end_override = POOL_END
+	StreetLight.replaces(pools)
+	var lit := StreetLight.pick(plan["pools"]["colors"], shine)
+	StreetLight.set_signs(pools, plan["pools"]["transforms"], lit)
 	_lights(plan["signs"], palette)
 
 
@@ -205,12 +212,11 @@ func _batch(
 ) -> int:
 	var transforms: Array[Transform3D] = []
 	transforms.assign(items["transforms"])
-	var colors: Array[Color] = []
+	var colors := StreetLight.pick(items["colors"], palette)
 	var customs: Array[Color] = []
 	var motifs: PackedInt32Array = items["motifs"]
 	var phases: PackedFloat32Array = items["phases"]
 	for i: int in transforms.size():
-		colors.append(palette[items["colors"][i]])
 		customs.append(Color(motifs[i], phases[i], _rim(motifs[i]), _level(motifs[i])))
 	var node := QuarterBatchNode.build(label, mesh, transforms, colors, customs, mat, SPACING, role)
 	node.disable_shadows()

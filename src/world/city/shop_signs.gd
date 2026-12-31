@@ -180,6 +180,8 @@ func _pools(node: Node3D, items: Dictionary) -> void:
 	var colors := _palette(items["colors"], true)
 	var batch := _batch(node, "Pools", plane, items, colors, none)
 	batch.end_override = CityNeon.POOL_END
+	StreetLight.replaces(batch)
+	StreetLight.set_signs(batch, transforms, colors)
 
 
 func _batch(
