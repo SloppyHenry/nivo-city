@@ -285,6 +285,7 @@ func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 		if n.ends_with(INNEN) or n.ends_with(FERN) or n.ends_with(BuildingAssets.MITTE):
 			gi.queue_free()
 		else:
+			IslandGlow.soften(gi)
 			_lod.add(gi, center, ab, false)
 	var far := BuildingAssets.far_mesh(key)  # matched as for the stacks
 	_lod.add_far_mesh(root, key.get_file() + FERN, far, center, ab)
