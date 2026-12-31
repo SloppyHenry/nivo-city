@@ -196,6 +196,7 @@ func _wege() -> void:
 			await _save("weg_haengt_%d" % stuck)
 			_drop(line[i])
 			await _wait(1.0)
+		print("  Weg %s %s bis %s" % [s["id"], s["class"], line[-1]])
 	_check(stuck == 0, "%.0f m Wege gegangen, %d Hindernisse" % [metres, stuck])
 
 
@@ -212,7 +213,8 @@ func _run_to(goal: Vector2) -> bool:
 	var still := 0
 	var k := 0
 	var way := goal - Vector2(av.position.x, av.position.z)
-	while way.length() > 0.25 and still < 40:
+	var most := int(way.length() * 60.0) + 300  # somebody who circles never stands still
+	while way.length() > 0.25 and still < 40 and k < most:
 		var before := av.position
 		av.step(1.0 / 60.0, way.normalized(), true)
 		still = still + 1 if av.position.distance_to(before) < 0.005 else 0
