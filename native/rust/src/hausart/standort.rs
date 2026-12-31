@@ -34,11 +34,17 @@ pub enum Klasse {
     Lane,
 }
 
+/// `StreetGraph.Class.PEDESTRIAN`: as wide as a grid street, houses face it the same way.
+const FUSSGAENGER: i32 = 12;
+
 impl Klasse {
     /// From the number in `StreetGraph.Class`; `None` for paths, highways and stairs.
     pub fn aus(nummer: i32) -> Option<Self> {
         use Klasse::*;
         let alle = [Main, Boulevard, Collector, Grid, Residential, Lane];
+        if nummer == FUSSGAENGER {
+            return Some(Grid);
+        }
         usize::try_from(nummer)
             .ok()
             .and_then(|i| alle.get(i).copied())

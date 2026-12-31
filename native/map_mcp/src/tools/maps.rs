@@ -234,6 +234,9 @@ fn open(s: &mut Session, a: &Value) -> Out {
     text(json!({"open": id, "unsaved_changes": o.dirty, "info": summary(&o.map)}))
 }
 
+/// Classes a map stores its own grade limit for (`StreetGrades.STORED` in the game).
+const STORED_GRADES: usize = 12;
+
 fn set(s: &mut Session, a: &Value) -> Out {
     let id = id_arg(a)?.to_string();
     if id == EDITOR {
@@ -250,10 +253,12 @@ fn set(s: &mut Session, a: &Value) -> Out {
         if let Some(g) = a.get("max_grade").and_then(Value::as_object) {
             let cat = catalog::get();
             let mut list: Vec<f32> = crate::pack::grades(m);
+            list.truncate(STORED_GRADES);
             for (k, v) in g {
                 let c = cat.class(k).ok_or(format!("unknown street class {k}"))?;
                 let v = v.as_f64().ok_or("max_grade: numbers expected")? as f32;
-                list[c.index] = v.clamp(0.01, 0.7);
+                *(list.get_mut(c.index)).ok_or(format!("{k} has a fixed limit"))? =
+                    v.clamp(0.01, 0.7);
             }
             m.doc.insert("max_steigung".into(), json!(list));
         }

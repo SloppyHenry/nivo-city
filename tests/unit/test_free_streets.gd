@@ -65,10 +65,19 @@ func test_no_house_on_a_street() -> void:
 			var at := "%s: %s %v" % [name, p.model, p.transform.origin]
 			var road := c.cover.overlap(StreetCover.Layer.ROAD, p.footprint, y)
 			assert_true(road <= StreetCover.TOUCH, at + " auf der Fahrbahn")
-			if p.model != GATE:
+			if p.model != GATE and not _spans_lane(c, p):
 				var walk := c.cover.overlap(StreetCover.Layer.WALK, p.footprint, y)
 				var most := CLINIC_AREA if p.model == CLINIC else StreetCover.TOUCH
 				assert_true(walk <= most, at + " auf dem Gehweg")
+
+
+## Gates, garlands and market rows of a pedestrian zone stand on it.
+func _spans_lane(c: City, p: GlbPlacement) -> bool:
+	if not HouseKind.spans_lane(p.group + "/" + p.model):
+		return false
+	var at := Vector2(p.transform.origin.x, p.transform.origin.z)
+	var bands := BuildingSnap.bands_of(c.graph)
+	return bands[int(BuildingSnap.nearest(at, bands)["index"])].on_foot
 
 
 ## In front of the clinic's corner the sidewalk stays wide, and people walk around it: the

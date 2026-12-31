@@ -29,6 +29,9 @@ const BEHIND := 1.0
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}
 
+## Field of the models of rides ([RideModel]).
+const RIDE := "fahrgeschaeft_json"
+
 
 func _initialize() -> void:
 	var lines: PackedStringArray = []
@@ -196,9 +199,11 @@ static func _door(x: float, z: float) -> Dictionary:
 ## Doors of a model with an exact outline and a full list of its rooms, without those that
 ## lead onto a terrace above the entrance or into no room. The lowest ones come first.
 static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
+	var any := GlbMeta.extras(root_node).has(RIDE)  # its rooms are only reached from outside
 	var doors := BuildingEntrances.read(root_node).filter(
 		func(e: Dictionary) -> bool:
-			return str(e["art"]) == BuildingEntrances.DOOR and _leads_in(root_node, e)
+			var counts := any or str(e["art"]) == BuildingEntrances.DOOR
+			return counts and _leads_in(root_node, e)
 	)
 	doors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	if DRIVES.has(str(GlbMeta.extras(root_node).get("prop", ""))):

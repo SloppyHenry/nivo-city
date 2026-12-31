@@ -8,5 +8,7 @@ mod node;
 mod state;
 mod wind;
 
+pub use state::Place;
+
 #[cfg(test)]
 mod tests;

@@ -9341,18 +9341,18 @@
 			"id": 173.0,
 			"a": 77.0,
 			"b": 266.0,
-			"class": "GRID",
+			"class": "PEDESTRIAN",
 			"kind": "strasse",
-			"name": "",
+			"name": "Teegasse",
 			"points": []
 		},
 		{
 			"id": 174.0,
 			"a": 67.0,
 			"b": 267.0,
-			"class": "GRID",
+			"class": "PEDESTRIAN",
 			"kind": "strasse",
-			"name": "",
+			"name": "Nachtmarktgasse",
 			"points": []
 		},
 		{
@@ -13045,6 +13045,12 @@
 				"rot": 90.0
 			},
 			{
+				"key": "fahrgeschaefte/mondrad_uferplatz",
+				"x": 420.0,
+				"z": -478.0,
+				"rot": 0.0
+			},
+			{
 				"key": "freizeit/autokino",
 				"x": 624.8,
 				"z": -426.7,
@@ -16421,6 +16427,876 @@
 				"x": -132.0,
 				"z": -446.0,
 				"rot": 0.0
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 248.7,
+				"z": -249.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 259.79,
+				"z": -250.5,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 270.87,
+				"z": -249.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 282.46,
+				"z": -251.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 291.04,
+				"z": -251.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 300.13,
+				"z": -250.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 312.21,
+				"z": -249.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 324.3,
+				"z": -250.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 245.7,
+				"z": -234.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 254.27,
+				"z": -234.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 264.85,
+				"z": -235.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 273.92,
+				"z": -234.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 284.0,
+				"z": -236.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 295.07,
+				"z": -235.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 305.15,
+				"z": -234.73,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 315.72,
+				"z": -234.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 325.3,
+				"z": -235.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 246.7,
+				"z": -205.0,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 256.27,
+				"z": -206.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 265.85,
+				"z": -205.0,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 273.92,
+				"z": -205.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 283.0,
+				"z": -205.0,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 295.07,
+				"z": -204.77,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 306.65,
+				"z": -206.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 315.22,
+				"z": -205.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 324.3,
+				"z": -204.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 247.7,
+				"z": -189.5,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 258.27,
+				"z": -188.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 266.85,
+				"z": -189.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 276.92,
+				"z": -190.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 288.0,
+				"z": -189.5,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 298.07,
+				"z": -190.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 307.15,
+				"z": -189.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 315.22,
+				"z": -189.5,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 324.8,
+				"z": -188.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 247.7,
+				"z": -162.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 257.77,
+				"z": -162.5,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 265.85,
+				"z": -163.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 275.92,
+				"z": -161.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 286.0,
+				"z": -163.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 295.07,
+				"z": -162.5,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 307.15,
+				"z": -161.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 318.22,
+				"z": -162.5,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 326.3,
+				"z": -163.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 245.7,
+				"z": -146.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 254.77,
+				"z": -147.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 265.35,
+				"z": -146.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 275.92,
+				"z": -146.73,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 286.5,
+				"z": -146.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 295.07,
+				"z": -146.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 303.15,
+				"z": -147.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 313.22,
+				"z": -146.73,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 324.3,
+				"z": -147.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 245.7,
+				"z": -117.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 254.47,
+				"z": -118.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 265.23,
+				"z": -116.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 274.5,
+				"z": -117.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 297.5,
+				"z": -117.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/wohnhaus_schilder",
+				"x": 306.77,
+				"z": -116.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 317.53,
+				"z": -118.0,
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 326.3,
+				"z": -117.5,
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 246.7,
+				"z": -101.5,
+				"rot": 180.0
+			},
+			{
+				"key": "koreatown/kosmetik",
+				"x": 254.77,
+				"z": -100.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "koreatown/pc_bang",
+				"x": 263.35,
+				"z": -101.5,
+				"rot": 180.0
+			},
+			{
+				"key": "koreatown/bbq",
+				"x": 273.92,
+				"z": -102.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/dimsum",
+				"x": 286.0,
+				"z": -102.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 296.07,
+				"z": -101.0,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "koreatown/noraebang",
+				"x": 304.15,
+				"z": -101.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 314.22,
+				"z": -101.5,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 324.8,
+				"z": -100.5,
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus_hoch",
+				"x": 233.5,
+				"z": -251.5,
+				"rot": 90.0
+			},
+			{
+				"key": "bahnhofsviertel/pfandhaus",
+				"x": 233.62,
+				"z": -241.75,
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 233.0,
+				"z": -234.0,
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 338.5,
+				"z": -252.5,
+				"rot": 270.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 339.5,
+				"z": -242.75,
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 339.0,
+				"z": -234.0,
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 232.5,
+				"z": -204.5,
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 233.5,
+				"z": -194.75,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 233.0,
+				"z": -186.5,
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 339.0,
+				"z": -206.0,
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 339.5,
+				"z": -197.25,
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 338.5,
+				"z": -187.5,
+				"rot": 270.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 233.0,
+				"z": -165.5,
+				"rot": 90.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 233.5,
+				"z": -157.25,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 232.5,
+				"z": -147.5,
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 339.0,
+				"z": -165.5,
+				"rot": 270.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 338.5,
+				"z": -157.25,
+				"rot": 270.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 339.5,
+				"z": -147.5,
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 233.5,
+				"z": -117.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 232.5,
+				"z": -107.25,
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 233.0,
+				"z": -98.5,
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/pagodenhaus",
+				"x": 338.5,
+				"z": -117.0,
+				"rot": 270.0
+			},
+			{
+				"key": "chinatown/kraeuterladen",
+				"x": 339.0,
+				"z": -108.75,
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/teehaus",
+				"x": 339.5,
+				"z": -100.0,
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
+			},
+			{
+				"key": "chinatown/paifang",
+				"x": 230.0,
+				"z": -220.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/paifang",
+				"x": 342.0,
+				"z": -220.0,
+				"rot": 270.0
+			},
+			{
+				"key": "chinatown/paifang",
+				"x": 230.0,
+				"z": -132.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/paifang",
+				"x": 342.0,
+				"z": -132.0,
+				"rot": 270.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 243.0,
+				"z": -220.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 258.0,
+				"z": -220.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 274.0,
+				"z": -220.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 303.0,
+				"z": -220.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 318.0,
+				"z": -220.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 333.0,
+				"z": -220.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 246.0,
+				"z": -132.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 268.0,
+				"z": -132.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 304.0,
+				"z": -132.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/laternenkette",
+				"x": 326.0,
+				"z": -132.0,
+				"rot": 90.0
+			},
+			{
+				"key": "chinatown/marktzeile",
+				"x": 250.0,
+				"z": -220.0,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/marktzeile",
+				"x": 265.6,
+				"z": -220.0,
+				"rot": 180.0
+			},
+			{
+				"key": "chinatown/marktzeile",
+				"x": 311.0,
+				"z": -220.0,
+				"rot": 0.0
+			},
+			{
+				"key": "chinatown/marktzeile",
+				"x": 326.5,
+				"z": -220.0,
+				"rot": 180.0
 			}
 		],
 		"entfernt": [
@@ -16511,6 +17387,74 @@
 			{
 				"x": 82.487,
 				"z": -251.859
+			},
+			{
+				"x": 286.0,
+				"z": -232.1
+			},
+			{
+				"x": 286.0,
+				"z": -188.1
+			},
+			{
+				"x": 286.0,
+				"z": -144.1
+			},
+			{
+				"x": 286.0,
+				"z": -100.1
+			},
+			{
+				"x": 240.12,
+				"z": -242.0
+			},
+			{
+				"x": 265.0,
+				"z": -248.0
+			},
+			{
+				"x": 335.0,
+				"z": -245.0
+			},
+			{
+				"x": 242.5,
+				"z": -207.88
+			},
+			{
+				"x": 236.0,
+				"z": -193.0
+			},
+			{
+				"x": 269.0,
+				"z": -205.0
+			},
+			{
+				"x": 316.25,
+				"z": -200.94
+			},
+			{
+				"x": 236.0,
+				"z": -149.0
+			},
+			{
+				"x": 261.0,
+				"z": -161.0
+			},
+			{
+				"x": 316.25,
+				"z": -156.94
+			},
+			{
+				"x": 231.38,
+				"z": -98.25
+			},
+			{
+				"x": 239.0,
+				"z": -115.0
+			},
+			{
+				"x": 335.0,
+				"z": -113.0
 			}
 		],
 		"startwert": 5151.0
@@ -17269,77 +18213,42 @@
 			},
 			{
 				"key": "props/kanalgelaender",
-				"x": 384,
+				"x": 386,
 				"z": -452.25,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/kanalgelaender_pfosten",
-				"x": 388,
+				"x": 390,
 				"z": -452.25,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
-				"key": "props/kanalgelaender",
-				"x": 392,
+				"key": "props/kanalgelaender_pfosten",
+				"x": 450.1,
 				"z": -452.25,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
-				"key": "props/kanalgelaender",
-				"x": 400,
+				"key": "props/kanalgelaender_pfosten",
+				"x": 450.65,
 				"z": -452.25,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
-				"key": "props/kanalgelaender",
-				"x": 408,
+				"key": "props/kanalgelaender_pfosten",
+				"x": 451.2,
 				"z": -452.25,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
-				"key": "props/kanalgelaender",
-				"x": 416,
-				"z": -452.25,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/kanalgelaender",
-				"x": 424,
-				"z": -452.25,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/kanalgelaender",
-				"x": 432,
-				"z": -452.25,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/kanalgelaender",
-				"x": 440,
-				"z": -452.25,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/kanalgelaender",
-				"x": 448,
-				"z": -452.25,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/kanalgelaender",
-				"x": 448.25,
+				"key": "props/kanalgelaender_pfosten",
+				"x": 451.75,
 				"z": -452.25,
 				"rot": 0.0,
 				"scale": 1.0
@@ -18102,28 +19011,28 @@
 			},
 			{
 				"key": "props/kanalgelaender_pfosten",
-				"x": 412,
+				"x": 415,
 				"z": -439.75,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/kanalgelaender",
-				"x": 416,
+				"x": 411,
 				"z": -439.75,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/kanalgelaender",
-				"x": 424,
+				"x": 429,
 				"z": -439.75,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/kanalgelaender_pfosten",
-				"x": 428,
+				"x": 425,
 				"z": -439.75,
 				"rot": 0.0,
 				"scale": 1.0
@@ -20936,6 +21845,377 @@
 				"z": -456.4,
 				"rot": 284,
 				"scale": 0.98
+			},
+			{
+				"key": "plaetze/nachtmarkt_dach",
+				"x": 288.5,
+				"z": -220,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/marktstand",
+				"x": 275.2,
+				"z": -221.5,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/marktstand",
+				"x": 275.2,
+				"z": -218.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/marktstand",
+				"x": 301.6,
+				"z": -221.5,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/marktstand",
+				"x": 301.6,
+				"z": -218.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/marktstand",
+				"x": 336,
+				"z": -221.5,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/marktstand",
+				"x": 336,
+				"z": -218.5,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_bierzeltgarnitur",
+				"x": 279.6,
+				"z": -221.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_bierzeltgarnitur",
+				"x": 279.6,
+				"z": -218.4,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_bierzeltgarnitur",
+				"x": 297.4,
+				"z": -221.5,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_bierzeltgarnitur",
+				"x": 297.4,
+				"z": -218.5,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_bierzeltgarnitur",
+				"x": 286.6,
+				"z": -221.6,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_bierzeltgarnitur",
+				"x": 290.4,
+				"z": -218.2,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_heizpilz",
+				"x": 288.5,
+				"z": -220,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_heizpilz",
+				"x": 281.6,
+				"z": -220,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_heizpilz",
+				"x": 295.5,
+				"z": -220,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_heizpilz",
+				"x": 258,
+				"z": -218.6,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_stehtisch",
+				"x": 241.6,
+				"z": -221.6,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_stehtisch",
+				"x": 241.4,
+				"z": -218.6,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_stehtisch",
+				"x": 258,
+				"z": -221.6,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_stehtisch",
+				"x": 318.8,
+				"z": -221.8,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "plaetze/nacht_stehtisch",
+				"x": 318.8,
+				"z": -218.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 239.6,
+				"z": -216.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 273,
+				"z": -223.7,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 303.8,
+				"z": -216.3,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 333.8,
+				"z": -223.7,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 241,
+				"z": -132,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/dachbaum_rosa",
+				"x": 241,
+				"z": -132,
+				"rot": 246.0,
+				"scale": 0.8
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 255,
+				"z": -132,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_rosa",
+				"x": 255,
+				"z": -132,
+				"rot": 299.0,
+				"scale": 0.8
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 269,
+				"z": -132,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/schwungbaum_rosa",
+				"x": 269,
+				"z": -132,
+				"rot": 166.0,
+				"scale": 0.8
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 303,
+				"z": -132,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/dachbaum_rosa",
+				"x": 303,
+				"z": -132,
+				"rot": 195.0,
+				"scale": 0.8
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 317,
+				"z": -132,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_rosa",
+				"x": 317,
+				"z": -132,
+				"rot": 312.0,
+				"scale": 0.8
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 331,
+				"z": -132,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/schwungbaum_rosa",
+				"x": 331,
+				"z": -132,
+				"rot": 77.0,
+				"scale": 0.8
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 248,
+				"z": -133.6,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 262,
+				"z": -130.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 310,
+				"z": -133.6,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 324,
+				"z": -130.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 276,
+				"z": -133.6,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 296,
+				"z": -133.6,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/pavillon_neon",
+				"x": 286,
+				"z": -113.5,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/dachbaum_rosa",
+				"x": 280.3,
+				"z": -113.6,
+				"rot": 295.0,
+				"scale": 0.85
+			},
+			{
+				"key": "baeume/plattenbaum_rosa",
+				"x": 291.9,
+				"z": -113.2,
+				"rot": 74.0,
+				"scale": 0.85
+			},
+			{
+				"key": "baeume/schwungbaum_rosa",
+				"x": 280.6,
+				"z": -120.2,
+				"rot": 182.0,
+				"scale": 0.85
+			},
+			{
+				"key": "baeume/dachbaum_rosa",
+				"x": 291.6,
+				"z": -120,
+				"rot": 227.0,
+				"scale": 0.85
+			},
+			{
+				"key": "props/picknicktisch_neon",
+				"x": 283,
+				"z": -118.6,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/picknicktisch_neon",
+				"x": 289,
+				"z": -118.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 281.5,
+				"z": -115.6,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 290.5,
+				"z": -115.6,
+				"rot": 0.0,
+				"scale": 1.0
 			}
 		]
 	},
@@ -20978,7 +22258,28 @@
 			"rot": 180.0
 		}
 	],
-	"viertel": [],
+	"viertel": [
+		{
+			"name": "ALTSTADT",
+			"x": 286.0,
+			"z": -242.0
+		},
+		{
+			"name": "ALTSTADT",
+			"x": 286.0,
+			"z": -198.0
+		},
+		{
+			"name": "ALTSTADT",
+			"x": 286.0,
+			"z": -154.0
+		},
+		{
+			"name": "ALTSTADT",
+			"x": 286.0,
+			"z": -110.0
+		}
+	],
 	"gelaende": {
 		"ursprung": [
 			-1154.30004882812,

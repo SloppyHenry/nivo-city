@@ -237,6 +237,7 @@ static func optional_of(type: String) -> Dictionary:
 	out.merge(ResidentMessage.OPTIONAL.get(type, {}))
 	out.merge(ParkingMessage.OPTIONAL.get(type, {}))
 	out.merge(WorksMessage.OPTIONAL.get(type, {}))
+	out.merge(RideMessage.OPTIONAL.get(type, {}))
 	return out
 
 

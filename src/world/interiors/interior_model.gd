@@ -67,7 +67,7 @@ static func from_scene(
 	var m := InteriorModel.new()
 	m.key = model_key
 	m.entry = catalog_entry
-	var root := scene.instantiate() as Node3D
+	var root := RideModel.standing(model_key, scene)
 	ShopLettering.take(root, model_key, SettingsOptions.DEFAULT_LANGUAGE)  # any: all letters go
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
@@ -79,7 +79,7 @@ static func from_scene(
 	if m._inner == null and m._shell == null and not m.is_instance():
 		# Unsplit house: walls and rooms in one, door leaves placed by their nodes.
 		m._extra_s = [
-			GlbFlattener.surfaces_of(root, BuildingAssets.FAR_AND_MID + BuildingAssets.LEAVES, read)
+			GlbFlattener.surfaces_of(root, BuildingAssets.FAR_AND_MID + RideModel.doors(root), read)
 		]
 		m.bounds = InteriorMesh.bounds_of(m._extra_s[0])
 		m._unsplit = true
@@ -110,7 +110,7 @@ static func from_scene(
 	m.lift_facing = LiftFacing.of(root, m.lifts, m._rooms)
 	if not InteriorHoist.layout(m.key).is_empty():
 		m.hoist = InteriorHoist.parts_of(root)
-	if not m._unsplit:
+	if not m._unsplit or RideModel.known(m.key):
 		m.leaves = InteriorLeaves.read(root)
 	if m._inner != null:
 		var cellar := InteriorCellar.surfaces(root, InteriorLeaves.names(root), read)
@@ -244,7 +244,7 @@ func _read_meta(ex: Dictionary) -> void:
 		"hoehe_raum_m": float(ex.get("hoehe_raum_m", 2.6)),
 		"boden_hoehe_m": float(ex.get("boden_hoehe_m", 0.05)),
 		"wand_slots": _json(ex, "wand_slots_json"),
-		"dach_offen": bool(ex.get("dach_offen", false)),  # a ruin: one climbs out at the top
+		"dach_offen": bool(ex.get("dach_offen", false)) or RideModel.known(key),  # stairs outside
 		"lichtrollen": _json(ex, "lichtrollen"),
 	}
 	var rooms: Variant = _json(ex, "raeume")

@@ -96,6 +96,7 @@ static func _classes() -> Array:
 					"max_grade": StreetGrades.MAX_GRADE[i],
 					"min_radius": StreetRules.MIN_CURVE_RADIUS[i],
 					"round": TerrainFollow.round_of(i),
+					"on_foot": i == StreetGraph.Class.PEDESTRIAN,
 				}
 			)
 		)
@@ -118,18 +119,21 @@ static func _street_heights() -> Dictionary:
 	}
 
 
-## Models of [NightlifeModels] are listed apart (`by_hand`): what fills streets and zones draws
-## from `cities`, and they need a terrace, a corner or the bank.
+## Models of [NightlifeModels] and the rides are listed apart (`by_hand`): what fills streets and
+## zones draws from `cities`, and they need a terrace, a corner, the bank or a lot of room.
 static func _buildings() -> Dictionary:
 	var cities := {}
 	var models := {}
-	for k: String in NightlifeModels.all():
-		models[k] = _model(k)
+	var by_hand := NightlifeModels.AREAS.duplicate(true)
+	by_hand["RIDES"] = RideModel.plans().keys()
+	for area: String in by_hand:
+		for k: String in by_hand[area]:
+			models[k] = _model(k)
 	for city: String in HouseCatalog.cities():
 		var tabs := {}
 		for tab: String in HouseCatalog.tabs_in(city):
 			var keys: Array[String] = HouseCatalog.keys_in(city, tab)
-			keys = keys.filter(func(k: String) -> bool: return not NightlifeModels.TERRACE_M.has(k))
+			keys = keys.filter(func(k: String) -> bool: return not HouseCatalog.by_hand(k))
 			if keys.is_empty():
 				continue
 			keys.sort()
@@ -140,7 +144,8 @@ static func _buildings() -> Dictionary:
 	return {
 		"home": CityCatalog.HOME,
 		"cities": cities,
-		"by_hand": NightlifeModels.AREAS.duplicate(true),
+		"by_hand": by_hand,
+		"over_lanes": models.keys().filter(HouseKind.spans_lane),
 		"models": models,
 	}
 

@@ -10,7 +10,9 @@ enum NodeType { END, CUL_DE_SAC, TRANSITION, T, CROSS, Y, MULTI }
 
 ## Curb radius of the junction corners per class in m (index = class). For a
 ## class pair the smaller value applies (the side street defines the corner).
-const CORNER_RADIUS: Array[float] = [10.0, 10.0, 7.0, 5.0, 4.0, 3.0, 0.0, 0.0, 0.0, 12.0, 8.0, 0.0]
+const CORNER_RADIUS: Array[float] = [
+	10.0, 10.0, 7.0, 5.0, 4.0, 3.0, 0.0, 0.0, 0.0, 12.0, 8.0, 0.0, 0.0
+]
 ## Smallest corner radius at the curb (rounding stays visible, no degeneration).
 const MIN_CORNER_RADIUS := 0.6
 ## Largest tangent length of a corner rounding in m; sharp corners thus get
@@ -72,7 +74,7 @@ const CUL_SEGMENTS := 32
 
 ## Smallest allowed curve radius of the center line per class in m.
 const MIN_CURVE_RADIUS: Array[float] = [
-	10.0, 10.0, 12.0, 8.0, 8.0, 8.0, 4.0, 4.0, 3.0, 250.0, 30.0, 3.0
+	10.0, 10.0, 12.0, 8.0, 8.0, 8.0, 4.0, 4.0, 3.0, 250.0, 30.0, 3.0, 8.0
 ]
 ## Factor by which the Bézier arc exceeds the minimum radius (apex ~0.7 R).
 const BEZIER_K: float = 1.5

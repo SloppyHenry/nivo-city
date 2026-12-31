@@ -65,7 +65,7 @@ func test_square_keeps_off() -> void:
 
 func test_houses_keep_off() -> void:
 	var plan := func() -> Array[GlbPlacement]: return CityBuildings.plan_all(PLAN)
-	_check(Vector2(286, -198), 0.0, 4, plan)
+	_check(Vector2(-380, -198), 0.0, 4, plan)
 
 
 ## Painted green areas get no plants on the stairs, and their ground opens there.

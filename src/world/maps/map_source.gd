@@ -73,6 +73,15 @@ static func removed_buildings(plan_path: String) -> Array[Vector2]:
 	return out
 
 
+## Districts painted over single blocks ([member MapData.districts]).
+static func districts(plan_path: String) -> Array[Dictionary]:
+	var map := map_for(plan_path)
+	var out: Array[Dictionary] = []
+	if map != null:
+		out.assign(map.districts)
+	return out
+
+
 ## Placed buildings {key, x, z, rot}: map, otherwise the file next to the plan.
 static func placed_buildings(plan_path: String) -> Array[Dictionary]:
 	var m := map_for(plan_path)

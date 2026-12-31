@@ -31,7 +31,7 @@ func _ready() -> void:
 ## Ghost house [key] at [pos] with rotation [rot] (degrees), [param lift] m above the ground.
 func show_ghost(key: String, pos: Vector2, rot: float, ok: bool, lift: float = 0.0) -> void:
 	if key != _ghost_key:
-		_ghost.mesh = WindTurbineParts.whole(key)
+		_ghost.mesh = RideModel.whole_mesh(key)
 		_ghost_key = key
 	var xf := BuildingOverrides.transform_of({"x": pos.x, "z": pos.y, "rot": rot})
 	if _ground() != null:

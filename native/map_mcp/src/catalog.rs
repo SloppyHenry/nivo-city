@@ -15,6 +15,8 @@ pub struct StreetClass {
     pub min_radius: f32,
     /// Rounding half window of crests and sags (m).
     pub round: f32,
+    /// Pedestrian zone: models of [`Catalog::spans_lane`] may stand on it.
+    pub on_foot: bool,
 }
 
 pub struct Catalog {
@@ -38,6 +40,7 @@ pub fn get() -> &'static Catalog {
                 max_grade: f(&c["max_grade"]),
                 min_radius: f(&c["min_radius"]),
                 round: f(&c["round"]),
+                on_foot: c["on_foot"].as_bool().unwrap_or(false),
             })
             .collect();
         Catalog { raw, classes }
@@ -95,6 +98,19 @@ impl Catalog {
             .get("rect")?
             .as_array()?;
         Some([0, 1, 2, 3].map(|i| r.get(i).map_or(0.0, f)))
+    }
+
+    /// Whether a building model may stand on or across a pedestrian zone.
+    pub fn spans_lane(&self, key: &str) -> bool {
+        self.raw["buildings"]["over_lanes"]
+            .as_array()
+            .is_some_and(|l| l.iter().any(|k| k == key))
+    }
+
+    /// Whether a street segment is a pedestrian zone.
+    pub fn on_foot(&self, seg: &Value) -> bool {
+        let class = seg.get("class").and_then(Value::as_str);
+        class.and_then(|c| self.class(c)).is_some_and(|c| c.on_foot)
     }
 
     pub fn has_plant(&self, key: &str) -> bool {

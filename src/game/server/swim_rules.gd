@@ -37,7 +37,8 @@ static func move(
 		p = AvatarSwim.Posture.DRY
 	player.posture = p
 	player.drive_y = y if mode == PlayerModeSwitch.Mode.AUTO and absf(y) < LIMIT else NAN
-	player.height = y if p != AvatarSwim.Posture.DRY or on_deck(y, pos) else NAN
+	var high := p != AvatarSwim.Posture.DRY or on_deck(y, pos)
+	player.height = y if high or (player.by_ride and absf(y) < LIMIT) else NAN
 	if mode == PlayerModeSwitch.Mode.AUTO:
 		player.car_y = player.drive_y
 		player.height = RoadLevels.of(city, pos, player.drive_y)

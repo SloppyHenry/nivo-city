@@ -7,10 +7,13 @@ extends RefCounted
 ## [method for_plan] then returns the table with these values.
 
 ## D9: MAIN/BOULEVARD 6 %, COLLECTOR/GRID 8 %, RESIDENTIAL/LANE 10 %, FOOTPATH 12 %,
-## GRAVEL 14 %, FOREST 25 %, HIGHWAY 5 %, RAMP 6 %, STAIRS 70 % (≈ 35°).
+## GRAVEL 14 %, FOREST 25 %, HIGHWAY 5 %, RAMP 6 %, STAIRS 70 % (≈ 35°),
+## PEDESTRIAN 8 %.
 const MAX_GRADE: Array[float] = [
-	0.06, 0.06, 0.08, 0.08, 0.10, 0.10, 0.12, 0.14, 0.25, 0.05, 0.06, 0.7
+	0.06, 0.06, 0.08, 0.08, 0.10, 0.10, 0.12, 0.14, 0.25, 0.05, 0.06, 0.7, 0.08
 ]
+## Classes a map can store its own limit for ([member MapData.max_grade]).
+const STORED := 12
 
 
 ## Limits from `meta.max_grade` ({class name: share}) laid over the defaults.
@@ -21,6 +24,11 @@ static func from_meta(meta: Dictionary) -> Array[float]:
 		if StreetPlanData.CLASS_NAMES.has(key):
 			out[int(StreetPlanData.CLASS_NAMES[key])] = float(over[key])
 	return out
+
+
+## [param limits] of a map or plan, complete: classes it doesn't know get the default.
+static func filled(limits: Array[float]) -> Array[float]:
+	return limits + MAX_GRADE.slice(limits.size())
 
 
 ## Edges of class [cls] in [graph] whose grade exceeds [limits].

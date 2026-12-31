@@ -72,6 +72,7 @@ func _process(delta: float) -> void:
 	_hub.deliver(StoreDesk.tick(_core, delta))
 	_hub.deliver(ParkingDesk.tick(_core, delta))
 	_hub.deliver(WorksDesk.tick(_core, delta))
+	_hub.deliver(RidesDesk.tick(_core, delta))
 	_hub.deliver(MetroDesk.tick(_core, delta))
 	ServerProfil.end("feed")
 	if service != null:
@@ -124,6 +125,7 @@ func share_homes() -> void:
 	ShopDesk.share(_core, ShopMap.of(PartyShip.with_ships(placements)))
 	ParkingDesk.share(_core, placements)
 	WorksDesk.share(_core, placements)
+	RidesDesk.share(_core, placements)
 	StaffDesk.share(_core, placements)
 
 

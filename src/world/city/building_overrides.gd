@@ -155,13 +155,14 @@ static func to_placement(entry: Dictionary, rect: Rect2) -> GlbPlacement:
 	p.footprint = footprint_of(p.transform, rect)
 	p.area_name = "HANDARBEIT"
 	p.shop = shop_of(entry)
-	if p.group == IslandPlanner.GROUP:
+	if p.group == IslandPlanner.GROUP or key.begins_with(RideModel.GROUP):
 		_shape_island(p, key)
 	return p
 
 
-## Broadway houses are slanted: their true ground plan instead of the rectangle around it, which
-## would push out the neighbours, and the top attachment the planner gives them as well.
+## Broadway houses are slanted and the plaza of the wheel reaches over a canal: their true ground
+## plan instead of the rectangle around it, which would push out the neighbours. Broadway houses
+## also get the top attachment the planner gives them.
 static func _shape_island(p: GlbPlacement, key: String) -> void:
 	if not BuildingAssets.exists(key):
 		return

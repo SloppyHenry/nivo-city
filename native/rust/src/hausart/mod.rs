@@ -111,6 +111,7 @@ struct Datei {
     keine_haeuser: Vec<String>,
     #[cfg_attr(not(test), allow(dead_code))]
     gruppen_ohne_haeuser: Vec<String>,
+    ueber_gassen: Vec<String>,
 }
 
 static DATEI: LazyLock<Datei> = LazyLock::new(|| {
@@ -176,6 +177,11 @@ pub fn haus(modell: &str, wunsch: &Wunsch) -> Option<Haus> {
         art,
         laden: laden.map(|s| wunsch.anwenden(&s.am_ort(modell, wunsch))),
     })
+}
+
+/// Whether `modell` may stand on or across a pedestrian zone: gates, garlands, market rows.
+pub fn ueber_gassen(modell: &str) -> bool {
+    DATEI.ueber_gassen.iter().any(|m| m == ohne_ort(modell))
 }
 
 /// Whether signs may hang on `modell` that are not part of it: never on a home.

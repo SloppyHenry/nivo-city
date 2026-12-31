@@ -77,15 +77,19 @@ static func build_swept(
 	return out
 
 
+static func _index(cls: int) -> int:
+	return clampi(cls, 0, StreetGraph.SIDEWALK_WIDTH.size() - 1)
+
+
 ## Profile scale of a class: 1 with curb and sidewalk, 0 without.
 static func scale_of(cls: int) -> float:
-	return 1.0 if StreetGraph.SIDEWALK_WIDTH[clampi(cls, 0, 11)] > 0.0 else 0.0
+	return 1.0 if StreetGraph.SIDEWALK_WIDTH[_index(cls)] > 0.0 else 0.0
 
 
 ## Sidewalk width of a class beyond the curb (curb plus sidewalk = the class's sidewalk
 ## width, as in [method StreetGraph.band_half]).
 static func walk_of(cls: int) -> float:
-	return maxf(0.0, StreetGraph.SIDEWALK_WIDTH[clampi(cls, 0, 11)] - StreetRules.CURB_WIDTH)
+	return maxf(0.0, StreetGraph.SIDEWALK_WIDTH[_index(cls)] - StreetRules.CURB_WIDTH)
 
 
 ## Appends one station: base point [b] (roadway edge), height [y], outward unit normal
@@ -122,6 +126,8 @@ static func edge(meshes: StreetMesher.MeshSet, e: StreetGraph.Edge, s0: float, s
 	var half := StreetGraph.road_half(e.cls)
 	var fr := frames(e.points, s0, s1)
 	var y0 := StreetMesher.Y_OFFSET
+	var paved := e.cls == StreetGraph.Class.PEDESTRIAN
+	var road := meshes.sidewalk if paved else meshes.asphalt
 	for k: int in range(1, fr.size()):
 		var a: Array = fr[k - 1]
 		var b: Array = fr[k]
@@ -129,7 +135,7 @@ static func edge(meshes: StreetMesher.MeshSet, e: StreetGraph.Edge, s0: float, s
 		var pb: Vector3 = b[0]
 		var la: Vector2 = a[1] * half
 		var lb: Vector2 = b[1] * half
-		meshes.asphalt.add_quad(
+		road.add_quad(
 			Vector3(pa.x - la.x, pa.y + y0, pa.z - la.y),
 			Vector3(pa.x + la.x, pa.y + y0, pa.z + la.y),
 			Vector3(pb.x + lb.x, pb.y + y0, pb.z + lb.y),

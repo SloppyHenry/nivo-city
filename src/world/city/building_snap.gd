@@ -23,6 +23,8 @@ class Band:
 	var half: float
 	## Half roadway width without sidewalk (0 = unknown).
 	var road := 0.0
+	## Pedestrian zone: gates and market rows may stand here ([method under]).
+	var on_foot := false
 
 	func _init(from: Vector2, to: Vector2, half_width: float) -> void:
 		a = from
@@ -40,6 +42,7 @@ static func bands_of(graph: StreetGraph) -> Array[Band]:
 			var q := e.points[i + 1]
 			var band := Band.new(Vector2(p.x, p.z), Vector2(q.x, q.z), half)
 			band.road = StreetGraph.road_half(e.cls)
+			band.on_foot = e.cls == StreetGraph.Class.PEDESTRIAN
 			out.append(band)
 	for e: StreetGraph.Edge in graph.edges:
 		for end: int in 2:
@@ -59,6 +62,13 @@ static func _circle(e: StreetGraph.Edge, at_start: bool) -> Band:
 	var band := Band.new(center, center + toward, StreetRules.CUL_RADIUS + side)
 	band.road = StreetRules.CUL_RADIUS
 	return band
+
+
+## The sections of [param bands] that model [param key] has to keep off.
+static func under(key: String, bands: Array[Band]) -> Array[Band]:
+	if not HouseKind.spans_lane(key):
+		return bands
+	return bands.filter(func(b: Band) -> bool: return not b.on_foot)
 
 
 ## The sections as the Rust rules read them: five floats each (a, b, half width).

@@ -92,3 +92,15 @@ func test_driveways_stay_free() -> void:
 			assert_true(doors.blocks(xf * Vector3(x, 0.0, z)), "Fahrspur %s/%s" % [x, z])
 	assert_false(doors.blocks(xf * Vector3(0.0, 0.0, -7.0)), "vor dem Pförtnerhaus")
 	assert_false(doors.blocks(xf * Vector3(11.0, 0.0, -7.0)), "neben dem Tor")
+
+
+## Whoever paints another district over a factory block in the map editor gets rid of its fence.
+func test_no_fence_after_painting_another_district() -> void:
+	var c := BuildingOverrides.centroid_of(_lot()[0])
+	var spot := {"name": "ALTSTADT", "x": c.x, "z": c.y}
+	var town: Array[Dictionary] = [spot]
+	assert_true(IndustryFence.still_industry(_lot(), town).is_empty(), "old town has none")
+	var other: Array[Dictionary] = [{"name": "ALTSTADT", "x": c.x + 5000.0, "z": c.y}]
+	assert_eq(IndustryFence.still_industry(_lot(), other), _lot(), "painted elsewhere")
+	var same: Array[Dictionary] = [spot.merged({"name": "INDUSTRIE_OST"}, true)]
+	assert_eq(IndustryFence.still_industry(_lot(), same), _lot(), "industry stays industry")

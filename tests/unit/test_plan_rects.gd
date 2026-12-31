@@ -13,9 +13,10 @@ func test_fixed_rects_stay_close_to_their_models() -> void:
 		assert_true(BuildingAssets.exists(key), key)
 		var fixed := PlanRects.of(key)
 		assert_eq(BuildingAssets.rect(key), fixed, key)
-		var own := BuildingEntrances.body_rect(
-			BuildingAssets.aabb(key), BuildingAssets.entrances(key)
-		)
+		var box := BuildingAssets.aabb(key)
+		var own := BuildingEntrances.body_rect(box, BuildingAssets.entrances(key))
+		if RideModel.known(key):  # its stairs and its plaza belong to the ground it takes
+			own = Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 		var lo := fixed.position - own.position
 		var hi := own.end - fixed.end
 		var over := maxf(maxf(lo.x, lo.y), maxf(hi.x, hi.y))

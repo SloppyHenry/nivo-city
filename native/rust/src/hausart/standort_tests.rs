@@ -188,6 +188,7 @@ fn strassen_von(karte: &Value) -> Strassen {
     let mut out = Strassen::default();
     for s in karte["segmente"].as_array().unwrap() {
         let name = s["class"].as_str().unwrap_or("");
+        let name = if name == "PEDESTRIAN" { "GRID" } else { name };
         let Some(k) = (klassen.iter().position(|c| *c == name)).and_then(|i| Klasse::aus(i as i32))
         else {
             continue;

@@ -10,6 +10,7 @@ const TYPES: Array = [
 	["BOULEVARD", "Boulevard 22 m"],
 	["MAIN", "Haupt 16 m"],
 	["LANE", "Gasse 4,5 m"],
+	["PEDESTRIAN", "Fußgängerzone 8 m"],
 	["HIGHWAY", "Autobahn 24 m"],
 	["RAMP", "Auffahrt 8 m"],
 	["FOOTPATH", "Fußweg 3 m"],

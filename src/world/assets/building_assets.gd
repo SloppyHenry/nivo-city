@@ -1,10 +1,9 @@
 class_name BuildingAssets
 extends RefCounted
 ## City building GLBs: footprint, top attachment and LOD meshes per
-## model ("group/model" under `res://assets/models/`). Near mesh without
-## `_innen`/`_fern` (non-emissive materials merged), far mesh from `_fern`
-## or – if missing (high-rises, civic buildings) – a dark box of the model
-## AABB. Loads every GLB once and caches it.
+## model ("group/model" under `res://assets/models/`). Near mesh without `_innen`/`_fern`
+## (non-emissive materials merged), far mesh from `_fern` or – if missing (high-rises, civic
+## buildings) – a dark box of the model AABB. Loads every GLB once and caches it.
 
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props, subway): no catalog, no far stage and no plan.
@@ -237,6 +236,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	if key.begins_with("strasse/"):
 		FurnitureMeshFix.apply(root, key.get_file())
 	HarbourModels.pose(key, root)
+	RideModel.strip(key, root)
 	var letters := ShopLettering.take(root, key, lang)
 	var out := BuildingMeshCache.new()
 	out.meshes = BuildingNearMeshes.new()

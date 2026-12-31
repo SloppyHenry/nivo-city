@@ -42,6 +42,23 @@ static func plan_gates(
 	return out
 
 
+## The [param lots] that are still industry: whoever paints another district over a block in the
+## map editor ([param districts], [member MapData.districts]) takes its fence away as well.
+static func still_industry(
+	lots: Array[PackedVector2Array], districts: Array[Dictionary]
+) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for lot: PackedVector2Array in lots:
+		var painted := false
+		for d: Dictionary in districts:
+			if not IndustryBusinesses.is_industry(str(d["name"])):
+				var at := Vector2(float(d["x"]), float(d["z"]))
+				painted = painted or Geometry2D.is_point_in_polygon(at, lot)
+		if not painted:
+			out.append(lot)
+	return out
+
+
 ## Fence lines around [lots], open at the [gates] (width from [gate]) and in front of
 ## building entrances ([param doors], optional) and where a street runs ([param roads], optional).
 static func lines(

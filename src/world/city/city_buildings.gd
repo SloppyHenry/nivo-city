@@ -234,8 +234,8 @@ static func plan_fences(
 		func(p: GlbPlacement) -> bool: return p.group + "/" + p.model == IndustryFence.GATE
 	)
 	var doors := DoorClearance.build(buildings)
-	var roads := RoadCover.new(basis.graph)
-	return IndustryFence.lines(_lots(basis.blocks()), gates, _gate_rect(), doors, roads)
+	var lots := IndustryFence.still_industry(_lots(basis.blocks()), MapSource.districts(plan_path))
+	return IndustryFence.lines(lots, gates, _gate_rect(), doors, RoadCover.new(basis.graph))
 
 
 ## Front yards in front of set-back buildings ([FrontYardPlanner]).

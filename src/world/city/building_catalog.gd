@@ -158,6 +158,7 @@ const CATEGORY_OF_GROUP := {
 	"flughafen": "Öffentlich",
 	"kraftwerk": "Industrie",
 	"ruine": "Industrie",
+	"fahrgeschaefte": "Öffentlich",
 	"fahrzeughandel": "Gewerbe",
 	"nachtleben": "Gewerbe",
 	"ortsbau": "Wohnen",

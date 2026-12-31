@@ -11,6 +11,7 @@ const MARGIN := 1.0
 const POINT_HALF := 0.75
 ## Made for the edge of the water: these stay where the map puts them.
 const AT_EDGE: PackedStringArray = [
+	"fahrgeschaefte/mondrad_uferplatz",
 	"props/kanalgelaender",
 	"props/kanalgelaender_neon",
 	"props/kanalgelaender_pfosten",

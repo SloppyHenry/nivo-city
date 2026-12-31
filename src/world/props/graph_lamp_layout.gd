@@ -12,6 +12,7 @@ const SPACING := {
 	StreetGraph.Class.COLLECTOR: 24.0,
 	StreetGraph.Class.GRID: 26.0,
 	StreetGraph.Class.RESIDENTIAL: 30.0,
+	StreetGraph.Class.PEDESTRIAN: 18.0,
 }
 ## Distance of the first/last lamp from the edge of the junction area.
 const END_CLEAR := 5.0
@@ -62,7 +63,7 @@ static func kind_for(cls: int) -> LampLayout.Kind:
 			return LampLayout.Kind.DOUBLE
 		StreetGraph.Class.COLLECTOR:
 			return LampLayout.Kind.STANDARD
-		StreetGraph.Class.GRID:
+		StreetGraph.Class.GRID, StreetGraph.Class.PEDESTRIAN:
 			return LampLayout.Kind.BOX
 	return LampLayout.Kind.OLD
 
