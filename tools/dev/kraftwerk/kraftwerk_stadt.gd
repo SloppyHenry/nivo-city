@@ -12,6 +12,6 @@ func _initialize() -> void:
 	(load("res://tools/dev/innenraum/innen_start.gd") as GDScript).call(
 		&"isolate", "user://kraftwerk_stadt/"
 	)
-	change_scene_to_file("res://src/world/world.tscn")
+	SceneRouter.go_to(SceneRouter.BUILD_WORLD)  # as the menu does: with terrain and water
 	await run.call(&"start")
 	quit()
