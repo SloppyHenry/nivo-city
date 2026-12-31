@@ -54,28 +54,31 @@ func _place(model: String, at: Vector2, fits: bool) -> void:
 	var before: int = map.buildings_placed.size()
 	var p := await aim(at)
 	var down := InputEventKey.new()
-	down.keycode = KEY_SHIFT
-	down.physical_keycode = KEY_SHIFT
+	down.keycode = KEY_ALT
+	down.physical_keycode = KEY_ALT
 	down.pressed = true
 	Input.parse_input_event(down)
-	await _shifted_click(p)
+	await _free_click(p)
 	var up := down.duplicate() as InputEventKey
 	up.pressed = false
 	Input.parse_input_event(up)
 	await idle()
+	var at_mouse := bm.houses.house.get("_pos") as Vector2
+	check("%s: auf der Gasse" % name, at_mouse.distance_to(at) < 2.0, at_mouse)
+	check("%s: frei gesetzt" % name, bm.houses.house.get("_free") == true)
 	var grown: int = map.buildings_placed.size() - before
 	check("%s: %s" % [name, "steht" if fits else "abgelehnt"], grown == int(fits), grown)
 
 
-func _shifted_click(p: Vector2) -> void:
+func _free_click(p: Vector2) -> void:
 	var move_event := InputEventMouseMotion.new()
-	move_event.shift_pressed = true
+	move_event.alt_pressed = true
 	_mouse(move_event, p)
 	await frames(2)
 	for down: bool in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT
 		e.pressed = down
-		e.shift_pressed = true
+		e.alt_pressed = true
 		_mouse(e, p)
 		await frames(2)
