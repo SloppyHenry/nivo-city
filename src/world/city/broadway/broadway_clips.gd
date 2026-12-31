@@ -2,12 +2,17 @@ class_name BroadwayClips
 extends Node
 ## Plays the clips on the screens of the city: the two sheets of a channel (about 5 MB) are loaded
 ## in the background when the camera comes near one of its screens and dropped when it leaves;
-## further away the stills remain. The option against flashing light keeps the stills and stops
+## further away the stills remain. A big screen plays from further off than a small one.
+## The option against flashing light keeps the stills and stops
 ## the tickers.
 
-## Distance to the nearest screen of a channel at which its clips come and go (m).
+## Distance to a small screen at which its clips come and go (m); bigger ones reach further.
 const NEAR := 160.0
 const GONE := 230.0
+## Reach per metre of the longer side of a screen: about 18 pixels high at 720 lines.
+const PER_M := 27.0
+## No screen plays from further off (m).
+const FARTHEST := 600.0
 const CHECK_S := 0.5
 ## Meta on a ticker material: its pace, also while it stands still.
 const PACE := &"pace"
@@ -16,9 +21,9 @@ const PACE := &"pace"
 ## A channel of [constant BroadwayScreens.CHANNELS] in this city.
 class Channel:
 	var screens: Array[ShaderMaterial] = []
-	## Places of its screens; of stacks of video boards by stack.
-	var spots := PackedVector2Array()
-	var stacks: Dictionary[String, Vector2] = {}
+	## Places of its screens as x, z and reach; of stacks of video boards by stack.
+	var spots := PackedVector3Array()
+	var stacks: Dictionary[String, Vector3] = {}
 	var paths := PackedStringArray()
 	var wanted := false
 	var loading := false
@@ -36,7 +41,7 @@ func add(materials: Array[ShaderMaterial], at: Vector3) -> void:
 	for m: ShaderMaterial in materials:
 		var c := _take_over(m)
 		if c != null:
-			c.spots.append(Vector2(at.x, at.z))
+			c.spots.append(_spot(m, at))
 
 
 ## The stack [param batch] of video boards with [param materials] stands around [param at].
@@ -44,7 +49,7 @@ func put(batch: String, materials: Array[ShaderMaterial], at: Vector3) -> void:
 	for m: ShaderMaterial in materials:
 		var c := _take_over(m)
 		if c != null:
-			c.stacks[batch] = Vector2(at.x, at.z)
+			c.stacks[batch] = _spot(m, at)
 
 
 ## The stack [param batch] is gone or about to be built anew.
@@ -76,9 +81,7 @@ func _process(delta: float) -> void:
 ## Asks for the clips or drops them for a viewer at [param eye].
 func update(eye: Vector3) -> void:
 	for c: Channel in _channels.values():
-		c.wanted = (
-			not _calm() and _distance(c, Vector2(eye.x, eye.z)) < (GONE if c.wanted else NEAR)
-		)
+		c.wanted = not _calm() and _in_reach(c, Vector2(eye.x, eye.z))
 		if c.playing and not c.wanted:
 			_show(c, null, null)
 		elif c.wanted and not c.playing and not c.loading:
@@ -92,6 +95,11 @@ func update(eye: Vector3) -> void:
 ## Whether any clip plays.
 func is_playing() -> bool:
 	return _channels.values().any(func(c: Channel) -> bool: return c.playing)
+
+
+## Distance at which a screen with a longer side of [param size_m] starts to play (m).
+static func reach_of(size_m: float) -> float:
+	return clampf(size_m * PER_M, NEAR, FARTHEST)
 
 
 ## All sheets, two per channel.
@@ -146,13 +154,16 @@ func _take_over(m: ShaderMaterial) -> Channel:
 	return c
 
 
-func _distance(c: Channel, eye: Vector2) -> float:
-	var nearest := INF
-	for spot: Vector2 in c.spots:
-		nearest = minf(nearest, eye.distance_to(spot))
-	for spot: Vector2 in c.stacks.values():
-		nearest = minf(nearest, eye.distance_to(spot))
-	return nearest
+## Whether one of the screens of [param c] is near enough; a playing one stays a little longer.
+func _in_reach(c: Channel, eye: Vector2) -> bool:
+	var stretch := GONE / NEAR if c.wanted else 1.0
+	var near := func(spot: Vector3) -> bool:
+		return eye.distance_to(Vector2(spot.x, spot.y)) < spot.z * stretch
+	return Array(c.spots).any(near) or c.stacks.values().any(near)
+
+
+func _spot(m: ShaderMaterial, at: Vector3) -> Vector3:
+	return Vector3(at.x, at.z, reach_of(m.get_meta(BroadwayScreens.SIZE, 0.0)))
 
 
 func _calm() -> bool:

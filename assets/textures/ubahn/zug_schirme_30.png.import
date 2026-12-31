@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjdanrodfhm61"
-path.bptc="res://.godot/imported/zug_schirme.png-db51b8a3775feb1b06d046e7a063c629.bptc.ctex"
-path.astc="res://.godot/imported/zug_schirme.png-db51b8a3775feb1b06d046e7a063c629.astc.ctex"
+uid="uid://ccbbj2cp5nd8"
+path.bptc="res://.godot/imported/zug_schirme_30.png-f9a490bb25206d73737e9a4b48086dc1.bptc.ctex"
+path.astc="res://.godot/imported/zug_schirme_30.png-f9a490bb25206d73737e9a4b48086dc1.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/ubahn/zug_schirme.png"
-dest_files=["res://.godot/imported/zug_schirme.png-db51b8a3775feb1b06d046e7a063c629.bptc.ctex", "res://.godot/imported/zug_schirme.png-db51b8a3775feb1b06d046e7a063c629.astc.ctex"]
+source_file="res://assets/textures/ubahn/zug_schirme_30.png"
+dest_files=["res://.godot/imported/zug_schirme_30.png-f9a490bb25206d73737e9a4b48086dc1.bptc.ctex", "res://.godot/imported/zug_schirme_30.png-f9a490bb25206d73737e9a4b48086dc1.astc.ctex"]
 
 [params]
 
