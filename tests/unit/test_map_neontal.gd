@@ -134,7 +134,7 @@ func test_the_arena_plot_is_level_and_kept_free() -> void:
 		for z: int in 28:
 			var p := plot.position + Vector2(x, z) * 4.8
 			assert_almost_eq(ground.height_at(p.x, p.y), 0.0, 0.0001)
-	assert_eq(MapPlaces.blocked_on(PLAN).size(), 1)
+	assert_eq(MapPlaces.blocked_on(PLAN).size(), 2)  # the arena and the power plant
 	var plan := CityPlan.plan_fresh(PLAN)
 	for p: GlbPlacement in plan.placements + plan.kit:
 		var at := Vector2(p.transform.origin.x, p.transform.origin.z)
