@@ -70,8 +70,9 @@ func _tor() -> void:
 		for g: Dictionary in gates.gates:
 			var ends: PackedVector3Array = g["ends"]
 			if ends[0].distance_to(xf.origin) < 12.0:
-				await _through(xf, g["booms"], 1.0)
-				await _through(xf, g["booms"], -1.0)
+				for lane: float in [5.05, -5.05]:
+					await _through(xf, g["booms"], 1.0, lane)
+					await _through(xf, g["booms"], -1.0, lane)
 	if _modes.mode == PlayerModeSwitch.Mode.AUTO:
 		_press(KEY_F)
 		await _wait(2.0)
@@ -90,14 +91,15 @@ func _get_in() -> bool:
 	return _modes.mode == PlayerModeSwitch.Mode.AUTO and drive.car != null
 
 
-## Drives through the lane on the right; [param way] 1: along +z of the gate, -1: against it.
-func _through(xf: Transform3D, booms: Array[ParkingBoom], way: float) -> void:
-	var name := "Tor %s Richtung %+d" % [Vector2(xf.origin.x, xf.origin.z), way]
+## Drives through the lane at [param lane]; [param way] 1: along +z of the gate, -1: against it.
+func _through(xf: Transform3D, booms: Array[ParkingBoom], way: float, lane: float) -> void:
+	var at := Vector2(xf.origin.x, xf.origin.z)
+	var name := "Tor %s Richtung %+d Spur %+d" % [at, way, lane]
 	if not await _get_in():
 		_check(false, name + ": im Auto")
 		return
 	var drive := get_tree().current_scene.get_node("DriveController") as DriveController
-	var from := xf * Vector3(5.05 * way, 0, -24.0 * way)
+	var from := xf * Vector3(lane, 0, -24.0 * way)
 	var yaw := xf.basis.get_euler().y + (0.0 if way > 0.0 else PI)
 	_use.client.jump_next = true
 	_modes.put(Vector2(from.x, from.z), yaw, PlayerModeSwitch.Mode.AUTO)
@@ -119,7 +121,7 @@ func _through(xf: Transform3D, booms: Array[ParkingBoom], way: float) -> void:
 		await get_tree().process_frame
 	Input.action_release("car_forward")
 	_check(there and most > 0.95, "%s: durch, Schranke %.2f, Auto bei %s" % [name, most, p])
-	await _save("stadt_tor_%d_%d" % [int(xf.origin.x), int(way)])
+	await _save("stadt_tor_%d_%d_%d" % [int(at.x), int(way), int(lane)])
 	await _wait(3.0)
 
 

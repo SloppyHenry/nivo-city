@@ -9,6 +9,9 @@ extends RefCounted
 
 ## Below the city bed, so the two never flicker.
 const RESERVE := 0.15
+## Points in the water go down at least this far below its surface: in the shallows the bank
+## would otherwise come out of the water only metres away from the shore line.
+const DIVE := 4.0
 ## Steps to the neighbours a point shares a triangle edge with ([method TerrainTileMesher.indices]).
 const EDGES: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -59,7 +62,7 @@ static func apply(f: HeightField, arrays: Array) -> Array:
 				bed = WorldGround.Y_WATER - depth
 		if is_nan(bed):
 			continue
-		out_v[i].y = minf(verts[i].y, bed - RESERVE)
+		out_v[i].y = minf(verts[i].y, minf(bed - RESERVE, WorldGround.Y_WATER - DIVE))
 		norms[i] = Vector3.UP
 	_to_shore(f, verts, out_v, beds, side)
 	var out := arrays.duplicate()

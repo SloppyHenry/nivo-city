@@ -27025,13 +27025,6 @@
 				"scale": 1.58
 			},
 			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -373.84,
-				"z": 1274.75,
-				"rot": 118.9,
-				"scale": 1.686
-			},
-			{
 				"key": "baeume/stufenbaum_breit_luft_gruen",
 				"x": 1409.79,
 				"z": 1140.73,
@@ -28759,13 +28752,6 @@
 				"z": 1227.99,
 				"rot": 287.6,
 				"scale": 1.716
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -364.47,
-				"z": 1285.0,
-				"rot": 129.9,
-				"scale": 1.446
 			},
 			{
 				"key": "baeume/stufenbaum_breit_gruen",
@@ -33232,13 +33218,6 @@
 				"z": 1024.64,
 				"rot": 11.9,
 				"scale": 1.29
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": -371.62,
-				"z": 1280.05,
-				"rot": 37.9,
-				"scale": 1.315
 			},
 			{
 				"key": "baeume/blockbirke_gruen",
