@@ -28,6 +28,7 @@ mod hausart;
 mod house_core;
 mod house_snap;
 pub(crate) mod interior;
+mod interior_shaft;
 mod interior_slice;
 mod iroh_lan;
 mod iroh_link;

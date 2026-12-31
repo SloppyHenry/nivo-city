@@ -15,6 +15,7 @@ const PATTERN := (
 ## Names of leaves that also need [constant ANGLE] (glazed balcony doors have none).
 const ANY_PATTERN := "(?<!_griff)_tuer_(?:treppe_e(\\d+)|e(\\d+)|(dach$))?"
 const ANGLE := "oeffnen_grad"
+const ROOF_DOOR := "_tuer_dach"
 ## Elevator parts ([InteriorLift] shows them); the near stage leaves them out as well.
 const LIFT_PATTERN := "_(?:lifttuer_e\\d+_\\d+(?:_[lr])?|kabine_\\d+|liftanzeige_\\d+|liftruf_\\d+)$"
 ## Doors of the cinema: between its rooms and of the toilets; its exits and the lift stay shut.
