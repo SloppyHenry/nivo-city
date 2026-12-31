@@ -19,6 +19,24 @@ func test_trees_line_the_streets() -> void:
 		seen[cell] = true
 
 
+## Limes and bushes in the middle of a boulevard stand in its green strip, never on the asphalt.
+func test_plants_of_the_boulevard_stand_in_its_green_strip() -> void:
+	var plan := StreetPlanData.load_file(StreetBuilder.PLAN, GroundHeight.new())
+	var graph := StreetGraph.build(plan)
+	var cover := StreetCover.build(graph, plan)
+	var middle: Array[String] = [StreetTreePlanner.MEDIAN_TREE, StreetTreePlanner.MEDIAN_BUSH]
+	var seen := 0
+	for t: GlbPlacement in StreetTreePlanner.plan(graph, null, cover):
+		if not "%s/%s" % [t.group, t.model] in middle:
+			continue
+		seen += 1
+		var at := t.transform.origin
+		for turn: int in 8:
+			var beside := Vector3(StreetCover.POST, 0.0, 0.0).rotated(Vector3.UP, turn * PI * 0.25)
+			assert_false(cover.on_road(at + beside, 0.0), "on the asphalt at %s" % at)
+	assert_true(seen > 50, "%d plants" % seen)
+
+
 ## No tree and no furniture piece stands in front of a door: they move or drop out.
 func test_door_zones_stay_free() -> void:
 	var plan := StreetPlanData.load_file(StreetBuilder.PLAN, GroundHeight.new())

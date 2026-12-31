@@ -1,11 +1,11 @@
 extends RefCounted
 ## Part of `ui_e2e.gd`: measures the map editor frame per tool. The context bar bottom
-## centre shows only what the tool needs (none for select, start and demolish), the
+## centre shows only what the tool needs (none for select), the
 ## properties on the right stay closed without a selection, and the bars leave most of
 ## the screen to the map.
 
 ## Tools without a context bar.
-const NO_BAR := [&"select", &"start", &"demolish"]
+const NO_BAR := [&"select"]
 
 
 static func run(test: Object) -> void:

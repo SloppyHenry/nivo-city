@@ -161,6 +161,15 @@ pub fn plausible(mode: i32, y: f32, level: f32, bed: f32) -> bool {
     }
 }
 
+/// Shortest time between two jumps on foot (s); a jump with its landing takes about 0.8 s.
+const JUMP_GAP: f32 = 0.6;
+
+/// Does the reported jump number `count` tell of a new jump? `known` is the last one reported
+/// (negative: none yet), `since` the time (s) since the last one passed on. (server)
+pub fn new_jump(count: i32, known: i32, since: f32) -> bool {
+    known >= 0 && count >= 0 && count != known && since >= JUMP_GAP
+}
+
 /// A pet of body height `size` (m) at water `level` over `bed`: (height of its feet, posture).
 /// [`DRY`] on land and in water up to its belly, [`SWIM`] for a swimmer deeper in (floating,
 /// never below the bed), -1 where a non-swimmer will not go.
@@ -224,6 +233,11 @@ impl SwimNative {
     #[func]
     fn plausible(mode: i32, y: f32, level: f32, bed: f32) -> bool {
         plausible(mode, y, level, bed)
+    }
+
+    #[func]
+    fn new_jump(count: i32, known: i32, since: f32) -> bool {
+        new_jump(count, known, since)
     }
 }
 

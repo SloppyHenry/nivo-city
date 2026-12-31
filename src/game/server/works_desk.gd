@@ -6,6 +6,7 @@ extends RefCounted
 const ERR_WORKS := "werk"
 const META := &"werkanlagen"
 const COUNT := &"werkanlagen_zahl"
+const WEATHER_AT := &"werkanlagen_wetter"
 const MAX_ID := 120
 const _AUTO := PlayerModeSwitch.Mode.AUTO
 const _WALK := PlayerModeSwitch.Mode.FUSS
@@ -93,12 +94,21 @@ static func tick(core: ServerCore, delta: float) -> Array[Dictionary]:
 			cars.append(Vector3(p.position.x, y, p.position.y))
 		elif p.has_position and p.mode == _WALK:
 			walkers.append(Vector3(p.position.x, p.height, p.position.y))
+	_tell_weather(core, native)
 	native.call(&"tick", delta, cars, walkers)
 	if native.call(&"take_changed"):
 		var view := _view(native)
 		for p: PlayerRecord in core.online():
 			out.append(WorksMessage.state(p.id, view))
 	return out
+
+
+## The wind turbines need the wind; once a second is enough.
+static func _tell_weather(core: ServerCore, native: RefCounted) -> void:
+	var second := int(core.clock.seconds)
+	if int(core.get_meta(WEATHER_AT, -1)) != second:
+		core.set_meta(WEATHER_AT, second)
+		native.call(&"weather", float(core.clock.weather_now()["wind"]), core.clock.seconds)
 
 
 static func _view(native: RefCounted) -> Array:

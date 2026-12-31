@@ -7,6 +7,9 @@ extends "res://tools/dev/ubahn/metro_ride.gd"
 
 const DIR := "res://.tmp/ubahn_zwei/"
 const EVERY := 8
+## With the variable HITCH (ms) the first game stands still once for so long, at this speed
+## of the train (m/s): in a standing one nobody sees a wrong clock.
+const HITCH_AT := 10.0
 
 var _name := ""
 var _spot := 0
@@ -81,6 +84,7 @@ func _other() -> Node:
 func _note(train: Object) -> void:
 	var notes := []
 	var shot := -1
+	var hitch := int(OS.get_environment("HITCH"))
 	var from: int = train.stop
 	var until := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < until:
@@ -92,6 +96,10 @@ func _note(train: Object) -> void:
 				await process_frame
 			else:
 				await RenderingServer.frame_post_draw
+		# Without a window there is no finished picture: `process_frame` comes before the nodes
+		# have run, a timer after them. Read in between, the figures are one step behind the train.
+		if DisplayServer.get_name() == "headless":
+			await create_timer(0.0).timeout
 		var car: Transform3D = train.cars[1]
 		var note := {"t": next, "train": train.index, "v": _speed(train)}
 		note["zug"] = [car.origin.x, car.origin.y, car.origin.z]
@@ -99,6 +107,9 @@ func _note(train: Object) -> void:
 		if _sees_other():
 			note["anderer"] = _place(train, _other().position)
 		notes.append(note)
+		if _spot == 0 and hitch > 0 and note["v"] > HITCH_AT:
+			OS.delay_msec(hitch)
+			hitch = 0
 		if int(next) / EVERY != shot and _sees_other():
 			shot = int(next) / EVERY
 			if DisplayServer.get_name() != "headless":

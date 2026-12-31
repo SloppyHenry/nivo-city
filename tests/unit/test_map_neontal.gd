@@ -155,3 +155,20 @@ func test_the_delivery_road_of_the_arena_meets_schlotweg() -> void:
 	)
 	assert_eq(lanes.size(), 1)
 	assert_eq(lanes[0].cls, StreetGraph.Class.LANE)
+
+
+## Two towers reached the roadway with pillars and upper floors 1.75 m in front of their planned
+## footprint; others stand in their places.
+func test_towers_with_deep_fronts_stay_off_the_roadway() -> void:
+	var cover := StreetCover.build(StreetGraph.build(_plan()), _plan())
+	var seen := 0
+	for p: GlbPlacement in CityBuildings.plan_all(PLAN):
+		if p.group != "hochhaeuser" or not p.model in ["artdeco", "mt_stufe"]:
+			continue
+		seen += 1
+		var box := BuildingAssets.aabb(p.group + "/" + p.model)
+		var whole := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+		var outline := BuildingOverrides.footprint_of(p.transform, whole)
+		var on_road := cover.overlap(StreetCover.Layer.ROAD, outline, StreetCover.ANY_HEIGHT)
+		assert_true(on_road < 0.5, "%s at %s: %.1f m²" % [p.model, p.transform.origin, on_road])
+	assert_true(seen > 3, "%d such towers" % seen)

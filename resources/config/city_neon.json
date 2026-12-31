@@ -63,6 +63,7 @@
 		"partyschiff": "none",
 		"flughafen": "bare",
 		"kraftwerk": "bare",
+		"arbeit/windkraftanlage": "bare",
 		"fahrzeuge": "bare",
 		"ruine": "none",
 		"parken/xxl_parking_transit_hub": "bare",

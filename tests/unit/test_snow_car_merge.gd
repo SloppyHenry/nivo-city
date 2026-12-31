@@ -33,3 +33,18 @@ func test_merged_caps_match_the_surface_tool() -> void:
 			same = same and (want[slot][k] - got[slot][i]).length() < 0.01
 		off += int(not same)
 	assert_eq(off, 0, "corners that differ")
+
+
+func test_snow_settles_and_blows_off_at_high_frame_rates() -> void:
+	var cap := SnowCarCap.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(cap)
+	for i: int in 120 * 12:
+		cap._process(1.0 / 120.0)
+	assert_true(is_equal_approx(snappedf(cap.keep, 0.01), 0.22), "standing car collects snow")
+	var before := cap.keep
+	for i: int in 120:
+		# As if the car had come 0.1 m since the last frame (12 m/s).
+		cap._last = cap.global_position + Vector3(0.1, 0.0, 0.0)
+		cap._process(1.0 / 120.0)
+	assert_true(cap.keep < before - 0.05, "driving blows it off")
+	cap.free()

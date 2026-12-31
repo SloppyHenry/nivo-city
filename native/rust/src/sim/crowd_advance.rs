@@ -19,6 +19,9 @@ impl Crowd {
         }
         self.walkers[i].follow = Some((leader, off));
         self.walkers[i].speed = self.walkers[leader].speed;
+        // The step below puts them next to the leader; without this they would sink or rise there
+        // from the height of the place they were at before.
+        self.walkers[i].ground_y = self.walkers[leader].ground_y;
         if self.walkers[i].dog.is_some() {
             self.walkers[i].dog = Some(Dog::new());
         }

@@ -72,6 +72,8 @@ static func bake(near: ArrayMesh, mode: int) -> void:
 
 ## Deletes caps whose model is no longer in [BuildingMeshCache]; number of deleted files.
 static func sweep() -> int:
+	if not DirAccess.dir_exists_absolute(DIR):
+		return 0
 	var removed := 0
 	for f: String in DirAccess.get_files_at(DIR):
 		var model := BuildingMeshCache.DIR.path_join(f.trim_suffix(END) + ".res")
