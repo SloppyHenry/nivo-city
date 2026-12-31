@@ -16432,7 +16432,10 @@
 				"key": "chinatown/dimsum",
 				"x": 248.7,
 				"z": -249.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16444,13 +16447,19 @@
 				"key": "chinatown/dimsum",
 				"x": 270.87,
 				"z": -249.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
 				"x": 282.46,
 				"z": -251.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
@@ -16465,7 +16474,10 @@
 				"key": "chinatown/wohnhaus_schilder",
 				"x": 300.13,
 				"z": -250.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/dimsum",
@@ -16489,13 +16501,19 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 245.7,
 				"z": -234.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
 				"x": 254.27,
 				"z": -234.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus_hoch",
@@ -16507,13 +16525,19 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 273.92,
 				"z": -234.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/dimsum",
 				"x": 284.0,
 				"z": -236.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16525,13 +16549,19 @@
 				"key": "chinatown/wohnhaus_schilder",
 				"x": 305.15,
 				"z": -234.73,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
 				"x": 315.72,
 				"z": -234.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16549,7 +16579,10 @@
 				"key": "chinatown/teehaus",
 				"x": 256.27,
 				"z": -206.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16561,7 +16594,10 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 273.92,
 				"z": -205.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus_hoch",
@@ -16573,25 +16609,37 @@
 				"key": "chinatown/dimsum",
 				"x": 295.07,
 				"z": -204.77,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
 				"x": 306.65,
 				"z": -206.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 315.22,
 				"z": -205.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/wohnhaus_schilder",
 				"x": 324.3,
 				"z": -204.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus_hoch",
@@ -16603,7 +16651,10 @@
 				"key": "chinatown/teehaus",
 				"x": 258.27,
 				"z": -188.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
@@ -16633,13 +16684,19 @@
 				"key": "chinatown/wohnhaus_schilder",
 				"x": 298.07,
 				"z": -190.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 307.15,
 				"z": -189.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16651,7 +16708,10 @@
 				"key": "chinatown/teehaus",
 				"x": 324.8,
 				"z": -188.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/wohnhaus_schilder",
@@ -16672,7 +16732,10 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 265.85,
 				"z": -163.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/dimsum",
@@ -16702,7 +16765,10 @@
 				"key": "chinatown/dimsum",
 				"x": 307.15,
 				"z": -161.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16723,7 +16789,10 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 245.7,
 				"z": -146.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus_hoch",
@@ -16735,7 +16804,10 @@
 				"key": "chinatown/teehaus",
 				"x": 265.35,
 				"z": -146.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/wohnhaus_schilder",
@@ -16798,7 +16870,10 @@
 				"key": "chinatown/teehaus",
 				"x": 254.47,
 				"z": -118.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/wohnhaus_schilder",
@@ -16813,13 +16888,19 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 274.5,
 				"z": -117.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 297.5,
 				"z": -117.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/wohnhaus_schilder",
@@ -16834,7 +16915,10 @@
 				"key": "chinatown/teehaus",
 				"x": 317.53,
 				"z": -118.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
@@ -16855,7 +16939,10 @@
 				"key": "koreatown/kosmetik",
 				"x": 254.77,
 				"z": -100.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "koreatown/pc_bang",
@@ -16867,19 +16954,28 @@
 				"key": "koreatown/bbq",
 				"x": 273.92,
 				"z": -102.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/dimsum",
 				"x": 286.0,
 				"z": -102.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 296.07,
 				"z": -101.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "koreatown/noraebang",
@@ -16897,7 +16993,10 @@
 				"key": "chinatown/teehaus",
 				"x": 324.8,
 				"z": -100.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus_hoch",
@@ -16909,13 +17008,19 @@
 				"key": "bahnhofsviertel/pfandhaus",
 				"x": 233.62,
 				"z": -241.75,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 233.0,
 				"z": -234.0,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16927,19 +17032,28 @@
 				"key": "chinatown/teehaus",
 				"x": 339.5,
 				"z": -242.75,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 339.0,
 				"z": -234.0,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
 				"x": 232.5,
 				"z": -204.5,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16951,19 +17065,28 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 233.0,
 				"z": -186.5,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 339.0,
 				"z": -206.0,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
 				"x": 339.5,
 				"z": -197.25,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16990,7 +17113,10 @@
 				"key": "chinatown/teehaus",
 				"x": 232.5,
 				"z": -147.5,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
@@ -17011,7 +17137,10 @@
 				"key": "chinatown/teehaus",
 				"x": 339.5,
 				"z": -147.5,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -17023,13 +17152,19 @@
 				"key": "chinatown/teehaus",
 				"x": 232.5,
 				"z": -107.25,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
 				"x": 233.0,
 				"z": -98.5,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -17041,13 +17176,19 @@
 				"key": "chinatown/kraeuterladen",
 				"x": 339.0,
 				"z": -108.75,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
 				"x": 339.5,
 				"z": -100.0,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "laden"
+				}
 			},
 			{
 				"key": "chinatown/paifang",

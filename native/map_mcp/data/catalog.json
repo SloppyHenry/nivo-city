@@ -21,10 +21,7 @@
 				"nachtleben/livemusik",
 				"nachtleben/rooftop_bar"
 			],
-			"RIDES": [
-				"fahrgeschaefte/mondrad",
-				"fahrgeschaefte/mondrad_uferplatz"
-			],
+			"RIDES": [],
 			"UFER": [
 				"nachtleben/strandbar"
 			]
@@ -2257,24 +2254,6 @@
 					-5.5,
 					10.0,
 					12.49
-				]
-			},
-			"fahrgeschaefte/mondrad": {
-				"height": 76.94,
-				"rect": [
-					-29.4,
-					-21.3,
-					58.8,
-					45.6
-				]
-			},
-			"fahrgeschaefte/mondrad_uferplatz": {
-				"height": 79.66,
-				"rect": [
-					-30.0,
-					-31.0,
-					60.0,
-					73.5
 				]
 			},
 			"fahrzeughandel/autohaus": {
