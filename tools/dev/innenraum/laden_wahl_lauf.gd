@@ -78,6 +78,7 @@ func _visit(business: String, site: int, stairs: bool) -> void:
 		xf, door + Vector3(1.2, EYE, -3.2), door + Vector3(0, 1.4, 1.0), business + "_aussen"
 	)
 	await _shot(xf, Vector3(2, 2.6, door.z - 13.0), Vector3(-1, 3.2, door.z), business + "_front")
+	print("LADEN %s: draußen %.1f Bilder/s" % [business, await _rate()])
 	var beside := xf * (door + Vector3(2.2, 0, -1.6))
 	_modes.put(Vector2(beside.x, beside.z), 0.0, 1)
 	await _wait(2.0)
@@ -89,17 +90,14 @@ func _visit(business: String, site: int, stairs: bool) -> void:
 	_modes.avatar.global_position = xf * Vector3(door.x, ground + 0.1, r.position.y + 0.6)
 	await _wait(4.0)
 	print("LADEN %s: Raum %s Ort %s" % [business, s.room_of(site) != null, _game.place])
-	var low := Vector3(r.position.x + 0.35, ground + EYE, r.position.y + 0.35)
-	var high := Vector3(r.end.x - 0.35, ground + EYE, r.end.y - 0.35)
-	var look := mid + Vector3(0, 0.9, 0)
-	await _shot(xf, Vector3(door.x, ground + EYE, r.position.y + 0.3), look, business + "_innen")
-	var from := Engine.get_frames_drawn()
-	var t0 := Time.get_ticks_msec()
-	await _wait(4.0)
-	var took := (Time.get_ticks_msec() - t0) / 1000.0
-	print("LADEN %s: innen %.1f Bilder/s" % [business, (Engine.get_frames_drawn() - from) / took])
-	await _shot(xf, low, look, business + "_links")
-	await _shot(xf, high, look, business + "_hinten")
+	_modes.avatar.global_position = xf * Vector3(r.end.x - 0.6, ground + 0.1, r.position.y + 0.7)
+	var up := ground + 2.3
+	var back := Vector3(mid.x, ground + 1.0, r.end.y - 1.0)
+	await _shot(xf, Vector3(r.position.x + 0.3, up, r.position.y + 0.3), back, business + "_innen")
+	print("LADEN %s: innen %.1f Bilder/s" % [business, await _rate()])
+	back = Vector3(mid.x, ground + 1.0, r.position.y + 1.0)
+	await _shot(xf, Vector3(r.position.x + 0.3, up, r.end.y - 0.3), back, business + "_links")
+	await _shot(xf, Vector3(r.end.x - 0.3, up, r.end.y - 0.3), back, business + "_hinten")
 	if stairs:
 		await _climb(xf, site)
 
@@ -131,11 +129,21 @@ func _shot(xf: Transform3D, from: Vector3, to: Vector3, label: String) -> void:
 	_cam.make_current()
 	await _wait(1.0)
 	_cam.make_current()
+	for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		(layer as CanvasLayer).visible = false
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if _cam.get_viewport().get_camera_3d() != _cam:
 		print("LADEN %s: Bild aus %s" % [label, _cam.get_viewport().get_camera_3d().get_path()])
 	get_tree().root.get_texture().get_image().save_png(DIR + label + ".png")
+
+
+## Pictures per second over the next seconds.
+func _rate() -> float:
+	var from := Engine.get_frames_drawn()
+	var t0 := Time.get_ticks_msec()
+	await _wait(4.0)
+	return (Engine.get_frames_drawn() - from) * 1000.0 / (Time.get_ticks_msec() - t0)
 
 
 func _until(done: Callable) -> void:

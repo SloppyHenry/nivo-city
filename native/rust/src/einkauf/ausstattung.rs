@@ -198,23 +198,36 @@ fn an_die_wand(l: &mut Laden, teil: &str, n: usize, davor: f64) {
     }
 }
 
-/// Up to `n` pieces in pairs back to back down the middle of the room.
+/// Up to `n` pieces in pairs back to back down the middle of the room; low ones stand alone where
+/// a pair is too wide.
 fn frei_im_raum(l: &mut Laden, teil: &str, n: usize) {
     let Some(s) = STUECKE.get(teil) else { return };
+    if reihe(l, teil, s, n, true) == 0 && s.hoehe < NIEDRIG {
+        reihe(l, teil, s, n, false);
+    }
+}
+
+fn reihe(l: &mut Laden, teil: &str, s: &Stueck, n: usize, paar: bool) -> usize {
     let [x0, z0, x1, z1] = l.raum.raum;
     let (b, t) = (s.breite(), s.tiefe());
     let mx = (x0 + x1) * 0.5;
     let mut da = 0;
     let mut z = z1 - GANG - b * 0.5;
     while z - b * 0.5 > z0 + GANG && da < n {
-        // One box for both, so none of them is left alone.
-        if l.frei_beidseits([mx, z, 90.0], b, 2.0 * t, GANG * 0.8) {
+        if !paar {
+            if l.frei_beidseits([mx, z, 90.0], b, t, GANG * 0.8) {
+                hinstellen(l, teil, s, mx, z, 90.0, false);
+                da += 1;
+            }
+        } else if l.frei_beidseits([mx, z, 90.0], b, 2.0 * t, GANG * 0.8) {
+            // One box for both, so none of them is left alone.
             hinstellen(l, teil, s, mx - t * 0.5, z, 90.0, false);
             hinstellen(l, teil, s, mx + t * 0.5, z, 270.0, false);
             da += 2;
         }
         z -= b + 0.02;
     }
+    da
 }
 
 /// Pictures in turns where no high furniture hides the wall.
