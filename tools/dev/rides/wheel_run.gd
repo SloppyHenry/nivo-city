@@ -23,6 +23,7 @@ func start() -> void:
 	if not (await _boot() or await _boot()):
 		print("RIESENRAD ERGEBNIS FEHLER: Welt nicht bereit")
 		return
+	await _go_out()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	_cam.far = 3000.0
@@ -31,13 +32,35 @@ func start() -> void:
 	_host.server_core().clock.weather["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
 	var args := Array(OS.get_cmdline_user_args())
 	_bare = args.has("leer")
-	var only := args.filter(func(a: String) -> bool: return a in PARTS)
+	var parts := _parts()
+	var only := args.filter(func(a: String) -> bool: return a in parts)
 	await _clock(NIGHT)
-	for part: String in PARTS:
-		if (only.is_empty() or part in only) and (not _bare or part == "zeit"):
+	for part: String in parts:
+		if (only.is_empty() or part in only) and (not _bare or part in _bare_parts()):
 			print("== " + part)
 			await call("_" + part)
 	print("RIESENRAD ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
+
+
+## A new game starts in the apartment of the player; put outside from there, the figure would
+## still count as indoors: no ground, no walls, the houses around only as seen from afar.
+func _go_out() -> void:
+	var game := get_tree().current_scene.get_node("InteriorGame") as InteriorGame
+	if game.home.is_inside():
+		await game.home.leave(_modes.avatar, _modes.avatar.position)
+	if game.flats.is_inside():
+		await game.flats.leave(_modes.avatar)
+	await _wait(2.0)
+	_check(not game.home.is_inside() and not game.flats.is_inside(), "draußen")
+
+
+func _parts() -> Array[String]:
+	return PARTS
+
+
+## What also works on the map without a wheel.
+func _bare_parts() -> Array[String]:
+	return ["zeit"]
 
 
 func _shot(label: String) -> void:

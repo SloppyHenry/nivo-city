@@ -5,6 +5,7 @@
 - The screens of the desk face the operator.
 - Doors of rooms are called `mondrad_tuer_…` and know how far they open (`oeffnen_grad`); a turn
   of their node goes into the mesh, as the game reads only where a leaf hangs.
+- The ground plan ends with the bridge at the edge of the canal: beyond it is the sidewalk.
 
 Usage: fit_model.py <model.glb> …   (in place; a model that fits already stays as it is)
 """
@@ -20,6 +21,8 @@ STRIPS = ((16.99, 17.16), (-13.16, -12.99))
 SCREENS = "pult_schirme"
 FLIPPED = "zum_bediener"
 DOOR = "tuer_"
+PLAN = "grundriss_json"
+BRIDGE = (-42.5, -38.0)  # end of the bridge as modelled, end over the water
 PREFIX = "mondrad_"
 
 
@@ -136,13 +139,28 @@ def name_doors(m: Model) -> int:
     return count
 
 
+def end_at_canal(m: Model) -> int:
+    count = 0
+    for node in m.doc["nodes"]:
+        extras = node.get("extras", {})
+        plan = json.loads(extras.get(PLAN, "[]"))
+        far = [p for p in plan if p[1] == BRIDGE[0]]
+        for p in far:
+            p[1] = BRIDGE[1]
+        if far:
+            extras[PLAN] = json.dumps(plan)
+        count += len(far)
+    return count
+
+
 def main() -> None:
     for path in sys.argv[1:]:
         m = Model(path)
-        done = (level_cornice(m), turn_screens(m), name_doors(m))
+        done = (level_cornice(m), turn_screens(m), name_doors(m), end_at_canal(m))
         if any(done):
             m.save(path)
-        print("%s: %d points lowered, %d screens turned, %d doors named" % (path, *done))
+        text = "%s: %d points lowered, %d screens turned, %d doors named, %d corners moved"
+        print(text % (path, *done))
 
 
 if __name__ == "__main__":

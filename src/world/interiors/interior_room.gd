@@ -105,12 +105,12 @@ func floor_y(index: int) -> float:
 
 
 ## Is [world_pos] on the way to a door? Some doors sit far behind the front of
-## the building (porches, forecourts); the way from the front counts as well.
+## the building (porches, forecourts); the way from the front counts as well, but not at a ride.
 func at_entrance(world_pos: Vector3) -> bool:
 	if model == null:
 		return false
 	var p := to_local(world_pos)
-	var b := model.bounds
+	var b := AABB() if RideModel.known(model.key) else model.bounds
 	for d: Dictionary in model.entry.get("tueren", []):
 		var door: Vector3 = d["pos"]
 		var out: Vector3 = d["richtung"]
