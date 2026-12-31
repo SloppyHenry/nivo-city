@@ -12937,30 +12937,6 @@
 				"rot": 63.43
 			},
 			{
-				"key": "hochhaeuser/schlank",
-				"x": 105.03,
-				"z": -237.52,
-				"rot": 63.43
-			},
-			{
-				"key": "hochhaeuser/artdeco",
-				"x": 74.42,
-				"z": -181.27,
-				"rot": 63.43
-			},
-			{
-				"key": "hochhaeuser/mt_kasten",
-				"x": 65.97,
-				"z": -167.51,
-				"rot": 63.43
-			},
-			{
-				"key": "hochhaeuser/mt_nadel",
-				"x": 61.49,
-				"z": -154.09,
-				"rot": 63.43
-			},
-			{
 				"key": "koeln_kirchen/koelner_dom",
 				"x": 114.0,
 				"z": 505.0,
@@ -16343,6 +16319,108 @@
 				"x": 83.45,
 				"z": -251.39,
 				"rot": 244.18
+			},
+			{
+				"key": "broadway/insel_trapez_l_l",
+				"x": -143.02,
+				"z": 344.04,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_trapez_m_l",
+				"x": -172.78,
+				"z": 331.56,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_ms_l",
+				"x": 229.89,
+				"z": -401.78,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_keil_m",
+				"x": -177.66,
+				"z": 341.31,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_l",
+				"x": 63.41,
+				"z": -140.83,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_s_l",
+				"x": 189.71,
+				"z": -321.42,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_trapez_ms_l",
+				"x": -58.25,
+				"z": 174.5,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_keil_m",
+				"x": 147.49,
+				"z": -308.98,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_m_l",
+				"x": 145.7,
+				"z": -305.41,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_keil_s_l",
+				"x": 16.83,
+				"z": -47.68,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_flach_l",
+				"x": -96.96,
+				"z": 179.91,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_keil_l",
+				"x": 117.97,
+				"z": -249.95,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_s_l",
+				"x": 153.93,
+				"z": -249.86,
+				"rot": 333.43
+			},
+			{
+				"key": "broadway/insel_trapez_l",
+				"x": 79.61,
+				"z": -173.21,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_keil_m",
+				"x": 107.24,
+				"z": -228.48,
+				"rot": 153.43
+			},
+			{
+				"key": "broadway/insel_trapez_ms_l",
+				"x": -128.71,
+				"z": 315.42,
+				"rot": 333.43
+			},
+			{
+				"key": "hafen/kanalbruecke",
+				"x": -132.0,
+				"z": -446.0,
+				"rot": 0.0
 			}
 		],
 		"entfernt": [
@@ -16467,6 +16545,4397 @@
 				"z": 96.51,
 				"rot": 78.7038514803196,
 				"scale": 1.01218046686512
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -448.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -440.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -432.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -424.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -416.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -408.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -400.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -392.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -384.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -376.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -368.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -360.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -352.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -344.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -336.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -328.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -320.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -312.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -304.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -296.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -288.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -280.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -272.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -264.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -256.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -248.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -240.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -232.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -224.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -216.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -208.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -200.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -192.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -184.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -176.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -168.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -160.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -152.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -144.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -138.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": -134.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -125.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -117.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -109.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -101.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -93.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -85.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -77.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -69.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -61.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -53.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -45.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -37.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -29.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -21.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -13.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -5.4,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 2.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 10.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 18.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 26.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 34.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 42.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 50.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 58.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 66.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 74.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 82.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 90.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 98.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 106.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 114.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 122.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 130.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 138.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 146.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 154.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 162.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 170.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 178.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 186.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 194.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 202.6,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 205,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 209,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 245,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 253,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 261,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 269,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 277,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 285,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 293,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 301,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 309,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 317,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 325,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 333,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 341,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 349,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 357,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 365,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 373,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 381,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 384,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 388,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 392,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 400,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 408,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 416,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 424,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 432,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 440,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 452.25,
+				"z": -452.25,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -448.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -440.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -432.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -424.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -416.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -408.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -400.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -392.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -384.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -376.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -368.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -360.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -352.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -344.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -336.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -328.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -320.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -312.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -304.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -296.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -288.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -280.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -272.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -264.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -256.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -248.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -240.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -232.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -224.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -216.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -208.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -200.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -192.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -184.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -176.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -168.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -160.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -152.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -144.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -138.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": -134.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -125.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -117.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -109.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -101.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -93.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -85.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -77.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -69.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -61.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -53.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -45.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -37.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -29.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -21.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -13.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -5.4,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 2.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 10.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 18.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 26.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 34.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 42.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 50.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 58.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 66.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 74.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 82.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 90.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 98.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 106.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 114.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 122.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 130.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 138.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 146.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 154.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 162.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 170.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 178.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 186.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 194.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 202.6,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 205,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 209,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 245,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 253,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 261,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 269,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 277,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 285,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 293,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 301,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 309,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 317,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 325,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 333,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 341,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 349,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 357,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 365,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 373,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 381,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 389,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 397,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 405,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 408,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 412,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 416,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 424,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 428,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 432,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 440,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 448.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 452.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -452.25,
+				"z": -448.25,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": -452.25,
+				"z": -443.75,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": -452.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 452.25,
+				"z": -448.25,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender",
+				"x": 452.25,
+				"z": -443.75,
+				"rot": 90.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/kanalgelaender_pfosten",
+				"x": 452.25,
+				"z": -439.75,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_burger",
+				"rot": -35.6,
+				"scale": 1.0,
+				"x": -140.56,
+				"y": 10.0,
+				"z": 253.64
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -125.6,
+				"scale": 1.0,
+				"x": -140.44,
+				"y": 5.0,
+				"z": 260.83
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": -125.6,
+				"scale": 1.0,
+				"x": -140.44,
+				"y": 12.0,
+				"z": 260.83
+			},
+			{
+				"key": "bildschirme/quer_10x6_kino",
+				"rot": -125.6,
+				"scale": 1.0,
+				"x": -140.44,
+				"y": 19.0,
+				"z": 260.83
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": 144.4,
+				"scale": 1.0,
+				"x": -146.48,
+				"y": 10.0,
+				"z": 263.62
+			},
+			{
+				"key": "bildschirme/hoch_6x12_nudeln",
+				"rot": 144.4,
+				"scale": 1.0,
+				"x": -146.48,
+				"y": 15.0,
+				"z": 263.62
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -154.45,
+				"y": 4.0,
+				"z": 295.34
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -152.39,
+				"y": 7.0,
+				"z": 291.62
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -155.63,
+				"y": 7.0,
+				"z": 298.11
+			},
+			{
+				"key": "bildschirme/quer_6x4_stadt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -155.63,
+				"y": 12.0,
+				"z": 298.11
+			},
+			{
+				"key": "bildschirme/quer_6x4_flasche",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -154.29,
+				"y": 20.0,
+				"z": 295.42
+			},
+			{
+				"key": "bildschirme/quer_10x6_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -153.96,
+				"y": 25.0,
+				"z": 295.59
+			},
+			{
+				"key": "bildschirme/quer_10x6_show",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -122.4,
+				"y": 5.0,
+				"z": 301.94
+			},
+			{
+				"key": "bildschirme/hoch_6x12_nudeln",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -120.5,
+				"y": 12.0,
+				"z": 298.14
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -123.74,
+				"y": 12.0,
+				"z": 304.63
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -123.74,
+				"y": 17.0,
+				"z": 304.63
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -122.72,
+				"y": 25.0,
+				"z": 301.78
+			},
+			{
+				"key": "bildschirme/hoch_4x8_stadt",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -123.61,
+				"y": 20.0,
+				"z": 309.47
+			},
+			{
+				"key": "bildschirme/quer_10x6_kino",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.46,
+				"y": 5.0,
+				"z": 288.08
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.46,
+				"y": 12.0,
+				"z": 288.08
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -115.46,
+				"y": 19.0,
+				"z": 288.08
+			},
+			{
+				"key": "bildschirme/hoch_8x16_flasche",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -108.38,
+				"y": 9.0,
+				"z": 283.48
+			},
+			{
+				"key": "bildschirme/dach_10x6_stadt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -110.97,
+				"y": 45.25,
+				"z": 290.33
+			},
+			{
+				"key": "bildschirme/quer_6x4_nudeln",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -95.24,
+				"y": 5.0,
+				"z": 247.64
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -89.71,
+				"y": 4.0,
+				"z": 236.98
+			},
+			{
+				"key": "bildschirme/hoch_6x12_wellen",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -91.78,
+				"y": 7.0,
+				"z": 240.7
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -88.53,
+				"y": 7.0,
+				"z": 234.22
+			},
+			{
+				"key": "bildschirme/quer_6x4_kurse",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -88.53,
+				"y": 12.0,
+				"z": 234.22
+			},
+			{
+				"key": "bildschirme/hoch_4x8_stadt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -87.59,
+				"y": 20.0,
+				"z": 232.18
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -90.77,
+				"y": 20.0,
+				"z": 238.69
+			},
+			{
+				"key": "bildschirme/hoch_8x16_flasche",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -82.79,
+				"y": 8.0,
+				"z": 232.31
+			},
+			{
+				"key": "bildschirme/quer_10x6_nudeln",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -81.74,
+				"y": 25.0,
+				"z": 232.44
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -88.57,
+				"y": 25.0,
+				"z": 246.09
+			},
+			{
+				"key": "bildschirme/hoch_4x8_kino",
+				"rot": 89.9,
+				"scale": 1.0,
+				"x": -105.41,
+				"y": 9.0,
+				"z": 319.97
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.4,
+				"y": 4.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/quer_24x16_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.47,
+				"y": 7.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/quer_24x16_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 140.47,
+				"y": 24.0,
+				"z": -207.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_spiel",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 145.0,
+				"y": 16.0,
+				"z": -221.53
+			},
+			{
+				"key": "bildschirme/band_12_cyan",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 109.16,
+				"y": 4.0,
+				"z": -141.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 7.0,
+				"z": -136.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.73,
+				"y": 7.0,
+				"z": -145.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 12.0,
+				"z": -145.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 17.0,
+				"z": -145.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.72,
+				"y": 24.0,
+				"z": -146.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 108.35,
+				"y": 41.0,
+				"z": -141.0
+			},
+			{
+				"key": "bildschirme/band_12_rot",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 113.16,
+				"y": 4.0,
+				"z": -119.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 7.0,
+				"z": -111.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 7.0,
+				"z": -123.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 14.0,
+				"z": -123.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.73,
+				"y": 19.0,
+				"z": -123.0
+			},
+			{
+				"key": "bildschirme/quer_24x16_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 24.0,
+				"z": -119.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 41.0,
+				"z": -128.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 112.72,
+				"y": 41.0,
+				"z": -116.0
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 86.16,
+				"y": 4.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 85.97,
+				"y": 7.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 85.61,
+				"y": 14.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 84.22,
+				"y": 23.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 84.22,
+				"y": 30.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 87.22,
+				"y": 37.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 87.22,
+				"y": 44.0,
+				"z": -101.12
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 69.16,
+				"y": 4.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 7.0,
+				"z": -53.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 7.0,
+				"z": -65.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 14.0,
+				"z": -65.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.73,
+				"y": 19.0,
+				"z": -65.0
+			},
+			{
+				"key": "bildschirme/quer_24x16_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 24.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 68.72,
+				"y": 43.0,
+				"z": -61.0
+			},
+			{
+				"key": "bildschirme/band_12_gruen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 64.9,
+				"y": 4.0,
+				"z": -38.51
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 64.72,
+				"y": 7.0,
+				"z": -44.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 64.65,
+				"y": 7.0,
+				"z": -34.51
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 67.22,
+				"y": 14.0,
+				"z": -34.51
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 38.16,
+				"y": 4.0,
+				"z": -13.0
+			},
+			{
+				"key": "bildschirme/hoch_4x8_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 7.0,
+				"z": -17.0
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 7.0,
+				"z": -11.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_turnschuh",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 37.72,
+				"y": 26.0,
+				"z": -13.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_kurse",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 42.0,
+				"y": 12.0,
+				"z": -19.28
+			},
+			{
+				"key": "bildschirme/band_12_cyan",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.9,
+				"y": 4.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 7.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 14.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 21.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.65,
+				"y": 28.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 22.72,
+				"y": 35.0,
+				"z": 22.0
+			},
+			{
+				"key": "bildschirme/band_12_rot",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 20.9,
+				"y": 4.0,
+				"z": 40.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 20.37,
+				"y": 7.0,
+				"z": 40.0
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 24.9,
+				"y": 4.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/hoch_6x12_stadt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 24.38,
+				"y": 7.0,
+				"z": 63.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_gesicht",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 24.72,
+				"y": 7.0,
+				"z": 55.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 24.72,
+				"y": 12.0,
+				"z": 55.99
+			},
+			{
+				"key": "bildschirme/hoch_4x8_rabatt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 25.97,
+				"y": 20.0,
+				"z": 64.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 25.97,
+				"y": 20.0,
+				"z": 56.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 25.97,
+				"y": 29.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 23.97,
+				"y": 36.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 23.97,
+				"y": 45.0,
+				"z": 58.99
+			},
+			{
+				"key": "bildschirme/hoch_8x16_planet",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 28.76,
+				"y": 23.0,
+				"z": 50.47
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 88.0,
+				"y": 4.0,
+				"z": -118.44
+			},
+			{
+				"key": "bildschirme/quer_10x6_konzert",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 87.83,
+				"y": 7.0,
+				"z": -118.52
+			},
+			{
+				"key": "bildschirme/hoch_4x8_turnschuh",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 90.07,
+				"y": 14.0,
+				"z": -122.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_planet",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 86.94,
+				"y": 14.0,
+				"z": -116.73
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 87.83,
+				"y": 23.0,
+				"z": -118.52
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 87.83,
+				"y": 30.0,
+				"z": -118.52
+			},
+			{
+				"key": "bildschirme/hoch_6x12_auto",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 85.71,
+				"y": 37.0,
+				"z": -115.1
+			},
+			{
+				"key": "bildschirme/hoch_8x16_spiel",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 94.92,
+				"y": 10.0,
+				"z": -123.11
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 95.81,
+				"y": 27.0,
+				"z": -122.67
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 95.81,
+				"y": 34.0,
+				"z": -122.67
+			},
+			{
+				"key": "bildschirme/dach_10x6_spiel",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": 92.33,
+				"y": 45.25,
+				"z": -116.27
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": 0.0,
+				"scale": 1.0,
+				"x": 204.79,
+				"y": 11.0,
+				"z": -336.28
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 200.43,
+				"y": 4.0,
+				"z": -329.88
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 200.25,
+				"y": 7.0,
+				"z": -329.88
+			},
+			{
+				"key": "bildschirme/hoch_4x8_kino",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 202.0,
+				"y": 19.0,
+				"z": -325.76
+			},
+			{
+				"key": "bildschirme/quer_6x4_konzert",
+				"rot": 90.0,
+				"scale": 1.0,
+				"x": 202.0,
+				"y": 19.0,
+				"z": -331.88
+			},
+			{
+				"key": "bildschirme/quer_10x6_show",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 83.96,
+				"y": 7.0,
+				"z": -197.71
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 84.29,
+				"y": 14.0,
+				"z": -197.55
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.83,
+				"y": 21.0,
+				"z": -198.26
+			},
+			{
+				"key": "bildschirme/quer_10x6_konzert",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.83,
+				"y": 28.0,
+				"z": -198.26
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 154.2,
+				"scale": 1.0,
+				"x": 75.98,
+				"y": 14.0,
+				"z": -192.8
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 36.64,
+				"y": 12.0,
+				"z": -96.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_spiel",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": 37.53,
+				"y": 29.0,
+				"z": -95.55
+			},
+			{
+				"key": "bildschirme/band_12_cyan",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.09,
+				"y": 4.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.53,
+				"y": 7.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.53,
+				"y": 16.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.53,
+				"y": 23.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 28.78,
+				"y": 32.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 29.15,
+				"y": 39.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 28.03,
+				"y": 46.0,
+				"z": -91.28
+			},
+			{
+				"key": "bildschirme/hoch_6x12_konzert",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 30.28,
+				"y": 17.0,
+				"z": -122.78
+			},
+			{
+				"key": "bildschirme/hoch_6x12_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": 30.28,
+				"y": 32.0,
+				"z": -122.78
+			},
+			{
+				"key": "bildschirme/hoch_8x16_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -96.47,
+				"y": 25.0,
+				"z": 168.0
+			},
+			{
+				"key": "bildschirme/hoch_6x12_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -40.7,
+				"y": 19.0,
+				"z": 69.37
+			},
+			{
+				"key": "bildschirme/hoch_8x16_spiel",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -50.47,
+				"y": 12.0,
+				"z": 78.22
+			},
+			{
+				"key": "bildschirme/band_12_gruen",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.74,
+				"y": 4.0,
+				"z": 149.91
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 7.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 14.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_nudeln",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 21.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -81.57,
+				"y": 28.0,
+				"z": 149.99
+			},
+			{
+				"key": "bildschirme/hoch_6x12_gesicht",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -79.46,
+				"y": 35.0,
+				"z": 146.58
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -89.55,
+				"y": 15.0,
+				"z": 154.14
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -89.55,
+				"y": 22.0,
+				"z": 154.14
+			},
+			{
+				"key": "bildschirme/hoch_8x16_planet",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -82.15,
+				"y": 12.0,
+				"z": 141.57
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -83.04,
+				"y": 33.0,
+				"z": 141.12
+			},
+			{
+				"key": "bildschirme/dach_10x6_rabatt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -86.07,
+				"y": 45.25,
+				"z": 147.74
+			},
+			{
+				"key": "bildschirme/hoch_8x16_nudeln",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -109.31,
+				"y": 9.0,
+				"z": 184.96
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -110.09,
+				"y": 26.0,
+				"z": 184.33
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -110.09,
+				"y": 37.0,
+				"z": 184.33
+			},
+			{
+				"key": "bildschirme/band_12_cyan",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.38,
+				"y": 4.0,
+				"z": 182.47
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 7.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 14.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 27.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -102.04,
+				"y": 38.0,
+				"z": 182.74
+			},
+			{
+				"key": "bildschirme/band_12_creme",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.9,
+				"y": 4.0,
+				"z": 110.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 7.0,
+				"z": 110.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -66.72,
+				"y": 21.0,
+				"z": 110.0
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -69.16,
+				"y": 4.0,
+				"z": 90.0
+			},
+			{
+				"key": "bildschirme/hoch_8x16_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -68.72,
+				"y": 7.0,
+				"z": 82.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -68.72,
+				"y": 7.0,
+				"z": 94.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -68.72,
+				"y": 14.0,
+				"z": 94.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -68.72,
+				"y": 24.0,
+				"z": 90.0
+			},
+			{
+				"key": "bildschirme/hoch_4x8_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -52.72,
+				"y": 5.0,
+				"z": 53.0
+			},
+			{
+				"key": "bildschirme/band_12_gruen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.9,
+				"y": 4.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/hoch_4x8_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.72,
+				"y": 7.0,
+				"z": 27.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.72,
+				"y": 7.0,
+				"z": 19.01
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -24.35,
+				"y": 16.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -25.97,
+				"y": 23.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -25.97,
+				"y": 30.0,
+				"z": 21.01
+			},
+			{
+				"key": "bildschirme/hoch_6x12_spiel",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.97,
+				"y": 37.0,
+				"z": 16.01
+			},
+			{
+				"key": "bildschirme/band_12_pink",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.91,
+				"y": 4.0,
+				"z": -12.49
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 7.0,
+				"z": -12.49
+			},
+			{
+				"key": "bildschirme/hoch_6x12_gesicht",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 14.0,
+				"z": -7.99
+			},
+			{
+				"key": "bildschirme/quer_6x4_turnschuh",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 14.0,
+				"z": -15.49
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.47,
+				"y": 19.0,
+				"z": -15.49
+			},
+			{
+				"key": "bildschirme/hoch_6x12_planet",
+				"rot": -90.0,
+				"scale": 1.0,
+				"x": -23.1,
+				"y": 27.0,
+				"z": -7.99
+			},
+			{
+				"key": "bildschirme/band_12_rot",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -44.12,
+				"y": 4.0,
+				"z": 145.79
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -44.28,
+				"y": 7.0,
+				"z": 145.71
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -44.28,
+				"y": 14.0,
+				"z": 145.71
+			},
+			{
+				"key": "bildschirme/hoch_8x16_stadt",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -37.19,
+				"y": 12.0,
+				"z": 141.11
+			},
+			{
+				"key": "bildschirme/dach_10x6_burger",
+				"rot": 63.4,
+				"scale": 1.0,
+				"x": -39.78,
+				"y": 30.25,
+				"z": 147.96
+			},
+			{
+				"key": "bildschirme/band_12_gruen",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.05,
+				"y": 4.0,
+				"z": -232.08
+			},
+			{
+				"key": "bildschirme/quer_10x6_kino",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.22,
+				"y": 7.0,
+				"z": -232.0
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 82.54,
+				"y": 14.0,
+				"z": -231.84
+			},
+			{
+				"key": "bildschirme/hoch_6x12_turnschuh",
+				"rot": -115.8,
+				"scale": 1.0,
+				"x": 84.84,
+				"y": 21.0,
+				"z": -236.28
+			},
+			{
+				"key": "bildschirme/quer_10x6_parfuem",
+				"rot": 154.2,
+				"scale": 1.0,
+				"x": 74.4,
+				"y": 8.0,
+				"z": -227.97
+			},
+			{
+				"key": "bildschirme/quer_10x6_auto",
+				"rot": 154.2,
+				"scale": 1.0,
+				"x": 73.64,
+				"y": 21.0,
+				"z": -226.4
+			},
+			{
+				"key": "bildschirme/quer_6x4_burger",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -118.75,
+				"y": 5.0,
+				"z": 224.35
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.17,
+				"y": 4.0,
+				"z": 234.78
+			},
+			{
+				"key": "bildschirme/hoch_4x8_kurse",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -121.77,
+				"y": 7.0,
+				"z": 230.39
+			},
+			{
+				"key": "bildschirme/quer_6x4_wellen",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.9,
+				"y": 7.0,
+				"z": 236.65
+			},
+			{
+				"key": "bildschirme/hoch_6x12_stadt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -122.22,
+				"y": 16.0,
+				"z": 231.29
+			},
+			{
+				"key": "bildschirme/quer_6x4_nudeln",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -125.35,
+				"y": 16.0,
+				"z": 237.55
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": -124.01,
+				"y": 38.0,
+				"z": 234.86
+			},
+			{
+				"key": "bildschirme/hoch_8x16_flasche",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -131.09,
+				"y": 12.0,
+				"z": 239.46
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": 153.4,
+				"scale": 1.0,
+				"x": -131.99,
+				"y": 29.0,
+				"z": 239.01
+			},
+			{
+				"key": "bildschirme/hoch_8x16_flasche",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": -124.58,
+				"y": 16.0,
+				"z": 226.44
+			},
+			{
+				"key": "bildschirme/hoch_8x16_planet",
+				"rot": -38.8,
+				"scale": 1.0,
+				"x": -127.29,
+				"y": 12.0,
+				"z": 189.04
+			},
+			{
+				"key": "bildschirme/quer_10x6_wellen",
+				"rot": -38.8,
+				"scale": 1.0,
+				"x": -128.07,
+				"y": 29.0,
+				"z": 188.42
+			},
+			{
+				"key": "bildschirme/quer_10x6_rabatt",
+				"rot": -38.8,
+				"scale": 1.0,
+				"x": -128.07,
+				"y": 36.0,
+				"z": 188.42
+			},
+			{
+				"key": "bildschirme/quer_10x6_stadt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.57,
+				"y": 11.0,
+				"z": 196.23
+			},
+			{
+				"key": "bildschirme/quer_10x6_burger",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.57,
+				"y": 18.0,
+				"z": 196.23
+			},
+			{
+				"key": "bildschirme/quer_10x6_nudeln",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.57,
+				"y": 25.0,
+				"z": 196.23
+			},
+			{
+				"key": "bildschirme/quer_10x6_kurse",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.57,
+				"y": 36.0,
+				"z": 196.23
+			},
+			{
+				"key": "bildschirme/quer_10x6_planet",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -127.28,
+				"y": 43.0,
+				"z": 196.46
+			},
+			{
+				"key": "bildschirme/quer_10x6_flasche",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -135.31,
+				"y": 10.0,
+				"z": 197.43
+			},
+			{
+				"key": "bildschirme/hoch_8x16_wellen",
+				"rot": 141.2,
+				"scale": 1.0,
+				"x": -134.53,
+				"y": 17.0,
+				"z": 198.06
+			},
+			{
+				"key": "bildschirme/quer_6x4_rabatt",
+				"rot": -128.8,
+				"scale": 1.0,
+				"x": -114.66,
+				"y": 5.0,
+				"z": 206.11
+			},
+			{
+				"key": "bildschirme/hoch_8x16_flasche",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 124.12,
+				"y": 9.0,
+				"z": -272.92
+			},
+			{
+				"key": "bildschirme/hoch_8x16_konzert",
+				"rot": -26.6,
+				"scale": 1.0,
+				"x": 124.12,
+				"y": 26.0,
+				"z": -272.92
+			},
+			{
+				"key": "bildschirme/hoch_8x16_show",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 121.56,
+				"y": 5.0,
+				"z": -258.23
+			},
+			{
+				"key": "bildschirme/quer_6x4_auto",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 125.59,
+				"y": 5.0,
+				"z": -266.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 125.58,
+				"y": 10.0,
+				"z": -266.28
+			},
+			{
+				"key": "bildschirme/quer_6x4_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 125.59,
+				"y": 15.0,
+				"z": -266.28
+			},
+			{
+				"key": "bildschirme/hoch_8x16_turnschuh",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 121.56,
+				"y": 22.0,
+				"z": -258.23
+			},
+			{
+				"key": "bildschirme/quer_16x9_konzert",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 124.13,
+				"y": 39.0,
+				"z": -262.54
+			},
+			{
+				"key": "bildschirme/dach_10x6_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 119.3,
+				"y": 60.25,
+				"z": -264.95
+			},
+			{
+				"key": "bildschirme/band_12_gelb",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 115.92,
+				"y": 4.0,
+				"z": -247.63
+			},
+			{
+				"key": "bildschirme/quer_10x6_spiel",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 116.08,
+				"y": 7.0,
+				"z": -247.55
+			},
+			{
+				"key": "bildschirme/hoch_6x12_auto",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.87,
+				"y": 14.0,
+				"z": -251.13
+			},
+			{
+				"key": "bildschirme/quer_6x4_parfuem",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 114.74,
+				"y": 14.0,
+				"z": -244.87
+			},
+			{
+				"key": "bildschirme/quer_6x4_kino",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 114.74,
+				"y": 19.0,
+				"z": -244.87
+			},
+			{
+				"key": "bildschirme/quer_10x6_show",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 116.08,
+				"y": 27.0,
+				"z": -247.55
+			},
+			{
+				"key": "bildschirme/quer_10x6_konzert",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 116.08,
+				"y": 34.0,
+				"z": -247.55
+			},
+			{
+				"key": "bildschirme/hoch_6x12_parfuem",
+				"rot": -116.6,
+				"scale": 1.0,
+				"x": 117.87,
+				"y": 41.0,
+				"z": -251.13
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -435.3,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -432.7,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -430.8,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -437.0,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": -440.25,
+				"z": -436.9,
+				"rot": 43,
+				"scale": 1.04
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -394.91,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -390.41,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -399.78,
+				"z": -436.9,
+				"rot": 139,
+				"scale": 1.01
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -348.96,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -346.36,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -344.46,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": -353.36,
+				"z": -436.9,
+				"rot": 237,
+				"scale": 1.08
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -310.6,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -308.0,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -306.1,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": -315.34,
+				"z": -436.9,
+				"rot": 247,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": -301.07,
+				"z": -436.9,
+				"rot": 39,
+				"scale": 0.89
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -262.47,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -259.87,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -257.97,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -264.17,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": -267.35,
+				"z": -436.9,
+				"rot": 323,
+				"scale": 0.9
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -221.91,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -217.41,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -226.67,
+				"z": -436.9,
+				"rot": 177,
+				"scale": 1.07
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -183.77,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -181.17,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -179.27,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -188.63,
+				"z": -436.9,
+				"rot": 215,
+				"scale": 1.07
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -94.76,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -92.16,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -90.26,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -96.46,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -99.35,
+				"z": -436.9,
+				"rot": 251,
+				"scale": 1.08
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -51.55,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -47.05,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -55.83,
+				"z": -436.9,
+				"rot": 84,
+				"scale": 0.93
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -3.11,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -0.51,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 1.39,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": -7.33,
+				"z": -436.9,
+				"rot": 356,
+				"scale": 1.05
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 46.75,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 49.35,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 51.25,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": 41.45,
+				"z": -436.9,
+				"rot": 137,
+				"scale": 1.03
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 56.33,
+				"z": -436.9,
+				"rot": 2,
+				"scale": 0.92
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 89.55,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 92.15,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 94.05,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 87.85,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 84.67,
+				"z": -436.9,
+				"rot": 349,
+				"scale": 0.97
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 136.28,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 140.78,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 130.95,
+				"z": -436.9,
+				"rot": 179,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 181.68,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 184.28,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 186.18,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 176.45,
+				"z": -436.9,
+				"rot": 331,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 280.06,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 282.66,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 284.56,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 278.36,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 274.96,
+				"z": -436.9,
+				"rot": 119,
+				"scale": 0.99
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 324.94,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 329.44,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 320.7,
+				"z": -436.9,
+				"rot": 60,
+				"scale": 1.1
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 368.07,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 370.67,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 372.57,
+				"z": -438.1,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 363.68,
+				"z": -436.9,
+				"rot": 112,
+				"scale": 1.02
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -419.3,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -416.7,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -414.8,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -421.0,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -424.18,
+				"z": -456.4,
+				"rot": 244,
+				"scale": 1.06
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -381.24,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -376.74,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -385.82,
+				"z": -456.4,
+				"rot": 212,
+				"scale": 0.9
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": -345.69,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -345.69,
+				"z": -455.4,
+				"rot": 288,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -340.69,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -311.17,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": -308.57,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -306.67,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -316.07,
+				"z": -456.4,
+				"rot": 150,
+				"scale": 1.01
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -301.93,
+				"z": -456.4,
+				"rot": 242,
+				"scale": 0.92
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -270.03,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -267.43,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -265.53,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": -271.73,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -274.88,
+				"z": -456.4,
+				"rot": 288,
+				"scale": 0.92
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -232.91,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -228.41,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": -238.03,
+				"z": -456.4,
+				"rot": 189,
+				"scale": 1.07
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": -187.71,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -187.71,
+				"z": -455.4,
+				"rot": 254,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -182.71,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": -71.68,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -67.18,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": -76.65,
+				"z": -456.4,
+				"rot": 124,
+				"scale": 0.92
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": -25.54,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": -25.54,
+				"z": -455.4,
+				"rot": 250,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": -20.54,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 18.66,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 21.26,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 23.16,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 13.8,
+				"z": -456.4,
+				"rot": 165,
+				"scale": 1.1
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 28.23,
+				"z": -456.4,
+				"rot": 61,
+				"scale": 0.99
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 58.4,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 61.0,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 62.9,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 56.7,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/kippbaum_gruen",
+				"x": 53.31,
+				"z": -456.4,
+				"rot": 350,
+				"scale": 1.05
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 96.0,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 100.5,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 90.51,
+				"z": -456.4,
+				"rot": 120,
+				"scale": 1.0
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 134.35,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 134.35,
+				"z": -455.4,
+				"rot": 350,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 139.35,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 177.11,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 179.71,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 181.61,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 171.82,
+				"z": -456.4,
+				"rot": 311,
+				"scale": 0.93
+			},
+			{
+				"key": "baeume/plattenbaum_neon_laub",
+				"x": 186.6,
+				"z": -456.4,
+				"rot": 104,
+				"scale": 0.91
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 253.42,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 257.92,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 248.96,
+				"z": -456.4,
+				"rot": 62,
+				"scale": 1.03
+			},
+			{
+				"key": "props/baumbank_rund_neon",
+				"x": 293.64,
+				"z": -455.4,
+				"rot": 0.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 293.64,
+				"z": -455.4,
+				"rot": 312,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 298.64,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 334.08,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_modern_neon",
+				"x": 336.68,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 338.58,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/plattenbaum_gruen",
+				"x": 328.81,
+				"z": -456.4,
+				"rot": 183,
+				"scale": 1.04
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 343.21,
+				"z": -456.4,
+				"rot": 332,
+				"scale": 1.02
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 371.54,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parkbank_klassisch_neon",
+				"x": 374.14,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/parklaterne_neon",
+				"x": 376.04,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "props/muelleimer_stadt_neon",
+				"x": 369.84,
+				"z": -453.95,
+				"rot": 180.0,
+				"scale": 1.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 366.59,
+				"z": -456.4,
+				"rot": 284,
+				"scale": 0.98
 			}
 		]
 	},
@@ -16501,22 +20970,6 @@
 			"x": -132.0,
 			"z": -483.5,
 			"rot": 0.0
-		},
-		{
-			"typ": "werbetafel",
-			"x": 223.94,
-			"z": -372.23,
-			"rot": 153.4,
-			"text": "16x9",
-			"hoehe": 9.47
-		},
-		{
-			"typ": "werbetafel",
-			"x": 181.5,
-			"z": -386.8,
-			"rot": 153.4,
-			"text": "6x4",
-			"hoehe": 9.47
 		},
 		{
 			"typ": "flussportal",
@@ -16608,6 +21061,28 @@
 					]
 				],
 				"tiefe": 4.5
+			},
+			{
+				"punkte": [
+					[
+						-452.0,
+						-452.0
+					],
+					[
+						452.0,
+						-452.0
+					],
+					[
+						452.0,
+						-440.0
+					],
+					[
+						-452.0,
+						-440.0
+					]
+				],
+				"tiefe": 2.5,
+				"belag": "pflaster"
 			}
 		]
 	},

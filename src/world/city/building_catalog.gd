@@ -17,6 +17,7 @@ const DECOR_GROUPS: Array[String] = [
 	"fahrzeuge",
 	"busse",
 	"props",
+	"bildschirme",
 	"pflanzen",
 	"kleinkram",
 	"garten",

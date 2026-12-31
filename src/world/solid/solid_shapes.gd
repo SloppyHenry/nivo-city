@@ -15,7 +15,7 @@ const GROUPS: Array[String] = [
 const EXTRA: Array[String] = ["hecke_", "pflanzkuebel"]
 const TREES := "baeume/"
 ## Groups whose models never block, whatever their footprint.
-const SOFT: Array[String] = ["buesche", "blumen", "gras", "pflanzen", "dachbausatz"]
+const SOFT: Array[String] = ["buesche", "blumen", "gras", "pflanzen", "dachbausatz", "bildschirme"]
 ## Houses one drives through or whose deck one walks on: cut like a street model, without the
 ## booms (they move), the middle stage (it has them down) and stairs ([WorksStairs]).
 const GATES: Array[String] = [

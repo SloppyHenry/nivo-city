@@ -61,6 +61,41 @@ func test_basins_survive_saving() -> void:
 	assert_true(TerrainCodec.decode(d) == null, "broken basins are refused")
 
 
+## Paving of the quays: concrete, or the slabs of the sidewalks (`belag`); saved with the basin.
+func test_quays_with_slabs() -> void:
+	var f := _port()
+	f.waters.add_harbour(_box(60, 40, 40, 20), 2.0, HarbourBasins.SLABS)
+	var m := HarbourMesh.build(f.waters.harbours, WaterQuery.city_bands(Rect2(-30, 5, 130, 75)))
+	assert_almost_eq(_area(m.slabs), 6.0 * (2.0 * 60.0 + 24.0), 1.0, "all round the canal")
+	assert_almost_eq(_area(m.apron), 6.0 * (60.0 + 2.0 * 60.0 + 12.0), 3.0, "the port as before")
+	var d: Array = JSON.parse_string(JSON.stringify(f.waters.harbours.encode()))
+	assert_false((d[0] as Dictionary).has("belag"), "older maps stay as they are")
+	assert_eq(HarbourBasins.decode(d).encode(), f.waters.harbours.encode())
+	d[1]["belag"] = "marmor"
+	assert_eq(HarbourBasins.decode(d).list[1]["belag"], "", "unknown paving: concrete")
+
+
+## The map editor digs a basin on level ground in the city and takes it away again.
+func test_editor_digs_and_removes_a_city_basin() -> void:
+	var f := HeightField.create(Rect2(-128, -128, 256, 256))
+	var before := f.waters
+	var one := CityBasin._single(_box(-30, 5, 60, 20), 2.0)
+	var h: Dictionary = one.list[0]
+	assert_true(CityBasin.is_level(f, h["kai"], h["box"]), "level ground")
+	assert_true(CityBasin._single(PackedVector2Array([Vector2.ZERO]), 2.0) == null, "no outline")
+	var version := f.waters.version
+	var old := f.waters.duplicate_set()
+	f.waters.add_harbour(h["punkte"], 2.0, HarbourBasins.SLABS)
+	assert_true(f.waters.version > version, "the view follows")
+	assert_true(old.harbours.is_empty(), "the copy of the mesher stays")
+	assert_true(f.waters.find_near(f, Vector2(0, 40), 3.0).is_empty(), "nothing beside it")
+	assert_eq(f.waters.find_near(f, Vector2(0, 15), 3.0).get("name"), "Hafenbecken")
+	assert_true(before.remove_near(f, Vector2(0, 15), 3.0))
+	assert_true(f.waters.harbours.is_empty())
+	f.heights.fill(3.0)
+	assert_false(CityBasin.is_level(f, h["kai"], h["box"]), "not on a hill")
+
+
 func test_lookup_follows_the_map() -> void:
 	var f := _port()
 	var s := WaterQuery.at(Vector2(0, 79.9))

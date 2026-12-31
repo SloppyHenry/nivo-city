@@ -96,6 +96,8 @@ const WALL: Dictionary[String, float] = {
 	"spursignal_frei": 3.25,
 	"spursignal_gesperrt": 3.25,
 }
+## Video boards for house walls, by the beginning of their name -> usual height (m).
+const BOARDS: Dictionary[String, float] = {"quer": 6.0, "hoch": 5.0, "band": 5.0, "fahne": 5.0}
 
 
 ## Key ("group/model") of the furniture [param prop] standing at [param at].
@@ -114,6 +116,8 @@ static func on_sidewalk(key: String) -> bool:
 
 ## Usual height of the wall sign [param key] (either look), 0 for everything that stands.
 static func wall_height(key: String) -> float:
+	if ScreenBoards.is_board(key):
+		return BOARDS.get(key.get_slice("/", 1).get_slice("_", 0), 0.0)
 	if not key.begins_with(PROPS + "/"):
 		return 0.0
 	return WALL.get(key.get_slice("/", 1).trim_suffix("_neon"), 0.0)

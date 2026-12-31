@@ -175,6 +175,8 @@ func _single_spot() -> Dictionary:
 	if _on_wall():
 		var houses := cells.houses_near(_pos, 60.0, true)
 		return WallMount.place(species[0], _pos, houses, lift, _free_place, turn)
+	if _on_roof():
+		return WallMount.on_top(_pos, cells.houses_near(_pos, 60.0, true), turn)
 	var bands := actions.bands_near(_pos, 40.0)
 	var blocked := _blocked(_pos, 6.0)
 	if not species.is_empty() and StreetFurnitureSnap.applies(species[0]):
@@ -189,8 +191,12 @@ func _on_wall() -> bool:
 	return not species.is_empty() and WallMount.applies(species[0])
 
 
+func _on_roof() -> bool:
+	return not species.is_empty() and ScreenBoards.on_roof(species[0])
+
+
 func _fill() -> int:
-	if _on_wall():
+	if _on_wall() or _on_roof():
 		return 0
 	var near := cells.kit_near(_pos, radius + 6.0)
 	var have: Array[Vector2] = []

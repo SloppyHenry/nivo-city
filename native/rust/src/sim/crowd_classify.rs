@@ -27,18 +27,27 @@ const NOT_BUILDINGS: [&str; 20] = [
     "garten",
 ];
 
-/// Plants whose names may contain the words of a shop ("buchs", "buche").
-const PLANTS: [&str; 5] = ["baeume", "blumen", "buesche", "gras", "pflanzen"];
+/// Plants and the video boards on the walls: nobody goes there, but their names may contain the
+/// words of a shop or a venue ("buchs", "buche", the motif "kino").
+const NO_PLACES: [&str; 6] = [
+    "baeume",
+    "bildschirme",
+    "blumen",
+    "buesche",
+    "gras",
+    "pflanzen",
+];
 
-/// Fence and wall of the power station, and its ruin: nobody goes there on their way.
-const BARRIERS: [&str; 3] = ["kw_mauer", "kw_zaun", "ruine_"];
+/// Fence and wall of the power station, its ruin and the footbridge of the canal: nobody goes
+/// there on their way.
+const BARRIERS: [&str; 4] = ["kanalbruecke", "kw_mauer", "kw_zaun", "ruine_"];
 
 /// Kind of a model ("group/name" or just the name); `None` for everything else.
 pub fn classify(model: &str) -> Option<Kind> {
     let name = model.rsplit('/').next().unwrap_or(model);
     if model
         .split_once('/')
-        .is_some_and(|(g, _)| PLANTS.contains(&g))
+        .is_some_and(|(g, _)| NO_PLACES.contains(&g))
     {
         return None;
     }
@@ -143,9 +152,12 @@ mod tests {
         assert_eq!(classify("props/baustelle_barke"), None);
         assert_eq!(classify("props/e_ladesaeule_neon"), None);
         assert_eq!(classify("pflanzen/busch_rund"), None);
+        assert_eq!(classify("bildschirme/quer_10x6_kino"), None);
+        assert_eq!(classify("bildschirme/dach_16x9_burger"), None);
         assert_eq!(classify("kraftwerk/kw_mauer_gerade"), None);
         assert_eq!(classify("kraftwerk/kw_zaun_ecke"), None);
         assert_eq!(classify("ruine/ruine_halle"), None);
+        assert_eq!(classify("hafen/kanalbruecke"), None);
         assert_eq!(classify("kraftwerk/kw_kontrolle"), Some(Kind::Building));
     }
 }

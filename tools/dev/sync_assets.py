@@ -137,6 +137,11 @@ PACKAGE_GROUPS = {
     "neonpixel-ubahn-zugaenge-v3": "ubahn",
     "neonpixel-ubahn-tunnel-v3": "ubahn",
     "neonpixel-ubahnzug-v3": "ubahn",
+    "nivocity-ubahn-saeule": "ubahn",
+    # Footbridge and railing of the canal; the bridge goes to hafen (--group)
+    "nivocity-kanalteile": "props",
+    "nivocity-kanalgelaender-neon": "props",
+    "nivocity-bildschirme": "bildschirme",
     # Car parks, garages and the truck yard, drivable (docs/concepts/PARKING.md)
     "nivocity-parken": "parken",
     "nivocity-props-park": "props",

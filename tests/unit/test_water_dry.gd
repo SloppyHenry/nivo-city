@@ -62,6 +62,11 @@ func test_nothing_stands_in_a_harbour_basin() -> void:
 	assert_eq(kept.size(), 2, "Baum und Haus im Becken weg")
 	assert_eq(kept[0].transform.origin.x, -4.0, "Baum am Kai bleibt")
 	assert_eq(kept[1].transform.origin.x, 50.0, "Haus am Kai bleibt")
+	var rail := _at(39.75, 20, 0)
+	rail.group = "props"
+	for look: String in ["", "_neon"]:
+		rail.model = "kanalgelaender" + look
+		assert_eq(WaterDry.drop_wet([rail], f).size(), 1, "the railing stands at the edge")
 
 
 ## Small map: a street on the ground across the river (z = 0), a tunnel (z = 30) and a bridge
@@ -90,6 +95,24 @@ func test_spawn_avoids_water_tunnel_and_bridge() -> void:
 		var at := ServerSpawn.of(m)
 		assert_eq(float(at["z"]), 50.0, "trocken am Boden: %s" % at)
 		assert_true(float(at["x"]) > -13.0, "nicht am See: %s" % at)
+
+
+## Benches, lanterns and trees on both banks of the canal: the filter leaves all of them.
+func test_neontal_canal_keeps_its_furniture() -> void:
+	MapSource.reset()
+	var f := WaterDry.field_of(MapSource.LEGACY_PLAN)
+	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var banks: Array[GlbPlacement] = []
+	for o: Dictionary in m.greenery_objects:
+		var at := Vector2(float(o["x"]), float(o["z"]))
+		var key := str(o["key"])
+		if absf(at.x) < 452.0 and at.y > -459.0 and at.y < -435.0:
+			var p := _at(at.x, at.y, 0.0)
+			p.group = key.get_slice("/", 0)
+			p.model = key.get_slice("/", 1)
+			banks.append(p)
+	assert_true(banks.size() > 200, "railing and furniture: %d" % banks.size())
+	assert_eq(WaterDry.drop_wet(banks, f).size(), banks.size(), "nothing stands too near")
 
 
 func test_neontal_spawn_is_unchanged() -> void:

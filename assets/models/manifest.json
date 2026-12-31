@@ -552,6 +552,72 @@
       "sha256": "b6fc8caa03d19ea5ed8b38248b015f320511c3978b2c927d70c1550ec220fcb1",
       "source_package": "neonpixel-baustelle-cozy"
     },
+    "bildschirme/band_12.glb": {
+      "file": "band_12.glb",
+      "group": "bildschirme",
+      "sha256": "eb548d81f0a74bee89e09ff39c4da1b6af896316669ae8ecea11976baeb8ad07",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/dach_10x6.glb": {
+      "file": "dach_10x6.glb",
+      "group": "bildschirme",
+      "sha256": "1cf072aae45805e764b7fa55579cdec188526e74dc1d8672d944c898b94a6aea",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/dach_16x9.glb": {
+      "file": "dach_16x9.glb",
+      "group": "bildschirme",
+      "sha256": "ec9146300cbd18928d822165ee3dc703b04af7508650c92d72804218317086b1",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/fahne_2x10.glb": {
+      "file": "fahne_2x10.glb",
+      "group": "bildschirme",
+      "sha256": "dc11fc1f1159f023c7b621144ae5e764e991f0240147ba192508f81165097a55",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/hoch_4x8.glb": {
+      "file": "hoch_4x8.glb",
+      "group": "bildschirme",
+      "sha256": "e7f347519626ca21653a0ad1957fb0f3f52f56b4b5a0e86f870f456083c35a29",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/hoch_6x12.glb": {
+      "file": "hoch_6x12.glb",
+      "group": "bildschirme",
+      "sha256": "009f3a750bfb6e9ebbfb8a155f4144e51b22d0742acff0538eceffda6af482a2",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/hoch_8x16.glb": {
+      "file": "hoch_8x16.glb",
+      "group": "bildschirme",
+      "sha256": "a987eeb3341593e53c1edd8f1378ec4004d5b9ed4c4370a805bdfca3a45a155d",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_10x6.glb": {
+      "file": "quer_10x6.glb",
+      "group": "bildschirme",
+      "sha256": "756ef398e5f87425f055eba31bec5469739f28f71a540b1eb41c397deeeec5c0",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_16x9.glb": {
+      "file": "quer_16x9.glb",
+      "group": "bildschirme",
+      "sha256": "b0d6cd9c8053bbde4e8547d6355e580bd908d398a17d41b7a55454f83ade89a6",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_24x16.glb": {
+      "file": "quer_24x16.glb",
+      "group": "bildschirme",
+      "sha256": "a0b2143cadb70ce6cc44652a9f66d034eed6817354e95cb870c599bfafa3b0a0",
+      "source_package": "nivocity-bildschirme"
+    },
+    "bildschirme/quer_6x4.glb": {
+      "file": "quer_6x4.glb",
+      "group": "bildschirme",
+      "sha256": "d9b1c6e315674b486d0b9acc0da5637d4efc1a1fb3fc2c3e3ac8d4c27be672eb",
+      "source_package": "nivocity-bildschirme"
+    },
     "blumen/balkonkasten.glb": {
       "file": "balkonkasten.glb",
       "group": "blumen",
@@ -3005,6 +3071,12 @@
       "group": "hafen",
       "sha256": "72bf5b0ecf0c551ca33b59b7b20a8ca75b14a832690aec9671d85b87d62d8ec7",
       "source_package": "neonpixel-hafen-cozy"
+    },
+    "hafen/kanalbruecke.glb": {
+      "file": "export/kanalbruecke.glb",
+      "group": "hafen",
+      "sha256": "a8dbefdb06544fdbe05d2770dbf39b42e168064cb4eae2fa3e6a5812ce3a60be",
+      "source_package": "nivocity-kanalteile"
     },
     "hafen/kuehlhaus.glb": {
       "file": "kuehlhaus.glb",
@@ -15775,6 +15847,30 @@
       "sha256": "de2ef4edb6626c1544a4ec611c5ba5b0ec7ba716e758c52a7fa6316ad78d460e",
       "source_package": "nivocity-props-park"
     },
+    "props/kanalgelaender.glb": {
+      "file": "export/kanalgelaender.glb",
+      "group": "props",
+      "sha256": "556528692c485853c72f2cd7cfc77aed5928e523634280f73f6bd3ba06a07c06",
+      "source_package": "nivocity-kanalteile"
+    },
+    "props/kanalgelaender_neon.glb": {
+      "file": "export/kanalgelaender_neon.glb",
+      "group": "props",
+      "sha256": "38b4767598d7896709ccbabe1be7e2407d153194894bb3aa7fa7d7bf6038ef58",
+      "source_package": "nivocity-kanalgelaender-neon"
+    },
+    "props/kanalgelaender_pfosten.glb": {
+      "file": "export/kanalgelaender_pfosten.glb",
+      "group": "props",
+      "sha256": "0344f7bd737f42d6dab5abe5635943fccf06264e75b7e43b5756f6f3950b93d9",
+      "source_package": "nivocity-kanalteile"
+    },
+    "props/kanalgelaender_pfosten_neon.glb": {
+      "file": "export/kanalgelaender_pfosten_neon.glb",
+      "group": "props",
+      "sha256": "3a4eff950c60a605696a5f8b3c8d8c48509c3ac6f068574f4c3563edc5abe401",
+      "source_package": "nivocity-kanalgelaender-neon"
+    },
     "props/kiesel_fleck.glb": {
       "file": "kiesel_fleck.glb",
       "group": "props",
@@ -16818,6 +16914,12 @@
       "group": "ubahn",
       "sha256": "1ab9c740d7e100fef2ec87d0ff342e02052ed4e246810ccd4e912fca96640f76",
       "source_package": "neonpixel-ubahn-tunnel-v3"
+    },
+    "ubahn/saeule_gross.glb": {
+      "file": "saeule_gross.glb",
+      "group": "ubahn",
+      "sha256": "2c399d465e7957a264c7ba3ab9016c5684b5ab14ee0fad5dba643179a1dcaea1",
+      "source_package": "nivocity-ubahn-saeule"
     },
     "ubahn/treppe_fest.glb": {
       "file": "treppe_fest.glb",

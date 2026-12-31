@@ -93,6 +93,21 @@ func test_to_placement() -> void:
 	assert_eq(p.area_name, "HANDARBEIT")
 
 
+## A hand-placed Broadway house keeps its slanted ground plan and gets a top attachment.
+func test_to_placement_island() -> void:
+	for model: String in ["insel_trapez_l", "insel_trapez_l_l"]:
+		var key := "broadway/" + model
+		var entry := {"key": key, "x": 100.0, "z": -50.0, "rot": 0.0}
+		var p := BuildingOverrides.to_placement(entry, BuildingAssets.rect(key))
+		var foot := BuildingAssets.footprint(key)
+		assert_eq(p.footprint.size(), foot.size())
+		for i: int in foot.size():
+			assert_almost_eq(p.footprint[i].x, 100.0 + foot[i].x, 0.01)
+			assert_almost_eq(p.footprint[i].y, -50.0 - foot[i].y, 0.01)
+		assert_true(p.addon.begins_with("insel_spitze_"))
+		assert_eq(p.addon.ends_with("_l"), model.ends_with("_l_l"))
+
+
 func test_apply() -> void:
 	var auto1 := GlbPlacement.new()
 	auto1.footprint = PackedVector2Array(

@@ -76,7 +76,7 @@ static func is_figure_group(group: String) -> bool:
 
 ## Path of the GLB for [key] ("group/model").
 static func path(key: String) -> String:
-	return MODELS_DIR + key + ".glb"
+	return MODELS_DIR + ScreenBoards.model_of(key) + ".glb"
 
 
 ## Whether the model can be planned with: its GLB is there or [BuildingMeta] knows it.
@@ -288,7 +288,8 @@ static func _with(mesh: ArrayMesh, letters: AABB) -> AABB:
 
 
 static func _stepped(mesh: ArrayMesh, key: String) -> ArrayMesh:
-	return mesh if AirportModels.is_paving(key) else MeshLods.auto(mesh, MeshStages.NEAR)
+	var fixed := AirportModels.is_paving(key) or ScreenBoards.is_board(key)  # else frame hides picture
+	return mesh if fixed else MeshLods.auto(mesh, MeshStages.NEAR)
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.

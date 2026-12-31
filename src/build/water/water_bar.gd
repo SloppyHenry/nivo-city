@@ -2,8 +2,8 @@ class_name WaterBar
 extends HFlowContainer
 ## Slim water bar for the context bar: a row that wraps on narrow screens (Steam Deck), with
 ## the kinds as icon buttons (Shift+1–7),
-## the name of the chosen kind, the steppers it uses, the dam road toggle, buttons to finish a
-## line or take its last point back (reachable with the gamepad) and a status line.
+## the name of the chosen kind, the steppers it uses, toggles (dam road, slabs), buttons to
+## finish a line or take its last point back (reachable with the gamepad) and a status line.
 
 signal changed(mode: int, vals: Dictionary)
 signal finish_pressed
@@ -25,7 +25,7 @@ const HINTS: Array[String] = [
 	"In eine Mulde klicken",
 	"Linie am Ufer, Wasserseite zuerst egal",
 	"Linie am Ufer: Kai mit Pollern",
-	"Ecken klicken, dann „Fertig“",
+	"Ecken am Ufer oder auf ebenem Stadtboden klicken, dann „Fertig“",
 	"Zwei Punkte quer über das Tal",
 	"Auf einen Fluss klicken: Stufe setzen",
 ]
@@ -34,11 +34,14 @@ const LINE_KINDS: Array[int] = [0, 2, 3, 4]
 
 var mode := 0
 var road := false
+## Sidewalk slabs on the quays of a basin in the city.
+var slabs := true
 var _modes: HBoxContainer
 var _name: Label
 var _vals := {}
 var _pills := {}
 var _road_btn: Button
+var _slab_btn: Button
 var _line_btns: Array[Button] = []
 var _status: Label
 
@@ -57,6 +60,8 @@ func _ready() -> void:
 		_vals[s[0]] = float(s[5])
 		_stepper(s)
 	_road_btn = _button(&"road", "Straße", _toggle_road, "Straße über die Staumauer")
+	_slab_btn = _button(&"floor", "Pflaster", _toggle_slabs, "Kai in der Stadt mit Gehwegplatten")
+	NeonMenuStyle.set_lit(_slab_btn, slabs)
 	_line_btns = [
 		_button(&"check", "Fertig", finish_pressed.emit, "Linie bauen (Rechtsklick, Enter)"),
 		_button(&"undo", "Zurück", back_pressed.emit, "Letzten Punkt zurück (Rücktaste)"),
@@ -82,6 +87,7 @@ func set_status(text: String) -> void:
 func values() -> Dictionary:
 	var out := _vals.duplicate()
 	out["strasse"] = road
+	out["pflaster"] = slabs
 	return out
 
 
@@ -91,6 +97,7 @@ func emit_now() -> void:
 	for s: Array in STEPPERS:
 		(_pills[s[0]] as Control).visible = (s[6] as Array).has(mode)
 	_road_btn.visible = mode == BuildWater.Mode.STAUMAUER
+	_slab_btn.visible = mode == BuildWater.Mode.BECKEN
 	for b: Button in _line_btns:
 		b.visible = LINE_KINDS.has(mode)
 	_link_focus.call_deferred()
@@ -113,6 +120,12 @@ func _link_focus() -> void:
 func _toggle_road() -> void:
 	road = not road
 	NeonMenuStyle.set_lit(_road_btn, road)
+	emit_now()
+
+
+func _toggle_slabs() -> void:
+	slabs = not slabs
+	NeonMenuStyle.set_lit(_slab_btn, slabs)
 	emit_now()
 
 
