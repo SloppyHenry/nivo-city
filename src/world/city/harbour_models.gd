@@ -9,6 +9,8 @@ const FERRY := "hafen/harbor_ferry_terminal"
 const LIGHTHOUSE := "hafen/harbor_lighthouse"
 const RESCUE := "wachen/harbor_water_rescue"
 const MARINA := "hafen/harbor_marina"
+## Footbridge over the canal, 12 m of water; its path runs along z.
+const CANAL_BRIDGE := "hafen/kanalbruecke"
 ## Ships and boats lie at the quays like houses, their waterline at the origin.
 const AFLOAT: PackedStringArray = ["fahrzeuge/ship_", "fahrzeuge/boat_"]
 
@@ -18,7 +20,9 @@ const MOVED: Dictionary[String, Array] = {
 	CRUISE: [AABB(Vector3(-1.4, 4.7, 16.2), Vector3(4.2, 2.2, 1.5)), Vector3(-0.3, 0.0, 0.0)]
 }
 ## Quay modules: only what stands on them is in the way ([SolidShapes]).
-const QUAYS: PackedStringArray = ["hafen/harbor_mod_kai_12m", "hafen/harbor_mod_pier_12m"]
+const QUAYS: PackedStringArray = [
+	"hafen/harbor_mod_kai_12m", "hafen/harbor_mod_pier_12m", CANAL_BRIDGE
+]
 ## Cranes and stacks beside the quays: no houses either.
 const EQUIPMENT: PackedStringArray = [
 	"hafen/hafenkran", "industrie/portalkran", "industrie/containerstapel"
@@ -56,6 +60,12 @@ const DECKS: Dictionary[String, Array] = {
 		[Rect2(-7.55, -7.7, 14.0, 5.0), 0.0, 2.75, 2.75],
 	],
 	RESCUE: [[Rect2(2.0, 16.4, 3.0, 15.1), 0.0, 0.0, 0.0]],
+	CANAL_BRIDGE:
+	[
+		[Rect2(-2.3, -7.0, 4.6, 1.0), 0.0, 0.02, 0.06],
+		[Rect2(-2.3, -6.0, 4.6, 12.0), 0.0, 0.06, 0.06],
+		[Rect2(-2.3, 6.0, 4.6, 1.0), 0.0, 0.06, 0.02],
+	],
 	MARINA:
 	[
 		[Rect2(-20.4, 5.6, 17.8, 12.0), 0.0, 0.0, 0.0],

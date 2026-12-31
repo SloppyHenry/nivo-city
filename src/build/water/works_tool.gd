@@ -1,8 +1,9 @@
 class_name WorksTool
 extends RefCounted
 ## The structure kinds of the water tool ([BuildWater]): shore wall and quay along the drawn
-## line, harbour basin over the drawn polygon, dam across two points, waterfall set into a
-## river by a click. Each change is one undo step through [method BuildWater.commit].
+## line, harbour basin over the drawn polygon (inland on flat ground: [CityBasin]), dam across
+## two points, waterfall set into a river by a click. Each change is one undo step through
+## [method BuildWater.commit].
 
 const LABELS := {
 	BuildWater.Mode.MAUER: "Ufermauer",
@@ -28,6 +29,9 @@ static func finish(bw: BuildWater) -> bool:
 			d = WorksBuild.wall(f, kind, bw.points, float(v["krone"]))
 		BuildWater.Mode.BECKEN:
 			d = WorksBuild.basin(f, bw.points, float(v["krone"]), float(v["tiefe"]) + 1.0)
+			if d.is_empty() and CityBasin.dig(bw):
+				bw.last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+				return true
 		BuildWater.Mode.STAUMAUER:
 			d = WorksBuild.dam(f, bw.points[0], bw.points[1], float(v["pegel"]), bool(v["strasse"]))
 	if d.is_empty() or (d["art"] == "staumauer" and (d["zellen"] as PackedInt32Array).is_empty()):
@@ -91,7 +95,7 @@ static func _nearest_point(r: PackedFloat32Array, p: Vector2) -> int:
 static func _why(mode: int) -> String:
 	match mode:
 		BuildWater.Mode.BECKEN:
-			return "Hafenbecken: eine Kante muss an Meer oder Fluss liegen"
+			return "Hafenbecken: an Meer oder Fluss legen oder auf ebenen Boden bei 0 m"
 		BuildWater.Mode.STAUMAUER:
 			return "Staumauer: hier staut sich kein See (quer über ein Tal setzen)"
 	return "Bauwerk: Rechenkern fehlt"

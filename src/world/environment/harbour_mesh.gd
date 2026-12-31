@@ -14,11 +14,13 @@ const PIECE := 2.0
 ## Distance of the probes beside an edge in m.
 const PROBE := 0.05
 
-## Vertices and normals of the ground, of the walls and of the paved strip.
+## Vertices and normals of the ground, of the walls and of the paved strip: concrete in
+## [member apron], sidewalk slabs in [member slabs].
 var ground := PackedVector3Array()
 var walls := PackedVector3Array()
 var wall_normals := PackedVector3Array()
 var apron := PackedVector3Array()
+var slabs := PackedVector3Array()
 
 var _basins: HarbourBasins
 var _cover: Array[PackedVector2Array] = []
@@ -38,7 +40,12 @@ static func build(basins: HarbourBasins, bands: Array[PackedVector2Array]) -> Ha
 		_fill(m.ground, without([h["punkte"]], done), y)
 		done.append(h["punkte"])
 	for h: Dictionary in basins.list:
-		m._edges(h["punkte"], WorldGround.Y_WATER - float(h["tiefe"]))
+		var strip := PackedVector3Array()
+		m._edges(h["punkte"], WorldGround.Y_WATER - float(h["tiefe"]), strip)
+		if h["belag"] == HarbourBasins.SLABS:
+			m.slabs.append_array(strip)
+		else:
+			m.apron.append_array(strip)
 	return m
 
 
@@ -162,8 +169,8 @@ static func _tri(
 
 
 ## Walls along the outline [param pts] from the ground [param floor_y] up to the land or to the
-## bed of the water beside it, and the paved strip where there is land.
-func _edges(pts: PackedVector2Array, floor_y: float) -> void:
+## bed of the water beside it, and where there is land the paved strip into [param strip].
+func _edges(pts: PackedVector2Array, floor_y: float, strip: PackedVector3Array) -> void:
 	for i: int in pts.size():
 		var a := pts[i]
 		var b := pts[(i + 1) % pts.size()]
@@ -178,7 +185,7 @@ func _edges(pts: PackedVector2Array, floor_y: float) -> void:
 			if land and run < 0:
 				run = k
 			elif not land and run >= 0:
-				_pave(a.lerp(b, float(run) / n), from, out)
+				_pave(strip, a.lerp(b, float(run) / n), from, out)
 				run = -1
 
 
@@ -212,13 +219,14 @@ static func _bed(p: Vector2) -> float:
 	return s.bed + 0.03 if s.wet() else WaterQuery.CITY_EDGE
 
 
-## Paved strip behind the quay from [param a] to [param b], round its corners too.
-func _pave(a: Vector2, b: Vector2, out: Vector2) -> void:
+## Paved strip behind the quay from [param a] to [param b], round its corners too, into
+## [param tris].
+func _pave(tris: PackedVector3Array, a: Vector2, b: Vector2, out: Vector2) -> void:
 	var along := (b - a).normalized() * APRON
 	var strip := PackedVector2Array(
 		[a - along, b + along, b + along + out * APRON, a - along + out * APRON]
 	)
 	var parts := without([strip], _cover)
-	_fill(apron, parts, APRON_Y)
+	_fill(tris, parts, APRON_Y)
 	for p: PackedVector2Array in parts:
 		_cover.append(p)
