@@ -49,7 +49,7 @@
 			]
 		},
 		{
-			"id": "supermarkt", "name": "Supermarkt", "schild": "SUPERMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "fleisch", "kaese", "trocken", "suess", "getraenke", "wein", "drogerie", "lesen", "tier"],
+			"id": "supermarkt", "name": "Supermarkt", "schild": "SUPERMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "fleisch", "kaese", "trocken", "suess", "getraenke", "wein", "drogerie", "lesen", "tier", "fisch", "tk", "blumen", "feinkost"],
 			"sortiment": []
 		},
 		{
@@ -57,35 +57,35 @@
 			"sortiment": []
 		},
 		{
-			"id": "discounter", "name": "Discounter", "schild": "DISCOUNT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 75, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "trocken", "suess", "getraenke", "drogerie"],
+			"id": "discounter", "name": "Discounter", "schild": "DISCOUNT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 75, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "trocken", "suess", "getraenke", "drogerie", "tk", "tier"],
 			"sortiment": []
 		},
 		{
-			"id": "bioladen", "name": "Bioladen", "schild": "BIO", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 140, "nur_passend": true, "koerbe": "korb", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "kaese", "trocken", "feinkost"],
+			"id": "bioladen", "name": "Bioladen", "schild": "BIO", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 140, "nur_passend": true, "koerbe": "korb", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "kaese", "trocken", "feinkost", "suess", "getraenke", "blumen", "drogerie"],
 			"sortiment": []
 		},
 		{
-			"id": "feinkost", "name": "Feinkost", "schild": "FEINKOST", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 180, "nur_passend": true, "gruppen": ["feinkost", "kaese", "wein", "suess"],
+			"id": "feinkost", "name": "Feinkost", "schild": "FEINKOST", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 180, "nur_passend": true, "gruppen": ["feinkost", "kaese", "wein", "suess", "trocken"],
 			"sortiment": []
 		},
 		{
-			"id": "wein", "name": "Weinhandlung", "schild": "WEIN", "oeffnet": 11, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["wein"],
+			"id": "wein", "name": "Weinhandlung", "schild": "WEIN", "oeffnet": 11, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["wein", "feinkost"],
 			"sortiment": []
 		},
 		{
-			"id": "kaese", "name": "Käseladen", "schild": "KÄSE", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["kaese"],
+			"id": "kaese", "name": "Käseladen", "schild": "KÄSE", "oeffnet": 9, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["kaese", "wein"],
 			"sortiment": []
 		},
 		{
 			"id": "apotheke", "name": "Apotheke", "schild": "APOTHEKE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 100, "nur_passend": true, "gruppen": ["apotheke"],
-			"sortiment": []
+			"sortiment": [{"id": "creme", "art": "gegenstand"}, {"id": "sonnenmilch", "art": "gegenstand"}, {"id": "shampoo", "art": "gegenstand"}, {"id": "seife", "art": "gegenstand"}]
 		},
 		{
 			"id": "baeckerei", "name": "Bäckerei", "schild": "BÄCKEREI", "oeffnet": 5, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 120, "nur_passend": true, "gruppen": ["backwaren", "getraenke"],
 			"sortiment": []
 		},
 		{
-			"id": "metzger", "name": "Metzgerei", "schild": "METZGEREI", "oeffnet": 7, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["fleisch"],
+			"id": "metzger", "name": "Metzgerei", "schild": "METZGEREI", "oeffnet": 7, "schliesst": 24, "anzahl": 2, "form": "theke", "stufe": 130, "nur_passend": true, "gruppen": ["fleisch", "feinkost", "getraenke"],
 			"sortiment": []
 		},
 		{
@@ -93,7 +93,7 @@
 			"sortiment": []
 		},
 		{
-			"id": "drogerie", "name": "Drogerie", "schild": "DROGERIE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 90, "nur_passend": true, "koerbe": "korb", "gruppen": ["drogerie", "suess"],
+			"id": "drogerie", "name": "Drogerie", "schild": "DROGERIE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 90, "nur_passend": true, "koerbe": "korb", "gruppen": ["drogerie", "suess", "apotheke", "tier"],
 			"sortiment": []
 		},
 		{
@@ -101,7 +101,7 @@
 			"sortiment": []
 		},
 		{
-			"id": "blumen", "name": "Blumenladen", "schild": "BLUMEN", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 100, "nur_passend": true, "gruppen": ["blumen"],
+			"id": "blumen", "name": "Blumenladen", "schild": "BLUMEN", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 100, "nur_passend": true, "gruppen": ["blumen", "garten"],
 			"sortiment": [
 				{"id": "pflanze_kaktus_klein", "art": "moebel"},
 				{"id": "pflanze_klein_busch", "art": "moebel"},
@@ -125,7 +125,7 @@
 			]
 		},
 		{
-			"id": "baumarkt", "name": "Baumarkt", "schild": "BAUMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["baumarkt"],
+			"id": "baumarkt", "name": "Baumarkt", "schild": "BAUMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["baumarkt", "garten", "blumen"],
 			"sortiment": [
 				{"id": "regal_niedrig_klein", "art": "moebel"},
 				{"id": "regal_niedrig_breit", "art": "moebel"},
@@ -197,7 +197,7 @@
 			]
 		},
 		{
-			"id": "lebensmittel", "name": "Späti & Lebensmittel", "schild": "SPÄTI", "oeffnet": 0, "schliesst": 0, "anzahl": 3, "form": "regal", "stufe": 120, "koerbe": "korb", "gruppen": ["getraenke", "suess", "lesen"],
+			"id": "lebensmittel", "name": "Späti & Lebensmittel", "schild": "SPÄTI", "oeffnet": 0, "schliesst": 0, "anzahl": 3, "form": "regal", "stufe": 120, "koerbe": "korb", "gruppen": ["getraenke", "suess", "lesen", "trocken", "tk"],
 			"sortiment": [
 				{"id": "brot", "art": "gegenstand"},
 				{"id": "apfel", "art": "gegenstand"},
@@ -254,6 +254,18 @@
 				{"id": "tauchlampe", "art": "kleidung", "name": "Taucherlampe", "preis": 75, "teil": ["accessoire", "tauchlampe"]},
 				{"id": "unterwasser_scooter", "art": "kleidung", "name": "Unterwasser-Scooter", "preis": 690, "teil": ["accessoire", "unterwasser_scooter"]}
 			]
+		},
+		{
+			"id": "fisch", "name": "Fischladen", "schild": "FISCH", "oeffnet": 7, "schliesst": 24, "anzahl": 0, "form": "theke", "stufe": 120, "gruppen": ["fisch", "feinkost", "tk"],
+			"sortiment": []
+		},
+		{
+			"id": "sport", "name": "Sportladen", "schild": "SPORT", "oeffnet": 10, "schliesst": 24, "anzahl": 0, "form": "regal", "stufe": 100, "koerbe": "korb", "gruppen": ["sport"],
+			"sortiment": []
+		},
+		{
+			"id": "optiker", "name": "Optiker", "schild": "OPTIKER", "oeffnet": 10, "schliesst": 22, "anzahl": 0, "form": "theke", "stufe": 100, "gruppen": ["optik"],
+			"sortiment": []
 		},
 		{
 			"id": "automat", "name": "Automat", "schild": "", "oeffnet": 0, "schliesst": 0, "anzahl": 0, "form": "karte",
