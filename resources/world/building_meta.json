@@ -17997,6 +17997,20 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"hafen/kanalbruecke": {
+			"aabb": [
+				-2.549999952316284,
+				-3.0,
+				-7.0,
+				5.099999904632568,
+				4.599999904632568,
+				14.0
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"hafen/kuehlhaus": {
 			"aabb": [
 				-12.0,
@@ -26260,6 +26274,62 @@
 				1.6200000047683716,
 				2.2595162391662598,
 				0.7900000214576721
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/kanalgelaender": {
+			"aabb": [
+				-4.025000095367432,
+				0.0,
+				-0.05000000074505806,
+				8.024999618530273,
+				1.1338074207305908,
+				0.10000000149011612
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/kanalgelaender_neon": {
+			"aabb": [
+				-4.025000095367432,
+				0.0,
+				-0.05000000074505806,
+				8.024999618530273,
+				1.1338074207305908,
+				0.10000000149011612
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/kanalgelaender_pfosten": {
+			"aabb": [
+				-0.05000000074505806,
+				0.0,
+				-0.05000000074505806,
+				0.10000000149011612,
+				1.159999966621399,
+				0.10000000149011612
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"props/kanalgelaender_pfosten_neon": {
+			"aabb": [
+				-0.05000000074505806,
+				0.0,
+				-0.05000000074505806,
+				0.10000000149011612,
+				1.209999918937683,
+				0.10000000149011612
 			],
 			"foot": [],
 			"anchor": null,
