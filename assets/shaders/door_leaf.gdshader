@@ -15,6 +15,8 @@ uniform float glazed = 0.0;
 // See shop_room.gdshaderinc; from 2 on the hallway.
 uniform float room_kind = 0.0;
 uniform float pane_level = 1.0;
+// 1 while the real room behind the leaf is loaded: no picture, one looks through the pane.
+uniform float clear = 0.0;
 const float HALL_DEEP = 3.6;
 const float HALL_HALF = 0.95;
 const float HALL_UP = 2.6;
@@ -78,7 +80,7 @@ void fragment() {
 	vec3 look = metal_color;
 	float shine = 0.35;
 	if (face && pane > 0.0) {
-		if (!front) {
+		if (!front || clear > 0.5) {
 			discard;
 		}
 		float into = max(-v_ray.z, 0.12 * length(v_ray));

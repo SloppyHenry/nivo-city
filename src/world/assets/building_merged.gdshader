@@ -25,6 +25,9 @@ const float NEON_FROM = 1.5;
 // Panes of a shop (SurfaceMerger.SHOP_ENERGY): behind them stands its room, red = its kind.
 const vec2 SHOP = vec2(0.86, 0.94);
 
+// x and z of the houses whose room is loaded (OpenRooms): their panes are gone, one looks inside.
+global uniform vec4 open_rooms;
+
 // Tiles of the outside walls (FacadeTiles): layer + 1 of the walls in UV.x, of the tops in UV.y, laid
 // over the model in metres. Red light, green height, blue and alpha normal.
 uniform sampler2DArray tiles_small : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -63,6 +66,12 @@ void vertex() {
 	vec2 seat = floor(MODEL_MATRIX[3].xz * 4.0);
 	v_shift = floor(fract(sin(vec2(dot(seat, vec2(12.99, 78.23)), dot(seat, vec2(39.35, 11.14)))) * 4375.85) * 32.0) * 0.25;
 	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (v_energy > SHOP.x && v_energy < SHOP.y) {
+		vec4 off = abs(open_rooms - MODEL_MATRIX[3].xzxz);
+		if (min(max(off.x, off.y), max(off.z, off.w)) < 0.05) {
+			VERTEX = vec3(0.0);
+		}
+	}
 }
 
 // The two directions of [p] along a face: 0 floor or roof, 1 wall along z, 2 wall along x.

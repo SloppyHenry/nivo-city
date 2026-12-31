@@ -219,9 +219,8 @@ fn frei_im_raum(l: &mut Laden, teil: &str, n: usize) {
 
 /// Pictures in turns where no high furniture hides the wall.
 fn bilder(l: &mut Laden, liste: &Liste) {
-    let mut nr = 0;
     let frei = l.wandflaechen(NIEDRIG);
-    for [x, z, grad] in frei {
+    for (nr, [x, z, grad]) in frei.into_iter().enumerate() {
         let Some((teil, hoch)) = liste.bild.get(nr % liste.bild.len().max(1)) else {
             return;
         };
@@ -233,7 +232,6 @@ fn bilder(l: &mut Laden, liste: &Liste) {
             z,
             grad,
         });
-        nr += 1;
     }
 }
 

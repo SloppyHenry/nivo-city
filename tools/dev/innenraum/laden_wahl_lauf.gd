@@ -24,13 +24,15 @@ func start(args: PackedStringArray) -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 78.0
 	_cam.near = 0.05
-	get_tree().current_scene.add_child(_cam)
+	_modes.avatar.get_parent().add_child(_cam)  # the 3D world has its own viewport
 	var refits := _refits()
 	var sites := {}
 	for i: int in _game.site_count():
 		var key := _game.streamer.site_key(i)
 		var house := InteriorGame.site_id(key, _game.streamer.site_transform(i))
 		var business := str(refits.get(house, "")).get_slice("=", 1)
+		if business.contains("/"):  # nothing chosen on the map: the business of the model
+			business = str(HouseKind.shop_of_model(key, {}).get("geschaeft", ""))
 		if key == _model and not sites.has(business):
 			sites[business] = i
 	print("LADEN WAHL: %s" % [sites.keys()])
@@ -75,6 +77,13 @@ func _visit(business: String, site: int, stairs: bool) -> void:
 	await _shot(
 		xf, door + Vector3(1.2, EYE, -3.2), door + Vector3(0, 1.4, 1.0), business + "_aussen"
 	)
+	await _shot(xf, Vector3(2, 2.6, door.z - 13.0), Vector3(-1, 3.2, door.z), business + "_front")
+	var beside := xf * (door + Vector3(2.2, 0, -1.6))
+	_modes.put(Vector2(beside.x, beside.z), 0.0, 1)
+	await _wait(2.0)
+	await _shot(
+		xf, door + Vector3(-1.0, EYE, -3.0), door + Vector3(0.1, 1.2, 1.0), business + "_tuer"
+	)
 	var r := rooms[0]
 	var mid := Vector3(r.get_center().x, ground + 0.1, r.get_center().y)
 	_modes.avatar.global_position = xf * Vector3(door.x, ground + 0.1, r.position.y + 0.6)
@@ -84,6 +93,11 @@ func _visit(business: String, site: int, stairs: bool) -> void:
 	var high := Vector3(r.end.x - 0.35, ground + EYE, r.end.y - 0.35)
 	var look := mid + Vector3(0, 0.9, 0)
 	await _shot(xf, Vector3(door.x, ground + EYE, r.position.y + 0.3), look, business + "_innen")
+	var from := Engine.get_frames_drawn()
+	var t0 := Time.get_ticks_msec()
+	await _wait(4.0)
+	var took := (Time.get_ticks_msec() - t0) / 1000.0
+	print("LADEN %s: innen %.1f Bilder/s" % [business, (Engine.get_frames_drawn() - from) / took])
 	await _shot(xf, low, look, business + "_links")
 	await _shot(xf, high, look, business + "_hinten")
 	if stairs:
@@ -119,6 +133,8 @@ func _shot(xf: Transform3D, from: Vector3, to: Vector3, label: String) -> void:
 	_cam.make_current()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if _cam.get_viewport().get_camera_3d() != _cam:
+		print("LADEN %s: Bild aus %s" % [label, _cam.get_viewport().get_camera_3d().get_path()])
 	get_tree().root.get_texture().get_image().save_png(DIR + label + ".png")
 
 

@@ -93,6 +93,7 @@ func _add_till(till: Dictionary) -> void:
 	# Text reads towards +Z, the customer stands at −Z.
 	var screen: Vector3 = screens.get(art, screens["theke"])
 	label.transform = at * Transform3D(Basis(Vector3.UP, PI), screen)
+	label.double_sided = false
 	label.visible = sells()
 	add_child(label)
 	_displays.append(label)

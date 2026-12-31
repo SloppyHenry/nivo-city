@@ -59,6 +59,8 @@ func build(map: ShopMap, kinds: Array) -> void:
 		var art := str(site["art"])
 		if art == ShopRules.VENDING:
 			add_child(machine(site, body, front))
+		elif HouseKind.is_shop(map.model_of(str(site["id"]))):
+			continue  # its signs come from the map ([ShopSigns])
 		elif not str(signs.get(art, "")).is_empty():
 			add_child(shop_sign(site, str(signs[art])))
 
@@ -77,7 +79,6 @@ static func shop_sign(site: Dictionary, text: String) -> Label3D:
 	label.outline_modulate = Color(NeonPalette.SIGN_PANEL, 0.9)
 	label.modulate = SIGN_COLORS.get(str(site["art"]), NeonPalette.WINDOW_WARM)
 	label.shaded = false
-	label.double_sided = true
 	# Hundreds of shops are open: only the signs near by are drawn.
 	label.visibility_range_end = SIGN_SEEN
 	# On the doorstep side, away from a vending machine ([ShopMap]).
@@ -87,6 +88,11 @@ static func shop_sign(site: Dictionary, text: String) -> Label3D:
 		door + out * SIGN_OUT + side * (width * 0.5 + SIGN_SIDE) + Vector3.UP * SIGN_UP
 	)
 	label.basis = Basis.looking_at(side, Vector3.UP)
+	# Reads from both ends of the street, not mirrored from one of them.
+	label.double_sided = false
+	var back := label.duplicate() as Label3D
+	back.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	label.add_child(back)
 	return label
 
 

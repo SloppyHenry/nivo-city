@@ -3,9 +3,9 @@ extends Node3D
 ## Entrance door leaves of the city buildings: those the entrances of the model name and
 ## [constant BuildingAssets.LEAVES]. A gate with `hochfahren_m` goes up instead of aside.
 ## They are not part of the merged near mesh; every building instance gets its own
-## leaves here. A leaf slides sideways (away from the entrance center) while the
-## figure is within [constant RADIUS_M] and closes again afterwards, so the
-## doorway is shut from afar and open when walking in.
+## leaves here. A leaf turns outward ([LeafSwing]) while
+## the figure is within [constant RADIUS_M] and closes again afterwards. It opens only while the
+## room behind it is loaded ([OpenRooms]): a house without rooms stays shut.
 
 ## Leaves are only shown this close (m).
 const SHOW_M := 160.0
@@ -39,6 +39,7 @@ func watched_by(watch: DoorWatch) -> void:
 ## Adds the leaves of model [key] once per transform in [xfs].
 func add_for(key: String, xfs: Array[Transform3D]) -> void:
 	var list: Array = parts(key)
+	var ways := LeafSwing.of(key)
 	for xf: Transform3D in xfs:
 		for part: Dictionary in list:
 			var mi := MeshInstance3D.new()
@@ -52,9 +53,29 @@ func add_for(key: String, xfs: Array[Transform3D]) -> void:
 			add_child(mi)
 			var center: Vector3 = xf * (part["center"] as Vector3)
 			var slide: Vector3 = xf.basis * (part["slide"] as Vector3)
-			_leaves.append(
-				{"node": mi, "base": mi.transform, "center": center, "slide": slide, "open": 0.0}
-			)
+			var leaf := {"node": mi, "base": mi.transform, "center": center, "slide": slide}
+			leaf["open"] = 0.0
+			leaf["xf"] = xf
+			leaf["way"] = ways.get(part["name"], {})
+			leaf["house"] = xf.origin
+			leaf["style"] = part.get("style", "")
+			leaf["gate"] = slide.y > 0.0
+			_leaves.append(leaf)
+	if not OpenRooms.news.changed.is_connected(_look_in):
+		OpenRooms.news.changed.connect(_look_in)
+	_look_in()
+
+
+## Leaves with a loaded room behind them show it instead of a picture.
+func _look_in() -> void:
+	for l: Dictionary in _leaves:
+		var there := OpenRooms.has(l["house"])
+		if l.get("room", false) == there:
+			continue
+		l["room"] = there
+		if l["style"] != "":
+			var mi: MeshInstance3D = l["node"]
+			mi.material_override = DoorLeaf.material(l["style"], l["house"], there)
 
 
 func _process(delta: float) -> void:
@@ -64,7 +85,7 @@ func _process(delta: float) -> void:
 		var c: Vector3 = l["center"]
 		var near := Vector2(focus.x - c.x, focus.z - c.z).length() <= RADIUS_M
 		var open: float = l["open"]
-		var target := 1.0 if near else 0.0
+		var target := 1.0 if near and (l["gate"] or l.get("room", false)) else 0.0
 		idle = idle and not near and is_zero_approx(open)
 		if is_equal_approx(open, target):
 			continue
@@ -72,7 +93,13 @@ func _process(delta: float) -> void:
 		l["open"] = open
 		var mi: MeshInstance3D = l["node"]
 		var base: Transform3D = l["base"]
-		mi.transform = Transform3D(base.basis, base.origin + (l["slide"] as Vector3) * _ease(open))
+		var way: Dictionary = l["way"]
+		if way.is_empty():
+			mi.transform = Transform3D(
+				base.basis, base.origin + (l["slide"] as Vector3) * _ease(open)
+			)
+		else:
+			mi.transform = LeafSwing.pose(base, l["xf"], way, _ease(open))
 
 
 static func _ease(t: float) -> float:

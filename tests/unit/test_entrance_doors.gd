@@ -19,8 +19,13 @@ func test_opens_near_and_closes_again() -> void:
 	RevolvingDoors.focus = leaf["center"]
 	for i: int in 20:
 		doors._process(0.1)
+	assert_true((leaf["node"] as MeshInstance3D).transform.origin == base, "opens without a room")
+	OpenRooms.put(Vector3.ZERO)
+	for i: int in 20:
+		doors._process(0.1)
 	var mi: MeshInstance3D = leaf["node"]
 	assert_true(mi.transform.origin.distance_to(base) > 0.2, "Tür geht nicht auf")
+	OpenRooms.drop(Vector3.ZERO)
 	RevolvingDoors.focus = Vector3(INF, INF, INF)
 	for i: int in 20:
 		doors._process(0.1)
