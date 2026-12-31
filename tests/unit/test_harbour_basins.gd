@@ -232,7 +232,15 @@ func test_neontal_river_is_open_to_the_end() -> void:
 	_neontal()
 	var rivers: Array = WorldGround.load_map(WorldGround.MAP)["rivers"]
 	for p: Array in rivers[0]["points"]:
-		if absf(float(p[0])) > 1100.0 or float(p[0]) > 0.0 or float(p[1]) > 700.0:
+		if absf(float(p[0])) > 1100.0 or float(p[0]) > 0.0 or float(p[1]) > 1450.0:
 			continue
-		var wet := WaterQuery.at(Vector2(p[0], p[1])).depth > 3.4
-		assert_eq(wet, float(p[1]) < 409.0, "river at %s" % [p])
+		assert_true(WaterQuery.at(Vector2(p[0], p[1])).depth > 3.4, "river at %s" % [p])
+
+
+## The cooling canals of the power plant hang on the river: water all the way to the intake.
+func test_neontal_cooling_canals_reach_the_river() -> void:
+	_neontal()
+	for p: Vector2 in [Vector2(-620, 1300), Vector2(-760, 1304), Vector2(-960, 1322)]:
+		assert_true(WaterQuery.at(p).depth > 3.0, "intake at %s" % p)
+	for p: Vector2 in [Vector2(-625, 1341), Vector2(-800, 1350), Vector2(-968, 1366)]:
+		assert_true(WaterQuery.at(p).depth > 2.0, "outlet at %s" % p)

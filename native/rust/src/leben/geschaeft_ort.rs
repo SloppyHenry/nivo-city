@@ -1,5 +1,5 @@
-//! Where the shops of `geschaeft.rs` stand: every kind picks houses whose business sells its
-//! goods (`hausart`), spread over the city; a kind without a fitting model takes another shop or
+//! Where the shops of `geschaeft.rs` stand: every house with a sales room whose business sells
+//! goods (`hausart`) is open (`geschaeft_offen.rs`); a kind without a fitting model takes another shop or
 //! building, so every map (also an uploaded or edited one) has every basic kind; the special
 //! shops (`nur_passend`) need a building of theirs or a free shop room. Vending machines
 //! stand beside the doors of further buildings. Same buildings in any order, same shops.
@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::geschaeft::{ARTEN, AUTOMAT, Art, BAR, CLUB};
+use super::geschaeft_offen::{lieber_leer, oeffnen, weitester};
 use crate::einkauf;
 use crate::hausart;
 use crate::sim::crowd_classify::classify;
@@ -139,26 +140,6 @@ fn theken(i: usize, g: &Gebaeude) -> Vec<Ort> {
     nightlife::tills(&g.modell).into_iter().map(theke).collect()
 }
 
-fn abstand(a: &Gebaeude, b: &Gebaeude) -> f64 {
-    (a.x - b.x).hypot(a.z - b.z)
-}
-
-/// From `kandidaten` (indices into `g`) the one farthest from all `schon`; ties keep the
-/// earlier one. With nothing chosen yet the first one.
-fn weitester(g: &[Gebaeude], kandidaten: &[usize], schon: &[usize]) -> Option<usize> {
-    let mut best: Option<(usize, f64)> = None;
-    for &k in kandidaten {
-        let d = schon
-            .iter()
-            .map(|&s| abstand(&g[k], &g[s]))
-            .fold(f64::INFINITY, f64::min);
-        if best.is_none_or(|(_, bd)| d > bd) {
-            best = Some((k, d));
-        }
-    }
-    best.map(|(k, _)| k)
-}
-
 /// Shops and vending machines for the buildings `g`.
 pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     let da = |i: &usize| g[*i].x.is_finite() && g[*i].z.is_finite();
@@ -241,7 +222,7 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
                     frei[i] && geht(i) && (stufe == 0 || !arten.iter().any(|a| passt(i, a)))
                 })
                 .collect();
-            if let Some(i) = weitester(g, &rest, &alle) {
+            if let Some(i) = weitester(g, &lieber_leer(g, &rest), &alle) {
                 frei[i] = false;
                 eigene.push(i);
                 alle.push(i);
@@ -263,7 +244,7 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
                 .filter(|&i| art.form == "elektro" && flaeche(i) >= SCHAURAUM_M2)
                 .collect();
             let wahl = if weit.is_empty() { &rest } else { &weit };
-            let Some(i) = weitester(g, wahl, &alle) else {
+            let Some(i) = weitester(g, &lieber_leer(g, wahl), &alle) else {
                 break;
             };
             frei[i] = false;
@@ -271,6 +252,7 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
             alle.push(i);
         }
     }
+    oeffnen(g, &reihe, &arten, &mut frei, &mut je_art, &mut alle);
     for (art, eigene) in arten.iter().zip(&je_art) {
         for &i in eigene {
             out.push(ort(&art.id, i, &g[i]));
