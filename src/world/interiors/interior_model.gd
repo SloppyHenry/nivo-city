@@ -56,6 +56,7 @@ var _tubes: Array[Dictionary] = []
 var _halls: Array[Dictionary] = []
 ## Apartment extras (zellen, hoehe_raum_m, lichtrollen, wand_slots).
 var room_meta: Dictionary = {}
+var stairwell: InteriorStairwell = null  ## Only where one floor stands at a time.
 
 
 ## Model from the loaded scene; null without a scene.
@@ -123,6 +124,7 @@ static func from_scene(
 	m._lights = InteriorCellar.thinned(m._lights)
 	m._halls = HallLights.plan(extras, m._lights, m._rooms)
 	root.free()
+	m.stairwell = InteriorStairwell.of(extras, m, m._inner_s, m._shell_s)
 	if not StoreRooms.clear(m.key, [m._inner_s] + m._extra_s) and m.pieces.is_empty():
 		m._furniture = InteriorFurniture.plan(m._rooms, catalog_entry)
 	return m
@@ -161,10 +163,8 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 	if _unsplit:
 		shell_parts = visual
 		visual = []
-	var ceiling_parts: Array[ArrayMesh] = []
-	if not _ceiling_s.is_empty():
-		ceiling_parts.append(InteriorMesh.to_mesh(_ceiling_s))
-	return {
+	var ceiling_parts := [] if _ceiling_s.is_empty() else [InteriorMesh.to_mesh(_ceiling_s)]
+	var data := {
 		"etage": index,
 		"meshes": visual,
 		"huelle": shell_parts,
@@ -176,8 +176,11 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"einrichtung": HouseList.on_floor(pieces, index, floors == 1),
 		"dreiecke": tris,
 		"waende": RoomOccluder.walls(solid, doors),
-		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
 	}
+	if stairwell != null and not with_shell:
+		stairwell.add_to(data, self)
+	data["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+	return data
 
 
 func rooms() -> Array:
@@ -258,10 +261,8 @@ func _read_meta(ex: Dictionary) -> void:
 	_tubes = VenueLights.tubes(ex, _rooms)
 	_read_slots(_json(ex, "licht_slots_json"), float(ex.get("hoehe_raum_m", 2.6)))
 	var raw: Variant = _json(ex, "aufzuege")
-	if raw is Array:
-		for l: Variant in raw:
-			var d := l as Dictionary
-			lifts.append(Vector3(float(d.get("x", 0.0)), 0.0, -float(d.get("y", 0.0))))
+	for d: Dictionary in raw if raw is Array else []:
+		lifts.append(Vector3(float(d.get("x", 0.0)), 0.0, -float(d.get("y", 0.0))))
 
 
 ## Apartments: light slots (Blender x/y, without z = below the ceiling) as warm lamps.
@@ -285,9 +286,7 @@ func _read_slots(slots: Variant, ceiling: float) -> void:
 
 static func _json(ex: Dictionary, field: String) -> Variant:
 	var raw: Variant = ex.get(field, "")
-	if typeof(raw) != TYPE_STRING or (raw as String).is_empty():
-		return raw
-	return JSON.parse_string(raw as String)
+	return JSON.parse_string(raw) if raw is String and not raw.is_empty() else raw
 
 
 ## Position of [node] relative to [root] (without a tree: chain of parents).

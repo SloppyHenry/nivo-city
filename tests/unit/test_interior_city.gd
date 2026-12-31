@@ -183,3 +183,43 @@ func test_a_station_has_all_its_doors() -> void:
 	assert_eq((cat.entry("wachen/bld_klinik")["tueren"] as Array).size(), 4)
 	var side: Vector3 = cat.entry("wachen/bld_rettungswache")["tueren"][0]["richtung"]
 	assert_true(side.is_equal_approx(Vector3.LEFT), "door at the side")
+
+
+## In a house with a lift only one floor stands, but its stairwell is closed all the way up:
+## from the middle of the stairs no line runs into the open, and the floor follows the figure.
+func test_stairwell_is_closed_on_every_floor() -> void:
+	var cat := InteriorCatalog.load_file()
+	for key: String in ["stadtbauten/gruenderzeit", "stadtbauten/altbau_eck", "vergnuegen/karaoke"]:
+		var scene := load(BuildingAssets.path(key)) as PackedScene
+		var m := InteriorModel.from_scene(key, scene, cat.entry(key))
+		assert_true(m.stairwell != null, key)
+		for index: int in [0, 1, m.floors - 1]:
+			var gaps := _open_ways(m, m.floor_data(index, false), index)
+			assert_eq(gaps, 0, "%s Etage %d: Blicke ins Freie" % [key, index])
+		assert_eq(m.stairwell.floor_for(1.0, 0, m.floors), 0)
+		assert_eq(m.stairwell.floor_for(2.4, 0, m.floors), 1)
+		assert_eq(m.stairwell.floor_for(2.4, 1, m.floors), 1)
+		assert_eq(m.stairwell.floor_for(99.0, 1, m.floors), m.floors - 1)
+
+
+## Rays from the stairs up and to the sides that hit nothing of what stands.
+func _open_ways(m: InteriorModel, data: Dictionary, index: int) -> int:
+	var tris := PackedVector3Array()
+	for shape: ConcavePolygonShape3D in data["formen"]:
+		tris.append_array(shape.get_faces())
+	for leaf: Dictionary in m.leaves:
+		if leaf["treppe"]:
+			var mesh: ArrayMesh = leaf["mesh"]
+			for v: Vector3 in mesh.get_faces():
+				tris.append(v + (leaf["pos"] as Vector3))
+	var solid := TriangleMesh.new()
+	solid.create_from_faces(tris)
+	var mid := m.stairwell.ground.get_center()
+	var from := Vector3(mid.x, index * m.floor_height + 2.0, mid.y)
+	var gaps := 0
+	for up: int in 5:
+		for turn: int in 16:
+			var flat := Vector3.RIGHT.rotated(Vector3.UP, turn * TAU / 16.0)
+			var way := (flat + Vector3.UP * (up * 0.7)).normalized()
+			gaps += int(solid.intersect_segment(from, from + way * 100.0).is_empty())
+	return gaps

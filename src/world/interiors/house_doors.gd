@@ -20,6 +20,12 @@ static func open_models() -> Array:
 	return JSON.parse_string(str(ClassDB.class_call_static(HomeRules.NATIVE, &"open_houses")))
 
 
+## Whether houses of [param model_key] are bought whole and never walked into: no room of theirs
+## is loaded, so the door on the street stays shut.
+static func stays_shut(model_key: String) -> bool:
+	return FlatDoors.house_levels(model_key) > 0 and not open_models().has(model_key)
+
+
 ## Registers [param site] if its model is a house; true if its door stays shut.
 func add(
 	site: int, house_id: String, model_key: String, xf: Transform3D, entry: Dictionary

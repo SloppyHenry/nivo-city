@@ -173,7 +173,10 @@ static func _add_leaves(city: Node3D, name: String, key: String, xfs: Array[Tran
 	leaves.name = name
 	city.add_child(leaves)
 	leaves.add_for(key, xfs)
-	leaves.watched_by(DoorWatch.of(city))
+	if HouseDoors.stays_shut(key):  # nothing to look into behind it
+		leaves.set_process(false)
+	else:
+		leaves.watched_by(DoorWatch.of(city))
 
 
 ## Revolving door wings of the stack (only for models that have one).
