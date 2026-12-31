@@ -75,6 +75,13 @@ func add_lake(f: HeightField, seed: Vector2, level: float, cells: PackedInt32Arr
 	_changed()
 
 
+## Harbour basin in the city water; [param cover] as in [member HarbourBasins.list].
+func add_harbour(pts: PackedVector2Array, depth: float, cover: String) -> void:
+	harbours = harbours.copy()
+	harbours.add(pts, depth, cover)
+	_changed()
+
+
 ## Removes the body under or nearest to [param p] within [param reach] m; true if one went.
 func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
 	var hit := find_near(f, p, reach)
@@ -85,6 +92,9 @@ func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
 			works.remove_near(p, reach)
 		"lake":
 			lakes.remove_at(int(hit["index"]))
+		"harbour":
+			harbours = harbours.copy()
+			harbours.list.remove_at(int(hit["index"]))
 		_:
 			rivers.remove_at(int(hit["index"]))
 	_changed()
@@ -102,6 +112,9 @@ func find_near(f: HeightField, p: Vector2, reach: float) -> Dictionary:
 	_index()
 	if _lake_cells.has(ci):
 		return {"sort": "lake", "index": int(_lake_cells[ci]), "name": "See"}
+	var port := harbours.index_at(p)
+	if port >= 0:
+		return {"sort": "harbour", "index": port, "name": "Hafenbecken"}
 	var best := -1
 	var best_d := reach
 	for i: int in rivers.size():

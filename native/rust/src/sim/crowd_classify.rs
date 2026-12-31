@@ -38,8 +38,9 @@ const NO_PLACES: [&str; 6] = [
     "pflanzen",
 ];
 
-/// Fence and wall of the power station, and its ruin: nobody goes there on their way.
-const BARRIERS: [&str; 3] = ["kw_mauer", "kw_zaun", "ruine_"];
+/// Fence and wall of the power station, its ruin and the footbridge of the canal: nobody goes
+/// there on their way.
+const BARRIERS: [&str; 4] = ["kanalbruecke", "kw_mauer", "kw_zaun", "ruine_"];
 
 /// Kind of a model ("group/name" or just the name); `None` for everything else.
 pub fn classify(model: &str) -> Option<Kind> {
@@ -156,6 +157,7 @@ mod tests {
         assert_eq!(classify("kraftwerk/kw_mauer_gerade"), None);
         assert_eq!(classify("kraftwerk/kw_zaun_ecke"), None);
         assert_eq!(classify("ruine/ruine_halle"), None);
+        assert_eq!(classify("hafen/kanalbruecke"), None);
         assert_eq!(classify("kraftwerk/kw_kontrolle"), Some(Kind::Building));
     }
 }
