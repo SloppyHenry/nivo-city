@@ -44,15 +44,12 @@ mod tests {
 
     #[test]
     fn signs_name_what_the_building_is() {
-        let texte = |m: &str| -> Vec<&str> {
-            let s = schilder(m).unwrap();
-            s.texte.iter().map(|t| t.de.as_str()).collect()
-        };
-        assert!(texte("hochhaeuser/hotel_neon").contains(&"Hotel"));
-        assert!(texte("stadtbauten/lagerhalle").contains(&"Lager"));
-        assert!(texte("stadtbauten/halle_werkstatt@3,4").contains(&"Werkstatt"));
-        assert!(texte("hochhaeuser/buero_glas").contains(&"Büro"));
-        assert!(texte("unknown/model").is_empty());
+        let says = |m: &str, motif: &str| schilder(m).unwrap().vorne.iter().any(|v| v == motif);
+        assert!(says("hochhaeuser/hotel_neon", "quer_hotel"));
+        assert!(says("stadtbauten/lagerhalle", "quer_lager"));
+        assert!(says("stadtbauten/halle_werkstatt@3,4", "quer_werkstatt"));
+        assert!(says("hochhaeuser/buero_glas", "quer_buero"));
+        assert!(!says("unknown/model", "quer_buero"));
     }
 
     #[test]
@@ -62,7 +59,10 @@ mod tests {
         ))
         .unwrap();
         let da = |name: &String, kind: &str| {
-            (motive.as_array().unwrap().iter()).any(|m| m["name"] == **name && m["kind"] == kind)
+            let has = |name: String| {
+                (motive.as_array().unwrap().iter()).any(|m| m["name"] == name && m["kind"] == kind)
+            };
+            has(name.clone()) || (has(format!("{name}_de")) && has(format!("{name}_en")))
         };
         let gruppen: HashSet<&str> = (DATEI.sonderbauten.iter())
             .filter_map(|m| m.split('/').next())

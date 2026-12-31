@@ -253,7 +253,10 @@ impl Work<'_> {
     /// What the next sign on a special building shows; nothing twice while there is a choice.
     fn content(&mut self, p: &Pictures, upright: bool) -> Option<Content> {
         let fit = hausart::schilder(&self.model.key)?;
-        let find = |name: &str| p.motifs.iter().position(|m| m.name == name);
+        // Pictures with words come as `<name>_de` and `<name>_en`.
+        let tongue = if p.english { "en" } else { "de" };
+        let at = |name: &str| p.motifs.iter().position(|m| m.name == name);
+        let find = |name: &str| at(name).or_else(|| at(&format!("{name}_{tongue}")));
         let names = if upright { &fit.seitlich } else { &fit.vorne };
         let mut all: Vec<Content> = (names.iter().filter_map(|n| find(n)))
             .map(|m| (m, None))

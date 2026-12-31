@@ -515,16 +515,16 @@
 		"wolkenkratzer/wk_zwilling"
 	],
 	"sonderbau_schilder": {
-		"hotel": {"wo": ["bahnhofsviertel/hotel_komet", "bahnhofsviertel/hotel_luna", "bahnhofsviertel/hotel_orbit", "bahnhofsviertel/motel", "hochhaeuser/hotel_neon"], "texte": [{"de": "Hotel", "en": "Hotel"}, {"de": "Zimmer frei", "en": "Vacancy"}], "vorne": ["quer_herzen"], "seitlich": ["hoch_hotel2", "hoch_zimmer"]},
-		"buero": {"wo": ["hochhaeuser", "wolkenkratzer", "stadtbauten/buero_flach", "stadtbauten/buero_mittel", "hafen/hafenmeisterei"], "texte": [{"de": "Büro", "en": "Office"}, {"de": "Kontor", "en": "Bureau"}], "vorne": ["quer_nachbarn", "quer_offen2"], "seitlich": ["hoch_turm", "hoch_hier_rein"]},
-		"lager": {"wo": ["stadtbauten/lagerhalle", "stadtbauten/halle_kuehl", "hafen/lagerhaus", "hafen/kuehlhaus", "industrie/ladekai", "industrie/lkw_umschlag", "industrie/tanklager", "werkviertel/silos"], "texte": [{"de": "Lager", "en": "Storage"}, {"de": "Spedition", "en": "Freight"}, {"de": "Versand", "en": "Shipping"}], "vorne": ["quer_nachbarn", "quer_offen2"], "seitlich": ["hoch_hier_rein"]},
-		"werkstatt": {"wo": ["stadtbauten/halle_werkstatt", "fahrzeughandel/werkstatt", "hinterhoefe/werkhof"], "texte": [{"de": "Werkstatt", "en": "Workshop"}, {"de": "Reparatur", "en": "Repairs"}], "vorne": ["quer_nachbarn", "quer_offen2"], "seitlich": ["hoch_hier_rein"]},
-		"werk": {"wo": ["industrie", "werkviertel"], "texte": [{"de": "Werk", "en": "Works"}, {"de": "Fabrik", "en": "Factory"}], "vorne": ["quer_nachbarn"], "seitlich": ["hoch_hier_rein"]},
-		"garage": {"wo": ["parken", "stadtbauten/parkhaus"], "texte": [{"de": "Parken", "en": "Parking"}, {"de": "Parkhaus", "en": "Car park"}], "vorne": ["quer_offen2"], "seitlich": ["hoch_hier_rein"]},
-		"kino": {"wo": ["stadtbauten/kino", "freizeit/xxl_kino", "freizeit/autokino"], "texte": [{"de": "Kino", "en": "Cinema"}], "vorne": ["quer_offen2"], "seitlich": ["hoch_hier_rein"]},
-		"buehne": {"wo": ["kulturmeile/theater", "kulturmeile/oper_klein", "vergnuegen/variete"], "texte": [{"de": "Bühne", "en": "Stage"}], "vorne": ["quer_offen2"], "seitlich": ["hoch_musik"]},
-		"kunstschule": {"wo": ["kulturmeile/kunstschule"], "texte": [{"de": "Kunstschule", "en": "Art school"}], "vorne": ["quer_offen2"], "seitlich": ["hoch_kunst"]},
-		"bowling": {"wo": ["vergnuegen/bowling", "freizeit/bowlingcenter"], "texte": [{"de": "Bowling", "en": "Bowling"}], "vorne": ["quer_offen2"], "seitlich": ["hoch_hier_rein"]},
+		"hotel": {"wo": ["bahnhofsviertel/hotel_komet", "bahnhofsviertel/hotel_luna", "bahnhofsviertel/hotel_orbit", "bahnhofsviertel/motel", "hochhaeuser/hotel_neon"], "texte": [], "vorne": ["quer_hotel", "quer_zimmer_frei"], "seitlich": ["hoch_hotel2", "hoch_zimmer"]},
+		"buero": {"wo": ["hochhaeuser", "wolkenkratzer", "stadtbauten/buero_flach", "stadtbauten/buero_mittel", "hafen/hafenmeisterei"], "texte": [], "vorne": ["quer_buero", "quer_kontor"], "seitlich": ["hoch_buero", "hoch_kontor", "hoch_turm"]},
+		"lager": {"wo": ["stadtbauten/lagerhalle", "stadtbauten/halle_kuehl", "hafen/lagerhaus", "hafen/kuehlhaus", "industrie/ladekai", "industrie/lkw_umschlag", "industrie/tanklager", "werkviertel/silos"], "texte": [], "vorne": ["quer_lager", "quer_spedition", "quer_versand"], "seitlich": ["hoch_lager", "hoch_spedition", "hoch_versand"]},
+		"werkstatt": {"wo": ["stadtbauten/halle_werkstatt", "fahrzeughandel/werkstatt", "hinterhoefe/werkhof"], "texte": [], "vorne": ["quer_werkstatt", "quer_reparatur"], "seitlich": ["hoch_werkstatt", "hoch_reparatur"]},
+		"werk": {"wo": ["industrie", "werkviertel"], "texte": [], "vorne": ["quer_werk", "quer_fabrik"], "seitlich": ["hoch_werk", "hoch_fabrik"]},
+		"garage": {"wo": ["parken", "stadtbauten/parkhaus"], "texte": [], "vorne": ["quer_parken", "quer_parkhaus"], "seitlich": ["hoch_parken", "hoch_parkhaus"]},
+		"kino": {"wo": ["stadtbauten/kino", "freizeit/xxl_kino", "freizeit/autokino"], "texte": [], "vorne": ["quer_kino"], "seitlich": ["hoch_kino"]},
+		"buehne": {"wo": ["kulturmeile/theater", "kulturmeile/oper_klein", "vergnuegen/variete"], "texte": [], "vorne": ["quer_buehne"], "seitlich": ["hoch_buehne", "hoch_musik"]},
+		"kunstschule": {"wo": ["kulturmeile/kunstschule"], "texte": [], "vorne": ["quer_kunstschule"], "seitlich": ["hoch_kunst"]},
+		"bowling": {"wo": ["vergnuegen/bowling", "freizeit/bowlingcenter"], "texte": [], "vorne": ["quer_bowling"], "seitlich": ["hoch_bowling"]},
 		"neutral": {"wo": [""], "texte": [], "vorne": ["quer_nachbarn", "quer_herzen", "quer_offen2"], "seitlich": ["hoch_hier_rein", "hoch_katzen"]}
 	},
 	"keine_haeuser": [
