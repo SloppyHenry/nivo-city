@@ -46,11 +46,26 @@ func test_signs_start_at_their_wall() -> void:
 
 
 func test_snow_gives_the_light_back() -> void:
+	StreetLight.enabled = true
 	var mat := StandardMaterial3D.new()
 	StreetLight.put_on(mat, Color.WHITE)
 	var light := mat.next_pass
+	assert_true(light != null, "lit")
 	SnowLayer.put_on(mat)
 	SnowLayer.show_cover(1.0)
 	assert_true(mat.next_pass != light, "snow lies on it")
 	SnowLayer.show_cover(0.0)
 	assert_eq(mat.next_pass, light)
+	StreetLight.enabled = false
+
+
+func test_no_extra_pass_while_the_light_is_off() -> void:
+	var mat := StandardMaterial3D.new()
+	StreetLight.put_on(mat, Color.WHITE)
+	assert_true(mat.next_pass == null, "off")
+	StreetLight.enabled = true
+	StreetLight._hang()
+	assert_eq(mat.next_pass, mat.get_meta(StreetLight.PASS), "on")
+	StreetLight.enabled = false
+	StreetLight._hang()
+	assert_true(mat.next_pass == null, "off again")

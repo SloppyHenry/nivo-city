@@ -9,7 +9,7 @@ func test_every_business_of_a_place_has_a_picture_of_its_room() -> void:
 		for business: String in ShopPictures.choices(model):
 			var named := "%s=%s" % [model, business]
 			var one := ShopPictures._entry(named)
-			assert_eq(one.get("count", 0), StoreRefit.areas(model).size(), named)
+			assert_eq(int(one.get("count", 0)), StoreRefit.areas(model).size(), named)
 			var plan := ShopPictures.fingerprint(named)
 			assert_eq(one.get("plan", ""), plan, named + ": run laden_bild.gd again")
 

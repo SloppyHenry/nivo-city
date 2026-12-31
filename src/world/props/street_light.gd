@@ -26,6 +26,10 @@ static var _signs: Dictionary[int, Dictionary] = {}
 ## The grid belongs to the texture as long as the shaders read it.
 static var _texture: ImageTexture = null
 static var _asked := false
+## Plain materials with a pass of their own; it hangs on them only while the light is on.
+static var _plain: Array[WeakRef] = []
+static var _tidy_at := 256
+static var _lock := Mutex.new()
 
 
 static func set_lamps(places: Array[Transform3D], colors: Array[Color]) -> void:
@@ -84,13 +88,36 @@ static func put_on(mat: BaseMaterial3D, color: Color, strength := GROUND) -> voi
 	light.set_shader_parameter(&"color", color)
 	light.set_shader_parameter(&"strength", strength)
 	mat.set_meta(PASS, light)
-	mat.next_pass = light
+	mat.next_pass = pass_of(mat)
+	_lock.lock()
+	_plain.append(weakref(mat))
+	if _plain.size() > _tidy_at:
+		_plain = _plain.filter(func(ref: WeakRef) -> bool: return ref.get_ref() != null)
+		_tidy_at = maxi(256, _plain.size() * 2)
+	_lock.unlock()
+
+
+## The pass that lights [param mat], null while the light is off: an empty pass would still
+## draw every street a second time.
+static func pass_of(mat: Material) -> Material:
+	return mat.get_meta(PASS, null) if enabled else null
+
+
+## Hangs the passes on the plain materials or takes them off; snow stays where it lies.
+static func _hang() -> void:
+	_lock.lock()
+	for ref: WeakRef in _plain:
+		var mat := ref.get_ref() as Material
+		if mat != null and (mat.next_pass == null or mat.next_pass == mat.get_meta(PASS)):
+			mat.next_pass = pass_of(mat)
+	_lock.unlock()
 
 
 ## Shows either the light in the shaders or the patches.
 static func use(on: bool, tree: SceneTree) -> void:
 	enabled = on
 	tree.set_group(PATCHES, &"visible", not on)
+	_hang()
 	_show()
 
 
