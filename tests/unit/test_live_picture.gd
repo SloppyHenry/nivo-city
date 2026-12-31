@@ -9,6 +9,7 @@ const PIECES: Array[String] = [
 	"kw_notstrom",
 	"kw_kuehlpumpe",
 	"kw_wasserpumpe",
+	"kw_wandtafel",
 ]
 
 
