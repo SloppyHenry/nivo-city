@@ -216,6 +216,9 @@ static func instantiate_piece(teil: String, farbe: String = "standard") -> Node3
 	if farbe != "standard" and not farbe.is_empty():
 		_apply_color(node, teil, farbe)
 	HomeSurfaceLook.weave(node, teil)
+	var hands := ClockHands.of(teil)
+	if hands != null:
+		node.add_child(hands)
 	return HomePieceModel.centred(node, teil)
 
 

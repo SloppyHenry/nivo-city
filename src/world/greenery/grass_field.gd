@@ -96,6 +96,7 @@ func _ready() -> void:
 	var mat := _material()
 	_setup(self, mat, LawnMesh.FAR)
 	_setup(_near, mat, LawnMesh.NEAR)
+	_match_ground(mat)
 	_press.setup(mat, ClassDB.class_call_static(CityGround.NATIVE, &"press_size"))
 	_ready_mesh = true
 
@@ -123,6 +124,18 @@ static func _material() -> ShaderMaterial:
 	mat.set_shader_parameter("reach", RADIUS)
 	mat.set_shader_parameter("dense_reach", DENSE_M)
 	return mat
+
+
+## The colors of the ground, which the blades take on towards the edge of the field.
+static func _match_ground(mat: ShaderMaterial) -> void:
+	var meadow := TerrainGround.MEANS[0] * TerrainGround.TINTS[0]
+	mat.set_shader_parameter("ground_noise", TerrainGround.noise_texture())
+	mat.set_shader_parameter("meadow_mean", meadow)
+	mat.set_shader_parameter("moon_color", NeonPalette.MOON)
+	mat.set_shader_parameter("shade_color", TerrainGround.shade())
+	mat.set_shader_parameter("lawn_color", NeonPalette.TREE_LEAF)
+	mat.set_shader_parameter("meadow_color", NeonPalette.MEADOW)
+	mat.set_shader_parameter("lawn_glow", CityGroundView.LAWN_GLOW)
 
 
 func _process(delta: float) -> void:
@@ -177,6 +190,8 @@ func _show(rows: PackedFloat32Array, center: Vector2) -> void:
 	_ground_y = 0.0 if is_nan(y) else y
 	var middle := Vector3(center.x, _ground_y, center.y)
 	var box := AABB(middle - Vector3.ONE * RADIUS, Vector3.ONE * RADIUS * 2.0)
+	var mat := material_override as ShaderMaterial
+	mat.set_shader_parameter("on_terrain", 1.0 if road.terrain() is HeightField else 0.0)
 	for node: MultiMeshInstance3D in [self, _near]:
 		var part: PackedFloat32Array = ClassDB.class_call_static(
 			CityGround.NATIVE, &"part", rows, center, DENSE_M + RECENTER_M, node == _near

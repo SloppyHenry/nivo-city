@@ -193,3 +193,30 @@ func _upright_area(surf: StreetMesher.Surface) -> float:
 		if StreetClip.is_upright(a, b, c):
 			sum += (b - a).cross(c - a).length() * 0.5
 	return sum
+
+
+## The fronts of the curbs look at the roadway, so they are lit from there.
+func test_fronts_of_curbs_face_the_roadway() -> void:
+	var s := StreetMesher.Surface.new()
+	var lo := [Vector3(507.4741, 7.6474, -549.6175), Vector3(530.5494, 7.5275, -549.3638)]
+	s.add_tri(lo[1], lo[0] + Vector3(0.0, 0.08, 0.0), lo[0])
+	for n: Vector3 in TerrainMesh.normals(s.verts, s.indices):
+		assert_true(n.z < -0.99, "roadway at smaller z, normal %s" % n)
+	var flat := _quad_surface(0, 0, 4, 4)
+	for n: Vector3 in TerrainMesh.normals(flat.verts, flat.indices):
+		assert_eq(n, Vector3.UP)
+
+
+## Where streets overlap, a front loses only what lies on the other roadway.
+func test_a_crossing_roadway_cuts_the_front_of_a_curb() -> void:
+	var s := StreetMesher.Surface.new()
+	s.add_tri(Vector3(0, 0, 0), Vector3(10, 0, 0), Vector3(10, 0.08, 0))
+	s.add_tri(Vector3(0, 0, 0), Vector3(10, 0.08, 0), Vector3(0, 0.08, 0))
+	var road := StreetClip.surface_tris(_quad_surface(4, -5, 7, 5))
+	var beside := StreetClip.surface_tris(_quad_surface(0, 0, 10, 5))
+	for native: bool in [true, false]:
+		StreetClipRust.enabled = native
+		var left := StreetClip.clip_surface(s, road)
+		assert_true(absf(_front(left).z / _front(s).z - 0.7) < 0.001, "3 of 10 m are gone")
+		assert_eq(StreetClip.clip_surface(s, beside).tris, 2, "a front along the edge stays")
+	StreetClipRust.enabled = true

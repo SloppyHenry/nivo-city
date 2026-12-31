@@ -13,6 +13,8 @@ All options, stored in `user://settings.cfg` (`ConfigFile`, sections `display`, 
 | `vsync` | V-Sync | `DISABLED`, `ENABLED`, `ADAPTIVE`, `MAILBOX` | `ENABLED` | `DisplayServer.window_set_vsync_mode()` |
 | `max_fps` | Bildrate begrenzen | `-1` = monitor refresh rate, `30`, `60`, `90`, `120`, `144`, `165`, `240`, `0` = unlimited | `-1` | `Engine.max_fps`. With `-1`: `roundi(DisplayServer.screen_get_refresh_rate())`, fallback 60 |
 | `show_fps` | FPS anzeigen | bool | `false` | Small overlay in the top right (`FpsOverlay`) |
+| `show_speedometer` | Tacho beim Fahren | bool | `true` | Speed display while driving (`Speedometer`) |
+| `speedometer_style` | Tacho-Stil | one of `SpeedoStyles.IDS` | `SpeedoStyles.DEFAULT` | Face of the speed display (`SpeedoFace`) |
 | `hud_style` | HUD-Stil | `NEON`, `GEDAEMPFT`, `SCHLICHT` | `GEDAEMPFT` | Look of the in-game HUD (`HudView`), see `docs/concepts/HUD.md` |
 | `show_route_band` | Navi-Linie auf der Straße | bool | `true` | Navigation route as a glowing line on the road (`MobilView`) |
 | `reduce_flashing` | Blitzlicht reduzieren | bool | `false` | Light shows in clubs swell slowly instead of flashing (`LightShow`); without it they never flash more than three times a second |

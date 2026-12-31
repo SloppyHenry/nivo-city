@@ -469,7 +469,7 @@ source_url  = "https://freesound.org/people/brunoboselli/sounds/871592/"
 license     = "CC0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
 downloaded  = "2026-12-18"
-changes     = "30 s seamless mono loop from 1:08 (3 s crossfade), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
+changes     = "26 s seamless mono loop from 1:08 (ends crossfaded over 4 s), 22.05 kHz, loudness -20 LUFS; Freesound HQ preview"
 usage       = "ambience:traffic"
 credit      = false
 

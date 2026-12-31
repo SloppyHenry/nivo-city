@@ -35,7 +35,8 @@ static func is_flat(f: HeightField, t: Vector2i) -> bool:
 	return true
 
 
-## [vertices, normals, colors, indices, squares to open in [WorldGround] (see [GroundCut])].
+## [vertices, normals, colors, indices, squares to open in [WorldGround] (see [GroundCut]),
+## heights with one more point on every side (for [StreetBed])].
 ## Arrays for tile [t]: [param sub] = 1 coarse (cell centers), otherwise fine with [param ground].
 static func build(f: HeightField, t: Vector2i, sub: int, ground: GroundHeight) -> Array:
 	var n := HeightField.TILE * sub
@@ -92,7 +93,7 @@ static func _arrays(
 			cols[at] = _color(f.soil[ci], h, norms[at])
 			at += 1
 	var open := _squares(kinds, n) if sub > 1 else PackedByteArray()
-	return [verts, norms, cols, indices(n), open]
+	return [verts, norms, cols, indices(n), open, hs]
 
 
 ## Kind of every mesh point: 0 = land, [constant DEEP] = bed of the sea, of map water or of a

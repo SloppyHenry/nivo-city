@@ -236,6 +236,10 @@ func _bilder() -> void:
 		"werk": [gate * Vector3(-30, 30, -60), gate * Vector3(60, 15, 190)],
 		"tuerme": [one * Vector3(50, 4, -110), one * Vector3(55, 35, 0)],
 		"reaktor": [dome * Vector3(-46, 14, -48), dome * Vector3(0, 16, 0)],
+		"schutzbau": [dome * Vector3(-52, 24, -118), dome * Vector3(0, 20, 0)],
+		"schutzbau_mitte": [dome * Vector3(-90, 40, -190), dome * Vector3(0, 20, 0)],
+		"schutzbau_innen": [dome * Vector3(40, 4, -30), dome * Vector3(-20, 28, 10)],
+		"schutzbau_steg": [dome * Vector3(25.4, 14.2, -21), dome * Vector3(-30, 24, 24)],
 		"halle": [hall * Vector3(-30, 26, -44), hall * Vector3(0, 8, 0)],
 		"kontrolle": [gate * Vector3(28, 3, 70), _site("kontrolle") * Vector3(4, 6, 0)],
 		"einlauf": [_site("einlauf") * Vector3(20, 6, -22), _site("einlauf") * Vector3(0, 1, 0)],
@@ -268,13 +272,15 @@ func _zeit() -> void:
 		_stand(Transform3D(Basis(), Vector3(eye.x, 0, eye.z)), Vector3.ZERO)
 		_look(eye, one * Vector3(50, 25, 0))
 		await _wait(5.0)
-		var full := await _frame_ms()
-		var hidden := city.find_children("*ruine*", "Node3D", true, false)
-		for n: Node3D in hidden:
-			n.visible = false
-		await _wait(0.5)
-		var without := await _frame_ms()
-		for n: Node3D in hidden:
-			n.visible = true
-		var line := "  ZEIT %d m mit %.2f ms, ohne Ruine %.2f ms, %d Knoten"
-		print(line % [far, full, without, hidden.size()])
+		for part: String in ["ruine", "schutzbau"]:
+			var hidden := city.find_children("*%s*" % part, "Node3D", true, false)
+			var sums := [0.0, 0.0]
+			for turn: int in 6:
+				for n: Node3D in hidden:
+					n.visible = turn % 2 == 0
+				await _wait(0.5)
+				sums[turn % 2] += await _frame_ms() / 3.0
+			for n: Node3D in hidden:
+				n.visible = true
+			var line := "  ZEIT %d m mit %.2f ms, ohne %s %.2f ms, %d Knoten"
+			print(line % [far, sums[0], part, sums[1], hidden.size()])

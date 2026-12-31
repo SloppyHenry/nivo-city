@@ -155,7 +155,7 @@
 				["kueche_spuele", 5.3, 1.42, 0.013, 0],
 				["geschirrspueler", 6.05, 1.36, 0.013, 0],
 				["lagerregal", 7.4, 1.3, 0.013, 0],
-				["nacht_kreidetafel", 5.6, 1.02, 1.5, 0],
+				["planrahmen", 6.1, 1.03, 1.45, 0, "speisetafel"],
 				["wandbild_solide", 8.75, 1.06, 1.45, 0, "kaffee"],
 				["kuehlschrank_getraenke", 12.0, 1.37, 0.013, 0],
 				["wasserspender", 12.9, 1.3, 0.013, 0],
@@ -422,5 +422,16 @@
 			[-0.017, 4.209, 4.487, 295]
 		],
 		"anker": {"bedienplatz_leitpult_34": [-8.969, 4.0, -4.088], "bedienplatz_notabschaltung": [-9.817, 4.0, -2.926], "bedienplatz_leitpult_0": [0.009, 4.0, -4.306], "bedienplatz_leitpult_68": [-1.369, 4.0, -4.624]}
-	}
+	},
+  "altstadt/haus_mansard": {"etage": 1, "weg": [["bett_einzel", 1, -3.0, 0.375], ["stehlampe_uplight", 1, 1.36, 0.775]], "teile": [["esstisch_rund", -2.85, 0.375, 3.25, 0], ["stuhl_holz", -2.85, -0.425, 3.25, 0], ["stuhl_holz", -2.85, 1.175, 3.25, 180]], "sitze": [[-2.85, -0.425, 3.725, 0], [-2.85, 1.175, 3.725, 180]], "weitere": [{"etage": 2, "weg": [["bett_einzel", 2, -3.0, 0.375], ["stehlampe_uplight", 2, 1.36, 0.775]], "teile": [["esstisch_rund", -2.85, 0.375, 6.25, 0], ["stuhl_holz", -2.85, -0.425, 6.25, 0], ["stuhl_holz", -2.85, 1.175, 6.25, 180]], "sitze": [[-2.85, -0.425, 6.725, 0], [-2.85, 1.175, 6.725, 180]]}, {"etage": 3, "weg": [["bett_einzel", 3, -3.0, 0.375], ["stehlampe_uplight", 3, 1.36, 0.775]], "teile": [["esstisch_rund", -2.85, 0.375, 9.25, 0], ["stuhl_holz", -2.85, -0.425, 9.25, 0], ["stuhl_holz", -2.85, 1.175, 9.25, 180]], "sitze": [[-2.85, -0.425, 9.725, 0], [-2.85, 1.175, 9.725, 180]]}]},
+  "altstadt/haus_hoch": {"weg": [["stehlampe_uplight", 1, 1.36, 1.775], ["stehlampe_uplight", 2, 1.36, 1.775], ["stehlampe_uplight", 3, 1.36, 1.775], ["stehlampe_uplight", 4, 1.36, 1.775], ["stehlampe_uplight", 5, 1.36, 1.775]]},
+  "altstadt/haus_hoch_wohnen": {"weg": [["stehlampe_uplight", 1, 1.36, 1.775], ["stehlampe_uplight", 2, 1.36, 1.775], ["stehlampe_uplight", 3, 1.36, 1.775], ["stehlampe_uplight", 4, 1.36, 1.775], ["stehlampe_uplight", 5, 1.36, 1.775]]},
+  "altstadt/haus_mansard_wohnen": {"weg": [["stehlampe_uplight", 1, 1.36, 0.775], ["stehlampe_uplight", 2, 1.36, 0.775], ["stehlampe_uplight", 3, 1.36, 0.775]], "weitere": [{"etage": 1, "weg": [["bett_einzel", 1, -3.0, 0.375]], "teile": [["esstisch_rund", -2.85, 0.375, 3.25, 0], ["stuhl_holz", -2.85, -0.425, 3.25, 0], ["stuhl_holz", -2.85, 1.175, 3.25, 180]], "sitze": [[-2.85, -0.425, 3.725, 0], [-2.85, 1.175, 3.725, 180]]}, {"etage": 2, "weg": [["bett_einzel", 2, -3.0, 0.375]], "teile": [["esstisch_rund", -2.85, 0.375, 6.25, 0], ["stuhl_holz", -2.85, -0.425, 6.25, 0], ["stuhl_holz", -2.85, 1.175, 6.25, 180]], "sitze": [[-2.85, -0.425, 6.725, 0], [-2.85, 1.175, 6.725, 180]]}, {"etage": 3, "weg": [["bett_einzel", 3, -3.0, 0.375]], "teile": [["esstisch_rund", -2.85, 0.375, 9.25, 0], ["stuhl_holz", -2.85, -0.425, 9.25, 0], ["stuhl_holz", -2.85, 1.175, 9.25, 180]], "sitze": [[-2.85, -0.425, 9.725, 0], [-2.85, 1.175, 9.725, 180]]}]},
+  "chinatown/pagodenhaus": {"weg": [["stehlampe_uplight", 1, 1.36, 1.025], ["stehlampe_uplight", 2, 1.36, 1.025]]},
+  "chinatown/teehaus": {"weg": [["stehlampe_uplight", 1, 0.35, 1.36]]},
+  "koreatown/pc_bang": {"weg": [["stehlampe_uplight", 1, 1.36, 0.65], ["stehlampe_uplight", 2, 1.36, 0.65], ["stehlampe_uplight", 3, 1.36, 0.65]]},
+  "little_italy/trattoria_wohnen": {"weg": [["stehlampe_uplight", 1, 1.36, 0.65], ["stehlampe_uplight", 2, 1.36, 0.65]]},
+  "vergnuegen/cocktailbar": {"weg": [["stehlampe_uplight", 1, 1.235, 0.15], ["stehlampe_uplight", 2, 1.235, 0.15]]},
+  "vergnuegen/karaoke": {"weg": [["stehlampe_uplight", 1, 4.36, -3.1], ["stehlampe_uplight", 2, 4.36, -3.1], ["stehlampe_uplight", 3, 4.36, -3.1], ["stehlampe_uplight", 4, 4.36, -3.1]]},
+  "villen/villa_artdeco": {"weg": [["stehlampe_uplight", 1, 1.36, 1.4], ["stehlampe_uplight", 2, 1.36, 1.4]]}
 }

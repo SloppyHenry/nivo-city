@@ -105,6 +105,16 @@ impl Soup {
         }
     }
 
+    /// A single triangle without all of the convex outlines `holes` (xz).
+    pub fn left_of(tri: [Corner; 3], holes: &[[[f32; 2]; 3]]) -> Self {
+        let mut out = Self {
+            corners: tri.to_vec(),
+            index: vec![0, 1, 2],
+        };
+        holes.iter().for_each(|h| out.cut(h));
+        out
+    }
+
     /// Whether [`cut`](Self::cut) with `hole` may change anything.
     pub fn touches(&self, hole: &[[f32; 2]]) -> bool {
         let b = bounds(hole.iter().copied());

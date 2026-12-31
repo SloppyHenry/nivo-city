@@ -4289,12 +4289,12 @@
 				]
 			},
 			"ruine/ruine_schutzbau": {
-				"height": 50.37,
+				"height": 51.02,
 				"rect": [
-					-28.97,
-					-25.9,
-					58.03,
-					51.8
+					-61.48,
+					-38.2,
+					123.05,
+					76.4
 				]
 			},
 			"ruine/ruine_wachturm": {
