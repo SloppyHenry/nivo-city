@@ -40,6 +40,7 @@ const SIGN_OUT := 0.7
 const SIGN_SIDE := 0.5
 const SIGN_PIXEL := 0.009
 const SIGN_FONT := 32
+const SIGN_SEEN := 60.0
 ## Vending machine body, glowing front and its glow.
 const MACHINE := Vector3(0.9, 1.9, 0.7)
 const FRONT := Vector2(0.62, 1.05)
@@ -77,6 +78,8 @@ static func shop_sign(site: Dictionary, text: String) -> Label3D:
 	label.modulate = SIGN_COLORS.get(str(site["art"]), NeonPalette.WINDOW_WARM)
 	label.shaded = false
 	label.double_sided = true
+	# Hundreds of shops are open: only the signs near by are drawn.
+	label.visibility_range_end = SIGN_SEEN
 	# On the doorstep side, away from a vending machine ([ShopMap]).
 	var side := Vector3(-out.z, 0.0, out.x)
 	var width := float(site.get("breite", ShopMap.DEFAULT_WIDTH))
