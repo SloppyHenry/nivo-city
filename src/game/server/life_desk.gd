@@ -45,6 +45,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 		return MetroDesk.answer(core, msg, player)
 	if WorksDesk.handles(type):
 		return WorksDesk.answer(core, msg, player)
+	if RidesDesk.handles(type):
+		return RidesDesk.answer(core, msg, player)
 	if NightDesk.handles(type):
 		return NightDesk.answer(core, msg, player)
 	if StageDesk.handles(type):

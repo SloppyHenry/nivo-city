@@ -436,6 +436,8 @@
 					"chinatown/paifang",
 					"chinatown/teehaus",
 					"chinatown/wohnhaus_schilder",
+					"fahrgeschaefte/mondrad",
+					"fahrgeschaefte/mondrad_uferplatz",
 					"fahrzeughandel/autohaus",
 					"fahrzeughandel/gebrauchtwagenplatz",
 					"fahrzeughandel/schrottplatz",
@@ -2252,6 +2254,24 @@
 					-5.5,
 					10.0,
 					12.49
+				]
+			},
+			"fahrgeschaefte/mondrad": {
+				"height": 76.94,
+				"rect": [
+					-21.8,
+					-12.8,
+					43.6,
+					29.6
+				]
+			},
+			"fahrgeschaefte/mondrad_uferplatz": {
+				"height": 79.66,
+				"rect": [
+					-21.8,
+					-12.8,
+					43.6,
+					29.6
 				]
 			},
 			"fahrzeughandel/autohaus": {

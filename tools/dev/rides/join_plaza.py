@@ -4,7 +4,8 @@
 python3 tools/dev/rides/join_plaza.py <ride.glb> <plaza.glb> <out.glb>
 
 Both share their origin and axes. The nodes of the plaza are hung below the root of the ride, its
-equal materials become one, and its `extras` are added to those of the ride.
+equal materials become one, and its `extras` are added to those of the ride; its
+outline becomes the footprint of both.
 """
 
 import json
@@ -67,6 +68,9 @@ def join(ride: dict, blob: bytes, plaza: dict, more: bytes) -> bytes:
         top = ride["nodes"][i + start["nodes"]]
         root["children"].append(i + start["nodes"])
         root["extras"] |= {k: v for k, v in top.pop("extras", {}).items() if k not in root["extras"]}
+    outline = json.loads(root["extras"].get("ufer_json", "{}")).get("umriss")
+    if outline:
+        root["extras"]["grundriss_json"] = json.dumps(outline)
     blob += more
     ride["buffers"] = [{"byteLength": len(blob)}]
     return blob

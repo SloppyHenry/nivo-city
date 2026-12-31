@@ -106,7 +106,7 @@ impl RidesNative {
         (self.sites.values_mut()).fold(false, |any, p| p.site.take_changed() | any)
     }
 
-    /// `[{id, rad, stufe, schranken, licht, musik, durchsage, angehalten}]`
+    /// `[{id, rad, stufe, schranken, licht, durchsage, angehalten}]`
     #[func]
     fn view(&self) -> GString {
         let list: Vec<Value> = (self.sites.iter())

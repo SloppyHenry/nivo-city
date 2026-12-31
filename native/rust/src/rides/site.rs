@@ -30,7 +30,6 @@ pub struct Site {
     pub lever: usize,
     pub barriers: bool,
     pub light: u8,
-    pub music: bool,
     talk: f64,
     /// Seconds the desk still has the say, and whether it wants the wheel to stand.
     hand: f64,
@@ -50,7 +49,6 @@ impl Site {
             lever,
             barriers: true,
             light: 0,
-            music: true,
             talk: 0.0,
             hand: 0.0,
             held: false,
@@ -199,7 +197,6 @@ impl Site {
             }
             "schranke" => self.barriers = !self.barriers,
             "licht" => self.light = (self.light + 1) % LIGHTS,
-            "musik" => self.music = !self.music,
             "durchsage" => self.talk = TALK_S,
             _ => return UNKNOWN,
         }
@@ -216,7 +213,7 @@ impl Site {
     pub fn view(&self) -> Value {
         json!({
             "rad": self.wheel, "stufe": self.lever, "schranken": self.barriers,
-            "licht": self.light, "musik": self.music, "durchsage": self.talk > 0.0,
+            "licht": self.light, "durchsage": self.talk > 0.0,
             "angehalten": self.held,
         })
     }

@@ -1,0 +1,25 @@
+extends RefCounted
+## A small map with the big wheel and one with its plaza, only for trying them out.
+
+const DIR := "user://karten_e2e/riesenrad_probe"
+const G := "fahrgeschaefte/"
+## [model, x, z, rot]
+const PLACED: Array[Array] = [
+	["mondrad", 330.0, 250.0, 0.0],
+	["mondrad_uferplatz", 330.0, 450.0, 90.0],
+]
+
+
+## Writes the map and makes it the active one; without [param rides] it stays empty.
+static func use(rides := true) -> void:
+	var map := MapTemplates.create(&"hauptachsen", 2, 1, "Riesenrad")
+	MapStore.save_map(map, DIR)
+	var path := DIR.path_join(MapData.FILE)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var list: Array = data["gebaeude"]["gesetzt"]
+	for e: Array in PLACED if rides else []:
+		list.append({"key": G + str(e[0]), "x": e[1], "z": e[2], "rot": e[3]})
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
+	MapSource.active_dir = DIR

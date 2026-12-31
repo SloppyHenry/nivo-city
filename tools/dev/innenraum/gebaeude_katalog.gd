@@ -43,6 +43,9 @@ const FURNISH := {
 	"vergnuegen/cocktailbar": "lokal",
 }
 
+## Field of the models of rides ([RideModel]).
+const RIDE := "fahrgeschaeft_json"
+
 
 func _initialize() -> void:
 	var lines: PackedStringArray = []
@@ -111,7 +114,7 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 
 
 static func _art(ex: Dictionary) -> String:
-	if _is_works(ex) or ex.has("dienst"):  # fire brigade, police, hospital
+	if _is_works(ex) or ex.has("dienst") or ex.has(RIDE):  # fire brigade, police, hospital
 		return "dienst"
 	var use := str(ex.get("nutzung", "wohnen"))
 	if ex.has("nachtleben_json") or use in ["cafe", "diner", "imbiss"]:
@@ -221,9 +224,11 @@ static func _door(x: float, z: float) -> Dictionary:
 ## Doors of a model with an exact outline and a full list of its rooms, without those that
 ## lead onto a terrace above the entrance or into no room. The lowest ones come first.
 static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
+	var any := GlbMeta.extras(root_node).has(RIDE)  # its rooms are only reached from outside
 	var doors := BuildingEntrances.read(root_node).filter(
 		func(e: Dictionary) -> bool:
-			return str(e["art"]) == BuildingEntrances.DOOR and _leads_in(root_node, e)
+			var counts := any or str(e["art"]) == BuildingEntrances.DOOR
+			return counts and _leads_in(root_node, e)
 	)
 	doors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	if DRIVES.has(str(GlbMeta.extras(root_node).get("prop", ""))):

@@ -237,6 +237,7 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	if key.begins_with("strasse/"):
 		FurnitureMeshFix.apply(root, key.get_file())
 	HarbourModels.pose(key, root)
+	RideModel.strip(key, root)
 	var letters := ShopLettering.take(root, key, lang)
 	var out := BuildingMeshCache.new()
 	out.meshes = BuildingNearMeshes.new()

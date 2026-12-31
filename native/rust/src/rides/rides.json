@@ -16,7 +16,6 @@
 			{"name": "stopp", "at": [7.78, 5.16, 7.76]},
 			{"name": "sicherung", "at": [8.06, 5.16, 7.19]},
 			{"name": "schranke", "at": [8.2, 5.16, 7.3]},
-			{"name": "musik", "at": [8.3, 5.16, 7.08]},
 			{"name": "licht", "at": [8.55, 5.16, 6.9]},
 			{"name": "durchsage", "at": [8.98, 5.16, 6.82]}
 		]
@@ -38,7 +37,6 @@
 			{"name": "stopp", "at": [7.78, 5.16, 7.76]},
 			{"name": "sicherung", "at": [8.06, 5.16, 7.19]},
 			{"name": "schranke", "at": [8.2, 5.16, 7.3]},
-			{"name": "musik", "at": [8.3, 5.16, 7.08]},
 			{"name": "licht", "at": [8.55, 5.16, 6.9]},
 			{"name": "durchsage", "at": [8.98, 5.16, 6.82]}
 		]

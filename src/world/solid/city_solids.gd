@@ -45,6 +45,7 @@ static func jobs(
 	use.append(func() -> void: ParkingWorld.attach(life, placed))
 	use.append(func() -> void: WorksGates.attach(life, placed))
 	use.append(func() -> void: WorksMachines.attach(life, placed))
+	use.append(func() -> void: Rides.attach(life, placed))
 	return [fill, use]
 
 

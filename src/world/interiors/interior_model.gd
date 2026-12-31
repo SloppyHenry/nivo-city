@@ -67,7 +67,7 @@ static func from_scene(
 	var m := InteriorModel.new()
 	m.key = model_key
 	m.entry = catalog_entry
-	var root := scene.instantiate() as Node3D
+	var root := RideModel.standing(model_key, scene)
 	ShopLettering.take(root, model_key, SettingsOptions.DEFAULT_LANGUAGE)  # any: all letters go
 	if read.is_empty():
 		read = InteriorBake.read_for(root, model_key)
