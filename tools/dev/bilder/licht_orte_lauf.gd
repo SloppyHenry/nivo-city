@@ -2,7 +2,7 @@ extends "res://tools/dev/npc/nacht_haeuser_lauf.gd"
 ## Sequence for [code]licht_orte.gd[/code]. Arguments: `tag=vorher` (start of the file names),
 ## `nur=tuerme,markt` (only these places), `wetter=klar,regen,schnee`, `innen=0` (no rooms),
 ## `auto=0` (no pictures with the own car), `licht=0.35,1` (own headlight at these energies),
-## `abstand=8` (own car to the wall, m).
+## `abstand=8` (own car to the wall, m), `orte=res://…json` (another list of places).
 
 const OUT := "res://.tmp/shots/licht/"
 const PLACES_FILE := "res://tools/dev/bilder/licht_orte.json"
@@ -24,6 +24,7 @@ var _args := {
 	"auto": "1",
 	"licht": "",
 	"abstand": "8",
+	"orte": PLACES_FILE,
 }
 var _scene: Node3D
 
@@ -66,7 +67,7 @@ func _tour(tag: String) -> void:
 
 func _places() -> Array:
 	var only := str(_args["nur"]).split(",", false)
-	var all: Array = JSON.parse_string(FileAccess.get_file_as_string(PLACES_FILE))
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string(str(_args["orte"])))
 	return all.filter(func(p: Dictionary) -> bool: return only.is_empty() or p["name"] in only)
 
 

@@ -18,7 +18,8 @@ static var _material: ShaderMaterial
 
 ## Returns [mesh] as a single surface; unchanged if a material doesn't fit
 ## (texture, foreign type) or only one surface exists. Clear glass
-## ([method PropModels.is_clear_glass]) and tiled pictures ([SurfaceRelief]) stay surfaces of their own.
+## ([method PropModels.is_clear_glass]), video screens ([BroadwayScreens])
+## and tiled pictures ([SurfaceRelief]) stay surfaces of their own.
 ## With [param tiled] the plain surface brings the tiles of its walls in the UVs ([FacadeTiles]),
 ## with [param rooms] ([ShopRooms]) one looks through their panes at street level into a shop,
 ## with [param guests] into a bar or restaurant.
@@ -38,7 +39,8 @@ static func merge(
 	var own: Array[int] = []
 	for i: int in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i)
-		if PropModels.is_clear_glass(mat) or SurfaceRelief.is_tiled(mat):
+		var screen := mat != null and BroadwayScreens.is_animated(mat.resource_name)
+		if screen or PropModels.is_clear_glass(mat) or SurfaceRelief.is_tiled(mat):
 			own.append(i)
 			continue
 		var std := mat as StandardMaterial3D

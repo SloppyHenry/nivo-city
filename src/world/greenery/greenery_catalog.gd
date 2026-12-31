@@ -64,6 +64,7 @@ const TABS: Dictionary = {
 		"strasse/gully",
 		"strasse/kanaldeckel_dampf",
 	],
+	"Bildschirme": ["bildschirme"],
 	"Zäune & Garten":
 	[
 		"props/gitterzaun_",
@@ -117,6 +118,8 @@ static func _expand(entry: String) -> Array[String]:
 	var out: Array[String] = []
 	var group := entry.get_slice("/", 0)
 	var start := entry if entry.contains("/") else entry + "/"
+	if entry == ScreenBoards.GROUP.trim_suffix("/"):
+		return ScreenBoards.all_keys()
 	var dir := MODELS_DIR + group
 	if not DirAccess.dir_exists_absolute(dir):
 		return out
@@ -132,4 +135,8 @@ static func _expand(entry: String) -> Array[String]:
 
 ## Anzeigename: "baeume/strassenbaum" -> "Strassenbaum".
 static func label_of(key: String) -> String:
+	if ScreenBoards.is_board(key):
+		return (
+			"%s %s" % [ModelForms.name_of(ModelForms.form_of(key)), ModelForms.version_label(key)]
+		)
 	return key.get_slice("/", 1).replace("_", " ").capitalize()

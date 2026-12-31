@@ -7,7 +7,7 @@ extends SceneTree
 const OUT_DIR := "res://assets/textures/greenery_thumbs/"
 const SIZE := 96
 ## Groups with a front (kiosk, bus stop, bench …), which faces -Z: seen and lit from there.
-const WITH_FRONT: Array[String] = ["park", "plaetze", "strasse"]
+const WITH_FRONT: Array[String] = ["park", "plaetze", "strasse", "bildschirme"]
 
 var _view: SubViewport
 var _cam: Camera3D
@@ -78,6 +78,9 @@ func _shoot(key: String) -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _assets.call(&"near_mesh", key)
 	_holder.add_child(mesh)
+	(load("res://src/world/city/broadway/screen_boards.gd") as GDScript).call(
+		&"dress", key, mesh.mesh
+	)
 	var box := mesh.mesh.get_aabb()
 	var center := box.get_center()
 	var dist := box.size.length() * 1.9

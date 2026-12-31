@@ -135,6 +135,8 @@ PACKAGE_GROUPS = {
     "neonpixel-ubahn-zugaenge-v3": "ubahn",
     "neonpixel-ubahn-tunnel-v3": "ubahn",
     "neonpixel-ubahnzug-v3": "ubahn",
+    "nivocity-ubahn-saeule": "ubahn",
+    "nivocity-bildschirme": "bildschirme",
     # Car parks, garages and the truck yard, drivable (docs/concepts/PARKING.md)
     "nivocity-parken": "parken",
     "nivocity-props-park": "props",
