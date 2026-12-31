@@ -46,7 +46,7 @@ func snap(
 ) -> Dictionary:
 	var rect := BuildingAssets.rect(key)
 	var taken := cells.footprints_near(pos, 60.0)
-	var near := bands_near(pos, 120.0, wait)
+	var near := BuildingSnap.under(key, bands_near(pos, 120.0, wait))
 	if free_mode:
 		var at := BuildingSnap.snap_to_grid(pos)
 		var poly := BuildingSnap.footprint(at, turn, rect)
@@ -145,7 +145,7 @@ func swap(p: GlbPlacement, key: String) -> bool:
 	var poly := BuildingSnap.footprint(o, rot, rect)
 	var taken := cells.footprints_near(o, 60.0)
 	taken.erase(p.footprint)
-	if not BuildingSnap.is_free(poly, bands_near(o, 120.0, true), taken):
+	if not BuildingSnap.is_free(poly, BuildingSnap.under(key, bands_near(o, 120.0, true)), taken):
 		return false
 	var entry := BuildingOverrides.entry_at(p, key)
 	return commit(

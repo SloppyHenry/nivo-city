@@ -38,6 +38,11 @@ static func has_home(key: String) -> bool:
 	return ClassDB.class_exists(NATIVE) and ClassDB.class_call_static(NATIVE, &"has_home", key)
 
 
+## Whether [param key] may stand on or across a pedestrian zone (gate, garland, market row).
+static func spans_lane(key: String) -> bool:
+	return ClassDB.class_exists(NATIVE) and ClassDB.class_call_static(NATIVE, &"spans_lane", key)
+
+
 static func is_shop(key: String) -> bool:
 	return of(key) == SHOP
 

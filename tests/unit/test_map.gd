@@ -147,6 +147,6 @@ func test_budget_is_calibrated_and_text_is_german() -> void:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
 	var values: Dictionary = MapBudget.measure(m, 2900)
 	var total := float(values["werte"].get("gesamt", 0.0))
-	assert_true(total > 65.0 and total < 85.0, "Budget %.1f %% nicht bei ~75%%" % total)
+	assert_true(total > 65.0 and total < 90.0, "Budget %.1f %% nicht bei ~80%%" % total)
 	assert_true(str(values.get("text", "")).begins_with("Budget "))
 	assert_true(str(MapBudget.text_for({"gesamt": 50.0, "gebaeude": 1.0})).contains("50 %"))

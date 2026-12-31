@@ -15,6 +15,8 @@ const SLOPE: f32 = 2.5;
 
 pub struct Spots {
     pub bands: Vec<(P, P, f32, f32)>,
+    /// The bands without pedestrian zones, for gates and market rows.
+    pub open: Vec<(P, P, f32, f32)>,
     pub houses: Vec<(String, [P; 4])>,
     pub water: Water,
     pub bounds: [f32; 4],
@@ -31,6 +33,7 @@ impl Spots {
         };
         Spots {
             bands: check::bands(map),
+            open: check::bands_off_lanes(map),
             houses: check::house_polys(map),
             water,
             bounds: map.bounds(),
@@ -41,14 +44,17 @@ impl Spots {
     /// `upto` (all of them: `usize::MAX`).
     pub fn issues(&self, map: &Map, i: usize, upto: usize) -> Vec<String> {
         let mut out = Vec::new();
-        let Some((_, poly)) = self.houses.get(i) else {
+        let Some((key, poly)) = self.houses.get(i) else {
             return out;
         };
         let near = |half: &dyn Fn(f32, f32) -> f32| {
             let hit = |(a, b, band, road): &(P, P, f32, f32)| {
                 geo::poly_near_seg(poly, *a, *b, half(*band, *road) - 0.2)
             };
-            self.bands.iter().any(hit)
+            let over = catalog::get().spans_lane(key);
+            (if over { &self.open } else { &self.bands })
+                .iter()
+                .any(hit)
         };
         if near(&|_, road| road) {
             out.push("stands on the roadway".into());

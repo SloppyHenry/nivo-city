@@ -96,6 +96,7 @@ static func _classes() -> Array:
 					"max_grade": StreetGrades.MAX_GRADE[i],
 					"min_radius": StreetRules.MIN_CURVE_RADIUS[i],
 					"round": TerrainFollow.round_of(i),
+					"on_foot": i == StreetGraph.Class.PEDESTRIAN,
 				}
 			)
 		)
@@ -141,6 +142,7 @@ static func _buildings() -> Dictionary:
 		"home": CityCatalog.HOME,
 		"cities": cities,
 		"by_hand": NightlifeModels.AREAS.duplicate(true),
+		"over_lanes": models.keys().filter(HouseKind.spans_lane),
 		"models": models,
 	}
 

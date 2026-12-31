@@ -55,6 +55,12 @@ impl HouseKindNative {
         hat_wohnfassung(&model.to_string())
     }
 
+    /// Whether `model` may stand on or across a pedestrian zone.
+    #[func]
+    fn spans_lane(model: GString) -> bool {
+        super::ueber_gassen(&model.to_string())
+    }
+
     /// Longest text above the door (x) and on the upright sign (y) in characters.
     #[func]
     fn limits() -> Vector2i {

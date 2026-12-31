@@ -120,11 +120,20 @@ pub fn house_polys(map: &Map) -> Vec<(String, [P; 4])> {
 
 /// Street bands at ground level: centre line pieces, half width with sidewalk, roadway half.
 pub fn bands(map: &Map) -> Vec<(P, P, f32, f32)> {
+    bands_where(map, |_| true)
+}
+
+/// Like [`bands`] without the pedestrian zones, for models that may stand on them.
+pub fn bands_off_lanes(map: &Map) -> Vec<(P, P, f32, f32)> {
+    bands_where(map, |s| !catalog::get().on_foot(s))
+}
+
+fn bands_where(map: &Map, wanted: impl Fn(&Value) -> bool) -> Vec<(P, P, f32, f32)> {
     let cat = catalog::get();
     let nodes = node_index(map);
     let mut out = Vec::new();
     for s in map.list("segmente") {
-        if s.get("bauart").is_some() {
+        if s.get("bauart").is_some() || !wanted(s) {
             continue;
         }
         let (half, road) = (cat.band_half(s), cat.width_of(s) * 0.5);
@@ -138,7 +147,7 @@ pub fn bands(map: &Map) -> Vec<(P, P, f32, f32)> {
 fn houses(map: &Map) -> Vec<Finding> {
     let cat = catalog::get();
     let polys = house_polys(map);
-    let bands = bands(map);
+    let (all, open) = (bands(map), bands_off_lanes(map));
     let mut out = Vec::new();
     for (i, (key, poly)) in polys.iter().enumerate() {
         let c = centre(poly);
@@ -150,6 +159,7 @@ fn houses(map: &Map) -> Vec<Finding> {
                 c,
             ));
         }
+        let bands = if cat.spans_lane(key) { &open } else { &all };
         let on = |inset: f32, road_only: bool| {
             bands.iter().any(|(a, b, band, road)| {
                 let half = if road_only { *road } else { *band };
