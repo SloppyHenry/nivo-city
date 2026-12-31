@@ -29,25 +29,39 @@ func test_board_stands_on_the_roof_of_the_house_below() -> void:
 	assert_almost_eq((boards[0].transform.basis * Vector3.FORWARD).x, -1.0, 0.001)
 
 
-## The map of Neontal: every board has a house, stands on its roof and moved nothing.
+## The map of Neontal uses the video boards of the editor instead: each one hangs on the wall or
+## stands on the roof of a house that isn't a home.
 func test_boards_of_neontal() -> void:
-	var plan := CityPlan.load_or_plan(CityBuildings.PLAN)
 	var map := MapSource.map_for(CityBuildings.PLAN)
-	var wanted := map.props.filter(
-		func(e: Dictionary) -> bool: return e["typ"] == RoofBillboards.PROP
+	assert_false(
+		map.props.any(func(e: Dictionary) -> bool: return e["typ"] == RoofBillboards.PROP),
+		"the editor doesn't know these"
 	)
-	var boards := RoofBillboards.of_map(CityBuildings.PLAN, plan.placements)
-	assert_eq(boards.size(), wanted.size())
-	assert_true(boards.size() >= 2, "two boards at the opera square")
-	for p: GlbPlacement in plan.placements + plan.kit:
-		var model := p.group + "/" + p.model
-		assert_false(model.begins_with(RoofBillboards.MODELS), "no boards in the simulation")
-	for board: GlbPlacement in boards:
-		var o := board.transform.origin
-		var house := RoofBillboards.house_at(plan.placements, Vector2(o.x, o.z))
-		assert_true(house != null)
-		for side: float in [-0.5, 0.5]:
-			var width := BuildingAssets.aabb(board.group + "/" + board.model).size.x
-			var end := board.transform * Vector3(width * side * 0.98, 0.0, 0.0)
-			var below := RoofBillboards.house_at(plan.placements, Vector2(end.x, end.z))
-			assert_true(below == house, "%s stands over its edge" % board.model)
+	var houses := CityPlan.load_or_plan(CityBuildings.PLAN).placements
+	var boards := map.greenery_objects.filter(
+		func(o: Dictionary) -> bool: return ScreenBoards.is_board(str(o["key"]))
+	)
+	assert_true(boards.size() > 200, "%d boards" % boards.size())
+	for o: Dictionary in boards:
+		var house := _house_at(houses, Vector2(float(o["x"]), float(o["z"])))
+		assert_true(house != null, "%s at %s, %s has a house" % [o["key"], o["x"], o["z"]])
+		assert_true(ScreenBoards.motif_of(str(o["key"])) != "", str(o["key"]))
+		if house != null:
+			var top := BuildingAssets.aabb(house.group + "/" + house.model).end.y
+			assert_true(float(o["y"]) < house.transform.origin.y + top + 0.5, str(o["key"]))
+			assert_true(
+				HouseKind.of(house.group + "/" + house.model) != HouseKind.HOME, house.model
+			)
+
+
+## The highest house whose outline, a meter wider, holds [param at].
+func _house_at(houses: Array[GlbPlacement], at: Vector2) -> GlbPlacement:
+	var best: GlbPlacement = null
+	var top := -INF
+	for h: GlbPlacement in houses:
+		for wide: PackedVector2Array in Geometry2D.offset_polygon(h.footprint, 1.0):
+			var high := h.transform.origin.y + BuildingAssets.aabb(h.group + "/" + h.model).end.y
+			if high > top and Geometry2D.is_point_in_polygon(at, wide):
+				best = h
+				top = high
+	return best

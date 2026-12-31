@@ -44,7 +44,7 @@ pub fn specs() -> Vec<Value> {
         ),
         spec(
             "plants_place",
-            "Place single plants or decoration objects (catalog plants).",
+            "Place single plants or decoration objects (catalog plants). Video boards bildschirme/<form>_<motif> hang on house walls (y = lower edge, front along -z of rot) or stand on roofs (dach_*); no advertising on homes.",
             json!({"map": p_map(), "plants": {"type": "array", "items": {"type": "object", "properties": {
                 "key": p_str("Model key."), "x": p_num("x"), "z": p_num("z"), "rot": p_num("Degrees."), "y": p_num("Height above ground for signs on walls (props/parkschild_wand, props/spursignal_...); default 0."), "scale": p_num("Default 1.")},
                 "required": ["key", "x", "z"]}}}),
