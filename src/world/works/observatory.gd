@@ -30,6 +30,10 @@ const INSIDE: PackedStringArray = [
 ]
 ## Glowing lines and letters on the front; they go with the switch of the porch.
 const SIGNS: PackedStringArray = ["neon_ring", "neon_sternbild", "schild"]
+## All that shows from outside.
+const OUTSIDE: PackedStringArray = [
+	"kuppel", "kuppeltor_l", "kuppeltor_r", "neon_ring", "neon_sternbild", "schild"
+]
 ## Seen from further away instead of the dome.
 const FAR := "kuppel_weit"
 const SCREENS: PackedStringArray = ["mond", "saturn", "nebel", "komet"]

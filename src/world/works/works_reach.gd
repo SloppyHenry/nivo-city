@@ -2,6 +2,11 @@ class_name WorksReach
 extends RefCounted
 ## Which of the machines of the works somebody means with the use key.
 
+## Somebody who looks this straight at a button or at the `auge` of a machine means it, and not the
+## seat in front of it (radians).
+const MEANT := 0.16
+const CLOSE := 0.05
+
 
 ## The machine of [param near] whose desk somebody at [param at] can reach ([param limit]: metres
 ## aside and up), null without one. Of buttons that lie side by side (`zeigen`) the one nearest to
@@ -30,6 +35,19 @@ static func pick(
 			aside = off
 			button = m
 	return button if button != null and closest <= best else out
+
+
+## Metres to [param m], for whoever shares the use key with it; next to nothing while [param cam]
+## looks at it.
+static func distance(m: WorksMachines.Machine, cam: Camera3D, at: Vector3) -> float:
+	var way := m.desk() - at
+	var far := Vector2(way.x, way.z).length()
+	var eye := m.desk()
+	if m.plan.has("auge"):
+		eye = m.place * WorksState.vec(m.plan["auge"])
+	elif not bool(m.plan.get("zeigen", false)):
+		return far
+	return minf(far, CLOSE) if cam != null and off_view(cam, eye) < MEANT else far
 
 
 ## Angle between the view of [param cam] and [param at]; 0 without a camera.

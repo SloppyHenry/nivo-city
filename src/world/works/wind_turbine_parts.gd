@@ -2,7 +2,8 @@ class_name WindTurbineParts
 extends RefCounted
 ## Pieces a [WindTurbine] is put together from: meshes of the model, the solid hull, the sound.
 
-static var _whole: ArrayMesh = null
+## Model -> its finished mesh.
+static var _whole: Dictionary[String, ArrayMesh] = {}
 
 
 ## Part [param part] of the model, shown between [param from] and [param to] metres; parts of
@@ -22,28 +23,38 @@ static func mesh(
 	return mi
 
 
-## The house model [param key] in one piece for previews: a turbine with its nacelle and rotor, all
-## others as they are.
+## The house model [param key] in one piece for previews: a turbine with its nacelle and rotor, the
+## observatory with its dome, all others as they are.
 static func whole(key: String) -> Mesh:
 	var near := BuildingAssets.near_mesh(key)
-	if key != WindTurbine.KEY or near == null:
+	var parts := Observatory.OUTSIDE if key == Observatory.KEY else WindTurbine.FAR
+	if near == null or key not in [WindTurbine.KEY, Observatory.KEY]:
 		return near
-	if _whole != null:
-		return _whole
+	if _whole.has(key):
+		return _whole[key]
 	var out := near.duplicate() as ArrayMesh
-	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate()
-	for part: String in WindTurbine.FAR:
-		var at := WindTurbine.HUB if part.begins_with("rotor") else Vector3.ZERO
+	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
+	for part: String in parts:
 		for n: Node in root.find_children("*_" + part, "MeshInstance3D", true, false):
-			var from := (n as MeshInstance3D).mesh
-			for i: int in from.get_surface_count():
-				var st := SurfaceTool.new()
-				st.append_from(from, i, Transform3D(Basis.IDENTITY, at))
-				st.set_material(from.surface_get_material(i))
-				st.commit(out)
+			_append(out, n as MeshInstance3D, _middle(root, n as Node3D, part))
 	root.free()
-	_whole = out
+	_whole[key] = out
 	return out
+
+
+## Where [param part] stands: those of a turbine have no place of their own in the model.
+static func _middle(root: Node3D, node: Node3D, part: String) -> Vector3:
+	if part in WindTurbine.FAR:
+		return WindTurbine.HUB if part.begins_with("rotor") else Vector3.ZERO
+	return InteriorModel._local_pos(root, node)
+
+
+static func _append(out: ArrayMesh, from: MeshInstance3D, at: Vector3) -> void:
+	for i: int in from.mesh.get_surface_count():
+		var st := SurfaceTool.new()
+		st.append_from(from.mesh, i, Transform3D(Basis.IDENTITY, at))
+		st.set_material(from.mesh.surface_get_material(i))
+		st.commit(out)
 
 
 ## The invisible hull of the nacelle: floors, walls, machines and the railing on the roof.

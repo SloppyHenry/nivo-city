@@ -104,8 +104,7 @@ func _physics_process(delta: float) -> void:
 	var here := modes.avatar.global_position
 	_at = machines.at_desk(here, REACH, MAX_DY)
 	if _at != null:
-		var way := _at.desk() - here
-		_far = Vector2(way.x, way.z).length()
+		_far = WorksReach.distance(_at, machines.get_viewport().get_camera_3d(), here)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -166,6 +166,7 @@
 	"wahrzeichen/museum": {"ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":-1.37,"z":-23.88}]},
 	"wahrzeichen/oper": {"ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"tiefe":4.5,"x":-0.12,"z":-25.88}]},
 	"wahrzeichen/rathaus": {"ganz":false,"tueren":[{"name":"eingang","richtung":[0,-1],"x":-0.5,"z":-21.13}]},
+	"wahrzeichen/sternwarte": {"ganz":true,"hof":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-8.5}]},
 	"werkviertel/fabrik_shed": {"ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":-13.0,"z":-11.5}]},
 	"wolkenkratzer/wk_antenne": {"erzeugt":true,"etagen":50,"rect":[-13.85,-13.85,13.85,13.85],"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-13.85}]},
 	"wolkenkratzer/wk_glas": {"erzeugt":true,"etagen":78,"rect":[-13.85,-13.85,13.85,13.85],"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-13.85}]},
