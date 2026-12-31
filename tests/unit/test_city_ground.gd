@@ -78,3 +78,16 @@ func test_ground_survives_the_plan_cache() -> void:
 		assert_true(back != null and back.rings == g.rings and back.bases == g.bases, name)
 		assert_true(back.paved == g.paved and back.strips == g.strips, name)
 	assert_true(CityGround.decode({"rings": []}) == null, "unvollständig")
+
+
+## What the map editor painted over a block counts from the start, not only after a change.
+func test_painted_districts_pave_the_loaded_city() -> void:
+	if not ClassDB.class_exists(CityGround.NATIVE):
+		return
+	var g: CityGround = TestFree._city("").plan.ground
+	var painted := MapSource.districts(MapSource.LEGACY_PLAN)
+	assert_true(painted.size() >= 4, "Chinatown is painted as old town")
+	for d: Dictionary in painted:
+		for i: int in g.rings.size():
+			if Geometry2D.is_point_in_polygon(Vector2(float(d["x"]), float(d["z"])), g.rings[i]):
+				assert_eq(g.bases[i], CityGround.Kind.SLABS, "%s at %s" % [d["name"], d["x"]])

@@ -17,15 +17,18 @@ enum Class {
 	FOREST,
 	HIGHWAY,
 	RAMP,
-	STAIRS
+	STAIRS,
+	PEDESTRIAN
 }
 
-## Total roadway width per class (from the template's table). HIGHWAY:
-## 2 × 2 lanes of 3.75 m, 2 m median, 3.5 m hard shoulder each.
-## RAMP: on/off ramp, 2 lanes without sidewalk.
-const ROAD_WIDTH: Array[float] = [16.0, 22.0, 9.0, 8.0, 6.0, 4.5, 3.0, 3.5, 2.0, 24.0, 8.0, 3.0]
-## Gehwegbreite je Seite je Klasse.
-const SIDEWALK_WIDTH: Array[float] = [8.0, 5.0, 3.0, 3.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+## Roadway width per class, then sidewalk width per side. HIGHWAY: 2 × 2 lanes of 3.75 m, 2 m
+## median, 3.5 m hard shoulders; PEDESTRIAN: as wide as GRID, paved, no cars.
+const ROAD_WIDTH: Array[float] = [
+	16.0, 22.0, 9.0, 8.0, 6.0, 4.5, 3.0, 3.5, 2.0, 24.0, 8.0, 3.0, 8.0
+]
+const SIDEWALK_WIDTH: Array[float] = [
+	8.0, 5.0, 3.0, 3.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0
+]
 ## Maximum grade per class, table in [StreetGrades].
 const MAX_GRADE: Array[float] = StreetGrades.MAX_GRADE
 
@@ -33,8 +36,8 @@ const MAX_GRADE: Array[float] = StreetGrades.MAX_GRADE
 const CAR_CLASSES: Array[int] = [
 	Class.MAIN, Class.BOULEVARD, Class.COLLECTOR, Class.GRID, Class.HIGHWAY, Class.RAMP
 ]
-## Im Graphen: Autoklassen plus Gassen (gebaut, Blockgrenze; Autos ab E10).
-const GRAPH_CLASSES: Array[int] = [0, 1, 2, 3, 9, 10, Class.LANE]
+## In the graph: car classes plus alleys and pedestrian zones (built, edge of a block).
+const GRAPH_CLASSES: Array[int] = [0, 1, 2, 3, 9, 10, Class.LANE, Class.PEDESTRIAN]
 
 ## Tolerance for node merging in meters.
 const NODE_MERGE_M: float = 1.0
@@ -43,11 +46,9 @@ const NODE_MERGE_M: float = 1.0
 ## One edge: nodes [a] and [b], class [cls], polyline including ends.
 class Edge:
 	extends RefCounted
-	## Erster Knoten-Index.
+	## Node indices of both ends.
 	var a: int = -1
-	## Zweiter Knoten-Index.
 	var b: int = -1
-	## Class from [enum Class].
 	var cls: int = Class.GRID
 	## Points as Vector3; first/last are the node positions.
 	var points: Array[Vector3] = []
@@ -55,7 +56,6 @@ class Edge:
 
 ## Node positions (Vector3); all edge arms of a node share its y.
 var nodes: Array[Vector3] = []
-## Kanten.
 var edges: Array[Edge] = []
 ## Klassen je Knoten (sortiert, eindeutig).
 var node_classes: Array[PackedInt32Array] = []

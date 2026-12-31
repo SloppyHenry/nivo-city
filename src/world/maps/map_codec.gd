@@ -14,7 +14,7 @@ static func to_dict(m: MapData) -> Dictionary:
 		"kern_halb": m.half_extent,
 		"startwert": float(m.start_seed),
 		"spieler_start": m.player_start,
-		"max_steigung": m.max_grade,
+		"max_steigung": m.max_grade.slice(0, StreetGrades.STORED),
 		"knoten": m.nodes,
 		"segmente": m.segments,
 		"gebiete": m.areas,

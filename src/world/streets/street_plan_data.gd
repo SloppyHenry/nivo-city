@@ -113,6 +113,7 @@ const CLASS_NAMES: Dictionary = {
 	"HIGHWAY": StreetGraph.Class.HIGHWAY,
 	"RAMP": StreetGraph.Class.RAMP,
 	"STAIRS": StreetGraph.Class.STAIRS,
+	"PEDESTRIAN": StreetGraph.Class.PEDESTRIAN,
 }
 
 

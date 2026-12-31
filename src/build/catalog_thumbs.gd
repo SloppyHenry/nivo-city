@@ -169,6 +169,12 @@ static func _draw_road_thumb(img: Image, cls: String) -> void:
 			_rect(img, 14, 0, 3, 64, NeonPalette.NEON_CYAN)
 			_rect(img, 47, 0, 3, 64, NeonPalette.NEON_CYAN)
 			_dashes(img, 31, NeonPalette.NEON_YELLOW)
+		"PEDESTRIAN":
+			_rect(img, 12, 0, 40, 64, NeonPalette.SIDEWALK)
+			for y: int in range(0, 64, 8):
+				_rect(img, 19, y, 26, 1, NeonPalette.ASPHALT)
+			_dots_side(img, 17, NeonPalette.LAMP_WARM, 3)
+			_dots_side(img, 47, NeonPalette.LAMP_WARM, 3)
 		"LANE":
 			_rect(img, 12, 0, 40, 64, NeonPalette.SIDEWALK)
 			_rect(img, 22, 0, 20, 64, NeonPalette.ASPHALT)

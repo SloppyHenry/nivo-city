@@ -265,7 +265,7 @@ static func _class_suffix(cls: int) -> Array[String]:
 			return ["zubringer", " Ramp"]
 		StreetGraph.Class.MAIN, StreetGraph.Class.BOULEVARD:
 			return ["allee", " Avenue"]
-		StreetGraph.Class.LANE:
+		StreetGraph.Class.LANE, StreetGraph.Class.PEDESTRIAN:
 			return ["gasse", " Lane"]
 		StreetGraph.Class.FOOTPATH, StreetGraph.Class.GRAVEL, StreetGraph.Class.FOREST:
 			return ["weg", " Path"]

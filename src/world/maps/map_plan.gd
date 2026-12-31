@@ -13,7 +13,7 @@ static func to_plan(map: MapData, ground: GroundHeight) -> StreetPlanData:
 	var plan := StreetPlanData.new()
 	plan.half_extent = map.half_extent
 	if not map.max_grade.is_empty():
-		plan.max_grade = map.max_grade.duplicate()
+		plan.max_grade = StreetGrades.filled(map.max_grade)
 	var pos := {}
 	for n: Dictionary in map.nodes:
 		pos[int(n["id"])] = Vector3(float(n["x"]), float(n["y"]), float(n["z"]))

@@ -115,7 +115,7 @@ static func _junction_signs(
 				name_spec.position = cp + Vector3.UP * lift
 				name_spec.facing = c[2] as Vector3
 				out.append(name_spec)
-		if rng.randf() > JUNCTION_SIGN_CHANCE:
+		if rng.randf() > JUNCTION_SIGN_CHANCE or e.cls == StreetGraph.Class.PEDESTRIAN:
 			continue
 		var f: Array = StreetSpans.frame_at(e, end[1], (end[2] as float) * lat)
 		var p: Vector3 = f[0]

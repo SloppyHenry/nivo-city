@@ -16,7 +16,7 @@ const STREETS: Array[Dictionary] = [
 		"edge_px": 1.6
 	},
 	{
-		"classes": [C.LANE],
+		"classes": [C.LANE, C.PEDESTRIAN],
 		"half": 2.25,
 		"px": 1.0,
 		"color": MapPalette.LANE,

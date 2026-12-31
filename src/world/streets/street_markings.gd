@@ -128,6 +128,8 @@ static func _lines(
 		StreetGraph.Class.HIGHWAY:
 			_highway(out, e, s0, s1)
 			return
+		StreetGraph.Class.PEDESTRIAN:
+			return
 		_:
 			_dashed(out.white, e.points, 0.0, ls0, ls1)
 	if e.cls == StreetGraph.Class.MAIN or e.cls == StreetGraph.Class.BOULEVARD:

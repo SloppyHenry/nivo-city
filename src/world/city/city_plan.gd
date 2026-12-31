@@ -78,7 +78,8 @@ static func plan_fresh(plan_path: String) -> CityPlan:
 	out.kit = WaterDry.drop_wet(out.kit, WaterDry.field_of(plan_path))  # plants, furniture
 	out.kit = Forecourts.keep_off(out.kit, b)
 	out.fences = CityBuildings.plan_fences(plan_path, b)
-	out.ground = CityGround.plan(basis.graph, basis.plan, basis.blocks(), b)
+	var painted := MapSource.districts(plan_path)
+	out.ground = CityGround.plan(basis.graph, basis.plan, basis.blocks(), b, painted)
 	# last: both versions have the same outline
 	HouseStand.of(basis.plan, HouseStand.field_of(plan_path)).settle_all(b)
 	PlanBasis.finish()

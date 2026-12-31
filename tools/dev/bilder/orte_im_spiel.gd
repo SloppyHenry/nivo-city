@@ -32,6 +32,9 @@ func _run() -> void:
 	var build: Node = current_scene.get_node("BuildMode")
 	while not build.get("roads").get("store").call("is_ready"):
 		await process_frame
+	# As `WorldLoader` does: a map with terrain draws its streets last of all.
+	while not build.get("roads").call("is_settled") or build.get("terrain").call("is_busy"):
+		await process_frame
 	await _frames(90)
 	build.get("visuals").get("overlay").set("visible", false)
 	_cam.fov = 60.0
