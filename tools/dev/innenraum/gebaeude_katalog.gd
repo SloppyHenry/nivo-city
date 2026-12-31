@@ -122,7 +122,7 @@ static func _art(ex: Dictionary) -> String:
 
 
 static func _is_works(ex: Dictionary) -> bool:
-	return str(ex.get("gebiet", "")) == "Kraftwerk"
+	return str(ex.get("gebiet", "")) in ["Kraftwerk", "Windkraft"]
 
 
 func _doors(key: String, root_node: Node3D, shell: Mesh) -> Array:

@@ -38,6 +38,8 @@ var _t_fine := 0
 var _snapshot: HeightField
 var _cut := GroundCut.new()
 var _sea := SeaView.new()
+## Keeps the terrain below the streets.
+var bed := StreetBed.new()
 
 
 func _ready() -> void:
@@ -118,8 +120,10 @@ func process() -> void:
 		_showing = 0
 	if _showing >= 0:
 		_show_fine(INF if WorldLoadScreen.is_active() else SHOW_MS)
-	elif _task < 0 and _prep < 0 and not hold and not _pending.is_empty():
-		_start_fine()
+	elif _task < 0 and _prep < 0 and not hold:
+		mark_fine(bed.outdated(SHOW_MS))
+		if not _pending.is_empty():
+			_start_fine()
 
 
 func is_busy() -> bool:
@@ -128,6 +132,7 @@ func is_busy() -> bool:
 		or _prep >= 0
 		or _showing >= 0
 		or not _pending.is_empty()
+		or not (hold or bed.is_settled())
 		or (_kit != null and _kit.is_busy())
 	)
 
@@ -215,8 +220,10 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 			tile_count = _tiles.size()
 		_cut.set_tile(t, PackedByteArray())
 		DrawnGround.set_tile(field, t, PackedVector3Array())
+		bed.forget(t)
 		_sea.set_tile(field, t)
 		return
+	arrays[0] = bed.lower(field, t, arrays)
 	DrawnGround.set_tile(field, t, arrays[0])
 	arrays = TerrainCityWater.apply(field, arrays)
 	var a: Array = []

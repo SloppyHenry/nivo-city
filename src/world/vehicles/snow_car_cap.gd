@@ -12,8 +12,11 @@ const REST := 0.12
 ## Seconds to blow off from full and to settle back to full.
 const BLOW_S := 6.0
 const SETTLE_S := 120.0
+## Smallest change of [member keep] worth a new shader value.
+const STEP := 0.002
 
 var keep := REST
+var _shown := -1.0
 var _last := Vector3.INF
 var _parked := false
 
@@ -137,7 +140,8 @@ func _process(delta: float) -> void:
 	_last = at
 	var target := REST if speed > MOVING else 1.0
 	var rate := 1.0 / (BLOW_S if target < keep else SETTLE_S)
-	var k := move_toward(keep, target, rate * delta)
-	if absf(k - keep) > 0.002:
-		keep = k
+	keep = move_toward(keep, target, rate * delta)
+	# Settling moves far less than a step per frame: compare with the value on screen.
+	if absf(keep - _shown) > STEP or (keep == target and _shown != keep):
+		_shown = keep
 		set_instance_shader_parameter(&"snow_keep", keep)

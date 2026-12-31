@@ -36,3 +36,35 @@ func _check_poles() -> void:
 	for stick: MultiMeshInstance3D in lamps.get_node("Poles/PoleSticks0").get_children():
 		assert_eq(stick.visibility_range_begin, 0.0, "Stab ohne Lücke zwischen nah und fern")
 	lamps.free()
+
+
+## The drawn sidewalk rises and runs higher or lower than the foot of the pole: a light spot laid
+## level at the pole is cut off or hidden there.
+func test_light_spots_lie_on_the_drawn_sidewalk() -> void:
+	for up: float in [-0.3, 0.0, 0.5]:
+		var walk := StreetMesher.Surface.new()
+		var at := func(x: float, z: float) -> Vector3: return Vector3(x, 3.0 + up + 0.1 * z, z)
+		walk.add_quad(at.call(1, 1), at.call(20, 1), at.call(20, 30), at.call(1, 30))
+		var road := RoadHeight.new()
+		road.use_surfaces({"Gehweg": walk})
+		var into := LampSpots.place(road, Vector3(10, 4.5, 15), Vector3.LEFT).affine_inverse()
+		for way: float in [-6.0, 0.0, 6.0]:
+			var y: float = (into * (at.call(8, 15 + way) as Vector3)).y
+			assert_true(absf(y + LampSpots.CLEAR) < 0.01, "sidewalk %.2f m from the spot" % y)
+		var beside := Vector3(90, 4.5, 15)
+		assert_eq(LampSpots.place(road, beside, Vector3.LEFT), LampSpots.level(beside))
+
+
+## Every cell of the grid for the vehicle shaders names the lamps that reach into it.
+func test_the_lamp_grid_names_the_lamps_around_a_place() -> void:
+	var places: Array[Transform3D] = [
+		Transform3D(Basis.IDENTITY, Vector3(6, 2, 6)),
+		Transform3D(Basis.IDENTITY, Vector3(40, 3, 6))
+	]
+	var colors: Array[Color] = [Color.RED, Color.BLUE]
+	var out := LampLight.cells(places, colors, Vector2.ZERO, Vector2i(5, 1))
+	var step := LampLight.PER_CELL * LampLight.PARTS
+	assert_eq(out.slice(0, 4), PackedFloat32Array([6, 2, 6, 0xFF0000]), "lamp in its own cell")
+	assert_eq(out.slice(step, step + 3), PackedFloat32Array([6, 2, 6]), "it reaches the next one")
+	assert_eq(out.slice(step + 4, step + 8), PackedFloat32Array([0, 0, 0, 0]), "nothing else there")
+	assert_eq(out.slice(3 * step, 3 * step + 4), PackedFloat32Array([40, 3, 6, 0x0000FF]))

@@ -23,6 +23,9 @@ const AGAIN_S: Array[float] = [2.0, 8.0, 25.0]
 ## Height of the camera above the map centre and depth range in m.
 const LIFT := 300.0
 const FAR := 600.0
+## A room's roof sits this far (m) above its ceiling in the map: drops and flakes may sink
+## into a roof and a rain streak is 0.7 m long, so they would hang below the ceiling.
+const ROOM_LIFT := 0.9
 ## Render layer of the depth pass quad and the extra roofs (only this camera sees it).
 const PASS_LAYER := 20
 ## Render layer of everything that moves (all cameras but this one see it).
@@ -58,9 +61,11 @@ static func cover_room(room: Node3D, model: InteriorModel, key: String) -> void:
 		var lid := BoxMesh.new()
 		lid.size = Vector3(model.bounds.size.x, 0.1, model.bounds.size.z)
 		roof.mesh = lid
-		roof.position = model.bounds.get_center() + Vector3.UP * model.bounds.size.y * 0.5
+		var top := model.bounds.size.y * 0.5 + ROOM_LIFT
+		roof.position = model.bounds.get_center() + Vector3.UP * top
 	else:
 		roof.mesh = BuildingAssets.far_mesh(key)
+		roof.position = Vector3.UP * ROOM_LIFT
 	roof.layers = 1 << (PASS_LAYER - 1)
 	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	room.add_child(roof)

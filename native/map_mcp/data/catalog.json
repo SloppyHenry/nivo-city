@@ -807,12 +807,12 @@
 				]
 			},
 			"arbeit/windkraftanlage": {
-				"height": 85.5,
+				"height": 77.9,
 				"rect": [
-					-19.5,
-					-4.87,
-					39.0,
-					9.75
+					-3.95,
+					-3.95,
+					7.9,
+					7.9
 				]
 			},
 			"bahnhofsviertel/hotel_komet": {
@@ -4299,12 +4299,12 @@
 				]
 			},
 			"ruine/ruine_schutzbau": {
-				"height": 50.37,
+				"height": 51.02,
 				"rect": [
-					-28.97,
-					-25.9,
-					58.03,
-					51.8
+					-61.48,
+					-38.2,
+					123.05,
+					76.4
 				]
 			},
 			"ruine/ruine_wachturm": {
