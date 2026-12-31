@@ -93,3 +93,17 @@ func test_the_light_switches_know_their_rooms() -> void:
 		if device.begins_with("schalter_"):
 			var room := Observatory.room_at(WorksState.vec(plan["at"]))
 			assert_eq(room, device.trim_prefix("schalter_"))
+
+
+## The bench stands below a window: looked at, the window has the use key and not the bench.
+func test_a_window_looked_at_comes_before_the_seat_below_it() -> void:
+	var cam := Camera3D.new()
+	Engine.get_main_loop().root.add_child(cam)
+	cam.position = Vector3(0, 1.6, 0)
+	var m := WorksMachines.Machine.new()
+	m.key = KEY
+	m.plan = {"at": [0, 0, 0], "auge": [0, 1.6, -2]}
+	assert_true(WorksReach.distance(m, cam, Vector3(0.3, 0, 0)) < -NightUse.MAX_SLACK)
+	cam.rotation.y = PI / 2.0
+	assert_almost_eq(WorksReach.distance(m, cam, Vector3(0.3, 0, 0)), 0.3, 0.01)
+	cam.free()

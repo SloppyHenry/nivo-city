@@ -1,7 +1,7 @@
 extends "res://tools/dev/kraftwerk/kraftwerk_lauf.gd"
 ## Sequence for [code]observatory_probe.gd[/code].
 
-const PARTS: Array[String] = ["weg", "geraete", "bilder", "zeit"]
+const PARTS: Array[String] = ["weg", "geraete", "spieler", "bilder", "zeit"]
 const KEY := Observatory.KEY
 const PICTURES := "res://.tmp/shots/sternwarte/"
 ## Way through the house: goal, and the height to be at when there (m).
@@ -162,6 +162,51 @@ func _geraete() -> void:
 		if device.begins_with("taste_"):
 			await _wait(16.0 if device.contains("ziel") else 3.5)
 	print("  Kuppel %d, Spalt %d, Ziel %d" % [_goal("kuppel"), _goal("spalt"), _goal("ziel")])
+
+
+## Which buttons one can mean with the player's own camera, behind the figure and through its eyes.
+func _spieler() -> void:
+	await _arrive(_xf, KEY)
+	var view := _modes.avatar.camera
+	for desk: String in DESKS:
+		_stand(_xf, DESKS[desk] + Vector3(0, 0.05, 0))
+		await _wait(1.0)
+		view.make_current()
+		for eyes: bool in [false, true]:
+			_modes.avatar.set_first_person(eyes)
+			await _wait(0.6)
+			var seen := await _sweep(view, desk)
+			for plan: Dictionary in WorksState.plans(KEY):
+				var device := str(plan["name"])
+				if device.begins_with(desk):
+					var way := "Augen" if eyes else "Rücken"
+					_check(
+						seen.has(device), "%s (%s): %d Blicke" % [device, way, seen.get(device, 0)]
+					)
+		_modes.avatar.set_first_person(false)
+	_cam.make_current()
+
+
+## Turns the view over the desk; button -> number of views that mean it and win the use key.
+func _sweep(view: OrbitCamera, desk: String) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	var middle := Vector3.ZERO
+	var count := 0
+	for plan: Dictionary in WorksState.plans(KEY):
+		if str(plan["name"]).begins_with(desk):
+			middle += _xf * WorksState.vec(plan["at"])
+			count += 1
+	var way := middle / count - _modes.avatar.global_position
+	var ahead := atan2(way.x, way.z)
+	for i: int in 31:
+		for k: int in 11:
+			view.yaw = ahead + deg_to_rad(-60.0 + 4.0 * i)
+			view.pitch = deg_to_rad(-55.0 + 5.0 * k)
+			await _wait(0.13)
+			var m := _works.get("_at") as WorksMachines.Machine
+			if m != null and not _works.verb().is_empty():
+				out[m.label()] = out.get(m.label(), 0) + 1
+	return out
 
 
 func _work_all(names: Array[String]) -> void:

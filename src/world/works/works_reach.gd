@@ -5,7 +5,8 @@ extends RefCounted
 ## Somebody who looks this straight at a button or at the `auge` of a machine means it, and not the
 ## seat in front of it (radians).
 const MEANT := 0.16
-const CLOSE := 0.05
+## Metres such a machine counts as: nearer than any seat, whose cushion is taken off its distance.
+const CLOSE := -0.7
 
 
 ## The machine of [param near] whose desk somebody at [param at] can reach ([param limit]: metres
@@ -37,7 +38,7 @@ static func pick(
 	return button if button != null and closest <= best else out
 
 
-## Metres to [param m], for whoever shares the use key with it; next to nothing while [param cam]
+## Metres to [param m], for whoever shares the use key with it; less than any seat while [param cam]
 ## looks at it.
 static func distance(m: WorksMachines.Machine, cam: Camera3D, at: Vector3) -> float:
 	var way := m.desk() - at
