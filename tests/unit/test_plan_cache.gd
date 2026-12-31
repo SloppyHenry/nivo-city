@@ -110,3 +110,13 @@ func _tower() -> String:
 		if key.begins_with("wolkenkratzer/"):
 			return key.get_file()
 	return ""
+
+
+## Card 380: two branches with the same version must not share a plan.
+func test_key_changes_with_the_code() -> void:
+	var stamp := PlanCache.code_stamp()
+	assert_false(stamp.is_empty(), "run from the project: the code counts")
+	var before := PlanCache.key_for("res://resources/world/plan.json")
+	PlanCache._stamp = "other code"
+	assert_true(PlanCache.key_for("res://resources/world/plan.json") != before)
+	PlanCache._stamp = stamp

@@ -182,16 +182,16 @@ func ceiling_node() -> Node3D:
 	return _ceiling_node
 
 
-## Is world point [world_pos] inside the interior's footprint (with a 0.3 m inward margin)
-## and past any recessed entrance porch?
+## Is [world_pos] in the interior's footprint (0.3 m inward margin), past any entrance porch?
 func contains(world_pos: Vector3) -> bool:
 	if model == null or at_entrance(world_pos):
-		return false
+		return WindTurbine.carries(world_pos)
 	var p := to_local(world_pos)
 	if bool(model.entry.get("hof", false)) and InteriorRooms.outdoors(model.rooms(), p):
 		return false
 	var b := model.inside.grow(-0.3)
-	return p.x > b.position.x and p.x < b.end.x and p.z > b.position.z and p.z < b.end.z
+	var flat := p.x > b.position.x and p.x < b.end.x and p.z > b.position.z and p.z < b.end.z
+	return flat or WindTurbine.carries(world_pos)
 
 
 ## The figure is at [param world_pos] now: the nearest lights go on. Whether it is inside.

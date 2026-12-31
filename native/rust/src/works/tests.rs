@@ -206,3 +206,36 @@ fn the_desk_opens_the_nearest_gate_for_a_while() {
     }
     assert_eq!(up(&w), "[0]");
 }
+
+#[test]
+fn a_wind_turbine_turns_for_everyone_and_its_levers_turn_with_the_nacelle() {
+    let raw: std::collections::BTreeMap<String, Layout> =
+        serde_json::from_str(include_str!("works.json")).unwrap();
+    let place = Place {
+        o: [100.0, 0.0, 100.0],
+        x: [1.0, 0.0, 0.0],
+        z: [0.0, 0.0, 1.0],
+    };
+    let mut w = Works::default();
+    w.weather(0.5, 0.0);
+    let model = raw["arbeit/windkraftanlage"].clone();
+    w.place(vec![("w".into(), model, place)]);
+    for _ in 0..600 {
+        w.step(0.1, &[], &[]);
+    }
+    let rotor =
+        |w: &Works| -> Vec<f64> { serde_json::from_value(w.view()[0]["wind"].clone()).unwrap() };
+    let r = rotor(&w);
+    assert!(r[1] > 1.0, "{r:?}");
+    let (sin, cos) = r[2].sin_cos();
+    let desk = |x: f64, z: f64| [100.0 + x * cos + z * sin, 78.25, 100.0 - x * sin + z * cos];
+    assert!(!w.work("w", "bremse", desk(-0.95, -4.1)).is_empty());
+    assert_eq!(w.work("w", "bremse", desk(0.95, 1.6)), "");
+    for _ in 0..80 {
+        w.step(0.1, &[], &[]);
+    }
+    assert_eq!(rotor(&w)[1], 0.0);
+    w.take_changed();
+    w.step(8.1, &[], &[]);
+    assert!(w.take_changed(), "news from time to time");
+}

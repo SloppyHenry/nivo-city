@@ -5,7 +5,8 @@ extends RefCounted
 ## tunnel), "half" (half clear width of the tube), "top" (hill height), "width" (road
 ## width), "hill" (hill above the road), "style" (beton/naturstein), "model" (GLB or ""),
 ## "depth" (portal depth: the tube starts there), "open_half" (half opening), "poly", "s",
-## "out"}. With a model ([TunnelPortalModel]) the portal is a scene instance
+## "out", "room" (length up to the middle of the tunnel)}.
+## With a model ([TunnelPortalModel]) the portal is a scene instance
 ## ([TunnelPortals]), otherwise procedural ([TunnelPortalMesh]); the terrain opens there
 ## ([TerrainView.set_portals]).
 
@@ -54,7 +55,9 @@ static func of_line(r: StreetPlanData.Poly, ground: GroundHeight) -> Array:
 		for k: int in 2:
 			var s := float(run[k])
 			if s > 0.01 and s < total - 0.01:
-				out.append(_mouth(r, ground, s, k == 0))
+				var mouth := _mouth(r, ground, s, k == 0)
+				mouth["room"] = (float(run[1]) - float(run[0])) / 2.0
+				out.append(mouth)
 	return out
 
 

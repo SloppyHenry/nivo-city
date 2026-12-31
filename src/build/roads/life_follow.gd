@@ -73,6 +73,12 @@ func places_changed(cells: HouseCells) -> void:
 	_cells_ms = Time.get_ticks_msec()
 
 
+## Moving parts of works (booms, rotors) come and go with their house at once.
+func houses_shown(placed: Array[GlbPlacement]) -> void:
+	WorksGates.attach(_life, placed)
+	WorksMachines.attach(_life, placed)
+
+
 ## Prepares the street graph in the background (started after every finished change).
 func prepare_graph() -> void:
 	if _graph_task >= 0:

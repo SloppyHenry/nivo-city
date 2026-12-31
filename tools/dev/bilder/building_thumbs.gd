@@ -92,7 +92,9 @@ func _shoot(key: String, path := "", from := Vector3(0.75, 0.6, -1.0)) -> void:
 	for c: Node in _holder.get_children():
 		c.free()
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = BuildingAssets.near_mesh(key)
+	mesh.mesh = (load("res://src/world/works/wind_turbine_parts.gd") as GDScript).call(
+		&"whole", key
+	)
 	mesh.rotation_degrees.y = float(TURNED.get(key, 0.0))
 	_holder.add_child(mesh)
 	_shut_gates(key)

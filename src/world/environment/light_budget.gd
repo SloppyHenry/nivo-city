@@ -18,6 +18,8 @@ const LIGHT_RANGE: float = 13.0
 const LIGHT_ENERGY: float = 0.45
 ## The light of a lamp thins out slowly, so it reaches the street without a hot spot.
 const LIGHT_FALLOFF: float = 0.75
+## The thin volumetric mist (Ultra) needs a stronger share of each lamp to show its glow.
+const LIGHT_FOG_ENERGY: float = 6.0
 ## Neon signs: energy, and the range that takes in the wall around them and the sidewalk.
 const SIGN_ENERGY: float = 0.5
 const SIGN_RANGE: float = 7.0
@@ -133,6 +135,7 @@ func _rebuild_pool() -> void:
 		light.omni_range = LIGHT_RANGE
 		light.omni_attenuation = LIGHT_FALLOFF
 		light.light_energy = LIGHT_ENERGY
+		light.light_volumetric_fog_energy = LIGHT_FOG_ENERGY
 		light.shadow_bias = 0.08
 		add_child(light)
 		_pool.append(light)

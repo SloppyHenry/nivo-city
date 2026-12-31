@@ -44,6 +44,7 @@ func setup(
 	resettle.setup(map, editor, sync, history)
 	sync.changed.connect(roads.places_changed.bind(cells))
 	sync.applied.connect(func() -> void: CityNeon.refresh_shops(scene, city.placements))
+	sync.applied.connect(func() -> void: roads.life.houses_shown(city.placements))
 	actions.setup(map, history, cells, sync, editor)
 	preview.name = "HousePreview"
 	preview.cells = cells

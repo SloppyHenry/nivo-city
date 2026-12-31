@@ -91,6 +91,15 @@ static func forget() -> void:
 			_waiting.erase(id)
 
 
+## Waits for the running tasks and drops everything. Before the engine shuts down: a task still
+## building while it does takes the process with it.
+static func finish_all() -> void:
+	for id: int in _tasks:
+		WorkerThreadPool.wait_for_task_completion(int(_tasks[id]))
+	_tasks.clear()
+	forget()
+
+
 ## Calls [param done] with the cap mesh of [param mesh] (null if it has no
 ## snowy faces; callers check). The caps are built on a worker thread, so loading does not
 ## wait for them; they appear a moment later. Cached per mesh.
@@ -137,6 +146,8 @@ static func _start(mesh: Mesh, id: int, mode: int) -> void:
 
 
 static func _loaded(mesh: Mesh, id: int, mode: int, stored: Variant) -> void:
+	if not _tasks.has(id):
+		return  # dropped by finish_all
 	if stored is Array:
 		_finish(id, stored as Array, mode)
 		return

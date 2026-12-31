@@ -47,8 +47,10 @@ func _convert(car: PlayerCar) -> void:
 			mi.set_surface_override_material(s, mat)
 			_materials.append(mat)
 			var vinyl := src.next_pass as ShaderMaterial
-			if vinyl != null:  # its dents must follow the paint below
+			# The dented surface has its own light of the lamps.
+			if vinyl != null and not LampLight.is_pass(vinyl):  # its dents must follow the paint below
 				mat.next_pass = vinyl.duplicate() as ShaderMaterial
+				mat.next_pass.next_pass = null
 				_place(mat.next_pass as ShaderMaterial, rel)
 				_materials.append(mat.next_pass as ShaderMaterial)
 

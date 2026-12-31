@@ -10,7 +10,7 @@ const WIDTH := 120.0
 static var bottom := 0.0
 
 var _look: HudLook
-var _sun: UiIcon
+var _sky: UiIcon
 var _clock: Label
 var _date: Label
 var _place: Label
@@ -41,7 +41,7 @@ func _init(look: HudLook) -> void:
 ## Shows [param info] (see [method HudInfo.of]).
 func show_info(info: Dictionary) -> void:
 	_clock.text = info["clock"]
-	_show_sky(StringName(info.get("sky", &"sun")))
+	_show_sky(StringName(info.get("sky", &"moon")))
 	_date.text = info.get("date", "")
 	_place.text = info.get("place", "")
 	var shift := str(info["shift"])
@@ -72,22 +72,17 @@ static func coords_text(pos: Vector2) -> String:
 	return "X: %.1f  Y: %.1f" % [pos.x, pos.y]
 
 
-## The clock's symbol: sun or moon by the hour, cloud, rain or snow by the weather.
+## The clock's symbol: the moon, or cloud, rain or snow by the weather.
 func _show_sky(id: StringName) -> void:
-	var color := _look.text
-	if id == &"sun":
-		color = _look.alert
-	elif id == &"moon":
-		color = NeonPalette.MOON
-	_sun.set_icon(id, color)
+	_sky.set_icon(id, NeonPalette.MOON if id == &"moon" else _look.text)
 
 
 func _clock_card() -> PanelContainer:
 	var clock := HudParts.glass(_look, NeonMenuStyle.RADIUS_WINDOW, Vector2(6, 3))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
-	_sun = HudParts.icon(&"sun", _look.alert, 13.0)
-	row.add_child(_sun)
+	_sky = HudParts.icon(&"moon", NeonPalette.MOON, 13.0)
+	row.add_child(_sky)
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", -1)
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
