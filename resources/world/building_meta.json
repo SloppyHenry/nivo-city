@@ -5236,6 +5236,160 @@
 			"entrances": [],
 			"schrift": false
 		},
+		"bildschirme/band_12": {
+			"aabb": [
+				-6.0,
+				-0.125,
+				-0.625,
+				12.0,
+				1.75,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/dach_10x6": {
+			"aabb": [
+				-5.0,
+				0.0,
+				-3.75,
+				10.0,
+				8.125,
+				3.75
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/dach_16x9": {
+			"aabb": [
+				-8.0,
+				0.0,
+				-3.75,
+				16.0,
+				11.125,
+				3.75
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/fahne_2x10": {
+			"aabb": [
+				-0.27000001072883606,
+				-0.125,
+				-2.625,
+				0.5400000214576721,
+				10.25,
+				2.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/hoch_4x8": {
+			"aabb": [
+				-2.0,
+				-0.125,
+				-0.625,
+				4.0,
+				8.25,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/hoch_6x12": {
+			"aabb": [
+				-3.0,
+				-0.125,
+				-0.625,
+				6.0,
+				12.25,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/hoch_8x16": {
+			"aabb": [
+				-4.0,
+				-0.125,
+				-0.625,
+				8.0,
+				16.25,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/quer_10x6": {
+			"aabb": [
+				-5.0,
+				-0.125,
+				-0.625,
+				10.0,
+				6.25,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/quer_16x9": {
+			"aabb": [
+				-8.0,
+				-0.125,
+				-0.625,
+				16.0,
+				9.25,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/quer_24x16": {
+			"aabb": [
+				-12.0,
+				-0.125,
+				-0.625,
+				24.0,
+				16.25,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bildschirme/quer_6x4": {
+			"aabb": [
+				-3.0,
+				-0.125,
+				-0.625,
+				6.0,
+				4.25,
+				0.875
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"blumen/balkonkasten": {
 			"aabb": [
 				-0.5,
