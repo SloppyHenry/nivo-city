@@ -97,6 +97,24 @@ func test_spawn_avoids_water_tunnel_and_bridge() -> void:
 		assert_true(float(at["x"]) > -13.0, "nicht am See: %s" % at)
 
 
+## Benches, lanterns and trees on both banks of the canal: the filter leaves all of them.
+func test_neontal_canal_keeps_its_furniture() -> void:
+	MapSource.reset()
+	var f := WaterDry.field_of(MapSource.LEGACY_PLAN)
+	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
+	var banks: Array[GlbPlacement] = []
+	for o: Dictionary in m.greenery_objects:
+		var at := Vector2(float(o["x"]), float(o["z"]))
+		var key := str(o["key"])
+		if absf(at.x) < 452.0 and at.y > -459.0 and at.y < -435.0:
+			var p := _at(at.x, at.y, 0.0)
+			p.group = key.get_slice("/", 0)
+			p.model = key.get_slice("/", 1)
+			banks.append(p)
+	assert_true(banks.size() > 200, "railing and furniture: %d" % banks.size())
+	assert_eq(WaterDry.drop_wet(banks, f).size(), banks.size(), "nothing stands too near")
+
+
 func test_neontal_spawn_is_unchanged() -> void:
 	var m := MapStore.load_map(MapSource.NEONTAL_DIR)
 	var at := BuildPlayer.start_point(m, Vector2(m.bounds.get_center()))

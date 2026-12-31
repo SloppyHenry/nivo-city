@@ -32,6 +32,7 @@ func sync(f: HeightField) -> void:
 
 func _rebuild(f: HeightField) -> void:
 	for c: Node in get_children():
+		remove_child(c)  # its name is free for the new part at once
 		c.queue_free()
 	WaterQuery.follow(f)
 	var basins := f.waters.harbours

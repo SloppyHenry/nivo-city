@@ -76,7 +76,8 @@ func _free_spot() -> Vector2:
 	var taken: Array[Vector2] = []
 	for n: Dictionary in map.nodes:
 		taken.append(Vector2(n["x"], n["z"]))
-	for p: GlbPlacement in current_scene.find_child("Buildings", true, false).get("kit"):
+	var city: Node = current_scene.find_child("Buildings", true, false)
+	for p: GlbPlacement in city.get("kit") + city.get("placements"):
 		taken.append(Vector2(p.transform.origin.x, p.transform.origin.z))
 	for z: int in range(-420, 420, 20):
 		for x: int in range(-420, 420, 20):
