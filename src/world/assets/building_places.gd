@@ -19,9 +19,13 @@ const INSTRUMENTS: PackedStringArray = ["", "orgel", "klavier"]
 ## Models that are no houses ([BuildingMeta] leaves them out) but have seats: file with the
 ## text of [method encode], written by `tools/dev/arena_plaetze.gd`.
 const OWN_FILES := {Arena.MODEL: "res://resources/world/arena_plaetze.json"}
+## Benches, tables and stops along the streets: model -> text of [method encode], written by
+## `tools/dev/props/street_seats.py`.
+const STREET_FILE := "res://resources/world/sitzplaetze_strasse.json"
 
 static var _seats: Dictionary[String, Array] = {}
 static var _basins: Dictionary[String, Array] = {}
+static var _street := {}
 
 
 ## Places to sit or lie in house [param key] ("group/model"), in Godot model space: {art, pos
@@ -32,10 +36,18 @@ static func seats(key: String) -> Array:
 		var text := str(BuildingMeta.record_of(key).get("plaetze", ""))
 		if OWN_FILES.has(key):
 			text = FileAccess.get_file_as_string(OWN_FILES[key])
+		elif _street_seats().has(key):
+			text = _street_seats()[key]
 		_seats[key] = decode_seats(text)
 		for s: Dictionary in _seats[key]:
 			s["pos"] = HarbourModels.moved(key, s["pos"])
 	return _seats[key]
+
+
+static func _street_seats() -> Dictionary:
+	if _street.is_empty():
+		_street = JSON.parse_string(FileAccess.get_file_as_string(STREET_FILE))
+	return _street
 
 
 ## Basins of house [param key] in Godot model space: {art, etage, umriss (PackedVector2Array,

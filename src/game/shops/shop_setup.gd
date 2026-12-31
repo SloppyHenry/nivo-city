@@ -12,6 +12,7 @@ static func attach(world: Node, client: GameClient) -> ShopSpot:
 	if city == null or not ShopRules.available():
 		return null
 	var map := ShopMap.of(PartyShip.with_ships(city.placements))
+	StreetSeats.add_to(map.venues, scene.get_node_or_null("CityLife") as CityLife, true)
 	var view := ShopWorld.new()
 	view.name = "Laeden"
 	scene.add_child(view)

@@ -125,6 +125,8 @@ func add(model: String, xf: Transform3D, placement: GlbPlacement = null) -> void
 	v.xf = xf
 	v.placement = placement
 	v.id = InteriorGame.site_id(model, xf)
+	if _by_id.has(v.id):
+		return  # park pieces are listed with the houses and with the kit
 	v.at = Vector2(xf.origin.x, xf.origin.z)
 	v.stands = stands_of(model) if night else HouseSeats.stands_of(model)
 	for s: Dictionary in v.stands:
