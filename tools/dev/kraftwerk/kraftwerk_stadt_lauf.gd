@@ -140,6 +140,14 @@ func _through(xf: Transform3D, booms: Array[ParkingBoom], way: float, lane: floa
 			Input.action_release("car_forward")
 		await get_tree().process_frame
 	Input.action_release("car_forward")
+	if not there:
+		var me := _host.server_core().online()[0] as PlayerRecord
+		print(
+			(
+				"  Server: Art %d, %s, Höhe %.2f, Tor %.2f"
+				% [me.mode, me.position, me.drive_y, xf.origin.y]
+			)
+		)
 	_check(there and most > 0.95, "%s: durch, Schranke %.2f, Auto bei %s" % [name, most, p])
 	await _save("stadt_tor_%d_%d_%d" % [int(at.x), int(way), int(lane)])
 	await _wait(3.0)
@@ -156,7 +164,8 @@ func _kanal() -> void:
 	for side: float in [1.0, -1.0]:
 		_stand(Transform3D(Basis(), Vector3(CANAL.x, -0.8, CANAL.y)), Vector3.ZERO)
 		await _wait(1.0)
-		await _walk_to(Vector3(CANAL.x, 0, CANAL.y + side * 12.0))
+		for push: int in 4:  # keeps pushing against the edge, as somebody holding the key does
+			await _walk_to(Vector3(CANAL.x, 0, CANAL.y + side * 12.0))
 		await _wait(0.5)
 		var at := _modes.avatar.position
 		_check(at.y > -0.15, "ans Ufer Richtung %+d, jetzt %s" % [side, at])
