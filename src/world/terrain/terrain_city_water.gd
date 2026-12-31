@@ -4,10 +4,22 @@ extends RefCounted
 ## rivers and lakes, so a painted tile would lie flat across them just below the opaque water
 ## surface (seen from below as a plate). Display only, on the main thread after a tile was
 ## built: every point in city water goes down below the city bed
-## ([CityBed] draws the bed there). Height field, collision and streets stay as they are.
+## ([CityBed] draws the bed there), and the last dry points before it move to the shore line, so
+## the bank follows the river instead of the grid. Height field, collision and streets stay.
 
 ## Below the city bed, so the two never flicker.
 const RESERVE := 0.15
+## Steps to the neighbours a point shares a triangle edge with ([method TerrainTileMesher.indices]).
+const EDGES: Array[Vector2i] = [
+	Vector2i(1, 0),
+	Vector2i(-1, 0),
+	Vector2i(0, 1),
+	Vector2i(0, -1),
+	Vector2i(1, -1),
+	Vector2i(-1, 1)
+]
+## Halvings of an edge to find the shore on it (8 m / 2^7 = 6 cm).
+const HALVINGS := 7
 
 static var _seen := -1
 
@@ -49,10 +61,65 @@ static func apply(f: HeightField, arrays: Array) -> Array:
 			continue
 		out_v[i].y = minf(verts[i].y, bed - RESERVE)
 		norms[i] = Vector3.UP
+	_to_shore(f, verts, out_v, beds, side)
 	var out := arrays.duplicate()
 	out[0] = out_v
 	out[1] = norms
 	return out
+
+
+## Moves every dry point of [param out] with a neighbour in the water to the nearest place where
+## one of its edges meets the shore, on the ground as it slopes there. Basins keep their quay.
+static func _to_shore(
+	f: HeightField,
+	verts: PackedVector3Array,
+	out: PackedVector3Array,
+	beds: PackedFloat32Array,
+	side: int
+) -> void:
+	var step := verts[1].x - verts[0].x
+	var who := PackedInt32Array()
+	var ways: Array[Vector2] = []
+	for i: int in verts.size():
+		var c := (i / side + 1) * (side + 2) + i % side + 1
+		var at := Vector2(verts[i].x, verts[i].z)
+		if not is_nan(beds[c]) or not is_nan(f.waters.harbours.depth_near(at)):
+			continue
+		for e: Vector2i in EDGES:
+			if not is_nan(beds[c + e.y * (side + 2) + e.x]):
+				who.append(i)
+				ways.append(Vector2(e) * step)
+	var parts := _shore_on(verts, who, ways)
+	var best := {}
+	for k: int in who.size():
+		var way := ways[k] * parts[k]
+		if way.length() < (best.get(who[k], Vector2(INF, 0.0)) as Vector2).length():
+			best[who[k]] = way
+	for i: int in best:
+		var v := verts[i]
+		var p := Vector2(v.x, v.z) + (best[i] as Vector2)
+		out[i] = Vector3(p.x, v.y + f.height_at(p.x, p.y) - f.height_at(v.x, v.z), p.y)
+
+
+## Part (0…1) of every way [param ways] from point [param who] at which the city water begins.
+static func _shore_on(
+	verts: PackedVector3Array, who: PackedInt32Array, ways: Array[Vector2]
+) -> PackedFloat32Array:
+	var parts := PackedFloat32Array()
+	parts.resize(who.size())
+	var pts := PackedVector2Array()
+	pts.resize(who.size())
+	var half := 0.5
+	for turn: int in HALVINGS:
+		for k: int in who.size():
+			var v := verts[who[k]]
+			pts[k] = Vector2(v.x, v.z) + ways[k] * (parts[k] + half)
+		var beds := WaterQuery.city_beds(WaterQuery.at_many(pts))
+		for k: int in who.size():
+			if beds.is_empty() or is_nan(beds[k]):
+				parts[k] += half
+		half *= 0.5
+	return parts
 
 
 ## Bed height in city water (NAN elsewhere) on the tile grid widened by one point on every
