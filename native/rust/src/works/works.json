@@ -1,4 +1,23 @@
 {
+	"arbeit/windkraftanlage": {
+		"aufzug": {
+			"at": [0.0, 0.78],
+			"halte": [0.25, 38.0, 74.6],
+			"halb": [0.46, 0.36]
+		},
+		"windrad": {"anlage": "anlage", "bremse": "bremse", "blatt": "blatt", "gondel": "gondel"},
+		"leitern": [
+			{"at": [0.72, -0.25], "halte": [0.25, 19.5, 38.0, 56.5, 74.6], "neben": [0.1, -0.5], "blick": 90},
+			{"at": [0.0, 0.0], "halte": [74.6, 78.25], "neben": [-0.35, -0.55], "oben": [0.95, 0.0], "oben_an_gondel": true, "blick": 180},
+			{"at": [0.9, 4.35], "halte": [78.25, 81.8], "neben": [0.9, 3.75], "oben": [-0.2, 4.35], "blick": 0, "an_gondel": true}
+		],
+		"geraete": [
+			{"name": "anlage", "at": [-0.85, 0.25, -0.65], "start": 1, "stellungen": [[0, 0, 0], [0, 0, 0]], "texte": ["Windrad starten", "Windrad anhalten"], "meldung": ["Die Flügel drehen aus dem Wind, das Windrad läuft aus", "Das Windrad läuft an, sobald genug Wind weht"]},
+			{"name": "bremse", "an_gondel": true, "at": [0.95, 78.25, 1.6], "stellungen": [[0, 0, 0], [0, 0, 0]], "texte": ["Bremse ziehen", "Bremse lösen"], "meldung": ["Bremse gelöst", "Bremse gezogen, der Rotor läuft aus"]},
+			{"name": "blatt", "an_gondel": true, "at": [-0.95, 78.25, 5.0], "stellungen": [[0, 0, 0], [0, 0, 0]], "texte": ["Flügel aus dem Wind drehen", "Flügel in den Wind drehen"], "meldung": ["Die Flügel drehen in den Wind", "Die Flügel drehen aus dem Wind"]},
+			{"name": "gondel", "an_gondel": true, "at": [-0.95, 78.25, 4.1], "stellungen": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], "texte": ["Gondel von Hand nach links drehen", "Gondel anhalten", "Gondel nach rechts drehen", "Gondel anhalten", "Gondel dem Wind folgen lassen"], "meldung": ["Die Gondel folgt dem Wind", "Die Gondel dreht nach links", "Die Gondel steht", "Die Gondel dreht nach rechts", "Die Gondel steht"]}
+		]
+	},
 	"kraftwerk/kw_kuehlturm": {
 		"aufzug": {
 			"at": [0.0, 17.25],

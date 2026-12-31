@@ -18,6 +18,7 @@
 	"altstadt/haus_mansard": {"ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.37}]},
 	"altstadt/haus_mansard_wohnen": {"ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.37}]},
 	"altstadt/haus_schmal": {"ganz":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.25}]},
+	"arbeit/windkraftanlage": {"art":"dienst","ganz":true,"hof":true,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-2.06}]},
 	"bahnhofsviertel/hotel_komet": {"ganz":false,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.75}]},
 	"bahnhofsviertel/hotel_luna": {"ganz":false,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.5}]},
 	"bahnhofsviertel/hotel_orbit": {"ganz":false,"tueren":[{"name":"eingang","richtung":[0,-1],"x":0.0,"z":-5.75}]},

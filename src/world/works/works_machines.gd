@@ -13,6 +13,8 @@ const LOOK_EVERY := 0.25
 ## Machines of one power station stand within this distance (m).
 const SAME_WORKS := 700.0
 const LIGHT_RANGE := 90.0
+## Ladders are looked for this close to the middle of their model (m).
+const LADDER_NEAR_M := 12.0
 
 
 ## One machine on the map.
@@ -30,7 +32,11 @@ class Machine:
 
 	## The desk in the world.
 	func desk() -> Vector3:
-		return place * WorksState.vec(plan["at"])
+		var at := WorksState.vec(plan["at"])
+		if bool(plan.get("an_gondel", false)):
+			var tree := Engine.get_main_loop() as SceneTree
+			at = at.rotated(Vector3.UP, WindTurbine.yaw_of(tree, site))
+		return place * at
 
 	func label() -> String:
 		return str(plan["name"])
@@ -52,6 +58,8 @@ class Machine:
 
 
 var machines: Array[Machine] = []
+## Ladders to climb ([WorksLadder]): {plan, place, site}.
+var ladders: Array[Dictionary] = []
 var _stamp := ""
 var _look := 0.0
 var _near: Array[Machine] = []
@@ -76,7 +84,7 @@ static func part_names(key: String) -> PackedStringArray:
 		for field: String in ["teile", "dreht"]:
 			for part: String in plan.get(field, {}):
 				out.append("_" + part)
-	return out
+	return out + WindTurbine.part_names(key)
 
 
 func place(placed: Array[GlbPlacement]) -> void:
@@ -84,17 +92,19 @@ func place(placed: Array[GlbPlacement]) -> void:
 	for p: GlbPlacement in placed:
 		if not WorksState.plans(WorksState.key_of(p)).is_empty():
 			mine.append(p)
-	var stamp := str(mine.map(func(p: GlbPlacement) -> String: return p.model + str(p.transform)))
+	var stamp := WorksState.stamp(mine)
 	if stamp == _stamp:
 		return
 	_stamp = stamp
 	machines.clear()
+	ladders.clear()
 	_near.clear()
 	for n: Node in get_children():
 		n.queue_free()
 	for p: GlbPlacement in mine:
 		_build(p)
 	WorksBoard.hang(self, mine)
+	WindTurbine.hang(self, mine)
 	_look = 0.0
 
 
@@ -104,6 +114,9 @@ func _build(p: GlbPlacement) -> void:
 	if scene == null:
 		return
 	var root := scene.instantiate() as Node3D
+	for raw: Dictionary in WorksState.layouts()[key].get("leitern", []):
+		var id := WorksState.id_of(key, p.transform.origin)
+		ladders.append({"plan": raw, "place": p.transform, "site": id})
 	var plans := WorksState.plans(key)
 	for i: int in plans.size():
 		var m := Machine.new()

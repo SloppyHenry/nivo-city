@@ -18,13 +18,14 @@ from PIL import Image
 
 OUT = Path("assets/textures/broadway")
 CHANNELS = ["nudeln", "flasche", "gesicht", "kino", "kurse", "wellen", "planet", "rabatt"]
+CHANNELS += ["turnschuh", "parfuem", "show", "konzert", "auto", "burger", "spiel", "stadt"]
 COLOURS = 32
 FRAME = (192, 112)
 STILL = 60
 STILL_COLUMNS = 4
 # Lettering cell of a spot: band at the left, upright and across at the right.
-CELL = (452, 160)
-PLACES = {"band": (0, 0), "hoch": (260, 0), "quer": (260, 116)}
+CELL = (452, 212)
+PLACES = {"band": (0, 0), "hoch": (260, 0), "quer": (260, 168)}
 
 
 def indexed(picture: Image.Image, table: list) -> np.ndarray:
@@ -68,6 +69,10 @@ def main(folder: Path) -> None:
             text = indexed(Image.open(folder / spot["schrift"][form]["datei"]), table)
             ty, tx = i // 2 * CELL[1] + py, i % 2 * CELL[0] + px
             letters[ty : ty + text.shape[0], tx : tx + text.shape[1]] = text
+        tall = Image.open(folder / spot["schrift"]["hoch"]["datei"]).height
+        assert tall <= PLACES["quer"][1], spot["titel"]
+        if tall != 116:
+            print(f"BroadwayScreens.UPRIGHT: {channel} {n} = {tall}")
         letter_rows.append(row(table, spot["grund"]))
     Image.fromarray(stills).save(OUT / "stills.png", optimize=True)
     Image.fromarray(letters).save(OUT / "lettering.png", optimize=True)

@@ -212,3 +212,21 @@ fn a_parked_car_is_passed_with_room() {
     }
     assert!(closest > 0.15 && closest < 5.0, "{closest} m to the car");
 }
+
+/// Whoever joins a leader stands at the leader's height at once, wherever they were before.
+#[test]
+fn a_companion_starts_at_the_height_of_the_leader() {
+    let g = Graph {
+        nodes: vec![[0.0, 0.0], [0.0, 80.0]],
+        neighbors: vec![vec![1], vec![0]],
+        ..Default::default()
+    };
+    let mut c = Crowd::new(g, super::super::rng::GodotRng::new(4));
+    c.set_way(vec![0.0, 14.0], vec![1.5; 2]);
+    c.add(0, 1.3, 0);
+    c.add(1, 1.3, 1);
+    assert!((c.walkers[1].ground_y - c.walkers[0].ground_y).abs() > 10.0);
+    c.follow(1, 0, [0.7, 0.0]);
+    let gap = c.walkers[1].ground_y - c.walkers[0].ground_y;
+    assert!(gap.abs() < 0.1, "{gap} m");
+}

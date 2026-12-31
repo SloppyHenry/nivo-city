@@ -281,7 +281,10 @@ func _test_budget() -> void:
 		"Rot über 100 %",
 		(
 			fill != null
-			and fill.color.is_equal_approx(load("res://src/core/neon_palette.gd").SIGNAL_RED)
+			# the fill is see-through, so only the hue counts
+			and Color(fill.color, 1.0).is_equal_approx(
+				load("res://src/core/neon_palette.gd").SIGNAL_RED
+			)
 		)
 	)
 	await _shot("budget")

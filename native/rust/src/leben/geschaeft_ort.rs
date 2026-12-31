@@ -27,9 +27,9 @@ const HAEUSER: [Kind; 7] = [
     Kind::Bar,
     Kind::Club,
 ];
-/// Fenced works and their ruin: no shop and no vending machine moves in, however few houses
+/// Fenced works, their ruin and wind turbines: no shop and no vending machine moves in, however few houses
 /// a map has.
-const WERKE: [&str; 2] = ["kraftwerk/", "ruine/"];
+const WERKE: [&str; 3] = ["kraftwerk/", "ruine/", "arbeit/windkraftanlage"];
 /// Smallest sales room (m²) of a free shop room for kinds without a building of their own.
 const LADENLOKAL_M2: f64 = 14.0;
 /// Rounds in which the special shops pick free shop rooms.

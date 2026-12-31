@@ -271,6 +271,8 @@ func _rebuild_cell(c: Vector2i) -> void:
 		var label := label_of(b)
 		if _city.stages != null:
 			_city.stages.forget(b)
+		if _city.clips != null:
+			_city.clips.take(b)
 		for n: String in BuildingBatch.names(label):
 			var node := _city.get_node_or_null(n)
 			if node != null:

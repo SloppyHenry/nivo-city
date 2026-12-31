@@ -7,7 +7,10 @@ extends RefCounted
 const MAX_PORTALS := 32
 ## Hole in front of and behind the mouth along the axis in m (one fine cell and more).
 const FRONT := 3.0
-const BACK := 6.0
+## Largest depth of the hole behind the portal plane (m), in a short tunnel up to its middle
+## (mouth key "room"). It only removes terrain below the roof of the
+## tube: on a slope that crosses a wide street at an angle, the hill reaches far into it.
+const BACK := 24.0
 
 var ghost := ShaderMaterial.new()
 var underground := false
@@ -27,7 +30,14 @@ func set_portals(mats: Array[ShaderMaterial], portals: Array) -> void:
 		var d: Vector2 = p["dir"]
 		a.append(Vector4(pos.x, pos.z, d.x, d.y))
 		var half := float(p.get("open_half", p["half"])) + 0.3
-		b.append(Vector4(half, FRONT, BACK, pos.y + TunnelMesher.HEIGHT + 0.8))
+		b.append(
+			Vector4(
+				half,
+				FRONT,
+				clampf(p.get("room", 0.0), 6.0, BACK),
+				pos.y + TunnelMesher.HEIGHT + 0.8
+			)
+		)
 	a.resize(MAX_PORTALS)
 	b.resize(MAX_PORTALS)
 	for m: ShaderMaterial in mats + [ghost]:

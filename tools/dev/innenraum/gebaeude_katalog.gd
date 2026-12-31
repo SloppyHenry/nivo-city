@@ -67,6 +67,8 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 	if shell == null:
 		shell = BuildingAssets.near_mesh(key)
 	var out := {}
+	if HouseKind.inside(key).is_empty():
+		out["art"] = "dienst"  # a machine with rooms, like the wind turbine
 	if rooms.length() > 2:
 		# The cabin of the cooling tower rides inside one tall room ([InteriorHoist]).
 		var swaps_floors := str(ex.get("aufzuege", "")).contains("kabine")
@@ -95,7 +97,7 @@ func _entry(key: String, root_node: Node3D) -> Dictionary:
 
 
 static func _is_works(ex: Dictionary) -> bool:
-	return str(ex.get("gebiet", "")) == "Kraftwerk"
+	return str(ex.get("gebiet", "")) in ["Kraftwerk", "Windkraft"]
 
 
 func _doors(key: String, root_node: Node3D, shell: Mesh) -> Array:

@@ -104,8 +104,8 @@ func test_green_cards_have_pictures() -> void:
 	var items := BuildDockItems.green_items(true, true)
 	var cards := {}
 	for key: String in GreeneryCatalog.all_keys():
-		var form := BlockTrees.form_of(key)
-		cards[key if form.is_empty() else form] = true  # one card per tree form
+		var form := ModelForms.form_of(key)
+		cards[key if form.is_empty() else form] = true  # one card per form of trees and boards
 	assert_eq(items.size(), BuildDockItems.MIX_LABELS.size() + cards.size())
 	for it: Dictionary in items:
 		assert_true(BuildDockItems.tex(it) != null, "picture for %s" % it["key"])

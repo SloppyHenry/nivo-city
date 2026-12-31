@@ -48,13 +48,17 @@ const EMPTY_COLORS: Array[Color] = []
 var budget: LightBudget = null
 ## The lamp layout of the last build (distance of the furniture to lamps).
 var layout: LampLayout = null
+## The light spots on the ground.
+var _ground: QuarterBatchNode = null
 ## The map's block spacing for the quarter rectangles.
 var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
 
 
 ## Builds poles, heads, ground spot and light budget from a finished layout
 ## (city: [GraphLampLayout]); [spacing] = edge length of the quarter batches.
-func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_SPACING) -> void:
+func build_layout(
+	layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_SPACING
+) -> StreetLamps:
 	_spacing = spacing
 	for child: Node in get_children():
 		child.queue_free()
@@ -67,13 +71,18 @@ func build_layout(layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_
 	# A light layer of snow on the lamp heads and arms.
 	SnowCapCover.cover_multimesh(poles)
 	add_child(_build_heads(layout))
-	add_child(_build_ground(layout))
+	var places: Array[Transform3D] = []
+	for foot: Vector3 in layout.positions:
+		places.append(LampSpots.level(foot))
+	_ground = null
+	_show_ground(places)
 	add_child(_build_cones(layout))
 	budget = LightBudget.new()
 	budget.name = "LightBudget"
 	add_child(budget)
 	var sources: Dictionary = _light_sources(layout)
 	budget.setup(sources.points, sources.colors, sources.heights)
+	return self
 
 
 ## Glow ShaderMaterial for the glass of the lamps; without blinking.
@@ -195,15 +204,37 @@ func _build_heads(layout: LampLayout) -> Node3D:
 	return parent
 
 
-## Light spot on the ground: one instance per lamp, casts no shadow.
-func _build_ground(layout: LampLayout) -> QuarterBatchNode:
+## The light spots lie on the drawn sidewalks of [param road] from now on.
+func follow(road: RoadHeight) -> void:
+	LampSpots.attach(self, layout, road, _show_ground)
+
+
+## The next scene has its own lamps.
+func _exit_tree() -> void:
+	LampLight.clear()
+
+
+func _show_ground(places: Array[Transform3D]) -> void:
+	if _ground != null:
+		_ground.queue_free()
+	_ground = _build_ground(places)
+	add_child(_ground)
+	LampLight.show(places, layout.colors)
+
+
+## Light spots on the ground: one instance per lamp, casts no shadow.
+func _build_ground(places: Array[Transform3D]) -> QuarterBatchNode:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * GROUND_RADIUS * DIAMETER_FACTOR
-	var points: Array[Vector3] = []
-	for p: Vector3 in layout.positions:
-		points.append(p + Vector3.UP * GROUND_Y)
-	var node := _quarter(
-		"GroundGlow", plane, points, layout.colors, _ground_material(), QuarterBatchNode.ROLE_GLOW
+	var node := QuarterBatchNode.build(
+		"GroundGlow",
+		plane,
+		places,
+		layout.colors,
+		QuarterBatchNode.EMPTY_CUSTOMS,
+		_ground_material(),
+		_spacing,
+		QuarterBatchNode.ROLE_GLOW
 	)
 	node.disable_shadows()
 	return node
@@ -256,28 +287,3 @@ func _light_sources(layout: LampLayout) -> Dictionary:
 			heights.append(w.y - base)
 			colors.append(layout.colors[i])
 	return {"points": points, "colors": colors, "heights": heights}
-
-
-## A quarter batch of identical meshes: one instance per point.
-## [colors] empty = no instance colors, otherwise same index as [points].
-func _quarter(
-	node_name: String,
-	mesh: Mesh,
-	points: Array[Vector3],
-	colors: Array[Color],
-	material: Material,
-	margin: float
-) -> QuarterBatchNode:
-	var transforms: Array[Transform3D] = []
-	for p: Vector3 in points:
-		transforms.append(Transform3D(Basis.IDENTITY, p))
-	return QuarterBatchNode.build(
-		node_name,
-		mesh,
-		transforms,
-		colors,
-		QuarterBatchNode.EMPTY_CUSTOMS,
-		material,
-		_spacing,
-		margin
-	)

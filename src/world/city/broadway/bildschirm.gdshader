@@ -10,9 +10,9 @@ const vec2 FRAME = vec2(192.0, 112.0);
 const int COLUMNS = 8;
 const int FRAMES = 120;
 const int STILL_COLUMNS = 4;
-const int SPOTS = 16;
+const int SPOTS = 32;
 const int GROUND = 31;
-const vec2 CELL = vec2(452.0, 160.0);
+const vec2 CELL = vec2(452.0, 212.0);
 const float BLOCK = 16.0;
 // Seconds per spot; without motion the pictures change every CALM_S.
 const float SPOT_S = 4.0;
@@ -29,6 +29,8 @@ uniform sampler2D lettering : filter_nearest, repeat_disable;
 uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
 // First of the two spots of this channel.
 uniform int first_spot = 0;
+// Rows of the upright lettering of both spots; the picture stands right above it.
+uniform float upright[2];
 // The clips are loaded; otherwise the stills stand in.
 uniform bool playing = false;
 // Width by height of every panel of the mesh.
@@ -40,7 +42,8 @@ varying flat float phase;
 
 void vertex() {
 	aspect = aspects[clamp(int(UV2.x + 0.5), 0, 31)];
-	phase = UV2.y;
+	// Boards of one model hang in many places: each starts elsewhere in the programme.
+	phase = UV2.y + fract(dot(MODEL_MATRIX[3].xz, vec2(0.137, 0.311)));
 }
 
 vec3 colour(int row, sampler2D sheet, ivec2 at) {
@@ -72,17 +75,18 @@ bool inside(vec2 px, vec2 size) {
 
 // One spot in the layout 0 upright, 1 across, 2 band; px from the top left of the layout.
 vec3 spot_at(int spot, int frame, int form, vec2 px) {
-	vec2 image = px - vec2(0.0, form == 0 ? 60.0 : 0.0);
+	float rows = upright[spot % 2];
+	vec2 image = px - vec2(0.0, form == 0 ? 176.0 - rows : 0.0);
 	if (inside(image, FRAME)) {
 		return picture(spot, frame, image);
 	}
-	vec2 corner = form == 0 ? vec2(0.0, 172.0) : (form == 1 ? vec2(0.0, 112.0) : vec2(192.0, 0.0));
-	vec2 size = form == 0 ? vec2(192.0, 116.0) : (form == 1 ? vec2(192.0, 44.0) : vec2(260.0, 112.0));
+	vec2 corner = form == 0 ? vec2(0.0, 288.0 - rows) : (form == 1 ? vec2(0.0, 112.0) : vec2(192.0, 0.0));
+	vec2 size = form == 0 ? vec2(192.0, rows) : (form == 1 ? vec2(192.0, 44.0) : vec2(260.0, 112.0));
 	vec2 text = px - corner;
 	if (!inside(text, size)) {
 		return ground(spot, px);
 	}
-	vec2 place = form == 0 ? vec2(260.0, 0.0) : (form == 1 ? vec2(260.0, 116.0) : vec2(0.0));
+	vec2 place = form == 0 ? vec2(260.0, 0.0) : (form == 1 ? vec2(260.0, 168.0) : vec2(0.0));
 	vec2 cell = vec2(float(spot % 2), float(spot / 2)) * CELL;
 	return colour(SPOTS + spot, lettering, ivec2(cell + place + text));
 }

@@ -5,6 +5,9 @@ extends Node3D
 ## Its origin is the middle of the opening on the street, one walks in from -z.
 
 const MODEL := "eingang_dach"
+## Tall sign with the U on the roof, seen from afar; its place on the roof (m).
+const MAST := "saeule_gross"
+const MAST_AT := Vector3(0.0, 3.4, 2.9)
 ## The direction sign hangs under the back edge of the roof: width and upper edge (m).
 const SIGN_WIDTH := 2.4
 const SIGN_HEIGHT := 2.74
@@ -18,6 +21,8 @@ const PLATE_GAP := 0.05
 const FLOOR := Vector2(4.0, 3.0)
 const FLOOR_THICK := 0.3
 
+## Closes the edge of the pavement; stays with the stairs, wherever the entrance moves.
+var lining := MetroLining.new()
 var _shaft := Transform3D.IDENTITY
 ## Own height before the first [method settle]; NAN until then.
 var _level := NAN
@@ -35,21 +40,35 @@ static func create(
 	board.position = Vector3(0.0, SIGN_HEIGHT, MetroLayout.OPENING.y * 0.5)
 	out.add_child(board)
 	out._plates(station, line, color)
+	out.add_child(out.lining)
+	out.lining.fit(s.xf, func(_x: float, _z: float) -> float: return NAN)
 	return out
 
 
-## Puts the entrance on [param ground]: the station lies level, the pavement above may slope.
-func settle(ground: GroundHeight) -> void:
+## Puts the entrance on the ground beside [param road]: the station lies level, the pavement
+## above may slope.
+func settle(road: RoadHeight) -> void:
+	var ground := road.terrain()
 	var front := _shaft * Vector3(0.0, 0.0, -MetroLayout.OPENING.y * 0.5 - 1.0)
 	if is_nan(_level):
 		_level = position.y
-	position.y = _level + ground.height_at(front.x, front.z) - _shaft.origin.y
+	var up := ground.height_at(front.x, front.z) - _shaft.origin.y
+	position.y = _level + up
+	lining.position.y = -up
+	var pavement := func(x: float, z: float) -> float:
+		var y := road.height_at(x, z, _shaft.origin.y + up)
+		return road.ground_at(x, z) if is_nan(y) else y
+	lining.fit(_shaft, pavement, up + MetroLining.IN_WALL)
 
 
 func _build(color: Color) -> void:
 	var look := MeshInstance3D.new()
 	look.mesh = MetroKit.outdoor(MODEL, color)
 	add_child(look)
+	var mast := MeshInstance3D.new()
+	mast.mesh = MetroKit.outdoor(MAST, color)
+	mast.position = MAST_AT
+	add_child(mast)
 	var line := GroundOpenings.railing(Transform3D.IDENTITY)
 	var body := StaticBody3D.new()
 	add_child(body)

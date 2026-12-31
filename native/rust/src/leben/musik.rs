@@ -476,8 +476,8 @@ static INNENRAEUME: LazyLock<std::collections::HashMap<String, String>> = LazyLo
         .collect()
 });
 
-/// The power station and its ruin: machines are at work there, or nobody at all; no music.
-const WERKE: [&str; 2] = ["kraftwerk/", "ruine/"];
+/// Power station, its ruin and wind turbines: machines are at work there, or nobody at all; no music.
+const WERKE: [&str; 3] = ["kraftwerk/", "ruine/", "arbeit/windkraftanlage"];
 
 /// The station that plays quietly in a public building, None for homes and stairwells.
 pub fn ort_sender(gebaeude: &str) -> Option<&'static str> {

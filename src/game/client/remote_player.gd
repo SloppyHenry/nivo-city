@@ -10,6 +10,7 @@ const TAG_HEIGHT := 2.45
 var buffer := PoseBuffer.new()
 ## Swimming and diving as the server reports it (or as the water here suggests).
 var water := RemoteSwim.new()
+var hop := RemoteHop.new()
 var body: Avatar
 var tag := Label3D.new()
 ## Like [enum PlayerModeSwitch.Mode]; comes with `mitspieler`.
@@ -115,6 +116,7 @@ func advance_below(time: float, delta: float, metro: MetroWorld) -> void:
 	rotation = Vector3(0.0, world["yaw"], 0.0)
 	visible = true
 	MetroUse.show_seated(body, metro.is_seated(place, id))
+	hop.show_on(body, delta, true)
 	body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 and moved < 1.0 else 0.0)
 
 
@@ -160,6 +162,7 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	if not driving:
 		body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 else 0.0)
 		water.pose(self, body, moved / delta if delta > 0.0 else 0.0, delta)
+	hop.show_on(body, delta, not driving and water.shown == AvatarSwim.Posture.DRY)
 
 
 func _show_car(driving: bool) -> void:

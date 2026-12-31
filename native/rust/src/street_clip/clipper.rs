@@ -3,9 +3,10 @@
 use godot::classes::Geometry2D;
 use godot::prelude::*;
 
-use super::geometry::{MIN_AREA2, Tri2, area2, lift, overlap, xz};
+use super::geometry::{MIN_AREA2, Tri2, area2, is_upright, lift, overlap, xz};
 use super::grid::Grid;
 use super::soup::TriSoup;
+use crate::mesh_cut;
 
 /// Largest height difference (m) at which a cutter still clips
 /// (`GraphGeometry.LEVEL_GAP`; a bridge over a street stays whole).
@@ -60,7 +61,8 @@ impl Clipper {
     pub fn clip_tri(&mut self, out: &mut TriSoup, [a, b, c]: [Vector3; 3]) {
         let tri_y = (f64::from(a.y) + f64::from(b.y) + f64::from(c.y)) / 3.0;
         let tri = [xz(a), xz(b), xz(c)];
-        if area2(tri[0], tri[1], tri[2]) < MIN_AREA2 {
+        let upright = is_upright(a, b, c);
+        if !upright && area2(tri[0], tri[1], tri[2]) < MIN_AREA2 {
             return;
         }
         self.grid.candidates(&tri, &mut self.seen, &mut self.found);
@@ -73,6 +75,11 @@ impl Clipper {
             .collect();
         if cutters.is_empty() {
             out.add_tri(a, b, c);
+            return;
+        }
+        if upright {
+            let left = mesh_cut::left_of([a, b, c], cutters.into_iter().copied());
+            out.verts.extend(left);
             return;
         }
         let mut geo = Geometry2D::singleton();

@@ -15,6 +15,7 @@ uniform mat4 zum_auto;
 uniform mat4 vom_auto;
 
 #include "res://assets/shaders/vehicle_dents.gdshaderinc"
+#include "res://assets/shaders/lamp_light.gdshaderinc"
 
 void vertex() {
 	vec3 p = (zum_auto * vec4(VERTEX, 1.0)).xyz;
@@ -24,6 +25,7 @@ void vertex() {
 void fragment() {
 	ALBEDO = farbe.rgb * (1.0 - 0.75 * schaden);
 	EMISSION = leuchten.rgb * (1.0 - smoothstep(0.55, 1.0, schaden));
+	EMISSION += ALBEDO * lamp_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	ROUGHNESS = mix(rau, 0.95, schaden);
 	METALLIC = metall * (1.0 - schaden);
 }
