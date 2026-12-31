@@ -150,13 +150,14 @@ static func cleared(model: String) -> Array[AABB]:
 
 
 ## A house with a sales room is furnished by its shop ([StoreView]): takes the shelves baked into
-## the model [param model] out of the lists of surfaces [param lists]. False for all other houses.
-static func clear(model: String, lists: Array) -> bool:
+## the model [param model] out of the lists of surfaces [param lists], but nothing on the ground
+## [param spare]. False for all other houses.
+static func clear(model: String, lists: Array, spare := Rect2()) -> bool:
 	var boxes := cleared(model)
 	for box: AABB in boxes:
 		for list: Array in lists:
 			for i: int in range(list.size() - 1, -1, -1):
-				var left := InteriorSliceRust.clear(list[i][0], box)
+				var left := InteriorSliceRust.clear(list[i][0], box, spare)
 				if (left[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
 					list.remove_at(i)
 				else:

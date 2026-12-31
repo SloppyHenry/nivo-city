@@ -5,6 +5,8 @@ use godot::prelude::*;
 
 const VERTEX: usize = 0;
 const TANGENT: usize = 2;
+const NORMAL: usize = 1;
+const UV: usize = 4;
 const INDEX: usize = 12;
 const ARRAY_MAX: usize = 13;
 /// Vertex, normal, tangent, colour and both texture coordinates.
@@ -49,6 +51,97 @@ impl InteriorShaftNative {
         out.set(INDEX, &PackedInt32Array::from(all.as_slice()).to_variant());
         out
     }
+
+    /// How many triangles of `arrays` lie wholly between `lo` and `hi`.
+    #[func]
+    fn count(arrays: VarArray, lo: Vector3, hi: Vector3) -> i64 {
+        let verts = arrays.at(VERTEX).to::<PackedVector3Array>();
+        (split(verts.as_slice(), &indices(&arrays, verts.len()), lo, hi)
+            .0
+            .len()
+            / 3) as i64
+    }
+
+    /// `[inside, rest]`: the triangles of `arrays` wholly between `lo` and `hi`, laid out for
+    /// tiles of one metre, and the others. Either is empty if it has none.
+    #[func]
+    fn tiled(arrays: VarArray, lo: Vector3, hi: Vector3) -> VarArray {
+        let verts = arrays.at(VERTEX).to::<PackedVector3Array>();
+        let (inside, rest) = split(verts.as_slice(), &indices(&arrays, verts.len()), lo, hi);
+        let mut taken = VarArray::new();
+        let mut left = VarArray::new();
+        if !rest.is_empty() {
+            left = arrays.duplicate_shallow();
+            left.set(INDEX, &PackedInt32Array::from(rest.as_slice()).to_variant());
+        }
+        if !inside.is_empty() {
+            let v = verts.as_slice();
+            let points: Vec<Vector3> = inside.iter().map(|&i| v[i as usize]).collect();
+            let (normals, uvs) = laid_out(&points);
+            let all: Vec<i32> = (0..points.len() as i32).collect();
+            taken.resize(ARRAY_MAX, &Variant::nil());
+            taken.set(
+                VERTEX,
+                &PackedVector3Array::from(points.as_slice()).to_variant(),
+            );
+            taken.set(
+                NORMAL,
+                &PackedVector3Array::from(normals.as_slice()).to_variant(),
+            );
+            taken.set(UV, &PackedVector2Array::from(uvs.as_slice()).to_variant());
+            taken.set(INDEX, &PackedInt32Array::from(all.as_slice()).to_variant());
+        }
+        varray![&taken, &left]
+    }
+}
+
+fn indices(arrays: &VarArray, verts: usize) -> Vec<i32> {
+    let idx = arrays
+        .at(INDEX)
+        .try_to::<PackedInt32Array>()
+        .unwrap_or_default();
+    if idx.is_empty() {
+        (0..verts as i32).collect()
+    } else {
+        idx.to_vec()
+    }
+}
+
+/// Indices of the triangles wholly between `lo` and `hi`, and of the others.
+fn split(verts: &[Vector3], idx: &[i32], lo: Vector3, hi: Vector3) -> (Vec<i32>, Vec<i32>) {
+    let holds = |v: Vector3| {
+        (lo.x..=hi.x).contains(&v.x) && (lo.y..=hi.y).contains(&v.y) && (lo.z..=hi.z).contains(&v.z)
+    };
+    let (mut inside, mut rest) = (Vec::new(), Vec::new());
+    for t in idx.as_chunks::<3>().0 {
+        if t.iter().all(|&i| holds(verts[i as usize])) {
+            inside.extend_from_slice(t);
+        } else {
+            rest.extend_from_slice(t);
+        }
+    }
+    (inside, rest)
+}
+
+/// Flat normals (Godot winds its triangles clockwise) and places on tiles of one metre.
+fn laid_out(points: &[Vector3]) -> (Vec<Vector3>, Vec<Vector2>) {
+    let mut normals = Vec::with_capacity(points.len());
+    let mut uvs = Vec::with_capacity(points.len());
+    for t in points.as_chunks::<3>().0 {
+        let cross = (t[2] - t[0]).cross(t[1] - t[0]);
+        let n = cross / cross.length().max(1e-9);
+        for &p in t {
+            normals.push(n);
+            uvs.push(if n.y.abs() > 0.7 {
+                Vector2::new(p.x, p.z)
+            } else if n.x.abs() > n.z.abs() {
+                Vector2::new(p.z * n.x.signum(), -p.y)
+            } else {
+                Vector2::new(-p.x * n.z.signum(), -p.y)
+            });
+        }
+    }
+    (normals, uvs)
 }
 
 /// Corners (three per triangle) of what lies in the column.
@@ -173,5 +266,23 @@ mod tests {
         assert!((area(&verts, &cut) - 9.0).abs() < 1e-3);
         let beside = column(&verts, &[0, 1, 2], Vector3::new(-2.0, 0.0, 2.0), hi);
         assert!(beside.is_empty());
+    }
+
+    #[test]
+    fn only_whole_triangles_are_tiled_and_a_metre_is_a_tile() {
+        let v = Vector3::new;
+        let verts = [
+            v(0.0, 0.0, 0.0),
+            v(0.0, 2.0, 0.0),
+            v(0.0, 0.0, 3.0),
+            v(9.0, 0.0, 0.0),
+        ];
+        let (lo, hi) = (v(-1.0, -1.0, -1.0), v(1.0, 5.0, 5.0));
+        let (inside, rest) = split(&verts, &[0, 1, 2, 0, 1, 3], lo, hi);
+        assert_eq!((inside, rest), (vec![0, 1, 2], vec![0, 1, 3]));
+        let (normals, uvs) = laid_out(&verts[..3]);
+        assert!((normals[0].x.abs() - 1.0).abs() < 1e-6);
+        assert!(((uvs[1] - uvs[0]).length() - 2.0).abs() < 1e-6);
+        assert!(((uvs[2] - uvs[0]).length() - 3.0).abs() < 1e-6);
     }
 }

@@ -9,6 +9,9 @@ const MAX_LIGHTS := 8
 const MAX_FILL := 20
 const ROOM := "raum"
 const FILL := "fuell"
+## The second fill light of a room.
+const MORE := "zweites"
+const STAIRS := "treppenhaus"
 ## Lights whose strength follows their room; `licht` of a room (share) dims it, as in a control room.
 const FITTED := "passend"
 const HOME := "wohnlich"
@@ -103,18 +106,30 @@ static func plan(
 		var up := FILL_HEIGHT if plain else maxf(boxes[i].size.y * FILL_SHARE, FILL_HEIGHT)
 		var pos := boxes[i].get_center()
 		pos.y = boxes[i].position.y + up
-		var fill := one(pos, NeonPalette.LAMP_WARM, FILL_ENERGY, FILL_RANGE)
-		if not plain:
-			_fit(fill, boxes[i], 1)
-		fill[ROOM] = boxes[i]
-		fill[FILL] = true
-		out.append(fill)
+		var sides := sides_of(here[i], boxes[i])
+		for side: float in sides:
+			var at_side := pos + Vector3(side, 0.0, 0.0)
+			var fill := one(at_side, NeonPalette.LAMP_WARM, FILL_ENERGY, FILL_RANGE)
+			if not plain:
+				_fit(fill, boxes[i], sides.size())
+			fill[ROOM] = boxes[i]
+			fill[FILL] = true
+			fill[MORE] = side > 0.0
+			out.append(fill)
 	for l: Dictionary in out:
 		var room := boxes.find(l[ROOM])
 		l[HOME] = room >= 0 and HOME_KINDS.has(str(here[room].get(KIND, "")))
 		l["licht"] = float(here[room].get("licht", 1.0)) if room >= 0 else 1.0
 	_even_out(out)
 	return out
+
+
+## Where the fill lights of [param room] hang, from its middle to the side (m): the middle of a
+## stairwell is the wall between its flights, so both sides get one.
+static func sides_of(room: Dictionary, box: AABB) -> Array[float]:
+	if str(room.get(KIND, "")) != STAIRS:
+		return [0.0]
+	return [-box.size.x / 4.0, box.size.x / 4.0]
 
 
 ## Share of its strength that [param light] gets in a house with or without furniture.
@@ -129,14 +144,16 @@ static func share(light: Dictionary, furnished: bool) -> float:
 ## How many of the [param lights] of a [method plan] are lit at once.
 static func most(lights: Array) -> int:
 	var own := 0
+	var more := 0
 	var rooms := {}
 	for l: Dictionary in lights:
 		if not l.has(ROOM):
 			continue
 		own += 0 if l.has(FILL) else 1
+		more += int(l.get(MORE, false))
 		if (l[ROOM] as AABB).has_volume():
 			rooms[l[ROOM]] = true
-	return mini(own, MAX_LIGHTS) + mini(rooms.size(), MAX_FILL)
+	return mini(own, MAX_LIGHTS) + mini(rooms.size() + more, MAX_FILL)
 
 
 ## Those of [param lights] between the heights [param y0] and [param y1].

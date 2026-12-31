@@ -56,15 +56,16 @@ impl InteriorSliceNative {
     }
 
     /// `arrays` without the triangles whose middle lies in the box `lo..hi`: a sales room
-    /// that is furnished anew loses the shelves baked into the model.
+    /// that is furnished anew loses the shelves baked into the model. What stands on `spare`
+    /// (x and z) stays: the walls of the stairwell.
     #[func]
-    fn clear(arrays: VarArray, lo: Vector3, hi: Vector3) -> VarArray {
+    fn clear(arrays: VarArray, lo: Vector3, hi: Vector3, spare: Rect2) -> VarArray {
         let verts = arrays.at(VERTEX).to::<PackedVector3Array>();
         let idx = arrays
             .at(INDEX)
             .try_to::<PackedInt32Array>()
             .unwrap_or_default();
-        let keep = outside_indices(verts.as_slice(), idx.as_slice(), lo, hi);
+        let keep = outside_indices(verts.as_slice(), idx.as_slice(), lo, hi, spare);
         let mut out = arrays.duplicate_shallow();
         out.set(INDEX, &PackedInt32Array::from(keep.as_slice()).to_variant());
         out
@@ -166,8 +167,14 @@ fn mix_variant(src: &Variant, cut: &[Corner], stride: usize) -> Variant {
     }
 }
 
-/// Indices of all triangles whose middle lies outside the box.
-fn outside_indices(verts: &[Vector3], idx: &[i32], lo: Vector3, hi: Vector3) -> Vec<i32> {
+/// Indices of all triangles whose middle lies outside the box or on the ground `spare`.
+fn outside_indices(
+    verts: &[Vector3],
+    idx: &[i32],
+    lo: Vector3,
+    hi: Vector3,
+    spare: Rect2,
+) -> Vec<i32> {
     let all: Vec<i32>;
     let idx = if idx.is_empty() {
         all = (0..verts.len() as i32).collect();
@@ -180,7 +187,8 @@ fn outside_indices(verts: &[Vector3], idx: &[i32], lo: Vector3, hi: Vector3) -> 
         let [a, b, c] = t.map(|i| verts[i as usize]);
         let m = (a + b + c) / 3.0;
         let inside = m.x > lo.x && m.x < hi.x && m.y > lo.y && m.y < hi.y;
-        if !(inside && m.z > lo.z && m.z < hi.z) {
+        let spared = spare.contains_point(Vector2::new(m.x, m.z));
+        if spared || !(inside && m.z > lo.z && m.z < hi.z) {
             keep.extend_from_slice(t);
         }
     }
