@@ -125,7 +125,7 @@ func _build(cell: Vector2i, shops: Array) -> void:
 	var node := Node3D.new()
 	node.name = "Cell%d_%d" % [cell.x, cell.y]
 	_boards(node, signs["boards"])
-	_letters(node, signs["letters"])
+	write(node, signs["letters"]).end_override = LETTERS_END
 	_pools(node, signs["pools"])
 	var points: Array[Vector3] = []
 	points.assign(signs["lamps"]["points"])
@@ -146,15 +146,15 @@ func _boards(node: Node3D, items: Dictionary) -> void:
 	_batch(node, "Boards", box, items, colors, customs)
 
 
-func _letters(node: Node3D, items: Dictionary) -> void:
+## Puts the letters [param items] into [param node]: transforms, colors, uvs.
+func write(node: Node3D, items: Dictionary) -> QuarterBatchNode:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	quad.material = _letter_material
 	var uvs: Array[Color] = []
 	uvs.assign(items["uvs"])
 	var colors := _palette(items["colors"], false)
-	var batch := _batch(node, "Letters", quad, items, colors, uvs)
-	batch.end_override = LETTERS_END
+	return _batch(node, "Letters", quad, items, colors, uvs)
 
 
 func _pools(node: Node3D, items: Dictionary) -> void:

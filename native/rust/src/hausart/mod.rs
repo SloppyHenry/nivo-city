@@ -11,6 +11,7 @@ mod auswahl;
 mod geschaeft;
 mod lage;
 mod node;
+mod sonderbau;
 pub mod standort;
 #[cfg(test)]
 mod standort_tests;
@@ -25,6 +26,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub use geschaeft::{Ziel, geschaeft, mit_geschaeft};
+pub use sonderbau::schilder;
 pub use wunsch::{Wunsch, pruefen};
 
 /// Key of the changes in a placed building of `karte.json`.
@@ -103,6 +105,8 @@ struct Datei {
     sonderbauten: Vec<String>,
     /// Towers of [`Art::Sonderbau`] with flats on their floors; all others have rooms only.
     sonderbauten_mit_wohnungen: Vec<String>,
+    /// Purpose of special buildings to the signs that fit it.
+    sonderbau_schilder: BTreeMap<String, sonderbau::Schilder>,
     #[cfg_attr(not(test), allow(dead_code))]
     keine_haeuser: Vec<String>,
     #[cfg_attr(not(test), allow(dead_code))]
