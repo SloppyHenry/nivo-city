@@ -19,6 +19,9 @@ const STONE_STEP := 2.0
 const MUSHROOM_STEP := 5.0
 ## Edge length of a glowing stone / glowing mushroom in m.
 const DOT := 0.25
+## Forest and gravel paths are drawn this much wider on both sides (m): the shader leaves an
+## uneven rim (path_ground.gdshader).
+const RIM := 0.5
 
 
 ## Surfaces per class: class -> {"surface": Surface, "glow": Surface}.
@@ -30,9 +33,22 @@ static func build(plan: StreetPlanData) -> Dictionary:
 		if not CLASSES.has(road.cls) or road.points.size() < 2:
 			continue
 		var half := StreetGraph.road_half(road.cls)
-		StreetMesher.ribbon(out[road.cls]["surface"], road.points, -half, half, LIFT)
+		_band(out[road.cls]["surface"], road, half)
 		_glow(out[road.cls]["glow"], road.cls, road.points, half)
 	return out
+
+
+## The path itself; forest and gravel with the distance from the middle in UV.x.
+static func _band(surf: StreetMesher.Surface, road: StreetPlanData.Poly, half: float) -> void:
+	if road.cls == StreetGraph.Class.FOOTPATH:
+		StreetMesher.ribbon(surf, road.points, -half, half, LIFT)
+		return
+	var first := surf.verts.size()
+	var wide := half + RIM
+	StreetMesher.ribbon(surf, road.points, -wide, wide, LIFT)
+	for i: int in range(first, surf.verts.size(), 4):  # quads: low, high, high, low side
+		for k: int in 4:
+			surf.uvs[i + k] = Vector2(wide if k == 1 or k == 2 else -wide, 0.0)
 
 
 static func _glow(surf: StreetMesher.Surface, cls: int, pts: Array[Vector3], half: float) -> void:

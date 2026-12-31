@@ -1,97 +1,57 @@
 class_name PathTextures
 extends RefCounted
-## Pixel patterns of the car-free paths, generated in code like
-## [RoadTextures]: pebbles for the gravel path, soil with roots and leaves for the
-## forest path. Nivo City style: dark base surface with single glowing
-## grains (own emission texture, black otherwise). Filter "nearest",
-## world triplanar UV, tiling seamlessly.
+## Materials of the forest path, the gravel path and gravel yards: block patterns of
+## [TerrainGround] with an uneven rim, trodden tracks and puddles in the rain
+## (path_ground.gdshader). [PathMesher] writes the distance from the middle into UV.x.
 
-## Tile size in pixels and in meters (8 px per m like the sidewalk).
-const SIZE: int = 16
-const METERS: float = 2.0
-## Gravel: share of light/dark pebbles and glowing splinters.
-const PEBBLE_SHARE: float = 0.22
-const GRAVEL_GLOW_SHARE: float = 0.004
-## Soil: root strands per tile, share of leaves, glowing spores.
-const ROOTS: int = 3
-const LEAF_SHARE: float = 0.08
-const FOREST_GLOW_SHARE: float = 0.004
-
-
-## [albedo, emission] of the gravel.
-static func gravel(rng: RandomNumberGenerator) -> Array[Image]:
-	var base := NeonPalette.PATH_GRAVEL
-	var img := _filled(base)
-	var glow := _filled(Color.BLACK)
-	for y in SIZE:
-		for x in SIZE:
-			var roll := rng.randf()
-			if roll < GRAVEL_GLOW_SHARE:
-				img.set_pixel(x, y, NeonPalette.PATH_GLOW_GRAVEL)
-				glow.set_pixel(x, y, NeonPalette.PATH_GLOW_GRAVEL)
-			elif roll < PEBBLE_SHARE * 0.5:
-				_pebble(img, x, y, base.lightened(0.18), rng)
-			elif roll < PEBBLE_SHARE:
-				img.set_pixel(x, y, base.darkened(0.35))
-	return [img, glow]
+const SHADER: Shader = preload("res://assets/shaders/path_ground.gdshader")
+## First layers of the patterns (kind * 2, tools/dev/bilder/ground_atlas.py).
+const FOREST_LAYER := 14.0
+const EARTH_LAYER := 16.0
+## Brightness: all patterns are drawn equally bright, the lamps light the paths.
+const FOREST_TONE := 0.5
+const TRODDEN_TONE := 0.62
+const GRAVEL_TONE := 1.0
+## Wheel tracks of the gravel path: distance from the middle and half width (m).
+const WHEELS_AT := 0.75
+const WHEELS_WIDE := 0.32
+const FEET_WIDE := 0.55
 
 
-## [albedo, emission] of the forest floor.
-static func forest(rng: RandomNumberGenerator) -> Array[Image]:
-	var base := NeonPalette.PATH_FOREST
-	var img := _filled(base)
-	var glow := _filled(Color.BLACK)
-	for y in SIZE:
-		for x in SIZE:
-			if rng.randf() < 0.3:
-				img.set_pixel(
-					x, y, base.darkened(0.2) if rng.randf() < 0.5 else base.lightened(0.06)
-				)
-	for _r in ROOTS:
-		_root(img, base.darkened(0.45), rng)
-	for y in SIZE:
-		for x in SIZE:
-			var roll := rng.randf()
-			if roll < FOREST_GLOW_SHARE:
-				img.set_pixel(x, y, NeonPalette.PATH_GLOW_FOREST)
-				glow.set_pixel(x, y, NeonPalette.PATH_GLOW_FOREST)
-			elif roll < LEAF_SHARE:
-				var leaf := (
-					NeonPalette.LEAF_AUTUMN_DARK if rng.randf() < 0.5 else base.lightened(0.16)
-				)
-				img.set_pixel(x, y, leaf)
-	return [img, glow]
+## Forest floor with a trodden middle.
+static func forest() -> ShaderMaterial:
+	var mat := _material(StreetGraph.road_half(StreetGraph.Class.FOREST))
+	mat.set_shader_parameter(&"loose", FOREST_LAYER)
+	mat.set_shader_parameter(&"loose_tone", FOREST_TONE)
+	mat.set_shader_parameter(&"trodden_tone", TRODDEN_TONE)
+	mat.set_shader_parameter(&"track_wide", FEET_WIDE)
+	return mat
 
 
-## World material from [albedo, emission]. The emission mask is not used
-## (yet): with world triplanar UV the whole surface glowed in Godot 4.7
-## (open issue). The grains carry the neon color in the albedo.
-static func material(images: Array[Image]) -> StandardMaterial3D:
-	return RoadTextures.world_material(ImageTexture.create_from_image(images[0]), METERS)
+## Trodden earth with two wheel tracks.
+static func gravel() -> ShaderMaterial:
+	var mat := _material(StreetGraph.road_half(StreetGraph.Class.GRAVEL))
+	mat.set_shader_parameter(&"loose_tone", GRAVEL_TONE)
+	mat.set_shader_parameter(&"trodden_tone", GRAVEL_TONE * 0.9)
+	mat.set_shader_parameter(&"track_at", WHEELS_AT)
+	mat.set_shader_parameter(&"track_wide", WHEELS_WIDE)
+	return mat
 
 
-static func _filled(color: Color) -> Image:
-	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	img.fill(color)
-	return img
+## The same earth for a whole yard, without rim and tracks.
+static func yard() -> ShaderMaterial:
+	var mat := _material(0.0)
+	mat.set_shader_parameter(&"loose_tone", GRAVEL_TONE)
+	return mat
 
 
-## Pebbles of 1–3 pixels, seamless across the tile edge.
-static func _pebble(img: Image, x: int, y: int, color: Color, rng: RandomNumberGenerator) -> void:
-	img.set_pixel(x, y, color)
-	if rng.randf() < 0.5:
-		img.set_pixel((x + 1) % SIZE, y, color)
-	if rng.randf() < 0.3:
-		img.set_pixel(x, (y + 1) % SIZE, color.darkened(0.15))
-
-
-## Root: short, slanted pixel strand with kinks.
-static func _root(img: Image, color: Color, rng: RandomNumberGenerator) -> void:
-	var x := rng.randi_range(0, SIZE - 1)
-	var y := rng.randi_range(0, SIZE - 1)
-	var dx := 1 if rng.randf() < 0.5 else -1
-	for _k in rng.randi_range(5, 9):
-		img.set_pixel(x, y, color)
-		x = posmod(x + dx, SIZE)
-		if rng.randf() < 0.4:
-			y = posmod(y + 1, SIZE)
+static func _material(half: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	mat.set_shader_parameter(&"ground_patterns", TerrainGround.PATTERNS)
+	mat.set_shader_parameter(&"ground_normals", TerrainGround.NORMALS)
+	mat.set_shader_parameter(&"noise_tex", TerrainGround.noise_texture())
+	mat.set_shader_parameter(&"half_width", half)
+	mat.set_shader_parameter(&"loose", EARTH_LAYER)
+	mat.set_shader_parameter(&"trodden", EARTH_LAYER)
+	return mat
