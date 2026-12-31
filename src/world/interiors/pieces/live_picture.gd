@@ -17,6 +17,7 @@ const KINDS: Dictionary[String, int] = {
 	"kw_schirm_lageplan": 8,
 	"kw_schirm_schrank": 9,
 	"kw_schirm_geraet": 10,
+	"kw_tafel_fliessbild": 11,
 }
 
 static var _looks: Dictionary[Material, ShaderMaterial] = {}

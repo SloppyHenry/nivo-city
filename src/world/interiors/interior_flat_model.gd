@@ -30,7 +30,6 @@ static func entry_for(address: String, min_size: Vector2) -> Dictionary:
 		"ganz": true,
 		"instanz": true,
 		"stock_start": 0,
-		"moebel": "",
 		"tueren": [{"name": "wohnung", "pos": door, "richtung": Vector3.FORWARD, "tiefe": 0.0}],
 	}
 

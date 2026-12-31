@@ -6,7 +6,6 @@ use super::furnish::furnish;
 use super::grid::Grid;
 use super::grundriss;
 use super::layout::Plan;
-use super::nutzung;
 use super::wandfenster;
 use super::wohnung;
 
@@ -133,7 +132,7 @@ impl InteriorPlanNative {
     /// hospital, town halls and the Broadway blocks have none).
     #[func]
     fn has_flats(house: GString) -> bool {
-        nutzung::hat_wohnungen(&house.to_string())
+        crate::hausart::hat_wohnungen(&house.to_string())
     }
 
     /// Offers of all apartments of `house`; `counts[floor]` = doors on that floor.

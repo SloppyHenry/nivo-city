@@ -15,9 +15,6 @@ const UNITS := "res://resources/interiors/einheiten.json"
 ## Most storeys of a house plan.
 const HOUSE_LEVELS := 6
 
-## Listed as homes in the catalog but businesses: never sold as a home.
-const NOT_HOMES: Array[String] = ["motel", "jazzclub", "plattenladen", "huette_laden"]
-
 static var _units: Dictionary = {}
 
 
@@ -49,7 +46,7 @@ static func of(m: InteriorModel, floor_index: int) -> Array[Dictionary]:
 	return out
 
 
-## Whether house or model [param house_id] has apartments at all (Rust `nutzung.rs`): hotels,
+## Whether house or model [param house_id] has apartments at all (Rust `hausart`): hotels,
 ## the hospital, town halls and the Broadway blocks only have rooms with numbers.
 static func has_flats(house_id: String) -> bool:
 	if not ClassDB.class_has_method(FlatInfo.NATIVE, &"has_flats"):
@@ -57,15 +54,13 @@ static func has_flats(house_id: String) -> bool:
 	return ClassDB.class_call_static(FlatInfo.NATIVE, &"has_flats", house_id)
 
 
-## A house that is bought and rented whole: a plain home, entered at its street door.
-static func is_house(entry: Dictionary, model_key := "") -> bool:
-	return (
-		not NOT_HOMES.has(model_key.get_file())
-		and str(entry.get("art", "")) == "wohnhaus"
-		and bool(entry.get("ganz", false))
-		and str(entry.get("moebel", "")).is_empty()
-		and not bool(entry.get("instanz", false))
-	)
+## A house that is bought and rented whole, entered at its street door: a plain home or a shop
+## whose storeys above are one home.
+static func is_house(entry: Dictionary, model_key: String) -> bool:
+	if not bool(entry.get("ganz", false)) or bool(entry.get("instanz", false)):
+		return false
+	var kind := HouseKind.of(model_key)
+	return kind == HouseKind.HOME or kind == HouseKind.SHOP and house_levels(model_key) > 0
 
 
 ## Storeys of the house [param model_key] from `einheiten.json`; 0 if it is no house.

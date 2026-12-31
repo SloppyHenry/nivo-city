@@ -7,7 +7,7 @@ use super::letters::Letters;
 use super::lists;
 use super::plan::{Frame, Item};
 use super::shops::{Hanger, Shop, Signs};
-use super::{letter_box, plain, read_spots};
+use super::{letter_box, letter_list, plain, read_spots};
 
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
@@ -81,17 +81,6 @@ impl ShopSignsNative {
         let rims: PackedFloat32Array = rims.iter().map(|r| f32::from(u8::from(*r))).collect();
         boards.set("rims", &rims);
         let v = |a: [f32; 3]| Vector3::new(a[0], a[1], a[2]);
-        let mut letters = VarDictionary::new();
-        let transforms: Array<Transform3D> = (signs.letters.iter())
-            .map(|l| Transform3D::new(Basis::from_cols(v(l.x), v(l.y), v(l.z)), v(l.at)))
-            .collect();
-        let colors: PackedInt32Array = signs.letters.iter().map(|l| l.color as i32).collect();
-        let uvs: PackedColorArray = (signs.letters.iter())
-            .map(|l| Color::from_rgba(l.uv[0], l.uv[1], l.uv[2], l.uv[3]))
-            .collect();
-        letters.set("transforms", &transforms);
-        letters.set("colors", &colors);
-        letters.set("uvs", &uvs);
         let mut lamps = VarDictionary::new();
         let points: PackedVector3Array = signs.lamps.iter().map(|l| v(l.0)).collect();
         let colors: PackedInt32Array = signs.lamps.iter().map(|l| l.1 as i32).collect();
@@ -99,7 +88,7 @@ impl ShopSignsNative {
         lamps.set("colors", &colors);
         let mut out = VarDictionary::new();
         out.set("boards", &boards);
-        out.set("letters", &letters);
+        out.set("letters", &letter_list(&signs.letters));
         out.set("pools", &lists(&signs.pools));
         out.set("lamps", &lamps);
         out

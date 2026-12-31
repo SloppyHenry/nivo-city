@@ -1,5 +1,5 @@
-//! Where the shops of `geschaeft.rs` stand: every kind picks buildings whose model name fits
-//! (`modelle`), spread over the city; a kind without a fitting model takes another shop or
+//! Where the shops of `geschaeft.rs` stand: every kind picks houses whose business sells its
+//! goods (`hausart`), spread over the city; a kind without a fitting model takes another shop or
 //! building, so every map (also an uploaded or edited one) has every basic kind; the special
 //! shops (`nur_passend`) need a building of theirs or a free shop room. Vending machines
 //! stand beside the doors of further buildings. Same buildings in any order, same shops.
@@ -180,12 +180,10 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     let mut frei = vec![true; g.len()];
     let mut alle: Vec<usize> = Vec::new();
     let mut out = Vec::new();
-    let name = |i: usize| g[i].modell.rsplit('/').next().unwrap_or("").to_string();
-    // No shop opens in a home, whatever its name says (`haus_baecker_wohnen`).
+    let waren = |i: usize| hausart::geschaeft(&g[i].modell).map(|h| h.waren.as_str());
+    // No shop opens in a home.
     let wohnhaus = |i: usize| hausart::art(&g[i].modell) == Some(hausart::Art::Wohnhaus);
-    let passt = |i: usize, art: &Art| {
-        !wohnhaus(i) && art.modelle.iter().any(|w| name(i).contains(w.as_str()))
-    };
+    let passt = |i: usize, art: &Art| waren(i) == Some(art.id.as_str());
     let arten: Vec<&Art> = ARTEN
         .iter()
         .filter(|a| ![AUTOMAT, BAR, CLUB].contains(&a.id.as_str()))
@@ -211,7 +209,7 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     }
     // A house furnished as a shop of its own kind (bakery) is no free shop room.
     let flaeche = |i: usize| {
-        einkauf::raum(&g[i].modell).map_or(0.0, |r| {
+        einkauf::raum(hausart::ohne_ort(&g[i].modell)).map_or(0.0, |r| {
             let [x0, z0, x1, z1] = r.raum;
             if r.plaene.is_empty() {
                 (x1 - x0) * (z1 - z0)

@@ -38,6 +38,10 @@ const LOOK_EVERY := 0.5
 ## A difference to the server fades within this time (s).
 const EASE_S := 1.5
 const SNOW_FROM := 0.35
+## Roof against rain and snow in the nacelle (m), and after which turn it is looked at anew.
+const LID := Vector3(6.0, 0.1, 16.4)
+const LID_AT := Vector3(0.0, 83.4, -0.1)
+const LID_TURN := 0.06
 
 ## `func() -> Array` of wind (0 to 1), game second and snow cover; without one a light wind blows.
 static var weather := Callable()
@@ -62,6 +66,8 @@ var _power := 0.0
 var _read := false
 var _lights: Array[OmniLight3D] = []
 var _warning: Node3D = null
+var _lid: MeshInstance3D = null
+var _lid_yaw := 0.0
 var _voice: AudioStreamPlayer3D = null
 
 
@@ -160,6 +166,12 @@ func _add_fittings() -> void:
 	_warning = WorksLights.warning_node(dots)
 	_top.add_child(_warning)
 	_screens = WindTurbineScreens.new(self, _top)
+	var plate := BoxMesh.new()
+	plate.size = LID
+	_lid = SnowShelter.lid_over(plate)
+	_lid.position = LID_AT
+	_lid.visible = false
+	_top.add_child(_lid)
 
 
 func _physics_process(delta: float) -> void:
@@ -237,11 +249,22 @@ func _look_around() -> void:
 	var inside := aboard(here) and to_local(here).y < ROOF
 	for l: OmniLight3D in _lights:
 		l.visible = inside
+	_keep_dry(inside)
 	_warning.visible = fposmod(_seconds, BLINK_S) < BLINK_S * 0.5
 	_read = _screens.is_near(here)
 	if _read:
 		_screens.write(_values())
 	_voice = WindTurbineParts.sound(_voice, _top, top, state[1])
+
+
+## The lid turns with the nacelle; on the roof it rains.
+func _keep_dry(inside: bool) -> void:
+	var turned := absf(angle_difference(_lid_yaw, state[2])) > LID_TURN
+	if inside == _lid.visible and not (inside and turned):
+		return
+	_lid.visible = inside
+	_lid_yaw = state[2]
+	get_tree().call_group(SnowShelter.GROUP, &"renew")
 
 
 func _values() -> String:

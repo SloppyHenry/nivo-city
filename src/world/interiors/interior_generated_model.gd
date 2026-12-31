@@ -44,10 +44,10 @@ static func from_entry(model_key: String, catalog_entry: Dictionary) -> Interior
 	if bool(ground.get("has_lift", false)):
 		m.lifts = [ground["lift"]]
 		m.lift_facing = [Vector3.FORWARD]
-	if not str(catalog_entry.get("moebel", "")).is_empty():
+	if not str(catalog_entry.get("geschaeft", "")).is_empty():
 		var inner := r.grow(-0.2)
 		m._furniture = InteriorFurniture.furnish(
-			inner, m._door_x, catalog_entry["moebel"] == "lokal"
+			inner, m._door_x, catalog_entry["geschaeft"] == HouseKind.PUB
 		)
 	return m
 

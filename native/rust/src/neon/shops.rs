@@ -13,7 +13,7 @@ use crate::hausart::{FARBEN, Laden, Schild, Wunsch, haus};
 type V = [f32; 3];
 
 /// Picture that is only a dark panel.
-const BLANK: &str = "leer";
+pub const BLANK: &str = "leer";
 /// Thickness of a panel, how far a picture and letters stand out of it (m).
 const PANEL: f32 = 0.16;
 const PICTURE: f32 = 0.02;

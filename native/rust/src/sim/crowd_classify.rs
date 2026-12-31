@@ -1,7 +1,7 @@
 //! Sorts the models standing in the city into the [`Kind`]s of places people use.
 
 use super::crowd_places::Kind;
-use crate::hausart::{self, Art};
+use crate::hausart::{self, Art, Ziel};
 
 /// Model groups that are no buildings (plants, vehicles, street parts, interiors …).
 const NOT_BUILDINGS: [&str; 20] = [
@@ -54,68 +54,66 @@ pub fn classify(model: &str) -> Option<Kind> {
     if BARRIERS.iter().any(|b| name.starts_with(b)) {
         return None;
     }
-    // Before any word in the name: the home version of a bar is no bar.
-    if hausart::art(model) == Some(Art::Wohnhaus) {
-        return Some(Kind::Home);
-    }
     if let Some(venue) = super::crowd_venue::classify(model) {
         return Some(venue);
     }
+    let group = model.split_once('/').map(|(g, _)| g);
+    match hausart::art(model) {
+        Some(Art::Laden) => return hausart::geschaeft(model).map(|g| goal(g.ziel)),
+        Some(Art::Wohnhaus) => return Some(Kind::Home),
+        Some(Art::Sonderbau) => {
+            return (!group.is_some_and(|g| NOT_BUILDINGS.contains(&g))).then_some(Kind::Building);
+        }
+        None => {}
+    }
+    // Street furniture, by the words in its name.
     let has = |words: &[&str]| words.iter().any(|w| name.contains(w));
-    Some(
-        if has(&["laden", "baecker", "buch", "galerie", "pfandhaus"]) {
-            Kind::Shop
-        } else if has(&["imbiss", "pommes", "budenzeile", "currywurst"]) {
-            Kind::Snack
-        } else if has(&["cafe", "diner"]) {
-            Kind::Food
-        } else if has(&["parkbank"]) {
-            Kind::Bench
-        } else if has(&["picknicktisch"]) {
-            Kind::Table
-        } else if has(&["bushaltestelle"]) {
-            Kind::Stop
-        } else if has(&["litfass"]) {
-            Kind::Poster
-        } else if has(&["muelleimer"]) {
-            Kind::Bin
-        } else if has(&["trinkbrunnen"]) {
-            Kind::Fountain
-        } else if has(&["marktstand", "kiosk"]) {
-            Kind::Stall
-        } else if has(&["brunnen", "denkmal", "uhrensaeule"]) {
-            Kind::Sight
-        } else if has(&[
-            "rutsche",
-            "schaukel",
-            "wippe",
-            "sandkasten",
-            "tischtennis",
-            "pavillon",
-        ]) {
-            Kind::Play
-        } else if has(&[
-            "wohn",
-            "reihenhaus",
-            "landhaus",
-            "holzhaus",
-            "bungalow",
-            "villa",
-            "veranda",
-            "vorstadt_",
-            "mietshaus",
-            "altbau",
-            "zeilenbau",
-        ]) {
-            Kind::Home
-        } else {
-            // Buildings come as "group/name", street furniture as a bare name.
-            match model.split_once('/') {
-                Some((group, _)) if !NOT_BUILDINGS.contains(&group) => Kind::Building,
-                _ => return None,
-            }
-        },
-    )
+    Some(if has(&["imbiss", "pommes", "currywurst"]) {
+        Kind::Snack
+    } else if has(&["parkbank"]) {
+        Kind::Bench
+    } else if has(&["picknicktisch"]) {
+        Kind::Table
+    } else if has(&["bushaltestelle"]) {
+        Kind::Stop
+    } else if has(&["litfass"]) {
+        Kind::Poster
+    } else if has(&["muelleimer"]) {
+        Kind::Bin
+    } else if has(&["trinkbrunnen"]) {
+        Kind::Fountain
+    } else if has(&["marktstand", "kiosk"]) {
+        Kind::Stall
+    } else if has(&["brunnen", "denkmal", "uhrensaeule"]) {
+        Kind::Sight
+    } else if has(&[
+        "rutsche",
+        "schaukel",
+        "wippe",
+        "sandkasten",
+        "tischtennis",
+        "pavillon",
+    ]) {
+        Kind::Play
+    } else {
+        // Buildings come as "group/name", street furniture as a bare name.
+        match group {
+            Some(group) if !NOT_BUILDINGS.contains(&group) => Kind::Building,
+            _ => return None,
+        }
+    })
+}
+
+/// Place of a business with this goal.
+fn goal(ziel: Ziel) -> Kind {
+    match ziel {
+        Ziel::Shop => Kind::Shop,
+        Ziel::Snack => Kind::Snack,
+        Ziel::Food => Kind::Food,
+        Ziel::Stall => Kind::Stall,
+        Ziel::Bar => Kind::Bar,
+        Ziel::Club => Kind::Club,
+    }
 }
 
 #[cfg(test)]
@@ -130,9 +128,9 @@ mod tests {
         assert_eq!(classify("altstadt/haus_baecker_wohnen"), Some(Kind::Home));
         assert_eq!(classify("kulturmeile/cafe"), Some(Kind::Food));
         assert_eq!(classify("pommesbude/pommesbude_aussen"), Some(Kind::Snack));
-        assert_eq!(classify("bahnhofsviertel/imbiss_zeile"), Some(Kind::Snack));
+        assert_eq!(classify("slums/garkueche"), Some(Kind::Snack));
         assert_eq!(classify("parkbank"), Some(Kind::Bench));
-        assert_eq!(classify("haeuser/wohnhaus"), Some(Kind::Home));
+        assert_eq!(classify("haeuser/stadthaus_wohnen"), Some(Kind::Home));
         assert_eq!(classify("haeuser/reihenhaus2_1"), Some(Kind::Home));
         assert_eq!(classify("ortsbau/zeilenbau_riegel"), Some(Kind::Home));
         assert_eq!(classify("ortsbau/reihenhaus_schmal_a"), Some(Kind::Home));
@@ -140,7 +138,12 @@ mod tests {
         assert_ne!(classify("ortsbau/einzelgarage_kurz"), Some(Kind::Home));
         assert_eq!(classify("baeume/eiche"), None);
         assert_eq!(classify("buesche/buchs_kugel_s0"), None);
-        assert_eq!(classify("altstadt/buchladen"), Some(Kind::Shop));
+        assert_eq!(classify("altstadt/haus_buch"), Some(Kind::Shop));
+        assert_eq!(classify("stadtbauten/supermarkt"), Some(Kind::Shop));
+        assert_eq!(classify("little_italy/pizzeria"), Some(Kind::Food));
+        assert_eq!(classify("altstadt/haus_hoch=spaeti"), Some(Kind::Shop));
+        assert_eq!(classify("haeuser/vorstadt_garage"), Some(Kind::Building));
+        assert_eq!(classify("unterwelt/wettbuero"), None);
         assert_eq!(classify("strassenlaterne"), None);
         assert_eq!(classify("aemter/rathaus"), Some(Kind::Building));
         assert_eq!(classify("hochhaeuser/turm_3"), Some(Kind::Building));
