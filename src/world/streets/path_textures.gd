@@ -11,11 +11,11 @@ const SIZE: int = 16
 const METERS: float = 2.0
 ## Gravel: share of light/dark pebbles and glowing splinters.
 const PEBBLE_SHARE: float = 0.22
-const GRAVEL_GLOW_SHARE: float = 0.012
+const GRAVEL_GLOW_SHARE: float = 0.004
 ## Soil: root strands per tile, share of leaves, glowing spores.
 const ROOTS: int = 3
 const LEAF_SHARE: float = 0.08
-const FOREST_GLOW_SHARE: float = 0.008
+const FOREST_GLOW_SHARE: float = 0.004
 
 
 ## [albedo, emission] of the gravel.
@@ -57,9 +57,7 @@ static func forest(rng: RandomNumberGenerator) -> Array[Image]:
 				glow.set_pixel(x, y, NeonPalette.PATH_GLOW_FOREST)
 			elif roll < LEAF_SHARE:
 				var leaf := (
-					NeonPalette.LEAF_AUTUMN_DARK
-					if rng.randf() < 0.5
-					else NeonPalette.LEAF_NEON_LIGHT
+					NeonPalette.LEAF_AUTUMN_DARK if rng.randf() < 0.5 else base.lightened(0.16)
 				)
 				img.set_pixel(x, y, leaf)
 	return [img, glow]

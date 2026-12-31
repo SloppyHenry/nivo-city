@@ -1,7 +1,7 @@
 class_name ActionPrompt
 extends Control
 ## The one thing to do right here, as a larger key cap with a verb below the screen centre
-## ("[E] Einsteigen"). Fades and slides in, glows softly in the violet of the menus and flashes on press.
+## ("[F] Einsteigen"). Fades and slides in, glows softly in the violet of the menus and flashes on press.
 ## [member source] answers whether the action is possible now.
 
 const SIZE := 10
@@ -20,7 +20,7 @@ static var _active: Array[ActionPrompt] = []
 var source: Callable
 ## Optional dynamic verb source: returns the verb string while possible, "" otherwise.
 var text_source: Callable
-var keys := "E"
+var keys := "F"
 var pad_key := "Y"
 var verb := "Einsteigen"
 ## Input action that triggers it (for the flash).

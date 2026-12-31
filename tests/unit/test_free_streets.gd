@@ -4,6 +4,9 @@ extends "res://tests/test_case.gd"
 
 ## A works gate spans the drive into its yard and so stands over the sidewalk.
 const GATE := "werkstor"
+## A lane runs through the barrier on each side of its booth; only the booth has to be clear.
+const PLANT_GATE := "kw_werkstor"
+const BOOTH := Rect2(-2.4, -4.0, 4.8, 7.0)
 
 ## The clinic beside the town hall reaches with one corner onto the 8 m sidewalk of the slanting
 ## main street: at most this much of it (m²) ...
@@ -63,12 +66,24 @@ func test_no_house_on_a_street() -> void:
 				continue
 			var y := p.transform.origin.y
 			var at := "%s: %s %v" % [name, p.model, p.transform.origin]
-			var road := c.cover.overlap(StreetCover.Layer.ROAD, p.footprint, y)
+			var road := c.cover.overlap(StreetCover.Layer.ROAD, _solid(p), y)
 			assert_true(road <= StreetCover.TOUCH, at + " auf der Fahrbahn")
 			if p.model != GATE and not _spans_lane(c, p):
-				var walk := c.cover.overlap(StreetCover.Layer.WALK, p.footprint, y)
+				var walk := c.cover.overlap(StreetCover.Layer.WALK, _solid(p), y)
 				var most := CLINIC_AREA if p.model == CLINIC else StreetCover.TOUCH
 				assert_true(walk <= most, at + " auf dem Gehweg")
+
+
+## The part of [param p] that may not stand on a street.
+func _solid(p: GlbPlacement) -> PackedVector2Array:
+	if p.model != PLANT_GATE:
+		return p.footprint
+	var out := PackedVector2Array()
+	for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+		var at := BOOTH.position + BOOTH.size * c
+		var v := p.transform * Vector3(at.x, 0.0, at.y)
+		out.append(Vector2(v.x, v.z))
+	return out
 
 
 ## Gates, garlands and market rows of a pedestrian zone stand on it.
