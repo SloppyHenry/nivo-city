@@ -4,7 +4,7 @@ extends "res://tools/dev/kraftwerk/kraftwerk_fenster_lauf.gd"
 const CITY_PARTS: Array[String] = ["sitzen", "tor", "tueren", "geraete", "aufzug", "kanal", "wege"]
 ## Pieces of the resting places in the forest.
 const SEATS: Array[String] = ["props/picknicktisch", "props/parkbank_klassisch"]
-const FOREST := Rect2(-260, 950, 1700, 420)
+const FOREST := Rect2(-460, 850, 2000, 620)
 ## Middle of the inlet canal and dry ground beside it.
 const CANAL := Vector2(-800, 1308)
 const PATHS: Array[String] = ["FOREST", "GRAVEL"]
@@ -15,6 +15,7 @@ func start() -> void:
 	if not (await _boot() or await _boot()):
 		print("KRAFTWERK ERGEBNIS FEHLER: Welt nicht bereit")
 		return
+	await _outdoors()
 	_cam.fov = 62.0
 	_cam.far = 3000.0
 	_use.life.add_child(_cam)
@@ -26,6 +27,19 @@ func start() -> void:
 		print("== " + part)
 		await call("_" + part)
 	print("KRAFTWERK ERGEBNIS %s" % ("ok" if _fails == 0 else "FEHLER (%d)" % _fails))
+
+
+## A new game begins in the own flat, where walls, ground and far stages are those of the flat.
+func _outdoors() -> void:
+	var game := get_tree().root.find_children("*", "InteriorGame", true, false)[0] as InteriorGame
+	await _wait(3.0)
+	if game.home.is_inside():
+		game.home.leave(_modes.avatar, game.home.entrance_door(_modes.avatar.global_position))
+	for i: int in 100:
+		if not game.home.is_inside() and not game.home.busy:
+			break
+		await _wait(0.2)
+	_check(not game.home.is_inside(), "vor der Haustür bei %s" % _modes.avatar.position)
 
 
 func _sites(model: String) -> Array[Transform3D]:
@@ -78,15 +92,14 @@ func _tor() -> void:
 		await _wait(2.0)
 
 
-func _get_in() -> bool:
+## Sits in the traffic car nearest to [param at], as the start of a game does.
+func _get_in(at: Vector2) -> bool:
 	if _modes.mode == PlayerModeSwitch.Mode.AUTO:
 		return true
-	var drive := get_tree().current_scene.get_node("DriveController") as DriveController
-	var yaw := drive.own.physics.yaw
-	var side := Vector3(cos(yaw), 0, -sin(yaw)) * 1.9
-	_stand(Transform3D(Basis(), drive.own.position - side), Vector3.ZERO)
-	await _wait(3.0)
-	_press(KEY_F)
+	var w := get_tree().current_scene
+	var drive := w.find_child("DriveController", true, false) as DriveController
+	var life := w.find_child("CityLife", true, false) as CityLife
+	BuildPlayer.car_at({"pos": at, "dir": Vector2.DOWN}, life, drive, _modes)
 	await _wait(2.0)
 	return _modes.mode == PlayerModeSwitch.Mode.AUTO and drive.car != null
 
@@ -95,10 +108,11 @@ func _get_in() -> bool:
 func _through(xf: Transform3D, booms: Array[ParkingBoom], way: float, lane: float) -> void:
 	var at := Vector2(xf.origin.x, xf.origin.z)
 	var name := "Tor %s Richtung %+d Spur %+d" % [at, way, lane]
-	if not await _get_in():
+	if not await _get_in(at):
 		_check(false, name + ": im Auto")
 		return
-	var drive := get_tree().current_scene.get_node("DriveController") as DriveController
+	var w := get_tree().current_scene
+	var drive := w.find_child("DriveController", true, false) as DriveController
 	var from := xf * Vector3(lane, 0, -24.0 * way)
 	var yaw := xf.basis.get_euler().y + (0.0 if way > 0.0 else PI)
 	_use.client.jump_next = true
@@ -128,7 +142,7 @@ func _through(xf: Transform3D, booms: Array[ParkingBoom], way: float, lane: floa
 ## Falls into the inlet canal, swims to the edge and gets out again.
 func _kanal() -> void:
 	_modes.avatar.camera.make_current()
-	_stand(Transform3D(Basis(), Vector3(CANAL.x, 0.3, CANAL.y)), Vector3.ZERO)
+	_stand(Transform3D(Basis(), Vector3(CANAL.x, -0.8, CANAL.y)), Vector3.ZERO)
 	await _wait(3.0)
 	print("  im Kanal: Höhe %.2f" % _modes.avatar.position.y)
 	_check(_modes.avatar.position.y < -0.2, "Figur schwimmt")
@@ -173,7 +187,7 @@ func _wege() -> void:
 ## Puts the figure on the ground at [param p], whatever the height there.
 func _drop(p: Vector2) -> void:
 	_use.client.jump_next = true
-	_modes.avatar.place(p, 0.0, 60.0)
+	_modes.put(p, 0.0, PlayerModeSwitch.Mode.FUSS)
 
 
 ## Runs straight to [param goal]; false if something is in the way.
