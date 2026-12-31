@@ -14,9 +14,9 @@ uniform sampler2DArray ground_normals : filter_nearest_mipmap_anisotropic, repea
 uniform sampler2D ground_noise : hint_default_black, filter_linear_mipmap, repeat_enable;
 // 0 = mean colors only, 1 = one pattern without relief, 2 = everything.
 uniform int detail = 2;
-// Mean color (linear) and brightness of the kinds meadow, earth, gravel, sand, rock, mud.
-uniform vec3 ground_mean[6];
-uniform vec3 ground_tint[6];
+// Mean color (linear) and brightness of the kinds meadow, earth, gravel, sand, rock, mud, forest floor.
+uniform vec3 ground_mean[7];
+uniform vec3 ground_tint[7];
 uniform vec3 sea_color : source_color = vec3(0.28, 0.35, 0.4);
 uniform vec3 moon_color : source_color = vec3(0.91, 0.89, 1.0);
 uniform vec3 shade_color : source_color = vec3(0.55, 0.62, 0.95);
@@ -34,9 +34,12 @@ const int EARTH = 1;
 const int GRAVEL = 2;
 const int SAND = 3;
 const int ROCK = 4;
-// Mud takes the place of the sand at the water; its patterns lie behind those of the paths.
+// Mud takes the place of the sand at the water, forest floor that of the earth under trees.
+// Their patterns lie behind the asphalt.
 const int MUD = 5;
+const int FLOOR = 6;
 const int MUD_LAYER = 9;
+const int FLOOR_LAYER = 7;
 const float TOP_METERS = 4.0;
 const float SIDE_METERS = 8.0;
 // Share of the pattern height in the contest of two patterns, and width of the rim.
@@ -66,7 +69,7 @@ void vertex() {
 #include "res://src/world/terrain/terrain_shares.gdshaderinc"
 
 vec4 layer(sampler2DArray map, int kind, float variant, vec4 grad, vec2 uv) {
-	kind = kind == MUD ? MUD_LAYER : kind;
+	kind = kind == MUD ? MUD_LAYER : (kind == FLOOR ? FLOOR_LAYER : kind);
 	return textureGrad(map, vec3(uv, float(kind * 2) + variant), grad.xy, grad.zw);
 }
 
@@ -196,14 +199,19 @@ ivec3 strongest(vec4 w) {
 	return ivec3(a, b, ROCK);
 }
 
-// Right at the water the sand is mud. It turns in single blocks, not along a line; only the look,
-// so the grass rule (ground_shares) does not know it.
-ivec2 muddy(ivec2 kind, float spot) {
-	float near = texture(ground_near, (wpos.xz - ground_rect.xy) / ground_rect.zw).r;
-	if (smoothstep(0.76, 0.86, near + (spot - 0.5) * 0.2) <= block_grain(wpos.xz)) {
+// Sand right at the water is mud, earth in the forest is forest floor. They turn in single
+// blocks, not along a line; only the look, so the grass rule (ground_shares) does not know it.
+int local_kind(int kind, float broad, float spot) {
+	if ((kind != SAND && kind != EARTH) || ground_rect.z <= 0.0) {
 		return kind;
 	}
-	return ivec2(kind.x == SAND ? MUD : kind.x, kind.y == SAND ? MUD : kind.y);
+	float grain = block_grain(wpos.xz);
+	if (kind == SAND) {
+		float near = texture(ground_near, (wpos.xz - ground_rect.xy) / ground_rect.zw).r;
+		return smoothstep(0.76, 0.86, near + (spot - 0.5) * 0.2) > grain ? MUD : SAND;
+	}
+	float trees = soil_at(wpos.xz + vec2(broad - 0.5, spot - 0.5) * 14.0).y;
+	return smoothstep(0.3, 0.7, trees) > grain ? FLOOR : EARTH;
 }
 
 vec3 mean_color(ivec3 kind, vec3 share) {
@@ -242,9 +250,8 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 	vec4 crags = rock_crags(n);
 	n = normalize(n - vec3(rough.x, 0.0, rough.y) * (0.15 + 0.4 * steep) * (1.0 - rock) + crags.xyz * rock);
 	vec3 share = vec3(w[kind.x], w[kind.y], rock);
-	if (kind.x == SAND || kind.y == SAND) {
-		kind.xy = muddy(kind.xy, spot);
-	}
+	kind.x = local_kind(kind.x, broad, spot);
+	kind.y = local_kind(kind.y, broad, spot);
 	float far = layers == MIRROR_LAYERS || detail == 0 ? 1.0 : smoothstep(FADE.x, FADE.y, view_dist);
 	if (detail == 1) {
 		// Weak devices: only the strongest pattern.

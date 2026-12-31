@@ -6,8 +6,8 @@ extends RefCounted
 
 const PATTERNS := preload("res://assets/textures/ground/ground_patterns.png")
 const NORMALS := preload("res://assets/textures/ground/ground_normals.png")
-## Mean colors (linear) of meadow, earth, gravel, sand, rock and mud, printed by
-## tools/dev/bilder/ground_atlas.py.
+## Mean colors (linear) of meadow, earth, gravel, sand, rock, mud and forest floor, printed
+## by tools/dev/bilder/ground_atlas.py.
 const MEANS: PackedVector3Array = [
 	Vector3(0.1041, 0.1312, 0.0442),
 	Vector3(0.1372, 0.11, 0.0868),
@@ -15,6 +15,7 @@ const MEANS: PackedVector3Array = [
 	Vector3(0.1516, 0.1094, 0.0562),
 	Vector3(0.1395, 0.1122, 0.0773),
 	Vector3(0.1394, 0.1129, 0.0561),
+	Vector3(0.172, 0.1152, 0.0514),
 ]
 ## Tint of the kinds against each other (all patterns are equally bright): greener meadow,
 ## darker earth, pale sand and rock, dark wet mud.
@@ -25,6 +26,7 @@ const TINTS: PackedVector3Array = [
 	Vector3(1.5, 1.6, 1.6),
 	Vector3(1.1, 1.22, 1.35),
 	Vector3(0.7, 0.72, 0.78),
+	Vector3(0.6, 0.62, 0.66),
 ]
 ## Slope of the noise (per texture pixel) that fills its color channel.
 const NOISE_SLOPE := 0.08
