@@ -65,12 +65,21 @@ static func add(
 	if far:
 		var c := LodSwitch.center_of(xfs)
 		var limit := _limit(key, xfs, c)
+		ScreenBoards.dress(key, BuildingAssets.far_mesh(key))
+		ScreenBoards.announce(city, batch, c)
 		var node := _add(
 			city, label + FERN, BuildingAssets.far_mesh(key), xfs, EntranceLamps.of(key)
 		)
 		if stages != null:
 			node.set_meta(NearStages.META_ALONE, true)
 		lod.add(node, c, limit, true)
+		return
+	if ScreenBoards.is_board(key):  # thin and high up: no shadow, no footprints in the snow
+		if stages == null:
+			add_near(city, lod, batch, xfs)
+		else:
+			var at := LodSwitch.center_of(xfs)
+			stages.put(batch, xfs, at, _limit(key, xfs, at))
 		return
 	# The coarse far stage casts the shadows, without near/far switching
 	var shade := _add(city, label + SCHATTEN, BuildingAssets.far_mesh(key), xfs)
@@ -97,6 +106,7 @@ static func add_near(city: Node3D, lod: LodSwitch, batch: String, xfs: Array[Tra
 	var label := label_of(batch)
 	var c := LodSwitch.center_of(xfs)
 	var limit := _limit(key, xfs, c)
+	ScreenBoards.dress(key, BuildingAssets.near_mesh(key))
 	var inst := _add(city, label, BuildingAssets.near_mesh(key), xfs, EntranceLamps.of(key))
 	var near: Array[Node3D] = [inst]
 	var far := city.get_node_or_null(label + FERN) as MultiMeshInstance3D

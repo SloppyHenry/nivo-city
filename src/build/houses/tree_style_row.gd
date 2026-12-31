@@ -1,8 +1,8 @@
 class_name TreeStyleRow
 extends HFlowContainer
-## Versions (colors, snow, bare, neon) of the chosen tree form below the cards of the green
-## tool: the catalog shows one card per form ([BlockTrees]), this row picks the version. Each
-## form remembers its last choice ([member chosen]).
+## Versions of the chosen form below the cards of the green tool: colors, snow, bare or neon of
+## a tree, the motif of a video board. The catalog shows one card per form ([ModelForms]), this
+## row picks the version. Each form remembers its last choice ([member chosen]).
 
 signal style_chosen(key: String)
 
@@ -20,14 +20,14 @@ func _init() -> void:
 	add_theme_constant_override("v_separation", 2)
 
 
-## Shows the versions of tree [param key]; hides for anything else. True if the card of its
+## Shows the versions of [param key]; hides for anything else. True if the card of its
 ## form changes with it (another version than before).
 func show_for(key: String) -> bool:
-	var form := BlockTrees.form_of(key)
+	var form := ModelForms.form_of(key)
 	if key != _shown:
 		_shown = key
 		_fill(form)
-	var fresh := not form.is_empty() and str(chosen.get(form, BlockTrees.first_of(form))) != key
+	var fresh := not form.is_empty() and str(chosen.get(form, ModelForms.first_of(form))) != key
 	if fresh:
 		chosen[form] = key
 	visible = not form.is_empty()
@@ -40,10 +40,10 @@ func _fill(form: String) -> void:
 		c.queue_free()
 	if form.is_empty():
 		return
-	BuildDockLayout.caption(self, "Version")
-	for key: String in BlockTrees.versions(form):
+	BuildDockLayout.caption(self, ModelForms.caption(form))
+	for key: String in ModelForms.versions(form):
 		var card := BuildDockLayout.item_card(
-			str(BlockTrees.STYLES[BlockTrees.style_of(key)]),
+			ModelForms.version_label(key),
 			CatalogThumbs.greenery(key),
 			key == _shown,
 			style_chosen.emit.bind(key)

@@ -44,8 +44,8 @@ func test_roads_respect_grade_limits() -> void:
 
 
 func test_ready_check_is_clean() -> void:
-	# Two of the 3000 generated houses are placed by hand by now, the sum stays the same.
-	var found := MapCheck.run(_map(), 2998)
+	# Of the 3000 generated houses, 2 towers are placed by hand and 14 made way for the Broadway.
+	var found := MapCheck.run(_map(), 2984)
 	var texts: Array[String] = []
 	for e: Dictionary in found:
 		texts.append(str(e["text"]))

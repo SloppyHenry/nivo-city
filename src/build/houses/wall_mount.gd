@@ -11,6 +11,9 @@ const MIN_HEIGHT := 1.0
 const MAX_HEIGHT := 30.0
 const STEP := 1.0
 const FINE_STEP := 0.25
+## Video boards ([ScreenBoards]) climb higher, in larger steps.
+const BOARD_MAX_HEIGHT := 120.0
+const BOARD_STEP := 4.0
 ## A house up to this far behind a sign carries it (m).
 const BEHIND := 1.5
 const BEHIND_STEPS := 5
@@ -18,6 +21,8 @@ const BEHIND_STEPS := 5
 const EVEN := 0.3
 ## Height between two probes for the wall (m).
 const PROBE := 0.2
+## Roofs are looked for from this height down (m).
+const SKY := 500.0
 
 ## Surfaces of the house models, by key.
 static var _solids: Dictionary[String, TriangleMesh] = {}
@@ -30,8 +35,9 @@ static func applies(key: String) -> bool:
 ## The next height above [param now] (NAN = the usual one of [param key]); starts again at the bottom.
 static func next_height(key: String, now: float, fine: bool) -> float:
 	var h := PropModels.wall_height(key) if is_nan(now) else now
-	h += FINE_STEP if fine else STEP
-	return MIN_HEIGHT if h > MAX_HEIGHT else h
+	var board := ScreenBoards.is_board(key)
+	h += (STEP if board else FINE_STEP) if fine else (BOARD_STEP if board else STEP)
+	return MIN_HEIGHT if h > (BOARD_MAX_HEIGHT if board else MAX_HEIGHT) else h
 
 
 ## Label next to the pointer: name and height.
@@ -68,7 +74,8 @@ static func place(
 		for i: int in h.footprint.size():
 			var a := h.footprint[i]
 			var b := h.footprint[(i + 1) % h.footprint.size()]
-			if a.distance_to(b) < 0.1:
+			var wide := size.x if ScreenBoards.is_board(key) else 0.1  # a board fits on its wall
+			if a.distance_to(b) < wide:
 				continue
 			var n := _outward(a, b, h.footprint)
 			var at := _along(p, a, b, size.x * 0.5)
@@ -84,12 +91,51 @@ static func place(
 	return out
 
 
+## Placement of a board on the roof below pointer [param p]: like [method place]. Its front looks
+## over the nearest edge of the house; [param turn] (key R) turns it otherwise.
+static func on_top(p: Vector2, houses: Array[GlbPlacement], turn: float) -> Dictionary:
+	var out := {"pos": p, "rot": 0.0 if is_nan(turn) else turn, "y": 0.0, "ok": false}
+	for h: GlbPlacement in houses:
+		var solid := _solid(h.group + "/" + h.model)
+		if solid == null or not Geometry2D.is_point_in_polygon(p, h.footprint):
+			continue
+		var back := h.transform.affine_inverse()
+		var from := Vector3(p.x, h.transform.origin.y + SKY, p.y)
+		var hit := solid.intersect_ray(back * from, back.basis * Vector3.DOWN)
+		if hit.is_empty():
+			continue
+		out["y"] = snappedf(
+			SKY - from.distance_to(h.transform * (hit["position"] as Vector3)), 0.01
+		)
+		out["ok"] = true
+		if is_nan(turn):
+			var n := _nearest_side(p, h.footprint)
+			out["rot"] = rad_to_deg(atan2(-n.x, -n.y))
+		break
+	return out
+
+
+## Outward direction of the edge of [param poly] closest to [param p].
+static func _nearest_side(p: Vector2, poly: PackedVector2Array) -> Vector2:
+	var best := INF
+	var out := Vector2.UP
+	for i: int in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+		if a.distance_to(b) > 0.1 and d < best:
+			best = d
+			out = _outward(a, b, poly)
+	return out
+
+
 ## Indices of the wall signs in [param objects] that hang on the house with [param footprint]:
 ## it is right behind them (a ledge may stick out beyond the footprint).
 static func on_house(objects: Array[Dictionary], footprint: PackedVector2Array) -> Array[int]:
 	var out: Array[int] = []
 	for i: int in objects.size():
-		if not applies(str(objects[i]["key"])):
+		var key := str(objects[i]["key"])
+		if not applies(key) and not ScreenBoards.on_roof(key):
 			continue
 		var at := GreeneryGenerator.to_transform(objects[i])
 		for step: int in BEHIND_STEPS + 1:

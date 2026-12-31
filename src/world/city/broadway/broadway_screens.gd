@@ -12,8 +12,34 @@ const TICKER_PREFIX := "laufschrift"
 const DIR := "res://assets/textures/broadway/"
 ## Order of the channels in the stills, the lettering and the palette (`pack_clips.py`).
 const CHANNELS: PackedStringArray = [
-	"nudeln", "flasche", "gesicht", "kino", "kurse", "wellen", "planet", "rabatt"
+	"nudeln",
+	"flasche",
+	"gesicht",
+	"kino",
+	"kurse",
+	"wellen",
+	"planet",
+	"rabatt",
+	"turnschuh",
+	"parfuem",
+	"show",
+	"konzert",
+	"auto",
+	"burger",
+	"spiel",
+	"stadt",
 ]
+## Rows of the upright lettering per spot of a channel where they are not [constant ROWS].
+const UPRIGHT: Dictionary = {
+	"gesicht": [116.0, 64.0],
+	"kino": [140.0, 140.0],
+	"kurse": [140.0, 116.0],
+	"wellen": [168.0, 116.0],
+	"planet": [116.0, 140.0],
+	"turnschuh": [88.0, 116.0],
+	"auto": [88.0, 116.0],
+}
+const ROWS := 116.0
 const MAX_PANELS := 32
 ## Height of the ticker bands (m), pace of the text (m/s).
 const TICKER_M := 1.5
@@ -31,7 +57,7 @@ static func apply(root: Node) -> Array[ShaderMaterial]:
 			var src: Material = mi.mesh.surface_get_material(s)
 			if src == null or not is_animated(src.resource_name):
 				continue
-			var made := _make(src.resource_name, PanelSizes.of(mi.mesh, s))
+			var made := make(src.resource_name, PanelSizes.of(mi.mesh, s))
 			mi.set_surface_override_material(s, made)
 			out.append(made)
 	return out
@@ -42,13 +68,17 @@ static func is_animated(mat_name: String) -> bool:
 	return mat_name.begins_with(SCREEN_PREFIX) or mat_name.begins_with(TICKER_PREFIX)
 
 
-static func _make(mat_name: String, panels: Dictionary) -> ShaderMaterial:
+## The shader material that takes the place of the placeholder [param mat_name].
+static func make(mat_name: String, panels: Dictionary) -> ShaderMaterial:
 	var key := mat_name.get_slice("_", 1)
 	var m := ShaderMaterial.new()
 	m.resource_name = mat_name
 	if mat_name.begins_with(SCREEN_PREFIX):
 		m.shader = SCREEN_SHADER
 		m.set_shader_parameter(&"first_spot", maxi(CHANNELS.find(key), 0) * 2)
+		m.set_shader_parameter(
+			&"upright", PackedFloat32Array(UPRIGHT.get(key, [ROWS, ROWS]) as Array)
+		)
 		m.set_shader_parameter(&"aspects", _aspects(panels))
 		for part: String in ["stills", "lettering", "palette"]:
 			m.set_shader_parameter(part, load(DIR + part + ".png"))

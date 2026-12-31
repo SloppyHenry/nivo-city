@@ -181,8 +181,25 @@ static func _houses(map: MapData) -> PackedFloat32Array:
 		var x := float(h.get("x", 0.0))
 		var z := float(h.get("z", 0.0))
 		var turn := deg_to_rad(float(h.get("rot", 0.0)))
+		if str(h.get("key", "")).begins_with(IslandPlanner.GROUP + "/") and not m.is_empty():
+			var walls := _around(BuildingAssets.footprint(str(h["key"])))
+			var at := Vector3(x, 0.0, z) + Basis(Vector3.UP, turn) * walls.get_center()
+			x = at.x
+			z = at.z
+			half = Vector2(walls.size.x, walls.size.z) * 0.5
 		out.append_array([x, z, turn, half.x, half.y])
 	return out
+
+
+## Box around the ground plan [param foot] in the model, without signs hanging over the street:
+## the origin of a Broadway house is a corner, not its middle.
+static func _around(foot: PackedVector2Array) -> AABB:
+	var box := AABB()
+	for i: int in foot.size():
+		var p := GlbPlacement.polygon_to_world(Transform3D.IDENTITY, [foot[i]])[0]
+		var at := Vector3(p.x, 0.0, p.y)
+		box = AABB(at, Vector3.ZERO) if i == 0 else box.expand(at)
+	return box
 
 
 ## Height field, sea cells, lakes and rivers of [param field]; nothing for a flat map.

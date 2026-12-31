@@ -41,8 +41,9 @@ static func items_for(cid: StringName) -> Array:
 
 
 ## Cards of the green tool: the mixes (picture put together from their plants) and every
-## model of [GreeneryCatalog] with its rendered preview, sorted by its categories. Trees have one
-## card per form, in the version [param chosen] (form -> key, see [TreeStyleRow]).
+## model of [GreeneryCatalog] with its rendered preview, sorted by its categories. Trees and video
+## boards have one card per form ([ModelForms]), in the version [param chosen] (form -> key,
+## see [TreeStyleRow]).
 static func green_items(mixes: bool, models: bool, chosen: Dictionary = {}) -> Array:
 	var out: Array = []
 	for preset: String in MIX_LABELS if mixes else {}:
@@ -58,14 +59,15 @@ static func green_items(mixes: bool, models: bool, chosen: Dictionary = {}) -> A
 	var tabs := GreeneryCatalog.tabs() if models else {}
 	for tab: String in tabs:
 		for key: String in tabs[tab]:
-			var form := BlockTrees.form_of(key)
-			if not form.is_empty() and key != str(chosen.get(form, BlockTrees.first_of(form))):
+			var form := ModelForms.form_of(key)
+			if not form.is_empty() and key != str(chosen.get(form, ModelForms.first_of(form))):
 				continue
 			var plain := key.trim_suffix("_s0") if form.is_empty() else form
 			var long := _umlauts(GreeneryCatalog.label_of(plain))
+			var short := ModelForms.name_of(form)
 			out.append(
 				{
-					"name": str(BlockTrees.NAMES.get(form, long)),
+					"name": long if short.is_empty() else short,
 					"words": long,
 					"key": key,
 					"kind": tab,
