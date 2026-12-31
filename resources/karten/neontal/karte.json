@@ -16447,10 +16447,13 @@
 				"rot": 0.0
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 291.04,
 				"z": -251.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/wohnhaus_schilder",
@@ -16459,16 +16462,22 @@
 				"rot": 0.0
 			},
 			{
-				"key": "chinatown/dimsum_wohnen",
+				"key": "chinatown/dimsum",
 				"x": 312.21,
 				"z": -249.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
-				"key": "chinatown/wohnhaus_schilder_wohnen",
+				"key": "chinatown/wohnhaus_schilder",
 				"x": 324.3,
 				"z": -250.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
@@ -16509,7 +16518,7 @@
 			{
 				"key": "chinatown/wohnhaus_schilder",
 				"x": 305.15,
-				"z": -235.5,
+				"z": -234.73,
 				"rot": 180.0
 			},
 			{
@@ -16557,7 +16566,7 @@
 			{
 				"key": "chinatown/dimsum",
 				"x": 295.07,
-				"z": -204.0,
+				"z": -204.77,
 				"rot": 0.0
 			},
 			{
@@ -16591,16 +16600,22 @@
 				"rot": 180.0
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 266.85,
 				"z": -189.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
-				"key": "chinatown/dimsum_wohnen",
+				"key": "chinatown/dimsum",
 				"x": 276.92,
 				"z": -190.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16633,10 +16648,13 @@
 				"rot": 180.0
 			},
 			{
-				"key": "chinatown/wohnhaus_schilder_wohnen",
+				"key": "chinatown/wohnhaus_schilder",
 				"x": 247.7,
 				"z": -162.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16651,16 +16669,22 @@
 				"rot": 0.0
 			},
 			{
-				"key": "chinatown/dimsum_wohnen",
+				"key": "chinatown/dimsum",
 				"x": 275.92,
 				"z": -161.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 286.0,
 				"z": -163.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus_hoch",
@@ -16681,10 +16705,13 @@
 				"rot": 0.0
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 326.3,
 				"z": -163.0,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
@@ -16705,22 +16732,31 @@
 				"rot": 180.0
 			},
 			{
-				"key": "chinatown/wohnhaus_schilder_wohnen",
+				"key": "chinatown/wohnhaus_schilder",
 				"x": 275.92,
-				"z": -147.5,
-				"rot": 180.0
+				"z": -146.73,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
-				"key": "chinatown/teehaus_wohnen",
+				"key": "chinatown/teehaus",
 				"x": 286.5,
 				"z": -146.0,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 295.07,
 				"z": -146.5,
-				"rot": 180.0
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16729,10 +16765,13 @@
 				"rot": 180.0
 			},
 			{
-				"key": "chinatown/wohnhaus_schilder_wohnen",
+				"key": "chinatown/wohnhaus_schilder",
 				"x": 313.22,
-				"z": -147.5,
-				"rot": 180.0
+				"z": -146.73,
+				"rot": 180.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus_hoch",
@@ -16741,10 +16780,13 @@
 				"rot": 180.0
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 245.7,
 				"z": -117.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
@@ -16753,10 +16795,13 @@
 				"rot": 0.0
 			},
 			{
-				"key": "chinatown/wohnhaus_schilder_wohnen",
+				"key": "chinatown/wohnhaus_schilder",
 				"x": 265.23,
 				"z": -116.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/kraeuterladen",
@@ -16771,10 +16816,13 @@
 				"rot": 0.0
 			},
 			{
-				"key": "chinatown/wohnhaus_schilder_wohnen",
+				"key": "chinatown/wohnhaus_schilder",
 				"x": 306.77,
 				"z": -116.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/teehaus",
@@ -16783,10 +16831,13 @@
 				"rot": 0.0
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 326.3,
 				"z": -117.5,
-				"rot": 0.0
+				"rot": 0.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16915,10 +16966,13 @@
 				"rot": 270.0
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 233.0,
 				"z": -165.5,
-				"rot": 90.0
+				"rot": 90.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
@@ -16933,10 +16987,13 @@
 				"rot": 90.0
 			},
 			{
-				"key": "chinatown/kraeuterladen_wohnen",
+				"key": "chinatown/kraeuterladen",
 				"x": 339.0,
 				"z": -165.5,
-				"rot": 270.0
+				"rot": 270.0,
+				"laden": {
+					"art": "wohnhaus"
+				}
 			},
 			{
 				"key": "chinatown/pagodenhaus",
