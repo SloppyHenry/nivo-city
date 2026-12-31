@@ -4,6 +4,7 @@ render_mode cull_back;
 #include "res://assets/shaders/window_life.gdshaderinc"
 #include "res://assets/shaders/weather_snow.gdshaderinc"
 #include "res://assets/shaders/shop_room.gdshaderinc"
+#include "res://assets/shaders/shop_picture.gdshaderinc"
 #include "res://assets/shaders/entrance_light.gdshaderinc"
 
 uniform float energy_scale = 4.0;
@@ -54,6 +55,8 @@ varying vec3 v_normal;
 varying vec3 v_side;
 // Lamps over the entrances (EntranceLamps): x and z of two places, 0 = none.
 varying flat vec4 v_lamps;
+// Picture of the room behind a pane of a shop, -1 = none of this house.
+varying flat float v_room;
 
 void vertex() {
 	v_energy = COLOR.a * energy_scale;
@@ -66,7 +69,9 @@ void vertex() {
 	vec2 seat = floor(MODEL_MATRIX[3].xz * 4.0);
 	v_shift = floor(fract(sin(vec2(dot(seat, vec2(12.99, 78.23)), dot(seat, vec2(39.35, 11.14)))) * 4375.85) * 32.0) * 0.25;
 	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_room = -1.0;
 	if (v_energy > SHOP.x && v_energy < SHOP.y) {
+		v_room = shop_room_at(shop_house_rooms(MODEL_MATRIX[3].xz), v_model);
 		vec4 off = abs(open_rooms - MODEL_MATRIX[3].xzxz);
 		if (min(max(off.x, off.y), max(off.z, off.w)) < 0.05) {
 			VERTEX = vec3(0.0);
@@ -146,7 +151,10 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, snow_color(v_world), snow);
 	EMISSION = EMISSION * (1.0 - snow) + snow_color(v_world) * SNOW_FILL * snow;
 	bool window = v_energy > 0.1 && v_energy < 1.5;
-	if (v_energy > SHOP.x && v_energy < SHOP.y) {
+	if (v_room > -0.5) {
+		EMISSION = shop_picture(v_room, v_model, v_ray, length(v_ray));
+		ALBEDO = vec3(0.02);
+	} else if (v_energy > SHOP.x && v_energy < SHOP.y) {
 		vec3 flat_side = abs(cross(dFdx(v_model), dFdy(v_model)));
 		bool along_z = flat_side.x > flat_side.z;
 		float into = max(abs(along_z ? v_ray.x : v_ray.z), 0.12 * length(v_ray));

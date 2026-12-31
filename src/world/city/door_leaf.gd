@@ -78,6 +78,7 @@ static func material(style: String, place: Vector3, clear := false) -> ShaderMat
 		mat.set_shader_parameter(&"glazed", STYLES[style][0])
 		mat.set_shader_parameter(&"room_kind", STYLES[style][1])
 		mat.set_shader_parameter(&"clear", float(clear))
+		ShopPictures.dress(mat)
 		_materials[id] = mat
 	return _materials[id]
 

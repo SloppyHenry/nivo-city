@@ -47,6 +47,9 @@ func add_for(key: String, xfs: Array[Transform3D]) -> void:
 			mi.visibility_range_end = SHOW_M
 			if part.has("style"):
 				mi.material_override = DoorLeaf.material(part["style"], xf.origin)
+				if part["style"] != "wood":
+					var at := Vector4(xf.origin.x, xf.origin.z, xf.origin.y, xf.basis.get_euler().y)
+					mi.set_instance_shader_parameter(&"shop_house", at)
 			elif str(part["name"]).contains(GLASS_DOOR):
 				InteriorLook.apply(mi)
 			mi.transform = xf * (part["xf"] as Transform3D)

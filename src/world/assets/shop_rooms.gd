@@ -8,6 +8,8 @@ extends RefCounted
 const PUBLIC: PackedStringArray = ["laden", "verkauf", "diner", "lounge", "saal"]
 ## From the inside of a room through its wall to the pane (m).
 const WALL := 0.9
+## So far a pane may reach past the end of its room (m).
+const BESIDE := 0.2
 const ROOMS := &"raeume"
 ## Extra of models whose panes all belong to the shop.
 const FURNISHED := "laden_json"
@@ -40,9 +42,15 @@ static func has_guests(key: String) -> bool:
 	return _guests[key]
 
 
+## Whether a pane at [param v] is one of [param rooms]: in front of a room, not beside it. Its next
+## window may belong to the stairwell.
 static func contains(rooms: Array[Rect2], v: Vector3) -> bool:
+	var at := Vector2(v.x, v.z)
 	for r: Rect2 in rooms:
-		if r.has_point(Vector2(v.x, v.z)):
+		if not r.has_point(at):
+			continue
+		var out := (r.position - at).max(at - r.end) + Vector2.ONE * WALL
+		if r == EVERYWHERE or minf(out.x, out.y) < BESIDE:
 			return true
 	return false
 

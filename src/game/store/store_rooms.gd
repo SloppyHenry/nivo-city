@@ -30,7 +30,7 @@ func _init(p_map: ShopMap, p_streamer: InteriorStreamer, p_kind_of: Callable) ->
 			_by_house[InteriorGame.site_id(map.model_of(id), map.frame_of(id))] = id
 
 
-## Keeps a view in every loaded sales room; returns the new ones.
+## Keeps a view in every loaded sales room; returns the new ones with goods.
 func refresh() -> Array[StoreView]:
 	var fresh: Array[StoreView] = []
 	for i: int in _views.keys():
@@ -52,7 +52,8 @@ func refresh() -> Array[StoreView]:
 		StoreLight.calm(room, v.plan)
 		room.add_child(v)
 		_views[i] = v
-		fresh.append(v)
+		if v.sells():
+			fresh.append(v)
 	for i: int in _views:
 		var room := streamer.room_of(i)
 		_views[i].visible = room != null and room.floor_of(room.to_global(Vector3(0, 0.3, 0))) == 0

@@ -70,10 +70,21 @@ func _visit(business: String, site: int, stairs: bool) -> void:
 	var ground := float(StoreRules.rooms()[_model]["boden"])
 	var door: Vector3 = StoreRules.door(_model)["pos"]
 	var front := xf * (door + Vector3(0, 0, -5.0))
+	# The same views first with the picture of the room, then with the room itself.
+	var street := [Vector3(door.x - 1.5, 1.9, door.z - 12.0), door + Vector3(0, 1.6, 0)]
+	var window := [door + Vector3(1.9, EYE, -3.4), door + Vector3(1.6, 1.3, 1.0)]
+	var away := xf * (door + Vector3(0, 0, -48.0))
+	_modes.put(Vector2(away.x, away.z), 0.0, 1)
+	await _wait(2.0)
+	await _until(func() -> bool: return s.room_of(site) == null)
+	await _shot(xf, street[0], street[1], business + "_bild_strasse")
+	await _shot(xf, window[0], window[1], business + "_bild_fenster")
 	_modes.put(Vector2(front.x, front.z), 0.0, 1)
 	await _wait(3.0)
 	await _until(func() -> bool: return s.room_of(site) != null)
 	await _wait(3.0)
+	await _shot(xf, street[0], street[1], business + "_strasse")
+	await _shot(xf, window[0], window[1], business + "_fenster")
 	await _shot(
 		xf, door + Vector3(1.2, EYE, -3.2), door + Vector3(0, 1.4, 1.0), business + "_aussen"
 	)

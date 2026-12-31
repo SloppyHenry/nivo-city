@@ -8,6 +8,7 @@
 
 mod aenderung;
 mod auswahl;
+mod fensterbild;
 mod geschaeft;
 mod lage;
 mod node;

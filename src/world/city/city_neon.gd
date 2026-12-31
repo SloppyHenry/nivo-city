@@ -42,6 +42,7 @@ static func attach(scene: Node3D, houses: Array[GlbPlacement], budget: LightBudg
 	if old != null:
 		scene.remove_child(old)
 		old.queue_free()
+	ShopPictures.sync(houses)
 	var neon := build(houses)
 	if neon == null:
 		if budget != null:
@@ -53,6 +54,7 @@ static func attach(scene: Node3D, houses: Array[GlbPlacement], budget: LightBudg
 
 ## Hangs the signs of the shops in [param houses] anew where something changed (map editor).
 static func refresh_shops(scene: Node3D, houses: Array[GlbPlacement]) -> void:
+	ShopPictures.sync(houses)
 	var neon := scene.get_node_or_null("CityNeon") as CityNeon
 	if neon != null and neon.shops != null and neon.shops.sync(houses):
 		neon._light_up(_budget_of(scene))

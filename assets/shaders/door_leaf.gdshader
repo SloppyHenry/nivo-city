@@ -5,6 +5,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://assets/shaders/shop_room.gdshaderinc"
+#include "res://assets/shaders/shop_picture.gdshaderinc"
 #include "res://assets/shaders/entrance_light.gdshaderinc"
 
 uniform vec3 leaf_color : source_color;
@@ -17,6 +18,8 @@ uniform float room_kind = 0.0;
 uniform float pane_level = 1.0;
 // 1 while the real room behind the leaf is loaded: no picture, one looks through the pane.
 uniform float clear = 0.0;
+// Place of the house of a shop: x, z, height and turn (radians); far away = not told.
+instance uniform vec4 shop_house = vec4(1.0e6);
 const float HALL_DEEP = 3.6;
 const float HALL_HALF = 0.95;
 const float HALL_UP = 2.6;
@@ -25,11 +28,24 @@ const float PIXEL = 0.025;
 varying vec3 v_ray;
 varying vec3 v_normal;
 varying float v_middle;
+varying flat float v_room;
+varying vec3 v_house;
+varying vec3 v_look;
 
 void vertex() {
 	v_ray = ((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - CAMERA_POSITION_WORLD) * mat3(MODEL_MATRIX);
 	v_normal = NORMAL;
 	v_middle = COLOR.r * 8.0 - 4.0;
+	v_room = -1.0;
+	if (shop_house.x < 9.0e5) {
+		vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float c = cos(shop_house.w);
+		float s = sin(shop_house.w);
+		mat3 back = mat3(vec3(c, 0.0, s), vec3(0.0, 1.0, 0.0), vec3(-s, 0.0, c));
+		v_house = back * (world - shop_house.xzy);
+		v_look = back * (world - CAMERA_POSITION_WORLD);
+		v_room = shop_room_at(shop_house_rooms(shop_house.xy), v_house);
+	}
 }
 
 // Hallway behind the leaf: x from its middle, y above the threshold.
@@ -86,7 +102,8 @@ void fragment() {
 		float into = max(-v_ray.z, 0.12 * length(v_ray));
 		vec2 slope = v_ray.xy / into;
 		vec2 from = vec2(at.x - size.x * 0.5 + v_middle, at.y);
-		vec3 room = room_kind > 1.5 ? hall_room(from, slope)
+		vec3 room = v_room > -0.5 ? shop_picture(v_room, v_house, v_look, length(v_look))
+				: room_kind > 1.5 ? hall_room(from, slope)
 				: shop_room(from + vec2(0.0, 0.25), slope, length(v_ray), max(room_kind, 0.0));
 		EMISSION = room * pane_level * mix(0.75, 1.0, smoothstep(0.0, 0.03, pane));
 		ALBEDO = vec3(0.01);
