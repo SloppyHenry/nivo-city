@@ -20,20 +20,14 @@ var _glow: StandardMaterial3D = null
 var _shown := Color.TRANSPARENT
 
 
-## All meshes below [param part] around its own middle in one, without those ending in one of [param skip].
-func merged(part: Node3D, skip: PackedStringArray) -> ArrayMesh:
-	part.transform = Transform3D()  # flattening counts the place of the part itself
-	var mesh := GlbFlattener.flatten(part, skip)
-	return _own(mesh)
-
-
-## The first mesh below [param part], which itself stands at the origin.
-func single(part: Node3D) -> ArrayMesh:
+## All meshes of [param part] and below it around its own middle in one, without those ending in
+## one of [param skip]. The part may be a mesh itself: a far stage is nothing else.
+func merged(part: Node3D, skip := PackedStringArray()) -> ArrayMesh:
 	var root := Node3D.new()
 	var copy := part.duplicate() as Node3D
-	copy.transform = Transform3D()
+	copy.transform = Transform3D()  # flattening counts the place of the part itself
 	root.add_child(copy)
-	var mesh := _own(GlbFlattener.flatten(root, PackedStringArray()))
+	var mesh := _own(GlbFlattener.flatten(root, skip))
 	root.free()
 	return mesh
 
