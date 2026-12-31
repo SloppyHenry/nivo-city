@@ -5,7 +5,7 @@ extends RefCounted
 const REACTOR := Vector2(-450, 1202)
 const INLET := Vector2(-800, 1308)
 const OUTLET := Vector2(-760, 1347)
-const RIVER := Vector2(-985, 1150)
+const RIVER := Vector2(-919, 1176)
 ## Outline for the outlet canal dug again by hand, clear of the river.
 const DUG: Array[Vector2] = [
 	Vector2(-900, 1352), Vector2(-790, 1343), Vector2(-789, 1352), Vector2(-899, 1361)
@@ -165,8 +165,9 @@ static func _water(t: Object) -> void:
 	await _leave(t)
 	await t.choose("water")
 	var w: Object = t.input.water
-	await t.press(t.bar_button("Hafenbecken"))
-	print("WERKZEUG INFO Wasserart %s, Werte %s" % [w.mode, w.vals])
+	await t.key(KEY_1 + BuildWater.NAMES.find("Hafenbecken") as Key, true)
+	var kind: String = BuildWater.NAMES[w.mode]
+	t.check("Wasser: Umschalt+Ziffer wählt Hafenbecken", kind == "Hafenbecken", kind)
 	for p: Vector2 in DUG:
 		await t.click(p)
 	await t.key(KEY_ENTER)

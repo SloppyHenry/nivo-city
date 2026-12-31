@@ -9,14 +9,14 @@ func test_last_dry_points_stand_on_the_shore_line() -> void:
 	var t := f.cell_of(0, 0) / HeightField.TILE
 	var edge_x := f.tile_rect(t).end.x
 	# A slanted shore that crosses the shared edge of two tiles.
-	var lake := [[-300, -13], [300, 47], [300, 200], [-300, 200]]
+	var lake := [[-900, -73], [900, 107], [900, 900], [-900, 900]]
 	WaterQuery.use_city({"lakes": [{"polygon": lake}]}, 4.0)
 	var raw: PackedVector3Array = TerrainTileMesher.build(f, t, 1, f)[0]
 	var a: PackedVector3Array = TerrainCityWater.apply(f, TerrainTileMesher.build(f, t, 1, f))[0]
 	var next := TerrainTileMesher.build(f, t + Vector2i(1, 0), 1, f)
 	var b: PackedVector3Array = TerrainCityWater.apply(f, next)[0]
-	var from := Vector2(-300, -13)
-	var across := Vector2(300, 47).direction_to(from).orthogonal()
+	var from := Vector2(-900, -73)
+	var across := Vector2(900, 107).direction_to(from).orthogonal()
 	var moved := 0
 	for i: int in a.size():
 		var p := Vector2(a[i].x, a[i].z)

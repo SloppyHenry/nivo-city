@@ -12,6 +12,9 @@ const RESERVE := 0.15
 ## Points in the water go down at least this far below its surface: in the shallows the bank
 ## would otherwise come out of the water only metres away from the shore line.
 const DIVE := 4.0
+## Ground higher than this above the water is a slope of its own (a hill over a covered river,
+## a steep bank) and keeps its points.
+const FLAT_BANK := 1.5
 ## Steps to the neighbours a point shares a triangle edge with ([method TerrainTileMesher.indices]).
 const EDGES: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -86,7 +89,9 @@ static func _to_shore(
 	for i: int in verts.size():
 		var c := (i / side + 1) * (side + 2) + i % side + 1
 		var at := Vector2(verts[i].x, verts[i].z)
-		if not is_nan(beds[c]) or not is_nan(f.waters.harbours.depth_near(at)):
+		if not is_nan(beds[c]) or verts[i].y > WorldGround.Y_WATER + FLAT_BANK:
+			continue
+		if not is_nan(f.waters.harbours.depth_near(at)):
 			continue
 		for e: Vector2i in EDGES:
 			if not is_nan(beds[c + e.y * (side + 2) + e.x]):
