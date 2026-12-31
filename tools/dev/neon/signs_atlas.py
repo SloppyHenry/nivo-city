@@ -13,8 +13,8 @@ from PIL import Image
 ATLAS = Path("assets/textures/neon/signs.png")
 LIST = Path("resources/config/city_neon_signs.json")
 SIZE = 2048
-# Height with the pictures of the shops.
-TALL = 2560
+# Height with the pictures of the shops and special buildings.
+TALL = 4096
 GAP = 2
 # Plain dark panel behind lettering.
 BLANK = {"name": "leer", "kind": "panel"}
@@ -91,7 +91,8 @@ def add(folder: Path) -> None:
         (Path(e["datei"]).stem, KINDS[e["art"]], Image.open(folder / e["datei"]).convert("RGBA"))
         for e in sorted(entries, key=lambda e: list(KINDS).index(e["art"]))
     ]
-    pictures.append((BLANK["name"], BLANK["kind"], blank()))
+    if BLANK["name"] not in known:
+        pictures.append((BLANK["name"], BLANK["kind"], blank()))
     for name, kind, picture in pictures:
         if name in known:
             sys.exit(f"{name} is in the atlas already")

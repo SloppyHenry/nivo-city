@@ -52,14 +52,17 @@ func test_clips_come_near_the_screens_and_go_again() -> void:
 	var clips := BroadwayClips.new()
 	var made := BroadwayScreens.apply(root)
 	clips.add(made, Vector3.ZERO)
-	clips.update(Vector3(BroadwayClips.GONE + 10.0, 2.0, 0.0))
+	var size: float = made[0].get_meta(BroadwayScreens.SIZE)
+	var reach := BroadwayClips.reach_of(size)
+	var gone := reach * BroadwayClips.GONE / BroadwayClips.NEAR
+	clips.update(Vector3(gone + 10.0, 2.0, 0.0))
 	assert_false(clips.is_playing(), "far away")
 	_wait_for(clips, Vector3(20.0, 2.0, 0.0))
 	assert_true(clips.is_playing(), "near")
 	assert_true(made[0].get_shader_parameter(&"clip_b") is Texture2D)
-	clips.update(Vector3(BroadwayClips.GONE - 10.0, 2.0, 0.0))
+	clips.update(Vector3(gone - 10.0, 2.0, 0.0))
 	assert_true(clips.is_playing(), "stay a little longer")
-	clips.update(Vector3(BroadwayClips.GONE + 10.0, 2.0, 0.0))
+	clips.update(Vector3(gone + 10.0, 2.0, 0.0))
 	assert_false(clips.is_playing(), "left")
 	assert_eq(made[0].get_shader_parameter(&"clip_b"), null)
 	Settings.data.display.reduce_flashing = true
@@ -68,6 +71,12 @@ func test_clips_come_near_the_screens_and_go_again() -> void:
 	Settings.data.display.reduce_flashing = before
 	clips.free()
 	root.free()
+
+
+func test_a_big_screen_plays_from_further_off() -> void:
+	assert_eq(BroadwayClips.reach_of(4.0), BroadwayClips.NEAR)
+	assert_true(BroadwayClips.reach_of(16.0) > BroadwayClips.reach_of(10.0))
+	assert_eq(BroadwayClips.reach_of(100.0), BroadwayClips.FARTHEST)
 
 
 func _wait_for(clips: BroadwayClips, eye: Vector3) -> void:

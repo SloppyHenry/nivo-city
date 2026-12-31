@@ -1,8 +1,7 @@
 use super::config::{Config, Motif};
 use super::depth::{Side, Tri};
 use super::letters::Letters;
-use super::plan::{House, Item, Model, Pictures, plan};
-use super::shops::BLANK;
+use super::plan::{House, Model, Pictures, plan};
 use super::spots::{Kind, STRIDE, Spot, find};
 
 /// Triangles of a box from `lo` to `hi`.
@@ -182,12 +181,11 @@ fn signs_read_from_outside() {
 }
 
 #[test]
-fn a_hall_says_what_it_is_with_letters_on_the_panel() {
+fn a_hall_says_what_it_is_in_the_players_language() {
     let motifs: Vec<Motif> = serde_json::from_str(include_str!(
         "../../../../resources/config/city_neon_signs.json"
     ))
     .unwrap();
-    let blank = motifs.iter().position(|m| m.name == BLANK).unwrap();
     let p = town(
         ["stadtbauten/lagerhalle", "church/b"],
         &(0..12)
@@ -195,20 +193,16 @@ fn a_hall_says_what_it_is_with_letters_on_the_panel() {
             .collect::<Vec<_>>(),
         1.0,
     );
-    let panels: Vec<&Item> = p.signs.iter().filter(|s| s.motif == blank).collect();
-    assert!(panels.len() > 6, "only {}", panels.len());
-    assert!(!p.letters.is_empty());
-    for l in &p.letters {
-        // Every letter lies on a face of a panel and inside its outline.
-        let on = panels.iter().any(|s| {
-            let part = |axis: [f32; 3]| {
-                let d: f32 = (0..3).map(|k| (l.at[k] - s.at[k]) * axis[k]).sum();
-                d.abs() / axis.iter().map(|c| c * c).sum::<f32>()
-            };
-            part(s.x) < 0.5 && part(s.y) < 0.5 && (0.5..1.0).contains(&part(s.z))
-        });
-        assert!(on, "letter at {:?}", l.at);
-    }
+    let names: Vec<&str> = (p.signs.iter())
+        .map(|s| motifs[s.motif].name.as_str())
+        .collect();
+    let says = |n: &&str| {
+        ["lager", "spedition", "versand"]
+            .iter()
+            .any(|w| n.contains(w))
+    };
+    assert!(names.iter().any(says), "{names:?}");
+    assert!(!names.iter().any(|n| n.ends_with("_en")), "{names:?}");
 }
 
 #[test]

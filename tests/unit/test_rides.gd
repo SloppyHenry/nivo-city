@@ -108,3 +108,15 @@ func test_no_wheel_comes_by_itself() -> void:
 	for quarter: String in HouseCatalog.quarters():
 		var found := HouseCatalog.fill_keys(quarter).filter(RideModel.known)
 		assert_eq(found.size(), 0, quarter)
+
+
+## Rim and cabins are there at every distance: no stage of the wheel is empty.
+func test_every_stage_of_the_wheel_shows_the_rim() -> void:
+	for key: String in [WHEEL, PLAZA]:
+		var model := RideModel.open(key)
+		var look := WheelLook.new()
+		for part: String in ["antrieb_01", "antrieb_01_mitte", "antrieb_01_fern"]:
+			var mesh := look.merged(model.find_child(part, true, false) as Node3D)
+			assert_true(mesh.get_surface_count() > 0, "%s %s leer" % [key, part])
+			assert_true(mesh.get_aabb().size.x > 100.0, "%s %s Kranz" % [key, part])
+		model.free()

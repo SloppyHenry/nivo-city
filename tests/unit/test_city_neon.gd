@@ -108,7 +108,7 @@ func test_dying_letters_lie_in_their_picture() -> void:
 		var whole := Rect2(0, 0, m["rect"][2], m["rect"][3])
 		assert_true(whole.encloses(field) and field.has_area(), "%s: %s" % [m["name"], field])
 	assert_true(broken > 5, "only %d signs have one" % broken)
-	assert_true((_json(CityNeon.SIGNS) as Array).size() <= 96, "the shader holds 96 pictures")
+	assert_true((_json(CityNeon.SIGNS) as Array).size() <= 160, "the shader holds 160 pictures")
 
 
 func test_every_station_of_the_line_has_its_plate() -> void:

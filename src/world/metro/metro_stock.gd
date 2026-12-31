@@ -25,7 +25,7 @@ const NEON: Dictionary[String, Color] = {
 ## Sheets with moving pictures: LED ceiling and advertising screens.
 const FILMS: Dictionary[String, String] = {
 	"decke": "res://assets/textures/ubahn/zug_led_decke.png",
-	"werbung": "res://assets/textures/ubahn/zug_schirme.png",
+	"werbung": "res://assets/textures/ubahn/zug_schirme_30.png",
 }
 
 static var _meshes: Dictionary[String, ArrayMesh] = {}

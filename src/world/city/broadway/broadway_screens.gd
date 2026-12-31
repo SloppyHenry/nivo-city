@@ -41,6 +41,8 @@ const UPRIGHT: Dictionary = {
 }
 const ROWS := 116.0
 const MAX_PANELS := 32
+## Meta on a screen material: the longer side of its largest panel (m).
+const SIZE := &"size_m"
 ## Height of the ticker bands (m), pace of the text (m/s).
 const TICKER_M := 1.5
 const TICKER_PACE := 3.0
@@ -80,6 +82,7 @@ static func make(mat_name: String, panels: Dictionary) -> ShaderMaterial:
 			&"upright", PackedFloat32Array(UPRIGHT.get(key, [ROWS, ROWS]) as Array)
 		)
 		m.set_shader_parameter(&"aspects", _aspects(panels))
+		m.set_meta(SIZE, _largest(panels))
 		for part: String in ["stills", "lettering", "palette"]:
 			m.set_shader_parameter(part, load(DIR + part + ".png"))
 		return m
@@ -93,6 +96,13 @@ static func make(mat_name: String, panels: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter(&"repeats", band_m / text_m)
 	m.set_shader_parameter(&"speed", TICKER_PACE / text_m)
 	return m
+
+
+static func _largest(panels: Dictionary) -> float:
+	var out := 0.0
+	for size: Vector2 in panels.values():
+		out = maxf(out, maxf(size.x, size.y))
+	return out
 
 
 static func _aspects(panels: Dictionary) -> PackedFloat32Array:

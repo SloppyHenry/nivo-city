@@ -83,7 +83,8 @@ func _build_wheel(model: Node3D) -> void:
 	var stages: Array = [
 		["antrieb_01", "", 0.0, NEAR_M],
 		["antrieb_01_mitte", "_mitte_huelle", NEAR_M, FAR_M],
-		["antrieb_01_fern", "_fern", FAR_M, 0.0],
+		# Only the neon of the rim: thin tubes would go out from here on.
+		["antrieb_01_fern", "_fern", NEAR_M, 0.0],
 	]
 	for s: Array in stages:
 		var root := model.find_child(s[0], true, false) as Node3D
@@ -107,7 +108,7 @@ func _add_cabins(model: Node3D, part: String, from: float, to: float) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var node := model.find_child(part, true, false) as Node3D
-	mm.mesh = _look.single(node)
+	mm.mesh = _look.merged(node)
 	mm.instance_count = int(plan["cabins"])
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
