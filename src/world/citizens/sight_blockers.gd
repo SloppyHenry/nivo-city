@@ -27,8 +27,9 @@ static func build(buildings: Array[GlbPlacement]) -> SightBlockers:
 func add_building(b: GlbPlacement) -> void:
 	if b.footprint.size() < 3 or YardModels.has(YardModels.key_of(b)):
 		return
-	if absf(_area(b.footprint)) >= MIN_AREA:
-		add(b.footprint)
+	for part: PackedVector2Array in b.outlines():
+		if absf(_area(part)) >= MIN_AREA:
+			add(part)
 
 
 ## Adds one footprint (world xz).
