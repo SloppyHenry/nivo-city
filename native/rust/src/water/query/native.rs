@@ -205,6 +205,16 @@ impl WaterQueryNative {
         PackedByteArray::from(t.as_slice())
     }
 
+    /// Mask of 0 and 1 (`cols` x `rows`, row by row) grown by one cell in all directions.
+    #[func]
+    fn grown(mask: PackedByteArray, cols: i32, rows: i32) -> PackedByteArray {
+        let (c, r) = (cols.max(0) as usize, rows.max(0) as usize);
+        if mask.len() != c * r {
+            return mask;
+        }
+        PackedByteArray::from(super::grow(mask.as_slice(), c, r).as_slice())
+    }
+
     /// City water below the ground of the map counts (true) or is land (false, the default).
     #[func]
     fn set_covered(&mut self, on: bool) {
