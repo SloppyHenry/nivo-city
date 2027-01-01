@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dt6hgc7mip43c"
-path="res://.godot/imported/oper_fern_oper_basis.png-7d1e3ff4322d8e593c82a21032dfa1f5.ctex"
+uid="uid://de2505xmvnfqe"
+path.bptc="res://.godot/imported/amt_wand_nussbaum_albedo.webp-1999be70cb0ca87e367a1208b5b148e3.bptc.ctex"
+path.astc="res://.godot/imported/amt_wand_nussbaum_albedo.webp-1999be70cb0ca87e367a1208b5b148e3.astc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "e0238d6561fbb43b17983c3c6a56f07f"
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/models/wahrzeichen/oper_fern_oper_basis.png"
-dest_files=["res://.godot/imported/oper_fern_oper_basis.png-7d1e3ff4322d8e593c82a21032dfa1f5.ctex"]
+source_file="res://assets/textures/surfaces/amt_wand_nussbaum_albedo.webp"
+dest_files=["res://.godot/imported/amt_wand_nussbaum_albedo.webp-1999be70cb0ca87e367a1208b5b148e3.bptc.ctex", "res://.godot/imported/amt_wand_nussbaum_albedo.webp-1999be70cb0ca87e367a1208b5b148e3.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -43,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

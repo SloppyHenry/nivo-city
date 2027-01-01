@@ -9,5 +9,8 @@
 	"werkviertel/gasometer": [-16.1200008392334, -16.1200008392334, 32.2400016784668, 32.2400016784668],
 	"werkviertel/umspannwerk": [-15.0, -12.119999885559082, 30.0, 24.239999771118164],
 	"fahrgeschaefte/mondrad": [-29.4, -21.3, 58.8, 45.6],
-	"fahrgeschaefte/mondrad_uferplatz": [-30.0, -31.0, 60.0, 73.5]
+	"fahrgeschaefte/mondrad_uferplatz": [-30.0, -31.0, 60.0, 73.5],
+	"wahrzeichen/oper": [-40.0, -25.625, 80.0, 56.0],
+	"wahrzeichen/rathaus": [-30.0, -18.125, 60.0, 40.0],
+	"bonn_villen/villa_backstein": [-10.0, -10.25, 20.0, 20.5]
 }

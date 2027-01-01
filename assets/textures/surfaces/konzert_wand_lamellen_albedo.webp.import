@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bldpdoqmed4tf"
-path="res://.godot/imported/rathaus_fern_rathaus_licht.png-85910ec276bba3ce39398751855c36c3.ctex"
+uid="uid://fy1on1cajb6g"
+path.bptc="res://.godot/imported/konzert_wand_lamellen_albedo.webp-09ce3764fc6dfeeda19ad6abf9d2687d.bptc.ctex"
+path.astc="res://.godot/imported/konzert_wand_lamellen_albedo.webp-09ce3764fc6dfeeda19ad6abf9d2687d.astc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "397256db1c40ca88d181371f9090460c"
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/models/wahrzeichen/rathaus_fern_rathaus_licht.png"
-dest_files=["res://.godot/imported/rathaus_fern_rathaus_licht.png-85910ec276bba3ce39398751855c36c3.ctex"]
+source_file="res://assets/textures/surfaces/konzert_wand_lamellen_albedo.webp"
+dest_files=["res://.godot/imported/konzert_wand_lamellen_albedo.webp-09ce3764fc6dfeeda19ad6abf9d2687d.bptc.ctex", "res://.godot/imported/konzert_wand_lamellen_albedo.webp-09ce3764fc6dfeeda19ad6abf9d2687d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -43,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

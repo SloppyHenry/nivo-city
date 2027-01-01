@@ -67,6 +67,7 @@ const BY_MAP: PackedStringArray = [
 	"koreatown/pc_bang",
 	"vergnuegen/cocktailbar",
 	"vergnuegen/karaoke",
+	"bonn_villen/villa_backstein",
 	"villen/villa_artdeco",
 	"villen/villa_backstein",
 	"villen/villa_modern",
