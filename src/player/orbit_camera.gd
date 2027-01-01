@@ -174,7 +174,9 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	var at := pivot + back * _current
 	if not indoors and ground.is_valid():
 		at.y = maxf(at.y, float(ground.call(at.x, at.z, at.y)) + MIN_HEIGHT)
-	at = _squeeze.place(pivot, at, _current, view_direction(), delta, clip, walls)
+	_squeeze.clip = clip
+	_squeeze.walls = walls
+	at = _squeeze.place(pivot, at, _current, view_direction(), delta)
 	at.y = minf(at.y, minf(ceiling_y, head_y))
 	# Top level, so local is global; this works outside the tree as well (tests).
 	var aim := (at + view_direction()).lerp(

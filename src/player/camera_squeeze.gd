@@ -20,6 +20,9 @@ const FADE := 0.6
 
 ## How far to turn the look past the figure (0..1), after [method place].
 var weight := 0.0
+## What limits the way, as in [method OrbitCamera.follow]; set before [method place].
+var clip := Callable()
+var walls: FootprintGrid = null
 ## How far it has risen and moved out (0..1); eased, so narrow rooms do not make it hop.
 var _lift := 0.0
 var _out := 0.0
@@ -28,27 +31,18 @@ var _side := 0.0
 
 
 ## Camera position for [param at], [param current] m behind [param pivot] looking along
-## [param view]; [param delta] 0 sets it immediately. [param clip] and [param walls] as in
-## [method OrbitCamera.follow].
-func place(
-	pivot: Vector3,
-	at: Vector3,
-	current: float,
-	view: Vector3,
-	delta: float,
-	clip: Callable,
-	walls: FootprintGrid
-) -> Vector3:
+## [param view]; [param delta] 0 sets it immediately.
+func place(pivot: Vector3, at: Vector3, current: float, view: Vector3, delta: float) -> Vector3:
 	var share := 1.0 if delta <= 0.0 else 1.0 - exp(-EASE * delta)
 	_lift = lerpf(_lift, clampf(1.0 - current / CRAMPED, 0.0, 1.0), share)
 	if _lift > 0.001:
 		var up := at + Vector3.UP * RISE * _lift
 		at = clip.call(at, up) if clip.is_valid() else up
 	var right := Vector3(-view.z, 0.0, view.x).normalized()
-	var want := _pick_side(pivot, at, right, clip, walls)
+	var want := _pick_side(pivot, at, right)
 	_out = lerpf(_out, absf(want), share)
 	if _out > 0.001:
-		var beside := _beside(pivot, at, right * _side, clip, walls)
+		var beside := _beside(pivot, at, right * _side)
 		at = at.lerp(beside, _out)
 	elif want == 0.0:
 		_side = 0.0
@@ -57,14 +51,12 @@ func place(
 
 
 ## The side to move out to (1, -1), or 0 to stay behind.
-func _pick_side(
-	pivot: Vector3, at: Vector3, right: Vector3, clip: Callable, walls: FootprintGrid
-) -> float:
+func _pick_side(pivot: Vector3, at: Vector3, right: Vector3) -> float:
 	var here := pivot.distance_to(at)
 	if here >= NEED:
 		return 0.0
-	var to_right := pivot.distance_to(_beside(pivot, at, right, clip, walls))
-	var to_left := pivot.distance_to(_beside(pivot, at, -right, clip, walls))
+	var to_right := pivot.distance_to(_beside(pivot, at, right))
+	var to_left := pivot.distance_to(_beside(pivot, at, -right))
 	if _side == 0.0:
 		_side = 1.0 if to_right >= to_left else -1.0
 	elif (to_left - to_right) * _side > SWAP:
@@ -73,9 +65,7 @@ func _pick_side(
 	return _side if room > here + GAIN else 0.0
 
 
-static func _beside(
-	pivot: Vector3, at: Vector3, way: Vector3, clip: Callable, walls: FootprintGrid
-) -> Vector3:
+func _beside(pivot: Vector3, at: Vector3, way: Vector3) -> Vector3:
 	var to := at + way * SIDE
 	to = pivot.lerp(to, OrbitCamera.grid_share(walls, pivot, to))
 	return clip.call(pivot, to) if clip.is_valid() else to
