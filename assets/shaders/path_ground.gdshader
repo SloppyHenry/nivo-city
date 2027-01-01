@@ -9,11 +9,11 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform sampler2DArray ground_patterns : source_color, filter_nearest_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray ground_normals : filter_nearest_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
-// First layer of the loose ground and of the trodden earth on it, and their brightness.
+// First layer of the loose ground and of the trodden earth on it, and their tint.
 uniform float loose = 16.0;
 uniform float trodden = 16.0;
-uniform float loose_tone = 1.0;
-uniform float trodden_tone = 1.0;
+uniform vec3 loose_tone = vec3(1.0);
+uniform vec3 trodden_tone = vec3(1.0);
 // Half the width of the path in m; 0 = a yard without rim and tracks.
 uniform float half_width = 0.0;
 // Distance of the tracks from the middle, and their half width (m).
@@ -65,7 +65,7 @@ void fragment() {
 	color *= mix(0.82, 1.18, broad) * (1.0 - track * 0.16);
 	float wet = clamp(weather.x, 0.0, 1.0);
 	float hollow = fine * 0.55 + broad * 0.45 + track * 0.14 - ground.a * 0.08;
-	float puddle = smoothstep(0.56, 0.6, hollow) * smoothstep(0.4, 0.9, wet);
+	float puddle = smoothstep(0.5, 0.54, hollow) * smoothstep(0.4, 0.9, wet);
 	puddle *= step(0.6, world_normal.y);
 	if (close > 0.0) {
 		vec2 slope = texture(ground_normals, vec3(at / TILE, layer)).rg * 2.0 - 1.0;

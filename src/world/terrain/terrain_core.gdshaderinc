@@ -208,7 +208,7 @@ int local_kind(int kind, float broad, float spot) {
 	float grain = block_grain(wpos.xz);
 	if (kind == SAND) {
 		float near = texture(ground_near, (wpos.xz - ground_rect.xy) / ground_rect.zw).r;
-		return smoothstep(0.76, 0.86, near + (spot - 0.5) * 0.2) > grain ? MUD : SAND;
+		return smoothstep(0.62, 0.74, near + (spot - 0.5) * 0.2) > grain ? MUD : SAND;
 	}
 	float trees = soil_at(wpos.xz + vec2(broad - 0.5, spot - 0.5) * 14.0).y;
 	return smoothstep(0.3, 0.7, trees) > grain ? FLOOR : EARTH;

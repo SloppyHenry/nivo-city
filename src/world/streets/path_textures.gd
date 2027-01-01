@@ -8,14 +8,17 @@ const SHADER: Shader = preload("res://assets/shaders/path_ground.gdshader")
 ## First layers of the patterns (kind * 2, tools/dev/bilder/ground_atlas.py).
 const FOREST_LAYER := 14.0
 const EARTH_LAYER := 16.0
-## Brightness: all patterns are drawn equally bright, the lamps light the paths.
-const FOREST_TONE := 0.5
-const TRODDEN_TONE := 0.62
-const GRAVEL_TONE := 1.0
+## Tint: all patterns are equally bright and the moon is bluish. The litter beside the forest path
+## looks like the forest floor of the terrain, the trodden earth on it is paler and shows the way.
+const FOREST_TONE := Vector3(0.58, 0.64, 0.62)
+const TRODDEN_TONE := Vector3(1.35, 1.12, 0.85)
+const GRAVEL_TONE := Vector3(1.15, 0.98, 0.76)
+## Wheels press the earth of the gravel path down to this share of its brightness.
+const WHEEL_SHADE := 0.75
 ## Wheel tracks of the gravel path: distance from the middle and half width (m).
 const WHEELS_AT := 0.75
 const WHEELS_WIDE := 0.32
-const FEET_WIDE := 0.55
+const FEET_WIDE := 0.95
 
 
 ## Forest floor with a trodden middle.
@@ -32,7 +35,7 @@ static func forest() -> ShaderMaterial:
 static func gravel() -> ShaderMaterial:
 	var mat := _material(StreetGraph.road_half(StreetGraph.Class.GRAVEL))
 	mat.set_shader_parameter(&"loose_tone", GRAVEL_TONE)
-	mat.set_shader_parameter(&"trodden_tone", GRAVEL_TONE * 0.9)
+	mat.set_shader_parameter(&"trodden_tone", GRAVEL_TONE * WHEEL_SHADE)
 	mat.set_shader_parameter(&"track_at", WHEELS_AT)
 	mat.set_shader_parameter(&"track_wide", WHEELS_WIDE)
 	return mat

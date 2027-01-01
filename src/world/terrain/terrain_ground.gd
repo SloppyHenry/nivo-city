@@ -21,12 +21,12 @@ const MEANS: PackedVector3Array = [
 ## darker earth, pale sand and rock, dark wet mud.
 const TINTS: PackedVector3Array = [
 	Vector3(0.62, 0.98, 0.95),
-	Vector3(0.78, 0.78, 0.78),
+	Vector3(0.9, 0.78, 0.6),
 	Vector3(1.05, 1.15, 1.25),
 	Vector3(1.5, 1.6, 1.6),
 	Vector3(1.1, 1.22, 1.35),
-	Vector3(0.7, 0.72, 0.78),
-	Vector3(0.6, 0.62, 0.66),
+	Vector3(0.62, 0.62, 0.62),
+	Vector3(0.58, 0.64, 0.62),
 ]
 ## Slope of the noise (per texture pixel) that fills its color channel.
 const NOISE_SLOPE := 0.08

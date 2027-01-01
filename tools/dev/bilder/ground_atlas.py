@@ -23,6 +23,8 @@ KINDS = [
 COVERS = ["schachtdeckel", "gullydeckel", "riss", "flicken"]
 # Size in blocks and mask value of the two patches in asphalt_flicken.
 PATCHES = [((31, 20), 64), ((15, 27), 192)]
+# Contrast of a kind against its mean colour, where the original is too busy on a large area.
+CALM = {"waldboden": 0.5}
 OUT = pathlib.Path("assets/textures/ground")
 
 
@@ -56,6 +58,20 @@ def patch_mask(colour: np.ndarray, height: np.ndarray) -> np.ndarray:
     return out.repeat(2, 0).repeat(2, 1)
 
 
+def linear_of(colour: np.ndarray) -> np.ndarray:
+    part = colour / 255.0
+    return np.where(part <= 0.04045, part / 12.92, ((part + 0.055) / 1.055) ** 2.4)
+
+
+def calmed(colour: np.ndarray, contrast: float) -> np.ndarray:
+    """Less contrast at the same mean (in linear light)."""
+    linear = linear_of(colour)
+    mean = linear.reshape(-1, 3).mean(0)
+    linear = mean + (linear - mean) * contrast
+    part = np.where(linear <= 0.0031308, linear * 12.92, 1.055 * linear ** (1 / 2.4) - 0.055)
+    return np.round(part * 255.0).clip(0, 255).astype(np.uint8)
+
+
 def layer(folders: list[pathlib.Path], kind: str, variant: str) -> tuple[np.ndarray, np.ndarray]:
     name = f"boden_{kind}_{variant}"
     stem = next(f / name for f in folders if (f / f"{name}_albedo.webp").exists())
@@ -72,6 +88,8 @@ def layer(folders: list[pathlib.Path], kind: str, variant: str) -> tuple[np.ndar
                 np.roll(a, shift, 1 - axis) for a in (colour, normal, height, smooth)
             )
         height = patch_mask(colour, height)
+    if kind in CALM:
+        colour = calmed(colour, CALM[kind])
     return np.dstack([colour, height]), normal
 
 
@@ -92,8 +110,7 @@ def main() -> None:
     Image.fromarray(np.vstack([c for c, _ in covers])).save(OUT / "road_covers.png")
     Image.fromarray(np.vstack([n for _, n in covers])).save(OUT / "road_covers_normals.png")
     for i, kind in enumerate(KINDS):
-        both = np.vstack([layers[i * 2][0], layers[i * 2 + 1][0]])[..., :3] / 255.0
-        linear = np.where(both <= 0.04045, both / 12.92, ((both + 0.055) / 1.055) ** 2.4)
+        linear = linear_of(np.vstack([layers[i * 2][0], layers[i * 2 + 1][0]])[..., :3])
         print(kind, np.round(linear.reshape(-1, 3).mean(0), 4).tolist())
 
 
