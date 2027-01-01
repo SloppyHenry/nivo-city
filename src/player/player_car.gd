@@ -75,9 +75,7 @@ func _ready() -> void:
 	var life := get_parent().get_node_or_null("CityLife") as CityLife
 	if life != null:
 		road = life.road
-	var motion: Node = null
-	if get_tree() != null:
-		motion = get_tree().get_first_node_in_group("plant_motion")
+	var motion := get_tree().get_first_node_in_group("plant_motion")
 	if motion != null and motion.has_method("register"):
 		motion.call("register", self, TOUCH_RADIUS)
 
@@ -157,6 +155,7 @@ func park() -> void:
 	(get_node("Scheinwerfer") as SpotLight3D).visible = false
 	if lights != null:
 		lights.visible = false
+	parts.light(false)
 	camera.current = false
 
 
@@ -168,6 +167,7 @@ func unpark() -> void:
 	(get_node("Scheinwerfer") as SpotLight3D).visible = true
 	if lights != null:
 		lights.visible = true
+	parts.light(true)
 	_snap_camera()
 	camera.make_current()
 
@@ -176,7 +176,6 @@ func is_parked() -> bool:
 	return not is_physics_processing()
 
 
-## Reads the controls and drives.
 ## View distance and field of view, also when they change during the ride.
 func _apply_view_options(section: StringName) -> void:
 	if section == &"graphics":
