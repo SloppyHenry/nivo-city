@@ -5,10 +5,12 @@ const OUT := "user://gehweg_licht/"
 ## Next to this place (x, z) stands the shop, and the lamp.
 const PLACE := Vector2(-278.2, -194.6)
 const WEATHER: Array[String] = ["klar", "regen"]
-const FRAMES := 150
+const FRAMES := 90
+const TURNS := 3
 
 
 func start(_args: PackedStringArray = []) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	if not await _boot():
 		print("GEHWEG: Welt nicht bereit")
 		return
@@ -30,15 +32,45 @@ func start(_args: PackedStringArray = []) -> void:
 		"front": [xf * (door + Vector3(0.5, 2.0, -9.0)), xf * (door + Vector3(-0.5, 0.8, 0.0))],
 		"laterne": [lamp + Vector3(6.0, 2.2, 5.0), lamp + Vector3(0.0, 0.4, 0.0)],
 	}
+	views["kreuzung"] = _junction()
 	for sky: String in WEATHER:
 		WeatherView.forced = sky
 		await _wait(8.0)
+		get_tree().paused = true
+		for view: String in views:
+			await _compare(views[view], "%s_%s" % [view, sky])
+		get_tree().paused = false
+	print("GEHWEG FERTIG")
+
+
+## Off and on in turns, so that both meet the same load.
+func _compare(view: Array, label: String) -> void:
+	var sum := Vector2.ZERO
+	for turn: int in TURNS:
 		for on: bool in [false, true]:
 			StreetLight.use(on, get_tree())
-			await _wait(1.0)
-			for view: String in views:
-				await _picture(views[view], "%s_%s_%s" % [view, sky, "neu" if on else "jetzt"])
-	print("GEHWEG FERTIG")
+			var gpu: float = await _picture(view, "%s_%s" % [label, "neu" if on else "jetzt"])
+			sum += Vector2(0.0, gpu) if on else Vector2(gpu, 0.0)
+	sum /= TURNS
+	print("GEHWEG MITTEL %s: aus %.2f an %.2f, mehr %.2f ms" % [label, sum.x, sum.y, sum.y - sum.x])
+
+
+## View from above the pavement onto the nearest junction with traffic lights.
+func _junction() -> Array:
+	var life := get_tree().current_scene.find_children("*", "CityLife", true, false)[0] as CityLife
+	var net := life.router.net
+	var best := Vector3.ZERO
+	var from := Vector3.ZERO
+	var least := INF
+	for i: int in net.pieces.size():
+		var piece := net.pieces[i]
+		var end := net.point_at(i, piece.length)
+		var away := Vector2(end.x, end.z).distance_to(PLACE)
+		if piece.light >= 0 and away < least:
+			least = away
+			best = end
+			from = net.point_at(i, maxf(piece.length - 12.0, 0.0))
+	return [from + Vector3.UP * 4.0, best + (best - from).normalized() * 8.0]
 
 
 ## The nearest shop to [constant PLACE].
@@ -65,7 +97,7 @@ func _lamp(near: Vector3) -> Vector3:
 	return best
 
 
-func _picture(view: Array, label: String) -> void:
+func _picture(view: Array, label: String) -> float:
 	_cam.global_position = view[0]
 	_cam.look_at(view[1])
 	_cam.make_current()
@@ -86,4 +118,9 @@ func _picture(view: Array, label: String) -> void:
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(port)
 	var frame := (Time.get_ticks_usec() - from) / 1000.0 / FRAMES
 	print("GEHWEG %s: Bild %.2f ms, GPU %.2f ms" % [label, frame, gpu / FRAMES])
+	_save(label)
+	return gpu / FRAMES
+
+
+func _save(label: String) -> void:
 	get_tree().root.get_texture().get_image().save_png(OUT + label + ".png")
