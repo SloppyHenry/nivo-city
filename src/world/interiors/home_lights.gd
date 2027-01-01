@@ -11,9 +11,12 @@ const WORN := "lichtschalter_schrott"
 const WORN_WALL := "wand_spilunke"
 ## Lower edge above the floor (m).
 const HEIGHT := 1.05
+## Half the width of the door with its frame (`wohnungstuer_innen`): nearer, the frame hides the switch.
+const FRAME_HALF := 0.82
 ## Possible distances from the middle of the door (m). Positive is the side of the pet notice,
-## which hangs from 0.85 to 1.55 m; the car picture ([WorkshopSpot]) hangs on either side.
-const BESIDE: Array[float] = [-0.95, -0.72, 0.72, -1.2, -1.5, 2.7]
+## which hangs from 0.85 to 1.55 m, but higher than the switch; the car picture ([WorkshopSpot])
+## hangs on either side.
+const BESIDE: Array[float] = [-0.95, 0.95, -1.2, 1.7, -1.5, 2.7]
 ## Least distance (m) along the wall from the middle of the switch to that of the car picture.
 const PICTURE_GAP := WorkshopSpot.SIZE.x * 0.5 + 0.12
 ## Half the depth of the switch plus the gap to the wall (m).
@@ -49,7 +52,7 @@ static func hang_switch(room: InteriorRoom, state: Dictionary, holder: Node3D) -
 		if spot == Vector3.INF and _fits(room, state, at, out):
 			spot = at
 	if spot == Vector3.INF:
-		spot = door + side * 0.72
+		spot = door + side * BESIDE[1]
 	node.name = "LichtschalterEingang"
 	node.position = Vector3(spot.x, HomeEditorSnap.FLOOR_Y + HEIGHT, spot.z)
 	node.rotation.y = atan2(out.x, out.z)

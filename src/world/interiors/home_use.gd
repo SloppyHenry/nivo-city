@@ -76,7 +76,7 @@ func _physics_process(_delta: float) -> void:
 	var t := nearest(av.global_position, av.yaw)
 	if not t.is_empty() and HomeUseAim.waits(home, av, t):
 		t = {}
-	if not t.is_empty() and home.at_editor_trigger(av.position, av.yaw):
+	if not t.is_empty() and home.faces_editor_trigger(av.position, av.yaw):
 		# The editor trigger only wins when it is nearer than the piece (the wall TV itself).
 		var trg := home.room().to_global(home.furnishing.trigger_local_pos(home.room()))
 		var to_trg := Vector2(trg.x - av.position.x, trg.z - av.position.z).length()

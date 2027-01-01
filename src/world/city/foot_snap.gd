@@ -12,22 +12,29 @@ const REACH := 0.4
 static var road: RoadHeight = null
 
 var _at := Vector2(INF, INF)
-var _off := 0.0
+var _from := INF
+var _height := 0.0
 
 
 ## Height of the drawn surface at (x, z) for feet the simulation has at [param y].
 func height(x: float, z: float, y: float) -> float:
 	var at := Vector2(x, z)
-	if at.distance_squared_to(_at) > STEP * STEP:
+	if at.distance_squared_to(_at) > STEP * STEP or absf(y - _from) > 0.02:
 		_at = at
-		_off = surface(x, z, y) - y
-	return y + _off
+		_from = y
+		_height = surface(x, z, y)
+	return _height
 
 
-## Street or door step under (x, z) near [param y]; [param y] without one in reach.
+## What the player's figure walks on at (x, z) near [param y] ([method AvatarSwim.ground_at]);
+## [param y] without anything in reach and in the water.
 static func surface(x: float, z: float, y: float) -> float:
-	var h := NAN if road == null else road.height_at(x, z, y)
-	var step := DoorSteps.height_at(x, z, y)
-	if not is_nan(step) and not step <= h:
-		h = step
+	if road == null or WaterQuery.at(Vector3(x, y, z)).wet():
+		return y
+	var h := AvatarSwim.ground_at(x, z, y, road)
 	return h if absf(h - y) <= REACH else y
+
+
+## Whether a figure with its feet at [param feet] stands on the open ground.
+static func on_ground(feet: Vector3) -> bool:
+	return road != null and absf(surface(feet.x, feet.z, feet.y) - feet.y) <= 0.05
