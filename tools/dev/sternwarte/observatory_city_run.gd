@@ -54,8 +54,8 @@ func _weg() -> void:
 func _car() -> void:
 	var drive := get_tree().current_scene.find_child("DriveController", true, false)
 	drive = drive if drive != null else _modes.get("_drive")
-	var path := _path().slice(1)
-	var from := path[0]
+	var path: Array[Vector2] = _path().slice(1)
+	var from: Vector2 = path[0]
 	var car := (drive as DriveController).build_car(
 		Color.ORANGE, VehicleModels.PLAYER_TYPE, from, _heading(from, path[1])
 	)
