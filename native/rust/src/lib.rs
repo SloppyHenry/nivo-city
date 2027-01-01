@@ -51,6 +51,7 @@ mod near_field;
 mod nearest_street;
 mod neon;
 mod parking;
+mod paving;
 #[allow(dead_code)] // the map server uses the rest
 mod plan_geo;
 mod qr_code;

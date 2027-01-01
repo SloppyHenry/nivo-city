@@ -27,11 +27,7 @@ func start(_args: PackedStringArray = []) -> void:
 	_modes.put(Vector2(stand.x, stand.z), 0.0, 1)
 	await _wait(14.0)
 	var lamp := _lamp(stand)
-	var views := {
-		"laden": [xf * (door + Vector3(5.0, 1.8, -4.6)), xf * (door + Vector3(-3.0, 0.3, -1.4))],
-		"front": [xf * (door + Vector3(0.5, 2.0, -9.0)), xf * (door + Vector3(-0.5, 0.8, 0.0))],
-		"laterne": [lamp + Vector3(6.0, 2.2, 5.0), lamp + Vector3(0.0, 0.4, 0.0)],
-	}
+	var views := _views(xf, door, lamp)
 	views["kreuzung"] = _junction()
 	for sky: String in WEATHER:
 		WeatherView.forced = sky
@@ -42,6 +38,14 @@ func start(_args: PackedStringArray = []) -> void:
 			await _compare(views[view], "%s_%s" % [view, sky])
 		get_tree().paused = false
 	print("GEHWEG FERTIG")
+
+
+func _views(xf: Transform3D, door: Vector3, lamp: Vector3) -> Dictionary:
+	return {
+		"laden": [xf * (door + Vector3(5.0, 1.8, -4.6)), xf * (door + Vector3(-3.0, 0.3, -1.4))],
+		"front": [xf * (door + Vector3(0.5, 2.0, -9.0)), xf * (door + Vector3(-0.5, 0.8, 0.0))],
+		"laterne": [lamp + Vector3(6.0, 2.2, 5.0), lamp + Vector3(0.0, 0.4, 0.0)],
+	}
 
 
 ## A pause would keep a flash of lightning in the sky.
