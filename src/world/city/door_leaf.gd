@@ -62,9 +62,10 @@ static func style_of(key: String, art: String) -> String:
 
 
 ## Material of a leaf in [param style] for the house at [param place]: neighbours differ.
-static func material(style: String, place: Vector3) -> ShaderMaterial:
+## [param clear]: one looks through the pane into the loaded room.
+static func material(style: String, place: Vector3, clear := false) -> ShaderMaterial:
 	var paint := absi(hash(Vector2i(place.x as int, place.z as int))) % PAINTS.size()
-	var id := "%s%d" % [style, paint if style == "wood" else 0]
+	var id := "%s%d%s" % [style, paint if style == "wood" else 0, "+" if clear else ""]
 	if not _materials.has(id):
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER
@@ -76,6 +77,8 @@ static func material(style: String, place: Vector3) -> ShaderMaterial:
 		mat.set_shader_parameter(&"metal_color", NeonPalette.UMBRELLA_POLE)
 		mat.set_shader_parameter(&"glazed", STYLES[style][0])
 		mat.set_shader_parameter(&"room_kind", STYLES[style][1])
+		mat.set_shader_parameter(&"clear", float(clear))
+		ShopPictures.dress(mat)
 		_materials[id] = mat
 	return _materials[id]
 

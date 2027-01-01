@@ -92,6 +92,17 @@ static func _by_cell(houses: Array[GlbPlacement]) -> Dictionary[Vector2i, Array]
 	return out
 
 
+## Middle of the door customers of [param key] use, along its front (x); NAN if it is not known.
+## Houses with several entrances have one to the shop and others to the flats.
+static func door_of(key: String) -> float:
+	if StoreRules.rooms().has(key):
+		return (StoreRules.door(key)["pos"] as Vector3).x
+	for e: Dictionary in BuildingAssets.entrances(key):
+		if e["art"] == "laden" and (e["dir"] as Vector2).y < -0.5:
+			return (e["pos"] as Vector3).x
+	return NAN
+
+
 static func _describe(shops: Array) -> String:
 	var out := PackedStringArray()
 	for p: GlbPlacement in shops:
@@ -112,6 +123,7 @@ func _clear(cell: Vector2i) -> void:
 func _build(cell: Vector2i, shops: Array) -> void:
 	for p: GlbPlacement in shops:
 		var key := p.group + "/" + p.model
+		_native.call(&"at_door", door_of(key))
 		_native.call(
 			&"add",
 			InteriorGame.site_id(key, p.transform),

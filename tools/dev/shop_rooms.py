@@ -2,6 +2,7 @@
 """Reads the shop data out of the models and writes what the shop rules need (native/rust/src/einkauf):
 
 raeume.json  per house: sales room, shop door and, if the house has `laden_json`, its furnished plan
+stuecke.json per piece of `ausstattung.json`: outline, compartments, seats, where people stand
 waren.json   per ware: size, stack height, placeholder shape and whether a model exists
 
 Run after every import of houses, shop furniture or wares: python3 -B tools/dev/shop_rooms.py
@@ -29,6 +30,13 @@ MIN_WIDTH = 2.4
 PUBS = ("altstadt/haus_bar", "kulturmeile/jazzclub")
 # Rooms of these units are no shops although their type says so.
 NO_SHOP = ("autohaus", "studio", "bad", "bude", "notaufnahme", "reisezentrum", "shop")
+# Shops whose rooms are furnished by the chosen business (`ausstattung.rs`), not by the model.
+REFIT = ("stadtbauten/gruenderzeit",)
+REFIT_ROOMS = ("laden", "verkauf", "diner", "lounge", "saal")
+# Half the way from the hinge of an inner door to the wall it hangs in (m).
+AT_WALL = 0.6
+# What reaches into the room only as free floor: depth of the thing itself (m).
+FLAT = {"nacht_dartscheibe": 0.12}
 GROUP = {
     # group: shape, width, depth, height, stack
     "backwaren": ("laib", 0.16, 0.10, 0.08, 1),
@@ -137,6 +145,81 @@ def sales_room(ex: dict) -> dict | None:
     return best
 
 
+def refit(doc: dict, ex: dict) -> dict | None:
+    """All rooms of the shop at street level, each with its own door to the street."""
+    out = []
+    for room in field(ex, "raeume") or []:
+        if room.get("typ") not in REFIT_ROOMS or room.get("etage", 0) != 0:
+            continue
+        (x0, x1), (y0, y1) = room["x"], room["y"]
+        for e in field(ex, "eingaenge_json") or []:
+            if e.get("art") == "laden" and x0 < e["x"] < x1 and e["y"] > y1 - 0.6:
+                door = [r(e["x"]), r(-e["y"]), r(e.get("breite_m", 1.0))]
+                rect = [r(x0), r(-y1), r(x1), r(-y0)]
+                out.append({"raum": rect, "boden": r(room.get("boden_z", 0.25)), "tuer": door, "gaenge": ways(doc, rect)})
+                break
+    if not out:
+        return None
+    out.sort(key=lambda q: -(q["raum"][2] - q["raum"][0]) * (q["raum"][3] - q["raum"][1]))
+    return out[0] | {"ganz": "kabine" not in str(ex.get("aufzuege", "")), "neu": True, "weitere": out[1:]}
+
+
+def ways(doc: dict, rect: list) -> list:
+    """Middles of the inner doors in the walls of `rect` on the ground floor (x, z)."""
+    out = []
+    for node in doc.get("nodes", []):
+        if "_tuer_e0_" not in node.get("name", "") or "mesh" not in node:
+            continue
+        at = node.get("translation", [0, 0, 0])
+        acc = [doc["accessors"][p["attributes"]["POSITION"]] for p in doc["meshes"][node["mesh"]]["primitives"]]
+        x = at[0] + (min(a["min"][0] for a in acc) + max(a["max"][0] for a in acc)) / 2
+        z = at[2] + (min(a["min"][2] for a in acc) + max(a["max"][2] for a in acc)) / 2
+        if rect[0] - AT_WALL < x < rect[2] + AT_WALL and rect[1] - AT_WALL < z < rect[3] + AT_WALL:
+            out.append([r(x), r(z)])
+    return out
+
+
+def texts(value) -> list[str]:
+    """All text values in nested JSON data."""
+    if isinstance(value, str):
+        return [value]
+    inner = value.values() if isinstance(value, dict) else value if isinstance(value, list) else []
+    return [name for one in inner for name in texts(one)]
+
+
+def pieces(models: dict) -> dict:
+    """Outline [x0, z0, x1, z1], height, compartments, seats and standing places of the furniture."""
+    fits = json.loads((OUT / "ausstattung.json").read_text(encoding="utf-8"))
+    names = set(texts(list(fits.values())))
+    out = {}
+    for name in sorted(names):
+        doc = gltf(models[name])
+        ex = extras(doc)
+        lo, hi = bounds(doc)
+        if name in FLAT:
+            lo[2] = hi[2] - FLAT[name]
+        entry = {"rand": [r(lo[0]), r(lo[2]), r(hi[0]), r(hi[2])], "unten": r(lo[1]), "hoehe": r(hi[1])}
+        if slots := field(ex, "warenplaetze_json"):
+            entry["platz"] = [
+                {k: q[k] for k in ("breite", "tiefe", "hoehe", "art")}
+                | {"x": q["x"], "y": q["z"], "z": -q["y"], "grad": q.get("grad", 0.0), "neig": q.get("neig", 0.0), "gruppe": q.get("gruppe", "")}
+                for q in slots
+            ]
+        if stand := field(ex, "stand_json"):
+            entry |= {k: [stand[k][0], -stand[k][1], stand[k][3]] for k in ("kunde", "personal") if stand.get(k)}
+        night = (field(ex, "nachtleben_json") or {}).get("innen", [])
+        for q in night:
+            if q["art"] == "kasse":
+                entry |= {"personal": [q["x"], -q["y"], q["rot"]], "kunde": [q["x"], r(-q["y"] - 1.6), q["rot"] + 180]}
+        seats = [[q["x"], q["z"], -q["y"], q["rot"]] for q in night if q["art"] == "sitz"]
+        if seat := field(ex, "sitz_json"):
+            seats = [[0.0, seat["hoehe_m"], 0.0, 0.0]]
+        if seats:
+            entry["sitz"] = seats
+        out[name] = entry
+    return out
+
+
 def whole_shop(rooms: list) -> list:
     """All sales rooms of the ground floor as one: a furnished shop reaches around its stairs."""
     all_ = [q for q in rooms if q.get("typ") in SALES and q.get("etage", 0) == 0]
@@ -223,33 +306,47 @@ def wares() -> dict:
     return out
 
 
-def box(doc: dict) -> dict:
-    """Size of a ware without `ware_json` from its mesh bounds."""
+def bounds(doc: dict) -> tuple[list, list]:
+    """Corners of all meshes but the far stage (x, y up, z)."""
     lo, hi = [math.inf] * 3, [-math.inf] * 3
     for mesh in doc.get("meshes", []):
+        if mesh.get("name", "").endswith("_fern"):
+            continue
         for prim in mesh["primitives"]:
             acc = doc["accessors"][prim["attributes"]["POSITION"]]
             lo = [min(a, b) for a, b in zip(lo, acc["min"])]
             hi = [max(a, b) for a, b in zip(hi, acc["max"])]
+    return lo, hi
+
+
+def box(doc: dict) -> dict:
+    """Size of a ware without `ware_json` from its mesh bounds."""
+    lo, hi = bounds(doc)
     return {"breite": hi[0] - lo[0], "hoehe": hi[1] - lo[1], "tiefe": hi[2] - lo[2]}
 
 
 def main() -> None:
-    slots, houses = {}, {}
+    slots, houses, models = {}, {}, {}
     for path in sorted(MODELS.rglob("*.glb")):
-        ex = extras(gltf(path))
+        doc = gltf(path)
+        ex = extras(doc)
+        if "innen" in path.parts:
+            models[path.stem] = path
         if "warenplaetze_json" in ex:
             slots[path.stem] = field(ex, "warenplaetze_json")
         if "raeume" in ex:
             houses[path.relative_to(MODELS).with_suffix("").as_posix()] = ex
-    rooms = {}
+    rooms = {key: refit(gltf(MODELS / f"{key}.glb"), houses[key]) for key in REFIT}
     for key, ex in houses.items():
+        if key in REFIT:
+            continue
         room = sales_room(ex)
         if room and key not in PUBS:
             plans = furnished(ex, room, slots)
             rooms[key] = room | ({"plaene": plans} if plans else {})
     OUT.mkdir(parents=True, exist_ok=True)
     write(OUT / "raeume.json", rooms)
+    write(OUT / "stuecke.json", pieces(models))
     write(OUT / "waren.json", wares())
 
 

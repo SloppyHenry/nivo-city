@@ -24,6 +24,10 @@ const FOOT: [f32; 4] = [-5.0, 5.0, -5.5, 5.5];
 
 /// Signs of a house 10 m wide whose front looks to −z.
 fn hang(id: &str, changes: &str, lettering: bool) -> Signs {
+    hang_at(id, changes, lettering, None)
+}
+
+fn hang_at(id: &str, changes: &str, lettering: bool, door: Option<f32>) -> Signs {
     let blade = Spot {
         kind: Kind::Blade,
         side: Side::Front,
@@ -41,6 +45,7 @@ fn hang(id: &str, changes: &str, lettering: bool) -> Signs {
         lettering: lettering.then_some([-1.5, 1.4, 2.6, 3.5, 5.7]),
         spots: vec![blade],
         foot: FOOT,
+        door,
     };
     let mut out = Signs::default();
     Hanger {
@@ -53,6 +58,17 @@ fn hang(id: &str, changes: &str, lettering: bool) -> Signs {
 }
 
 const BUCH: &str = "altstadt/haus_buch@4,-8";
+
+#[test]
+fn the_sign_hangs_above_the_shop_door() {
+    let middle = |s: &Signs| s.boards[0].0.at[0];
+    let own = middle(&hang(BUCH, "", true));
+    let left = middle(&hang_at(BUCH, "", true, Some(-4.0)));
+    assert!(left < own - 0.3, "stays at {left}, own place {own}");
+    // A board made for the shop door keeps its place.
+    let below = middle(&hang_at(BUCH, "", true, Some(-1.0)));
+    assert!((below - own).abs() < 0.01);
+}
 
 #[test]
 fn both_signs_hang_and_can_be_switched_off_one_by_one() {
