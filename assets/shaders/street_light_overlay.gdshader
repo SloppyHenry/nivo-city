@@ -11,5 +11,7 @@ uniform float strength = 6.0;
 void fragment() {
 	vec3 p = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 n = mat3(INV_VIEW_MATRIX) * NORMAL;
-	ALBEDO = color.rgb * street_light(p, n, vec3(0.0, 1.0, 0.0), 1.0, 0.0).spread * strength;
+	// Curbs and paths are ground, figures (weaker light) keep their colors.
+	vec3 own = strength > 3.0 ? sl_ground(color.rgb) : color.rgb;
+	ALBEDO = own * street_light(p, n, vec3(0.0, 1.0, 0.0), 1.0, 0.0).spread * strength;
 }

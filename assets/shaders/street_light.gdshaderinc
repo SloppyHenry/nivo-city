@@ -28,10 +28,20 @@ const float SL_WALL = 1.0;
 const float SL_VEHICLE = 1.2;
 const float SL_SHINE = 0.35;
 
+// Signs color the ground more than their distance alone would give.
+const float SL_SIGN = 1.5;
+// Share of the ground's own hue in lamp light: its stones are violet, which turns amber to pink.
+const float SL_HUE = 0.15;
+
 struct StreetLight {
 	vec3 spread;
 	vec3 shine;
 };
+
+// What ground of this color throws back: its light and dark, hardly its hue.
+vec3 sl_ground(vec3 color) {
+	return mix(vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), color, SL_HUE);
+}
 
 vec4 sl_texel(int i) {
 	return texelFetch(street_lights, ivec2(i % SL_WIDTH, i / SL_WIDTH), 0);
@@ -122,6 +132,7 @@ StreetLight street_light(vec3 p, vec3 n, vec3 eye, float rough, float gloss) {
 				}
 				vec3 way = lamp - at;
 				light = 5.0 / (2.0 + dot(way, way) * 0.5);
+				light *= mix(1.0, SL_SIGN, smoothstep(0.3, 0.8, n.y));
 			} else {
 				light = sl_window(at, shape, lamp);
 				vec3 way = lamp - at;

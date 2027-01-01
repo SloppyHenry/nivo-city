@@ -156,6 +156,6 @@ void fragment() {
 #endif
 		vec3 eye = normalize(CAMERA_POSITION_WORLD - world_pos);
 		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), wet * (1.0 - snow));
-		EMISSION = ALBEDO * sl.spread * SL_GROUND + min(sl.shine * SL_SHINE, vec3(1.0));
+		EMISSION = sl_ground(ALBEDO) * sl.spread * SL_GROUND + min(sl.shine * SL_SHINE, vec3(1.0));
 	}
 }
