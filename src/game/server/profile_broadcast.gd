@@ -45,12 +45,16 @@ func take() -> Array[Dictionary]:
 	return out
 
 
-## The standing cars of [param player]: the own one {x, z, yaw} and, as `fremd`, the last one
-## taken over from the traffic ([TakenCar]); {} without any or once they left.
+## The standing cars of [param player]: the own one {x, z, yaw, laedt: station that charges it}
+## and, as `fremd`, the last one taken over from the traffic ([TakenCar]); {} without any or
+## once they left.
 static func standing(player: PlayerRecord) -> Dictionary:
 	if not player.connected:
 		return {}
 	var out := OwnCarRules.parked_spot(player.leben)
+	var station := MobilDesk.charging_at(player.leben)
+	if not out.is_empty() and not station.is_empty():
+		out["laedt"] = station
 	if not player.left_car.is_empty():
 		out["fremd"] = player.left_car.duplicate()
 	return out

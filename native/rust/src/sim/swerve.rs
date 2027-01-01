@@ -36,10 +36,12 @@ const MAX_SIDE_SPEED: f64 = 1.1;
 /// Grid cell of the parked cars (m).
 const CELL: f32 = 16.0;
 
-/// Parked cars by grid cell (x, z).
+/// Parked cars by grid cell (x, z), and players on foot who do not go away.
 #[derive(Default, Clone, Debug)]
 pub struct Parked {
     cells: HashMap<(i32, i32), Vec<[f32; 2]>>,
+    /// Players on the roadway ([`super::traffic_on_foot`]).
+    pub on_foot: Vec<super::traffic_on_foot::OnFoot>,
 }
 
 impl Parked {
@@ -48,15 +50,20 @@ impl Parked {
         for p in points {
             cells.entry(cell(*p)).or_default().push(*p);
         }
-        Self { cells }
+        Self {
+            cells,
+            on_foot: Vec::new(),
+        }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.cells.is_empty()
+        self.cells.is_empty() && self.on_foot.is_empty()
     }
 
     /// All parked cars within about `r` m of `at`.
     pub fn near(&self, at: [f32; 2], r: f32, out: &mut Vec<[f32; 2]>) {
+        let around = self.on_foot.iter().filter(|w| w.around).map(|w| w.at);
+        out.extend(around.filter(|p| (p[0] - at[0]).hypot(p[1] - at[1]) < r));
         let (lo, hi) = (cell([at[0] - r, at[1] - r]), cell([at[0] + r, at[1] + r]));
         for x in lo.0..=hi.0 {
             for z in lo.1..=hi.1 {

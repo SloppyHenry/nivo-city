@@ -16,7 +16,7 @@ pub const PERSON_WIDTH: f32 = 1.6;
 /// How far ahead (m) cars look out for people.
 pub const PERSON_RANGE: f32 = 25.0;
 /// Room (m) a car keeps to a person beyond its own front: half a person and a step.
-const PERSON_ROOM: f32 = 1.2;
+pub const PERSON_ROOM: f32 = 1.2;
 
 /// Lowers `gaps` (per car, to the obstacle ahead) to the nearest person in front.
 pub fn gaps(

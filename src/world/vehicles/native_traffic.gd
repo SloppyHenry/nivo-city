@@ -86,6 +86,7 @@ static func step(t: VehicleTraffic, levels: PackedByteArray, delta: float) -> vo
 	var people := crowd != null and t.sim.has_method(&"set_people")
 	if people:
 		t.sim.call(&"set_people", crowd.call(&"road_people"))
+		t.sim.call(&"set_on_foot", crowd.call(&"road_players"), delta)
 	t.driven_ms += delta * 1000.0
 	t.sim.call(&"step", delta, times, occupied, levels, extra, int(t.driven_ms))
 	if people:
