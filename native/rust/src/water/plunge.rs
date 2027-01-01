@@ -14,10 +14,13 @@ const SUBSTEPS: usize = 6;
 const SPRING: f32 = 90.0;
 const DAMP: f32 = 7.0;
 const WALL: f32 = 0.45;
-/// Friction of the rolling wheels, of the belly on an edge and of everything on the bed.
+/// Friction of the rolling wheels, of the belly on an edge and of everything on the soft bed: a
+/// full car hardly weighs on it, yet no current may push it along.
 const ROLL: f32 = 0.02;
 const SCRAPE: f32 = 0.25;
-const BED: f32 = 0.7;
+const BED: f32 = 2.0;
+/// The most weight (m/s²) a point rubs with on the bed, for a calm landing.
+const BED_MOST: f32 = 3.0;
 /// Pushed away from a wall the car fell down beside (m/s).
 const OFF_WALL: f32 = 1.6;
 /// Water: lift of the whole hull over the weight while it is empty, and what is left of it in a
@@ -361,7 +364,13 @@ impl Plunge {
             (false, true) => [0.8, ROLL],
             (false, false) => [SCRAPE, SCRAPE],
         };
-        let rub = |v: f32, k: f32| -up * k * (v / 0.3).clamp(-1.0, 1.0);
+        // Full friction from this speed (m/s) on.
+        let (weight, slip) = if on_bed {
+            (up.min(BED_MOST), 0.1)
+        } else {
+            (up, 0.3)
+        };
+        let rub = |v: f32, k: f32| -weight * k * (v / slip).clamp(-1.0, 1.0);
         self.push(r, [rub(v[0], grip[0]), up, rub(v[2], grip[1])], acc, spin);
         on_bed
     }

@@ -249,3 +249,17 @@ fn comes_up_once_and_then_lies_calm() {
         assert!(high - low < 0.4, "{speed} m/s: bobs by {}", high - low);
     }
 }
+
+/// A full car hardly weighs on the bed: the current of a river must not push it along.
+#[test]
+fn lies_still_in_a_river() {
+    let mut p = over(3.0, 9.0);
+    for _ in 0..(45.0 / DT) as usize {
+        let mut pr = probes(&p, 3.0, -4.0);
+        for q in &mut pr {
+            q.flow = [0.8, 0.0];
+        }
+        p.step(&pr, DT);
+    }
+    assert_eq!(p.phase, Phase::Rest, "{p:?}");
+}
