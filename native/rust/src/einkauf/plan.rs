@@ -2,10 +2,13 @@
 //! A house furnished in the model brings its own (`laden_json`), every other sales room is
 //! furnished by `moeblierung.rs`.
 
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, PoisonError};
+
 use serde::{Deserialize, Serialize};
 
-use super::moeblierung;
 use super::raum;
+use super::{ausstattung, moeblierung};
 use crate::leben::geschaeft::{Art, Ware};
 
 /// A compartment holds one ware.
@@ -64,6 +67,16 @@ pub struct Kasse {
     pub personal: Option<Punkt>,
 }
 
+/// A furniture model of the game: where its origin stands and how it is turned.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Ort {
+    pub teil: String,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub grad: f64,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Plan {
     /// Kind of shop.
@@ -77,19 +90,55 @@ pub struct Plan {
     pub kassen: Vec<Kasse>,
     pub kabinen: Vec<Punkt>,
     pub koerbe: Vec<Punkt>,
+    /// Furniture models of a room furnished for its business.
+    #[serde(default)]
+    pub orte: Vec<Ort>,
+    /// Cushions on them: x, y, z and where one looks.
+    #[serde(default)]
+    pub sitze: Vec<[f64; 4]>,
+    /// Further rooms of the shop.
+    #[serde(default)]
+    pub weitere: Vec<[f64; 4]>,
 }
 
 impl Plan {
     /// Whether (x, z) lies in the sales area or at most `rand` beside it.
     pub fn drin(&self, x: f64, z: f64, rand: f64) -> bool {
-        let [x0, z0, x1, z1] = self.raum;
-        x >= x0 - rand && x <= x1 + rand && z >= z0 - rand && z <= z1 + rand
+        std::iter::once(&self.raum)
+            .chain(&self.weitere)
+            .any(|&[x0, z0, x1, z1]| {
+                x >= x0 - rand && x <= x1 + rand && z >= z0 - rand && z <= z1 + rand
+            })
     }
 }
 
+/// The room of `modell` ("group/name", "=business" where the map or the place chose another
+/// one) furnished for its business,
+/// also for one that sells nothing yet; none in a house that keeps the furniture of its model.
+pub fn nach_wahl(modell: &str, art: Option<&Art>) -> Option<Plan> {
+    // Hundreds of houses share a few plans, and finding room for everything takes a while.
+    static FERTIG: LazyLock<Mutex<HashMap<String, Plan>>> = LazyLock::new(Mutex::default);
+    let geschaeft = crate::hausart::geschaeft_id(modell)?;
+    let waren = &crate::hausart::geschaefte()[geschaeft].waren;
+    if art.is_some_and(|a| a.id != *waren) {
+        return None;
+    }
+    let raum = raum(modell).filter(|r| r.neu)?;
+    let liste = super::moebelliste::liste(geschaeft)?;
+    let haus = crate::hausart::ohne_ort(modell);
+    let key = format!("{haus}={geschaeft}/{}", art.map_or("", |a| &a.id));
+    let mut fertig = FERTIG.lock().unwrap_or_else(PoisonError::into_inner);
+    let neu = || ausstattung::einrichten(raum, liste, art);
+    Some(fertig.entry(key).or_insert_with(neu).clone())
+}
+
 /// The plan of a shop of kind `art` in the house `modell`; none without a sales room or for a
-/// kind that sells at a counter only.
+/// kind that sells at a counter only. With its business ("group/name=business") a room that
+/// follows the map is furnished for exactly that.
 pub fn plan(modell: &str, art: &Art) -> Option<Plan> {
+    if let Some(p) = nach_wahl(modell, Some(art)) {
+        return Some(p);
+    }
     if !art.begehbar() {
         return None;
     }

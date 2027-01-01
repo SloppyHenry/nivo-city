@@ -62,12 +62,15 @@ pub(super) fn oeffnen(
         let art = arten[k];
         // Goods ordered at a counter need no room to walk through.
         let offen = !art.begehbar()
-            || *platz.entry((modell, &art.id)).or_insert_with(|| {
-                // A house furnished as another shop keeps its furniture and stays closed.
-                einkauf::raum(modell).is_some_and(|r| {
-                    r.plaene.is_empty() || r.plaene.iter().any(|p| p.art == art.id)
-                }) && einkauf::plan::plan(modell, art).is_some_and(|p| !p.faecher.is_empty())
-            });
+            || *platz
+                .entry((g[i].modell.as_str(), &art.id))
+                .or_insert_with(|| {
+                    // A house furnished as another shop keeps its furniture and stays closed.
+                    einkauf::raum(modell).is_some_and(|r| {
+                        r.plaene.is_empty() || r.plaene.iter().any(|p| p.art == art.id)
+                    }) && einkauf::plan::plan(&g[i].modell, art)
+                        .is_some_and(|p| !p.faecher.is_empty())
+                });
         if offen {
             frei[i] = false;
             je_art[k].push(i);

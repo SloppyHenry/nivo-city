@@ -62,7 +62,9 @@ func test_every_house_has_a_counter() -> void:
 			served[_key(house)] = true
 			var at := Vector3(float(site["x"]), 0.0, float(site["z"]))
 			assert_true(at.distance_to(house.transform.origin) < 20.0, _key(house))
-	assert_eq(served.size(), NightlifeModels.all().size())
+	# Ordinary houses may have a bar as their business, too.
+	for key: String in NightlifeModels.all():
+		assert_true(served.has(key), key)
 
 
 func test_footpath_leads_to_the_beach_bar() -> void:

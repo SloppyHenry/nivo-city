@@ -107,7 +107,7 @@ STYLES = {
 }  # fmt: skip
 # Parts of these folders that are no buildings.
 NO_HOUSE = re.compile(
-    r"arbeit/(rack|wind)|bahnhofsviertel/taxistand|chinatown/(laternen|marktzeile|paifang)"
+    r"arbeit/(rack|wind)|bahnhofsviertel/taxistand|chinatown/paifang"
     r"|hafen/(container|hafenkran|schmuggel|kai|harbor_(mod|ferry))|industrie/(container|portalkran|rohr|ladekai)"
     r"|justiz/gefaengnis_hof|koeln_wahrzeichen/(rheinseilbahn|seilbahn_(kabine|pylon)|.*bruecke)"
     r"|little_italy/lichter|slums/(marktstand|garkueche)|broadway/(werbetafel|insel_spitze)"
@@ -115,8 +115,23 @@ NO_HOUSE = re.compile(
 )
 BRICK, ASHLAR, TUFF = "ziegel", "sandsteinquader", "tuffstein"
 RUBBLE, PANEL, PLASTER = "bruchstein", "metallpaneel", "putz_glatt"
+# Walls modelled stone by stone, joints included: all of it gets one tile (`one_masonry`).
+MASONRY = {
+    "bonn_wahrzeichen/godesburg", "bonn_wahrzeichen/godesburg_bergfried",
+    "bonn_wahrzeichen_p2/alter_zoll", "bonn_wahrzeichen_p2/sterntor",
+    "koeln_wahrzeichen/eigelsteintorburg", "koeln_wahrzeichen/hahnentorburg",
+}  # fmt: skip
+STONE = (ASHLAR, TUFF, RUBBLE, "basalt", "natursteinsockel", "granitsockel")
 # Model (or folder/) -> {material: tile | [walls, tops] | ""}; "class:" picks for a whole class.
 FIXED = {
+    # Stalls and lanterns: boards that take the light of the street like the houses around them.
+    "chinatown/marktzeile": {
+        "vx_6a1a1e": ["holzverschalung", "holzschindeln"],
+        "vx_8a1a1e": ["holzverschalung", "holzschindeln"],
+        "vx_5a3a24": ["holzverschalung", "holzverschalung"],
+        "vx_16131d": "metallpaneel",
+    },
+    "chinatown/laternenkette": {"vx_2a2836": "metallpaneel", "vx_3a2a10": ["holzverschalung", "holzverschalung"]},
     "altstadt/haus_baecker": {"class:red": BRICK, "class:steep": "dachpfannen"},
     "altstadt/haus_buch": {"class:grey": ASHLAR, "vx_8c837a": ["schiefer", "schiefer"]},
     "altstadt/haus_schmal": {"class:ochre": PLASTER, "class:steep": "dachpfannen", "vx_e0ac68": "holzverschalung"},
@@ -321,7 +336,8 @@ def local(n):
 
 
 def measure(path: Path):
-    """Material -> [walls, slopes, tops (m²), lowest, highest point]; None without the model."""
+    """Material -> [walls, slopes, tops (m²), lowest, highest point, areas of its wall triangles];
+    None without the model."""
     got = read(path)
     if got is None:
         return None
@@ -345,10 +361,11 @@ def measure(path: Path):
             c = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
             a = np.linalg.norm(c, axis=1) / 2
             up = c[:, 1] / np.maximum(2 * a, 1e-12)
-            e = out.setdefault(mat.get("name", ""), [0.0, 0.0, 0.0, 1e9, -1e9])
+            e = out.setdefault(mat.get("name", ""), [0.0, 0.0, 0.0, 1e9, -1e9, []])
             parts = (np.abs(up) < 0.15, (up >= 0.15) & (up < 0.97), up >= 0.97)
             for k, s in enumerate(parts):
                 e[k] += float(a[s].sum())
+            e[5].extend(a[parts[0]].tolist())
             e[3] = min(e[3], float(t[..., 1].min()))
             e[4] = max(e[4], float(t[..., 1].max()))
         for c in n.get("children", []):
@@ -399,7 +416,7 @@ def choose(key: str, sizes: dict) -> dict:
         tiles = style.get(kind, [""])
         return tiles[zlib.crc32(f"{shop}|{kind}".encode()) % len(tiles)]
 
-    for name, (walls, slopes, tops, low, _) in sizes.items():
+    for name, (walls, slopes, tops, low, _, _) in sizes.items():
         if name in fixed:
             tile = fixed[name]
             pair = list(tile) if isinstance(tile, list) else [tile, ""]
@@ -424,6 +441,45 @@ def choose(key: str, sizes: dict) -> dict:
                 pair = [pick(kind), pick("terrace") if tops > 60 and kind in ("light", "pale") else ""]
         if any(pair):
             out[name] = pair
+    if shop in MASONRY:
+        out = one_masonry(out, sizes, fixed, group)
+    return out
+
+
+def speckled(name: str, size: list) -> bool:
+    """Is this tone strewn over a wall as many small stones? Ivy and wood are not meant."""
+    if not re.fullmatch(r"vx_[0-9a-f]{6}", name) or name in PLAIN or len(size[5]) < 250:
+        return False
+    h, s, _ = colorsys.rgb_to_hsv(*(int(name[k : k + 2], 16) / 255 for k in (3, 5, 7)))
+    ivy = 60 < h * 360 < 200 and s > 0.15
+    return s < 0.33 and not ivy and 2 * float(np.median(size[5])) < 0.5
+
+
+def one_masonry(out: dict, sizes: dict, fixed: dict, group: str) -> dict:
+    """Stones and joints of one wall share a tile; otherwise single tones stand out as patches.
+    `FIXED` names the leading tones, else the largest one leads; the others follow the one that is
+    closest in colour and height."""
+    stones = {n: s for n, s in sizes.items() if speckled(n, s)}
+    lead = [n for n in stones if n in fixed and out.get(n, [""])[0] in STONE]
+    lead = lead or sorted((n for n in stones if out.get(n, [""])[0] in STONE), key=lambda n: -sizes[n][0])[:1]
+    high = max((s[4] for s in sizes.values()), default=0.0) or 1.0
+
+    def rgb(n: str) -> np.ndarray:
+        return np.array([int(n[k : k + 2], 16) / 255 for k in (3, 5, 7)])
+
+    def gap(a: str, b: str) -> float:
+        return float(np.linalg.norm(rgb(a) - rgb(b))) + abs(sizes[a][4] - sizes[b][4]) / high
+
+    for n, s in stones.items():
+        if n in fixed or not lead:
+            continue
+        to = min(lead, key=lambda m: gap(n, m))
+        both = min(s[4], sizes[to][4]) - max(s[3], sizes[to][3])
+        whole = max(s[4], sizes[to][4]) - min(s[3], sizes[to][3])
+        # Dark tones over another height are roof edges, gates or frames, no joints.
+        if colour_class(n, group) == "night" and both < 0.7 * whole:
+            continue
+        out[n] = [out[to][0], out.get(n, ["", ""])[1]]
     return out
 
 

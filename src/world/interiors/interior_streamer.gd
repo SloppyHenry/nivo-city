@@ -1,7 +1,6 @@
 class_name InteriorStreamer
 extends Node3D
-## Mixed approach for interiors (`docs/concepts/INTERIORS.md`, "Approach: a mix"):
-## ground floors seamless (preload when approaching, show once ready,
+## Interiors (`docs/concepts/INTERIORS.md`, "Approach: a mix"): ground floors seamless (preload,
 ## release after walking away), upper floors via [method ride], special locations
 ## via [method open_instance]. The outer shells stand in the city; the
 ## streamer only shows the interior. No building on the main thread.
@@ -261,6 +260,7 @@ func _show(s: Dictionary, data: Dictionary) -> void:
 		room.home_key = bool(s.get("wohnung", false))
 		add_child(room)
 		s["room"] = room
+		OpenRooms.watch(room, s["shell"] != null)
 		SnowShelter.cover_room(room, loader.model(s["key"]), s["key"] if s["shell"] != null else "")
 	var before := room.current_floor
 	room.show_floor(loader.model(s["key"]), data)

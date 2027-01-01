@@ -27,9 +27,22 @@ func test_table_names_real_models_and_tiles() -> void:
 				assert_true(tile.is_empty() or tile in FacadeTiles.names(), "%s: %s" % [key, tile])
 
 
+## Stones and joints of a wall are single blocks: one tone without a tile shows as a grid.
+func test_joints_wear_the_tile_of_their_stones() -> void:
+	var gate := FacadeTiles.of("bonn_wahrzeichen_p2/sterntor")
+	assert_eq(gate["vx_2e2c32"], gate["vx_5a544a"], "Fugen am Stadttor")
+	var tower := FacadeTiles.of("koeln_wahrzeichen/hahnentorburg")
+	for tone: String in ["vx_dacdb0", "vx_b2a284", "vx_aa9c80", "vx_b6a888", "vx_bcac8c"]:
+		assert_eq(tower[tone].x, tower["vx_cfc2a4"].x, tone)
+	for tone: String in ["vx_8a8478", "vx_5a5650", "vx_5e5246"]:
+		assert_eq(tower[tone].x, tower["vx_46423e"].x, tone)
+
+
 func test_layers_match_the_shader() -> void:
 	var code := (load(SurfaceMerger.SHADER_PATH) as Shader).code
 	assert_true(code.contains("tile_depth[%d]" % FacadeTiles.names().size()))
+	assert_true(code.contains("tile_size[%d]" % FacadeTiles.names().size()))
+	assert_true(Array(FacadeTiles.sizes()).all(func(m: float) -> bool: return m > 0.5))
 	var small := load(FacadeTiles.DIR + "tiles_2m.png") as TextureLayered
 	var big := load(FacadeTiles.DIR + "tiles_8m.png") as TextureLayered
 	assert_eq(small.get_layers() + big.get_layers(), FacadeTiles.names().size())

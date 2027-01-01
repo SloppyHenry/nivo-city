@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use super::geschaeft::{ARTEN, AUTOMAT, Art, BAR, CLUB};
 use super::geschaeft_offen::{lieber_leer, oeffnen, weitester};
+use super::geschaeft_theken::{theken, theken_im_laden};
 use crate::einkauf;
 use crate::hausart;
 use crate::sim::crowd_classify::classify;
@@ -106,49 +107,26 @@ fn ort(art: &str, i: usize, g: &Gebaeude) -> Ort {
     }
 }
 
-/// The counters of the pub, bar or club `g`, in front of its tills.
-fn theken(i: usize, g: &Gebaeude) -> Vec<Ort> {
-    let Some(haus) = nightlife::house(&g.modell) else {
-        return Vec::new();
-    };
-    let art = match nightlife::kind(&g.modell) {
-        Kind::Club => CLUB,
-        _ => BAR,
-    };
-    let frame = nightlife::Frame::new(
-        [0.0, -1.0],
-        [g.ox as f32, g.oz as f32],
-        haus.tuer,
-        [g.x as f32, g.z as f32],
-    );
-    let theke = |(p, d): ([f32; 3], [f32; 2])| {
-        let (at, out) = (frame.at([p[0], p[2]]), frame.turn(d));
-        let (x, z) = (f64::from(at[0]), f64::from(at[1]));
-        Ort {
-            id: format!("{art}@{}_{}", x.round() as i64, z.round() as i64),
-            art: art.to_string(),
-            gebaeude: i,
-            x,
-            z,
-            px: x,
-            pz: z,
-            ox: f64::from(out[0]),
-            oz: f64::from(out[1]),
-            hoch: f64::from(p[1]),
-        }
-    };
-    nightlife::tills(&g.modell).into_iter().map(theke).collect()
-}
-
 /// Shops and vending machines for the buildings `g`.
 pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     let da = |i: &usize| g[*i].x.is_finite() && g[*i].z.is_finite();
     // Pubs and clubs sell at their own counters and take no other shop.
     let nachts = |i: &usize| nightlife::house(&g[*i].modell).is_some();
+    // So do bars and barbers in a room that follows the map.
+    let im_laden: Vec<Vec<Ort>> = (0..g.len())
+        .map(|i| {
+            if da(&i) {
+                theken_im_laden(i, &g[i])
+            } else {
+                Vec::new()
+            }
+        })
+        .collect();
     let mut reihe: Vec<usize> = (0..g.len())
         .filter(|i| {
             da(i)
                 && !nachts(i)
+                && im_laden[*i].is_empty()
                 && !WERKE.iter().any(|w| g[*i].modell.starts_with(w))
                 && classify(&g[*i].modell).is_some()
         })
@@ -192,18 +170,23 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     let flaeche = |i: usize| {
         einkauf::raum(hausart::ohne_ort(&g[i].modell)).map_or(0.0, |r| {
             let [x0, z0, x1, z1] = r.raum;
-            if r.plaene.is_empty() {
+            if r.plaene.is_empty() && !r.neu {
                 (x1 - x0) * (z1 - z0)
             } else {
                 0.0
             }
         })
     };
+    // Rooms that follow the map are never lent: their sign would not fit.
+    let nach_wahl = |i: usize| einkauf::raum(&g[i].modell).is_some_and(|r| r.neu);
     let lokal = |i: usize| !wohnhaus(i) && flaeche(i) >= LADENLOKAL_M2;
     // ... then a kind without one takes a free shop room, a shop or a building no kind asks
     // for ...
     let laden = [Kind::Shop, Kind::Snack, Kind::Food, Kind::Bar];
-    let leer = arten.iter().zip(&mut je_art).filter(|(_, e)| e.is_empty());
+    let leer = arten
+        .iter()
+        .zip(&mut je_art)
+        .filter(|(a, e)| e.is_empty() && !im_laden.iter().flatten().any(|o| o.art == a.id));
     let (mut passend, ueberall): (Vec<_>, Vec<_>) = leer.partition(|(a, _)| a.nur_passend);
     for (art, eigene) in ueberall {
         for stufe in 0..3 {
@@ -219,7 +202,10 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
                 .iter()
                 .copied()
                 .filter(|&i| {
-                    frei[i] && geht(i) && (stufe == 0 || !arten.iter().any(|a| passt(i, a)))
+                    frei[i]
+                        && !nach_wahl(i)
+                        && geht(i)
+                        && (stufe == 0 || !arten.iter().any(|a| passt(i, a)))
                 })
                 .collect();
             if let Some(i) = weitester(g, &lieber_leer(g, &rest), &alle) {
@@ -276,5 +262,6 @@ pub fn verteilen(g: &[Gebaeude]) -> Vec<Ort> {
     for i in (0..g.len()).filter(|i| da(i) && nachts(i)) {
         out.extend(theken(i, &g[i]));
     }
+    out.extend(im_laden.into_iter().flatten());
     out
 }

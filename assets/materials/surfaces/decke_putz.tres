@@ -10,3 +10,5 @@ roughness = 0.85
 normal_enabled = true
 normal_texture = ExtResource("2")
 texture_filter = 5
+normal_scale = 0.2
+uv1_scale = Vector3(3, 3, 3)

@@ -21,7 +21,7 @@ func start(args: PackedStringArray) -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 78.0
 	_cam.near = 0.05
-	get_tree().current_scene.add_child(_cam)
+	_modes.avatar.get_parent().add_child(_cam)  # the 3D world has its own viewport
 	for i: int in _game.site_count():
 		if _game.streamer.site_key(i) == _model:
 			await _climb(i)

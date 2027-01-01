@@ -97,7 +97,12 @@ static func add(
 ## Up to this distance (m) from [param center] the near half shows: while the closest instance
 ## is within its model's limit.
 static func _limit(key: String, xfs: Array[Transform3D], center: Vector3) -> float:
-	return BuildingAssets.fern_ab(key) + LodSwitch.radius_of(xfs, center)
+	return BuildingAssets.fern_ab(key) + _spread(key, xfs, center)
+
+
+## Distance (m) of the stack's outermost piece from its center.
+static func _spread(key: String, xfs: Array[Transform3D], center: Vector3) -> float:
+	return LodSwitch.radius_of(xfs, center) + LodSwitch.long_reach(BuildingAssets.aabb(key))
 
 
 ## Full models of [param batch] with mid stage, snow, doors and occluder.
@@ -115,7 +120,7 @@ static func add_near(city: Node3D, lod: LodSwitch, batch: String, xfs: Array[Tra
 	if not Engine.is_editor_hint():
 		_request_snow(inst, label, xfs)
 	var mid := BuildingAssets.mid_mesh(key)
-	var inner := BuildingAssets.mitte_ab(key) + LodSwitch.radius_of(xfs, c)
+	var inner := BuildingAssets.mitte_ab(key) + _spread(key, xfs, c)
 	if mid != null and inner < limit:
 		var band := _add(city, label + MITTE, mid, xfs, EntranceLamps.of(key))
 		if far != null:

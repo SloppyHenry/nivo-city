@@ -34,7 +34,7 @@ const SIGNS: PackedStringArray = ["neon_ring", "neon_sternbild", "schild"]
 const OUTSIDE: PackedStringArray = [
 	"kuppel", "kuppeltor_l", "kuppeltor_r", "neon_ring", "neon_sternbild", "schild"
 ]
-## Seen from further away instead of the dome.
+## Ribs and shutters on the shell of the mid and far stage, which have no others.
 const FAR := "kuppel_weit"
 const SCREENS: PackedStringArray = ["mond", "saturn", "nebel", "komet"]
 ## Turns of the planets compared with the earth.
@@ -50,8 +50,11 @@ const SKY_PACE := 0.05
 const CRANK := Vector3(-0.7071, 0.0, 0.7071)
 ## Normal of the desk below the dial.
 const DIAL := Vector3(-0.309, 0.9511, 0.0)
-## The dome is shown up to here (m); the inner parts and the far dome.
-const NEAR_M := 110.0
+## Room the dome with its shutters takes in the model; it turns, so the near mesh lacks it.
+const DOME_BOX := AABB(Vector3(-6.75, 7.5, -6.87), Vector3(13.5, 7.17, 13.62))
+## The dome is shown up to here (m): until the mid stage with its plain shell stands for sure, 75 m
+## and [constant LodSwitch.HYSTERESIS]. Then the inner parts and the ribs for that shell.
+const NEAR_M := 95.0
 const INSIDE_M := 45.0
 const FAR_M := 4000.0
 const LOOK_EVERY := 0.25
@@ -87,6 +90,11 @@ static func hang(parent: Node3D, placed: Array[GlbPlacement]) -> void:
 		out._build(root)
 		root.free()
 		parent.add_child(out)
+
+
+## [param box] of the model [param key] with the dome on top; other houses stay as they are.
+static func with_dome(key: String, box: AABB) -> AABB:
+	return box.merge(DOME_BOX) if key == KEY else box
 
 
 ## Endings of the nodes this class moves in the model [param key].

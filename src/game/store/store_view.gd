@@ -32,7 +32,8 @@ var _busy_until := 0.0
 ## The view of shop [param id] of [param p_kind] in the house [param model]; null without a
 ## plan.
 static func create(id: String, model: String, p_kind: Dictionary) -> StoreView:
-	var p := StoreRules.plan(model, str(p_kind["id"]))
+	var p_id := str(p_kind.get("id", ""))
+	var p := StoreRules.plan(model, p_id)
 	if p.is_empty():
 		return null
 	var v := StoreView.new()
@@ -40,7 +41,7 @@ static func create(id: String, model: String, p_kind: Dictionary) -> StoreView:
 	v.shop_id = id
 	v.plan = p
 	v.price(p_kind)
-	v._build(StoreRules.pieces(model, str(p_kind["id"])))
+	v._build(StoreRules.pieces(model, p_id))
 	return v
 
 
@@ -61,6 +62,7 @@ func _build(pieces: PackedFloat32Array) -> void:
 	body.name = "Ladenkollision"
 	StoreFurniture.add_shapes(plan, body)
 	add_child(body)
+	HouseFurniture.hang(StoreRefit.pieces(plan), self, [], true)
 	goods.name = "Ware"
 	add_child(goods)
 	goods.setup(plan, pieces, wares)
@@ -91,6 +93,8 @@ func _add_till(till: Dictionary) -> void:
 	# Text reads towards +Z, the customer stands at −Z.
 	var screen: Vector3 = screens.get(art, screens["theke"])
 	label.transform = at * Transform3D(Basis(Vector3.UP, PI), screen)
+	label.double_sided = false
+	label.visible = sells()
 	add_child(label)
 	_displays.append(label)
 	var spread := Node3D.new()
@@ -120,16 +124,25 @@ func _process(_delta: float) -> void:
 		_staff[i].play(STAFF_CLIP if now < _busy_until else STAFF_REST, now + i * 1.7)
 
 
+## Whether goods stand on shelves here; a bar serves at its counter ([ShopSpot]).
+func sells() -> bool:
+	return not (plan["faecher"] as Array).is_empty()
+
+
 ## Whether [param world] is in the sales area, or at most [param margin] m beside it; never
 ## where nothing is sold.
 func inside(world: Vector3, margin := 0.4) -> bool:
-	if shop_id.is_empty():
+	if shop_id.is_empty() or not sells():
 		return false
 	var p := to_local(world)
-	var r: Array = plan["raum"]
-	var rect := Rect2(float(r[0]), float(r[1]), 0, 0)
-	rect.end = Vector2(float(r[2]), float(r[3]))
-	return rect.grow(margin).has_point(Vector2(p.x, p.z)) and absf(p.y - float(plan["boden"])) < 2.0
+	if absf(p.y - float(plan["boden"])) >= 2.0:
+		return false
+	for r: Array in [plan["raum"]] + (plan.get("weitere", []) as Array):
+		var rect := Rect2(float(r[0]), float(r[1]), 0, 0)
+		rect.end = Vector2(float(r[2]), float(r[3]))
+		if rect.grow(margin).has_point(Vector2(p.x, p.z)):
+			return true
+	return false
 
 
 ## Shows [param stand] of the server; [param figure] maps a player id to its [Avatar] or null.

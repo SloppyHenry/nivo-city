@@ -6,7 +6,7 @@ use super::auslage::gedreht;
 use super::plan::{Fach, Moebel, Plan};
 use super::regale::{Bau, GANG, REGAL_T, faecher, moebel};
 use super::wege::{Rechteck, Wege};
-use crate::leben::geschaeft::{Art, Ware};
+use crate::leben::geschaeft::Ware;
 use crate::leben::moebel_angebot;
 
 /// Half the width of the way in, and how deep it stays free.
@@ -18,6 +18,9 @@ const FLUR_TIEF: f64 = 0.9;
 /// Wider sales rooms are halls without such a door.
 const HALLE_B: f64 = 11.0;
 const LUFT: f64 = 0.03;
+/// The floor in front of an inner door (half as wide, m).
+pub(super) const TUER_HALB: f64 = 0.6;
+const TUER_TIEF: f64 = 1.0;
 
 /// The room counts as full after so many pieces that found no place.
 const VERGEBLICH: usize = 12;
@@ -25,30 +28,47 @@ const VERGEBLICH: usize = 12;
 pub struct Laden {
     pub raum: Raum,
     /// Nothing may stand here, but it may be shared as walking space.
-    wege: Vec<Rechteck>,
-    koerper: Vec<Rechteck>,
+    pub(super) wege: Vec<Rechteck>,
+    pub(super) koerper: Vec<Rechteck>,
+    /// Outline and height of what hides the wall behind it.
+    pub(super) hoch: Vec<(Rechteck, f64)>,
     pub plan: Plan,
 }
 
-fn schneidet(a: &Rechteck, b: &Rechteck) -> bool {
+pub(super) fn schneidet(a: &Rechteck, b: &Rechteck) -> bool {
     a[0] < b[2] - 1e-6 && b[0] < a[2] - 1e-6 && a[1] < b[3] - 1e-6 && b[1] < a[3] - 1e-6
 }
 
 /// Bounds of a `b` × `t` box at (x, z) turned by quarter turns.
-fn umriss(x: f64, z: f64, grad: f64, b: f64, t: f64) -> Rechteck {
+pub(super) fn umriss(x: f64, z: f64, grad: f64, b: f64, t: f64) -> Rechteck {
     let quer = (grad.rem_euclid(180.0) - 90.0).abs() < 1.0;
     let (hx, hz) = if quer { (t, b) } else { (b, t) };
     [x - hx * 0.5, z - hz * 0.5, x + hx * 0.5, z + hz * 0.5]
 }
 
 impl Laden {
-    pub fn neu(raum: &Raum, art: &Art) -> Self {
+    pub fn neu(raum: &Raum, art: &str) -> Self {
         let [x0, z0, x1, z1] = raum.raum;
         let tx = raum.tuer[0];
         let tief = EINGANG_TIEF.min((z1 - z0) * 0.6);
         let halb = EINGANG.min((x1 - x0) * 0.22).max(raum.tuer[2] * 0.5 + 0.1);
         let mut wege = vec![[tx - halb, z0, tx + halb, z0 + tief]];
-        if x1 - x0 < HALLE_B {
+        for [x, z] in &raum.gaenge {
+            // The door hangs in a wall: free floor on the side of this room.
+            let quer = *x <= x0 || *x >= x1;
+            let (hx, hz) = if quer {
+                (TUER_TIEF, TUER_HALB)
+            } else {
+                (TUER_HALB, TUER_TIEF)
+            };
+            wege.push([
+                (x - hx).max(x0),
+                (z - hz).max(z0),
+                (x + hx).min(x1),
+                (z + hz).min(z1),
+            ]);
+        }
+        if raum.gaenge.is_empty() && x1 - x0 < HALLE_B {
             let cx = (x0 + x1) * 0.5;
             wege.push([cx - FLUR, z1 - FLUR_TIEF, cx + FLUR, z1]);
         }
@@ -56,8 +76,9 @@ impl Laden {
             raum: raum.clone(),
             wege,
             koerper: Vec::new(),
+            hoch: Vec::new(),
             plan: Plan {
-                art: art.id.clone(),
+                art: art.into(),
                 raum: raum.raum,
                 boden: raum.boden,
                 tuer: raum.tuer,
@@ -66,6 +87,9 @@ impl Laden {
                 kassen: Vec::new(),
                 kabinen: Vec::new(),
                 koerbe: Vec::new(),
+                orte: Vec::new(),
+                sitze: Vec::new(),
+                weitere: Vec::new(),
             },
         }
     }
@@ -102,7 +126,7 @@ impl Laden {
     }
 
     /// Whether one still gets from the door to the floor in front of everything.
-    fn begehbar(&self) -> bool {
+    pub(super) fn begehbar(&self) -> bool {
         let da = Wege::neu(self.raum.raum, self.raum.tuer[0], &self.koerper);
         self.wege
             .iter()

@@ -16,6 +16,7 @@ pub struct ShopSignsNative {
     letters: Letters,
     english: bool,
     signs: Signs,
+    door: Option<f32>,
 }
 
 #[godot_api]
@@ -32,6 +33,12 @@ impl ShopSignsNative {
             Letters::default()
         });
         self.english = english;
+    }
+
+    /// Middle of the shop door of the house added next, along its front; not finite = unknown.
+    #[func]
+    fn at_door(&mut self, x: f32) {
+        self.door = Some(x).filter(|x| x.is_finite());
     }
 
     /// Hangs the signs of the house `id` ("group/model@x,z"); nothing for houses that are no
@@ -62,6 +69,7 @@ impl ShopSignsNative {
             lettering: letter_box(lettering),
             spots: read_spots(spots.as_slice()),
             foot: [foot.position.x, end.x, foot.position.y, end.y],
+            door: self.door.take(),
         };
         let hanger = Hanger {
             motifs: &self.motifs,
