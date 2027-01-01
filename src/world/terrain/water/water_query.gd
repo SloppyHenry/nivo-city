@@ -21,6 +21,8 @@ static var bodies := WaterOccupants.new()
 static var city_version := 0
 ## Feet of the quay stairs of the editor waters ([method WorksModels.stairs_at]).
 static var stairs := PackedVector2Array()
+## Ladders on the quay walls of the map ([WaterLadders]).
+static var ladders: Array[Dictionary] = []
 
 static var _native: RefCounted = null
 static var _field: HeightField = null
@@ -188,6 +190,7 @@ static func reset() -> void:
 	HousePools.clear()
 	bodies.clear()
 	stairs.clear()
+	ladders = []
 
 
 static func _lookup() -> RefCounted:
@@ -224,6 +227,9 @@ static func ways_out() -> PackedVector3Array:
 	var out := PackedVector3Array()
 	for s: Vector2 in stairs:
 		out.append(Vector3(s.x, s.y, STAIRS_UP))
+	for l: Dictionary in ladders:
+		var at: Vector2 = l["at"]
+		out.append(Vector3(at.x, at.y, float(l["krone"]) - float(l["pegel"]) + 0.5))
 	return out
 
 
@@ -252,6 +258,7 @@ static func _push_field() -> void:
 	_native.call(&"set_lakes", cells, levels)
 	_native.call(&"set_works", f.waters.works.packed())
 	_push_harbours(f.waters.harbours)
+	ladders = f.waters.works.ladders
 	stairs = PackedVector2Array()
 	for w: Dictionary in f.waters.works.list:
 		var at: Variant = WorksModels.stairs_at(w)

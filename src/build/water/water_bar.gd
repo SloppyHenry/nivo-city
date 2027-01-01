@@ -1,7 +1,7 @@
 class_name WaterBar
 extends HFlowContainer
 ## Slim water bar for the context bar: a row that wraps on narrow screens (Steam Deck), with
-## the kinds as icon buttons (Shift+1–7),
+## the kinds as icon buttons (Shift+1–8),
 ## the name of the chosen kind, the steppers it uses, toggles (dam road, slabs), buttons to
 ## finish a line or take its last point back (reachable with the gamepad) and a status line.
 
@@ -18,7 +18,7 @@ const STEPPERS: Array = [
 	["stufe", "Stufe", 0.5, 20.0, 0.5, 3.0, [6]],
 ]
 const ICONS: Array[StringName] = [
-	&"water", &"layers", &"half_wall", &"wall", &"floor", &"cube", &"sparkle"
+	&"water", &"layers", &"half_wall", &"wall", &"floor", &"cube", &"sparkle", &"pin"
 ]
 const HINTS: Array[String] = [
 	"Punkte klicken, dann „Fertig“",
@@ -28,6 +28,7 @@ const HINTS: Array[String] = [
 	"Ecken am Ufer oder auf ebenem Stadtboden klicken, dann „Fertig“",
 	"Zwei Punkte quer über das Tal",
 	"Auf einen Fluss klicken: Stufe setzen",
+	"An die Kante einer Kaimauer klicken",
 ]
 ## Kinds that draw a line of points (finish/back buttons).
 const LINE_KINDS: Array[int] = [0, 2, 3, 4]
