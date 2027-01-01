@@ -100,7 +100,7 @@ static func put_on(mat: BaseMaterial3D, color: Color, strength := GROUND) -> voi
 ## The pass that lights [param mat], null while the light is off: an empty pass would still
 ## draw every street a second time.
 static func pass_of(mat: Material) -> Material:
-	return mat.get_meta(PASS, null) if enabled else null
+	return mat.get_meta(PASS) if enabled and mat.has_meta(PASS) else null
 
 
 ## Hangs the passes on the plain materials or takes them off; snow stays where it lies.

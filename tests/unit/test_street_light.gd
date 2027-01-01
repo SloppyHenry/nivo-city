@@ -57,6 +57,12 @@ func test_only_the_lowest_quality_keeps_the_patches() -> void:
 	StreetLight.use(false, Engine.get_main_loop() as SceneTree)
 
 
+func test_a_material_without_light_has_no_pass() -> void:
+	StreetLight.enabled = true
+	assert_true(StreetLight.pass_of(StandardMaterial3D.new()) == null)
+	StreetLight.enabled = false
+
+
 func test_snow_gives_the_light_back() -> void:
 	StreetLight.enabled = true
 	var mat := StandardMaterial3D.new()

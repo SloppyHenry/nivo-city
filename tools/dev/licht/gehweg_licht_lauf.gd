@@ -35,12 +35,20 @@ func start(_args: PackedStringArray = []) -> void:
 	views["kreuzung"] = _junction()
 	for sky: String in WEATHER:
 		WeatherView.forced = sky
-		await _wait(8.0)
+		await _wait(20.0)
+		await _no_flash()
 		get_tree().paused = true
 		for view: String in views:
 			await _compare(views[view], "%s_%s" % [view, sky])
 		get_tree().paused = false
 	print("GEHWEG FERTIG")
+
+
+## A pause would keep a flash of lightning in the sky.
+func _no_flash() -> void:
+	var sky := get_tree().current_scene.find_children("*", "WeatherView", true, false)
+	while not sky.is_empty() and float(sky[0].get(&"_flash")) > 0.0:
+		await get_tree().process_frame
 
 
 ## Off and on in turns, so that both meet the same load.
