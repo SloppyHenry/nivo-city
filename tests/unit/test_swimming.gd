@@ -6,6 +6,18 @@ extends "res://tests/test_case.gd"
 const DT := 1.0 / 60.0
 
 
+## No streets: the bed in the water, flat land beside it.
+class Shore:
+	extends RoadHeight
+
+	func height_at(_x: float, _z: float, _near: float = INF) -> float:
+		return NAN
+
+	func ground_at(x: float, z: float) -> float:
+		var w := WaterQuery.at(Vector2(x, z))
+		return w.bed if w.wet() else 0.0
+
+
 func before_each() -> void:
 	WaterQuery.use_city(
 		{"rivers": [{"width": 40, "points": [[-500, 0, 10], [500, 0, 9]]}], "lakes": []}, 8.0
@@ -106,6 +118,7 @@ func test_car_slows_in_the_shallows_and_sinks_in_deep_water() -> void:
 	var car := PlayerCar.new()
 	var lots: Array[Rect2] = []
 	car.setup(NeonPalette.NEON_CYAN, lots, 1000.0)
+	car.road = Shore.new()
 	car.place(Vector2(0, 18.0), PI)
 	car.physics.speed = CarPhysics.MAX_SPEED
 	car.water.after_drive(DT)

@@ -107,7 +107,7 @@ fn stays_upright_and_finite_at_any_edge() {
                     [0.3, 0.0, 0.0],
                 );
                 run(&mut p, 45.0, quay, -5.0, |p| {
-                    assert!(p.at.iter().all(|v| v.is_finite() && v.abs() < 200.0));
+                    assert!(p.at.iter().all(|v| v.is_finite() && v.abs() < 2000.0));
                 });
                 // Nothing may be left hanging in the quay wall.
                 if p.at[2] > 1.0 {

@@ -11,26 +11,32 @@ pub const DONE: i32 = 2;
 
 const G: f32 = 9.81;
 /// Drag in the water per metre (feet first, head first), lift of the body (m/s²).
-const DRAG: [f32; 2] = [1.1, 0.6];
+const DRAG: [f32; 2] = [0.9, 0.5];
 const LIFT: f32 = 3.2;
 /// Loss of the speed along the water per second.
 const SLOW: f32 = 1.6;
 /// Head first: from this height over the water (m) at least, jumped with this speed (m/s).
 const HEADER_FROM: f32 = 1.2;
 const HEADER_SPEED: f32 = 1.2;
+/// Nobody dives head first into water shallower than this (m).
+const HEADER_DEEP: f32 = 0.5;
 /// Higher than this above the water (m) the figure falls; below it just slips in.
 pub const FALL_FROM: f32 = 0.3;
+/// Over water one can stand in only from higher than a step down.
+const FALL_SHALLOW: f32 = 0.9;
 /// Hitting the water faster than this (m/s) leaves it dazed for a moment.
 const DAZED: f32 = 15.0;
 
-/// Does a figure with its feet at `y` fall towards the water at `level`?
+/// Does a figure with its feet at `y` fall towards the water at `level`? Into the shallows at
+/// the foot of a quay as well, where it lands on its feet.
 pub fn falls(y: f32, level: f32, bed: f32) -> bool {
-    level.is_finite() && level - bed > super::swim::CHEST && y > level + FALL_FROM
+    let deep = level - bed > super::swim::CHEST;
+    level.is_finite() && y > level + if deep { FALL_FROM } else { FALL_SHALLOW }
 }
 
 /// Head first? Only on purpose: jumped while running, from high enough.
-pub fn header(jumped: bool, y: f32, level: f32, speed: f32) -> bool {
-    jumped && y - level >= HEADER_FROM && speed >= HEADER_SPEED
+pub fn header(jumped: bool, y: f32, level: f32, bed: f32, speed: f32) -> bool {
+    jumped && level - bed > HEADER_DEEP && y - level >= HEADER_FROM && speed >= HEADER_SPEED
 }
 
 /// (phase, y, vy) after `dt`: `y` feet, `vy` upwards.
@@ -56,6 +62,9 @@ pub fn step(
     // The drag solved for the end of the step: stable at any speed.
     let v = (vy + LIFT * dt) / (1.0 + k * vy.abs() * dt);
     let ny = y + v * dt;
+    if ny <= bed && level - bed <= super::swim::CHEST {
+        return (DONE, bed, 0.0); // stands in the shallows
+    }
     if ny <= bed {
         return (UNDER, bed, v.max(0.4));
     }
@@ -83,8 +92,8 @@ impl FigureFallNative {
     }
 
     #[func]
-    fn header(jumped: bool, y: f32, level: f32, speed: f32) -> bool {
-        header(jumped, y, level, speed)
+    fn header(jumped: bool, y: f32, level: f32, bed: f32, speed: f32) -> bool {
+        header(jumped, y, level, bed, speed)
     }
 
     /// [phase, y, vy] after one step ([`step`]).
@@ -136,11 +145,14 @@ mod tests {
 
     #[test]
     fn only_a_running_jump_goes_head_first() {
-        assert!(header(true, 3.0, 0.0, 3.0));
-        assert!(!header(false, 3.0, 0.0, 3.0));
-        assert!(!header(true, 0.8, 0.0, 3.0));
-        assert!(!header(true, 3.0, 0.0, 0.0));
+        assert!(header(true, 3.0, 0.0, -3.0, 3.0));
+        assert!(!header(false, 3.0, 0.0, -3.0, 3.0));
+        assert!(!header(true, 0.8, 0.0, -3.0, 3.0));
+        assert!(!header(true, 3.0, 0.0, -3.0, 0.0));
+        assert!(!header(true, 3.0, 0.0, -0.3, 3.0), "too shallow");
         assert!(falls(1.0, 0.0, -4.0) && !falls(0.1, 0.0, -4.0));
-        assert!(!falls(1.0, 0.0, -0.5) && !falls(1.0, f32::NAN, 0.0));
+        assert!(!falls(0.5, 0.0, -0.5) && !falls(1.0, f32::NAN, 0.0));
+        assert!(falls(3.0, 0.0, -0.5), "off a quay into the shallows");
+        assert_eq!(run(3.0, false, -0.5).1, -0.5, "lands on the feet");
     }
 }

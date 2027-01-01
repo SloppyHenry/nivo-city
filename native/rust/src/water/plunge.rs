@@ -280,8 +280,8 @@ impl Plunge {
         }
         self.roll += self.roll_rate * h;
         self.yaw += self.yaw_rate * h;
-        for i in 0..3 {
-            self.vel[i] += acc[i] * h;
+        for (i, a) in acc.iter().enumerate() {
+            self.vel[i] += a * h;
             self.at[i] += self.vel[i] * h;
         }
         (wet, bed)
@@ -354,8 +354,7 @@ impl Plunge {
         let s = &self.size;
         let most = 1000.0 * s.width * s.length * HULL * FILL / s.mass * G * 0.25;
         let mut share = 0.0;
-        for i in 0..4 {
-            let p = &probes[i];
+        for (i, p) in probes.iter().enumerate().take(4) {
             if !p.level.is_finite() {
                 continue;
             }

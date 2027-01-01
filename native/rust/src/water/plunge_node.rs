@@ -8,8 +8,8 @@ use super::plunge::{POINTS, Phase, Plunge, Probe, Size};
 
 /// Floats per water sample (`WaterQuery.STRIDE`): level, bed, depth, flow x, flow z.
 const SAMPLE: usize = 5;
-/// A wheel this far (m) above what is under it hangs over an edge.
-const HANGS: f32 = 0.5;
+/// Over the shallows at the foot of a quay a wheel hangs only this far (m) above the water.
+const DROP: f32 = 0.7;
 
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
@@ -35,10 +35,10 @@ fn size_of(v: &[f32]) -> Size {
 pub fn leaves(y: f32, road: &[f32], water: &[f32]) -> bool {
     let mut hangs = 0;
     for (i, w) in water.as_chunks::<SAMPLE>().0.iter().enumerate() {
-        let deep = w[0].is_finite() && w[2] > ENGINE_OFF;
+        let deep = w[0].is_finite() && (w[2] > ENGINE_OFF || y > w[0] + DROP);
         let held = road
             .get(i)
-            .is_some_and(|r| r.is_finite() && *r > (y - HANGS).max(w[0] - 0.05));
+            .is_some_and(|r| r.is_finite() && *r > w[0] - 0.05);
         hangs += i32::from(deep && !held);
     }
     hangs >= 2
@@ -196,6 +196,10 @@ mod tests {
         ));
         let beach = [0.0, -0.5, 0.5, 0.0, 0.0];
         assert!(!leaves(-0.5, &[n; 4], &[beach; 4].concat()), "shallows");
+        assert!(
+            leaves(3.0, &[n; 4], &[beach; 4].concat()),
+            "quay over shallows"
+        );
         let one = [DEEP, DRY, DRY, DRY].concat();
         assert!(!leaves(3.0, &[n, 3.0, 3.0, 3.0], &one), "one wheel");
     }

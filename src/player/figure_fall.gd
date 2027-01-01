@@ -33,7 +33,7 @@ func start(from: Vector3, flat: Vector2, s: WaterSample) -> bool:
 	if not ClassDB.class_call_static(NATIVE, &"falls", y, s.level, s.bed):
 		return false
 	var jumped := jump != null and not jump.grounded()
-	head = ClassDB.class_call_static(NATIVE, &"header", jumped, y, s.level, flat.length())
+	head = ClassDB.class_call_static(NATIVE, &"header", jumped, y, s.level, s.bed, flat.length())
 	_vy = jump.velocity() if jumped else 0.0
 	_flat = flat
 	_lift = y - from.y
