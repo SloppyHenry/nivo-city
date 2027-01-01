@@ -142,3 +142,22 @@ fn painted_sea_takes_the_place_of_the_city_river() {
     s.covered = true;
     assert_eq!(s.sample(40.0, 48.0).level, -0.2, "the city water itself");
 }
+
+/// A quay whose line lies a little seawards of the painted cells: the dredged strip in front of
+/// it is sea, not a dry pit; the land behind the line is dry.
+#[test]
+fn dredged_strip_before_a_quay_is_sea() {
+    let mut s = scene(|x, _| x < 9);
+    s.works.push(shape::Work {
+        kind: shape::QUAY,
+        crest: 2.5,
+        level: SEA,
+        depth: 2.5,
+        side: -1.0,
+        pts: vec![(78.0, 0.0), (78.0, 96.0)],
+        open: vec![false; 2],
+    });
+    let strip = s.sample(77.0, 48.0);
+    assert!(strip.wet() && strip.depth() > 2.0, "{strip:?}");
+    assert!(!s.sample(78.5, 48.0).wet(), "land behind the line");
+}

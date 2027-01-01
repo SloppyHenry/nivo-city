@@ -173,7 +173,8 @@ impl Scene {
         if let Some(lv) = self.rim_level(x, z, bed) {
             return still(lv);
         }
-        if g.height_at(x, z) < SEA {
+        // Right at a quay the grid may still be land where the water in front is dredged.
+        if g.height_at(x, z) < SEA || (!self.works.is_empty() && bed < SEA) {
             return still(SEA);
         }
         Sample::dry(bed)

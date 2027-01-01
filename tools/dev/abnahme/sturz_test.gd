@@ -76,9 +76,18 @@ func _side(out: float, beside: float, up: float) -> void:
 
 func _car(film: String, play: bool) -> void:
 	var start := _ahead(-16.0)
-	_modes.call("put", start, _yaw, 2)
-	await _frames(40)
-	var car: Node3D = _modes.get("_drive").get("car")
+	var beside := start + Vector2(cos(_yaw), -sin(_yaw)) * 2.0
+	_modes.call("put", beside, _yaw, 1)
+	await _frames(20)
+	var drive: Node = _modes.get("_drive")
+	if drive.get("own") != null:
+		drive.get("own").free()
+		drive.set("own", null)
+	drive.call("park_own", Color(0.1, 0.5, 0.5), start, _yaw)
+	await _frames(10)
+	_modes.call("_enter", 2)
+	await _frames(20)
+	var car: Node3D = drive.get("car")
 	if car == null:
 		print("STURZ FEHLER kein Auto")
 		return
