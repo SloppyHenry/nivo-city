@@ -14,6 +14,7 @@ mod ambience;
 mod arena;
 mod boats;
 mod car_gaps;
+mod car_light;
 mod cinema;
 mod city_ground;
 mod city_map;

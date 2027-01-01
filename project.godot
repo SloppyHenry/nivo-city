@@ -400,6 +400,18 @@ paving_relief={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
+road_relief={
+"type": "float",
+"value": 0.0
+}
+car_lights={
+"type": "sampler2D",
+"value": ""
+}
+car_light_grid={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 plant_wind={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

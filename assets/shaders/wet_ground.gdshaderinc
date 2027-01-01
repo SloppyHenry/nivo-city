@@ -7,8 +7,10 @@
 #ifndef ASPHALT_PATTERNS
 #define SL_PAVING
 #include "res://assets/shaders/paving_relief.gdshaderinc"
+#else
+#include "res://assets/shaders/road_relief.gdshaderinc"
 #endif
-#include "res://assets/shaders/street_light.gdshaderinc"
+#include "res://assets/shaders/car_light.gdshaderinc"
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #ifdef ASPHALT_PATTERNS
@@ -84,12 +86,12 @@ vec3 asphalt(vec2 uv, float view_dist, out vec2 t, out float tone) {
 	t = vec2(0.0);
 	if (view_dist < relief_to) {
 		t = textureGrad(ground_normals, at, dx, dy).rg * 2.0 - 1.0;
-		float strong = relief * (roll < patched_share ? 1.8 : 1.0);
+		float strong = rr_slope(weather.x, relief) * (roll < patched_share ? 1.8 : 1.0);
 		t *= vec2(side, -side) * strong * (1.0 - smoothstep(relief_to * 0.6, relief_to, view_dist));
 	}
 	tone = roll < patched_share ? c.a * 4.0 - 2.0 : 0.0;
 	vec3 color = pattern_mean + (c.rgb - pattern_mean) * pattern_contrast;
-	return max(color, vec3(0.0)) * pattern_gain * (1.0 + tone * patch_tone);
+	return rr_tone(max(color, vec3(0.0)) * pattern_gain * (1.0 + tone * patch_tone));
 }
 #endif
 
@@ -119,6 +121,9 @@ void fragment() {
 	vec2 slope;
 	float tone;
 	vec3 base = asphalt(uv / tile_meters, length(VERTEX), slope, tone);
+	vec3 tar = n.y >= 0.6 ? rr_tar(world_pos.xz, length(VERTEX)) : vec3(0.0);
+	slope += tar.yz;
+	base *= 1.0 - 0.6 * tar.x;
 	if (n.y >= 0.6 && slope != vec2(0.0)) {
 		vec3 rough = (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz;
 		NORMAL = normalize(NORMAL + rough);
@@ -163,7 +168,7 @@ void fragment() {
 	}
 	ROUGHNESS = mix(mix(0.8, wet_roughness, wet), puddle_roughness, puddle);
 #ifdef ASPHALT_PATTERNS
-	ROUGHNESS = clamp(ROUGHNESS + tone * patch_gloss, 0.12, 0.95);
+	ROUGHNESS = clamp(ROUGHNESS + tone * patch_gloss - tar.x * 0.22, 0.12, 0.95);
 #endif
 #ifndef ASPHALT_PATTERNS
 	if (rough_stones) {
@@ -176,7 +181,7 @@ void fragment() {
 #ifndef ASPHALT_PATTERNS
 	SPECULAR = rough_stones ? mix(PR_SPECULAR, specular_amount, puddle) : SPECULAR;
 #endif
-	if (street_light_grid.z > 0.5) {
+	if (street_light_grid.z > 0.5 || car_light_grid.z > 0.5) {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
 #ifndef ASPHALT_PATTERNS
 		if (slabs > 0.5 && n.y >= 0.6 && !rough_stones) {
@@ -192,6 +197,9 @@ void fragment() {
 		float gloss = wet * (1.0 - snow);
 		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), gloss, stones);
 #endif
+		StreetLight cl = car_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), cl_gloss(wet) * (1.0 - snow));
+		sl.spread += cl.spread;
+		sl.shine += cl.shine;
 		EMISSION = sl_ground(ALBEDO) * sl.spread * SL_GROUND + min(sl.shine * SL_SHINE, vec3(1.0));
 	}
 }
