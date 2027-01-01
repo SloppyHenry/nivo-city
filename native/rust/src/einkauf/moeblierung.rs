@@ -38,7 +38,7 @@ fn verteilen(faecher: &mut [&mut Fach], waren: &[&Ware]) {
 
 /// Furnishes `raum` for the kind `art`.
 pub fn einrichten(raum: &Raum, art: &Art) -> Plan {
-    let mut l = Laden::neu(raum, art);
+    let mut l = Laden::neu(raum, &art.id);
     let [x0, z0, x1, z1] = raum.raum;
     let gross = x1 - x0 >= GROSS && z1 - z0 >= 8.0;
     let moebelwaren: Vec<&Ware> = art.sortiment.iter().filter(|w| w.art == "moebel").collect();

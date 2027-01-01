@@ -25,11 +25,12 @@ func _init(p_map: ShopMap, p_streamer: InteriorStreamer, p_kind_of: Callable) ->
 	kind_of = p_kind_of
 	for site: Dictionary in map.sites:
 		var id := str(site["id"])
-		if StoreRules.walkable(map.model_of(id), kind_of.call(str(site["art"]))):
+		var model := map.model_of(id)
+		if StoreRules.walkable(model, kind_of.call(str(site["art"]))) or StoreRefit.follows(model):
 			_by_house[InteriorGame.site_id(map.model_of(id), map.frame_of(id))] = id
 
 
-## Keeps a view in every loaded sales room; returns the new ones.
+## Keeps a view in every loaded sales room; returns the new ones with goods.
 func refresh() -> Array[StoreView]:
 	var fresh: Array[StoreView] = []
 	for i: int in _views.keys():
@@ -44,28 +45,40 @@ func refresh() -> Array[StoreView]:
 			_stock(i, room)
 			continue
 		var id := _by_house[house]
-		var v := StoreView.create(id, map.model_of(id), kind_of.call(str(map.site(id)["art"])))
+		var v := StoreView.create(id, map.named_of(id), kind_of.call(str(map.site(id)["art"])))
 		if v == null:
 			_by_house.erase(house)
 			continue
 		StoreLight.calm(room, v.plan)
 		room.add_child(v)
 		_views[i] = v
-		fresh.append(v)
+		if v.sells():
+			fresh.append(v)
 	for i: int in _views:
 		var room := streamer.room_of(i)
 		_views[i].visible = room != null and room.floor_of(room.to_global(Vector3(0, 0.3, 0))) == 0
 	return fresh
 
 
-## Goods on the shelves of a house furnished as a shop that no shop of the map has taken.
+## Furniture of a house whose business sells nothing (yet), and goods on the shelves of one
+## furnished as a shop that no shop of the map has taken.
 func _stock(site: int, room: InteriorRoom) -> void:
 	var model := streamer.site_key(site)
+	var chosen: String = map.refits.get(
+		InteriorGame.site_id(model, streamer.site_transform(site)), ""
+	)
+	if not chosen.is_empty():
+		_furnish(site, room, StoreView.create("", chosen, {}))
+		return
 	var own: Array = (StoreRules.rooms().get(model, {}) as Dictionary).get("eigen", [])
 	if own.is_empty():
 		return
 	var kind: Dictionary = kind_of.call(str(own[0]))
 	var v := StoreView.create("", model, kind) if not kind.is_empty() else null
+	_furnish(site, room, v)
+
+
+func _furnish(site: int, room: InteriorRoom, v: StoreView) -> void:
 	if v == null:
 		return
 	StoreLight.calm(room, v.plan)
@@ -125,28 +138,29 @@ static func _real(model: String, at: Vector3) -> bool:
 	return false
 
 
-## The box of baked-in furniture to clear in the house [param model]; empty for others.
-static func cleared(model: String) -> AABB:
-	var room: Dictionary = StoreRules.rooms().get(model, {})
-	if room.is_empty():
-		return AABB()
-	var r: Array = room["raum"]
-	var y := float(room["boden"])
-	var box := AABB(Vector3(float(r[0]) + INSET, y + CLEAR_FROM, float(r[1]) + INSET), Vector3.ZERO)
-	return box.expand(Vector3(float(r[2]) - INSET, y + CLEAR_TO, float(r[3]) - INSET))
+## The boxes of baked-in furniture to clear in the house [param model]; none for others.
+static func cleared(model: String) -> Array[AABB]:
+	var out: Array[AABB] = []
+	for r: Rect2 in StoreRefit.areas(model):
+		var y := float(StoreRules.rooms()[model]["boden"])
+		var box := AABB(
+			Vector3(r.position.x + INSET, y + CLEAR_FROM, r.position.y + INSET), Vector3.ZERO
+		)
+		out.append(box.expand(Vector3(r.end.x - INSET, y + CLEAR_TO, r.end.y - INSET)))
+	return out
 
 
 ## A house with a sales room is furnished by its shop ([StoreView]): takes the shelves baked into
-## the model [param model] out of the lists of surfaces [param lists]. False for all other houses.
-static func clear(model: String, lists: Array) -> bool:
-	var box := cleared(model)
-	if not box.has_volume():
-		return false
-	for list: Array in lists:
-		for i: int in range(list.size() - 1, -1, -1):
-			var left := InteriorSliceRust.clear(list[i][0], box)
-			if (left[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
-				list.remove_at(i)
-			else:
-				list[i][0] = left
-	return true
+## the model [param model] out of the lists of surfaces [param lists], but nothing on the ground
+## [param spare]. False for all other houses.
+static func clear(model: String, lists: Array, spare := Rect2()) -> bool:
+	var boxes := cleared(model)
+	for box: AABB in boxes:
+		for list: Array in lists:
+			for i: int in range(list.size() - 1, -1, -1):
+				var left := InteriorSliceRust.clear(list[i][0], box, spare)
+				if (left[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+					list.remove_at(i)
+				else:
+					list[i][0] = left
+	return not boxes.is_empty()

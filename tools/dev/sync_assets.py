@@ -92,6 +92,7 @@ PACKAGE_GROUPS = {
     "neonpixel-laternen": "strasse",
     "neonpixel-tiere": "tiere",
     "neonpixel-wahrzeichen": "wahrzeichen",
+    "nivocity-sternwarte-blender": "wahrzeichen",
     "neonpixel-zaeune": "garten",
     "neonpixel-zweiraeder": "zweiraeder",
     # Cities (resources/staedte/<city>.json assigns the groups to a city)

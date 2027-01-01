@@ -59,6 +59,16 @@ static func dress(material: ShaderMaterial) -> void:
 	for l: Dictionary in _layers["layers"]:
 		depths.append(l["depth"])
 	material.set_shader_parameter("tile_depth", depths)
+	material.set_shader_parameter("tile_size", sizes())
+
+
+## Edge of one picture of each layer on the wall (m).
+static func sizes() -> PackedFloat32Array:
+	names()
+	var out := PackedFloat32Array()
+	for l: Dictionary in _layers["layers"]:
+		out.append(l["size"])
+	return out
 
 
 static func _read(path: String) -> Dictionary:

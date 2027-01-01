@@ -50,3 +50,29 @@ func test_seats_have_their_height_and_standing_up_is_in_front() -> void:
 	var yaw := HomeUseLook.seat_yaw(chair)
 	assert_almost_eq(cos(yaw), 1.0, 1e-3, "seated figure faces out of the front")
 	chair.free()
+
+
+class AnyHome:
+	extends InteriorHome
+	var here: InteriorRoom
+
+	func room() -> InteriorRoom:
+		return here
+
+
+## Furniture, pets and the editor all wait for each other's F. Were the furniture to ask what the
+## pets want, the answer would flip every frame and doors would miss the key.
+func test_the_place_of_the_editor_trigger_does_not_depend_on_pets() -> void:
+	var key := "innen/wohnen/einzimmer"
+	var scene := load("res://assets/models/%s.glb" % key) as PackedScene
+	var home := AnyHome.new()
+	home.here = InteriorRoom.new()
+	home.here.model = InteriorModel.from_scene(key, scene, InteriorCatalog.load_file().entry(key))
+	(Engine.get_main_loop() as SceneTree).root.add_child(home.here)
+	var at := home.furnishing.trigger_local_pos(home.here) + Vector3(0.0, 0.0, -1.0)
+	for pets: bool in [false, true]:
+		home.pets_aimed = pets
+		assert_true(home.faces_editor_trigger(at, 0.0), "in front of it")
+		assert_eq(home.at_editor_trigger(at, 0.0), not pets, "F goes to the pets first")
+	home.here.free()
+	home.free()

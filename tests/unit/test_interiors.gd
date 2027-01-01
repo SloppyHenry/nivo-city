@@ -73,7 +73,7 @@ func test_model_floor_data_one_floor() -> void:
 	assert_eq(data["etage"], 5)
 	var tris := int(data["dreiecke"])
 	assert_true(tris > 1000 and tris < 16000, "Etage statt ganzem Turm: %d" % tris)
-	assert_eq((data["formen"] as Array).size(), 1, "Eine Kollisionsform aus innen und Hülle.")
+	assert_eq((data["formen"] as Array).size(), 2, "Etage mit Hülle, dazu das Treppenhaus.")
 	assert_true(int(m.floor_data(5, true)["dreiecke"]) > tris, "Mit Hülle mehr Dreiecke.")
 	assert_true((data["lichter"] as Array).size() >= 1, "Licht der Etage.")
 

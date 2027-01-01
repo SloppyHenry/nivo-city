@@ -150,10 +150,15 @@ func _process(_delta: float) -> void:
 
 ## Where somebody looks at the city from, INF without a camera.
 static func eye_of(node: Node) -> Vector3:
-	if watch_from != Vector3.INF:
-		return watch_from
 	var cam := node.get_viewport().get_camera_3d()
-	return Vector3.INF if cam == null else cam.global_position
+	return eye_for(Vector3.INF if cam == null else cam.global_position)
+
+
+## [member watch_from] counts only while the camera at [param cam] really is down in an
+## apartment: a camera over the city (map editor, photo) needs the houses around itself.
+static func eye_for(cam: Vector3) -> Vector3:
+	var outside := cam != Vector3.INF and cam.y > InteriorStreamer.INSTANCE_Y * 0.5
+	return cam if outside or watch_from == Vector3.INF else watch_from
 
 
 ## Adapts all stacks to camera position [param eye]; new ones at once, others only after [constant STEP].

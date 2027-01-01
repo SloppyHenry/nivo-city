@@ -13,7 +13,15 @@ const CALM := 0.35
 
 
 static func hang(plan: Dictionary, view: Node3D) -> void:
-	var r: Array = plan["raum"]
+	for r: Array in _rooms(plan):
+		_hang_in(r, float(plan["boden"]), view)
+
+
+static func _rooms(plan: Dictionary) -> Array:
+	return [plan["raum"]] + (plan.get("weitere", []) as Array)
+
+
+static func _hang_in(r: Array, ground: float, view: Node3D) -> void:
 	var size := Vector2(float(r[2]) - float(r[0]), float(r[3]) - float(r[1]))
 	var across := clampi(ceili(size.x / EVERY), 1, 3)
 	var deep := clampi(ceili(size.y / EVERY), 1, floori(float(MOST) / across))
@@ -26,21 +34,21 @@ static func hang(plan: Dictionary, view: Node3D) -> void:
 		lamp.light_energy = ENERGY
 		lamp.omni_range = RANGE
 		lamp.position = Vector3(
-			float(r[0]) + cell.x * size.x,
-			float(plan["boden"]) + HEIGHT,
-			float(r[1]) + cell.y * size.y
+			float(r[0]) + cell.x * size.x, ground + HEIGHT, float(r[1]) + cell.y * size.y
 		)
 		view.add_child(lamp)
 
 
 ## Lights of [param room] over the sales area of [param plan] turn warm and weak.
 static func calm(room: Node3D, plan: Dictionary) -> void:
-	var r: Array = plan["raum"]
-	var area := Rect2(float(r[0]), float(r[1]), 0, 0)
-	area.end = Vector2(float(r[2]), float(r[3]))
+	var areas: Array[Rect2] = []
+	for r: Array in _rooms(plan):
+		var area := Rect2(float(r[0]), float(r[1]), 0, 0)
+		area.end = Vector2(float(r[2]), float(r[3]))
+		areas.append(area)
 	for n: Node in room.find_children("*", "OmniLight3D", true, false):
 		var lamp := n as OmniLight3D
 		var at := room.to_local(lamp.global_position)
-		if area.has_point(Vector2(at.x, at.z)):
+		if areas.any(func(a: Rect2) -> bool: return a.has_point(Vector2(at.x, at.z))):
 			lamp.light_color = NeonPalette.LAMP_WARM
 			lamp.light_energy = minf(lamp.light_energy, CALM)
