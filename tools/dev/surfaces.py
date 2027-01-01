@@ -41,9 +41,10 @@ texture_filter = 5
 # Thin walls and floors of the arena are seen from both sides.
 BOTH_SIDES = ("arena_",)
 BOTH_SIDES_TEXT = "cull_mode = 2\n"
-# Plaster whose relief is too coarse for a wall one stands in front of: smaller tiles, flatter.
-FINE = ("laden_wand_putz",)
-FINE_TEXT = "normal_scale = 0.5\nuv1_scale = Vector3(2, 2, 2)\n"
+# Plaster whose relief is too coarse from near by: strength of the relief, repeats per tile.
+# Lamps graze the ceiling, where even a flat relief looks like waves.
+FINE = {"laden_wand_putz": (0.5, 2), "decke_putz": (0.2, 3)}
+FINE_TEXT = "normal_scale = {0}\nuv1_scale = Vector3({1}, {1}, {1})\n"
 # Godot adds what is missing here at its next import.
 IMPORT_TEXT = """[remap]
 
@@ -148,5 +149,5 @@ def _install(name: str, entry: dict, source: Path) -> None:
     if name.startswith(BOTH_SIDES):
         text += BOTH_SIDES_TEXT
     if name in FINE:
-        text += FINE_TEXT
+        text += FINE_TEXT.format(*FINE[name])
     (MATERIALS / (name + ".tres")).write_text(text, encoding="utf-8")
