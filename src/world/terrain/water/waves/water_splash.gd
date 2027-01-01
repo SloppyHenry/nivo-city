@@ -110,7 +110,7 @@ func _on_stroked(_body: Object, pos: Vector3, strength: float) -> void:
 
 static func _level_at(pos: Vector3) -> float:
 	var w := WaterQuery.at(pos)
-	return w.level if w.wet() else pos.y
+	return WaterQuery.surface_at(pos, w.level) if w.wet() else pos.y
 
 
 func _process(delta: float) -> void:
@@ -132,7 +132,9 @@ func _process(delta: float) -> void:
 			t = WaveSources.stroke_period(v)
 			var side := Vector3(e.velocity.z, 0.0, -e.velocity.x).normalized() * 0.35
 			side *= 1.0 if randf() < 0.5 else -1.0
-			splash(Vector3(e.pos.x, e.level, e.pos.z) + side, 0.12, 0.35)
+			splash(
+				Vector3(e.pos.x, WaterQuery.surface_at(e.pos, e.level), e.pos.z) + side, 0.12, 0.35
+			)
 		_strokes[id] = t
 	for id: int in _strokes.keys():
 		if not seen.has(id):

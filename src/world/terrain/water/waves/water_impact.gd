@@ -135,7 +135,7 @@ func _on_entered(body: Object, pos: Vector3, velocity: Vector3) -> void:
 	var w := WaterQuery.at(pos)
 	if hit < (FROM_CAR if car else FROM) or not w.wet() or w.depth < 0.8:
 		return
-	var at := Vector3(pos.x, w.level + 0.03, pos.z)
+	var at := Vector3(pos.x, WaterQuery.surface_at(pos, w.level) + 0.03, pos.z)
 	burst(at, clampf(hit / FULL_AT, 0.15, 1.0), WaveSources.size_of(body))
 
 

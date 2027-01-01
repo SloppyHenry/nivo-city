@@ -79,4 +79,8 @@ func show_for(plunge: CarPlunge) -> void:
 	rotation = Vector3(0.0, plunge.turn.x, 0.0)
 	global_position = plunge.position + Vector3.UP * 0.9
 	if not is_nan(level):
-		_foam.global_position = Vector3(plunge.position.x, level + 0.03, plunge.position.z)
+		_foam.global_position = Vector3(
+			plunge.position.x,
+			WaterQuery.surface_at(plunge.position, level) + 0.03,
+			plunge.position.z
+		)
