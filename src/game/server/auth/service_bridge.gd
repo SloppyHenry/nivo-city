@@ -54,8 +54,16 @@ func tick(delta: float, tick_ms: float) -> void:
 		_since_stats = 0.0
 		var hub := _host.server_hub()
 		var uptime := (Time.get_ticks_msec() - _started_ms) / 1000
+		var karte := MapFeatures.for_guests(_host.server_core().map_info)
 		link.send(
-			stats.sample(hub.players().size(), hub.message_count, hub.bytes_total(), map_id, uptime)
+			stats.sample(
+				hub.players().size(),
+				hub.message_count,
+				hub.bytes_total(),
+				map_id,
+				uptime,
+				karte.get("format", {})
+			)
 		)
 
 

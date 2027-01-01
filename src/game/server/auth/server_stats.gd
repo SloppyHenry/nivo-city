@@ -18,7 +18,11 @@ func tick_took(ms: float) -> void:
 
 
 ## Measurement since the last call; a new period starts afterwards.
-func sample(online: int, messages: int, bytes: int, map_id: String, uptime: int) -> Dictionary:
+## [param needs] is what the running map asks of a guest's game ([method MapFeatures.for_guests]);
+## the server list marks servers whose map a game can't load.
+func sample(
+	online: int, messages: int, bytes: int, map_id: String, uptime: int, needs: Dictionary = {}
+) -> Dictionary:
 	var now := Time.get_ticks_msec()
 	var seconds := maxf((now - _last_time_ms) / 1000.0, 0.001)
 	var sum := 0.0
@@ -39,6 +43,8 @@ func sample(online: int, messages: int, bytes: int, map_id: String, uptime: int)
 		"karte": map_id,
 		"kartenformat": MapFeatures.capability(),
 	}
+	if not needs.is_empty():
+		out["karte_format"] = needs
 	_ticks_ms.clear()
 	_last_messages = messages
 	_last_bytes = bytes
