@@ -77,7 +77,7 @@ static func walk_in(core: ServerCore, shop: String) -> bool:
 	if shops == null or stores == null:
 		return false
 	var site := shops.site(shop)
-	var model := shops.model_of(shop)
+	var model := shops.named_of(shop)
 	return not site.is_empty() and bool(stores.call(&"open", shop, model, str(site["art"])))
 
 

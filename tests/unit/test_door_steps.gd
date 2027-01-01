@@ -53,6 +53,26 @@ func test_the_figure_walks_up_the_step_of_a_placed_house() -> void:
 	assert_almost_eq(AvatarSwim.ground_at(front.x, front.z, 30.0, road), 0.0, TOL_M, "gone")
 
 
+func test_feet_of_people_and_animals_come_from_the_figures_ground() -> void:
+	var surfs := {}
+	var walk := StreetMesher.Surface.new()
+	walk.add_tri(Vector3(-10.0, 0.2, -10.0), Vector3(10.0, 0.2, -10.0), Vector3(10.0, 0.2, 10.0))
+	walk.add_tri(Vector3(-10.0, 0.2, -10.0), Vector3(10.0, 0.2, 10.0), Vector3(-10.0, 0.2, 10.0))
+	surfs["Gehweg"] = walk
+	var road := RoadHeight.new()
+	road.use_surfaces(surfs, GroundHeight.new())
+	var before := FootSnap.road
+	FootSnap.road = road
+	var paws := FootSnap.new()
+	var ground := AvatarSwim.ground_at(1.0, 1.0, 0.2, road)
+	assert_almost_eq(paws.height(1.0, 1.0, 0.35), ground, TOL_M, "not floating")
+	assert_almost_eq(paws.height(1.0, 1.0, 0.05), ground, TOL_M, "not sunk")
+	assert_almost_eq(paws.height(1.0, 1.0, 5.0), 5.0, TOL_M, "another level")
+	assert_true(FootSnap.on_ground(Vector3(1.0, 0.2, 1.0)), "outdoors")
+	assert_false(FootSnap.on_ground(Vector3(1.0, 0.45, 1.0)), "on a floor above")
+	FootSnap.road = before
+
+
 static func _placed(key: String, xf: Transform3D) -> GlbPlacement:
 	var p := GlbPlacement.new()
 	p.group = key.get_slice("/", 0)

@@ -10,7 +10,7 @@ use super::kunde;
 use super::laden::{Laden, NACHFUELLEN_S};
 use super::plan::{self, Plan};
 use super::wege::Wege;
-use super::{WAREN, raeume, raum};
+use super::{Raum, WAREN, raeume, raum};
 use crate::leben::geschaeft::{ARTEN, art};
 use crate::leben::geschaeft_kasse::Kasse;
 use crate::leben::{Leben, inventar};
@@ -28,8 +28,8 @@ fn figur() -> Value {
     })
 }
 
-/// Where one gets to in `p`, checked with the furniture itself.
-fn erreicht(p: &Plan) -> Wege {
+/// Where one gets to in the rooms of `p` in the house `raum`, checked with the furniture itself.
+fn erreicht(p: &Plan, raum: &Raum) -> Vec<Wege> {
     let koerper: Vec<[f64; 4]> = p
         .moebel
         .iter()
@@ -40,7 +40,11 @@ fn erreicht(p: &Plan) -> Wege {
             [m.x - b * 0.5, m.z - t * 0.5, m.x + b * 0.5, m.z + t * 0.5]
         })
         .collect();
-    Wege::neu(p.raum, p.tuer[0], &koerper)
+    let mut da = vec![Wege::neu(p.raum, p.tuer[0], &koerper)];
+    // The other rooms have a street door of their own.
+    let mehr = raum.weitere.iter().filter(|_| !p.weitere.is_empty());
+    da.extend(mehr.map(|r| Wege::neu(r.raum, r.tuer[0], &koerper)));
+    da
 }
 
 #[test]
@@ -85,15 +89,15 @@ fn the_fitting_room_shows_what_is_carried() {
 #[test]
 fn every_plan_can_be_walked() {
     let mut leer = Vec::new();
-    for (nr, (modell, _)) in raeume().enumerate() {
+    for (nr, (modell, raum)) in raeume().enumerate() {
         // A third of the kinds per room, another one in the next.
         for a in ARTEN.iter().skip(nr % 3).step_by(3) {
             let Some(p) = plan::plan(modell, a) else {
                 assert!(!a.begehbar(), "{modell} {}", a.id);
                 continue;
             };
-            let da = erreicht(&p);
-            let nah = |x: f64, z: f64, weit: f64| da.nah(x, z, weit);
+            let da = erreicht(&p, raum);
+            let nah = |x: f64, z: f64, weit: f64| da.iter().any(|w| w.nah(x, z, weit));
             if p.kassen.is_empty() || p.faecher.is_empty() {
                 leer.push(format!("{modell} {}", a.id));
             }

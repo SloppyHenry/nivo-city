@@ -10,6 +10,8 @@ extends Node
 const HYSTERESIS := 15.0
 ## Check again once the camera has moved this far (m).
 const STEP := 3.0
+## Models reaching further than this from their origin (m) switch by the distance to their ends.
+const LONG_M := 60.0
 const META_FAR := &"lod_far"
 
 ## Someone looks at the city from here instead of from the player's camera, which is then far
@@ -118,6 +120,14 @@ static func radius_of(xfs: Array[Transform3D], center: Vector3) -> float:
 	return r
 
 
+## How far the ends of a very long model with the box [param box] (cable car, bridges) lie from its
+## origin, 0 for all others: at its ends one would otherwise see the coarse half right up close.
+static func long_reach(box: AABB) -> float:
+	var x := maxf(absf(box.position.x), absf(box.end.x))
+	var reach := maxf(x, maxf(absf(box.position.z), absf(box.end.z)))
+	return reach if reach > LONG_M else 0.0
+
+
 ## Drops all registered nodes (used before rebuilding editor preview).
 func clear() -> void:
 	_nodes.clear()
@@ -140,10 +150,15 @@ func _process(_delta: float) -> void:
 
 ## Where somebody looks at the city from, INF without a camera.
 static func eye_of(node: Node) -> Vector3:
-	if watch_from != Vector3.INF:
-		return watch_from
 	var cam := node.get_viewport().get_camera_3d()
-	return Vector3.INF if cam == null else cam.global_position
+	return eye_for(Vector3.INF if cam == null else cam.global_position)
+
+
+## [member watch_from] counts only while the camera at [param cam] really is down in an
+## apartment: a camera over the city (map editor, photo) needs the houses around itself.
+static func eye_for(cam: Vector3) -> Vector3:
+	var outside := cam != Vector3.INF and cam.y > InteriorStreamer.INSTANCE_Y * 0.5
+	return cam if outside or watch_from == Vector3.INF else watch_from
 
 
 ## Adapts all stacks to camera position [param eye]; new ones at once, others only after [constant STEP].

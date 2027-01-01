@@ -19,8 +19,13 @@ func test_opens_near_and_closes_again() -> void:
 	RevolvingDoors.focus = leaf["center"]
 	for i: int in 20:
 		doors._process(0.1)
+	assert_true((leaf["node"] as MeshInstance3D).transform.origin == base, "opens without a room")
+	OpenRooms.put(Vector3.ZERO)
+	for i: int in 20:
+		doors._process(0.1)
 	var mi: MeshInstance3D = leaf["node"]
 	assert_true(mi.transform.origin.distance_to(base) > 0.2, "Tür geht nicht auf")
+	OpenRooms.drop(Vector3.ZERO)
 	RevolvingDoors.focus = Vector3(INF, INF, INF)
 	for i: int in 20:
 		doors._process(0.1)
@@ -31,8 +36,13 @@ func test_opens_near_and_closes_again() -> void:
 ## A house that is bought whole has no rooms behind its door: it must not open onto the street
 ## behind the house.
 func test_door_without_rooms_behind_stays_shut() -> void:
-	var shut := "altstadt/haus_baecker_wohnen"
-	assert_true(HouseDoors.stays_shut(shut))
+	# Any of them: more and more of these houses get rooms one walks into.
+	var shut := ""
+	for key: String in BuildingMeta.keys():
+		if HouseDoors.stays_shut(key) and not EntranceDoors.parts(key).is_empty():
+			shut = key
+			break
+	assert_true(not shut.is_empty(), "no house is bought whole any more")
 	assert_true(not HouseDoors.stays_shut("haeuser/stadthaus_laden"))
 	var city := Node3D.new()
 	BuildingBatch._add_leaves(city, "Tuer", shut, [Transform3D.IDENTITY])

@@ -90,6 +90,7 @@ func _build(key: String, at: Transform3D) -> void:
 
 ## A lamp of a dimmed room, once it is made.
 static func join(light: OmniLight3D, plan: Dictionary) -> void:
+	light.add_to_group(Observatory.LAMPS)
 	if float(plan.get("licht", 1.0)) < 1.0:
 		light.set_meta(COLOR, light.light_color)
 		light.add_to_group(LIGHTS)

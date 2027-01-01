@@ -118,7 +118,8 @@ static func of(buildings: Array[GlbPlacement]) -> NightVenues:
 ## Takes in the house [param model] at [param xf] if it has stands.
 func add(model: String, xf: Transform3D, placement: GlbPlacement = null) -> void:
 	var night := model.begins_with(NightlifeModels.GROUP + "/") or model == PartyShip.MODEL
-	if not night and BuildingPlaces.seats(model).is_empty():
+	var key := StoreRefit.named(placement) if placement != null else model
+	if not night and BuildingPlaces.seats(model).is_empty() and StoreRefit.seats(key).is_empty():
 		return
 	var v := Venue.new() if night else HouseSeats.new()
 	v.model = model
@@ -128,7 +129,7 @@ func add(model: String, xf: Transform3D, placement: GlbPlacement = null) -> void
 	if _by_id.has(v.id):
 		return  # park pieces are listed with the houses and with the kit
 	v.at = Vector2(xf.origin.x, xf.origin.z)
-	v.stands = stands_of(model) if night else HouseSeats.stands_of(model)
+	v.stands = stands_of(model) if night else HouseSeats.stands_of(key)
 	for s: Dictionary in v.stands:
 		var p: Vector3 = s["pos"]
 		v.reach = maxf(v.reach, Vector2(p.x, p.z).length())
