@@ -121,7 +121,7 @@ func test_a_quay_carries_up_to_its_edge() -> void:
 	var road := RoadHeight.new()
 	road.use_surfaces({}, f)
 	for x: float in [100.3, 102.0, 105.0]:
-		assert_near(road.ground_at(x, 120.0), 1.9, 0.02, "Kai bei %.1f" % x)
+		assert_almost_eq(road.ground_at(x, 120.0), 1.9, 0.02, "Kai bei %.1f" % x)
 	for x: float in [99.7, 98.0]:
 		var s := WaterQuery.at(Vector3(x, 0.0, 120.0))
 		assert_true(s.wet() and s.depth > 1.25, "tief vor der Mauer bei %.1f" % x)
