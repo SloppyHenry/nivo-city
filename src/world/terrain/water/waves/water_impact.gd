@@ -14,6 +14,8 @@ const POOL_FULL := 3
 const POOL_SIMPLE := 1
 ## Only near the camera (m).
 const REACH := 90.0
+## Nearer to the camera than this (m) no drop is seen; they fade in behind it.
+const CLEAR := 1.6
 ## Clothes drip this long (s), at most this many at once.
 const DRIP_S := 9.0
 const DRIPS := 4
@@ -45,9 +47,9 @@ func _ready() -> void:
 
 static func _fountain(share: float) -> Fountain:
 	var f := Fountain.new()
-	f.column = _source(int(46 * share), 1.9, 0.13, 13.0)
-	f.crown = _source(int(60 * share), 1.3, 0.085, 58.0)
-	f.ring = _source(int(64 * share), 2.4, 0.2, 180.0)
+	f.column = _source(int(46 * share), 1.9, 0.11, 13.0)
+	f.crown = _source(int(60 * share), 1.3, 0.075, 58.0)
+	f.ring = _source(int(64 * share), 2.4, 0.16, 180.0)
 	var m := f.ring.process_material as ParticleProcessMaterial
 	m.direction = Vector3.RIGHT
 	m.flatness = 1.0
@@ -97,6 +99,10 @@ static func _drop(size: float) -> BoxMesh:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(NeonPalette.WATER_SPARK.lerp(NeonPalette.MOON, 0.45), 0.6)
+	# Right in front of the camera a small cube would fill the picture.
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mat.distance_fade_min_distance = CLEAR
+	mat.distance_fade_max_distance = CLEAR * 2.5
 	box.material = mat
 	return box
 

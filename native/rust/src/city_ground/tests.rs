@@ -71,7 +71,11 @@ fn grass_grows_only_on_green() {
     assert_eq!(f.grass_at([20.0, 50.0]), None, "paving");
     assert_eq!(f.grass_at([55.0, 50.0]), None, "street");
     assert_eq!(f.grass_at([75.0, 45.0]), None, "house");
-    assert_eq!(f.grass_at([-3.0, 50.0]), None, "rim of the network");
+    assert_eq!(
+        f.grass_at([-3.0, 50.0]),
+        Some((Grass::Lawn, 0.0)),
+        "in the city, but in no block"
+    );
     assert_eq!(f.grass_at([90.0, 50.0]), Some((Grass::Lawn, 0.0)));
     assert_eq!(f.grass_at([200.0, 50.0]), Some((Grass::Meadow, 0.0)));
 }

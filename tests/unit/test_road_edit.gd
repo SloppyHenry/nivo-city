@@ -123,6 +123,24 @@ func test_cell_split_keeps_total_area() -> void:
 	assert_true(absf(sum - 85.0 * 45.0) < 0.5)
 
 
+## A surface with UVs of its own (distance from the middle of a path) keeps them when it is cut.
+func test_cut_surfaces_keep_their_own_uvs() -> void:
+	var s := _quad_surface(-10, -5, 75, 40)
+	for i: int in 4:
+		s.uvs[i] = Vector2(s.verts[i].z * 0.1 + 3.0, 1.0)
+	var hole := PackedVector2Array([Vector2(1, 1), Vector2(9, 1), Vector2(9, 9), Vector2(1, 9)])
+	var rect := Rect2(20, 10, 40, 20)
+	var all: Array = SurfaceCells.split(s, 32.0).values()
+	all.append(SurfaceCells.to_rect(s, rect))
+	all.append(SurfaceCells.outside_rect(s, rect))
+	all.append(SurfaceCells.minus_polygons(s, [hole], Rect2(1, 1, 8, 8)))
+	for part: StreetMesher.Surface in all:
+		assert_true(part.verts.size() > 0)
+		for i: int in part.verts.size():
+			var want := Vector2(part.verts[i].z * 0.1 + 3.0, 1.0)
+			assert_true(part.uvs[i].distance_to(want) < 1e-3, "%s at %s" % [part.uvs[i], want])
+
+
 func test_to_rect_and_outside_rect_partition_the_surface() -> void:
 	var s := _quad_surface(0, 0, 100, 60)
 	var r := Rect2(20, 10, 40, 30)
