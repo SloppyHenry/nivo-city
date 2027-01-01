@@ -24,9 +24,9 @@ static var _sources: Array[CarLightSource] = []
 var traffic: VehicleTraffic
 var _texture: ImageTexture
 var _time := 0.0
-var _colors := PackedColorArray(
-	[NeonPalette.TAILLIGHT, NeonPalette.SIGNAL_YELLOW, NeonPalette.BLUE_LIGHT]
-)
+## On the dark road the pure blue would only look navy.
+var _blue := NeonPalette.BLUE_LIGHT.lerp(NeonPalette.NEON_CYAN, 0.35)
+var _colors := PackedColorArray([NeonPalette.TAILLIGHT, NeonPalette.SIGNAL_YELLOW, _blue])
 
 
 static func use(on: bool, tree: SceneTree) -> void:
