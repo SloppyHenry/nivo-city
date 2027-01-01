@@ -32,6 +32,7 @@ uniform float patched_share = 0.22;
 uniform float relief_to = 30.0;
 const float PLAIN = 10.0;
 const float PATCHED = 12.0;
+const float CAR_EVEN = 0.5;
 #else
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
 // 1 = the texture shows the slabs of RoadTextures.slab_texture, which get rounded edges.
@@ -42,6 +43,8 @@ const float SLAB_PIXELS = 16.0;
 const float SLAB_TILT = 0.09;
 const float SLAB_EDGE = 0.55;
 const float SLAB_TO = 26.0;
+// Share of the mirrored lamps of cars on slabs, whose joints would glow red otherwise.
+const float CAR_ON_SLABS = 0.4;
 #endif
 uniform sampler2D puddle_tex : hint_default_black, filter_linear, repeat_enable;
 // Size of one albedo tile and of one puddle noise tile in meters.
@@ -198,8 +201,14 @@ void fragment() {
 		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), gloss, stones);
 #endif
 		StreetLight cl = car_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), cl_gloss(wet) * (1.0 - snow));
-		sl.spread += cl.spread;
-		sl.shine += cl.shine;
-		EMISSION = sl_ground(ALBEDO) * sl.spread * SL_GROUND + min(sl.shine * SL_SHINE, vec3(1.0));
+		// The low beams rake over the ground: with its full contrast every grain would sparkle.
+		vec3 raked = sl_ground(ALBEDO);
+#ifdef ASPHALT_PATTERNS
+		raked = mix(raked, sl_ground(rr_tone(pattern_mean * pattern_gain)), CAR_EVEN * (1.0 - snow));
+#else
+		cl.shine *= CAR_ON_SLABS;
+#endif
+		EMISSION = (sl_ground(ALBEDO) * sl.spread + raked * cl.spread) * SL_GROUND;
+		EMISSION += min((sl.shine + cl.shine) * SL_SHINE, vec3(1.0));
 	}
 }

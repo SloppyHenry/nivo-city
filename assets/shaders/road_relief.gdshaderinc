@@ -3,7 +3,7 @@
 global uniform float road_relief;
 
 // A dry road shows its grain; on a wet one more of it would break up the mirrored lights.
-const float RR_DRY = 0.75;
+const float RR_DRY = 0.5;
 // Anthracite: this much lighter, and this share of the violet tint is gone.
 const float RR_LIGHT = 0.55;
 const float RR_GREY = 0.7;
@@ -40,7 +40,7 @@ vec3 rr_tar(vec2 p, float dist) {
 		float wander = sin(q.y * 0.8 + roll * 40.0) * 0.3 + sin(q.y * 2.9 + roll * 90.0) * 0.1;
 		float off = q.x - (cell.x + 0.5) * RR_EVERY.x - wander;
 		float tar = step(abs(off), RR_HALF);
-		float slope = sign(off) * 0.35 * step(abs(off), RR_HALF + 0.06) * (1.0 - tar);
+		float slope = sign(off) * 0.12 * step(abs(off), RR_HALF + 0.06) * (1.0 - tar);
 		sum += vec3(tar, turn == 0 ? vec2(slope, 0.0) : vec2(0.0, slope));
 	}
 	return sum * road_relief * (1.0 - smoothstep(RR_TO * 0.5, RR_TO, dist));

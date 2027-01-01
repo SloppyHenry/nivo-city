@@ -14,12 +14,14 @@ const int CL_HEAD = 4;
 const int CL_CELL_TEXELS = 2;
 const int CL_CAR_TEXELS = 6;
 // Strength of the beams, tail lamps, indicators and blue light.
-const float CL_BEAM = 3.2;
+const float CL_BEAM = 2.1;
 const float CL_TAIL = 0.55;
 const float CL_BLINK = 0.7;
-const float CL_BLUE = 1.6;
+const float CL_BLUE = 2.4;
 // Walls and cars face the lamps, the road only just: they need less.
-const float CL_UPRIGHT = 0.42;
+const float CL_UPRIGHT = 0.34;
+// Close to the lamps the light grows ever slower, so paint and walls keep their colors.
+const float CL_SOFT = 0.8;
 // Width of a beam (sideways per meter ahead), of the weak light beside it.
 const float CL_CONE = 0.3;
 const float CL_BESIDE = 0.85;
@@ -35,7 +37,7 @@ vec4 cl_texel(int i) {
 // the slope of its stones and grains.
 float cl_facing(vec3 n, vec3 to, float flat_ground) {
 	float d = dot(n, to);
-	return mix(clamp(d * 1.2, 0.0, 1.0) + 0.04, clamp(d * 2.6 + 0.14, 0.0, 1.0), flat_ground);
+	return mix(clamp(d * 1.2, 0.0, 1.0) + 0.04, clamp(d * 1.8 + 0.18, 0.0, 1.0), flat_ground);
 }
 
 // How bright a headlamp is towards v (from the lamp: sideways, up, ahead).
@@ -164,7 +166,8 @@ StreetLight car_light(vec3 p, vec3 n, vec3 eye, float rough, float gloss) {
 	// Soft towards the edge of the grid, which moves with the camera.
 	vec2 rim = min(in_grid, float(size) - in_grid);
 	float fade = smoothstep(0.0, 2.0, min(rim.x, rim.y));
-	sum.spread *= fade;
+	float most = max(sum.spread.r, max(sum.spread.g, sum.spread.b));
+	sum.spread *= fade / (1.0 + most * CL_SOFT);
 	sum.shine *= fade;
 	return sum;
 }
