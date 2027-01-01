@@ -172,3 +172,26 @@ func test_towers_with_deep_fronts_stay_off_the_roadway() -> void:
 		var on_road := cover.overlap(StreetCover.Layer.ROAD, outline, StreetCover.ANY_HEIGHT)
 		assert_true(on_road < 0.5, "%s at %s: %.1f m²" % [p.model, p.transform.origin, on_road])
 	assert_true(seen > 3, "%d such towers" % seen)
+
+
+## The observatory stands on the levelled top of the southern hill, its path starts at a junction
+## of the forest path and nothing else is planned on the plot.
+func test_the_observatory_stands_level_at_the_end_of_its_path() -> void:
+	var at := Vector2(214, 1238)
+	var ground := TerrainCodec.decode(_map().terrain)
+	for x: int in range(-17, 18, 2):
+		for z: int in range(-11, 13, 2):
+			assert_almost_eq(ground.height_at(at.x + x, at.y + z), 15.0, 0.001)
+	var graph := StreetGraph.build(_plan())
+	var degrees := {}
+	for n: int in graph.nodes.size():
+		var p := Vector2(graph.nodes[n].x, graph.nodes[n].z)
+		for end: Vector2 in [Vector2(200, 1300), Vector2(214, 1250)]:
+			if p.distance_to(end) < 1.0:
+				degrees[end] = graph.degree_of(n)
+	assert_eq(degrees, {Vector2(200, 1300): 3, Vector2(214, 1250): 1})
+	var near: Array[String] = []
+	for p: GlbPlacement in CityBuildings.plan_all(PLAN):
+		if Vector2(p.transform.origin.x, p.transform.origin.z).distance_to(at) < 30.0:
+			near.append(p.group + "/" + p.model)
+	assert_eq(near, [Observatory.KEY] as Array[String])
