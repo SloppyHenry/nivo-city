@@ -32,7 +32,7 @@ uniform float patched_share = 0.22;
 uniform float relief_to = 30.0;
 const float PLAIN = 10.0;
 const float PATCHED = 12.0;
-const float CAR_EVEN = 0.5;
+const float CAR_EVEN = 0.75;
 #else
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
 // 1 = the texture shows the slabs of RoadTextures.slab_texture, which get rounded edges.

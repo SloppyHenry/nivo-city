@@ -14,19 +14,21 @@ const int CL_HEAD = 4;
 const int CL_CELL_TEXELS = 2;
 const int CL_CAR_TEXELS = 6;
 // Strength of the beams, tail lamps, indicators and blue light.
-const float CL_BEAM = 2.1;
-const float CL_TAIL = 0.55;
+const float CL_BEAM = 1.9;
+const float CL_TAIL = 0.8;
 const float CL_BLINK = 0.7;
-const float CL_BLUE = 2.4;
+const float CL_BLUE = 3.4;
 // Walls and cars face the lamps, the road only just: they need less.
 const float CL_UPRIGHT = 0.34;
 // Close to the lamps the light grows ever slower, so paint and walls keep their colors.
 const float CL_SOFT = 0.8;
-// Width of a beam (sideways per meter ahead), of the weak light beside it.
-const float CL_CONE = 0.3;
+// Width of a beam (sideways per meter ahead), how far it points outwards (so that two beams are
+// seen on the road) and the width of the weak light beside it.
+const float CL_CONE = 0.17;
+const float CL_OUT = 0.1;
 const float CL_BESIDE = 0.85;
 // The beam ends here (m), its mirror image on a wet road there.
-const vec2 CL_REACH = vec2(13.0, 25.0);
+const vec2 CL_REACH = vec2(8.0, 22.0);
 const float CL_ROOF = 2.0;
 
 vec4 cl_texel(int i) {
@@ -40,12 +42,12 @@ float cl_facing(vec3 n, vec3 to, float flat_ground) {
 	return mix(clamp(d * 1.2, 0.0, 1.0) + 0.04, clamp(d * 1.8 + 0.18, 0.0, 1.0), flat_ground);
 }
 
-// How bright a headlamp is towards v (from the lamp: sideways, up, ahead).
-float cl_beam(vec3 v) {
-	float side = v.x / v.z;
+// How bright the headlamp on the side s (-1, 1) is towards v (from the lamp: sideways, up, ahead).
+float cl_beam(vec3 v, float s) {
+	float side = v.x / v.z - s * CL_OUT;
 	float up = v.y / v.z;
 	float cone = exp(-side * side / (CL_CONE * CL_CONE));
-	cone += 0.14 * exp(-side * side / (CL_BESIDE * CL_BESIDE));
+	cone += 0.09 * exp(-side * side / (CL_BESIDE * CL_BESIDE));
 	// Dipped: dark above, and the road right at the bumper stays dark.
 	float cut = 1.0 - 0.94 * smoothstep(-0.015, 0.09, up);
 	float low = max(-up - 0.1, 0.0) / 0.24;
@@ -80,7 +82,7 @@ void cl_car(int at, vec3 q, vec3 n, vec3 eye, float rough, float gloss, inout St
 			float d = length(v);
 			vec3 to = -v / d;
 			float free = cl_past(first, s * place.w, v) * cl_past(second, s * place.w, v);
-			float light = free * cl_beam(v) / (1.0 + 0.014 * d * d);
+			float light = free * cl_beam(v, s) / (1.0 + 0.022 * d * d);
 			light *= 1.0 - smoothstep(CL_REACH.x, CL_REACH.y, d);
 			sum.spread += head.rgb * (light * amount * CL_BEAM * cl_facing(n, to, ground));
 			if (gloss > 0.0) {
