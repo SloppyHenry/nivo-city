@@ -8,10 +8,7 @@ extends Node3D
 
 const NATIVE := &"CityNeonNative"
 const CONFIG := "res://resources/config/city_neon.json"
-const SIGNS := "res://resources/config/city_neon_signs.json"
-const ATLAS := "res://assets/textures/neon/signs.png"
 const TUBE_SHADER := preload("res://assets/shaders/neon_tube.gdshader")
-const SIGN_SHADER := preload("res://assets/shaders/neon_sign.gdshader")
 const POOL_SHADER := preload("res://assets/shaders/neon_pool.gdshader")
 ## Quarter batches of this block spacing (m); four blocks per batch.
 const SPACING := 40.0
@@ -142,7 +139,7 @@ static func _plan(houses: Array[GlbPlacement], config: String) -> Dictionary:
 		of.append(i)
 		places.append(p.transform)
 		areas.append(p.area_name)
-	var motifs := FileAccess.get_file_as_string(SIGNS)
+	var motifs := FileAccess.get_file_as_string(NeonMotifs.FILE)
 	var letters := FileAccess.get_file_as_string(ShopSigns.LETTERS)
 	var english := AssetLanguage.active() == "en"
 	return ClassDB.class_call_static(
@@ -188,7 +185,7 @@ func _fill(plan: Dictionary) -> void:
 	for color: Color in palette:
 		shine.append(_shine(color))
 	var box := BoxMesh.new()
-	_alive = [_material(TUBE_SHADER), _sign_material()]
+	_alive = [_material(TUBE_SHADER), NeonMotifs.material()]
 	tubes = _batch("Tubes", box, plan["tubes"], palette, _alive[0], 1)
 	signs = _batch("Signs", box, plan["signs"], palette, _alive[1], 1)
 	var plane := PlaneMesh.new()
@@ -217,7 +214,9 @@ func _batch(
 	var motifs: PackedInt32Array = items["motifs"]
 	var phases: PackedFloat32Array = items["phases"]
 	for i: int in transforms.size():
-		customs.append(Color(motifs[i], phases[i], _rim(motifs[i]), _level(motifs[i])))
+		customs.append(
+			Color(motifs[i], phases[i], NeonMotifs.rim(motifs[i]), NeonMotifs.level(motifs[i]))
+		)
 	var node := QuarterBatchNode.build(label, mesh, transforms, colors, customs, mat, SPACING, role)
 	node.disable_shadows()
 	add_child(node)
@@ -228,7 +227,7 @@ func _batch(
 func _lights(items: Dictionary, palette: Array[Color]) -> void:
 	var motifs: PackedInt32Array = items["motifs"]
 	for i: int in motifs.size():
-		var kind: String = _motifs()[motifs[i]]["kind"]
+		var kind: String = NeonMotifs.all()[motifs[i]]["kind"]
 		if kind == "roof" or kind == "board":
 			continue
 		var t: Transform3D = items["transforms"][i]
@@ -253,45 +252,7 @@ static func _smaller(pool: Transform3D, share: float) -> Transform3D:
 	return Transform3D(basis, pool.origin - pool.basis.z * (1.0 - share) * 0.5)
 
 
-static func _rim(motif: int) -> float:
-	return 0.0 if _motifs()[motif]["kind"] == "roof" else 1.0
-
-
-## Pictures with a bright background glow weaker, otherwise they burn out.
-static func _level(motif: int) -> float:
-	return float(_motifs()[motif].get("level", 1.0))
-
-
 static func _material(shader: Shader) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	return mat
-
-
-static func _sign_material() -> ShaderMaterial:
-	var mat := _material(SIGN_SHADER)
-	var atlas := load(ATLAS) as Texture2D
-	mat.set_shader_parameter(&"atlas", atlas)
-	var size := atlas.get_size()
-	var places: Array[Vector4] = []
-	var letters: Array[Vector4] = []
-	var dying: Array[float] = []
-	for m: Dictionary in _motifs():
-		var r: Array = m["rect"]
-		places.append(Vector4(r[0] / size.x, r[1] / size.y, r[2] / size.x, r[3] / size.y))
-		var d: Array = m.get("dying", [0, 0, 0, 1, 1])
-		dying.append(d[0])
-		letters.append(Vector4(d[1] / r[2], d[2] / r[3], d[3] / r[2], d[4] / r[3]))
-	mat.set_shader_parameter(&"pictures", places)
-	mat.set_shader_parameter(&"letters", letters)
-	mat.set_shader_parameter(&"dying", dying)
-	return mat
-
-
-static func _motifs() -> Array:
-	if _signs.is_empty():
-		_signs = JSON.parse_string(FileAccess.get_file_as_string(SIGNS))
-	return _signs
-
-
-static var _signs: Array = []
