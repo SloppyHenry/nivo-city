@@ -14,11 +14,10 @@ const SUBSTEPS: usize = 6;
 const SPRING: f32 = 90.0;
 const DAMP: f32 = 7.0;
 const WALL: f32 = 0.45;
-/// Friction of the rolling wheels, of the belly on an edge and of everything on the soft bed: a
-/// full car hardly weighs on it, yet no current may push it along.
+/// Friction of the rolling wheels, of the belly on an edge and of everything on the soft bed.
 const ROLL: f32 = 0.02;
 const SCRAPE: f32 = 0.25;
-const BED: f32 = 2.0;
+const BED: f32 = 0.9;
 /// The most weight (m/s²) a point rubs with on the bed, for a calm landing.
 const BED_MOST: f32 = 3.0;
 /// Pushed away from a wall the car fell down beside (m/s).
@@ -55,6 +54,10 @@ const STEEP: f32 = 1.35;
 /// Lights: steady this long in the water (s), then flickering, then out.
 const LIGHT_STEADY: f32 = 1.2;
 const LIGHT_OUT: f32 = 5.5;
+
+/// The current slows down towards the bed, from this height (m) over it on: a full car hardly
+/// weighs anything there, yet the river must neither push it along nor tip it over.
+const CURRENT_FROM: f32 = 3.0;
 
 /// Number of probed points: four wheels (front +x, front -x, rear +x, rear -x), two under the
 /// belly (front, rear).
@@ -407,10 +410,11 @@ impl Plunge {
             share += under * 0.25;
             let v = self.speed_at(r);
             let (sn, cs) = self.yaw.sin_cos();
+            let near = ((self.at[1] + r[1] - p.bed) / CURRENT_FROM).clamp(0.0, 1.0);
             let flow = [
-                p.flow[0] * cs - p.flow[1] * sn,
+                (p.flow[0] * cs - p.flow[1] * sn) * near,
                 0.0,
-                p.flow[0] * sn + p.flow[1] * cs,
+                (p.flow[0] * sn + p.flow[1] * cs) * near,
             ];
             let order = [DRAG[1], DRAG[2], DRAG[0]];
             let slow = [DAMP_WATER[1], DAMP_WATER[2], DAMP_WATER[0]];

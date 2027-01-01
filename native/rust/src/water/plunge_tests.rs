@@ -250,16 +250,20 @@ fn comes_up_once_and_then_lies_calm() {
     }
 }
 
-/// A full car hardly weighs on the bed: the current of a river must not push it along.
+/// A full car hardly weighs on the bed: the current of a river must not push it along or
+/// tip it over, from whichever side it comes.
 #[test]
 fn lies_still_in_a_river() {
-    let mut p = over(3.0, 9.0);
-    for _ in 0..(45.0 / DT) as usize {
-        let mut pr = probes(&p, 3.0, -4.0);
-        for q in &mut pr {
-            q.flow = [0.8, 0.0];
+    for flow in [[0.8, 0.0], [-0.8, 0.0], [0.0, 0.8], [0.6, -0.6]] {
+        let mut p = over(3.0, 9.0);
+        for _ in 0..(45.0 / DT) as usize {
+            let mut pr = probes(&p, 3.0, -4.0);
+            for q in &mut pr {
+                q.flow = flow;
+            }
+            p.step(&pr, DT);
         }
-        p.step(&pr, DT);
+        assert_eq!(p.phase, Phase::Rest, "{flow:?}: {p:?}");
+        assert!(p.roll.abs() < 0.2, "{flow:?} on its wheels: {p:?}");
     }
-    assert_eq!(p.phase, Phase::Rest, "{p:?}");
 }
