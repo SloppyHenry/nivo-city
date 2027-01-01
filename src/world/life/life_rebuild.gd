@@ -20,12 +20,18 @@ func _init(life: CityLife) -> void:
 	_life = life
 
 
-## Lights, everything solid, sidewalks, lane network and cars for new streets.
-func traffic(graph: StreetGraph, plan: StreetPlanData) -> StepQueue:
+## Lights, lamps, furniture, everything solid, sidewalks, lane network and cars for new streets
+## on [param ground].
+func traffic(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight = null) -> StepQueue:
 	_graph = graph
 	_plan = plan
 	steps.add_background(func() -> void: _layout = GraphTrafficLayout.build(graph, plan))
 	steps.add(_change_lights)
+	var decor := LifeDecor.new(_life, graph, plan, ground)
+	if decor.is_needed():
+		steps.add(decor.start)
+		steps.add_background(func() -> void: decor.plan_all(_layout))
+		steps.add(decor.show_in.bind(steps))
 	var solid := CitySolids.jobs(_life, graph, plan, _life.solid_source[2], _set_solids)
 	for job: Callable in solid[0]:
 		steps.add(job)

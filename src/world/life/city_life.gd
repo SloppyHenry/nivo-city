@@ -4,6 +4,8 @@ extends Node3D
 ## citizens. The world calls [method build] once [StreetBuilder] and [CityBuildings] are done.
 
 const SEED := 6161
+## Postponed steps a rebuild does itself ([LifeRebuild]).
+const DROPPED: Array[StringName] = [&"_build_vehicles", &"build_specs"]
 const CONFIG := "res://resources/config/city_config_default.tres"
 ## Cars per work step when spawning spread out.
 const CARS_PER_STEP := 6
@@ -112,8 +114,7 @@ func _build_decor(
 	return specs
 
 
-## Rebuilds only lights, lane network and cars (after street changes); [LifeRebuild] does the
-## same in steps.
+## Renews all that stands by the streets and the cars; [LifeRebuild] does the same in steps.
 func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
 	var work := LifeRebuild.new(self)
 	work.traffic(graph, plan).finish()
@@ -128,9 +129,8 @@ func drop_traffic() -> RandomNumberGenerator:
 	vehicles = null
 	_spread_left = 0
 	_lights_pending = null
-	# The initial car build not yet done is skipped, otherwise there would be two of them.
 	_deferred = _deferred.filter(
-		func(job: Callable) -> bool: return job.get_method() != &"_build_vehicles"
+		func(job: Callable) -> bool: return not job.get_method() in DROPPED
 	)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED

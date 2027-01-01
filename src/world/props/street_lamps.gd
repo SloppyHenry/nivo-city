@@ -59,10 +59,27 @@ var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
 func build_layout(
 	layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_SPACING
 ) -> StreetLamps:
-	_spacing = spacing
 	for child: Node in get_children():
 		child.queue_free()
-	self.layout = layout
+	for job: Callable in jobs(layout, spacing):
+		job.call()
+	light_ground()
+	return self
+
+
+## The same as steps for an empty node in the tree, but for [method light_ground].
+func jobs(fresh: LampLayout, spacing: float) -> Array[Callable]:
+	_spacing = spacing
+	layout = fresh
+	return [
+		_add_poles,
+		func() -> void: add_child(_build_heads(layout)),
+		func() -> void: add_child(_build_cones(layout)),
+		_add_budget,
+	]
+
+
+func _add_poles() -> void:
 	var poles := _build_poles(layout)
 	add_child(poles)
 	# The light sits inside the housing: its own lamp must not shadow it (option `shadows` HIGH).
@@ -70,19 +87,23 @@ func build_layout(
 		batch.call(&"disable_shadows")
 	# A light layer of snow on the lamp heads and arms.
 	SnowCapCover.cover_multimesh(poles)
-	add_child(_build_heads(layout))
+
+
+## Light spots and light map of these lamps.
+func light_ground() -> void:
 	var places: Array[Transform3D] = []
 	for foot: Vector3 in layout.positions:
 		places.append(LampSpots.level(foot))
 	_ground = null
 	_show_ground(places)
-	add_child(_build_cones(layout))
+
+
+func _add_budget() -> void:
 	budget = LightBudget.new()
 	budget.name = "LightBudget"
 	add_child(budget)
 	var sources: Dictionary = _light_sources(layout)
 	budget.setup(sources.points, sources.colors, sources.heights)
-	return self
 
 
 ## Glow ShaderMaterial for the glass of the lamps; without blinking.
@@ -103,8 +124,6 @@ func _ground_material() -> ShaderMaterial:
 	return mat
 
 
-## Plain rod at pole height for the distance: the GLB pole has hundreds of triangles,
-## beyond [constant POLE_DETAIL_END] only one or two pixels of them are visible.
 ## Far rod of lamp type [kind]: inside the GLB shaft ([method StreetLampAssets.pole_foot]),
 ## which does not stand at the lamp origin; so rod and pole never show as two poles
 ## where near and far stage overlap.
