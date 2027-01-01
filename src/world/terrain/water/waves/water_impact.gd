@@ -193,8 +193,7 @@ func _on_left(body: Object, _pos: Vector3) -> void:
 	node.add_child(p)
 	p.emitting = true
 	p.tree_exited.connect(func() -> void: _dripping -= 1)
-	create_tween().tween_property(p, ^"amount_ratio", 0.1, DRIP_S).finished.connect(
-		func() -> void:
-			if is_instance_valid(p):
-				p.queue_free()
-	)
+	# A tween of the drops themselves: it ends with them when the figure goes first.
+	var t := p.create_tween()
+	t.tween_property(p, ^"amount_ratio", 0.1, DRIP_S)
+	t.tween_callback(p.queue_free)
