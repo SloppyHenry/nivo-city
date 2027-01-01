@@ -72,6 +72,9 @@ func start() -> void:
 	_host.server_core().clock.weather["manuell"] = {"lage": "klar", "ab": 0.0, "bis": -1.0}
 	_xf = _site("sternwarte")
 	_site_id = WorksState.id_of(KEY, _xf.origin)
+	if DisplayServer.get_name() == "headless":  # no stacks to read there
+		var game := get_tree().current_scene.find_child("InteriorGame", true, false) as InteriorGame
+		game.add_building(KEY, _xf)
 	_works = get_tree().current_scene.find_child("WorksUse", true, false) as WorksUse
 	_check(_works != null, "Bediengeräte sind da")
 	var only := Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return a in PARTS)
