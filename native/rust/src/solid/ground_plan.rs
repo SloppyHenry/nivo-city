@@ -3,6 +3,7 @@
 //! [`super::shapes`] does the same for street furniture with a handful of boxes.
 
 use super::shapes::clip;
+use crate::plan_geo::area;
 
 type P = [f32; 2];
 
@@ -14,8 +15,10 @@ const REACH: f32 = 0.75;
 const COURT: f32 = 30.0;
 /// Smaller things (m²) are left out.
 const SMALL: f32 = 0.2;
-/// A corner may be off by this much (m); less than a cell, so that thin walls keep their width.
-const BEND: f32 = 0.23;
+/// A corner may be off by this much (m): enough for the steps of a slanted wall, then less and
+/// less for thin things that would lose more than [`LOST`] of their area.
+const BENDS: [f32; 3] = [0.36, 0.23, 0.1];
+const LOST: f32 = 0.2;
 
 struct Raster {
     n: [usize; 2],
@@ -268,11 +271,13 @@ fn outline(r: &Raster, part: &[usize]) -> Vec<P> {
         ring.push([0, 1].map(|d| r.from[d] + [k % w, k / w][d] as f32 * CELL));
         k = to;
     }
-    straight(&ring)
+    let keeps = |p: &Vec<P>| (area(p).abs() / area(&ring).abs() - 1.0).abs() < LOST;
+    let mut lines = BENDS.iter().map(|bend| straight(&ring, *bend));
+    lines.find(keeps).unwrap_or(ring)
 }
 
-/// `ring` with the fewest corners that stay within [`BEND`] (Douglas-Peucker).
-fn straight(ring: &[P]) -> Vec<P> {
+/// `ring` with the fewest corners that stay within `bend` (Douglas-Peucker).
+fn straight(ring: &[P], bend: f32) -> Vec<P> {
     let far = |a: P| {
         let d = |p: &P| (p[0] - a[0]).powi(2) + (p[1] - a[1]).powi(2);
         (0..ring.len())
@@ -294,7 +299,7 @@ fn straight(ring: &[P]) -> Vec<P> {
         let long = (d[0] * d[0] + d[1] * d[1]).sqrt().max(1e-6);
         let off = |v: P| ((v[0] - p[0]) * d[1] - (v[1] - p[1]) * d[0]).abs() / long;
         let most = (a + 1..b).max_by(|x, y| off(turned[*x]).total_cmp(&off(turned[*y])));
-        if let Some(m) = most.filter(|m| off(turned[*m]) > BEND) {
+        if let Some(m) = most.filter(|m| off(turned[*m]) > bend) {
             todo.extend([(a, m), (m, b)]);
         }
     }
