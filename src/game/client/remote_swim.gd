@@ -69,6 +69,10 @@ func pose(figure: Node3D, body: Avatar, speed: float, delta: float) -> void:
 	var under := shown == AvatarSwim.Posture.DIVE and figure.position.y + 1.7 < w.level
 	var vel := Vector3(0.0, 0.0, speed).rotated(Vector3.UP, figure.rotation.y)
 	WaterQuery.bodies.report(figure, figure.position, vel, deep, w.level, under)
+	if body != null:
+		WaterQuery.bodies.stroke(figure, figure.rotation.y, _pose.strokes)
+		var floats := shown == AvatarSwim.Posture.SWIM and not _climbs()
+		_pose.bob.show_on(body, figure.position, figure.rotation.y, floats, delta)
 
 
 ## Pulling up an edge is not reported: the feet rise above the swimming height.

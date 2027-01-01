@@ -26,6 +26,8 @@ var mask_size := 64
 var mask_origin := Vector2.ZERO
 ## Water level the field belongs to; NaN = no water near.
 var level := NAN
+## Water and dry ground both lie in the mask: the wind's waves break at an edge.
+var edged := false
 
 
 func _init(texels := 256, span := 40.0, mask_texels := 64) -> void:
@@ -110,6 +112,7 @@ func build_mask(
 	var out := PackedByteArray()
 	out.resize(n)
 	level = at_level if not is_nan(at_level) else _level_near(samples, stride, focus)
+	edged = false
 	if is_nan(level) or samples.size() < n * stride:
 		return out
 	for i: int in n:
@@ -117,6 +120,8 @@ func build_mask(
 		var deep := samples[i * stride + 2]
 		if not is_nan(lv) and absf(lv - level) <= SAME_LEVEL and deep > SHORE:
 			out[i] = 255
+		else:
+			edged = true
 	return out
 
 

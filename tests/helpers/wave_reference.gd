@@ -24,6 +24,8 @@ var smooth_inner := false
 ## Water as a neighbour sees it; empty = [member wet]. [method move] with the old reading
 ## fills it shifted, as the step shader did when the field moved.
 var seen := PackedByteArray()
+## Height of the wind's waves at a cell now, Callable(x, y) -> float: walls stop them too.
+var wind := Callable()
 
 
 func _init(size := 32) -> void:
@@ -120,6 +122,17 @@ func _shifted(f: PackedFloat32Array, s: Vector2i) -> PackedFloat32Array:
 	return out
 
 
+## What dry neighbours of (x, y) take off the wind's waves (wave_step.gdshader, side()).
+func _stopped(x: int, y: int) -> float:
+	var sum := 0.0
+	for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var a := x + o.x
+		var b := y + o.y
+		if a >= 0 and b >= 0 and a < n and b < n and not _seen(a, b):
+			sum += float(wind.call(x, y)) - float(wind.call(a, b))
+	return sum
+
+
 ## Loss of one step at height [param v]: the damping, more where a wave grows too high.
 func loss(v: float) -> float:
 	return damping * (1.0 - break_loss * smoothstep(break_from, break_full, absf(v)))
@@ -152,6 +165,8 @@ func step(drops: Array[Vector4] = []) -> void:
 			var sum := (
 				_side(x + 1, y, c) + _side(x - 1, y, c) + _side(x, y + 1, c) + _side(x, y - 1, c)
 			)
+			if wind.is_valid():
+				sum += _stopped(x, y)
 			var v := 2.0 * c - prev[i] + speed * (sum - 4.0 * c) - smooth * bilap[i]
 			v *= loss(c)
 			for d: Vector4 in drops:

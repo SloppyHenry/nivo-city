@@ -35,6 +35,7 @@ func _ready() -> void:
 		_voices.append(a)
 	WaterQuery.bodies.entered.connect(_on_entered)
 	WaterQuery.bodies.dived.connect(_on_dived)
+	WaterQuery.bodies.stroked.connect(_on_stroked)
 
 
 ## Plays [param kind] ([WaterTones.Kind]) at [param pos], [param loud] 0..1, [param pitch].
@@ -79,6 +80,11 @@ func _on_dived(body: Object, under: bool, pos: Vector3) -> void:
 	play(kind, pos, 0.45, 1.0 / sqrt(size))
 
 
+func _on_stroked(_body: Object, pos: Vector3, strength: float) -> void:
+	if strength > 0.5:
+		play(WaterTones.Kind.STROKE, pos, 0.2 + 0.18 * strength)
+
+
 func _process(delta: float) -> void:
 	_look -= delta
 	if _look > 0.0:
@@ -87,7 +93,8 @@ func _process(delta: float) -> void:
 	var seen := {}
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
 		var v := Vector2(e.velocity.x, e.velocity.z).length()
-		if not _sinks(e) and (e.under or v < 0.3):
+		var quiet := e.under or v < 0.3 or (e.strokes and e.immersion >= WADE_DEEP)
+		if not _sinks(e) and quiet:
 			continue
 		var id := e.body.get_instance_id()
 		seen[id] = true

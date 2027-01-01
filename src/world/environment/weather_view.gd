@@ -36,6 +36,8 @@ static var forced: String = ""
 static var rain_now: float = 0.0
 ## Current falling snow or snow cover 0..1 (the figure shivers in it) without a reference.
 static var snow_now: float = 0.0
+## Wind now 0..1, for the waves ([WaterChop]).
+static var wind_now: float = 0.1
 
 ## Current, smoothed values (keys as in [method WeatherSettings.sample]).
 var now: Dictionary = WeatherSettings.sample(0.0, {})
@@ -231,6 +233,7 @@ func _apply() -> void:
 	rain_now = float(now["regen"])
 	snow_now = maxf(float(now["schnee"]), float(now["schneedecke"]))
 	var wind := float(now["wind"])
+	wind_now = wind
 	_precip.visible = not _calm and not UnderwaterWorld.active  # flakes in the air vanish too
 	_precip.show_weather(float(now["regen"]), float(now["schnee"]), wind)
 	_sound.show_weather(float(now["regen"]), wind)

@@ -1,12 +1,21 @@
 class_name SwimMotion
 extends RefCounted
 ## Picks the water clip ([SwimClips]) of a figure from its posture, speed and depth: wading,
-## crawling, treading water, diving, the ways down and up between them and pulling up an edge.
+## breaststroke, crawling, treading water, diving, the ways down and up between them and pulling up an edge.
 ## With lamp or scooter in the hands ([member AvatarMotion.water_tool]) their own clips.
 ## Used by the own figure and by the other players' figures.
 
+## CALM: breaststroke, calm crawl when fast. SPORTY: calm crawl, fast crawl when fast.
+enum Style { CALM, SPORTY }
+
 ## Speeds (m/s) the clips match at playback speed 1.
-const CRAWL_PACE := 1.2
+const PACES := {
+	SwimClips.BREAST: 1.15, SwimClips.CRAWL: 1.4, SwimClips.SPRINT: 1.9, SwimClips.FINS: 1.7
+}
+## From this speed (m/s) the next faster stroke, per style; back again SLACK below it.
+const QUICK := {Style.CALM: 1.5, Style.SPORTY: 1.6}
+const STEADY := 0.8
+const SLACK := 0.15
 const DIVE_PACE := 1.0
 const WADE_PACE := 0.8
 ## Slowest and fastest playback of the loops.
@@ -18,16 +27,28 @@ const TREAD_BELOW := 0.15
 ## Deeper than this (m) walking becomes wading.
 const WADE_FROM := 0.4
 const FADE := 0.25
+## Slow fade from one stroke into another.
+const FADE_STROKE := 0.45
 const DIVING := AvatarSwim.Posture.DIVE
 ## Quick fade into a way down or up, or onto an edge.
 const FADE_ONCE := 0.12
 ## Lengths of the clips that play once (s).
 const LENGTHS := {SwimClips.DOWN: 1.1, SwimClips.UP: 1.2, SwimClips.CLIMB: AvatarSwim.CLIMB_TIME}
 
+## Stroke style of all figures.
+static var style := Style.CALM
+
 ## Clip of the last step; empty = standing and walking as on land.
 var clip := &""
 
+## Hands and feet that hit the water in the last step ([constant SwimClips.STROKES]).
+var strokes: Array[Vector4] = []
+
 var _posture: int = AvatarSwim.Posture.DRY
+## Lets the body float on the waves; the owner calls it.
+var bob := SwimBob.new()
+var _fins := false
+var _played := 0.0
 var _climbing := false
 var _tool := ""
 ## Went under feet first: treads water up to the surface instead of swimming off.
@@ -43,6 +64,7 @@ func update(
 ) -> void:
 	_left = maxf(_left - delta, 0.0)
 	_tool = motion.water_tool if motion != null else ""
+	_fins = motion != null and motion.water_fins
 	var before := clip
 	var ended := LENGTHS.has(before) and _left == 0.0
 	clip = _next(posture, speed, depth, climbing)
@@ -52,13 +74,24 @@ func update(
 		_left = float(LENGTHS[clip])
 	if motion != null:
 		motion.swim(clip, pace(clip, speed), _fade(before, ended))
+		_beat(motion.water_time(), clip != before)
+
+
+## Collects the [member strokes] between the last played share of the clip and [param now].
+func _beat(now: float, fresh: bool) -> void:
+	strokes.clear()
+	var from := now if fresh else _played
+	_played = now
+	for s: Vector4 in SwimClips.STROKES.get(clip, []):
+		if fposmod(s.x - from, 1.0) < fposmod(now - from, 1.0):
+			strokes.append(s)
 
 
 ## Playback speed of [param of] at [param speed] m/s.
 static func pace(of: StringName, speed: float) -> float:
+	if PACES.has(of):
+		return clampf(speed / float(PACES[of]), PACE_MIN, PACE_MAX)
 	match of:
-		SwimClips.CRAWL:
-			return clampf(speed / CRAWL_PACE, PACE_MIN, PACE_MAX)
 		SwimClips.DIVE, SwimClips.LAMP_DIVE:
 			return clampf(speed / DIVE_PACE, PACE_MIN, PACE_MAX)
 		SwimClips.WADE:
@@ -104,8 +137,21 @@ func _at_surface(speed: float) -> StringName:
 		return SwimClips.SCOOTER_SURFACE if speed > least else SwimClips.SCOOTER_IDLE
 	if _posture == DIVING and clip != SwimClips.TREAD:
 		return SwimClips.UP
-	var from := TREAD_BELOW if clip == SwimClips.CRAWL else CRAWL_FROM
-	return SwimClips.CRAWL if speed > from else SwimClips.TREAD
+	var from := TREAD_BELOW if PACES.has(clip) else CRAWL_FROM
+	return _stroke(speed) if speed > from else SwimClips.TREAD
+
+
+## Stroke for [param speed]: with fins always the wide kicks, else by [member style].
+func _stroke(speed: float) -> StringName:
+	if _fins:
+		return SwimClips.FINS
+	var fast := SwimClips.CRAWL if style == Style.CALM else SwimClips.SPRINT
+	if speed > float(QUICK[style]) - (SLACK if clip == fast else 0.0):
+		return fast
+	if style == Style.CALM:
+		return SwimClips.BREAST
+	var slow := clip == SwimClips.BREAST
+	return SwimClips.CRAWL if speed > STEADY + (SLACK if slow else 0.0) else SwimClips.BREAST
 
 
 ## Whether the clip playing once still fits [param posture]: pulling up always ends.
@@ -120,12 +166,10 @@ func _goes_on(posture: int) -> bool:
 	return false
 
 
-## The ways down and up end exactly in the first frame of their loop: no fade there.
+## The way down ends exactly in the first frame of its loop: no fade there.
 func _fade(before: StringName, ended: bool) -> float:
 	if LENGTHS.has(clip):
-		return FADE_ONCE
+		return FADE if clip == SwimClips.DOWN else FADE_ONCE
 	if ended and before == SwimClips.DOWN and clip == SwimClips.DIVE:
 		return 0.0
-	if ended and before == SwimClips.UP and clip == SwimClips.CRAWL:
-		return 0.0
-	return FADE
+	return FADE_STROKE if PACES.has(clip) else FADE

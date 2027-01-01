@@ -19,6 +19,8 @@ const QUIET_S := 10.0
 ## How often the mask may be built anew at most (s) and how often to look for water at all.
 const MASK_EVERY := 0.4
 const LOOK_EVERY := 1.0
+## The clock of the wind's waves starts anew after this long (s).
+const CLOCK_TURN := 7200.0
 ## Loss per step (step shader `damping`).
 const DAMPING := 0.985
 ## Smoothing of the velocity (biharmonic, removes the finest ripples; stable while
@@ -45,6 +47,8 @@ var focus_override: Variant = null
 var sample_fn := Callable()
 ## Measured CPU time of the last frame in µs (abnahme).
 var cpu_us := 0
+## The wind's waves take part in the field (off only to compare frame times).
+var chop := true
 
 var _views: Array[SubViewport] = []
 var _mats: Array[ShaderMaterial] = []
@@ -57,6 +61,7 @@ var _quiet := QUIET_S
 var _mask_wait := 0.0
 var _look_wait := 0.0
 var _drift := Vector2.ZERO
+var _open := true
 var _modes: Node = null
 var _modes_next := 0
 
@@ -122,6 +127,7 @@ func _build(full: bool) -> void:
 
 func _process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
+	WaterChop.clock = fmod(WaterChop.clock + delta, CLOCK_TURN)
 	_publish_holes()
 	_tick(delta)
 	cpu_us = Time.get_ticks_usec() - t0
@@ -145,11 +151,16 @@ func _tick(delta: float) -> void:
 		return
 	_acc -= STEP
 	var drops := sources.gather(STEP, grid)
-	_quiet = 0.0 if not drops.is_empty() else _quiet + STEP
+	_quiet = 0.0 if not drops.is_empty() or _breaks() else _quiet + STEP
 	if _quiet >= QUIET_S:
 		_rest()
 		return
 	step(focus, drops)
+
+
+## Whether the wind's waves break at an edge or a hull here: full level, open water.
+func _breaks() -> bool:
+	return sources.full and chop and _open and (grid.edged or not sources.hulls.is_empty())
 
 
 ## One step now with [param drops] (x, z, radius m, strength) around [param focus].
@@ -165,6 +176,9 @@ func step(focus: Vector2, drops: Array[Vector4]) -> void:
 	m.set_shader_parameter(&"drops", arr)
 	m.set_shader_parameter(&"drop_count", packed.size())
 	m.set_shader_parameter(&"hulls", grid.pack_hulls(sources.hulls))
+	var area := Vector4(grid.origin.x, grid.origin.y, grid.meters, WaterChop.clock)
+	m.set_shader_parameter(&"chop_area", area)
+	m.set_shader_parameter(&"chop_wind", WaterChop.wind() if _breaks() else -1.0)
 	m.set_shader_parameter(&"hull_count", mini(sources.hulls.size() / 2, WaveHull.MOST))
 	_views[_turn].render_target_update_mode = SubViewport.UPDATE_ONCE
 	RenderingServer.global_shader_parameter_set(&"wave_map", _views[_turn].get_texture())
@@ -194,6 +208,7 @@ func refresh_mask(focus: Vector2) -> void:
 	if not sample_fn.is_valid():
 		var w := WaterQuery.at(focus)
 		here = w.level if w.wet() else NAN
+		_open = HousePools.at(focus) == null
 	var bytes := grid.build_mask(samples, WaterQuery.STRIDE, focus, here)
 	var img := Image.create_from_data(grid.mask_size, grid.mask_size, false, Image.FORMAT_L8, bytes)
 	mask_img = img
@@ -241,7 +256,7 @@ func _publish(on: bool) -> void:
 			grid.origin.x, grid.origin.y, grid.meters, 0.0 if is_nan(grid.level) else grid.level
 		)
 	)
-	var info := Vector4(1.0 if on else 0.0, _rain(), grid.texel(), 0.0)
+	var info := Vector4(1.0 if on else 0.0, _rain(), grid.texel(), WaterChop.clock)
 	RenderingServer.global_shader_parameter_set(&"wave_info", info)
 
 
@@ -250,7 +265,7 @@ func _publish_rain() -> void:
 		_publish(true)
 	else:
 		RenderingServer.global_shader_parameter_set(
-			&"wave_info", Vector4(0.0, _rain(), grid.texel(), 0.0)
+			&"wave_info", Vector4(0.0, _rain(), grid.texel(), WaterChop.clock)
 		)
 
 

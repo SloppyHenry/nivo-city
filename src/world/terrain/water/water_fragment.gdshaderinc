@@ -6,7 +6,12 @@ void fragment() {
 	float grade = COLOR.g;
 	bool river = COLOR.b > 0.5;
 	vec2 p = river ? vec2(UV.x * COLOR.a * HALF_WIDTH, UV.y) : world.xz;
-	vec2 slope = slopes(p, river ? 0.9 : 0.0);
+#ifdef WATER_ROOFED
+	float wind = 0.0;
+#else
+	float wind = clamp(weather.z, 0.0, 1.0);
+#endif
+	vec2 slope = slopes(p, river ? 0.9 : 0.0, wind);
 	if (river && grade > 0.02) {
 		slope += rapids(p, grade) * grade * 1.6;
 	}
@@ -20,6 +25,15 @@ void fragment() {
 	}
 	vec3 moved = field_wave(world);
 	vec2 stir = moved.xy + rain_rings(world.xz, dist);
+	// The wind's waves; near walls and hulls the field holds what they throw back.
+	float swell = 0.3;
+#ifndef WATER_ROOFED
+	float clock = wave_info.w > 0.0 ? wave_info.w : TIME;
+	float pace = chop_speed(wave_info.z);
+	float near = 1.0 - smoothstep(30.0, 80.0, dist);
+	stir += chop_slope(world.xz, clock, wind, pace, near) * WAVE_GAIN * (1.0 - calm);
+	swell = 0.5 + 0.7 * chop_height(world.xz, clock, wind, pace) / chop_top(wind);
+#endif
 	vec3 still = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	up = normalize(up - vec3(stir.x, 0.0, stir.y));
 	vec3 n = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
@@ -45,11 +59,19 @@ void fragment() {
 	float flank = dot(stir, normalize(eye.xz + vec2(0.0001))) * 1.1;
 	body *= 1.0 + (0.5 * (slope.x + slope.y) + flank) * (1.0 - calm);
 
-	// A narrow quiet seam at the edge, white water on rapids.
+	// Foam where the water meets something (shore, wall, pillar, hull, swimmer): its width comes
+	// and goes with the waves and grows with the wind, on flat shores thin lines run up. White
+	// water on rapids.
 	float froth = 0.5 + 0.5 * slope.x + 0.3 * slope.y;
-	float seam = has_bed ? smoothstep(0.0, 0.06, deep) * (1.0 - smoothstep(0.08, 0.3, deep)) : 0.0;
+	float seam = 0.0;
+	if (has_bed && deep < 1.0) {
+		float reach = mix(0.1, 0.34, clamp(swell, 0.0, 1.0)) * (1.0 + 1.3 * wind);
+		seam = smoothstep(0.0, 0.04, deep) * (1.0 - smoothstep(reach * 0.3, reach, deep));
+		float line = smoothstep(0.7, 0.97, sin(deep * 17.0 + TIME * 1.3 + froth * 3.0));
+		seam = max(seam, line * (1.0 - smoothstep(0.25, 0.7, deep)) * 0.6);
+	}
 	float white = grade * smoothstep(0.45, 0.85, froth);
-	float foam = clamp(seam * smoothstep(0.3, 0.8, froth) * 0.35 * (1.0 - calm) + white, 0.0, 0.8);
+	float foam = clamp(seam * smoothstep(0.3, 0.75, froth) * (0.42 + 0.35 * wind) * (1.0 - calm) + white, 0.0, 0.8);
 	foam = max(foam, foam_flakes(world.xz, moved.z));
 
 	NORMAL = n;

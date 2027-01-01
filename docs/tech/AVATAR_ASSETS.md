@@ -104,6 +104,8 @@ bone never moves; the game moves the figure, and the water surface lies 0.95 m a
 `clips/tauchclips.glb` adds `Scooter_Dive`, `Scooter_Surface`, `Scooter_Idle` and `Lamp_Dive` (all loop).
 `clips/sturzclips.glb` adds the fall into the water: `Fall_Flail` (loop, feet first) and `Fall_Header`
 (once, holds its last picture).
+`clips/schwimmstile.glb` adds the strokes at the surface, all loops: `Swim_Breast`, `Crawl_Calm`,
+`Crawl_Sport` and `Swim_Fins`. `SwimClips.STROKES` tells when hands and feet hit the water.
 
 ## Swimwear and diving gear of the 3D figures
 
