@@ -11,6 +11,8 @@ const LABEL_HEIGHT := 2.1
 const LABEL_END := 40.0
 ## The same for stations the map brings along: in a charging park they stand side by side.
 const LABEL_END_PLACED := 14.0
+## Nearer to the camera than this (m) a label would fill the picture.
+const LABEL_FROM := 3.0
 ## Height of the route band above the road and its width in m.
 const BAND_LIFT := 0.12
 const BAND_WIDTH := 1.6
@@ -182,6 +184,7 @@ func _add_label(station: Dictionary, at: Vector3) -> void:
 	label.font_size = 48
 	label.pixel_size = 0.006
 	label.position = at + Vector3.UP * LABEL_HEIGHT
+	label.visibility_range_begin = LABEL_FROM
 	label.visibility_range_end = LABEL_END_PLACED if station.get("gesetzt", false) else LABEL_END
 	add_child(label)
 	_labels[str(station["id"])] = [label, str(station["name"]), station, at.y]
