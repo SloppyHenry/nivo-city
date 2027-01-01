@@ -6,6 +6,8 @@ extends RefCounted
 ## ([RemotePlunge]) and cars left in the water ([CarAfloat]).
 
 const NATIVE := &"CarPlungeNative"
+## So deep in the water (m) the picture of a car has gone down with the drawn surface.
+const SETTLED := 0.6
 enum Phase { FALL, FLOAT, SINK, REST }
 
 var phase: int = Phase.FALL
@@ -158,8 +160,15 @@ func rests() -> bool:
 	return phase == Phase.REST
 
 
+## The picture: in map water it goes down with the surface, which is drawn below its level.
 func show_on(car: Node3D) -> void:
+	var w := WaterQuery.at(position)
+	var deep := w.immersion(position.y)
 	car.position = position
+	if deep > 0.0:
+		car.position.y -= (
+			(w.level - WaterQuery.surface_at(position, w.level)) * minf(deep / SETTLED, 1.0)
+		)
 	car.rotation = Vector3(turn.y, turn.x, turn.z)
 
 
