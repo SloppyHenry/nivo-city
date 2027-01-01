@@ -5,7 +5,7 @@ extends RefCounted
 ## figure's position, its keys and the water lookup ([WaterQuery]).
 
 ## Postures, the same numbers as in Rust and on the network (`haltung`).
-enum Posture { DRY, WADE, SWIM, DIVE }
+enum Posture { DRY, WADE, SWIM, DIVE, FALL, HEADER }
 
 const NATIVE := &"SwimNative"
 ## Feet below the surface while swimming, and the depth from which one swims (Rust `FLOAT`,
@@ -26,9 +26,6 @@ const PUSH_TO_CLIMB := 0.35
 ## takes it.
 const STUCK_AFTER := 4.0
 const HELP_HOLD := 1.2
-## Search radius for the help (m) and its steps.
-const HELP_REACH := 80.0
-const HELP_STEP := 2.0
 
 ## Changed posture (hints, network, pose).
 signal posture_changed(posture: int)
@@ -40,7 +37,9 @@ var posture: int = Posture.DRY
 var water := WaterSample.new()
 ## true while the figure is stuck in the water and holding jump brings it out.
 var help_offered := false
-## Below the ground there is no water, whatever lies above.
+## The fall from a quay, bridge or boat into the water.
+var fall := FigureFall.new()
+## Below the ground there is no water.
 var off := false
 ## The figure holds an underwater scooter ([DiveGear]).
 var scooter := false
@@ -56,6 +55,10 @@ var _climb_to := Vector3.ZERO
 var _push := 0.0
 var _stuck := 0.0
 var _hold := 0.0
+
+
+func _init(jump: AvatarJump = null) -> void:
+	fall.jump = jump
 
 
 ## Hands the figure's ground to the swim and the map's terrain to the water lookup.
@@ -99,6 +102,58 @@ func is_climbing() -> bool:
 	return _climb_t >= 0.0
 
 
+## Comes into the water at [param at] with the feet at height [param y] (out of a sinking car, off
+## a boat); returns the height to start from: dives up from below, swims, or falls from above.
+func arrive(at: Vector3, y: float) -> float:
+	fall.stop()
+	var s := WaterQuery.at(at)
+	if off or is_nan(y) or not available() or not s.wet() or s.depth < CHEST or at.y >= s.level:
+		return at.y
+	water = s
+	if fall.start(Vector3(at.x, y, at.z), Vector2.ZERO, s):
+		_set_posture(Posture.FALL)
+		return y
+	var float_y := s.level - FLOAT
+	if y < float_y - 0.3:
+		fall.surface()
+		_set_posture(Posture.DIVE)
+		return maxf(y, s.bed)
+	_set_posture(Posture.SWIM)
+	return float_y
+
+
+func _starts_fall(from: Vector3, to: Vector3, delta: float) -> bool:
+	var s := WaterQuery.at(to) if posture == Posture.DRY and delta > 0.0 else WaterSample.new()
+	return to.y < s.level and fall.start(from, Vector2(to.x - from.x, to.z - from.z) / delta, s)
+
+
+## Falling or still under from the fall: [param to] is where the walls let the figure go.
+func _falling(from: Vector3, to: Vector3, keys: Dictionary, delta: float) -> Vector3:
+	var s := WaterQuery.at(to)
+	if not s.wet() and to.y > from.y + STEP_UP:
+		fall.block()
+		to = from
+		s = WaterQuery.at(from)
+	var ground_y := to.y
+	to.y = fall.step(from.y, s, delta)
+	water = s
+	if not s.wet():
+		if to.y > ground_y:
+			return to
+		to.y = ground_y
+		fall.stop()
+		_set_posture(Posture.DRY)
+	elif not fall.active:
+		_set_posture(Posture.SWIM)
+	elif fall.phase == FigureFall.Phase.AIR:
+		_set_posture(Posture.HEADER if fall.head else Posture.FALL)
+	else:
+		_set_posture(Posture.DIVE)
+		if fall.can_swim() and bool(keys.get("down", false)):
+			fall.stop()
+	return to
+
+
 ## Speed in m/s for walking speed [param walk] ([param fast] = run key).
 func speed(walk: float, fast: bool) -> float:
 	if posture == Posture.DRY or not available():
@@ -116,10 +171,10 @@ func can_jump() -> bool:
 ## Where the figure ends up after walking from [param from] to [param to] (`to.y` = ground
 ## there): walls in the water, pulling up, floating and diving, drift.
 func resolve(from: Vector3, to: Vector3, dir: Vector2, keys: Dictionary, delta: float) -> Vector3:
-	if off:
-		return to
-	if is_climbing():
-		return _climbing(delta)
+	if off or is_climbing():
+		return to if off else _climbing(delta)
+	if fall.active or _starts_fall(from, to, delta):
+		return _falling(Vector3(from.x, from.y + fall.lift(), from.z), to, keys, delta)
 	var s := WaterQuery.at(to)
 	if rim.is_valid() and HousePools.at(to) != null:
 		# Indoors the walls and steps of the basin are solid: they are its real bed.
@@ -232,29 +287,10 @@ func watch(moved: float, dir: Vector2, jump_held: bool, at: Vector3, delta: floa
 	_stuck = 0.0
 	help_offered = false
 	help_changed.emit(false)
-	var spot: Variant = nearest_dry(at)
+	var spot: Variant = DryGround.nearest(at, ground)
 	if spot != null:
 		_set_posture(Posture.DRY)
 	return spot
-
-
-## Nearest dry place around [param at] (rings of [constant HELP_STEP] m), or null.
-func nearest_dry(at: Vector3) -> Variant:
-	var r := HELP_STEP
-	while r <= HELP_REACH:
-		var n := ceili(TAU * r / HELP_STEP)
-		var pts := PackedVector2Array()
-		for i: int in n:
-			pts.append(Vector2(at.x, at.z) + Vector2.from_angle(TAU * i / n) * r)
-		var s := WaterQuery.at_many(pts)
-		for i: int in n:
-			if is_nan(s[i * WaterQuery.STRIDE]):
-				var y := at.y
-				if ground.is_valid():
-					y = float(ground.call(pts[i].x, pts[i].y, INF))
-				return Vector3(pts[i].x, y, pts[i].y)
-		r += HELP_STEP
-	return null
 
 
 func _set_posture(p: int) -> void:

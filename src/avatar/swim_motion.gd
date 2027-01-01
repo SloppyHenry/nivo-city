@@ -18,6 +18,7 @@ const TREAD_BELOW := 0.15
 ## Deeper than this (m) walking becomes wading.
 const WADE_FROM := 0.4
 const FADE := 0.25
+const DIVING := AvatarSwim.Posture.DIVE
 ## Quick fade into a way down or up, or onto an edge.
 const FADE_ONCE := 0.12
 ## Lengths of the clips that play once (s).
@@ -29,6 +30,8 @@ var clip := &""
 var _posture: int = AvatarSwim.Posture.DRY
 var _climbing := false
 var _tool := ""
+## Went under feet first: treads water up to the surface instead of swimming off.
+var _feet_first := false
 ## Seconds left of a clip that plays once.
 var _left := 0.0
 
@@ -69,15 +72,21 @@ func _next(posture: int, speed: float, depth: float, climbing: bool) -> StringNa
 		return SwimClips.CLIMB
 	if _left > 0.0 and _goes_on(posture):
 		return clip
+	_feet_first = posture == DIVING and (_feet_first or _posture == AvatarSwim.Posture.FALL)
+	var next := &""
 	match posture:
+		AvatarSwim.Posture.FALL:
+			next = SwimClips.FALL
+		AvatarSwim.Posture.HEADER:
+			next = SwimClips.HEADER
 		AvatarSwim.Posture.SWIM:
-			return _at_surface(speed)
+			next = _at_surface(speed)
 		AvatarSwim.Posture.DIVE:
-			return _under()
+			next = SwimClips.TREAD if _feet_first else _under()
 		AvatarSwim.Posture.WADE:
 			if depth > WADE_FROM and speed > AvatarMotion.STILL:
-				return SwimClips.WADE
-	return &""
+				next = SwimClips.WADE
+	return next
 
 
 ## Diving; pulled by the scooter both hands stay on its grips, also on the way down and up.
@@ -93,7 +102,7 @@ func _at_surface(speed: float) -> StringName:
 	if _tool == DiveGear.SCOOTER:
 		var least := TREAD_BELOW if clip == SwimClips.SCOOTER_SURFACE else CRAWL_FROM
 		return SwimClips.SCOOTER_SURFACE if speed > least else SwimClips.SCOOTER_IDLE
-	if _posture == AvatarSwim.Posture.DIVE:
+	if _posture == DIVING and clip != SwimClips.TREAD:
 		return SwimClips.UP
 	var from := TREAD_BELOW if clip == SwimClips.CRAWL else CRAWL_FROM
 	return SwimClips.CRAWL if speed > from else SwimClips.TREAD

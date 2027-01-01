@@ -7,6 +7,7 @@ extends RefCounted
 const GLBS: Array[String] = [
 	"res://assets/models/nivopixelv2/clips/schwimmclips.glb",
 	"res://assets/models/nivopixelv2/clips/tauchclips.glb",
+	"res://assets/models/nivopixelv2/clips/sturzclips.glb",
 ]
 const CRAWL := &"Swim_Crawl"
 const TREAD := &"Swim_Tread"
@@ -15,14 +16,16 @@ const DOWN := &"Dive_Down"
 const UP := &"Dive_Up"
 const CLIMB := &"Climb_Out"
 const WADE := &"Wade_Walk"
+const FALL := &"Fall_Flail"
+const HEADER := &"Fall_Header"
 const SCOOTER_DIVE := &"Scooter_Dive"
 const SCOOTER_SURFACE := &"Scooter_Surface"
 const SCOOTER_IDLE := &"Scooter_Idle"
 const LAMP_DIVE := &"Lamp_Dive"
 const LOOPS: Array[StringName] = [
-	CRAWL, TREAD, DIVE, WADE, SCOOTER_DIVE, SCOOTER_SURFACE, SCOOTER_IDLE, LAMP_DIVE
+	CRAWL, TREAD, DIVE, WADE, SCOOTER_DIVE, SCOOTER_SURFACE, SCOOTER_IDLE, LAMP_DIVE, FALL
 ]
-const ONCE: Array[StringName] = [DOWN, UP, CLIMB]
+const ONCE: Array[StringName] = [DOWN, UP, CLIMB, HEADER]
 ## Clips of a swimming figure: fins on the feet, lamp or scooter in the hands ([DiveGear]).
 const WITH_GEAR: Array[StringName] = [
 	CRAWL, TREAD, DIVE, DOWN, UP, SCOOTER_DIVE, SCOOTER_SURFACE, SCOOTER_IDLE, LAMP_DIVE

@@ -6,6 +6,7 @@ extends RefCounted
 
 ## How quickly the shown height follows (1/s).
 const RATE := 8.0
+const RATE_FALL := 20.0
 
 ## Up to this speed (m/s) another swimmer may only be drifting with the flow.
 const DRIFT := 0.65
@@ -27,7 +28,8 @@ var _water := WaterSample.new()
 
 
 func report(p_posture: int, y: float) -> void:
-	_rising = p_posture >= AvatarSwim.Posture.WADE and y > reported_y + CLIMB_RISE
+	var wet := p_posture >= AvatarSwim.Posture.WADE and p_posture < AvatarSwim.Posture.FALL
+	_rising = wet and y > reported_y + CLIMB_RISE
 	posture = p_posture
 	reported_y = y
 
@@ -51,7 +53,8 @@ func height(at: Vector3, delta: float, road: RoadHeight) -> float:
 	if is_nan(_y) or delta <= 0.0 or absf(target - _y) > 4.0:
 		_y = target
 	else:
-		_y = lerpf(_y, target, 1.0 - exp(-RATE * delta))
+		var rate := RATE_FALL if shown >= AvatarSwim.Posture.FALL else RATE
+		_y = lerpf(_y, target, 1.0 - exp(-rate * delta))
 	return _y
 
 

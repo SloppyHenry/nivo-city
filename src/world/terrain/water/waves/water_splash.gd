@@ -114,7 +114,7 @@ func _process(delta: float) -> void:
 	_look = LOOK_S
 	var seen := {}
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
-		if e.body is PlayerCar or e.under or e.immersion < STROKE_DEEP:
+		if WaveSources.is_car(e.body) or e.under or e.immersion < STROKE_DEEP:
 			continue
 		var v := Vector2(e.velocity.x, e.velocity.z).length()
 		if v < STROKE_SPEED:

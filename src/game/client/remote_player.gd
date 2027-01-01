@@ -11,6 +11,8 @@ var buffer := PoseBuffer.new()
 ## Swimming and diving as the server reports it (or as the water here suggests).
 var water := RemoteSwim.new()
 var hop := RemoteHop.new()
+## Their car falling into the water and sinking.
+var sinking := RemotePlunge.new()
 var body: Avatar
 var tag := Label3D.new()
 ## Like [enum PlayerModeSwitch.Mode]; comes with `mitspieler`.
@@ -138,6 +140,8 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var near := position.y if visible and car != null and car.visible else INF
 	if driving and not is_nan(water.reported_y):
 		near = water.reported_y  # the level of a car park
+	if not driving and sinking.plunge != null:
+		sinking.leave(self)
 	_show_car(driving)
 	body.phone.show_phone({} if driving else phone)
 	if car != null:
@@ -147,6 +151,9 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var before := position
 	position = Vector3(at.x, 0.0 if driving else ground, at.y)
 	rotation = Vector3(0.0, yaw, 0.0)
+	if driving and sinking.drive(self, at, yaw, delta, road):
+		visible = true
+		return
 	if driving and road != null:
 		var tilt := CarPose.solve(road, at, yaw, near)
 		position.y = tilt.x

@@ -115,14 +115,17 @@ func test_car_slows_in_the_shallows_and_sinks_in_deep_water() -> void:
 	for i: int in int(4.0 / DT):
 		car.drive(DT, 1.0, 0.0, false)
 	assert_true(car.water.engine_dead(), "Motor aus")
-	assert_true(car.water.wants_out, "Fahrer will raus")
-	for i: int in int(20.0 / DT):
+	for i: int in int(30.0 / DT):
 		car.drive(DT, 1.0, 0.0, false)
-	assert_eq(car.water.state, CarWater.State.SUNK, "gesunken")
+	assert_true(car.water.wants_out, "Fahrer will raus")
+	assert_true(car.water.plunge.rests(), "gesunken")
+	assert_false(car.water.plunge.lit, "Licht aus")
 	assert_true(
-		car.position.y < WaterQuery.at(car.position).bed + 0.1,
+		car.position.y < WaterQuery.at(car.position).level - 1.5,
 		"auf dem Grund: %.2f" % car.position.y
 	)
+	car.place(Vector2(0, 40), 0.0)
+	assert_false(car.water.engine_dead(), "abgeschleppt: wieder trocken")
 	car.free()
 
 

@@ -102,6 +102,8 @@ draws a cell of `menschen/monitor_atlas_maske.png` directly on their `bildschirm
 body has its own armature name. `SwimMotion` picks the clip from posture, speed and depth. The root
 bone never moves; the game moves the figure, and the water surface lies 0.95 m above the origin.
 `clips/tauchclips.glb` adds `Scooter_Dive`, `Scooter_Surface`, `Scooter_Idle` and `Lamp_Dive` (all loop).
+`clips/sturzclips.glb` adds the fall into the water: `Fall_Flail` (loop, feet first) and `Fall_Header`
+(once, holds its last picture).
 
 ## Swimwear and diving gear of the 3D figures
 

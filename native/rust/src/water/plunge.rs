@@ -1,0 +1,393 @@
+//! A car going over an edge into the water: it tips over the edge on its wheels and belly,
+//! falls with the speed and turn it had, hits the water, floats while the cabin fills
+//! (front first), sinks nose first and comes to rest on the bed. One rigid body for the
+//! player's car, a car left behind and the cars of the other players.
+//!
+//! All forces are per mass (m/s²). Angles in Godot's `rotation` sense (YXZ): pitch positive
+//! = nose down, roll positive = the +x side up. Body axes: s = +x (left), u = up, f = front.
+
+const G: f32 = 9.81;
+/// Substeps per frame.
+const SUBSTEPS: usize = 6;
+/// Ground contact: spring and damping per point, and how deep a point may sit in the edge of
+/// a street before that counts as a wall beside it (m).
+const SPRING: f32 = 90.0;
+const DAMP: f32 = 7.0;
+const WALL: f32 = 0.45;
+/// Friction of the rolling wheels, of the belly on an edge and of everything on the bed.
+const ROLL: f32 = 0.02;
+const SCRAPE: f32 = 0.25;
+const BED: f32 = 0.7;
+/// Pushed away from a wall the car fell down beside (m/s).
+const OFF_WALL: f32 = 1.6;
+/// Water: the hull floats with this share of its box, drag per metre (ahead, sideways, up) and
+/// the slow damping (1/s).
+const FILL: f32 = 0.8;
+const DRAG: [f32; 3] = [0.25, 0.6, 0.45];
+const DAMP_WATER: f32 = 0.5;
+const SPIN_WATER: f32 = 1.5;
+/// Height of the floating box over the wheels' contact and its own height (m).
+const SILL: f32 = 0.2;
+const HULL: f32 = 1.0;
+/// Water fills the front after this long (s), the rear later, each within this time.
+const FLOOD_FROM: f32 = 1.5;
+const FLOOD_LATER: f32 = 3.5;
+const FLOOD_TIME: f32 = 8.0;
+/// Lift left in a full car: it goes down slowly.
+const FULL: f32 = 0.90;
+/// Steepest nose down or up (rad).
+const STEEP: f32 = 1.35;
+/// Lights: steady this long in the water (s), then flickering, then out.
+const LIGHT_STEADY: f32 = 1.2;
+const LIGHT_OUT: f32 = 5.5;
+
+/// Number of probed points: four wheels (front +x, front -x, rear +x, rear -x), two under the
+/// belly (front, rear).
+pub const POINTS: usize = 6;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Phase {
+    /// On its wheels or belly at the edge, or in the air.
+    Fall,
+    Float,
+    Sink,
+    Rest,
+}
+
+/// Under one point: street or land there (NAN: none), water level (NAN: dry), bed, flow.
+#[derive(Clone, Copy, Debug)]
+pub struct Probe {
+    pub road: f32,
+    pub level: f32,
+    pub bed: f32,
+    pub flow: [f32; 2],
+}
+
+/// Size of the car: mass (kg), width, length, wheelbase, track, height of the centre of mass.
+#[derive(Clone, Copy, Debug)]
+pub struct Size {
+    pub mass: f32,
+    pub width: f32,
+    pub length: f32,
+    pub base: f32,
+    pub track: f32,
+    pub cg: f32,
+}
+
+#[derive(Clone, Debug)]
+pub struct Plunge {
+    pub size: Size,
+    pub phase: Phase,
+    /// Centre of mass (x, y, z) and its velocity.
+    pub at: [f32; 3],
+    pub vel: [f32; 3],
+    pub yaw: f32,
+    pub pitch: f32,
+    pub roll: f32,
+    pub yaw_rate: f32,
+    pub pitch_rate: f32,
+    pub roll_rate: f32,
+    /// How full the front and the rear are (0..1).
+    pub flood: [f32; 2],
+    /// Seconds since it first touched the water; 0 before.
+    pub wet_time: f32,
+    /// Speed (m/s) it hit the water with in the last step; 0 otherwise.
+    pub hit: f32,
+    still: f32,
+}
+
+type V3 = [f32; 3];
+
+impl Plunge {
+    /// Takes over a car with its origin (between the wheels, on the ground) at `origin`.
+    pub fn new(size: Size, origin: V3, angles: V3, vel: V3, rates: V3) -> Self {
+        let mut p = Plunge {
+            size,
+            phase: Phase::Fall,
+            at: origin,
+            vel,
+            yaw: angles[0],
+            pitch: angles[1],
+            roll: angles[2],
+            yaw_rate: rates[0],
+            pitch_rate: rates[1],
+            roll_rate: rates[2],
+            flood: [0.0; 2],
+            wet_time: 0.0,
+            hit: 0.0,
+            still: 0.0,
+        };
+        let up = p.turned([0.0, size.cg, 0.0]);
+        p.at = [0, 1, 2].map(|i| origin[i] + up[i]);
+        p
+    }
+
+    /// A car that has long been lying on the bed.
+    pub fn sunk(size: Size, origin: V3, yaw: f32) -> Self {
+        let mut p = Plunge::new(size, origin, [yaw, 0.05, 0.0], [0.0; 3], [0.0; 3]);
+        p.flood = [1.0; 2];
+        p.wet_time = 60.0;
+        p.phase = Phase::Sink;
+        p
+    }
+
+    /// Body offset (s, u, f) as an offset along (side, up, ahead) of the heading.
+    fn leaned(&self, r: V3) -> V3 {
+        let (sr, cr) = self.roll.sin_cos();
+        let (sp, cp) = self.pitch.sin_cos();
+        let (x, y) = (r[0] * cr - r[1] * sr, r[0] * sr + r[1] * cr);
+        [x, y * cp - r[2] * sp, y * sp + r[2] * cp]
+    }
+
+    /// Side and ahead of the heading as a world direction (x, z).
+    fn flat(&self, side: f32, ahead: f32) -> [f32; 2] {
+        let (s, c) = self.yaw.sin_cos();
+        [side * c + ahead * s, -side * s + ahead * c]
+    }
+
+    /// Body offset as a world offset.
+    fn turned(&self, r: V3) -> V3 {
+        let l = self.leaned(r);
+        let w = self.flat(l[0], l[2]);
+        [w[0], l[1], w[1]]
+    }
+
+    /// Where the origin of the car's model is now.
+    pub fn origin(&self) -> V3 {
+        let d = self.turned([0.0, -self.size.cg, 0.0]);
+        [0, 1, 2].map(|i| self.at[i] + d[i])
+    }
+
+    /// Body offsets of the probed points from the centre of mass.
+    fn offsets(&self) -> [V3; POINTS] {
+        let (b, t, cg) = (self.size.base * 0.5, self.size.track * 0.5, self.size.cg);
+        let belly = SILL - cg;
+        [
+            [t, -cg, b],
+            [-t, -cg, b],
+            [t, -cg, -b],
+            [-t, -cg, -b],
+            [0.0, belly, b * 0.45],
+            [0.0, belly, -b * 0.45],
+        ]
+    }
+
+    /// World positions of the points the next step needs probes for.
+    pub fn points(&self) -> [V3; POINTS] {
+        self.offsets().map(|r| {
+            let w = self.turned(r);
+            [0, 1, 2].map(|i| self.at[i] + w[i])
+        })
+    }
+
+    /// Speed along the heading (m/s).
+    pub fn ahead(&self) -> f32 {
+        let (s, c) = self.yaw.sin_cos();
+        self.vel[0] * s + self.vel[2] * c
+    }
+
+    /// Do the lamps shine? They flicker once water got in.
+    pub fn lit(&self) -> bool {
+        let t = self.wet_time;
+        if t < LIGHT_STEADY {
+            return true;
+        }
+        if t > LIGHT_OUT {
+            return false;
+        }
+        let gone = (t - LIGHT_STEADY) / (LIGHT_OUT - LIGHT_STEADY);
+        let noise = ((t * 9.0).floor() * 12.9898).sin() * 43_758.547;
+        noise - noise.floor() > gone
+    }
+
+    /// How deep the roof is under water `level` (m, negative above).
+    pub fn roof_under(&self, level: f32) -> f32 {
+        level - (self.at[1] + self.turned([0.0, SILL + HULL + 0.1 - self.size.cg, 0.0])[1])
+    }
+
+    pub fn step(&mut self, probes: &[Probe; POINTS], dt: f32) {
+        self.hit = 0.0;
+        let was_wet = self.wet_time > 0.0;
+        let fall = self.vel.iter().map(|v| v * v).sum::<f32>().sqrt();
+        let h = dt / SUBSTEPS as f32;
+        let mut wet = 0.0;
+        let mut bed = false;
+        for _ in 0..SUBSTEPS {
+            let (w, b) = self.substep(probes, h);
+            wet = w;
+            bed = b;
+        }
+        if wet > 0.0 || was_wet {
+            self.wet_time += dt;
+            if !was_wet {
+                self.hit = fall;
+            }
+            self.fill(dt);
+        }
+        self.settle(wet, bed, dt);
+    }
+
+    fn fill(&mut self, dt: f32) {
+        for (i, from) in [FLOOD_FROM, FLOOD_FROM + FLOOD_LATER]
+            .into_iter()
+            .enumerate()
+        {
+            if self.wet_time > from {
+                self.flood[i] = (self.flood[i] + dt / FLOOD_TIME).min(1.0);
+            }
+        }
+    }
+
+    fn settle(&mut self, wet: f32, bed: bool, dt: f32) {
+        let slow = self.vel.iter().all(|v| v.abs() < 0.08) && self.pitch_rate.abs() < 0.05;
+        self.still = if slow && bed { self.still + dt } else { 0.0 };
+        self.phase = if self.wet_time <= 0.0 {
+            Phase::Fall
+        } else if self.still > 1.0 && self.flood[1] >= 1.0 {
+            Phase::Rest
+        } else if wet > 0.97 && self.flood[0] > 0.5 {
+            Phase::Sink
+        } else {
+            Phase::Float
+        };
+    }
+
+    /// Returns the share of the hull under water and whether it touches the bed.
+    fn substep(&mut self, probes: &[Probe; POINTS], h: f32) -> (f32, bool) {
+        let mut acc = [0.0, -G, 0.0];
+        let mut spin = [0.0; 3];
+        let mut bed = false;
+        let offsets = self.offsets();
+        for (i, p) in probes.iter().enumerate() {
+            let r = self.leaned(offsets[i]);
+            bed |= self.contact(i, r, p, &mut acc, &mut spin);
+        }
+        let wet = self.water(probes, &mut acc, &mut spin);
+        // Turning inertia of the box, per mass.
+        let s = &self.size;
+        let tall = 1.4f32.powi(2);
+        let kp = (s.length * s.length + tall) / 12.0;
+        let kr = (s.width * s.width + tall) / 12.0;
+        let ky = (s.length * s.length + s.width * s.width) / 12.0;
+        let calm = (-SPIN_WATER * wet * h).exp();
+        self.pitch_rate = (self.pitch_rate + spin[0] / kp * h) * calm;
+        self.yaw_rate = (self.yaw_rate + spin[1] / ky * h) * calm;
+        self.roll_rate = (self.roll_rate + spin[2] / kr * h) * calm;
+        self.pitch += self.pitch_rate * h;
+        if self.pitch.abs() > STEEP {
+            self.pitch = STEEP.copysign(self.pitch);
+            self.pitch_rate = 0.0;
+        }
+        self.roll += self.roll_rate * h;
+        self.yaw += self.yaw_rate * h;
+        for i in 0..3 {
+            self.vel[i] += acc[i] * h;
+            self.at[i] += self.vel[i] * h;
+        }
+        (wet, bed)
+    }
+
+    /// Velocity of the point at the leaned offset `r` along (side, up, ahead).
+    fn speed_at(&self, r: V3) -> V3 {
+        let (s, c) = self.yaw.sin_cos();
+        let side = self.vel[0] * c - self.vel[2] * s;
+        let ahead = self.vel[0] * s + self.vel[2] * c;
+        [
+            side - self.roll_rate * r[1] + self.yaw_rate * r[2],
+            self.vel[1] + self.roll_rate * r[0] - self.pitch_rate * r[2],
+            ahead + self.pitch_rate * r[1] - self.yaw_rate * r[0],
+        ]
+    }
+
+    /// Adds the force `f` (side, up, ahead) at the leaned offset `r`.
+    fn push(&self, r: V3, f: V3, acc: &mut V3, spin: &mut V3) {
+        let w = self.flat(f[0], f[2]);
+        acc[0] += w[0];
+        acc[1] += f[1];
+        acc[2] += w[1];
+        spin[0] += r[1] * f[2] - r[2] * f[1];
+        spin[1] += r[2] * f[0] - r[0] * f[2];
+        spin[2] += r[0] * f[1] - r[1] * f[0];
+    }
+
+    /// Point `i` on street, edge or bed; true if it is the bed.
+    fn contact(&self, i: usize, r: V3, p: &Probe, acc: &mut V3, spin: &mut V3) -> bool {
+        let y = self.at[1] + r[1];
+        let (ground, on_bed) = if p.road.is_finite() && p.road - y < WALL {
+            (p.road, false)
+        } else if p.level.is_finite() {
+            (p.bed, true)
+        } else {
+            self.off_wall(r, acc);
+            return false;
+        };
+        let deep = ground - y;
+        if deep <= 0.0 {
+            return false;
+        }
+        let v = self.speed_at(r);
+        let up = (SPRING * deep.min(0.5) - DAMP * v[1]).clamp(0.0, 60.0);
+        let grip = match (on_bed, i < 4) {
+            (true, _) => [BED, BED],
+            (false, true) => [0.8, ROLL],
+            (false, false) => [SCRAPE, SCRAPE],
+        };
+        let rub = |v: f32, k: f32| -up * k * (v / 0.3).clamp(-1.0, 1.0);
+        self.push(r, [rub(v[0], grip[0]), up, rub(v[2], grip[1])], acc, spin);
+        on_bed
+    }
+
+    /// Beside a quay the land is higher than the point: away from it, never through it.
+    fn off_wall(&self, r: V3, acc: &mut V3) {
+        let out = self.flat(-r[0], -r[2]);
+        let len = out[0].hypot(out[1]).max(0.01);
+        let n = [out[0] / len, out[1] / len];
+        let into = OFF_WALL - (self.vel[0] * n[0] + self.vel[2] * n[1]);
+        if into > 0.0 {
+            acc[0] += n[0] * into * 12.0;
+            acc[2] += n[1] * into * 12.0;
+        }
+    }
+
+    /// Lift and drag of the four quarters of the hull; the share of it under water.
+    fn water(&self, probes: &[Probe; POINTS], acc: &mut V3, spin: &mut V3) -> f32 {
+        let s = &self.size;
+        let most = 1000.0 * s.width * s.length * HULL * FILL / s.mass * G * 0.25;
+        let mut share = 0.0;
+        for i in 0..4 {
+            let p = &probes[i];
+            if !p.level.is_finite() {
+                continue;
+            }
+            let side = if i % 2 == 0 { 0.25 } else { -0.25 } * s.width;
+            let front = if i < 2 { 0.27 } else { -0.27 } * s.length;
+            let r = self.leaned([side, SILL + HULL * 0.5 - s.cg, front]);
+            let under = ((p.level - self.at[1] - r[1]) / HULL + 0.5).clamp(0.0, 1.0);
+            if under <= 0.0 {
+                continue;
+            }
+            share += under * 0.25;
+            let full = self.flood[usize::from(i >= 2)];
+            let v = self.speed_at(r);
+            let (sn, cs) = self.yaw.sin_cos();
+            let flow = [
+                p.flow[0] * cs - p.flow[1] * sn,
+                0.0,
+                p.flow[0] * sn + p.flow[1] * cs,
+            ];
+            let order = [DRAG[1], DRAG[2], DRAG[0]];
+            let mut f = [0.0; 3];
+            for k in 0..3 {
+                let rel = v[k] - flow[k];
+                f[k] = -(order[k] * rel.abs() + DAMP_WATER) * rel * under * 0.25;
+            }
+            f[1] += most * under * (1.0 - full * FULL);
+            self.push(r, f, acc, spin);
+        }
+        share
+    }
+}
+
+#[cfg(test)]
+#[path = "plunge_tests.rs"]
+mod tests;

@@ -12,6 +12,8 @@ static var falls := PackedVector4Array()
 
 ## Size of a body (figure = 1); cars and pets set the meta [constant SIZE_META].
 const SIZE_META := &"wave_size"
+## Set on the node of another player's car in the water.
+const CAR_META := &"wave_car"
 const CAR_SIZE := 2.6
 ## Strength per step: at rest, per m/s, most; standing figures ring every [constant FINE_S] s.
 const BASE := 0.004
@@ -53,10 +55,14 @@ static func stroke_period(v: float) -> float:
 	return 0.6 / clampf(v / 1.2, 0.6, 2.2)
 
 
+static func is_car(body: Object) -> bool:
+	return body is PlayerCar or body != null and body.has_meta(CAR_META)
+
+
 static func size_of(body: Object) -> float:
 	if body == null:
 		return 1.0
-	if body is PlayerCar:
+	if is_car(body):
 		return CAR_SIZE
 	if body is Node and (body as Node).has_meta(SIZE_META):
 		return float((body as Node).get_meta(SIZE_META))

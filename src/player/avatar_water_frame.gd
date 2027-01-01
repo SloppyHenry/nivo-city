@@ -15,6 +15,8 @@ const PITCH_RATE := 3.0
 ## In the water the camera keeps this far above bed and banks (m), looked at every so far.
 const GROUND_GAP := 0.25
 const CLIP_STEP := 0.2
+## A figure that hit the water very hard looks dazed this long (s).
+const DAZED_S := 5.0
 
 
 ## Swim keys of this frame: {"down", "up", "jump"}; none while the mouse is [param blocked].
@@ -37,6 +39,7 @@ static func run(c: AvatarController, delta: float, dir: Vector2, moved: float) -
 	if spot is Vector3:
 		var p: Vector3 = spot
 		c.place(Vector2(p.x, p.z), c.yaw)
+	_impact(c)
 	var w := swim.water
 	var feet_depth := w.immersion(c.position.y) if swim.in_water() else 0.0
 	var under := swim.posture == AvatarSwim.Posture.DIVE and c.position.y + HEAD < w.level
@@ -55,6 +58,22 @@ static func run(c: AvatarController, delta: float, dir: Vector2, moved: float) -
 				Node.PROCESS_MODE_DISABLED if swim.is_swimming() else Node.PROCESS_MODE_INHERIT
 			)
 	_camera(c, delta)
+
+
+## Start and impact of a fall: the jump ends, rumble, and from very high up a dazed face.
+static func _impact(c: AvatarController) -> void:
+	var hit := c.swim.fall.hit
+	if c.swim.fall.began:  # a jump under way ends, the fall goes on from its height
+		c.swim.fall.began = false
+		c.jump.stop()
+		if c.body != null:
+			c.body.motion.land()
+			c.body.position.y = 0.0
+	if hit <= 0.0:
+		return
+	PadRumble.pulse(0.2, clampf(hit / 14.0, 0.1, 0.9), 0.2)
+	if c.swim.fall.dazed() and c.body != null and c.body.face != null:
+		c.body.face.flash("verwirrt", DAZED_S)
 
 
 ## Clip for [method OrbitCamera.follow]: the rooms' ([member AvatarController.camera_clip], in
@@ -96,6 +115,10 @@ static func _camera(c: AvatarController, delta: float) -> void:
 		return
 	var w := c.swim.water
 	match c.swim.posture:
+		AvatarSwim.Posture.FALL, AvatarSwim.Posture.HEADER:
+			cam.ground = Callable()
+			cam.floor_y = w.level + SURFACE_GAP - OrbitCamera.MIN_HEIGHT if w.wet() else -INF
+			cam.ceiling_y = INF
 		AvatarSwim.Posture.SWIM, AvatarSwim.Posture.WADE:
 			cam.ground = Callable()
 			cam.floor_y = w.level + SURFACE_GAP - OrbitCamera.MIN_HEIGHT
