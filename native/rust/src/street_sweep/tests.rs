@@ -130,17 +130,16 @@ fn covered(out: &Layers) -> f64 {
 
 #[test]
 fn the_strip_covers_no_ground_twice_at_a_fold() {
-    // Sharp inner corner (60°) where the outer line folds; straight ribs from curb to rim.
-    let (sin, cos) = (60.0_f64.to_radians().sin(), 60.0_f64.to_radians().cos());
+    // Inner corner of 90° where the outer line folds: too wide for a paved tip (`wedges`).
     let chain = [
         st(-12.0, 0.0, 0.0, 1.0),
         st(-1.0, 0.0, 0.0, 1.0),
-        st(-cos, sin, -sin, -cos),
-        st(-12.0 * cos, 12.0 * sin, -sin, -cos),
+        st(0.0, 1.0, -1.0, 0.0),
+        st(0.0, 12.0, -1.0, 0.0),
     ];
     let mut out = Layers::default();
     sweep(&chain, &profile(), &mut out);
-    let quads: f64 = covered(&out);
+    let quads = covered(&out);
     let mut hull = 0.0;
     let (a, b) = (
         offset::offset(&chain, &[0.3; 4]),
