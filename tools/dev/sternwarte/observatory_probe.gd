@@ -3,20 +3,26 @@ extends SceneTree
 ## the terrace, every button, window and switch with the use key, pictures by day and night.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/sternwarte/observatory_probe.gd
 ## Behind it parts to run alone: weg, geraete, bilder, zeit. Pictures: `.tmp/shots/sternwarte/`.
+## `neontal`: the one of the bundled city instead (parts weg, geraete, spieler, bilder, zeit).
 ## End: "STERNWARTE ERGEBNIS ok|FEHLER".
 
 const DIR := "user://karten_e2e/sternwarte_probe"
 
 
 func _initialize() -> void:
-	var lauf := load("res://tools/dev/sternwarte/observatory_probe_lauf.gd") as GDScript
+	var city := OS.get_cmdline_user_args().has("neontal")
+	var file := "observatory_city_run.gd" if city else "observatory_probe_lauf.gd"
+	var lauf := load("res://tools/dev/sternwarte/" + file) as GDScript
 	var run := lauf.new() as Node
 	root.add_child(run)
 	(load("res://tools/dev/innenraum/innen_start.gd") as GDScript).call(
 		&"isolate", "user://sternwarte/"
 	)
-	_use_map()
-	change_scene_to_file("res://src/world/world.tscn")
+	if city:
+		(load("res://tools/dev/rides/wheel_map.gd") as GDScript).call(&"start_game", self)
+	else:
+		_use_map()
+		change_scene_to_file("res://src/world/world.tscn")
 	await run.call(&"start")
 	quit()
 
