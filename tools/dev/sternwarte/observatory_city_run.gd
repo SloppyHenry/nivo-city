@@ -4,8 +4,8 @@ extends "res://tools/dev/sternwarte/observatory_probe_lauf.gd"
 
 ## The path from the junction at the foot of the mountain to the door (world, m): its two ends, the
 ## points between them come from the map.
-const FOOT := Vector2(206, 1343)
-const DOOR := Vector2(214, 1258)
+const FOOT := Vector2(64, 1286)
+const DOOR := Vector2(214, 1292)
 const PATH_NAME := "Sternwartenweg"
 ## The drive: how close to the door, at which speed (m/s) and for how long at most (s).
 const STOP_M := 24.0
@@ -13,14 +13,16 @@ const CAR_SPEED := 7.0
 const CAR_S := 150
 ## Name -> eye and target in the world, heights over the ground there.
 const PLACE: Array[Array] = [
-	["berg_ostring", Vector3(120, 2.2, 1147), Vector3(214, 12, 1246)],
-	["berg_suedstrasse", Vector3(26, 2.2, 1236), Vector3(214, 5, 1246)],
-	["berg_waldweg", Vector3(262, 2.0, 1343), Vector3(214, 8, 1246)],
-	["berg_oben", Vector3(330, 110, 1400), Vector3(205, -8, 1240)],
-	["berg_norden", Vector3(90, 90, 1090), Vector3(214, -8, 1240)],
-	["berg_weg", Vector3(214, 2.6, 1200), Vector3(150, 3, 1100)],
-	["berg_vorplatz", Vector3(222, 2.4, 1270), Vector3(214, 5, 1246)],
-	["berg_terrasse", Vector3(228, 7.0, 1255), Vector3(150, 0, 600)],
+	["berg_ostring", Vector3(120, 2.2, 1142), Vector3(214, 14, 1280)],
+	["berg_stadt", Vector3(70, 14, 1010), Vector3(214, 14, 1280)],
+	["berg_suedstrasse", Vector3(14, 2.2, 1236), Vector3(214, 5, 1280)],
+	["berg_waldweg", Vector3(110, 2.0, 1191), Vector3(190, 8, 1215)],
+	["berg_oben", Vector3(20, 80, 1110), Vector3(214, -10, 1275)],
+	["berg_osten", Vector3(440, 70, 1190), Vector3(214, -10, 1275)],
+	["berg_weg", Vector3(200, 2.6, 1211), Vector3(150, 3, 1100)],
+	["berg_wald", Vector3(150, 2.2, 1221), Vector3(190, 1, 1210)],
+	["berg_vorplatz", Vector3(222, 2.4, 1304), Vector3(214, 5, 1280)],
+	["berg_terrasse", Vector3(228, 7.0, 1289), Vector3(150, 0, 600)],
 ]
 const PLACE_PICTURE_S := 6.0
 
