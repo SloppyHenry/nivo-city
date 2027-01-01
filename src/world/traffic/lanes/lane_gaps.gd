@@ -33,15 +33,13 @@ static func of(vehicles: Array[Vehicle]) -> PackedFloat32Array:
 ## paths pass side by side; both would wait for good. The one with less of its path left (on a
 ## tie the lower number) looks past the other. Returns [param gaps], the cone's result, so changed.
 static func pass_each_other(
-	vehicles: Array[Vehicle],
-	pos: Array[Vector2],
-	head: Array[Vector2],
-	extra: PackedVector2Array,
-	gaps: PackedFloat32Array
+	traffic: VehicleTraffic, pos: Array[Vector2], head: Array[Vector2], gaps: PackedFloat32Array
 ) -> PackedFloat32Array:
 	var out := gaps.duplicate()
 	if out.is_empty():
 		return out
+	var vehicles := traffic.vehicles
+	var extra := traffic.obstacle_points()
 	var turning: Array[int] = []
 	for i: int in vehicles.size():
 		var d := vehicles[i].driver as LaneDriver
