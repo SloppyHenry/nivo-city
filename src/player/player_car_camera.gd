@@ -1,12 +1,19 @@
 class_name PlayerCarCamera
 extends RefCounted
 ## Camera of [PlayerCar]: on the driver's seat or smoothly behind the car; in front of
-## buildings it moves closer to the car at once and only drifts back slowly.
+## buildings it moves closer to the car at once and only drifts back slowly. Behind buses, trucks
+## and vans it stands further away and higher, so that one sees the road over the roof.
 
 ## Camera distance behind the car in m.
 const CAM_BACK: float = 9.0
 ## Camera height above the ground in m.
 const CAM_HEIGHT: float = 2.4
+## Vehicles longer than this push the camera back, by this much per metre (m).
+const LONG: float = 5.5
+const BACK_PER_M: float = 1.1
+## Vehicles taller than this are looked over: this share of the distance above their roof (m).
+const TALL: float = 1.95
+const OVER_ROOF: float = 0.25
 ## Look-at point above the car in m.
 const LOOK_HEIGHT: float = 1.0
 ## Look-at point in front of the car in m.
@@ -34,6 +41,33 @@ var _share: float = 1.0
 
 func _init(p_car: PlayerCar) -> void:
 	car = p_car
+
+
+## Distance behind and height above the ground (m) for a vehicle [param length] m long and
+## [param height] m tall, without zoom.
+static func stand(length: float, height: float) -> Vector2:
+	var back := CAM_BACK + maxf(length - LONG, 0.0) * BACK_PER_M
+	return Vector2(back, CAM_HEIGHT if height <= TALL else height + back * OVER_ROOF)
+
+
+## Bus, truck or van: these keep a zoom of their own.
+func is_big() -> bool:
+	return car.model != null and (car.model.laenge_m > LONG or car.model.hoehe_m > TALL)
+
+
+func _stand() -> Vector2:
+	var m := car.model
+	return Vector2(CAM_BACK, CAM_HEIGHT) if m == null else stand(m.laenge_m, m.hoehe_m)
+
+
+## Mouse, wheel and trackpad.
+func input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			car.head.mouse(motion.screen_relative * AvatarController.MOUSE_SPEED, car.inside)
+	elif not car.inside and VehicleZoom.take(event, is_big(), car.get_tree()):
+		car.get_viewport().set_input_as_handled()
 
 
 ## Puts the camera on the driver's seat, looking ahead with the car (pitch and roll too).
@@ -66,6 +100,7 @@ func follow(delta: float) -> void:
 	if car.inside:
 		seat()
 		return
+	VehicleZoom.poll_pad(is_big(), car.get_tree())
 	var t: float = 1.0 - exp(-CAM_FOLLOW * delta)
 	_free = _free.lerp(raised(target()), t)
 	var share := free_share()
@@ -79,7 +114,8 @@ func follow(delta: float) -> void:
 
 ## Point above the car from which the camera's line of sight is checked.
 func pivot() -> Vector3:
-	return car.position + Vector3(0.0, LOOK_HEIGHT + 0.6, 0.0)
+	var tall := car.model.hoehe_m * 0.8 if is_big() else 0.0
+	return car.position + Vector3(0.0, maxf(LOOK_HEIGHT + 0.6, tall), 0.0)
 
 
 ## Free fraction of the way from the pivot to the unobstructed camera position.
@@ -96,10 +132,14 @@ func free_share() -> float:
 ## Target camera position behind the car (above the terrain height).
 func target() -> Vector3:
 	var f: Vector2 = car.physics.forward().rotated(-car.look.x)
+	var zoom := VehicleZoom.of(is_big())
+	var at := _stand()
+	var back := at.x * zoom * cos(car.look.y)
+	var eye := LOOK_HEIGHT + 0.6
 	return Vector3(
-		car.position.x - f.x * CAM_BACK,
-		car.position.y + CAM_HEIGHT - sin(car.look.y) * CAM_BACK,
-		car.position.z - f.y * CAM_BACK
+		car.position.x - f.x * back,
+		car.position.y + eye + (at.y - eye) * zoom - sin(car.look.y) * at.x * zoom,
+		car.position.z - f.y * back
 	)
 
 
@@ -132,9 +172,9 @@ func raised(at: Vector3) -> Vector3:
 ## Points the camera at a spot in front of the car.
 func aim() -> void:
 	var f: Vector2 = car.physics.forward().rotated(-car.look.x)
+	var longer := maxf(car.model.laenge_m - LONG, 0.0) * 0.5 if car.model != null else 0.0
+	var ahead := (LOOK_AHEAD + longer) * maxf(cos(car.look.y), 0.0)
 	var look := Vector3(
-		car.position.x + f.x * LOOK_AHEAD,
-		car.position.y + LOOK_HEIGHT,
-		car.position.z + f.y * LOOK_AHEAD
+		car.position.x + f.x * ahead, car.position.y + LOOK_HEIGHT, car.position.z + f.y * ahead
 	)
 	car.camera.look_at(look, Vector3.UP)
