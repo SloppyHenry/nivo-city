@@ -22,7 +22,30 @@ OUT = ROOT / "native/rust/src/einkauf"
 ITEMS = ROOT / "native/rust/src/leben/gegenstaende.json"
 SALES = ("laden", "verkauf")
 # Kinds of shops as the models call them and as the game does.
-KINDS = {"vollmarkt": "supermarkt"}
+KINDS = {
+    "biomarkt": "bioladen",
+    "blumenladen": "blumen",
+    "fischladen": "fisch",
+    "kaeseladen": "kaese",
+    "metzgerei": "metzger",
+    "obstladen": "obst",
+    "schuhladen": "schuhe",
+    "spaeti": "lebensmittel",
+    "sportladen": "sport",
+    "vollmarkt": "supermarkt",
+    "weinhandlung": "wein",
+}
+# Goods of the models that the game sells under another name (clothes: pieces the avatar can wear).
+SOLD_AS = {
+    "hundeleine": "leine",
+    "kleid_gefaltet": "hoodie_rost",
+    "kleid_hose_gefaltet": "cargo_dunkel",
+    "kleid_muetze": "cap_lila",
+    "kleid_oberteil": "hoodie_rost",
+    "kleid_schuhe": "s_sneaker_weiss",
+    "kleid_shorts": "cargo_dunkel",
+    "kleid_top": "hemd_hell",
+}
 MIN_AREA = 9.0
 MAX_AREA = 350.0
 MIN_WIDTH = 2.4
@@ -58,6 +81,11 @@ GROUP = {
     "baumarkt": ("karton", 0.20, 0.16, 0.18, 1),
     "technik": ("karton", 0.18, 0.10, 0.18, 1),
     "tier": ("beutel", 0.18, 0.09, 0.24, 1),
+    "fisch": ("laib", 0.24, 0.10, 0.06, 1),
+    "tk": ("karton", 0.18, 0.06, 0.22, 1),
+    "garten": ("beutel", 0.16, 0.10, 0.20, 1),
+    "sport": ("karton", 0.20, 0.16, 0.20, 1),
+    "optik": ("karton", 0.14, 0.05, 0.05, 1),
 }
 OWN = {
     "klopapier": ("karton", 0.30, 0.20, 0.24, 1),
@@ -265,7 +293,7 @@ def furnished(ex: dict, room: dict, slots: dict) -> list[dict]:
                 shelves.append({
                     "x": r(x), "y": r(at[4] + slot["z"]), "z": r(-y), "grad": r(at[5] + slot.get("grad", 0.0)),
                     "breite": slot["breite"], "tiefe": slot["tiefe"], "hoehe": slot["hoehe"],
-                    "art": slot["art"], "neig": slot.get("neig", 0.0), "ware": shop["waren"][fill],
+                    "art": slot["art"], "neig": slot.get("neig", 0.0), "ware": SOLD_AS.get(shop["waren"][fill], shop["waren"][fill]),
                     "bedient": any(b["ort"] == shelf["ort"] for b in shop.get("bedienung", [])),
                 })
         for till in shop.get("kassen", []):
@@ -298,7 +326,9 @@ def wares() -> dict:
         shape, w, d, h, stack = OWN.get(item["id"], GROUP[item["gruppe"]])
         out[item["id"]] = {"form": shape, "b": w, "t": d, "h": h, "stapel": stack}
     out["platte"] = {"form": "buch", "b": 0.31, "t": 0.04, "h": 0.31, "stapel": 1}
-    for path in sorted((MODELS / "waren").glob("*.glb")):
+    for path in sorted((MODELS / "innen/waren").glob("*.glb")):
+        if path.stem not in out:
+            continue
         doc = gltf(path)
         size = field(extras(doc), "ware_json") or box(doc)
         entry = {"form": "modell", "b": r(size["breite"]), "t": r(size["tiefe"]), "h": r(size["hoehe"])}
