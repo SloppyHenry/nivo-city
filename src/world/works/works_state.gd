@@ -129,6 +129,15 @@ static func device_pose(site: String, key: String, index: int) -> PackedFloat64A
 	return ClassDB.class_call_static(NATIVE, &"device_pose", key, index, d[0], d[1], age)
 
 
+## [method device_pose] of the machine [param name].
+static func named_pose(site: String, key: String, name: String) -> PackedFloat64Array:
+	var all := plans(key)
+	for i: int in all.size():
+		if str(all[i]["name"]) == name:
+			return device_pose(site, key, i)
+	return PackedFloat64Array([0.0, 0.0, 0.0, 1.0])
+
+
 ## Works the machine [param name]: it goes on to its next position.
 static func work(site: String, key: String, name: String) -> void:
 	if wish_work.is_valid():

@@ -138,7 +138,8 @@ func test_terrain_below_city_water_lies_under_the_bed() -> void:
 	assert_true(mid >= 0 and shore >= 0, "points found")
 	var bed := WaterQuery.at(Vector2(after[mid].x, after[mid].z)).bed
 	assert_true(after[mid].y <= bed - 0.1, "middle of the lake under the bed y=%.2f" % after[mid].y)
-	assert_eq(after[shore], before[shore], "shore point unchanged")
+	var moved := Vector3(before[shore].x, before[shore].y, 30.0)
+	assert_true(after[shore].distance_to(moved) < 0.1, "last dry point stands on the shore")
 	WaterQuery.reset()
 
 

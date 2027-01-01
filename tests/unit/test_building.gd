@@ -170,9 +170,9 @@ func test_categories_cover_whole_catalog() -> void:
 		for key: String in tabs[area]:
 			seen[key] = BuildingCatalog.category_of(key)
 	# incl. both cinemas, cozy justiz, fahrzeughandel, kirche_2, nachtleben, parken, wachen, harbour,
-	# canal footbridge, airport, ortsbau, power station and its ruin, rides; home versions
-	# of shops have no card
-	assert_eq(seen.size(), 349)
+	# canal footbridge, airport, ortsbau, power station and its ruin, rides,
+	# observatory; home versions of shops have no card
+	assert_eq(seen.size(), 350)
 	for key: String in seen:
 		assert_true(BuildingCatalog.CATEGORIES.has(seen[key]))
 	assert_eq(BuildingCatalog.category_of("hochhaeuser/artdeco"), "Hochhaus")

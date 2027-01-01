@@ -66,9 +66,15 @@ impl TerrainViewsNative {
             .zip(normals.as_slice())
             .map(|(c, n)| [c.r, c.g, c.b, c.a, n.x, n.y, n.z])
             .collect();
+        // Single points may have been moved to a shore, so measure across the whole tile.
+        let (from, to) = points
+            .iter()
+            .fold((f32::INFINITY, f32::NEG_INFINITY), |(a, b), p| {
+                (a.min(p.x), b.max(p.x))
+            });
         let tile = thin::Tile {
             side,
-            step: points[1].x - points[0].x,
+            step: (to - from) / (side - 1) as f32,
             height: &height,
             look: &look,
         };

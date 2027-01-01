@@ -31,6 +31,8 @@ func start(_args: PackedStringArray = []) -> void:
 	views["kreuzung"] = _junction()
 	for sky: String in WEATHER:
 		WeatherView.forced = sky
+		# The world only follows a new camera while it runs.
+		_look(views["laden"])
 		await _wait(20.0)
 		await _no_flash()
 		get_tree().paused = true
@@ -109,10 +111,14 @@ func _lamp(near: Vector3) -> Vector3:
 	return best
 
 
-func _picture(view: Array, label: String) -> float:
+func _look(view: Array) -> void:
 	_cam.global_position = view[0]
 	_cam.look_at(view[1])
 	_cam.make_current()
+
+
+func _picture(view: Array, label: String) -> float:
+	_look(view)
 	await _wait(1.0)
 	_cam.make_current()
 	for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
