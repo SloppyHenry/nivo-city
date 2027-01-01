@@ -63,11 +63,16 @@ static func _add(
 	var model := body.get(&"model") as VehicleModels.Model if half == CAR else null
 	if model != null:
 		half = Vector2(model.breite_m, model.laenge_m) * 0.5
-	out.append_array(row(body.global_transform, half, ground.call(Vector2(p.x, p.z)) as float))
+	out.append_array(row_on(body.global_transform, half, ground))
+
+
+## [method row] with the ground right below the body: on a hill the camera stands higher.
+static func row_on(where: Transform3D, half: Vector2, ground: Callable) -> PackedFloat32Array:
+	return row(where, half, ground.call(Vector2(where.origin.x, where.origin.z)) as float)
 
 
 ## Numbers for Rust of a body at [param where] over ground at height [param ground]; empty if it
-## does not touch the grass. The ground right below counts: on a hill the camera stands higher.
+## does not touch the grass.
 static func row(where: Transform3D, half: Vector2, ground: float) -> PackedFloat32Array:
 	var p := where.origin
 	if is_nan(ground) or absf(p.y - ground) > LEVEL_M:

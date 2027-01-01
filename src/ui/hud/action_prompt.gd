@@ -68,7 +68,7 @@ func _enter_tree() -> void:
 
 
 ## Does another prompt for the same key go first? Godot hands unhandled input to the last node
-## of the tree first, so the node behind the prompt decides ([method Node.is_greater_than]).
+## of the tree first, so the node behind the prompt decides.
 func outranked() -> bool:
 	return _asking.any(func(p: ActionPrompt) -> bool: return p.keys == keys and p._before(self))
 
@@ -78,14 +78,23 @@ func _before(other: ActionPrompt) -> bool:
 		return false
 	var mine := _asker()
 	var its := other._asker()
-	return mine != its and mine.is_greater_than(its)
+	return _place(mine) > _place(its)
+
+
+## Indices from the root down to [param node]; larger means later in the tree.
+static func _place(node: Node) -> Array[int]:
+	var out: Array[int] = []
+	while node != null:
+		out.push_front(node.get_index(true))
+		node = node.get_parent()
+	return out
 
 
 ## The node whose method answers for this prompt; the prompt itself if it is none.
 func _asker() -> Node:
 	var from := text_source if text_source.is_valid() else source
 	var node := from.get_object() as Node if from.is_valid() else null
-	return node if node != null and node.is_inside_tree() else self
+	return node if node != null else self
 
 
 func _ready() -> void:

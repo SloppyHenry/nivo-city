@@ -19,22 +19,11 @@ func test_only_bodies_on_the_ground_nearby_count() -> void:
 
 ## The ground below the car counts, not the one below the camera further up the hill.
 func test_a_car_on_a_hill_presses_the_grass() -> void:
-	if not ClassDB.class_exists(CityGround.NATIVE):
-		return
-	var field: RefCounted = ClassDB.instantiate(CityGround.NATIVE)
-	var size: Vector2 = ClassDB.class_call_static(CityGround.NATIVE, &"press_size")
-	var car := Node3D.new()
-	car.add_to_group(SnowTrails.CARS)
-	var tree := Engine.get_main_loop() as SceneTree
-	tree.root.add_child(car)
-	car.global_position = Vector3(10.0, 3.0, 5.0)
-	var press := GrassPress.new()
-	press.setup(ShaderMaterial.new(), size)
 	var hill := func(p: Vector2) -> float: return p.x * 0.3
-	press.update(GrassPress.UPDATE_S, field, tree, Vector2.ZERO, 26.0, hill)
-	var at := Vector2i(int(10.0 * size.x / size.y), int(5.0 * size.x / size.y))
-	assert_almost_eq(press._picture.get_pixelv(at).b, 1.0, 0.01, "Auto am Hang")
-	car.free()
+	var at := Transform3D(Basis.IDENTITY, Vector3(10.0, 3.0, 5.0))
+	assert_eq(GrassPress.row_on(at, GrassPress.CAR, hill).size(), 6, "Auto am Hang")
+	at.origin.y = 0.0
+	assert_true(GrassPress.row_on(at, GrassPress.CAR, hill).is_empty(), "Tunnel unter dem Hang")
 
 
 func test_the_map_shows_a_car_and_forgets_it() -> void:
