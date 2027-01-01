@@ -137,3 +137,23 @@ fn a_car_left_on_the_bed_stays_there() {
     assert!((p.origin()[1] + 4.0).abs() < 0.2, "{p:?}");
     assert_eq!(p.phase, Phase::Rest);
 }
+
+/// After the dive of the impact it comes up once and then lies calm: no hopping, also where the
+/// nose meets the bed of a quay only a few metres deep.
+#[test]
+fn comes_up_once_and_then_lies_calm() {
+    for speed in [3.0, 6.0, 13.0, 20.0] {
+        let mut p = over(3.1, speed);
+        let (mut high, mut low) = (-9.0f32, 9.0f32);
+        run(&mut p, 7.0, 3.1, -2.5, |p| {
+            let y = p.origin()[1];
+            if p.wet_time > 0.8 {
+                assert!(y < 0.3, "{speed} m/s: hops to {y}");
+            }
+            if (3.0..4.5).contains(&p.wet_time) {
+                (high, low) = (high.max(y), low.min(y));
+            }
+        });
+        assert!(high - low < 0.4, "{speed} m/s: bobs by {}", high - low);
+    }
+}

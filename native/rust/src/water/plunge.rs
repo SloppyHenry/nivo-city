@@ -21,11 +21,13 @@ const BED: f32 = 0.7;
 /// Pushed away from a wall the car fell down beside (m/s).
 const OFF_WALL: f32 = 1.6;
 /// Water: the hull floats with this share of its box, drag per metre (ahead, sideways, up) and
-/// the slow damping (1/s).
+/// the slow damping (1/s) the same ways: it dips in and comes up, but does not hop.
 const FILL: f32 = 0.8;
-const DRAG: [f32; 3] = [0.25, 0.6, 0.45];
-const DAMP_WATER: f32 = 0.5;
-const SPIN_WATER: f32 = 1.5;
+const DRAG: [f32; 3] = [0.25, 0.6, 1.0];
+const DAMP_WATER: [f32; 3] = [0.5, 0.5, 3.0];
+/// The soft bed takes the bounce out of a car.
+const DAMP_BED: f32 = 22.0;
+const SPIN_WATER: f32 = 2.6;
 /// Height of the floating box over the wheels' contact and its own height (m).
 const SILL: f32 = 0.2;
 const HULL: f32 = 1.0;
@@ -326,7 +328,8 @@ impl Plunge {
             return false;
         }
         let v = self.speed_at(r);
-        let up = (SPRING * deep.min(0.5) - DAMP * v[1]).clamp(0.0, 60.0);
+        let damp = if on_bed { DAMP_BED } else { DAMP };
+        let up = (SPRING * deep.min(0.5) - damp * v[1]).clamp(0.0, 60.0);
         let grip = match (on_bed, i < 4) {
             (true, _) => [BED, BED],
             (false, true) => [0.8, ROLL],
@@ -375,10 +378,11 @@ impl Plunge {
                 p.flow[0] * sn + p.flow[1] * cs,
             ];
             let order = [DRAG[1], DRAG[2], DRAG[0]];
+            let slow = [DAMP_WATER[1], DAMP_WATER[2], DAMP_WATER[0]];
             let mut f = [0.0; 3];
             for k in 0..3 {
                 let rel = v[k] - flow[k];
-                f[k] = -(order[k] * rel.abs() + DAMP_WATER) * rel * under * 0.25;
+                f[k] = -(order[k] * rel.abs() + slow[k]) * rel * under * 0.25;
             }
             f[1] += most * under * (1.0 - full * FULL);
             self.push(r, f, acc, spin);

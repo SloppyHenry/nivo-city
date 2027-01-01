@@ -15,6 +15,7 @@ var _cam := Camera3D.new()
 var _view: SubViewport
 var _edge := Vector2.ZERO
 var _yaw := 0.0
+var _looked := Vector3.INF
 
 
 func _initialize() -> void:
@@ -74,15 +75,23 @@ func _side(out: float, beside: float, up: float) -> void:
 	_cam.make_current()
 
 
+func _follow(at: Vector3) -> void:
+	var t := Vector3(at.x, maxf(at.y, -0.6), at.z)
+	_cam.look_at(_looked.lerp(t, 0.2) if _looked != Vector3.INF else t)
+	_looked = _looked.lerp(t, 0.2) if _looked != Vector3.INF else t
+
+
 func _car(film: String, play: bool) -> void:
 	var start := _ahead(-16.0)
 	var beside := start + Vector2(cos(_yaw), -sin(_yaw)) * 2.0
 	_modes.call("put", beside, _yaw, 1)
 	await _frames(20)
 	var drive: Node = _modes.get("_drive")
-	if drive.get("own") != null:
-		drive.get("own").free()
-		drive.set("own", null)
+	for old: String in ["own", "parked", "car"]:
+		if is_instance_valid(drive.get(old)):
+			drive.get(old).queue_free()
+		drive.set(old, null)
+	drive.set("driving_own", false)
 	drive.call("park_own", Color(0.1, 0.5, 0.5), start, _yaw)
 	await _frames(10)
 	_modes.call("_enter", 2)
@@ -94,7 +103,7 @@ func _car(film: String, play: bool) -> void:
 	_side(6.5, 9.0, 2.6)
 	if play:
 		(car.get("camera") as Camera3D).make_current()
-	car.get("physics").set("speed", 13.0)
+	car.get("physics").set("speed", 9.0)
 	Input.action_press("car_forward")
 	var water: Object = car.get("water")
 	var out := -1
@@ -116,6 +125,8 @@ func _car(film: String, play: bool) -> void:
 				(_modes.get("avatar").get("camera") as Camera3D).make_current()
 		elif i == 120:
 			print("STURZ FEHLER Auto faellt nicht: %s" % car.position)
+		if not play:
+			_follow(car.position)
 		await _picture(film, i)
 	Input.action_release("car_forward")
 
@@ -141,6 +152,7 @@ func _figure(film: String, header: bool) -> void:
 		if int(swim.get("posture")) != last:
 			last = int(swim.get("posture"))
 			print("STURZ %s bild=%d haltung=%d ort=%s" % [film, i, last, a.position])
+		_follow(a.position + Vector3.UP * 0.9)
 		if last > 1:
 			Input.action_release("avatar_run")
 			Input.action_release("move_forward")
