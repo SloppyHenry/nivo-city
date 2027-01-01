@@ -67,6 +67,8 @@ func _source(amount: int, life: float, size: float, area: Vector3) -> GPUParticl
 
 ## Follows the car of [param plunge]: bubbles while water runs in.
 func show_for(plunge: CarPlunge) -> void:
+	if not is_node_ready():
+		return
 	_full_for = _full_for + get_physics_process_delta_time() if plunge.flood >= 1.0 else 0.0
 	var on := plunge.flood > 0.02 and _full_for < AFTER
 	_rise.emitting = on and plunge.roof_under > -0.3
