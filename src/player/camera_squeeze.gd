@@ -9,9 +9,9 @@ const CRAMPED := 1.6
 const RISE := 1.2
 const LOOK_AHEAD := 0.8
 ## Still closer to the figure than this (m) after rising: look for room at the side.
-const NEED := 0.85
+const NEED := 1.2
 ## How far beside the figure (m) it tries to go.
-const SIDE := 0.8
+const SIDE := 1.0
 ## A side has to be this much (m) better than staying, or than the side already taken.
 const GAIN := 0.15
 const SWAP := 0.25

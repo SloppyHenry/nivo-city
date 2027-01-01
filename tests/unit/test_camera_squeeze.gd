@@ -44,6 +44,15 @@ func test_wall_and_low_ceiling_go_beside_the_shoulder() -> void:
 		cam.free()
 
 
+## A wall behind in a room with a high ceiling: not down onto the top of the head.
+func test_wall_in_a_high_room_goes_beside_the_shoulder() -> void:
+	var box := AABB(Vector3(-3.0, 0.0, -0.35), Vector3(6.0, 4.0, 4.0))
+	var cam := _camera(_inside(box), 120)
+	assert_true(absf(cam.position.x) > 0.6, "beside, at %s" % cam.position)
+	assert_false(cam.crowds_figure(PIVOT), "figure clear")
+	cam.free()
+
+
 ## In a corner it takes the side without the second wall (the right one is -x here).
 func test_a_corner_takes_the_free_side() -> void:
 	var box := AABB(Vector3(-0.35, 0.0, -0.35), Vector3(4.0, 1.7, 4.0))

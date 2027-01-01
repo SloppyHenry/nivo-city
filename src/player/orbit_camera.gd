@@ -115,7 +115,8 @@ func set_first_person(on: bool) -> void:
 
 ## Whether the camera is so close to the figure around [param pivot] that it fills the picture.
 func crowds_figure(pivot: Vector3) -> bool:
-	var least := CROWDED_RIDING if riding else CROWDED
+	# Risen behind a wall it looks down onto the head: see through it from further off.
+	var least := CROWDED_RIDING if riding or _squeeze.weight > 0.25 else CROWDED
 	return not first_person and position.distance_to(pivot) < least
 
 
