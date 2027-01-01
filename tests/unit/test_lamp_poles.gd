@@ -6,6 +6,11 @@ const SPACING := CityLife.BATCH_CELL
 const CLOSE_M := 60.0
 
 
+## [StreetLamps] switch the light in the shaders on; the next tests start without it.
+func after_each() -> void:
+	StreetLight.use(false, Engine.get_main_loop() as SceneTree)
+
+
 func test_poles_at_the_edge_of_a_quarter_are_drawn() -> void:
 	var before := Settings.data.graphics.view_distance
 	for stage: int in ViewRanges.NEAR_END.size():
