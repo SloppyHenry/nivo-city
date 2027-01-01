@@ -96,10 +96,13 @@ func door_distance(site: int, pos: Vector3) -> float:
 
 func _keep_or_release(i: int, pos: Vector3, now_s: float) -> void:
 	var s := _sites[i]
-	if bool(s.get("instanz", false)):
+	if s.get("instanz", false):
 		return
 	var inside := (s["room"] as InteriorRoom).follow(pos)
 	_set_inside(s, inside)
+	var level := InteriorStairwell.level(s["room"], pos) if inside and _ride.is_empty() else -1
+	if level >= 0:
+		_want(i, level, false)
 	if inside or _index.held(i) or _index.distance(i, pos) <= RELEASE_DIST:
 		s["fern_seit"] = 0.0
 	elif float(s["fern_seit"]) == 0.0:
@@ -125,8 +128,7 @@ func _release_farthest(pos: Vector3, keep: PackedInt32Array) -> bool:
 	return far >= 0
 
 
-## If the figure is inside the building, its city shell is off and the room shows
-## the shell of the current floor only (clear windows). Nothing changes from outside.
+## While the figure is inside, the city shell is off and the room shows its own (clear windows).
 func _set_inside(s: Dictionary, inside: bool) -> void:
 	if bool(s.get("drin", false)) == inside:
 		return
@@ -137,7 +139,7 @@ func _set_inside(s: Dictionary, inside: bool) -> void:
 
 
 func _show_city_shell(s: Dictionary, on: bool) -> void:
-	if s["shell"] is Node3D or s["shell"] is InteriorCityShell:
+	if s["shell"] != null:
 		s["shell"].call("set_visible" if s["shell"] is Node3D else "set_shown", on)
 
 
@@ -283,14 +285,12 @@ func _release(site: int) -> void:
 
 ## First door of [site] in world coordinates (floor).
 func door_world(site: int) -> Vector3:
-	var local: Vector3 = _first_door(_sites[site]).get("pos", Vector3.ZERO)
-	return (_sites[site]["xf"] as Transform3D) * local
+	return site_transform(site) * (_first_door(_sites[site]).get("pos", Vector3.ZERO) as Vector3)
 
 
 ## Direction of the first door of [site] outward (world).
 func door_outward(site: int) -> Vector3:
-	var door := _first_door(_sites[site])
-	var dir: Vector3 = door.get("richtung", Vector3.BACK)
+	var dir: Vector3 = _first_door(_sites[site]).get("richtung", Vector3.BACK)
 	return ((_sites[site]["xf"] as Transform3D).basis * dir).normalized()
 
 
