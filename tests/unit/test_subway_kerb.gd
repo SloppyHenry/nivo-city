@@ -47,7 +47,10 @@ func _check_map(dir: String) -> void:
 		return
 	var plan := StreetPlanData.load_file(MapSource.LEGACY_PLAN, GroundHeight.new())
 	var net := MobilNet.of(StreetGraph.build(plan), [], plan)
-	var points := GroundOpenings.sample_points()
+	var posts := PackedVector2Array([Vector2.ZERO])
+	var points := TaxiView.with_stairs(posts)
+	assert_true(points.size() > 1, "%s has stairs" % dir)
+	assert_eq(posts.size(), 1, "the posts of the citizens stay as they are")
 	net.set_kerb_blocked(points)
 	var cars := net.parked_cars(0.0, OwnCarRules.PARK_SEED, 100.0)
 	assert_true(cars.size() > 0, "%s has parked cars" % dir)

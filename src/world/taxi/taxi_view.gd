@@ -43,10 +43,17 @@ func _process(delta: float) -> void:
 	if posts.is_empty() and _wait > 0.0:
 		return
 	set_process(false)
-	posts.append_array(GroundOpenings.sample_points())
+	var points := with_stairs(posts)
 	for s: Variant in stands:
 		if s is Dictionary:
-			_add_taxis(s, posts)
+			_add_taxis(s, points)
+
+
+## [param posts] and the subway stairs. A copy: the posts belong to the citizens.
+static func with_stairs(posts: PackedVector2Array) -> PackedVector2Array:
+	var out := posts.duplicate()
+	out.append_array(GroundOpenings.sample_points())
+	return out
 
 
 ## Shift along the kerb (m) for the row [param slots] that keeps clear of [param posts]:
