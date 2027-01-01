@@ -42,7 +42,7 @@ func start(_args: PackedStringArray = []) -> void:
 ## Both kinds of light with the same street: the city stands still meanwhile.
 func _shoot(sky: String) -> void:
 	# The world only follows a new camera while it runs.
-	_look(_views()["eigen"])
+	_look(_spots()["eigen"])
 	await _wait(2.0)
 	await _no_flash()
 	get_tree().paused = true
@@ -55,8 +55,8 @@ func _shoot(sky: String) -> void:
 		CarLight.use(on, get_tree())
 		_old_blue(not on)
 		await _wait(1.0)
-		for view: String in _views():
-			await _picture(_views()[view], "%s_%s_%s" % [view, sky, "neu" if on else "jetzt"])
+		for view: String in _spots():
+			await _picture(_spots()[view], "%s_%s_%s" % [view, sky, "neu" if on else "jetzt"])
 	CarLight.use(false, get_tree())
 	get_tree().paused = false
 
@@ -128,7 +128,7 @@ func _old_blue(on: bool) -> void:
 	lamp.visible = on
 
 
-func _views() -> Dictionary:
+func _spots() -> Dictionary:
 	var xf := _stage.global_transform
 	return {
 		"eigen": [xf * Vector3(0.0, 2.6, -6.5), xf * Vector3(0.0, 0.6, 6.0)],

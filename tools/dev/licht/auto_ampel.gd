@@ -55,7 +55,7 @@ func _put_cars() -> void:
 func _shoot(sky: String) -> void:
 	var between := _stage.global_transform * Vector3(0.45, 0.0, -GAP * 0.5 - 3.3)
 	_modes.put(Vector2(between.x, between.z), _stage.global_rotation.y + PI * 0.5, 1)
-	_look(_views()["seite"])
+	_look(_spots()["seite"])
 	await _wait(4.0)
 	await _no_flash()
 	print("GEHWEG: Figur %s, gewollt %s" % [_modes.avatar.global_position, between])
@@ -67,14 +67,14 @@ func _shoot(sky: String) -> void:
 		CarLight.use(look != "jetzt", get_tree())
 		RoadRelief.use(look == "neu_fahrbahn")
 		await _wait(1.0)
-		for view: String in _views():
-			await _picture(_views()[view], "%s_%s_%s" % [view, sky, look])
+		for view: String in _spots():
+			await _picture(_spots()[view], "%s_%s_%s" % [view, sky, look])
 	CarLight.use(false, get_tree())
 	RoadRelief.use(false)
 	get_tree().paused = false
 
 
-func _views() -> Dictionary:
+func _spots() -> Dictionary:
 	var xf := _stage.global_transform
 	return {
 		"seite": [xf * Vector3(8.5, 1.9, -8.5), xf * Vector3(0.0, 0.7, -8.0)],

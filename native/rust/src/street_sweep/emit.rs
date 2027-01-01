@@ -111,13 +111,37 @@ fn rows(st: &[Station], profile: &[Knot]) -> Vec<Row> {
         }
     };
     let mut out: Vec<Row> = (0..last).map(|k| row(k, &|_| 0.0, &|_| 0.0)).collect();
-    let mut inner = row(last, &|s| s.w - ramp(s.w), &|_| 0.0);
-    inner.layer = profile[last - 1].layer;
-    out.push(inner);
-    out.push(row(last, &|s| s.w, &|s| {
+    let rim = row(last, &|s| s.w, &|s| {
         s.fall * (s.w / RAMP_WALK).clamp(0.0, 1.0)
-    }));
+    });
+    out.push(brink(st, profile, &out[last - 1], &rim));
+    out.push(rim);
     out
+}
+
+/// The line where the strip starts to go down. It lies on the ribs from the curb `top` to the
+/// `rim`, so the sidewalk covers the same ground with and without the strip, at folds too.
+fn brink(st: &[Station], profile: &[Knot], top: &Row, rim: &Row) -> Row {
+    let (first, end) = (profile[profile.len() - 2], profile[profile.len() - 1]);
+    let mut pts = Vec::with_capacity(st.len());
+    for (i, s) in st.iter().enumerate() {
+        let wide = (end.d - first.d) * s.s + s.w;
+        let t = if wide > 1e-9 {
+            1.0 - (ramp(s.w) / wide).min(1.0)
+        } else {
+            1.0
+        };
+        let (a, b) = (top.pts[i], rim.pts[i]);
+        pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+    let mut ys: Vec<f64> = st.iter().map(|s| s.y + end.lift * s.s).collect();
+    level_folds(&pts, &mut ys);
+    Row {
+        pts,
+        ys,
+        layer: first.layer,
+        face: false,
+    }
 }
 
 /// Sweeps `profile` along `st` (open chain). Knots with equal `d` give vertical faces

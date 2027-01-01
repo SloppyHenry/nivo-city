@@ -27,18 +27,19 @@ func test_a_row_arrives_in_the_texture() -> void:
 	source.free()
 
 
-func test_switching_hides_the_patches_and_gives_them_back() -> void:
+func test_patches_show_only_while_it_is_off() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var patch := Node3D.new()
-	tree.root.add_child(patch)
 	CarLight.replaces(patch)
 	assert_true(patch.visible, "off by default")
 	CarLight.use(true, tree)
-	assert_false(patch.visible)
+	CarLight.replaces(patch)
+	assert_false(patch.visible, "built while it is on")
 	var mat := StandardMaterial3D.new()
 	StreetLight.put_on(mat, Color.WHITE)
 	assert_true(mat.next_pass != null, "curbs take the light of the cars too")
 	CarLight.use(false, tree)
+	CarLight.replaces(patch)
 	assert_true(patch.visible and mat.next_pass == null)
 	patch.free()
 
@@ -50,6 +51,5 @@ func test_a_car_without_light_is_dark() -> void:
 	assert_eq(car.lights.source.signs, CarLightSource.LEFT)
 	car.lights.set_braking(true)
 	assert_true(car.lights.source.braking)
-	car.lights.visible = false
-	assert_false(car.lights.source.is_visible_in_tree(), "parked = dark")
+	assert_true(car.lights.is_ancestor_of(car.lights.source), "parked = dark")
 	car.free()

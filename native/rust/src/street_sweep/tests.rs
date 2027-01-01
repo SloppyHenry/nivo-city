@@ -118,3 +118,40 @@ fn people_in_the_middle_of_a_narrow_sidewalk_stay_level() {
     sweep(&[narrow(0.0), narrow(10.0)], &profile(), &mut out);
     assert_eq!(heights(&out, 4.3 + 1.35 * 0.6), (0.12, 0.12));
 }
+
+/// Ground covered by the sidewalk (m²), counted twice where triangles overlap.
+fn covered(out: &Layers) -> f64 {
+    let area = |t: &[[f64; 3]; 3]| {
+        let (a, b, c) = (t[0], t[1], t[2]);
+        0.5 * ((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])).abs()
+    };
+    out.tris[2].iter().map(area).sum()
+}
+
+#[test]
+fn the_strip_covers_no_ground_twice_at_a_fold() {
+    // Sharp inner corner (60°) where the outer line folds; straight ribs from curb to rim.
+    let (sin, cos) = (60.0_f64.to_radians().sin(), 60.0_f64.to_radians().cos());
+    let chain = [
+        st(-12.0, 0.0, 0.0, 1.0),
+        st(-1.0, 0.0, 0.0, 1.0),
+        st(-cos, sin, -sin, -cos),
+        st(-12.0 * cos, 12.0 * sin, -sin, -cos),
+    ];
+    let mut out = Layers::default();
+    sweep(&chain, &profile(), &mut out);
+    let quads: f64 = covered(&out);
+    let mut hull = 0.0;
+    let (a, b) = (
+        offset::offset(&chain, &[0.3; 4]),
+        offset::offset(&chain, &[3.3; 4]),
+    );
+    for i in 0..3 {
+        let q = [a[i], a[i + 1], b[i + 1], b[i]];
+        let twice: f64 = (0..4)
+            .map(|k| q[k][0] * q[(k + 1) % 4][1] - q[(k + 1) % 4][0] * q[k][1])
+            .sum();
+        hull += 0.5 * twice.abs();
+    }
+    assert!((quads - hull).abs() < 1e-6, "{quads} {hull}");
+}
