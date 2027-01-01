@@ -35,8 +35,19 @@ func test_station_is_street_furniture_facing_the_road() -> void:
 
 
 func test_no_charging_station_as_mere_decoration() -> void:
-	for table: Dictionary in StreetFurniturePlanner.density_props().values():
-		assert_false(table.has(MobilView.PROP))
+	var road := StreetPlanData.Poly.new()
+	road.cls = StreetPlanData.CLASS_NAMES["MAIN"]
+	road.points.assign([Vector3(-900.0, 0.0, 0.0), Vector3(900.0, 0.0, 0.0)])
+	var plan := StreetPlanData.new()
+	plan.half_extent = 1000.0
+	plan.roads.append(road)
+	var none: Array[Vector3] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var got := GraphFurniturePlanner.plan(StreetGraph.build(plan), none, rng)
+	assert_true(got.size() > 50, "street furniture: %d" % got.size())
+	for spec: StreetFurniturePlanner.FurnitureSpec in got:
+		assert_ne(spec.prop, MobilView.PROP)
 
 
 func test_nearest_station_in_reach() -> void:
