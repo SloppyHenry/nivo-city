@@ -1,11 +1,12 @@
 """Ground patterns as two layered images: colour with the height in alpha, and relief.
 Asphalt with patches has a mask of its patches and cracks in alpha instead.
 
-    uv run --with pillow --with numpy python tools/dev/bilder/ground_atlas.py <folder with boden_*.webp/png>
+    uv run --with pillow --with numpy python tools/dev/bilder/ground_atlas.py <folders with boden_*.webp/png>
 
 Writes assets/textures/ground/ground_patterns.png and ground_normals.png, one 256 px layer below
 the other (imported as 2d_array_texture, layer = kind * 2 + variant), and prints the mean colour
-of every kind for `TerrainGround.MEANS`.
+of every kind for `TerrainGround.MEANS`. The covers of the asphalt go the same way into
+road_covers.png and road_covers_normals.png, with their outline in alpha.
 """
 
 import pathlib
@@ -14,9 +15,16 @@ import sys
 import numpy as np
 from PIL import Image
 
-KINDS = ["wiese", "erde", "kies", "sand", "fels_steil", "asphalt", "asphalt_flicken"]
+# New kinds go to the end: the shaders know the layers of the others by number.
+KINDS = [
+    "wiese", "erde2", "kies", "sand", "fels_steil", "asphalt", "asphalt_flicken",
+    "waldboden", "pfad", "uferschlamm",
+]
+COVERS = ["schachtdeckel", "gullydeckel", "riss", "flicken"]
 # Size in blocks and mask value of the two patches in asphalt_flicken.
 PATCHES = [((31, 20), 64), ((15, 27), 192)]
+# Contrast of a kind against its mean colour, where the original is too busy on a large area.
+CALM = {"waldboden": 0.5}
 OUT = pathlib.Path("assets/textures/ground")
 
 
@@ -50,8 +58,23 @@ def patch_mask(colour: np.ndarray, height: np.ndarray) -> np.ndarray:
     return out.repeat(2, 0).repeat(2, 1)
 
 
-def layer(folder: pathlib.Path, kind: str, variant: str) -> tuple[np.ndarray, np.ndarray]:
-    stem = folder / f"boden_{kind}_{variant}"
+def linear_of(colour: np.ndarray) -> np.ndarray:
+    part = colour / 255.0
+    return np.where(part <= 0.04045, part / 12.92, ((part + 0.055) / 1.055) ** 2.4)
+
+
+def calmed(colour: np.ndarray, contrast: float) -> np.ndarray:
+    """Less contrast at the same mean (in linear light)."""
+    linear = linear_of(colour)
+    mean = linear.reshape(-1, 3).mean(0)
+    linear = mean + (linear - mean) * contrast
+    part = np.where(linear <= 0.0031308, linear * 12.92, 1.055 * linear ** (1 / 2.4) - 0.055)
+    return np.round(part * 255.0).clip(0, 255).astype(np.uint8)
+
+
+def layer(folders: list[pathlib.Path], kind: str, variant: str) -> tuple[np.ndarray, np.ndarray]:
+    name = f"boden_{kind}_{variant}"
+    stem = next(f / name for f in folders if (f / f"{name}_albedo.webp").exists())
     colour = np.asarray(Image.open(f"{stem}_albedo.webp").convert("RGB"))
     normal = np.asarray(Image.open(f"{stem}_normal.png").convert("RGB"))
     height = np.asarray(Image.open(f"{stem}_hoehe.png").convert("L"))
@@ -65,18 +88,29 @@ def layer(folder: pathlib.Path, kind: str, variant: str) -> tuple[np.ndarray, np
                 np.roll(a, shift, 1 - axis) for a in (colour, normal, height, smooth)
             )
         height = patch_mask(colour, height)
+    if kind in CALM:
+        colour = calmed(colour, CALM[kind])
     return np.dstack([colour, height]), normal
 
 
+def cover(folders: list[pathlib.Path], kind: str, variant: str) -> tuple[np.ndarray, np.ndarray]:
+    name = f"boden_{kind}_{variant}"
+    stem = next(f / name for f in folders if (f / f"{name}_albedo.webp").exists())
+    colour = np.asarray(Image.open(f"{stem}_albedo.webp").convert("RGBA"))
+    return colour, np.asarray(Image.open(f"{stem}_normal.png").convert("RGB"))
+
+
 def main() -> None:
-    folder = pathlib.Path(sys.argv[1])
-    layers = [layer(folder, k, v) for k in KINDS for v in "ab"]
+    folders = [pathlib.Path(a) for a in sys.argv[1:]]
+    layers = [layer(folders, k, v) for k in KINDS for v in "ab"]
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.vstack([a for a, _ in layers])).save(OUT / "ground_patterns.png")
     Image.fromarray(np.vstack([n for _, n in layers])).save(OUT / "ground_normals.png")
+    covers = [cover(folders, k, v) for k in COVERS for v in "ab"]
+    Image.fromarray(np.vstack([c for c, _ in covers])).save(OUT / "road_covers.png")
+    Image.fromarray(np.vstack([n for _, n in covers])).save(OUT / "road_covers_normals.png")
     for i, kind in enumerate(KINDS):
-        both = np.vstack([layers[i * 2][0], layers[i * 2 + 1][0]])[..., :3] / 255.0
-        linear = np.where(both <= 0.04045, both / 12.92, ((both + 0.055) / 1.055) ** 2.4)
+        linear = linear_of(np.vstack([layers[i * 2][0], layers[i * 2 + 1][0]])[..., :3])
         print(kind, np.round(linear.reshape(-1, 3).mean(0), 4).tolist())
 
 

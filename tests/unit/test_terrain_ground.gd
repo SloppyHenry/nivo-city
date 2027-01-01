@@ -21,8 +21,8 @@ func _road(a: Vector3, b: Vector3) -> StreetPlanData:
 
 
 func test_one_layer_per_kind_and_variant() -> void:
-	assert_eq(TerrainGround.PATTERNS.get_layers(), 14)
-	assert_eq(TerrainGround.NORMALS.get_layers(), 14)
+	assert_eq(TerrainGround.PATTERNS.get_layers(), 20)
+	assert_eq(TerrainGround.NORMALS.get_layers(), 20)
 	assert_eq(TerrainGround.MEANS.size(), TerrainGround.TINTS.size())
 
 
@@ -46,6 +46,29 @@ func test_near_image_knows_streets_and_water() -> void:
 	assert_true(img.get_pixel(3, 10).r < 0.1, "street")
 	assert_almost_eq(img.get_pixel(10, 10).r, 0.5, 0.02)
 	assert_true(img.get_pixel(18, 10).r > 0.9, "water")
+
+
+func test_city_rivers_have_a_shore_but_no_canal() -> void:
+	if not WaterQuery.available():
+		return
+	WaterQuery.reset()
+	var f := _field()
+	WaterQuery.use_field(f)
+	assert_true(TerrainGround.city_water(f).is_empty(), "no city water")
+	WaterQuery.use_city({"rivers": [{"points": [[-100, -400], [-100, 400]], "width": 40}]}, 10.0)
+	f.waters.harbours.add(
+		PackedVector2Array([Vector2(60, -90), Vector2(90, -90), Vector2(90, 90), Vector2(60, 90)]),
+		3.0
+	)
+	f.waters.version += 1
+	var wet := TerrainGround.city_water(f)
+	var river := f.cell_of(-100.0, 0.0)
+	var canal := f.cell_of(75.0, 0.0)
+	assert_eq(wet[f.idx(river.x, river.y)], 1, "river")
+	assert_eq(wet[f.idx(canal.x, canal.y)], 0, "canal with quays")
+	var img := TerrainGround.near_image(f, null, wet)
+	assert_true(img.get_pixel(river.x / 2, river.y / 2).r > 0.9)
+	WaterQuery.reset()
 
 
 func test_published_map_reaches_materials_made_before_and_after() -> void:

@@ -29,6 +29,8 @@ static func fill(have: Dictionary) -> void:
 	rng.seed = StreetBuilder.SEED
 	if not have.has("Asphalt"):
 		have["Asphalt"] = RoadTextures.wet_asphalt(rng)
+	if not have.has(StreetCovers.LABEL):
+		have[StreetCovers.LABEL] = StreetCovers.material()
 	if not have.has("Gehweg"):
 		have["Gehweg"] = RoadTextures.wet_slabs()
 	if not have.has("Pflaster"):
@@ -36,9 +38,9 @@ static func fill(have: Dictionary) -> void:
 	if not have.has("Kantstein"):
 		have["Kantstein"] = RoadTextures.wet_curb()
 	if not have.has("Schotterweg"):
-		have["Schotterweg"] = PathTextures.material(PathTextures.gravel(rng))
+		have["Schotterweg"] = PathTextures.gravel()
 	if not have.has("Waldweg"):
-		have["Waldweg"] = PathTextures.material(PathTextures.forest(rng))
+		have["Waldweg"] = PathTextures.forest()
 	for label: String in FLAT:
 		if not have.has(label):
 			have[label] = _flat(FLAT[label])

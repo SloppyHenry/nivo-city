@@ -6,6 +6,9 @@ extends RefCounted
 ## the extras `lichthoehe_m` / `ausleger_m` (median: both sides).
 ## Pure: loads the GLBs once and caches mesh + offsets.
 
+## Edge length of the far rod (m), and how much thinner than the shaft it stays at least (m).
+const ROD_WIDTH := 0.2
+const ROD_INSET := 0.02
 ## GLB per lamp type, same index as LampLayout.Kind.
 const GLB_PATHS: Array[String] = [
 	"res://assets/models/strasse/strassenlaterne.glb",
@@ -157,3 +160,21 @@ static func _shaft(inst: Node3D, skip: PackedStringArray) -> Rect2:
 					out = Rect2(q, Vector2.ZERO) if first else out.expand(q)
 					first = false
 	return out
+
+
+## Plain rod for the distance, where only one or two pixels of a pole are visible: inside the
+## GLB shaft ([method pole_foot]), which does not stand at the lamp origin; so rod and pole never
+## show as two poles where near and far stage overlap.
+static func far_rod(kind: int) -> Mesh:
+	var top := pole_top(kind)
+	var foot := pole_foot(kind)
+	var width := minf(ROD_WIDTH, minf(foot.size.x, foot.size.y) - ROD_INSET)
+	var box := BoxMesh.new()
+	box.size = Vector3(width, top, width)
+	var st := SurfaceTool.new()
+	var center := foot.get_center()
+	st.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(center.x, top * 0.5, center.y)))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = NeonPalette.METAL_DARK
+	st.set_material(mat)
+	return st.commit()
