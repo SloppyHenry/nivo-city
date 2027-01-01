@@ -3,6 +3,7 @@ extends Node3D
 ## Air leaving a sinking car: bubbles rising from it and foam where they reach the surface.
 
 const AMOUNT := 26
+const FOAM := 80
 ## The last bubbles come this long (s) after the cabin is full.
 const AFTER := 6.0
 
@@ -20,21 +21,10 @@ static func attach(car: Node3D) -> CarBubbles:
 
 
 func _ready() -> void:
-	_rise = _source(AMOUNT, 1.6, 0.09, Vector3(0.7, 0.3, 1.4))
+	_rise = _source(AMOUNT, 1.6, 0.06, Vector3(0.7, 0.3, 1.4))
 	_rise.process_material.set(&"gravity", Vector3(0.0, 1.4, 0.0))
-	_foam = _source(AMOUNT, 1.1, 0.15, Vector3(1.0, 0.02, 1.7))
+	_foam = _source(FOAM, 1.1, 0.075, Vector3(1.1, 0.02, 1.9))
 	_foam.process_material.set(&"gravity", Vector3.ZERO)
-
-
-static func _mesh(size: float) -> Mesh:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE * size
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(NeonPalette.WATER_SPARK.lerp(NeonPalette.MOON, 0.5), 0.5)
-	box.material = mat
-	return box
 
 
 func _source(amount: int, life: float, size: float, area: Vector3) -> GPUParticles3D:
@@ -58,7 +48,7 @@ func _source(amount: int, life: float, size: float, area: Vector3) -> GPUParticl
 	p.amount = amount
 	p.lifetime = life
 	p.process_material = m
-	p.draw_pass_1 = _mesh(size)
+	p.draw_pass_1 = WaterImpact.drop(size)
 	p.emitting = false
 	p.visibility_aabb = AABB(Vector3(-3, -2, -4), Vector3(6, 6, 8))
 	add_child(p)

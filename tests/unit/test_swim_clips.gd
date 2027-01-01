@@ -76,7 +76,7 @@ func test_strokes_follow_the_speed_softly() -> void:
 	assert_eq(m.clip, SwimClips.SPRINT, "schnell: sportlich")
 	_run(m, P.SWIM, 1.7, 0.5)
 	assert_eq(m.clip, SwimClips.SPRINT, "knapp darunter kein Wechsel")
-	_run(m, P.SWIM, 1.2, 0.35)
+	_run(m, P.SWIM, 1.2, 0.2)
 	assert_eq(m.clip, SwimClips.CRAWL, "zurück über ruhiges Kraulen")
 	_run(m, P.SWIM, 1.2, 0.5)
 	assert_eq(m.clip, SwimClips.BREAST, "wieder Brust")

@@ -98,13 +98,13 @@ static func _source(amount: int, life: float, size: float, spread: float) -> GPU
 	p.explosiveness = 0.9
 	p.emitting = false
 	p.process_material = m
-	p.draw_pass_1 = _drop(size)
+	p.draw_pass_1 = drop(size)
 	p.visibility_aabb = AABB(Vector3(-8, -3, -8), Vector3(16, 12, 16))
 	return p
 
 
 ## Cube drop in the colour of the other splashes ([WaterSplash]).
-static func _drop(size: float) -> BoxMesh:
+static func drop(size: float) -> BoxMesh:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * size
 	var mat := StandardMaterial3D.new()

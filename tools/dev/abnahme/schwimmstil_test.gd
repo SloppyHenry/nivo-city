@@ -54,10 +54,13 @@ func _run() -> void:
 	var v: PackedStringArray = str(_args.get("ort", "0,-515,90")).split(",")
 	var at := Vector2(float(v[0]), float(v[1]))
 	_modes.call("put", at, deg_to_rad(float(v[2])), 1)
+	# The own car comes along and would sink right here.
+	var car: Variant = _modes.get("_drive").get("car")
+	if car != null:
+		car.call("place", at + Vector2(0.0, 300.0), 0.0)
 	await _frames(120)
 	if _args.has("stil"):
 		await _swim(deg_to_rad(float(v[2])))
-		_modes.call("put", at, deg_to_rad(float(v[2])), 1)
 	if _args.has("brandung"):
 		await _surf()
 	if _args.has("messen"):
