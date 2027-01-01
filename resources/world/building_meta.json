@@ -4368,6 +4368,34 @@
 			"entrances": [],
 			"schrift": true
 		},
+		"bahnmoebel/bahnsteiganzeige": {
+			"aabb": [
+				-0.800000011920929,
+				-1.149999976158142,
+				-0.15000000596046448,
+				1.600000023841858,
+				1.149999976158142,
+				0.30000001192092896
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
+		"bahnmoebel/bahnsteiguhr": {
+			"aabb": [
+				-0.3364981412887573,
+				-1.1489981412887573,
+				-0.09957107156515121,
+				0.6479963064193726,
+				1.1489981412887573,
+				0.19914214313030243
+			],
+			"foot": [],
+			"anchor": null,
+			"entrances": [],
+			"schrift": false
+		},
 		"baustelle/abrissbagger": {
 			"aabb": [
 				-1.75,
