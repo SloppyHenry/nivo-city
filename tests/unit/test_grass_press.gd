@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 
 func _row(at: Vector3) -> PackedFloat32Array:
 	var where := Transform3D(Basis(Vector3.UP, PI * 0.5), at)
-	return GrassPress.row(where, GrassPress.CAR, Vector3.ZERO, 26.0)
+	return GrassPress.row(where, GrassPress.CAR, 0.0)
 
 
 func test_only_bodies_on_the_ground_nearby_count() -> void:
@@ -13,7 +13,17 @@ func test_only_bodies_on_the_ground_nearby_count() -> void:
 	assert_almost_eq(car[2], 1.0, 0.001, "fährt nach +x")
 	assert_almost_eq(car[5], GrassPress.CAR.y, 0.001, "halbe Länge")
 	assert_true(_row(Vector3(4.0, 6.0, 5.0)).is_empty(), "auf der Brücke")
-	assert_true(_row(Vector3(90.0, 0.0, 5.0)).is_empty(), "weit weg")
+	var where := Transform3D(Basis.IDENTITY, Vector3(90.0, 0.0, 5.0))
+	assert_true(GrassPress.row(where, GrassPress.CAR, NAN).is_empty(), "kein Boden")
+
+
+## The ground below the car counts, not the one below the camera further up the hill.
+func test_a_car_on_a_hill_presses_the_grass() -> void:
+	var hill := func(p: Vector2) -> float: return p.x * 0.3
+	var at := Transform3D(Basis.IDENTITY, Vector3(10.0, 3.0, 5.0))
+	assert_eq(GrassPress.row_on(at, GrassPress.CAR, hill).size(), 6, "Auto am Hang")
+	at.origin.y = 0.0
+	assert_true(GrassPress.row_on(at, GrassPress.CAR, hill).is_empty(), "Tunnel unter dem Hang")
 
 
 func test_the_map_shows_a_car_and_forgets_it() -> void:

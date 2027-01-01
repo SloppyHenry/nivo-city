@@ -32,8 +32,8 @@ uniform sampler2DArray tiles_big : filter_linear_mipmap_anisotropic, repeat_enab
 uniform int tiles_small_count = 26;
 // How deep the joints of each layer look from nearby (m).
 uniform float tile_depth[28];
-uniform float tile_small_m = 2.0;
-uniform float tile_big_m = 8.0;
+// Edge of one picture of each layer on the wall (m).
+uniform float tile_size[28];
 // Mean of all tiles (linear): dividing by it keeps the colour of the wall.
 uniform float tile_mean = 0.604;
 uniform float tile_relief = 1.7;
@@ -91,7 +91,7 @@ void fragment() {
 		int kind = int((face == 0 ? UV.y : UV.x) + 0.5) - 1;
 		if (kind >= 0) {
 			bool big = kind >= tiles_small_count;
-			float size = big ? tile_big_m : tile_small_m;
+			float size = tile_size[kind];
 			vec2 at = (along(v_model, face) + (big ? v_shift : vec2(0.0))) / size;
 			vec2 lx = along(px, face) / size;
 			vec2 ly = along(py, face) / size;

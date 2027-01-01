@@ -42,10 +42,10 @@ func test_every_room_has_its_light_equally_bright_on_all_storeys() -> void:
 	assert_true(lights[-1].has(InteriorLights.FILL))
 	for l: Dictionary in lights:
 		var got := 0.0
-		var gives := InteriorLights._shining_in(lights, l[InteriorLights.ROOM])
+		var gives := LightBalance.shining_in(lights, l[InteriorLights.ROOM])
 		for i: int in gives:
 			got += gives[i]
-		assert_almost_eq(got, InteriorLights.EVEN, 0.1, "own light and that from next door")
+		assert_almost_eq(got, LightBalance.EVEN, 0.1, "own light and that from next door")
 		assert_almost_eq(l["weite"], lights[0]["weite"], 0.001)
 	assert_eq(InteriorLights.most(lights), 28, "no more lit than before")
 

@@ -3,115 +3,143 @@
  "layers": [
   {
    "name": "ziegel",
-   "depth": 0.03
+   "depth": 0.03,
+   "size": 2.0
   },
   {
    "name": "klinker",
-   "depth": 0.03
+   "depth": 0.03,
+   "size": 2.0
   },
   {
    "name": "putz_glatt",
-   "depth": 0.0
+   "depth": 0.0,
+   "size": 2.0
   },
   {
    "name": "rauputz",
-   "depth": 0.0
+   "depth": 0.0,
+   "size": 2.0
   },
   {
    "name": "sandsteinquader",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "tuffstein",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "bruchstein",
-   "depth": 0.05
+   "depth": 0.035,
+   "size": 1.2
   },
   {
    "name": "basalt",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "sichtbeton",
-   "depth": 0.0
+   "depth": 0.0,
+   "size": 2.0
   },
   {
    "name": "betonplatten",
-   "depth": 0.02
+   "depth": 0.02,
+   "size": 2.0
   },
   {
    "name": "metallpaneel",
-   "depth": 0.02
+   "depth": 0.02,
+   "size": 2.0
   },
   {
    "name": "trapezblech",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "wellblech_rost",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "holzverschalung",
-   "depth": 0.025
+   "depth": 0.025,
+   "size": 2.0
   },
   {
    "name": "holzschindeln",
-   "depth": 0.03
+   "depth": 0.03,
+   "size": 2.0
   },
   {
    "name": "granitsockel",
-   "depth": 0.03
+   "depth": 0.03,
+   "size": 2.0
   },
   {
    "name": "natursteinsockel",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "hofpflaster",
-   "depth": 0.02
+   "depth": 0.02,
+   "size": 2.0
   },
   {
    "name": "gehwegplatten",
-   "depth": 0.015
+   "depth": 0.015,
+   "size": 2.0
   },
   {
    "name": "biberschwanz",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "dachpfannen",
-   "depth": 0.05
+   "depth": 0.05,
+   "size": 2.0
   },
   {
    "name": "schiefer",
-   "depth": 0.025
+   "depth": 0.025,
+   "size": 2.0
   },
   {
    "name": "stehfalz",
-   "depth": 0.04
+   "depth": 0.04,
+   "size": 2.0
   },
   {
    "name": "kupfer",
-   "depth": 0.02
+   "depth": 0.02,
+   "size": 2.0
   },
   {
    "name": "kies",
-   "depth": 0.0
+   "depth": 0.0,
+   "size": 2.0
   },
   {
    "name": "bitumen",
-   "depth": 0.0
+   "depth": 0.0,
+   "size": 2.0
   },
   {
    "name": "ziegel_alt",
-   "depth": 0.03
+   "depth": 0.03,
+   "size": 8.0
   },
   {
    "name": "putz_alt",
-   "depth": 0.0
+   "depth": 0.0,
+   "size": 8.0
   }
  ]
 }

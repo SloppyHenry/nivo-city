@@ -46,6 +46,7 @@ const BARK_SIZE_LIMITS := Vector2(0.77, 0.94)
 const BARK_PITCH := Vector2(1.12, 0.9)
 
 ## Profile of the person walking the dog.
+var _feet := FootSnap.new()
 var profile: CitizenProfile
 ## Body with head, ears, tail and collar.
 var body: MeshInstance3D
@@ -140,7 +141,7 @@ func advance(
 		var goal_pos: Vector2 = DogMotion.goal(owner_pos, owner_heading)
 		pos = DogMotion.step(pos, goal_pos, owner_pos, owner_speed, delta)
 	var moved: float = before.distance_to(pos)
-	position = Vector3(pos.x, ground_y, pos.y)
+	position = Vector3(pos.x, _feet.height(pos.x, pos.y, ground_y), pos.y)
 	if moved > MOVING_MIN:
 		yaw_target = atan2(pos.x - before.x, pos.y - before.y)
 	rotation.y = lerp_angle(rotation.y, yaw_target, minf(1.0, TURN_SPEED * delta))

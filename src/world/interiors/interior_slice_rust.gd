@@ -28,9 +28,9 @@ static func below(arrays: Array, top: float) -> Array:
 	return ClassDB.class_call_static(NATIVE, &"below", arrays, top)
 
 
-## [param arrays] without the triangles whose middle lies in [param box]; unchanged without
-## the native library.
-static func clear(arrays: Array, box: AABB) -> Array:
+## [param arrays] without the triangles whose middle lies in [param box], except on the ground
+## [param spare] (xz); unchanged without the native library.
+static func clear(arrays: Array, box: AABB, spare := Rect2()) -> Array:
 	if not _available:
 		return arrays
-	return ClassDB.class_call_static(NATIVE, &"clear", arrays, box.position, box.end)
+	return ClassDB.class_call_static(NATIVE, &"clear", arrays, box.position, box.end, spare)

@@ -2,7 +2,8 @@ class_name ActionPrompt
 extends Control
 ## The one thing to do right here, as a larger key cap with a verb below the screen centre
 ## ("[F] Einsteigen"). Fades and slides in, glows softly in the violet of the menus and flashes on press.
-## [member source] answers whether the action is possible now.
+## [member source] answers whether the action is possible now. Of several prompts for the same key
+## only one shows: the one whose node gets the key first.
 
 const SIZE := 10
 const RISE := 6.0
@@ -15,6 +16,8 @@ const BELOW_CENTRE := 42.0
 const ROW_STEP := 26.0
 
 static var _active: Array[ActionPrompt] = []
+## All prompts in the tree.
+static var _asking: Array[ActionPrompt] = []
 
 ## Returns true while the action is possible.
 var source: Callable
@@ -29,6 +32,8 @@ var action := &"enter_car"
 var _box: StyleBoxFlat
 var _key: Label
 var _verb_label: Label
+## Whether the action is possible, as of the last frame.
+var _wants := false
 var _shown := 0.0
 var _stack_y := 0.0
 var _time := 0.0
@@ -54,6 +59,42 @@ func showing() -> bool:
 
 func _exit_tree() -> void:
 	_active.erase(self)
+	_asking.erase(self)
+
+
+func _enter_tree() -> void:
+	if not _asking.has(self):
+		_asking.append(self)
+
+
+## Does another prompt for the same key go first? Godot hands unhandled input to the last node
+## of the tree first, so the node behind the prompt decides.
+func outranked() -> bool:
+	return _asking.any(func(p: ActionPrompt) -> bool: return p.keys == keys and p._before(self))
+
+
+func _before(other: ActionPrompt) -> bool:
+	if self == other or not _wants:
+		return false
+	var mine := _asker()
+	var its := other._asker()
+	return _place(mine) > _place(its)
+
+
+## Indices from the root down to [param node]; larger means later in the tree.
+static func _place(node: Node) -> Array[int]:
+	var out: Array[int] = []
+	while node != null:
+		out.push_front(node.get_index(true))
+		node = node.get_parent()
+	return out
+
+
+## The node whose method answers for this prompt; the prompt itself if it is none.
+func _asker() -> Node:
+	var from := text_source if text_source.is_valid() else source
+	var node := from.get_object() as Node if from.is_valid() else null
+	return node if node != null else self
 
 
 func _ready() -> void:
@@ -81,6 +122,10 @@ func _process(delta: float) -> void:
 			_verb_label.text = dynamic
 	else:
 		want = source.is_valid() and bool(source.call())
+	_wants = want
+	if outranked():  # at once: two prompts for one key must not cross-fade either
+		want = false
+		_shown = 0.0
 	_shown = move_toward(_shown, 1.0 if want else 0.0, delta / FADE)
 	var slot := _slot(want or _shown > 0.01)
 	var target_y := float(slot) * ROW_STEP

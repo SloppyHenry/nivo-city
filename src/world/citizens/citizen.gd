@@ -32,6 +32,7 @@ var sidewalk_y: float = 0.18
 var native_spawner: CitizenSpawner = null
 ## Current height of the person above the ground.
 var _ground_y: float = 0.0
+var _feet := FootSnap.new()
 
 
 ## Builds brain and body and starts the person at [start_node].
@@ -96,7 +97,8 @@ func move_native(st: PackedFloat32Array, k: int) -> void:
 	brain.moving = st[k + 6] > 0.5
 	brain.native_crossing = st[k + 7] > 0.5
 	_ground_y = st[k + 2]
-	position = Vector3(st[k], _ground_y, st[k + 1])
+	var y := _ground_y if body == null else _feet.height(st[k], st[k + 1], _ground_y)
+	position = Vector3(st[k], y, st[k + 1])
 	rotation.y = st[k + 3]
 	if body != null:
 		visible = int(st[k + 18]) != CitizenBody.INSIDE
@@ -203,7 +205,7 @@ func mirror(delta: float, pos: Vector2, yaw: float, flags: int, base := 0.0) -> 
 	var moved := Vector2(position.x, position.z).distance_to(pos)
 	var ziel := 0.0 if flags & TrafficCodec.CROSSING != 0 else sidewalk_y
 	_ground_y = move_toward(_ground_y, ziel, LIFT_SPEED * delta)
-	position = Vector3(pos.x, base + _ground_y, pos.y)
+	position = Vector3(pos.x, _feet.height(pos.x, pos.y, base + _ground_y), pos.y)
 	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, TURN_SPEED * delta))
 	body.animate(delta, moved, moving)
 	var greet := CitizenBody.GREET_TIME * 0.5 if flags & TrafficCodec.GREET != 0 else 0.0
@@ -243,7 +245,9 @@ func hand_world() -> Vector3:
 
 ## Sets the node position from brain position and ground height.
 func _apply_position() -> void:
-	position = Vector3(brain.position.x, _ground_y, brain.position.y)
+	var at := brain.position
+	var y := _ground_y if body == null else _feet.height(at.x, at.y, _ground_y)
+	position = Vector3(at.x, y, at.y)
 
 
 ## On teardown, clean up the brain so no reference cycle is left behind.

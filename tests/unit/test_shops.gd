@@ -154,3 +154,21 @@ static func _site_of(map: ShopMap, kind: String) -> Dictionary:
 
 static func _stand_at(player: PlayerRecord, site: Dictionary) -> void:
 	player.move_to(Vector2(float(site["x"]), float(site["z"])), 0.0, player.mode, 0.0)
+
+
+func test_a_shop_sign_reads_right_from_both_sides() -> void:
+	var site := {"id": "a", "art": "discounter", "y": 0.0, "px": 3.0, "pz": 4.0}
+	site.merge({"ox": 0.0, "oz": 1.0, "breite": 1.2})
+	var sign := ShopWorld.shop_sign(site, "DISCOUNT")
+	var words := sign.find_children("*", "Label3D", true, false)
+	assert_eq(words.size(), 2, "zwei Seiten")
+	var facing := Vector3.ZERO
+	for w: Label3D in words:
+		assert_true(not w.double_sided, "von hinten keine Spiegelschrift")
+		assert_true(w.position.dot(w.basis.z) > ShopWorld.SIGN_DEPTH * 0.5, "vor dem Kasten")
+		facing += w.basis.z
+	assert_true(facing.is_zero_approx(), "Seiten zeigen voneinander weg")
+	var panel := sign.get_node("Kasten") as MeshInstance3D
+	var near := sign.position.z - (panel.mesh as BoxMesh).size.x * 0.5
+	assert_true(near > 4.0, "der Kasten steckt nicht in der Wand")
+	sign.free()

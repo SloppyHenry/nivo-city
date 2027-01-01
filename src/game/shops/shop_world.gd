@@ -41,6 +41,10 @@ const SIGN_SIDE := 0.5
 const SIGN_PIXEL := 0.009
 const SIGN_FONT := 32
 const SIGN_SEEN := 60.0
+## Panel between the two faces: depth, rim around the word, gap to the facade (m).
+const SIGN_DEPTH := 0.08
+const SIGN_RIM := Vector2(0.16, 0.04)
+const SIGN_WALL_GAP := 0.08
 ## Vending machine body, glowing front and its glow.
 const MACHINE := Vector3(0.9, 1.9, 0.7)
 const FRONT := Vector2(0.62, 1.05)
@@ -63,30 +67,56 @@ func build(map: ShopMap, kinds: Array) -> void:
 			add_child(shop_sign(site, str(signs[art])))
 
 
-## The neon sign of a shop.
-static func shop_sign(site: Dictionary, text: String) -> Label3D:
+## The blade sign of a shop: a thin panel with the word on both faces, each the right way round.
+static func shop_sign(site: Dictionary, text: String) -> Node3D:
 	var out := Vector3(float(site["ox"]), 0.0, float(site["oz"]))
 	var door := Vector3(float(site["px"]), float(site["y"]), float(site["pz"]))
+	var root := Node3D.new()
+	root.name = "Schild_" + str(site["id"]).validate_node_name()
+	var word := UiFonts.title().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SIGN_FONT)
+	var size := Vector3(word.x * SIGN_PIXEL, word.y * SIGN_PIXEL, SIGN_DEPTH)
+	size += Vector3(SIGN_RIM.x, SIGN_RIM.y, 0.0)
+	root.add_child(_panel(size))
+	var color: Color = SIGN_COLORS.get(str(site["art"]), NeonPalette.WINDOW_WARM)
+	for turn: float in [0.0, PI]:
+		root.add_child(_word(text, color, turn))
+	# On the doorstep side, away from a vending machine ([ShopMap]); long words stay clear of the wall.
+	var side := Vector3(-out.z, 0.0, out.x)
+	var width := float(site.get("breite", ShopMap.DEFAULT_WIDTH))
+	var far := maxf(SIGN_OUT, size.x * 0.5 + SIGN_WALL_GAP)
+	root.position = door + out * far + side * (width * 0.5 + SIGN_SIDE) + Vector3.UP * SIGN_UP
+	root.basis = Basis.looking_at(side, Vector3.UP)
+	return root
+
+
+static func _panel(size: Vector3) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = _mat(NeonPalette.SIGN_PANEL, 0.8)
+	var panel := MeshInstance3D.new()
+	panel.name = "Kasten"
+	panel.mesh = mesh
+	panel.visibility_range_end = SIGN_SEEN
+	panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return panel
+
+
+## [param text] on the face of the panel turned by [param turn]; unseen from behind.
+static func _word(text: String, color: Color, turn: float) -> Label3D:
 	var label := Label3D.new()
-	label.name = "Schild_" + str(site["id"]).validate_node_name()
 	label.text = text
 	label.font = UiFonts.title()
 	label.font_size = SIGN_FONT
 	label.pixel_size = SIGN_PIXEL
 	label.outline_size = 6
 	label.outline_modulate = Color(NeonPalette.SIGN_PANEL, 0.9)
-	label.modulate = SIGN_COLORS.get(str(site["art"]), NeonPalette.WINDOW_WARM)
+	label.modulate = color
 	label.shaded = false
-	label.double_sided = true
+	label.double_sided = false
 	# Hundreds of shops are open: only the signs near by are drawn.
 	label.visibility_range_end = SIGN_SEEN
-	# On the doorstep side, away from a vending machine ([ShopMap]).
-	var side := Vector3(-out.z, 0.0, out.x)
-	var width := float(site.get("breite", ShopMap.DEFAULT_WIDTH))
-	label.position = (
-		door + out * SIGN_OUT + side * (width * 0.5 + SIGN_SIDE) + Vector3.UP * SIGN_UP
-	)
-	label.basis = Basis.looking_at(side, Vector3.UP)
+	label.rotation.y = turn
+	label.position = label.basis.z * (SIGN_DEPTH * 0.5 + 0.01)
 	return label
 
 

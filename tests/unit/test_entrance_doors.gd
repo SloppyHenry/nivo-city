@@ -26,3 +26,21 @@ func test_opens_near_and_closes_again() -> void:
 		doors._process(0.1)
 	assert_true(mi.transform.origin.distance_to(base) < 0.001, "Tür geht nicht zu")
 	doors.free()
+
+
+## A house that is bought whole has no rooms behind its door: it must not open onto the street
+## behind the house.
+func test_door_without_rooms_behind_stays_shut() -> void:
+	# Any of them: more and more of these houses get rooms one walks into.
+	var shut := ""
+	for key: String in BuildingMeta.keys():
+		if HouseDoors.stays_shut(key) and not EntranceDoors.parts(key).is_empty():
+			shut = key
+			break
+	assert_true(not shut.is_empty(), "no house is bought whole any more")
+	assert_true(not HouseDoors.stays_shut("haeuser/stadthaus_laden"))
+	var city := Node3D.new()
+	BuildingBatch._add_leaves(city, "Tuer", shut, [Transform3D.IDENTITY])
+	assert_true(city.has_node("Tuer"), "leaf is there")
+	assert_true(not city.has_node(NodePath(DoorWatch.NODE_NAME)), "nobody wakes it")
+	city.free()
