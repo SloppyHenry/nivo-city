@@ -50,7 +50,7 @@ func test_once_clips_last_as_long_as_the_motion_waits() -> void:
 func test_surface_dive_and_back() -> void:
 	var m := SwimMotion.new()
 	_run(m, P.SWIM, 1.2, 0.5)
-	assert_eq(m.clip, SwimClips.CRAWL, "schwimmt")
+	assert_eq(m.clip, SwimClips.BREAST, "schwimmt")
 	_run(m, P.SWIM, 0.0, 0.5)
 	assert_eq(m.clip, SwimClips.TREAD, "tritt Wasser")
 	_run(m, P.DIVE, 1.0, 0.5)
@@ -60,7 +60,65 @@ func test_surface_dive_and_back() -> void:
 	_run(m, P.SWIM, 1.2, 0.5)
 	assert_eq(m.clip, SwimClips.UP, "taucht auf")
 	_run(m, P.SWIM, 1.2, 1.0)
-	assert_eq(m.clip, SwimClips.CRAWL, "schwimmt weiter")
+	assert_eq(m.clip, SwimClips.BREAST, "schwimmt weiter")
+	_run(m, P.DIVE, 1.0, 1.5)
+	_run(m, P.SWIM, 0.0, 0.1)
+	assert_eq(m.clip, SwimClips.TREAD, "taucht im Stand auf: nicht aus dem Wasser gehoben")
+
+
+func test_strokes_follow_the_speed_softly() -> void:
+	var m := SwimMotion.new()
+	_run(m, P.SWIM, 1.2, 0.5)
+	assert_eq(m.clip, SwimClips.BREAST, "normal: Brust")
+	_run(m, P.SWIM, 2.0, 0.3)
+	assert_eq(m.clip, SwimClips.CRAWL, "Übergang: ruhiges Kraulen")
+	_run(m, P.SWIM, 2.0, 0.6)
+	assert_eq(m.clip, SwimClips.SPRINT, "schnell: sportlich")
+	_run(m, P.SWIM, 1.7, 0.5)
+	assert_eq(m.clip, SwimClips.SPRINT, "knapp darunter kein Wechsel")
+	_run(m, P.SWIM, 1.2, 0.2)
+	assert_eq(m.clip, SwimClips.CRAWL, "zurück über ruhiges Kraulen")
+	_run(m, P.SWIM, 1.2, 0.5)
+	assert_eq(m.clip, SwimClips.BREAST, "wieder Brust")
+
+
+func test_fins_kick_and_hands_hit_the_water_in_time() -> void:
+	var a := Avatar.new()
+	var cfg := AvatarProfile.config(AvatarProfile.fallback("gast"))
+	a.apply(cfg)
+	var m := SwimMotion.new()
+	var hits := 0
+	for i: int in 120:
+		m.update(a.motion, P.SWIM, 1.15, 2.0, false, DT)
+		a.player.advance(DT)
+		hits += m.strokes.size()
+	assert_true(hits >= 2 and hits <= 5, "2 s Brust: %d Schläge" % hits)
+	cfg.accessories.append(DiveGear.FINS)
+	a.apply(cfg)
+	m.update(a.motion, P.SWIM, 1.15, 2.0, false, DT)
+	assert_eq(m.clip, SwimClips.FINS, "mit Flossen")
+	a.free()
+
+
+func test_body_floats_on_the_waves_and_comes_to_rest() -> void:
+	var body := Node3D.new()
+	var bob := SwimBob.new()
+	var low := INF
+	var high := -INF
+	for i: int in 300:
+		WaterChop.clock += DT
+		bob.show_on(body, Vector3(500, 0, 500), 0.4, WorldGround.Y_WATER, true, DT)
+		low = minf(low, body.position.y)
+		high = maxf(high, body.position.y)
+	assert_true(high - low > 0.02 and high - low < 0.3, "hebt und senkt: %.3f" % (high - low))
+	for i: int in 60:
+		bob.show_on(body, Vector3(500, 0, 500), 0.4, NAN, false, DT)
+	assert_eq(body.position.y, 0.0, "an Land ruhig")
+	assert_almost_eq(body.rotation.x, 0.0, 1e-6, "an Land gerade")
+	for i: int in 60:
+		bob.show_on(body, Vector3(500, 0, 500), 0.4, 3.0, false, DT)
+	assert_almost_eq(body.position.y, -TerrainMesh.SINK, 1e-4, "im Wasser der Karte tiefer")
+	body.free()
 
 
 func test_wading_only_in_deeper_water() -> void:

@@ -2,7 +2,8 @@ class_name WaterSplash
 extends Node3D
 ## Drops thrown up when something goes into the water or comes up again, and a few small ones
 ## at arm strokes: a small pool of one-shot particle bursts, never a lasting fountain. Fed by
-## [WaterQuery.bodies]; strokes are looked for every [constant LOOK_S] s.
+## [WaterQuery.bodies]; animals do not report strokes, theirs are guessed every
+## [constant LOOK_S] s.
 
 ## Bursts in the pool at the full and simple level.
 const POOL_FULL := 6
@@ -33,6 +34,7 @@ func _ready() -> void:
 	CityMirror.leave_out(self)
 	WaterQuery.bodies.entered.connect(_on_entered)
 	WaterQuery.bodies.dived.connect(_on_dived)
+	WaterQuery.bodies.stroked.connect(_on_stroked)
 
 
 static func _burst(amount: int) -> GPUParticles3D:
@@ -102,9 +104,14 @@ func _on_dived(body: Object, under: bool, pos: Vector3) -> void:
 	splash(Vector3(pos.x, _level_at(pos), pos.z), share * WaveSources.size_of(body), 0.6)
 
 
+func _on_stroked(_body: Object, pos: Vector3, strength: float) -> void:
+	pos.y = WaterQuery.surface_at(pos, pos.y)
+	splash(pos, 0.06 + 0.14 * strength, 0.25 + 0.2 * strength)
+
+
 static func _level_at(pos: Vector3) -> float:
 	var w := WaterQuery.at(pos)
-	return w.level if w.wet() else pos.y
+	return WaterQuery.surface_at(pos, w.level) if w.wet() else pos.y
 
 
 func _process(delta: float) -> void:
@@ -114,7 +121,7 @@ func _process(delta: float) -> void:
 	_look = LOOK_S
 	var seen := {}
 	for e: WaterOccupants.Entry in WaterQuery.bodies.entries():
-		if e.body is PlayerCar or e.under or e.immersion < STROKE_DEEP:
+		if WaveSources.is_car(e.body) or e.under or e.strokes or e.immersion < STROKE_DEEP:
 			continue
 		var v := Vector2(e.velocity.x, e.velocity.z).length()
 		if v < STROKE_SPEED:
@@ -126,7 +133,9 @@ func _process(delta: float) -> void:
 			t = WaveSources.stroke_period(v)
 			var side := Vector3(e.velocity.z, 0.0, -e.velocity.x).normalized() * 0.35
 			side *= 1.0 if randf() < 0.5 else -1.0
-			splash(Vector3(e.pos.x, e.level, e.pos.z) + side, 0.12, 0.35)
+			splash(
+				Vector3(e.pos.x, WaterQuery.surface_at(e.pos, e.level), e.pos.z) + side, 0.12, 0.35
+			)
 		_strokes[id] = t
 	for id: int in _strokes.keys():
 		if not seen.has(id):

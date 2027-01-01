@@ -100,7 +100,7 @@ func test_clips_with_scooter_and_lamp() -> void:
 	a.apply(a.config)
 	m = SwimMotion.new()
 	m.update(a.motion, P.SWIM, 1.2, 3.0, false, DT)
-	assert_eq(m.clip, SwimClips.CRAWL)
+	assert_eq(m.clip, SwimClips.BREAST)
 	for i: int in 90:
 		m.update(a.motion, P.DIVE, 1.0, 3.0, false, DT)
 	assert_eq(m.clip, SwimClips.LAMP_DIVE)

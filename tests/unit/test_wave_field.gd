@@ -115,11 +115,31 @@ func test_faster_bodies_push_harder_and_bow() -> void:
 	var fast: Array[Vector4] = []
 	src.moving(slow, _entry(Vector3(1, 0, 0)), WaveField.STEP)
 	src.moving(fast, _entry(Vector3(4, 0, 0)), WaveField.STEP)
-	assert_eq(slow.size(), 1, "langsam: nur ein Tropfen")
-	assert_eq(fast.size(), 2, "schnell: mit Bugwelle")
-	assert_true(fast[0].w > slow[0].w, "schneller drückt stärker")
+	assert_eq(slow.size(), 3, "Brust, Wellen links und rechts am Kopf")
+	assert_eq(fast.size(), 3, "schnell ebenso")
+	assert_true(fast[0].z < 0.25, "schmaler als ein Boot: %.2f" % fast[0].z)
+	var car := RefCounted.new()
+	car.set_meta(WaveSources.CAR_META, true)
+	var wide: Array[Vector4] = []
+	src.moving(wide, _entry(Vector3(4, 0, 0), 0.5, false, car), WaveField.STEP)
+	assert_true(wide[0].z > fast[0].z * 2.0, "ein Auto zieht breiter")
 	assert_true(fast[1].x > fast[0].x, "Bugwelle liegt vorn")
 	assert_true(fast[1].w < 0.0, "Bugwelle hebt das Wasser")
+
+
+func test_strokes_ring_where_the_hand_hits() -> void:
+	var src := WaveSources.new()
+	var g := WaveGrid.new()
+	g.place(Vector2.ZERO)
+	var body := Node.new()
+	WaterQuery.bodies.report(body, Vector3.ZERO, Vector3(0, 0, 1), 0.9, 0.0)
+	src.gather(WaveField.STEP, g)
+	WaterQuery.bodies.stroke(body, PI * 0.5, [Vector4(0.1, 0.2, 1.0, 1.0)] as Array[Vector4])
+	var hand := src.gather(WaveField.STEP, g)[0]
+	assert_true(Vector2(hand.x, hand.y).distance_to(Vector2(1.0, -0.2)) < 0.01, "Ort: %s" % hand)
+	assert_true(hand.z < 0.0 and hand.w > 0.04, "ein Stoß mit Schaum")
+	assert_true(WaterQuery.bodies.entries()[0].strokes, "keine geratenen Züge mehr")
+	body.free()
 
 
 func test_standing_only_fine_rings() -> void:

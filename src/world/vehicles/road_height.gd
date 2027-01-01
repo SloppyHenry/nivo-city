@@ -101,9 +101,12 @@ func ground_at(x: float, z: float) -> float:
 	var drawn := DrawnGround.height_at(x, z)
 	if not is_nan(drawn):
 		return drawn
-	if _editor != null:
-		return _editor.ground.height_at(x, z)
 	var beside := terrain()
+	# At quays and walls the land is level up to the edge: the coarse grid knows only a slope.
+	if beside is HeightField:
+		var field := beside as HeightField
+		if field.waters.works.touches(Rect2(x, z, 0.01, 0.01)):
+			return field.bed_height_at(x, z)
 	return 0.0 if beside == null else beside.height_at(x, z)
 
 

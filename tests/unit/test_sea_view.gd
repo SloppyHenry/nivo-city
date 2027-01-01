@@ -170,5 +170,7 @@ func test_the_sea_follows_the_brush() -> void:
 	view.refresh_all()
 	view.settle()
 	assert_true(sea.get_child_count() > 0, "Flächen da: %d" % sea.get_child_count())
+	assert_false(is_nan(DrawnGround.height_at(97.3, 120.0)), "gezeichneter Grund")
 	sea.free()
 	view.free()
+	assert_true(is_nan(DrawnGround.height_at(97.3, 120.0)), "geht mit der Ansicht")

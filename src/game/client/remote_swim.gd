@@ -6,6 +6,7 @@ extends RefCounted
 
 ## How quickly the shown height follows (1/s).
 const RATE := 8.0
+const RATE_FALL := 20.0
 
 ## Up to this speed (m/s) another swimmer may only be drifting with the flow.
 const DRIFT := 0.65
@@ -27,7 +28,8 @@ var _water := WaterSample.new()
 
 
 func report(p_posture: int, y: float) -> void:
-	_rising = p_posture >= AvatarSwim.Posture.WADE and y > reported_y + CLIMB_RISE
+	var wet := p_posture >= AvatarSwim.Posture.WADE and p_posture < AvatarSwim.Posture.FALL
+	_rising = wet and y > reported_y + CLIMB_RISE
 	posture = p_posture
 	reported_y = y
 
@@ -51,7 +53,8 @@ func height(at: Vector3, delta: float, road: RoadHeight) -> float:
 	if is_nan(_y) or delta <= 0.0 or absf(target - _y) > 4.0:
 		_y = target
 	else:
-		_y = lerpf(_y, target, 1.0 - exp(-RATE * delta))
+		var rate := RATE_FALL if shown >= AvatarSwim.Posture.FALL else RATE
+		_y = lerpf(_y, target, 1.0 - exp(-rate * delta))
 	return _y
 
 
@@ -66,6 +69,12 @@ func pose(figure: Node3D, body: Avatar, speed: float, delta: float) -> void:
 	var under := shown == AvatarSwim.Posture.DIVE and figure.position.y + 1.7 < w.level
 	var vel := Vector3(0.0, 0.0, speed).rotated(Vector3.UP, figure.rotation.y)
 	WaterQuery.bodies.report(figure, figure.position, vel, deep, w.level, under)
+	if body != null:
+		WaterQuery.bodies.stroke(figure, figure.rotation.y, _pose.strokes)
+		var floats := shown == AvatarSwim.Posture.SWIM and not _climbs()
+		var afloat := shown in [AvatarSwim.Posture.SWIM, AvatarSwim.Posture.DIVE] and not _climbs()
+		var level := w.level if afloat else NAN
+		_pose.bob.show_on(body, figure.position, figure.rotation.y, level, floats, delta)
 
 
 ## Pulling up an edge is not reported: the feet rise above the swimming height.

@@ -33,12 +33,30 @@ func _stand(key: String, player_id: String, spot: Dictionary, look: Dictionary) 
 		car = null
 	if not spot.has("x") or not spot.has("z"):
 		return
+	var at := Vector2(float(spot["x"]), float(spot["z"]))
+	var wet := CarPlunge.over(road, Vector3(at.x, float(spot.get("hoehe", -INF)), at.y))
+	if car != null and car.has_node(^"Treibt"):
+		if wet != null:
+			return  # drifting or on the bed already
+		_drop(key)
+		car = null
 	if car == null:
 		car = _build(key, player_id, look)
-	var at := Vector2(float(spot["x"]), float(spot["z"]))
 	var yaw := float(spot.get("yaw", 0.0))
 	TaxiLook.place(car, road, at, yaw, float(spot.get("hoehe", INF)))
 	car.set_meta(&"yaw", yaw)
+	if wet != null:
+		_sink(car, player_id, Vector3(at.x, wet.bed, at.y), yaw)
+
+
+## In deep water [param car] goes on drifting as its driver left it, or lies on the bed.
+func _sink(car: Node3D, player_id: String, bed: Vector3, yaw: float) -> void:
+	var p := CarAfloat.claim(player_id, Vector2(bed.x, bed.z))
+	if p != null:
+		CarAfloat.attach(car, p)
+		return
+	var size := CarPlunge.size_of(null, (car.get_meta(&"model") as PlayerCarModel).model)
+	CarAfloat.park(car, CarPlunge.sunk(road, size, bed, yaw), player_id)
 
 
 ## The build of [param player_id]'s car.
@@ -93,6 +111,8 @@ func points() -> Array[Vector2]:
 
 
 static func _boxes(car: Node3D) -> Array[Vector3]:
+	if car.has_node(^"Treibt"):  # one swims over it
+		return []
 	var at := Vector2(car.position.x, car.position.z)
 	return TakenCar.boxes(car.get_meta(&"look"), at, float(car.get_meta(&"yaw", 0.0)))
 
