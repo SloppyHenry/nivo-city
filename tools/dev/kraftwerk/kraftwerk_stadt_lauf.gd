@@ -210,6 +210,8 @@ func _drop(p: Vector2) -> void:
 func _run_to(goal: Vector2) -> bool:
 	var av := _modes.avatar
 	av.set_physics_process(false)
+	# Two steps per picture are faster than real time; the server would put the figure back.
+	(_host.server_core().online()[0] as PlayerRecord).budget = INF
 	var still := 0
 	var k := 0
 	var way := goal - Vector2(av.position.x, av.position.z)
