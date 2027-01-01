@@ -104,3 +104,24 @@ func test_surroundings_open_over_the_beds() -> void:
 	g.cut_for_map({})
 	assert_eq(int(g.tri_counts["GrundLoch"]), before, "ohne Kartengewässer wie vorher")
 	g.free()
+
+
+## Who walks or drives on a quay stands on its level land up to the very edge, not on the slope
+## the coarse grid makes of it; in front of the wall is deep water at once.
+func test_a_quay_carries_up_to_its_edge() -> void:
+	var f := HeightField.create(Rect2(0, 0, 320, 256))
+	for iz: int in f.rows:
+		for ix: int in f.cols:
+			var x := f.center_of(ix, iz).x
+			f.heights[f.idx(ix, iz)] = -2.0 if x < 100.0 else 1.5
+			f.water[f.idx(ix, iz)] = 1 if x < 92.0 else 0
+	var line := PackedVector2Array([Vector2(100, 40), Vector2(100, 200)])
+	f.waters.add_work(WorksBuild.wall(f, "kai", line, 2.0))
+	WaterQuery.use_field(f)
+	var road := RoadHeight.new()
+	road.use_surfaces({}, f)
+	for x: float in [100.3, 102.0, 105.0]:
+		assert_near(road.ground_at(x, 120.0), 1.9, 0.02, "Kai bei %.1f" % x)
+	for x: float in [99.7, 98.0]:
+		var s := WaterQuery.at(Vector3(x, 0.0, 120.0))
+		assert_true(s.wet() and s.depth > 1.25, "tief vor der Mauer bei %.1f" % x)
