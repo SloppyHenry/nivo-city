@@ -1,5 +1,7 @@
 // Light of the street lamps on things below them (LampLight): the light spot of a lamp is drawn on
 // the ground only, and the real lamp lights are weak. A grid holds the lamps around every place.
+#include "res://assets/shaders/street_light.gdshaderinc"
+
 global uniform sampler2D lamp_cells : filter_nearest, repeat_disable;
 // Corner of the grid (x, z), edge of a cell (m), cells per row (0 = no lamps).
 global uniform vec4 lamp_grid;
@@ -14,6 +16,9 @@ const float LAMP_BOUNCE = 0.25;
 
 // p and n in the world.
 vec3 lamp_light(vec3 p, vec3 n) {
+	if (street_light_grid.z > 0.5) {
+		return street_light(p, n, vec3(0.0, 1.0, 0.0), 1.0, 0.0).spread * SL_VEHICLE;
+	}
 	ivec2 cell = ivec2(floor((p.xz - lamp_grid.xy) / lamp_grid.z));
 	int width = int(lamp_grid.w);
 	if (width == 0 || cell.x < 0 || cell.y < 0 || cell.x >= width) {

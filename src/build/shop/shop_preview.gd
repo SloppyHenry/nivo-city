@@ -33,7 +33,7 @@ func _init() -> void:
 	_view.add_child(moon)
 	_view.add_child(_camera)
 	_view.add_child(_model)
-	_signs = ShopSigns.create(CityNeon._sign_material(), CityNeon._material(CityNeon.POOL_SHADER))
+	_signs = ShopSigns.create(NeonMotifs.material(), CityNeon._material(CityNeon.POOL_SHADER))
 	if _signs != null:
 		_view.add_child(_signs)
 

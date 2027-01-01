@@ -55,7 +55,7 @@ type Strip = (P, P, f32, f32);
 #[derive(Default)]
 pub struct Field {
     rings: Vec<(Ring, u8)>,
-    /// Outlines of the whole street network; inside them only blocks count.
+    /// Outlines of the whole street network; what no block covers inside them is mown.
     city: Vec<Ring>,
     /// Areas drawn by hand: true = green, false = bare. The last one wins.
     drawn: Vec<(Ring, bool)>,
@@ -200,7 +200,8 @@ impl Field {
             Some(LAWN) => Some(Grass::Lawn),
             Some(WILD) => Some(Grass::Meadow),
             Some(_) => None,
-            None if self.city.iter().any(|r| inside(&r.poly, p)) => None,
+            // Inside the outline, but in no block: unpaved land all the same.
+            None if self.city.iter().any(|r| inside(&r.poly, p)) => Some(Grass::Lawn),
             None => Some(Grass::Meadow),
         }
     }

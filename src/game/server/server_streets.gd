@@ -33,10 +33,10 @@ static func create(plan_path: String, terrain := true) -> ServerStreets:
 	if not out._decode(PlanCache.read(PlanCache.active_map(), key, KIND)):
 		out._build()
 		PlanCache.write(PlanCache.active_map(), key, out._encode(), KIND)
+	out.flat_graph.stops = out.plan.stops  # the cache does not keep them
 	out.graph = out.flat_graph
 	if out.is_lifted():
 		out.graph = GraphHeights.patched(out.flat_graph, out.plan)
-	out.graph.stops = out.plan.stops  # taxi stands; neither cache nor copy keeps them
 	return out
 
 

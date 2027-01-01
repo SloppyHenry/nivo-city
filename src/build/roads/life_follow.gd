@@ -12,6 +12,9 @@ const STEP_MS := 6.0
 ## Duration of the last renewal from its start to its end in ms.
 var last_ms := 0.0
 
+## Street trees; null = they stay as they are.
+var trees: StreetTreeFollow = null
+
 var _map: MapData
 var _life: CityLife
 var _editor: RoadEditor
@@ -148,7 +151,9 @@ func _start_traffic(stamp: int) -> void:
 	_t0 = Time.get_ticks_usec()
 	_for = stamp
 	_work = LifeRebuild.new(_life)
-	_work.traffic(_graph, _editor.plan)
+	_work.traffic(_graph, _editor.plan, _editor.ground)
+	if trees != null:
+		trees.add_to(_work.steps, _graph, _editor.plan, _editor.follow.field)
 
 
 func _start_places() -> void:
@@ -173,6 +178,8 @@ func _done() -> void:
 	if _for >= 0:
 		CityGroundView.renew(_life, _graph, _editor.plan, _map)
 		_edits = _for
+		if trees != null:  # people sit on the new benches, the new trees are solid
+			places_changed(trees.cells)
 	elif _cells_ms < _places_ms:  # no house changed since the work began
 		_cells = null
 	_work = null

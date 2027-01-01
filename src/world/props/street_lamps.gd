@@ -13,10 +13,6 @@ const POLE_DETAIL_END := 140.0
 ## Share of the usual quarter side for the GLB poles: all poles of a quarter show the stage of the
 ## nearest one, so smaller quarters leave fewer full poles around the player.
 const POLE_CELL := 0.5
-## Edge length of the far rod (m), at most the shaft minus [constant STICK_INSET].
-const POLE_STICK_WIDTH := 0.2
-## The far rod stays this much thinner than the shaft (m).
-const STICK_INSET := 0.02
 ## Glow shader for the lamp heads (instance color x energy).
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
 ## Additive shader for the light spot on the ground.
@@ -59,10 +55,27 @@ var _spacing: float = QuarterBatchNode.DEFAULT_SPACING
 func build_layout(
 	layout: LampLayout, spacing: float = QuarterBatchNode.DEFAULT_SPACING
 ) -> StreetLamps:
-	_spacing = spacing
 	for child: Node in get_children():
 		child.queue_free()
-	self.layout = layout
+	for job: Callable in jobs(layout, spacing):
+		job.call()
+	light_ground()
+	return self
+
+
+## The same as steps for an empty node in the tree, but for [method light_ground].
+func jobs(fresh: LampLayout, spacing: float) -> Array[Callable]:
+	_spacing = spacing
+	layout = fresh
+	return [
+		_add_poles,
+		func() -> void: add_child(_build_heads(layout)),
+		func() -> void: add_child(_build_cones(layout)),
+		_add_budget,
+	]
+
+
+func _add_poles() -> void:
 	var poles := _build_poles(layout)
 	add_child(poles)
 	# The light sits inside the housing: its own lamp must not shadow it (option `shadows` HIGH).
@@ -70,19 +83,23 @@ func build_layout(
 		batch.call(&"disable_shadows")
 	# A light layer of snow on the lamp heads and arms.
 	SnowCapCover.cover_multimesh(poles)
-	add_child(_build_heads(layout))
+
+
+## Light spots and light map of these lamps.
+func light_ground() -> void:
 	var places: Array[Transform3D] = []
 	for foot: Vector3 in layout.positions:
 		places.append(LampSpots.level(foot))
 	_ground = null
 	_show_ground(places)
-	add_child(_build_cones(layout))
+
+
+func _add_budget() -> void:
 	budget = LightBudget.new()
 	budget.name = "LightBudget"
 	add_child(budget)
 	var sources: Dictionary = _light_sources(layout)
 	budget.setup(sources.points, sources.colors, sources.heights)
-	return self
 
 
 ## Glow ShaderMaterial for the glass of the lamps; without blinking.
@@ -101,26 +118,6 @@ func _ground_material() -> ShaderMaterial:
 	mat.shader = GROUND_SHADER
 	mat.set_shader_parameter(&"opacity", GROUND_OPACITY)
 	return mat
-
-
-## Plain rod at pole height for the distance: the GLB pole has hundreds of triangles,
-## beyond [constant POLE_DETAIL_END] only one or two pixels of them are visible.
-## Far rod of lamp type [kind]: inside the GLB shaft ([method StreetLampAssets.pole_foot]),
-## which does not stand at the lamp origin; so rod and pole never show as two poles
-## where near and far stage overlap.
-static func _pole_stick(kind: int) -> Mesh:
-	var top := StreetLampAssets.pole_top(kind)
-	var foot := StreetLampAssets.pole_foot(kind)
-	var width := minf(POLE_STICK_WIDTH, minf(foot.size.x, foot.size.y) - STICK_INSET)
-	var box := BoxMesh.new()
-	box.size = Vector3(width, top, width)
-	var st := SurfaceTool.new()
-	var center := foot.get_center()
-	st.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(center.x, top * 0.5, center.y)))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.METAL_DARK
-	st.set_material(mat)
-	return st.commit()
 
 
 ## View end of poles and rods. The engine measures to the middle of a quarter of [param cells]
@@ -159,7 +156,7 @@ func _build_poles(layout: LampLayout) -> Node3D:
 		)
 		var near := parent.get_child(-1) as QuarterBatchNode
 		near.end_override = pole_end(_spacing * POLE_CELL, QuarterBatchNode.CELLS)
-		var stick := _pole_stick(kind)
+		var stick := StreetLampAssets.far_rod(kind)
 		parent.add_child(
 			FarBatchNode.build(
 				"PoleSticks%d" % kind,
@@ -219,7 +216,10 @@ func _show_ground(places: Array[Transform3D]) -> void:
 		_ground.queue_free()
 	_ground = _build_ground(places)
 	add_child(_ground)
+	StreetLight.follow_settings()
+	StreetLight.replaces(_ground)
 	LampLight.show(places, layout.colors)
+	StreetLight.set_lamps(places, layout.colors)
 
 
 ## Light spots on the ground: one instance per lamp, casts no shadow.
