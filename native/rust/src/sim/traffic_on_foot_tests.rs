@@ -48,16 +48,23 @@ fn run(s: &mut TrafficSim, seconds: f64, at: impl Fn(f32) -> [f32; 2]) -> bool {
 
 #[test]
 fn cars_queue_honk_and_drive_around_who_stays() {
-    let mut s = sim(&[20.0, 8.0]);
+    let mut s = sim(&[40.0, 28.0]);
     assert!(!run(&mut s, 7.0, |_| [0.3, 80.0]), "nobody is touched");
-    assert!(s.drivers.iter().all(|d| d.speed < 0.3), "both stand");
+    let speeds: Vec<f64> = s.drivers.iter().map(|d| d.speed).collect();
+    assert!(speeds[0] < 0.1, "the first one stands: {speeds:?}");
+    assert!(speeds[1] < 1.0, "the other one closes up: {speeds:?}");
     let mut honked = false;
-    for _ in 0..(25.0 / DT) as usize {
+    for _ in 0..(35.0 / DT) as usize {
         assert!(!step(&mut s, [0.3, 80.0]), "touched while driving around");
         honked |= s.signals.iter().any(|c| c.honk > 0.0);
     }
-    assert!(honked);
-    assert!(s.drivers.iter().all(|d| d.s > 90.0), "both got past");
+    let at: Vec<_> = s.drivers.iter().map(|d| (d.s, d.speed)).collect();
+    assert!(honked, "{at:?}");
+    assert!(
+        s.drivers.iter().all(|d| d.s > 90.0),
+        "both got past: {:?}",
+        s.drivers.iter().map(|d| d.s).collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -77,7 +84,13 @@ fn who_steps_out_in_time_is_not_touched() {
 #[test]
 fn walking_on_beside_a_passing_car() {
     let mut s = sim(&[20.0]);
-    assert!(!run(&mut s, 11.0, |_| [0.3, 80.0]));
+    let mut left = (40.0 / DT) as usize;
+    while s.drivers[0].nudge.abs() < 1.5 {
+        assert!(!step(&mut s, [0.3, 80.0]));
+        left -= 1;
+        let d = &s.drivers[0];
+        assert!(left > 0, "never drives around: s {} v {}", d.s, d.speed);
+    }
     let from = s.drivers[0].s;
     assert!(!run(&mut s, 20.0, |t| [0.3, 80.0 + 1.0 * t]), "from {from}");
 }

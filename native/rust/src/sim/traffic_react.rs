@@ -34,7 +34,7 @@ pub struct Signal {
 }
 
 /// An obstacle this close (m) ahead and a car this slow (m/s) means stuck behind it.
-const STUCK_GAP: f32 = (QUEUE_GAP + 2.0) as f32;
+pub const STUCK_GAP: f32 = (QUEUE_GAP + 2.0) as f32;
 const STUCK_SPEED: f64 = 0.5;
 /// Patience (s) before the first honk: from, plus up to by character.
 const PATIENCE: (f32, f32) = (2.0, 6.0);
@@ -75,13 +75,11 @@ fn oncoming(sim: &TrafficSim, i: usize, p: &PlayerCar) -> Option<f32> {
 pub fn step(sim: &mut TrafficSim, dt: f32, extra_gaps: &[f32]) {
     sim.signals.resize(sim.drivers.len(), Signal::default());
     sim.wrong_way = false;
-    let waits: Vec<bool> = (0..sim.drivers.len())
-        .map(|i| super::traffic_on_foot::waits(sim, i))
-        .collect();
     for i in 0..sim.drivers.len() {
         if sim.off_lane(i) {
             continue;
         }
+        let waits = super::traffic_on_foot::waits(sim, i);
         let threat = sim.player.and_then(|p| oncoming(sim, i, &p));
         let id = sim.drivers[i].id;
         let s = &mut sim.signals[i];
@@ -99,7 +97,7 @@ pub fn step(sim: &mut TrafficSim, dt: f32, extra_gaps: &[f32]) {
             }
             continue;
         }
-        let behind = waits[i] || extra_gaps.get(i).is_some_and(|&g| g < STUCK_GAP);
+        let behind = waits || extra_gaps.get(i).is_some_and(|&g| g < STUCK_GAP);
         let stuck = behind && d.speed < STUCK_SPEED;
         s.blocked = if stuck { s.blocked + dt } else { 0.0 };
         let wait = PATIENCE.0 + PATIENCE.1 * unit(id, 40);
