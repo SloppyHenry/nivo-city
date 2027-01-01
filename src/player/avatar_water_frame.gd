@@ -55,7 +55,8 @@ static func run(c: AvatarController, delta: float, dir: Vector2, moved: float) -
 		c.pose.update(c.body.motion, swim.posture, speed, w.depth, climbing, delta)
 		WaterQuery.bodies.stroke(c, c.rotation.y, c.pose.strokes)
 		var floats := swim.posture == AvatarSwim.Posture.SWIM and not climbing
-		c.pose.bob.show_on(c.body, c.position, c.rotation.y, floats, delta)
+		var level := w.level if swim.is_swimming() and not climbing else NAN
+		c.pose.bob.show_on(c.body, c.position, c.rotation.y, level, floats, delta)
 		if c.body.footsteps != null:
 			c.body.footsteps.process_mode = (
 				Node.PROCESS_MODE_DISABLED if swim.is_swimming() else Node.PROCESS_MODE_INHERIT

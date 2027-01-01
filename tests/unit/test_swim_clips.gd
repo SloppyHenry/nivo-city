@@ -109,14 +109,17 @@ func test_body_floats_on_the_waves_and_comes_to_rest() -> void:
 	var high := -INF
 	for i: int in 300:
 		WaterChop.clock += DT
-		bob.show_on(body, Vector3(500, 0, 500), 0.4, true, DT)
+		bob.show_on(body, Vector3(500, 0, 500), 0.4, WorldGround.Y_WATER, true, DT)
 		low = minf(low, body.position.y)
 		high = maxf(high, body.position.y)
 	assert_true(high - low > 0.02 and high - low < 0.3, "hebt und senkt: %.3f" % (high - low))
 	for i: int in 60:
-		bob.show_on(body, Vector3(500, 0, 500), 0.4, false, DT)
+		bob.show_on(body, Vector3(500, 0, 500), 0.4, NAN, false, DT)
 	assert_eq(body.position.y, 0.0, "an Land ruhig")
 	assert_almost_eq(body.rotation.x, 0.0, 1e-6, "an Land gerade")
+	for i: int in 60:
+		bob.show_on(body, Vector3(500, 0, 500), 0.4, 3.0, false, DT)
+	assert_almost_eq(body.position.y, -TerrainMesh.SINK, 1e-4, "im Wasser der Karte tiefer")
 	body.free()
 
 

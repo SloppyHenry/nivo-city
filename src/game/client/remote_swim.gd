@@ -72,7 +72,9 @@ func pose(figure: Node3D, body: Avatar, speed: float, delta: float) -> void:
 	if body != null:
 		WaterQuery.bodies.stroke(figure, figure.rotation.y, _pose.strokes)
 		var floats := shown == AvatarSwim.Posture.SWIM and not _climbs()
-		_pose.bob.show_on(body, figure.position, figure.rotation.y, floats, delta)
+		var afloat := shown in [AvatarSwim.Posture.SWIM, AvatarSwim.Posture.DIVE] and not _climbs()
+		var level := w.level if afloat else NAN
+		_pose.bob.show_on(body, figure.position, figure.rotation.y, level, floats, delta)
 
 
 ## Pulling up an edge is not reported: the feet rise above the swimming height.

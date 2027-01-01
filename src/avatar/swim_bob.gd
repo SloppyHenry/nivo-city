@@ -7,21 +7,30 @@ extends RefCounted
 const LIFT := 1.0
 const TILT := 1.3
 const RATE := 3.0
+## How quickly (m/s) it settles to where the surface is drawn.
+const SETTLE := 0.8
 
 var _share := 0.0
+var _drop := 0.0
 
 
-## Floats [param body] at [param at] (world) facing [param yaw] while [param swimming].
-func show_on(body: Node3D, at: Vector3, yaw: float, swimming: bool, delta: float) -> void:
-	if body == null or (not swimming and _share == 0.0):
+## Floats [param body] at [param at] (world) facing [param yaw] in water of [param level] (NAN:
+## not afloat), with the waves while [param swimming] at the surface.
+func show_on(
+	body: Node3D, at: Vector3, yaw: float, level: float, swimming: bool, delta: float
+) -> void:
+	var afloat := not is_nan(level)
+	if body == null or (not afloat and _share == 0.0 and _drop == 0.0):
 		return
+	var low := level - WaterQuery.surface_at(at, level) if afloat else 0.0
+	_drop = move_toward(_drop, low, SETTLE * delta)
 	_share = move_toward(_share, 1.0 if swimming and _open(at) else 0.0, RATE * delta)
 	var p := Vector2(at.x, at.z)
 	var wind := WaterChop.wind()
 	var texel := float(WaveField.FULL.y) / float(WaveField.FULL.x)
 	var slope := WaterChop.slope(p, wind, texel) * TILT * _share
 	var ahead := Vector2(sin(yaw), cos(yaw))
-	body.position.y = WaterChop.height(p, wind, texel) * LIFT * _share
+	body.position.y = WaterChop.height(p, wind, texel) * LIFT * _share - _drop
 	body.rotation.x = -atan(slope.dot(ahead))
 	body.rotation.z = atan(slope.dot(Vector2(ahead.y, -ahead.x)))
 
