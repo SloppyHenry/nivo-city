@@ -29,9 +29,7 @@ static func build(plan: StreetPlanData) -> Dictionary:
 	var out := {}
 	for cls: int in CLASSES:
 		out[cls] = {"surface": StreetMesher.Surface.new(), "glow": StreetMesher.Surface.new()}
-	for road: StreetPlanData.Poly in plan.roads:
-		if not CLASSES.has(road.cls) or road.points.size() < 2:
-			continue
+	for road: StreetPlanData.Poly in _paths(plan):
 		var half := StreetGraph.road_half(road.cls)
 		_band(out[road.cls]["surface"], road, half)
 		_glow(out[road.cls]["glow"], road.cls, road.points, half)
@@ -49,6 +47,22 @@ static func _band(surf: StreetMesher.Surface, road: StreetPlanData.Poly, half: f
 	for i: int in range(first, surf.verts.size(), 4):  # quads: low, high, high, low side
 		for k: int in 4:
 			surf.uvs[i + k] = Vector2(wide if k == 1 or k == 2 else -wide, 0.0)
+
+
+## The paths of [param plan] as drawn: below the streets they run into ([PathCrossings]).
+static func _paths(plan: StreetPlanData) -> Array[StreetPlanData.Poly]:
+	var out: Array[StreetPlanData.Poly] = []
+	var crossings: PathCrossings = null
+	for road: StreetPlanData.Poly in plan.roads:
+		if not CLASSES.has(road.cls) or road.points.size() < 2:
+			continue
+		if crossings == null:
+			crossings = PathCrossings.create(plan)
+		var path := StreetPlanData.Poly.new()
+		path.cls = road.cls
+		path.points = crossings.lowered(road.points, StreetGraph.road_half(road.cls))
+		out.append(path)
+	return out
 
 
 static func _glow(surf: StreetMesher.Surface, cls: int, pts: Array[Vector3], half: float) -> void:

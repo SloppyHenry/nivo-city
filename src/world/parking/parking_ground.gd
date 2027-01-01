@@ -40,6 +40,14 @@ static func lifted(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPla
 	return out
 
 
+## [param list] (houses) on the terrain of the map behind [param plan_path], for counters that
+## compare heights with those of players; the same list on a flat map.
+static func on_map(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPlacement]:
+	var map := MapSource.map_for(plan_path) if not list.is_empty() else null
+	var field := TerrainCodec.decode(map.terrain) if map != null else null
+	return list if field == null else all_lifted(list, field, true)
+
+
 ## Copies of [param list] on the terrain [param ground], each where the game puts it
 ## ([HouseCells]); [param houses] false: small stuff, which stands on its own spot.
 static func all_lifted(
@@ -61,5 +69,7 @@ static func _on(ground: GroundHeight, p: GlbPlacement, house := true) -> GlbPlac
 	out.transform = p.transform
 	var origin := Vector2(p.transform.origin.x, p.transform.origin.z)
 	var foot := p.footprint if house else PackedVector2Array()
-	out.transform.origin.y += of_building(p.group, ground, origin, foot)
+	# The game's own placements may stand there already ([HouseCells]).
+	var done := float(p.get_meta(&"ty", 0.0))
+	out.transform.origin.y += of_building(p.group, ground, origin, foot) - done
 	return out

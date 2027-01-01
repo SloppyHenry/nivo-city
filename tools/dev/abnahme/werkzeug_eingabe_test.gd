@@ -1,16 +1,18 @@
 extends SceneTree
 ## Every map editor tool with real input: choosing, placing, cancelling, undo, size and turn on
-## mouse and keyboard (part `bauen`), the one demolish tool for everything (`abriss`) and the
-## gamepad (`pad`). Without an argument all parts run; after each one everything is undone.
+## mouse and keyboard (part `bauen`), the one demolish tool for everything (`abriss`), the
+## gamepad (`pad`) and the power station with its canals and forest (`werk`). Without an
+## argument all parts run; after each one everything is undone.
 ## Pictures into .tmp/shots/werkzeug_*.png.
 ##   godot --path . --script tools/dev/start.gd -- \
-##     res://tools/dev/abnahme/werkzeug_eingabe_test.gd [bauen|abriss|pad …]
+##     res://tools/dev/abnahme/werkzeug_eingabe_test.gd [bauen|abriss|pad|werk …]
 ## Output "WERKZEUG ok|FEHLER <Name>", final line "WERKZEUG ERGEBNIS n/m". Untyped (--script).
 
 const PARTS := {
 	"bauen": "res://tools/dev/abnahme/werkzeug_bauen_part.gd",
 	"abriss": "res://tools/dev/abnahme/werkzeug_abriss_part.gd",
 	"pad": "res://tools/dev/abnahme/werkzeug_pad_part.gd",
+	"werk": "res://tools/dev/abnahme/werkzeug_werk_part.gd",
 }
 
 var bm: Node = null

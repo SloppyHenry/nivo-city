@@ -48,6 +48,40 @@ func test_forest_mushrooms_alternate_outside() -> void:
 		assert_true(absf(v.z) > 1.0, "Pilze stehen neben dem 2-m-Weg")
 
 
+## A path that climbs away from the street it runs into at an acute angle.
+func _uphill() -> StreetPlanData:
+	var plan := _plan(StreetGraph.Class.LANE, 60.0)
+	var path := StreetPlanData.Poly.new()
+	path.cls = StreetGraph.Class.FOREST
+	path.points = [Vector3(0.0, 0.0, 0.0), Vector3(30.0, 0.9, 10.0), Vector3(40.0, 0.9, 60.0)]
+	plan.roads.append(path)
+	return plan
+
+
+func test_path_stays_below_the_street_it_runs_into() -> void:
+	var out := PathMesher.build(_uphill())
+	var surf: StreetMesher.Surface = out[StreetGraph.Class.FOREST]["surface"]
+	var half := StreetGraph.road_half(StreetGraph.Class.LANE)
+	var on := 0
+	var top := 0.0
+	for v: Vector3 in surf.verts:
+		top = maxf(top, v.y)
+		if absf(v.z) <= half:
+			on += 1
+			assert_true(v.y < StreetMesher.Y_OFFSET - 0.01, "above the roadway: %s" % v)
+	assert_true(on > 4, "points on the roadway: %d" % on)
+	assert_almost_eq(top, 0.9 + PathMesher.LIFT, 1e-4, "beside the street at its own height")
+
+
+func test_path_over_or_far_from_streets_keeps_its_line() -> void:
+	var plan := _uphill()
+	var crossings := PathCrossings.create(plan)
+	var far: Array[Vector3] = [Vector3(0.0, 0.0, 20.0), Vector3(50.0, 3.0, 20.0)]
+	assert_eq(crossings.lowered(far, 1.0), far)
+	var bridge: Array[Vector3] = [Vector3(20.0, 5.0, -20.0), Vector3(20.0, 5.0, 20.0)]
+	assert_eq(crossings.lowered(bridge, 1.0), bridge)
+
+
 # --- path_textures -------------------------------------------------
 
 
