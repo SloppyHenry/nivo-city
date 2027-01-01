@@ -5,6 +5,8 @@ render_mode unshaded, blend_disabled;
 // The field moves in whole texels (`shift`), the current carries it along (`drift`, texels per
 // step). Mask texels that are not water reflect the waves (the neighbour takes the own height).
 
+#include "res://src/world/terrain/water/waves/water_chop.gdshaderinc"
+
 uniform sampler2D state : filter_linear, repeat_disable;
 uniform sampler2D mask : filter_linear, repeat_disable;
 // mask uv = field uv * zw + xy
@@ -28,8 +30,16 @@ uniform vec4 drops[24];
 uniform vec4 hulls[8];
 uniform int hull_count = 0;
 uniform int drop_count = 0;
+// The wind's waves (not in the state): field corner x, z, size in m, clock; wind, < 0 = none.
+uniform vec4 chop_area = vec4(0.0, 0.0, 32.0, 0.0);
+uniform float chop_wind = -1.0;
 
 const float EDGE_FADE = 0.06;
+// Share of the wind's waves a wall throws back (the field's damping makes them a little
+// higher), and what a wall takes off the speed of the water beside it: nothing builds up
+// between two quays (same numbers in tests/helpers/wave_reference.gd).
+const float THROWN = 0.8;
+const float SWALLOWED = 0.3;
 
 // 1 inside a hull, soft over about one texel at its side.
 float hull_in(vec2 uv, float px) {
@@ -64,8 +74,19 @@ vec4 at(vec2 uv) {
 // The neighbours below take `uv` in the NEW field (where mask and hulls are given) and read
 // the last state `back` further on, in the old field (shift and drift). Testing water at the
 // state's place instead made every wall shake while the field moved.
-float side(vec2 uv, vec2 back, float own) {
-	return wet(uv) ? at(uv + back).r : own;
+// A wall stops the wind's waves as well: what they would rise towards it the field takes off,
+// so they run back from it, bend around it and leave the water behind it calm.
+float wind_wave(vec2 uv) {
+	return chop_height(chop_area.xy + uv * chop_area.z, chop_area.w, chop_wind,
+		chop_speed(chop_area.z / texels));
+}
+
+float side(vec2 uv, vec2 back, float own, float wind_own, inout float wall) {
+	if (wet(uv)) {
+		return at(uv + back).r;
+	}
+	wall = 1.0;
+	return chop_wind < 0.0 ? own : own + (wind_own - wind_wave(uv)) * THROWN;
 }
 
 // Change since the last step at uv; a dry neighbour mirrors `own`.
@@ -103,10 +124,17 @@ void fragment() {
 	} else {
 		vec4 s = at(src);
 		float h = s.r;
-		float sum = side(UV + vec2(px.x, 0.0), back, h) + side(UV - vec2(px.x, 0.0), back, h)
-			+ side(UV + vec2(0.0, px.y), back, h) + side(UV - vec2(0.0, px.y), back, h);
+		float wind_h = chop_wind < 0.0 ? 0.0 : wind_wave(UV);
+		float wall = 0.0;
+		float sum = side(UV + vec2(px.x, 0.0), back, h, wind_h, wall)
+			+ side(UV - vec2(px.x, 0.0), back, h, wind_h, wall)
+			+ side(UV + vec2(0.0, px.y), back, h, wind_h, wall)
+			+ side(UV - vec2(0.0, px.y), back, h, wind_h, wall);
 		float next = 2.0 * h - s.g + speed * (sum - 4.0 * h)
 			- ripple_smooth * bilap_q(UV, back, px);
+		if (chop_wind >= 0.0) {
+			next -= SWALLOWED * wall * (h - s.g);
+		}
 		next *= damping * (1.0 - break_at.z * smoothstep(break_at.x, break_at.y, abs(h)));
 		float foam = s.b * foam_fade;
 		for (int i = 0; i < 24; i++) {
@@ -122,6 +150,13 @@ void fragment() {
 			next -= d.w * g * with_h;
 			// Only real splashes foam (bursts, not the steady push of a body).
 			foam = max(foam, clamp((abs(d.w) - 0.04) * 10.0, 0.0, 1.0) * g);
+		}
+		// A crest that meets a wall, a shore or a hull leaves foam (the mask is soft near them).
+		if (chop_wind >= 0.0) {
+			float near = 1.0 - smoothstep(0.7, 0.98, texture(mask, UV * mask_rect.zw + mask_rect.xy).r);
+			near = max(near, smoothstep(0.02, 0.5, hull_in(UV, px.x * 4.0)));
+			float crest = (next + wind_h) / chop_top(chop_wind);
+			foam = max(foam, near * smoothstep(0.2, 0.9, crest) * mix(0.6, 1.0, chop_wind));
 		}
 		// Waves fade out towards the edge of the field instead of bouncing off it.
 		vec2 e = min(UV, 1.0 - UV);

@@ -115,6 +115,9 @@ func test_flashing_is_allowed_by_default_and_survives_saving() -> void:
 
 func test_led_walls_show_all_layers_and_fade_slowly() -> void:
 	for picture: String in LedWall.PICTURES:
+		if picture.begins_with(LedWall.FILM):
+			assert_true(ResourceLoader.exists(LedWall.FILM_PATH % picture), picture)
+			continue
 		for layer: String in ["1_grund", "2_muster"]:
 			assert_true(ResourceLoader.exists(LedWall.PATH % [picture, layer]), picture)
 	for model: String in CLUBS:

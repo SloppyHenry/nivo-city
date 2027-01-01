@@ -11,11 +11,16 @@ static var version := 0
 static var _tiles := {}
 static var _first := Vector2.ZERO
 static var _edge := 1.0
+## Instance id of the terrain the tiles were drawn from; 0 = none.
+static var _source := 0
 
 
 ## Mesh points [param verts] of tile [param t] of [param f]; empty = no mesh. Tiles with quays,
 ## walls or basins are left out: there the mesh is dredged and other parts cover it.
 static func set_tile(f: HeightField, t: Vector2i, verts: PackedVector3Array) -> void:
+	if _source != f.get_instance_id():
+		_tiles.clear()  # never the hills of the map before
+		_source = f.get_instance_id()
 	_first = f.center_of(0, 0)
 	_edge = HeightField.TILE * f.cell
 	version += 1
@@ -28,7 +33,14 @@ static func set_tile(f: HeightField, t: Vector2i, verts: PackedVector3Array) -> 
 
 static func clear() -> void:
 	_tiles.clear()
+	_source = 0
 	version += 1
+
+
+## The view of [param f] is gone: its tiles go too, those of a newer map stay.
+static func release(f: HeightField) -> void:
+	if f != null and _source == f.get_instance_id():
+		clear()
 
 
 ## Height of the ground at (x, z), [constant TerrainMesh.SINK] above the drawn triangle like all

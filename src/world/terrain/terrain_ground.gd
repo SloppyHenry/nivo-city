@@ -183,14 +183,21 @@ static func _show_map(mat: ShaderMaterial) -> void:
 
 
 ## Detail of the shaders by light quality: 1 low, 2 medium, 3 from high on; 0 = mean colors.
+## Materials from [method follow] change their shader instead.
 static func _show_detail(mat: ShaderMaterial) -> void:
 	var quality: int = Settings.data.graphics.light_quality
 	var level := clampi(quality - SettingsOptions.Quality.LOW + 1, 1, 3)
+	if mat.has_meta(&"fine"):
+		mat.shader = mat.get_meta(&"fine" if level >= 3 else &"simple")
+		return
 	mat.set_shader_parameter(&"detail", 0 if mat.get_meta(&"plain", false) else level)
 
 
-## Sets and keeps "detail" of [param mat] (paths), which uses the same patterns.
-static func follow(mat: ShaderMaterial) -> void:
+## Gives [param mat] (paths) the shader [param fine] from high light quality on, below it
+## [param simple], now and whenever the graphics options change.
+static func follow(mat: ShaderMaterial, fine: Shader, simple: Shader) -> void:
+	mat.set_meta(&"fine", fine)
+	mat.set_meta(&"simple", simple)
 	_mats.append(weakref(mat))
 	_show_detail(mat)
 

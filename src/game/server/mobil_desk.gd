@@ -6,6 +6,7 @@ extends RefCounted
 ## [MobilNet]); called by [LifeDesk] and [ServerCore].
 
 const UNAVAILABLE_TEXT := "Auf diesem Server nicht verfügbar"
+const TAKEN_TEXT := "Hier lädt schon ein anderes Auto"
 ## Driven metres are booked once this many have come together (1 % of the battery).
 const FLUSH_M := 200.0
 ## The route is checked against the position at most this often (s).
@@ -13,6 +14,19 @@ const CHECK_SECONDS := 1.0
 ## Off the route, a new one is computed at most this often (s).
 const REROUTE_SECONDS := 3.0
 const MAX_NAME := 40
+
+
+## Station that charges the car of [param life], "" without a charge.
+static func charging_at(life: Dictionary) -> String:
+	var running: Variant = life.get("ladung")
+	return str(running.get("saeule", "")) if running is Dictionary else ""
+
+
+## Does the car of somebody else who is here charge at [param station]?
+static func taken(core: ServerCore, player: PlayerRecord, station: String) -> bool:
+	return core.online().any(
+		func(p: PlayerRecord) -> bool: return p != player and charging_at(p.leben) == station
+	)
 
 
 static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
@@ -31,6 +45,8 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 			var station := core.mobil.station(str(msg["saeule"]))
 			if station.is_empty():
 				return _refused(msg, "Diese Ladesäule gibt es nicht")
+			if taken(core, player, str(station["id"])):
+				return _refused(msg, TAKEN_TEXT)
 			var cash := player.wallet.cash
 			var result := LifeRules.start_charge(player.leben, station, cash, now)
 			return LifeDesk.take_result(core, msg, player, result)

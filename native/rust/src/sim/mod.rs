@@ -116,6 +116,7 @@ pub mod traffic_node_show;
 pub mod traffic_node_state;
 pub mod traffic_node_stations;
 pub mod traffic_node_taken;
+pub mod traffic_on_foot;
 pub mod traffic_people;
 pub mod traffic_react;
 pub mod traffic_services;

@@ -26,7 +26,13 @@ const GATES: Array[String] = [
 	"ruine/ruine_schutzbau",
 	"ruine/ruine_werkstor",
 	"ruine/ruine_zaun_gerade",
+	"weltwahrzeichen/lumenbluete",
 ]
+## Wide squares with something big in the middle: its radius (m). One outline has few pieces, so
+## over the whole square a bench would block metres around itself; here the middle and every
+## field of [constant FIELD] (m) around it are cut on their own.
+const SQUARES: Dictionary[String, float] = {"weltwahrzeichen/lumenbluete": 14.0}
+const FIELD := 8.0
 const BOOMS: PackedStringArray = ["_schranke_l", "_schranke_r", "_mitte", "_treppe"]
 ## Bridge pier foot ([BridgePierModel]).
 const PIER := "bruecke/fuss"
@@ -102,12 +108,34 @@ static func cut(key: String) -> PackedFloat32Array:
 	root.free()
 	var band := TRUNK if tree else BAND
 	var faces := mesh.get_faces()
-	var out: PackedFloat32Array = ClassDB.class_call_static(
-		NATIVE, &"outline", faces, band.x, band.y
-	)
+	var out := PackedFloat32Array()
+	for part: PackedVector3Array in _fields(faces, SQUARES.get(key, INF)):
+		var cut_out: PackedFloat32Array = ClassDB.class_call_static(
+			NATIVE, &"outline", part, band.x, band.y
+		)
+		if out.is_empty() or cut_out.is_empty():
+			out.append_array(cut_out)
+		else:
+			out[0] = maxf(out[0], cut_out[0])
+			out.append_array(cut_out.slice(1))
 	if YardModels.YARDS.has(key):
 		out.append_array(YardModels.furniture_outline(key))
 	return out
+
+
+## The triangles [param faces] within [param core] (m) of the middle, then those of every field.
+static func _fields(faces: PackedVector3Array, core: float) -> Array[PackedVector3Array]:
+	if core == INF:
+		return [faces]
+	var parts: Dictionary[Vector2i, PackedVector3Array] = {}
+	for i: int in range(0, faces.size(), 3):
+		var mid := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
+		var at := Vector2(mid.x, mid.z)
+		var field := Vector2i.MAX if at.length() < core else Vector2i((at / FIELD).floor())
+		if not parts.has(field):
+			parts[field] = PackedVector3Array()
+		parts[field].append_array(faces.slice(i, i + 3))
+	return parts.values()
 
 
 ## Writes [constant FILE] from all models; returns how many block.

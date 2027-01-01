@@ -91,3 +91,22 @@ fn the_train_fits_the_platform_and_the_lane_change_lies_outside() {
     }
     assert!(t.route.length() > t.route.stops[2]);
 }
+
+#[test]
+fn a_board_counts_down_to_the_next_train() {
+    let t = times(120.0);
+    let last = t.route.stops.len() - 1;
+    for at in 0..=last {
+        for forward in [true, false] {
+            // Nothing leaves beyond the end of the line.
+            if at == if forward { last } else { 0 } {
+                continue;
+            }
+            let wait = t.wait(at, forward, 0.0);
+            assert!(wait.is_finite() && wait <= 120.0 + 1.0, "stop {at}: {wait}");
+            if wait > 2.0 {
+                assert!((t.wait(at, forward, 1.0) - (wait - 1.0)).abs() < 1e-6);
+            }
+        }
+    }
+}

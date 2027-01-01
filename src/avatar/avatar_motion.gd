@@ -56,6 +56,8 @@ var _airborne: bool = false
 var _water := &""
 ## Tool in the hands while swimming ([DiveGear]): its id, "" for none.
 var water_tool := ""
+## Fins on the feet: wide slow kicks at the surface.
+var water_fins := false
 ## Situation for the idle gestures ([IdleGestures]): `func() -> Dictionary`, e.g.
 ## `{"kalt": true}`; unset = none (other players' figures, the editor stage).
 var context: Callable = Callable()
@@ -179,6 +181,13 @@ func swim(clip: StringName, pace: float, fade := FADE) -> void:
 ## Water clip shown now; empty = on land.
 func water_clip() -> StringName:
 	return _water
+
+
+## How far the water clip has played, 0..1; 0 without one.
+func water_time() -> float:
+	if _player == null or _water == &"" or _player.current_animation != String(_water):
+		return 0.0
+	return _player.current_animation_position / maxf(_player.current_animation_length, 0.01)
 
 
 ## Whether the figure walks or runs right now.
