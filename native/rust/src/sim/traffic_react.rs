@@ -75,6 +75,9 @@ fn oncoming(sim: &TrafficSim, i: usize, p: &PlayerCar) -> Option<f32> {
 pub fn step(sim: &mut TrafficSim, dt: f32, extra_gaps: &[f32]) {
     sim.signals.resize(sim.drivers.len(), Signal::default());
     sim.wrong_way = false;
+    let waits: Vec<bool> = (0..sim.drivers.len())
+        .map(|i| super::traffic_on_foot::waits(sim, i))
+        .collect();
     for i in 0..sim.drivers.len() {
         if sim.off_lane(i) {
             continue;
@@ -96,7 +99,8 @@ pub fn step(sim: &mut TrafficSim, dt: f32, extra_gaps: &[f32]) {
             }
             continue;
         }
-        let stuck = extra_gaps.get(i).is_some_and(|&g| g < STUCK_GAP) && d.speed < STUCK_SPEED;
+        let behind = waits[i] || extra_gaps.get(i).is_some_and(|&g| g < STUCK_GAP);
+        let stuck = behind && d.speed < STUCK_SPEED;
         s.blocked = if stuck { s.blocked + dt } else { 0.0 };
         let wait = PATIENCE.0 + PATIENCE.1 * unit(id, 40);
         if s.blocked > wait && s.rest <= 0.0 {
