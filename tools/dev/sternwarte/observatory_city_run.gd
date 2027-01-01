@@ -30,6 +30,7 @@ func _weg() -> void:
 	var high := -INF
 	for p: Vector2 in PATH:
 		await _walk_to(Vector3(p.x, 0.0, p.y))
+		await _wait(0.4)
 		var at := _modes.avatar.position
 		var off := Vector2(at.x, at.z).distance_to(p)
 		_check(off < 0.45, "Zuweg %s, jetzt %s" % [p, at])

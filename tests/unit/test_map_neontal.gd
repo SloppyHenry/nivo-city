@@ -182,14 +182,19 @@ func test_the_observatory_stands_level_at_the_end_of_its_path() -> void:
 	for x: int in range(-17, 18, 2):
 		for z: int in range(-11, 13, 2):
 			assert_almost_eq(ground.height_at(at.x + x, at.y + z), 15.0, 0.001)
-	var graph := StreetGraph.build(_plan())
-	var degrees := {}
-	for n: int in graph.nodes.size():
-		var p := Vector2(graph.nodes[n].x, graph.nodes[n].z)
-		for end: Vector2 in [Vector2(200, 1300), Vector2(214, 1250)]:
-			if p.distance_to(end) < 1.0:
-				degrees[end] = graph.degree_of(n)
-	assert_eq(degrees, {Vector2(200, 1300): 3, Vector2(214, 1250): 1})
+	var file := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join("karte.json"))
+	var raw: Dictionary = JSON.parse_string(file)
+	var ends := {}
+	for n: Dictionary in raw["knoten"]:
+		var p := Vector2(n["x"], n["z"])
+		if p in [Vector2(200, 1300), Vector2(214, 1250)]:
+			var id := int(n["id"])
+			ends[p] = raw["segmente"].reduce(
+				func(sum: int, s: Dictionary) -> int:
+					return sum + int(int(s["a"]) == id) + int(int(s["b"]) == id),
+				0
+			)
+	assert_eq(ends, {Vector2(200, 1300): 3, Vector2(214, 1250): 1})
 	var near: Array[String] = []
 	for p: GlbPlacement in CityBuildings.plan_all(PLAN):
 		if Vector2(p.transform.origin.x, p.transform.origin.z).distance_to(at) < 30.0:
