@@ -43,6 +43,8 @@ const FLOOD: [f32; 2] = [3.3, 5.4];
 const FLOOD_SIDE: f32 = 0.14;
 /// Under water the pressure drives it in: so much faster per metre over the roof, at most at 3 m.
 const PRESSURE: f32 = 1.5;
+/// Not yet while it dives in from the fall: from this time (s) on, fully after as long again.
+const PRESSED_FROM: f32 = 3.5;
 /// The flow goes on until the quarter is full, not for ever.
 const BRIM: f32 = 1.03;
 /// Steepest nose down or up (rad).
@@ -244,7 +246,8 @@ impl Plunge {
 
     /// Water runs in, the roof `under` m below the surface.
     fn fill(&mut self, under: f32, dt: f32) {
-        let big = self.light() * (1.0 + PRESSURE * under.clamp(0.0, 3.0));
+        let pressed = (self.wet_time / PRESSED_FROM - 1.0).clamp(0.0, 1.0);
+        let big = self.light() * (1.0 + PRESSURE * pressed * under.clamp(0.0, 3.0));
         for (i, full) in self.flood.iter_mut().enumerate() {
             let side = if i % 2 == 0 { self.heavy } else { -self.heavy };
             let rate = (1.0 + side * FLOOD_SIDE) * big / FLOOD[i / 2];

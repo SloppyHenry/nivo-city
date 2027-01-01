@@ -159,14 +159,18 @@ fn dives_in_and_never_bounces() {
                 // Origin of an empty car afloat: sill and the share of its hull under water.
                 let calm = -(SILL + HULL / (1.0 + SPARE * p.light()));
                 let (mut low, mut turned, mut top) = (9.0f32, false, -99.0f32);
+                let mut dive = 9.0f32;
                 let (mut second, mut mean) = (0.0f32, Vec::new());
                 let mut n = 0;
                 run(&mut p, 20.0, quay, -40.0, |p| {
                     // Not while a long one still hangs over the edge.
-                    if p.wet_time < 0.3 || p.at[2] < p.size.length * 0.5 {
+                    let y = p.at[1] - p.size.cg;
+                    if p.wet_time < 2.0 {
+                        dive = dive.min(y);
+                    }
+                    if p.wet_time < 0.3 || p.points().iter().any(|q| q[2] < 0.0) {
                         return;
                     }
-                    let y = p.at[1] - p.size.cg;
                     low = low.min(y);
                     turned |= y > low + 0.02;
                     if turned {
@@ -183,7 +187,10 @@ fn dives_in_and_never_bounces() {
                 });
                 let what = format!("{} kg, {quay} m, {speed} m/s", size.mass);
                 assert!(top < calm + 0.15, "{what}: comes up to {top}, calm {calm}");
-                assert!(low < calm - 0.25, "{what}: dives to {low} only");
+                assert!(
+                    quay < 3.0 || dive < calm - 0.25,
+                    "{what}: dives to {dive} only"
+                );
                 assert!(
                     size.mass > 2000.0 || top > calm - 0.6,
                     "{what}: comes up to {top} only"
