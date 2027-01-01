@@ -12,7 +12,8 @@ func before_each() -> void:
 	_menu = MapMenu.new()
 	_menu.session = MapSession.new(MapData.new())
 	_menu.load_requested.connect(func(id: String) -> void: _loaded.append(id))
-	_add(_menu)
+	_build(_menu)
+	_menu._load._ready()
 
 
 func after_each() -> void:
@@ -48,7 +49,7 @@ func test_dirty_map_opens_without_saving() -> void:
 
 func test_start_view_offers_the_autosave_after_a_crash() -> void:
 	var start := MapStartDialog.new()
-	_add(start)
+	_build(start)
 	var restore := start.find_child("BtnWiederherstellen", true, false) as Button
 	assert_false(restore.visible)
 	var dirs: Array[String] = []
@@ -59,8 +60,9 @@ func test_start_view_offers_the_autosave_after_a_crash() -> void:
 	assert_eq(dirs, ["user://karten/a/autosave"] as Array[String])
 
 
-func _add(node: Node) -> void:
-	(Engine.get_main_loop() as SceneTree).root.add_child(node)
+## The runner has no running tree, where nodes would build themselves.
+func _build(node: Node) -> void:
+	node.call(&"_ready")
 	_nodes.append(node)
 
 

@@ -77,6 +77,10 @@ func open(current_name: String) -> void:
 ## Adds the entry that loads the autosave in [param dir] (after an unclean close).
 func offer_recovery(dir: String) -> void:
 	_recover_dir = dir
+	# One highlighted choice only.
+	var weiter := find_child("BtnWeiter", true, false) as Button
+	NeonMenuStyle.style_button(weiter, false)
+	weiter.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_ROW)
 	_restore.visible = true
 	_note.visible = true
 

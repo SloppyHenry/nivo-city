@@ -17,7 +17,7 @@ func _ready() -> void:
 	name = "LadeDialog"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override(&"panel", NeonMenuStyle.panel(10.0))
+	add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())  # the menu is the frame
 	var box := VBoxContainer.new()
 	box.name = "Inhalt"
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
