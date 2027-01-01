@@ -43,13 +43,13 @@ static func fit(
 
 
 ## Strip in front of the footprint up to the sidewalk: the two corners
-## furthest in [forward] plus [depth] m forward (a little overlap).
+## furthest in [forward] plus [depth] m forward (reaching under the lowered edge, [StreetRim]).
 static func strip(foot: PackedVector2Array, forward: Vector2, depth: float) -> PackedVector2Array:
 	var order := Array(foot)
 	order.sort_custom(func(a: Vector2, c: Vector2) -> bool: return a.dot(forward) > c.dot(forward))
 	var f0: Vector2 = order[0]
 	var f1: Vector2 = order[1]
-	var reach := forward * (depth + 0.3)
+	var reach := forward * (depth + 0.5)
 	var poly := PackedVector2Array([f0, f1, f1 + reach, f0 + reach])
 	if Geometry2D.is_polygon_clockwise(poly):
 		poly.reverse()

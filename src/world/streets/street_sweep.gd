@@ -24,11 +24,13 @@ const PROFILE: Array[float] = [
 	CURB_H,
 	2.0,
 ]
+## Numbers per station ([method station]).
+const STRIDE := 9
+## Meta key on a [StreetGraph]: swept meshing scope ([method begin]).
+const SCOPE := &"sweep_scope"
 
 ## Can be switched off for before/after comparisons (old clipped meshing).
 static var enabled := true
-## Meta key on a [StreetGraph]: swept meshing scope ([method begin]).
-const SCOPE := &"sweep_scope"
 
 
 ## Swept meshing is switched on and the Rust part is there.
@@ -72,7 +74,9 @@ static func build_swept(
 ) -> StreetMesher.MeshSet:
 	var was := begin(graph, true)
 	StreetTurnRoom.apply(graph, plan)
+	graph.set_meta(StreetRim.KEY, StreetRim.of(plan))
 	var out := build_all(graph, focus)
+	graph.remove_meta(StreetRim.KEY)
 	finish(graph, was)
 	return out
 
@@ -93,16 +97,23 @@ static func walk_of(cls: int) -> float:
 
 
 ## Appends one station: base point [b] (roadway edge), height [y], outward unit normal
-## [n], miter scale [m], profile scale [s], sidewalk width [w].
+## [n], miter scale [m], profile scale [s], sidewalk width [w], fall of its outer edge [fall].
 static func station(
-	out: PackedFloat64Array, b: Vector2, y: float, n: Vector2, m: float, s: float, w: float
+	out: PackedFloat64Array,
+	b: Vector2,
+	y: float,
+	n: Vector2,
+	m: float,
+	s: float,
+	w: float,
+	fall := 0.0
 ) -> void:
-	out.append_array(PackedFloat64Array([b.x, b.y, y, n.x, n.y, m, s, w]))
+	out.append_array(PackedFloat64Array([b.x, b.y, y, n.x, n.y, m, s, w, fall]))
 
 
 ## Sweeps the profile along [st] into curb and sidewalk of [meshes].
 static func emit(meshes: StreetMesher.MeshSet, st: PackedFloat64Array) -> void:
-	if st.size() < 16:
+	if st.size() < 2 * STRIDE:
 		return
 	var res: Array = ClassDB.class_call_static(NATIVE, &"sweep", st, PackedFloat64Array(PROFILE))
 	_add(meshes.curb, res[1])
@@ -119,12 +130,14 @@ static func _add(surf: StreetMesher.Surface, corners: PackedVector3Array) -> voi
 	surf.tris += corners.size() / 3
 
 
-## Roadway and both sides of edge [e] from arc [s0] to [s1].
-static func edge(meshes: StreetMesher.MeshSet, e: StreetGraph.Edge, s0: float, s1: float) -> void:
+## Roadway and both sides of edge [e] of [param graph] from arc [s0] to [s1].
+static func edge(
+	meshes: StreetMesher.MeshSet, graph: StreetGraph, e: StreetGraph.Edge, s0: float, s1: float
+) -> void:
 	if s1 - s0 < 1e-3:
 		return
 	var half := StreetGraph.road_half(e.cls)
-	var fr := frames(e.points, s0, s1)
+	var fr := StreetRim.split(graph, frames(e.points, s0, s1), e.cls)
 	var y0 := StreetMesher.Y_OFFSET
 	var paved := e.cls == StreetGraph.Class.PEDESTRIAN
 	var road := meshes.sidewalk if paved else meshes.asphalt
@@ -150,7 +163,9 @@ static func edge(meshes: StreetMesher.MeshSet, e: StreetGraph.Edge, s0: float, s
 			var p: Vector3 = f[0]
 			var off: Vector2 = f[1] * side
 			var m := off.length()
-			station(st, Vector2(p.x, p.z) + off * half, p.y + y0, off / m, m, s, walk_of(e.cls))
+			var b := Vector2(p.x, p.z) + off * half
+			var fall := StreetRim.fall_at(graph, p, e.cls)
+			station(st, b, p.y + y0, off / m, m, s, walk_of(e.cls), fall)
 		emit(meshes, st)
 
 
@@ -185,13 +200,13 @@ static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 	var apart := {}
 	for i: int in all:
 		if not bad.has(i) and MeshFocus.wanted(focus, MeshFocus.edge_box(graph.edges[i])):
-			_ribbon(meshes, StreetSweepConflicts.at_square(graph, i), i, jd)
+			_ribbon(meshes, graph, StreetSweepConflicts.at_square(graph, i), i, jd)
 	for grown: bool in [false, true]:  # Grown dead ends give way to everything else.
 		for i: int in bad:
 			var e: StreetGraph.Edge = bad[i]
 			if (e.points.size() != graph.edges[i].points.size()) == grown:
 				apart[i] = StreetMesher.MeshSet.new()
-				_ribbon(apart[i], e, i, jd)
+				_ribbon(apart[i], graph, e, i, jd)
 	for cl: StreetJunction.Cluster in StreetJunction.clusters(graph):
 		if MeshFocus.wanted(focus, MeshFocus.cluster_box(cl)):
 			StreetJunctionMesh.build(meshes, graph, cl, jd)
@@ -206,11 +221,12 @@ static func build_all(graph: StreetGraph, focus: Rect2) -> StreetMesher.MeshSet:
 
 
 static func _ribbon(
-	into: StreetMesher.MeshSet, e: StreetGraph.Edge, i: int, jd: Dictionary
+	into: StreetMesher.MeshSet, graph: StreetGraph, e: StreetGraph.Edge, i: int, jd: Dictionary
 ) -> void:
 	var len := StreetMesher.path_length(e.points)
 	edge(
 		into,
+		graph,
 		e,
 		StreetMesher._cut(jd, "pull_sw", e.a, i),
 		len - StreetMesher._cut(jd, "pull_sw", e.b, i)
