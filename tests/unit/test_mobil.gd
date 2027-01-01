@@ -114,21 +114,21 @@ func test_station_serves_one_car_and_the_others_hear_of_it() -> void:
 	if not MobilNet.available():
 		return
 	var core := _core()
-	core.handle(GameMessage.hello(2, "gast", "Gast"))
+	core.handle(GameMessage.hello(2, "anna", "Anna"))
 	var station: Dictionary = core.mobil.stations()[0]
-	for id: String in [ID, "gast"]:
+	for id: String in [ID, "anna"]:
 		var car: Dictionary = core.record(id).leben["fahrzeuge"][0]
 		car.merge({"abgestellt": true, "x": station["x"], "z": station["z"], "wh": 20000}, true)
 	core.tick(0.1)
-	core.handle(MobilMessage.start_charge(5, "gast", str(station["id"])))
+	core.handle(MobilMessage.start_charge(5, "anna", str(station["id"])))
 	var told := core.tick(0.1).filter(
-		func(m: Dictionary) -> bool: return m["typ"] == GameMessage.PROFIL and m["id"] == "gast"
+		func(m: Dictionary) -> bool: return m["typ"] == GameMessage.PROFIL and m["id"] == "anna"
 	)
 	assert_eq(str(told[-1]["geparkt"]["laedt"]), str(station["id"]), "the others see it")
 	assert_eq(GameMessage.problem(told[-1]), "")
 	var out := core.handle(MobilMessage.start_charge(6, ID, str(station["id"])))
 	assert_eq(str(out[0].get("text", "")), MobilDesk.TAKEN_TEXT)
-	core.handle(MobilMessage.simple(MobilMessage.LADEN_BEENDEN, 7, "gast"))
+	core.handle(MobilMessage.simple(MobilMessage.LADEN_BEENDEN, 7, "anna"))
 	out = core.handle(MobilMessage.start_charge(8, ID, str(station["id"])))
 	assert_eq(str(out[0]["typ"]), LifeMessage.LEBEN_GEAENDERT, "free again")
 
