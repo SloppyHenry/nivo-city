@@ -24,6 +24,7 @@ const PLACE_PICTURE_S := 6.0
 
 
 func _weg() -> void:
+	await _outdoors()
 	_put_down(PATH[0])
 	await _wait(6.0)
 	var low := INF
@@ -36,10 +37,36 @@ func _weg() -> void:
 		_check(off < 0.45, "Zuweg %s, jetzt %s" % [p, at])
 		low = minf(low, at.y)
 		high = maxf(high, at.y)
-	_check(low > 12.0 and high < 16.0, "Höhe auf dem Zuweg %.2f bis %.2f m" % [low, high])
+	_check(
+		low > 12.0 and high > 14.5 and high < 16.0,
+		"Höhe auf dem Zuweg %.2f bis %.2f m" % [low, high]
+	)
 	_check(absf(_here(_xf).y) < 0.3, "vor der Tür auf Hausebene: %s" % _here(_xf))
 	_ground()
 	await super._weg()
+
+
+## A new game begins in the own flat; who is taken out of it by hand still counts as inside and
+## keeps the height of its floor.
+func _outdoors() -> void:
+	var game := get_tree().current_scene.get_node("InteriorGame") as InteriorGame
+	var home := game.home
+	# The flat opens when its house is loaded, with cold caches a minute after the world is ready.
+	for i: int in 600:
+		if home.is_inside() and not home.busy:
+			break
+		await _wait(0.2)
+	home.entered.connect(func(_who: String, _key: String) -> void: _leave(home))
+	if home.is_inside():
+		await _leave(home)
+	await _wait(1.0)
+	_check(not home.is_inside(), "vor der Haustür bei %s" % _modes.avatar.position)
+
+
+func _leave(home: InteriorHome) -> void:
+	while home.busy:
+		await get_tree().process_frame
+	await home.leave(_modes.avatar, home.entrance_door(_modes.avatar.global_position))
 
 
 ## The ground under the whole house reaches its base and does not stand in it.

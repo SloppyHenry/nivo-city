@@ -40215,48 +40215,6 @@
 				"scale": 1.0
 			},
 			{
-				"key": "props/poller_leuchte",
-				"x": 202.8,
-				"z": 1293.3,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 200.76,
-				"z": 1284.96,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 207.82,
-				"z": 1280.04,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 207.81,
-				"z": 1271.5,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 214.75,
-				"z": 1266.44,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/poller_leuchte",
-				"x": 211.94,
-				"z": 1258.26,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
 				"key": "props/wegweiser_park",
 				"x": 203.6,
 				"z": 1296.6,
@@ -40285,13 +40243,6 @@
 				"scale": 1.0
 			},
 			{
-				"key": "pflanzen/busch_moos",
-				"x": 199.0,
-				"z": 1252.5,
-				"rot": -70.0,
-				"scale": 1.0
-			},
-			{
 				"key": "props/parklaterne_neon",
 				"x": 219.5,
 				"z": 1253.5,
@@ -40310,13 +40261,6 @@
 				"x": 227.0,
 				"z": 1251.5,
 				"rot": 40.0,
-				"scale": 1.0
-			},
-			{
-				"key": "pflanzen/busch_moos",
-				"x": 229.0,
-				"z": 1252.5,
-				"rot": 70.0,
 				"scale": 1.0
 			},
 			{
@@ -40374,34 +40318,6 @@
 				"z": 1230.0,
 				"rot": 15.0,
 				"scale": 1.5
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 196.0,
-				"z": 1271.5,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "blumen/leuchtpilze_s0",
-				"x": 210.5,
-				"z": 1281.0,
-				"rot": 0.0,
-				"scale": 1.0
-			},
-			{
-				"key": "buesche/farn_s0",
-				"x": 207.5,
-				"z": 1290.0,
-				"rot": 60.0,
-				"scale": 1.0
-			},
-			{
-				"key": "props/moosfelsen",
-				"x": 240.0,
-				"z": 1262.0,
-				"rot": 30.0,
-				"scale": 1.0
 			},
 			{
 				"key": "props/picknicktisch",
