@@ -3,9 +3,8 @@ extends Node
 ## Your own apartment: special location with a fade. Key W in the elevator of an
 ## entrance building ([const DATA]) rides to the floor of the own apartment door
 ## ([method HomeDoors.door_of]); there the interaction fades out, loads the apartment as an
-## instance below the building (same xz, so the server's movement check
-## sees no jump) and fades in. The apartment door leads back into that hallway;
-## apartments in [member direct] have an elevator as door. Who owns which apartment is in data.
+## instance below the building (same xz, no jump for the server) and fades in. The apartment
+## door leads back; apartments in [member direct] have an elevator as door.
 
 signal entered(owner_id: String, model_key: String)
 signal left
@@ -14,8 +13,7 @@ const DATA := "res://resources/interiors/wohnungen.json"
 const FADE := 0.2
 const LOAD_TIMEOUT_MS := 15000
 const DOOR_REACH := 1.6  ## The interaction works this close to the apartment door.
-## Reach for the wall picture / editor trigger (m).
-const TRIGGER_REACH := 2.4
+const TRIGGER_REACH := 2.4  ## Reach for the wall picture / editor trigger (m).
 ## Location the client reports; the server fills in its own id.
 const PLACE := {"gebaeude": "wohnung:", "stock": 0}
 
@@ -71,7 +69,7 @@ func is_direct(house_id: String) -> bool:
 	return direct.has(kind_for(house_id))
 
 
-## Is the open apartment one with its own elevator?
+## Has the open apartment its own elevator?
 func has_lift() -> bool:
 	return site >= 0 and direct.has(model_key)
 
@@ -97,22 +95,24 @@ func door_gap(p: Vector3) -> float:
 	return Vector2(d.x, d.z).length()
 
 
-## Is [p] facing the wall editor trigger inside the apartment?
+## Is F at [param p] for the furnishing editor: facing its trigger, and nothing else is meant?
 func at_editor_trigger(p: Vector3, yaw: float) -> bool:
-	var r := room()
-	if use_aimed or pets_aimed or garage_aimed or r == null or r.model == null:
+	return not (use_aimed or pets_aimed or garage_aimed) and faces_editor_trigger(p, yaw)
+
+
+## Faces [param p] the wall trigger of the editor? Furniture asks this before pets and picture.
+func faces_editor_trigger(p: Vector3, yaw: float) -> bool:
+	if room() == null or room().model == null:
 		return false
-	var trg := r.to_global(furnishing.trigger_local_pos(r))
+	var trg := room().to_global(furnishing.trigger_local_pos(room()))
 	var delta := Vector2(trg.x - p.x, trg.z - p.z)
-	if delta.length() > TRIGGER_REACH or delta.length() < 0.05:
-		return false
-	var fwd := Vector2(sin(yaw), cos(yaw))
-	return fwd.dot(delta.normalized()) >= 0.25
+	var far := delta.length() > TRIGGER_REACH or delta.length() < 0.05
+	return not far and Vector2(sin(yaw), cos(yaw)).dot(delta.normalized()) >= 0.25
 
 
 ## Applies a server-synced apartment state to the currently open room.
 func apply_state(owner: String, stand: Dictionary) -> void:
-	if not owner_id.is_empty() and not owner.is_empty() and owner != owner_id:
+	if not owner_id.is_empty() and not owner in ["", owner_id]:
 		return
 	_pending_state = stand.duplicate(true)
 	var r := room()
@@ -289,9 +289,9 @@ func _nearest_entrance(from: Vector3) -> int:
 static func _face(body: Node3D, yaw: float) -> void:
 	body.set("yaw", yaw)
 	body.rotation.y = yaw
-	var cam: Variant = body.get("camera")
-	if cam is OrbitCamera:
-		(cam as OrbitCamera).reset_behind(yaw)
+	var cam := body.get("camera") as OrbitCamera
+	if cam != null:
+		cam.reset_behind(yaw)
 
 
 func _fade_to(alpha: float) -> void:
