@@ -34,6 +34,11 @@ const SHOULDER_DIST := 2.1
 const RIDING_UP := 0.2
 ## Between the seats of a car there is less room beside the figure (m).
 const RIDING_SIDE := 0.38
+## Closer behind than this (m), against a wall, it rises up to [constant RISE] and looks down
+## past the figure, which would fill the picture or vanish otherwise.
+const CRAMPED := 1.6
+const RISE := 1.2
+const LOOK_AHEAD := 0.8
 ## Closer to the figure than this (m) it would fill the picture and is not drawn.
 const CROWDED := 0.65
 const CROWDED_RIDING := 1.0
@@ -49,6 +54,8 @@ var pitch: float = PITCH_START
 ## Desired distance (mouse wheel).
 var distance: float = DIST_START
 var _current: float = DIST_START
+## How far it has risen for lack of room (0..1); eased, so narrow rooms do not make it hop.
+var _lift := 0.0
 ## Real building footprints; when set they are checked in addition to the lots.
 var walls: FootprintGrid = null
 ## First person: eyes of the figure instead of the camera behind it.
@@ -115,7 +122,7 @@ func set_first_person(on: bool) -> void:
 ## Whether the figure around [param pivot] would hide the view.
 func hides_figure(pivot: Vector3) -> bool:
 	var least := CROWDED_RIDING if riding else CROWDED
-	return first_person or global_position.distance_to(pivot) < least
+	return first_person or position.distance_to(pivot) < least
 
 
 func zoom(steps: float) -> void:
@@ -145,7 +152,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	if riding:
 		pivot.y += RIDING_UP
 		pivot += aside
-	pivot += _shoulder_offset(pivot, delta, clip if is_inside_tree() else Callable())
+	pivot += _shoulder_offset(pivot, delta, clip)
 	var back := -view_direction()
 	# Apartments lie below the map: the houses above them are no walls there.
 	var below := enclosed or pivot.y < InteriorStreamer.INSTANCE_Y * 0.5
@@ -162,7 +169,7 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 			free = minf(
 				free, maxf(free * ground_share(ground, pivot, pivot + back * free), MIN_CLIPPED)
 			)
-	if clip.is_valid() and is_inside_tree():
+	if clip.is_valid():
 		var clipped: Vector3 = clip.call(pivot, pivot + back * free)
 		free = minf(free, maxf(pivot.distance_to(clipped), MIN_CLIPPED))
 	if delta <= 0.0 or free < _current:
@@ -172,10 +179,15 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	var at := pivot + back * _current
 	if not indoors and ground.is_valid():
 		at.y = maxf(at.y, float(ground.call(at.x, at.z, at.y)) + MIN_HEIGHT)
+	var cramped := clampf(1.0 - _current / CRAMPED, 0.0, 1.0)
+	_lift = cramped if delta <= 0.0 else lerpf(_lift, cramped, 1.0 - exp(-GROW_RATE * delta))
+	if _lift > 0.001:
+		var up := at + Vector3.UP * RISE * _lift
+		at = clip.call(at, up) if clip.is_valid() else up
 	at.y = minf(at.y, minf(ceiling_y, head_y))
-	if is_inside_tree():
-		global_position = at
-		look_at(at - back, Vector3.UP)
+	# Top level, so local is global; this works outside the tree as well (tests).
+	var aim := (at - back).lerp(pivot + view_direction() * LOOK_AHEAD, _lift)
+	transform = Transform3D(Basis.looking_at(aim - at), at)
 
 
 ## Step to the right of [param pivot] for [member shoulder], as far as walls allow.

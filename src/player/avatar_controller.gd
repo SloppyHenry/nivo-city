@@ -21,6 +21,7 @@ const MOUSE_SPEED: float = 0.0035
 const STICK_SPEED: float = 2.8
 
 ## Facing of the figure around y; 0 means facing +z.
+var _view := ViewHint.new()
 var yaw: float = 0.0
 ## Obstacles: the city's building lots.
 var lots: Array[Rect2] = []
@@ -158,26 +159,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	var wheel := event as InputEventMouseButton
 	if wheel != null and wheel.pressed:
 		if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_zoom_by(-1.0)
+			_view.zoom(self, -1.0, Time.get_ticks_msec())
 		elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_zoom_by(1.0)
+			_view.zoom(self, 1.0, Time.get_ticks_msec())
 	var mag := event as InputEventMagnifyGesture
 	if mag != null and mag.factor > 0.01:
-		_zoom_by((1.0 - mag.factor) * 8.0)
+		_view.zoom(self, (1.0 - mag.factor) * 8.0, Time.get_ticks_msec())
 	var pg := event as InputEventPanGesture
 	if pg != null and absf(pg.delta.y) > 0.01:
-		_zoom_by(pg.delta.y * 0.6)
-
-
-func _zoom_by(steps: float) -> void:
-	if steps < 0.0:
-		if camera.distance <= OrbitCamera.DIST_MIN and not camera.first_person:
-			set_first_person(true)
-		camera.zoom(steps)
-	elif steps > 0.0 and camera.first_person:
-		set_first_person(false)
-	elif steps > 0.0:
-		camera.zoom(steps)
+		_view.zoom(self, pg.delta.y * 0.6, Time.get_ticks_msec())
 
 
 ## The view key (V) also switches on foot; on the pad its button runs, so keys only.

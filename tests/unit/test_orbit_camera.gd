@@ -174,3 +174,72 @@ func test_slope_shortens_distance_and_enclosed_keeps_ground_off() -> void:
 	cam.follow(pivot, [] as Array[Rect2], 0.0)
 	assert_eq(cam._current, OrbitCamera.INDOOR_DIST_MAX, "enclosed ignores terrain")
 	cam.free()
+
+
+## A wall right behind the figure: the camera rises and keeps the figure in the picture.
+func test_against_a_wall_the_figure_stays_visible() -> void:
+	var cam := OrbitCamera.new()
+	cam.enclosed = true
+	cam.yaw = 0.0
+	var pivot := Vector3(0.0, 1.4, 0.0)
+	var wall := func(from: Vector3, at: Vector3) -> Vector3:
+		return Vector3(at.x, at.y, maxf(at.z, -0.3)) if from.z >= -0.3 else at
+	cam.follow(pivot, [], 0.0, wall)
+	assert_false(cam.hides_figure(pivot), "figure drawn")
+	assert_true(cam.position.y > pivot.y + 0.7, "from above")
+	var feet := pivot - Vector3(0.0, OrbitCamera.PIVOT_HEIGHT - 1.0, 0.0)
+	var down := (-cam.basis.z).angle_to(feet - cam.position)
+	assert_true(down < deg_to_rad(37.0), "figure in view")
+	cam.free()
+
+
+## Zooming in does not fall into first person by the run-on of one swipe.
+func test_first_person_needs_a_push_of_its_own() -> void:
+	var avatar := AvatarController.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(avatar)
+	avatar.setup([] as Array[Rect2])
+	var view := ViewHint.new()
+	var now := 1000
+	for i: int in 40:
+		now += 16
+		view.zoom(avatar, -0.6, now)
+	assert_false(avatar.camera.first_person, "one swipe stops behind the figure")
+	now += 600
+	view.zoom(avatar, -1.0, now)
+	assert_false(avatar.camera.first_person, "one notch more is not enough")
+	view.zoom(avatar, -1.0, now + 100)
+	assert_true(avatar.camera.first_person, "a clear push")
+	view.zoom(avatar, 1.0, now + 200)
+	assert_false(avatar.camera.first_person, "and back")
+	avatar.free()
+
+
+## A bathroom: every direction can be looked at without leaving it, and out of it the camera
+## takes its usual distance and height again.
+func test_narrow_room_turns_freely_and_the_view_recovers() -> void:
+	var cam := OrbitCamera.new()
+	cam.enclosed = true
+	var pivot := Vector3(0.0, 1.4, 0.0)
+	var box := AABB(Vector3(-0.6, 0.0, -0.6), Vector3(1.2, 2.5, 1.2))
+	var clip := func(from: Vector3, at: Vector3) -> Vector3:
+		if box.has_point(at) or not box.grow(0.001).has_point(from):
+			return at
+		var t := 1.0
+		for axis: int in 3:
+			var way := at[axis] - from[axis]
+			var wall := box.position[axis] if way < 0.0 else box.end[axis]
+			if absf(way) > 1e-6:
+				t = minf(t, (wall - from[axis]) / way)
+		return from.lerp(at, maxf(t, 0.0))
+	for turn: int in 8:
+		cam.yaw = float(turn) * PI / 4.0
+		for i: int in 30:
+			cam.follow(pivot, [], 1.0 / 60.0, clip)
+		assert_true(box.grow(0.01).has_point(cam.position), "inside at %d" % turn)
+		assert_false(cam.hides_figure(pivot), "figure drawn at %d" % turn)
+	for i: int in 180:
+		cam.follow(pivot, [], 1.0 / 60.0)
+	assert_almost_eq(cam._current, OrbitCamera.INDOOR_DIST_MAX, 0.05, "distance again")
+	var usual := pivot.y - cam.view_direction().y * cam._current
+	assert_almost_eq(cam.position.y, usual, 0.05, "height again")
+	cam.free()
