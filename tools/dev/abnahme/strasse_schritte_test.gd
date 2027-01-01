@@ -172,7 +172,7 @@ func _at_once() -> Dictionary:
 	RoadExact.run(whole)
 	var kit := KitModels.new()
 	kit.sync(plan.kind_index)
-	bm._life.rebuild_traffic(StreetGraph.build(plan), plan)
+	bm._life.rebuild_traffic(StreetGraph.build(plan), plan, editor.ground)
 	bm._life.refresh_places(bm.houses.cells.all_placed())
 	bm.terrain.view.refresh_all()
 	await calm()

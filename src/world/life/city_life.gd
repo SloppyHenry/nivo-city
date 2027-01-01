@@ -115,9 +115,9 @@ func _build_decor(
 
 
 ## Renews all that stands by the streets and the cars; [LifeRebuild] does the same in steps.
-func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData) -> void:
+func rebuild_traffic(graph: StreetGraph, plan: StreetPlanData, on: GroundHeight = null) -> void:
 	var work := LifeRebuild.new(self)
-	work.traffic(graph, plan).finish()
+	work.traffic(graph, plan, on).finish()
 
 
 ## Takes lights and cars away; [method use_lights] and [method add_vehicles] bring new ones.

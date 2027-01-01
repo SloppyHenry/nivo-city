@@ -28,6 +28,7 @@ static func patched(graph: StreetGraph, plan: StreetPlanData) -> StreetGraph:
 	out.node_classes = graph.node_classes.duplicate()
 	out.cul_nodes = graph.cul_nodes.duplicate()
 	out.anchored_ends = graph.anchored_ends.duplicate()
+	out.stops = plan.stops
 	var sum: Array[float] = []
 	var cnt: Array[int] = []
 	for i: int in graph.nodes.size():

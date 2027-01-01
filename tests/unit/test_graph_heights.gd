@@ -34,3 +34,9 @@ func test_same_as_after_saving() -> void:
 func test_flat_streets_get_no_points() -> void:
 	var flat := _plan([0.0, 0.0] as Array[float])
 	assert_eq(GraphHeights.patched(StreetGraph.build(flat), flat).edges[0].points.size(), 2)
+
+
+func test_marked_stops_stay() -> void:
+	var plan := _plan([0.0, 0.0] as Array[float])
+	plan.stops.assign([{"art": "bus", "x": 100.0, "z": 0.0, "rot": 90.0}])
+	assert_true(StreetStops.has_bus(GraphHeights.patched(StreetGraph.build(plan), plan)))
