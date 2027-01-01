@@ -19,6 +19,7 @@ static func build(net: LaneNet) -> JunctionGate:
 	var by_group := gated_groups(net)
 	if JunctionGateRust.active():
 		gate.conflicts = _native(net, by_group)
+		gate.add_oncoming(net)
 		return gate
 	for group: Variant in by_group:
 		var links: PackedInt32Array = by_group[group]
@@ -81,6 +82,17 @@ static func crosses(a: LaneNet.Piece, b: LaneNet.Piece) -> bool:
 
 func is_gated(link: int) -> bool:
 	return conflicts.has(link)
+
+
+## Lets oncoming turns at lights exclude each other too, as the Rust traffic does: nose to nose
+## in the middle of the junction neither of the two could go on.
+func add_oncoming(net: LaneNet) -> void:
+	if not JunctionGateRust.active():
+		return
+	var turns := JunctionGateRust.oncoming(net)
+	for link: int in turns:
+		if not conflicts.has(link):
+			conflicts[link] = turns[link]
 
 
 ## Reserves [param link] for car [param id]; false while a crossing path is taken.

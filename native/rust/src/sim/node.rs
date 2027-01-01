@@ -85,7 +85,7 @@ impl LaneSimNative {
 }
 
 /// Lane network from the arrays of `LaneSim.create` / `TrafficSim.create`.
-pub(super) fn net_from(
+pub(crate) fn net_from(
     points: Array<PackedVector3Array>,
     kinds: PackedInt32Array,
     speeds: PackedFloat64Array,
