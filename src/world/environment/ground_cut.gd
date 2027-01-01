@@ -80,7 +80,11 @@ func _see_sea(f: HeightField) -> void:
 	_sea = null
 	if f.water.find(1) < 0:
 		return
+	# One cell more all around, like the sheet of the sea under its banks: no strip of the city
+	# water, which lies higher, stays in front of a quay.
 	var bytes := f.water.duplicate()
+	if ClassDB.class_exists(WaterQuery.NATIVE):
+		bytes = ClassDB.class_call_static(WaterQuery.NATIVE, &"grown", bytes, f.cols, f.rows)
 	for i: int in bytes.size():
 		bytes[i] = 255 if bytes[i] != 0 else 0
 	var sea := Image.create_from_data(f.cols, f.rows, false, Image.FORMAT_L8, bytes)

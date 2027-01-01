@@ -9,6 +9,11 @@ pub const DRY: i32 = 0;
 pub const WADE: i32 = 1;
 pub const SWIM: i32 = 2;
 pub const DIVE: i32 = 3;
+/// Falling into the water, feet or head first ([`super::fall`]).
+pub const FALL: i32 = 4;
+pub const HEADER: i32 = 5;
+/// Nothing one falls from is higher above the water (m).
+const HIGHEST: f32 = 120.0;
 
 /// Water depth (m) from which the figure swims, and the band around it (no flicker).
 pub const CHEST: f32 = 1.25;
@@ -157,6 +162,7 @@ pub fn plausible(mode: i32, y: f32, level: f32, bed: f32) -> bool {
     match mode {
         SWIM | DIVE => !level.is_nan() && y >= bed - SLACK && y <= level + SLACK,
         WADE => !level.is_nan(),
+        FALL | HEADER => !level.is_nan() && y >= bed - SLACK && y <= level + HIGHEST,
         _ => true,
     }
 }
