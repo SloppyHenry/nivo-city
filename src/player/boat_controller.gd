@@ -162,6 +162,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		view.set_inside(not view.inside)
 		_figure.visible = not view.inside
+	elif not view.inside and VehicleZoom.take(event, false, get_tree()):
+		get_viewport().set_input_as_handled()
 
 
 func _physics_process(delta: float) -> void:
@@ -171,7 +173,8 @@ func _physics_process(delta: float) -> void:
 	var gas := Input.get_axis("car_back", "car_forward")
 	var steer := Input.get_axis("car_left", "car_right")
 	var turn := Input.get_axis("camera_orbit_right", "camera_orbit_left")
-	view.head.step(delta, turn, view.inside)
+	view.head.stick(delta, view.inside)
+	view.head.step(delta, turn, view.inside, _boat.physics.speed)
 	steer_boat(delta, gas, steer, Input.is_action_pressed("car_brake"))
 	if Input.is_action_just_pressed("car_horn"):
 		_horn.play()

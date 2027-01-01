@@ -3,8 +3,9 @@ extends Node3D
 ## The taxi stands in the world: a lit sign and a row of waiting taxis per stand. Stands come
 ## from Rust ([MobilNet.taxi_stands]), the same on every client and the server. Display only;
 ## [TaxiService] takes a waiting taxi away for a ride and brings it back afterwards. The row
-## moves along the kerb until no street tree or lamp is in the way (those come with the citizens'
-## posts, so the taxis appear once the city life is ready); a slot that stays blocked is left out.
+## moves along the kerb until no street tree, lamp or subway stairs are in the way (the first two
+## come with the citizens' posts, so the taxis appear once the city life is ready); a slot that
+## stays blocked is left out. The sign keeps off the stairs as well.
 
 ## Sign post size in m.
 const POST := Vector3(0.25, 2.6, 0.25)
@@ -42,9 +43,17 @@ func _process(delta: float) -> void:
 	if posts.is_empty() and _wait > 0.0:
 		return
 	set_process(false)
+	var points := with_stairs(posts)
 	for s: Variant in stands:
 		if s is Dictionary:
-			_add_taxis(s, posts)
+			_add_taxis(s, points)
+
+
+## [param posts] and the subway stairs. A copy: the posts belong to the citizens.
+static func with_stairs(posts: PackedVector2Array) -> PackedVector2Array:
+	var out := posts.duplicate()
+	out.append_array(GroundOpenings.sample_points())
+	return out
 
 
 ## Shift along the kerb (m) for the row [param slots] that keeps clear of [param posts]:
@@ -78,6 +87,37 @@ static func blocked(at: Vector2, yaw: float, posts: PackedVector2Array, half: Ve
 	return false
 
 
+## Where the taxis of stand [param s] wait, slot number -> place, clear of [param all_posts].
+static func free_spots(s: Dictionary, all_posts: PackedVector2Array) -> Dictionary[int, Vector2]:
+	var slots: Array = s.get("plaetze", [])
+	var half := half_size()
+	var near := PackedVector2Array()
+	var at := Vector2(float(s["x"]), float(s["z"]))
+	for p: Vector2 in all_posts:
+		if p.distance_to(at) < 40.0:
+			near.append(p)
+	var shift := best_shift(slots, near, half)
+	var out: Dictionary[int, Vector2] = {}
+	for i: int in slots.size():
+		var spot := _spot(slots[i], shift)
+		if not blocked(spot, float(slots[i]["yaw"]), near, half):
+			out[i] = spot
+	return out
+
+
+## Half length and width of a taxi (m).
+static func half_size() -> Vector2:
+	var model := VehicleModels.model(TaxiLook.TYPE)
+	return Vector2(model.laenge_m, model.breite_m) * 0.5 if model != null else Vector2(2.4, 1.0)
+
+
+## Place of the sign of stand [param s] along its kerb, clear of [param stairs].
+static func sign_spot(s: Dictionary, stairs: PackedVector2Array) -> Vector2:
+	# The sign faces the road; its row runs along the kerb.
+	var slot := {"x": s["x"], "z": s["z"], "yaw": float(s.get("yaw", 0.0)) + PI * 0.5}
+	return _spot(slot, best_shift([slot], stairs, Vector2.ONE * POST.x))
+
+
 static func _spot(slot: Dictionary, shift: float) -> Vector2:
 	var yaw := float(slot["yaw"])
 	return Vector2(float(slot["x"]), float(slot["z"])) + Vector2(sin(yaw), cos(yaw)) * shift
@@ -96,7 +136,7 @@ func nearest(at: Vector2, radius: float) -> Node3D:
 
 
 func _add_sign(s: Dictionary, road: RoadHeight) -> void:
-	var at := Vector2(float(s["x"]), float(s["z"]))
+	var at := sign_spot(s, GroundOpenings.sample_points())
 	var y := NAN if road == null else road.height_at(at.x, at.y)
 	var post := MeshInstance3D.new()
 	post.name = "Taxistand_%s" % s["id"]
@@ -124,25 +164,12 @@ func _add_sign(s: Dictionary, road: RoadHeight) -> void:
 	add_child(post)
 
 
-func _add_taxis(s: Dictionary, all_posts: PackedVector2Array) -> void:
-	var slots: Array = s.get("plaetze", [])
-	var model := VehicleModels.model(TaxiLook.TYPE)
-	var half := (
-		Vector2(model.laenge_m, model.breite_m) * 0.5 if model != null else Vector2(2.4, 1.0)
-	)
-	var near := PackedVector2Array()
-	var at := Vector2(float(s["x"]), float(s["z"]))
-	for p: Vector2 in all_posts:
-		if p.distance_to(at) < 40.0:
-			near.append(p)
-	var shift := best_shift(slots, near, half)
+func _add_taxis(s: Dictionary, posts: PackedVector2Array) -> void:
 	var road := _life.road if _life != null else null
-	for i: int in slots.size():
-		var slot: Dictionary = slots[i]
-		var spot := _spot(slot, shift)
-		if blocked(spot, float(slot["yaw"]), near, half):
-			continue
-		var taxi := TaxiLook.parked(road, spot, float(slot["yaw"]))
+	var slots: Array = s.get("plaetze", [])
+	var spots := free_spots(s, posts)
+	for i: int in spots:
+		var taxi := TaxiLook.parked(road, spots[i], float(slots[i]["yaw"]))
 		taxi.name = "Taxi_%s_%d" % [s["id"], i]
 		taxi.set_meta(&"stand", str(s["id"]))
 		taxi.set_meta(&"platz", i)

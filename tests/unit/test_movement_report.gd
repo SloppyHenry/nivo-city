@@ -103,3 +103,19 @@ func test_return_from_build_mode_is_no_jump() -> void:
 	for i: int in 30:
 		_step()
 	assert_eq(_rejected.size(), 0, str(_rejected))
+
+
+## A car that drives against the figure shoves it along, but never faster than it could run: the
+## server refused these steps for good.
+func test_a_car_pushing_the_figure_causes_no_refusal() -> void:
+	var avatar := AvatarController.new()
+	var car := [Vector3(-6.0, 0.0, PI * 0.5)]
+	avatar.standing = func(_at: Vector2) -> Array[Vector3]: return [car[0]] as Array[Vector3]
+	for i: int in 300:
+		car[0] += Vector3(10.5 * DT, 0.0, 0.0)
+		avatar.step(DT, Vector2.ZERO, false)
+		_client.report_movement(Vector2(avatar.position.x, avatar.position.z), 0.0, M.FUSS)
+		_step()
+	assert_true(avatar.position.length() > 1.0, "pushed: %s" % avatar.position)
+	assert_eq(_rejected.size(), 0, "refused steps")
+	avatar.free()

@@ -219,9 +219,8 @@ static func lettering(key: String) -> AABB:
 
 ## Finished meshes and metadata: from [BuildingMeshCache] or from the GLB.
 static func _raw(key: String) -> BuildingMeshCache:
-	var lang: String = AssetLanguage.active()
-	var hit := BuildingMeshCache.read(path(key), lang)
-	return hit if hit != null else _build(key, lang)
+	var hit := BuildingMeshCache.read(path(key), AssetLanguage.active())
+	return hit if hit != null else _build(key, AssetLanguage.active())
 
 
 ## The near meshes of [param key] built anew because their file is broken.
@@ -253,15 +252,16 @@ static func _build(key: String, lang: String) -> BuildingMeshCache:
 	)
 	var far := GlbFlattener.flatten_suffix(root, "_fern", true)
 	WindowGlow.brighten(out.meshes.near, key)
-	var plain := ShopRooms.merged(out.meshes.near, root, key, FacadeTiles.has(key))
+	var cells := WindowCells.of(out.meshes.near, key)
+	var plain := cells.marked(ShopRooms.merged(out.meshes.near, root, key, FacadeTiles.has(key)))
 	out.meshes.near = _stepped(plain, key)
-	out.meshes.mid = _mid(root, key, lang)
+	out.meshes.mid = _mid(root, key, lang, cells)
 	if far.get_surface_count() == 0:
 		out.far = FarMatch.box_mesh(out.meshes.near.get_aabb())
 	else:
 		WindowGlow.far(far, key)
 		out.far = FarMerger.merge(far)
-	out.far = FarMatch.stage(key, out.meshes.near, out.meshes.mid, out.far)
+	out.far = cells.dressed(FarMatch.stage(key, out.meshes.near, out.meshes.mid, out.far))
 	out.lod = GlbMeta.lod(root)
 	out.foot = GlbMeta.footprint(root)
 	# The letters count for the measures, so that houses keep their places.
@@ -292,9 +292,9 @@ static func _stepped(mesh: ArrayMesh, key: String) -> ArrayMesh:
 
 
 ## The `_mitte` nodes merged like the near stage, or null without them.
-static func _mid(root: Node3D, key: String, lang: String) -> ArrayMesh:
+static func _mid(root: Node3D, key: String, lang: String, cells: WindowCells) -> ArrayMesh:
 	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang)
 	if mid.get_surface_count() == 0:
 		return null
 	WindowGlow.brighten(mid, key)
-	return _stepped(ShopRooms.merged(mid, root, key, false), key)
+	return _stepped(cells.marked(ShopRooms.merged(mid, root, key, false)), key)
