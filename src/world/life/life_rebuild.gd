@@ -14,6 +14,7 @@ var _solids: SolidWorld
 var _walks: GraphSidewalks
 var _lanes: LaneNet
 var _rng: RandomNumberGenerator
+var _decor: LifeDecor  # kept here: a callable of its methods does not keep it alive
 
 
 func _init(life: CityLife) -> void:
@@ -27,11 +28,11 @@ func traffic(graph: StreetGraph, plan: StreetPlanData, ground: GroundHeight = nu
 	_plan = plan
 	steps.add_background(func() -> void: _layout = GraphTrafficLayout.build(graph, plan))
 	steps.add(_change_lights)
-	var decor := LifeDecor.new(_life, graph, plan, ground)
-	if decor.is_needed():
-		steps.add(decor.start)
-		steps.add_background(func() -> void: decor.plan_all(_layout))
-		steps.add(decor.show_in.bind(steps))
+	_decor = LifeDecor.new(_life, graph, plan, ground)
+	if _decor.is_needed():
+		steps.add(_decor.start)
+		steps.add_background(func() -> void: _decor.plan_all(_layout))
+		steps.add(func() -> void: _decor.show_in(steps))
 	var solid := CitySolids.jobs(_life, graph, plan, _life.solid_source[2], _set_solids)
 	for job: Callable in solid[0]:
 		steps.add(job)
