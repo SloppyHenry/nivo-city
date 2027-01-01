@@ -13,7 +13,7 @@ const float PR_STEEPEST = 50.0;
 // The parallax ends between these distances, the slopes between those (m).
 const vec2 PR_NEAR = vec2(7.0, 12.0);
 const vec2 PR_FAR = vec2(28.0, 55.0);
-const int PR_STEPS = 12;
+const int PR_STEPS = 16;
 // Flattest view and light for which the joints are followed.
 const float PR_FLAT = 0.16;
 // Water in the joints in rain: up to this height; its gloss.
@@ -24,6 +24,8 @@ const float PR_JOINT = 0.3;
 const float PR_SHADOW = 0.2;
 // Difference of the roughness from stone to stone.
 const float PR_GLOSS = 0.3;
+// Lamps mirror less on rough stone than on the smooth ground of before.
+const float PR_SPECULAR = 0.3;
 
 struct Paving {
 	vec2 at; // place on the stones (m)

@@ -8,7 +8,7 @@ const NATIVE := &"PavingNative"
 const PARAMETER := &"paving_relief"
 ## Depth of the joints (m) and strength of the slopes.
 const MODERATE := Vector2(0.035, 0.7)
-const STRONG := Vector2(0.06, 1.2)
+const STRONG := Vector2(0.085, 1.5)
 
 ## What the ground shows at light quality "high"; zero = no relief.
 static var wanted := Vector2.ZERO

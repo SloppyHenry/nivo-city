@@ -173,6 +173,9 @@ void fragment() {
 #endif
 	ROUGHNESS = mix(ROUGHNESS, 0.9, snow);
 	SPECULAR = specular_amount;
+#ifndef ASPHALT_PATTERNS
+	SPECULAR = rough_stones ? mix(PR_SPECULAR, specular_amount, puddle) : SPECULAR;
+#endif
 	if (street_light_grid.z > 0.5) {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
 #ifndef ASPHALT_PATTERNS
