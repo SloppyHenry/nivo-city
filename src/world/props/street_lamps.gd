@@ -219,6 +219,7 @@ func _show_ground(places: Array[Transform3D]) -> void:
 		_ground.queue_free()
 	_ground = _build_ground(places)
 	add_child(_ground)
+	StreetLight.follow_settings()
 	StreetLight.replaces(_ground)
 	LampLight.show(places, layout.colors)
 	StreetLight.set_lamps(places, layout.colors)

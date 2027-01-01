@@ -45,6 +45,18 @@ func test_signs_start_at_their_wall() -> void:
 	owner.free()
 
 
+func test_only_the_lowest_quality_keeps_the_patches() -> void:
+	var before := Settings.data.graphics.light_quality
+	Settings.data.graphics.light_quality = SettingsOptions.Quality.LOW
+	StreetLight.follow_settings()
+	assert_false(StreetLight.enabled)
+	Settings.data.graphics.light_quality = SettingsOptions.Quality.MEDIUM
+	Settings.changed.emit(&"graphics")
+	assert_true(StreetLight.enabled, "follows while the game runs")
+	Settings.data.graphics.light_quality = before
+	StreetLight.use(false, Engine.get_main_loop() as SceneTree)
+
+
 func test_snow_gives_the_light_back() -> void:
 	StreetLight.enabled = true
 	var mat := StandardMaterial3D.new()
@@ -60,6 +72,7 @@ func test_snow_gives_the_light_back() -> void:
 
 
 func test_no_extra_pass_while_the_light_is_off() -> void:
+	StreetLight.enabled = false
 	var mat := StandardMaterial3D.new()
 	StreetLight.put_on(mat, Color.WHITE)
 	assert_true(mat.next_pass == null, "off")

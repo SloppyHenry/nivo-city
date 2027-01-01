@@ -13,7 +13,7 @@ const PASS := &"light_pass"
 const GROUND := 6.0
 const BODY := 0.7
 
-## Off: the additive patches lie on the ground instead.
+## Off: the additive patches lie on the ground instead ([method follow_settings]).
 static var enabled := false
 
 static var _lamps := PackedVector3Array()
@@ -111,6 +111,23 @@ static func _hang() -> void:
 		if mat != null and (mat.next_pass == null or mat.next_pass == mat.get_meta(PASS)):
 			mat.next_pass = pass_of(mat)
 	_lock.unlock()
+
+
+## On unless the option `light_quality` asks for the cheap patches; changes with it.
+static func follow_settings() -> void:
+	if not Settings.changed.is_connected(_on_settings):
+		Settings.changed.connect(_on_settings)
+	_on_settings(&"graphics")
+
+
+static func wanted(quality: SettingsOptions.Quality) -> bool:
+	return quality != SettingsOptions.Quality.LOW
+
+
+static func _on_settings(section: StringName) -> void:
+	var on := wanted(Settings.data.graphics.light_quality)
+	if section == &"graphics" and on != enabled:
+		use(on, Engine.get_main_loop() as SceneTree)
 
 
 ## Shows either the light in the shaders or the patches.
