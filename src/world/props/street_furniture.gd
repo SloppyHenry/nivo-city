@@ -47,29 +47,55 @@ func build_specs(
 	road: RoadHeight = null,
 	named: Array = []
 ) -> void:
-	snap_to_ground(specs, road)
 	for child: Node in get_children():
 		child.queue_free()
-	var by_model := placements_of(specs)
+	for job: Callable in jobs(specs, spacing, road, named):
+		job.call()
+
+
+## The same as steps, one per model, for an empty node in the tree.
+func jobs(
+	specs: Array[StreetFurniturePlanner.FurnitureSpec],
+	spacing: float,
+	road: RoadHeight = null,
+	named: Array = []
+) -> Array[Callable]:
+	var out: Array[Callable] = [snap_to_ground.bind(specs, road)]
+	var by_model := {}  # model -> specs
+	for spec: StreetFurniturePlanner.FurnitureSpec in specs:
+		var key := PropModels.street_key(spec.prop, spec.position)
+		if not by_model.has(key):
+			by_model[key] = [] as Array[StreetFurniturePlanner.FurnitureSpec]
+		(by_model[key] as Array[StreetFurniturePlanner.FurnitureSpec]).append(spec)
 	for key: String in by_model:
-		var transforms: Array[Transform3D] = by_model[key]
-		var batch := PropInstancer.quarter_transforms(
-			"Furn_%s" % key.get_slice("/", 1),
-			_mesh(key),
-			transforms,
-			PropInstancer.EMPTY_COLORS,
-			PropInstancer.EMPTY_CUSTOMS,
-			spacing * CELL,
-			QuarterBatchNode.ROLE_MID
-		)
-		batch.disable_shadows()
-		add_child(batch)
-		SnowCapCover.cover_multimesh(batch)
-		var prints := StreetPrints.batch("Furn_%s" % key.get_slice("/", 1), key, transforms)
-		if prints != null:
-			add_child(prints)
+		out.append(_add_model.bind(key, by_model[key], spacing))
 	if not named.is_empty():
-		_name_streets(specs, named[0], named[1], road)
+		out.append(func() -> void: _name_streets(specs, named[0], named[1], road))
+	return out
+
+
+func _add_model(
+	key: String, specs: Array[StreetFurniturePlanner.FurnitureSpec], spacing: float
+) -> void:
+	var transforms: Array[Transform3D] = []
+	for spec: StreetFurniturePlanner.FurnitureSpec in specs:
+		transforms.append(_placement(spec.position, spec.facing))
+	var title := "Furn_%s" % key.get_slice("/", 1)
+	var batch := PropInstancer.quarter_transforms(
+		title,
+		_mesh(key),
+		transforms,
+		PropInstancer.EMPTY_COLORS,
+		PropInstancer.EMPTY_CUSTOMS,
+		spacing * CELL,
+		QuarterBatchNode.ROLE_MID
+	)
+	batch.disable_shadows()
+	add_child(batch)
+	SnowCapCover.cover_multimesh(batch)
+	var prints := StreetPrints.batch(title, key, transforms)
+	if prints != null:
+		add_child(prints)
 
 
 ## Names on the street name signs: those among [param specs] (already on the ground) and those

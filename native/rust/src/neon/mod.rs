@@ -6,6 +6,7 @@ mod config;
 mod depth;
 mod lettering;
 mod letters;
+mod panes;
 mod plan;
 mod shops;
 mod shops_node;
@@ -82,6 +83,7 @@ impl NeonModelNative {
                 .collect();
             let door = sign_place::room(&self.tris, letter_box(lettering), &spots);
             spots.extend(door.map(|d| sign_place::before_far(d, &far)));
+            spots.extend(panes::find(&self.tris));
         }
         std::iter::once(lit)
             .chain(spots.iter().flat_map(Spot::write))
@@ -98,8 +100,8 @@ pub struct CityNeonNative;
 impl CityNeonNative {
     /// `config`: JSON text (`Config`); `motifs` and `letters` as in `ShopSignsNative.setup`. Models by index with their
     /// spots ([`NeonModelNative::spots`]) and footprints; houses by index of their model.
-    /// Result: per kind (tubes, signs, pools) transforms, colors, motifs and phases, and the
-    /// letters as in `ShopSignsNative.take`.
+    /// Result: per kind (tubes, signs, pools) transforms, colors, motifs and phases, the
+    /// letters as in `ShopSignsNative.take`, and the shop windows ([`panes::list`]).
     #[func]
     #[allow(clippy::too_many_arguments)]
     fn plan(
@@ -168,6 +170,7 @@ impl CityNeonNative {
             out.set(name, &lists(items));
         }
         out.set("letters", &letter_list(&p.letters));
+        out.set("panes", &panes::list(&models, &houses));
         out
     }
 }

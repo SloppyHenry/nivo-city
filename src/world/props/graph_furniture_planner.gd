@@ -152,6 +152,8 @@ static func _walk(
 			prop = ""
 		elif prop == "strassenschild":
 			prop = ""  # street name signs at the junction corners, see [method _junction_signs]
+		elif prop == MobilView.PROP:
+			prop = ""  # real ones only ([MobilView]); the draw stays for the sequence as well
 		elif prop == StreetStops.BUS_PROP and table_marked[1]:
 			prop = ""  # the map marks its bus stops ([StreetStops])
 		var lat := lateral

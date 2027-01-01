@@ -25,18 +25,18 @@ const LOCKED_CAR := -4
 const EXIT_SIDE: float = 2.5  # Sideways exit distance from the car (m).
 
 var mode: Mode = Mode.FUSS
-var first_person: bool = false  # First person on foot; kept for the next figure.
+var first_person: bool = false  # On foot; kept for the next figure.
 var avatar: AvatarController = null
 var phone: Dictionary = {}  # Own phone while app is open ([PhonePresence]); {} = put away.
 var car_limit: float = CarPhysics.MAX_SPEED  # Top speed of the driven car (m/s).
 var taxi_car: Node3D = null  # Taxi (TAXI) or boat (BOOT, [BoatController]).
 var board: Callable = Callable()  # On foot without a car in reach, F asks this first.
 var car_plan: Dictionary = {}  # Build plan of the own car ([TuningRules]).
+var inside_view := false  # Inside view of cars and boats, apart from the one on foot.
 var locked_near: Callable = Callable()  # Distance from a point to the nearest locked car.
 var boat_near: Callable = Callable()  # Distance to a boat in reach: cars further off don't count.
 var indoors := false  # Inside a building/apartment: cars outside are unreachable.
-## Own profile according to the server (see [method show_profile]).
-var _profile: Dictionary = {}
+var _profile: Dictionary = {}  # Own, from the server ([method show_profile]).
 ## Start and editor camera: only the spot until the first figure stands.
 var _camera: DebugCamera
 var _city: CityLife
@@ -183,7 +183,7 @@ func _enter(target: Mode) -> void:
 		spot = Vector2(_drive.car.position.x, _drive.car.position.z)
 		near_y = _drive.car.position.y
 		yaw = _drive.car.physics.yaw
-		first_person = _drive.inside_view
+		inside_view = _drive.inside_view
 		mode = target
 		var own := _drive.driving_own
 		_drive.release(false)
@@ -225,7 +225,7 @@ func _enter_car(from: Mode) -> void:
 	if i in [NO_CAR, LOCKED_CAR]:
 		return
 	_remove_avatar()
-	_drive.inside_view = first_person
+	_drive.inside_view = inside_view
 	if i == PARKED_CAR:
 		_drive.resume()
 	elif i == OWN_CAR:
@@ -247,7 +247,7 @@ func _spawn_avatar(pos: Vector2, yaw: float, near_y: float = NAN) -> void:
 	avatar.swim.wire(avatar.ground, _city.road)
 	_city.get_parent().add_child(avatar)
 	avatar.camera.set_first_person(first_person)
-	avatar.perspective_changed.connect(func(on: bool) -> void: first_person = on)
+	ViewHint.wire(avatar, self)
 	avatar.place(pos, yaw, near_y)
 	PlayerMood.wire(self)
 	_camera.process_mode = Node.PROCESS_MODE_DISABLED

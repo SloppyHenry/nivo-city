@@ -13,7 +13,7 @@ const FORMAT := 1
 const DIR := "user://cache"
 const MAGIC := "NPC1"
 ## Bump on every change to planners, street mesher, graph or lamp layout.
-const CACHE_VERSION := 103
+const CACHE_VERSION := 104
 ## Modelled bridge and tunnel parts: the street mesher leaves out what they show.
 const STREET_KITS := "res://resources/models"
 ## Map fields no street, lamp or track depends on. A new field counts until it is listed here.

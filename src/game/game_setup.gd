@@ -104,6 +104,7 @@ static func attach(world: Node) -> void:
 		NightSetup.attach(world, client, shops, StoreSetup.attach(world, client, shops))
 	CinemaVisit.attach(world, client)
 	ParkingUse.attach(world, client)
+	ChargeUse.attach(world, client)
 	WorksUse.attach(world, client)  # after the seats, which leave the key to a desk
 	RidesUse.attach(world, client)
 	StaffTalk.attach(world, client, interiors, modes)
