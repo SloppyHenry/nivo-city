@@ -47,12 +47,12 @@ func _ground() -> void:
 	for x: int in range(-15, 16, 3):
 		for z: int in range(-8, 9, 2):
 			var p := _xf * Vector3(x, 0, z)
-			worst = maxf(worst, absf(WorldGround.height_at(p.x, p.z) - _xf.origin.y))
+			worst = maxf(worst, absf(DrawnGround.height_at(p.x, p.z) - _xf.origin.y))
 	_check(worst < 0.05, "Boden unter dem Haus bis %.3f m daneben" % worst)
 
 
 func _put_down(p: Vector2) -> void:
-	_stand(Transform3D(Basis(), Vector3(p.x, WorldGround.height_at(p.x, p.y), p.y)), Vector3.ZERO)
+	_stand(Transform3D(Basis(), Vector3(p.x, DrawnGround.height_at(p.x, p.y), p.y)), Vector3.ZERO)
 
 
 func _bilder() -> void:
