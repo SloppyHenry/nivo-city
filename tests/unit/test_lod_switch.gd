@@ -43,3 +43,18 @@ func test_new_batch_inside_band_is_visible_at_once() -> void:
 	near.free()
 	far.free()
 	lod.free()
+
+
+func test_apartment_window_counts_only_for_a_camera_inside() -> void:
+	var window := Vector3(-50.0, 15.0, 805.0)
+	var inside := Vector3(-50.0, InteriorStreamer.INSTANCE_Y + 2.0, 805.0)
+	var street := Vector3(-300.0, 2.6, -434.0)
+	var before := LodSwitch.watch_from
+	LodSwitch.watch_from = window
+	assert_eq(LodSwitch.eye_for(inside), window, "in der Wohnung: Blick aus dem Fenster")
+	assert_eq(LodSwitch.eye_for(street), street, "über der Stadt: die Kamera selbst")
+	assert_eq(LodSwitch.eye_for(Vector3.INF), window, "ohne Kamera: das Fenster")
+	LodSwitch.watch_from = Vector3.INF
+	assert_eq(LodSwitch.eye_for(street), street, "ohne Wohnung: die Kamera")
+	assert_eq(LodSwitch.eye_for(Vector3.INF), Vector3.INF, "weder noch")
+	LodSwitch.watch_from = before

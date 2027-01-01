@@ -5,6 +5,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::aenderung::betroffen;
+use super::fensterbild;
 use super::lage::{Rund, Wasser};
 use super::standort::{Klasse, Strassen, Wand, fassung, hat_wohnfassung, stamm};
 use super::{
@@ -17,6 +18,24 @@ pub struct HouseKindNative;
 
 #[godot_api]
 impl HouseKindNative {
+    /// Edge of [method picture_table] (texels).
+    #[func]
+    fn picture_edge() -> i64 {
+        fensterbild::KANTE as i64
+    }
+
+    /// Texture data (four floats per texel) by which the building shader finds the pictures of
+    /// the rooms of a shop. `houses`: x, z, first room and number of rooms of every shop.
+    #[func]
+    fn picture_table(houses: PackedVector4Array) -> PackedFloat32Array {
+        let haeuser: Vec<[f32; 4]> = houses
+            .as_slice()
+            .iter()
+            .map(|h| [h.x, h.y, h.z, h.w])
+            .collect();
+        fensterbild::tabelle(&haeuser).into()
+    }
+
     /// "laden", "wohnhaus" or "sonderbau"; "" for models that are no houses.
     #[func]
     fn kind(model: GString) -> GString {
@@ -47,6 +66,16 @@ impl HouseKindNative {
     fn named(model: GString, changes: GString) -> GString {
         let wunsch: Wunsch = serde_json::from_str(&changes.to_string()).unwrap_or_default();
         GString::from(&mit_geschaeft(&model.to_string(), &wunsch))
+    }
+
+    /// Businesses the places of a map give the shop `model`, its own first.
+    #[func]
+    fn choices(model: GString) -> PackedStringArray {
+        let laden = super::DATEI.laeden.get(&model.to_string());
+        let arten = laden
+            .iter()
+            .flat_map(|l| std::iter::once(&l.geschaeft).chain(&l.auswahl));
+        arten.map(GString::from).collect()
     }
 
     /// What is wrong with the changes of a map entry (JSON); empty = fine.

@@ -42,6 +42,19 @@ func _model(key: String) -> InteriorModel:
 	return InteriorModel.from_scene(key, scene, InteriorCatalog.load_file().entry(key))
 
 
+func test_counters_know_the_height_of_the_terrain() -> void:
+	var entry := {"key": GATE, "x": 100.0, "z": 100.0, "rot": 0.0}
+	var gate := BuildingOverrides.to_placement(entry, BuildingAssets.rect(GATE))
+	var f := HeightField.create(Rect2(0, 0, 256, 256))
+	f.heights.fill(6.0)
+	var up := ParkingGround.all_lifted([gate] as Array[GlbPlacement], f, true)
+	assert_almost_eq(up[0].transform.origin.y, 6.0, 0.01, "on the hill")
+	assert_almost_eq(gate.transform.origin.y, 0.0, 0.01, "the plan stays")
+	up[0].set_meta(&"ty", 6.0)
+	up = ParkingGround.all_lifted(up, f, true)
+	assert_almost_eq(up[0].transform.origin.y, 6.0, 0.01, "not lifted twice")
+
+
 func test_the_list_of_machinery_fits_the_models() -> void:
 	var plan: Dictionary = WorksState.layouts()[TOWER]["aufzug"]
 	var tower := (load(BuildingAssets.path(TOWER)) as PackedScene).instantiate() as Node3D

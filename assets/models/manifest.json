@@ -17131,6 +17131,12 @@
       "sha256": "b23428ed259fb9105b86223d0fa2cdd582f3c38f1303cc96960a0be2c14ccc05",
       "source_package": "neonpixel-wahrzeichen"
     },
+    "wahrzeichen/sternwarte.glb": {
+      "file": "sternwarte.glb",
+      "group": "wahrzeichen",
+      "sha256": "abcfee6c1f1be82c4ef4e054df38bb9e8830e53d9d540d49db81a9322d920598",
+      "source_package": "nivocity-sternwarte-blender"
+    },
     "waren/leine.glb": {
       "file": "leine.glb",
       "group": "waren",

@@ -46,7 +46,7 @@ func _tueren() -> void:
 			_stand(xf, door + out * 2.5)
 			var room := await _load_room(xf)
 			if room == null:
-				_check(false, "%s: Innenraum lädt" % n)
+				_check(false, "%s: Innenraum lädt, Figur bei %s" % [n, _here(xf)])
 				continue
 			# Before the room was there the outline of the house pushed the figure aside.
 			_stand(xf, door + out * 1.5)

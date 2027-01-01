@@ -34,6 +34,8 @@ pub struct Shop<'a> {
     pub spots: Vec<Spot>,
     /// Footprint: lowest and highest x and z.
     pub foot: [f32; 4],
+    /// Middle of the door customers use, along the front.
+    pub door: Option<f32>,
 }
 
 /// Where the sign above the door may hang: middle, height, room along the wall.
@@ -164,8 +166,11 @@ impl Shop<'_> {
             |s| (s.y, s.u, s.out),
         );
         let u = self.lettering.map_or(room, |l| [l[0], l[1]]);
+        let mid = (u[0] + u[1]) * 0.5;
+        // A board made for the shop stays where it is as long as the shop door is below it.
+        let below = |d: &f32| self.lettering.is_none() || *d < u[0] || *d > u[1];
         Board {
-            u: (u[0] + u[1]) * 0.5,
+            u: self.door.filter(below).unwrap_or(mid),
             y: (y[0] + y[1]) * 0.5,
             out,
             high: y[1] - y[0],

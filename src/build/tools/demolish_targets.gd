@@ -71,8 +71,8 @@ func _street(p: Vector2) -> Dictionary:
 	return _entry("Straße abreißen", false, draw, streets.remove_at.bind(p))
 
 
-## The nearest single plant.
-func _plant(p: Vector2) -> Dictionary:
+## The nearest single plant or piece of furniture; null if none is in reach.
+func plant_at(p: Vector2) -> GlbPlacement:
 	var best: GlbPlacement = null
 	var best_d := PLANT_REACH
 	for g: GlbPlacement in _m.houses.cells.kit_near(p, PLANT_REACH):
@@ -80,6 +80,11 @@ func _plant(p: Vector2) -> Dictionary:
 		if g.area_name == "GREENERY" and d <= best_d:
 			best = g
 			best_d = d
+	return best
+
+
+func _plant(p: Vector2) -> Dictionary:
+	var best := plant_at(p)
 	if best == null:
 		return {}
 	var at := Vector2(best.transform.origin.x, best.transform.origin.z)

@@ -1,6 +1,7 @@
 class_name BuildPick
 extends RefCounted
-## "Select" tool: a click on a house or a street opens its properties on the right.
+## "Select" tool: a click on a house, a street, a plant or water ([BuildPickNature]) opens its
+## properties on the right.
 ## "Bearbeiten" there opens the matching tool with the element chosen (house model,
 ## street type in "Umbauen").
 
@@ -12,30 +13,29 @@ const KINDS: Dictionary[String, String] = {
 
 
 ## Left click with the select tool; true if something was picked.
-static func try(
-	event: InputEvent,
-	dock: BuildDock,
-	pointer: BuildPointer,
-	houses: BuildHouses,
-	roads: BuildRoads
-) -> bool:
+static func try(event: InputEvent, m: BuildMode) -> bool:
+	var dock := m.dock
 	var mb := event as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
 		return false
-	if dock.current_tool() != &"select" or pointer.last_hit == null:
+	if dock.current_tool() != &"select" or m.pointer.last_hit == null:
 		return false
-	var pos: Vector2 = pointer.last_hit
-	var house := houses.cells.house_at(pos)
+	var pos: Vector2 = m.pointer.last_hit
+	var house := m.houses.cells.house_at(pos)
 	if house != null:
-		_open_house(dock, houses, house)
+		_open_house(dock, m.houses, house)
 		return true
-	var hit := RoadEdit.nearest_segment(roads.editor.map, pos, STREET_RADIUS)
+	if BuildPickNature.open(m, pos):
+		if dock.shop != null:
+			dock.shop.shut()
+		return true
+	var hit := RoadEdit.nearest_segment(m.roads.editor.map, pos, STREET_RADIUS)
 	if hit.is_empty():
 		dock.props.close()
 		if dock.shop != null:
 			dock.shop.shut()
 		return false
-	_open_street(dock, roads, hit["seg"] as Dictionary)
+	_open_street(dock, m.roads, hit["seg"] as Dictionary)
 	return true
 
 

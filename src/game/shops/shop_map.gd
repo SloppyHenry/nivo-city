@@ -15,6 +15,9 @@ var venues: NightVenues = null
 var _by_id: Dictionary[String, Dictionary] = {}
 ## House of a shop: {xf: Transform3D, modell: "group/name"}.
 var _houses: Dictionary[String, Dictionary] = {}
+## Name with its business of every house whose shop follows the map ([StoreRefit]), by
+## [method InteriorGame.site_id].
+var refits: Dictionary[String, String] = {}
 
 
 ## The sites for [param buildings].
@@ -29,11 +32,15 @@ static func of(buildings: Array[GlbPlacement]) -> ShopMap:
 	var widths := PackedFloat32Array()
 	var houses: Array[Dictionary] = []
 	for b: GlbPlacement in buildings:
+		var key := b.group + "/" + b.model
+		var named := HouseKind.named(b)
+		if StoreRefit.follows(key):
+			map.refits[InteriorGame.site_id(key, b.transform)] = named
 		var door := shop_door(b)
 		if door.is_empty():
 			continue
-		houses.append({"xf": b.transform, "modell": b.group + "/" + b.model})
-		models.append(HouseKind.named(b))
+		houses.append({"xf": b.transform, "modell": key, "name": named})
+		models.append(named)
 		var at: Vector3 = door["pos"]
 		var out: Vector2 = door["dir"]
 		data.append_array([at.x, at.z, out.x, out.y, float(door["width"])])
@@ -68,6 +75,12 @@ func frame_of(id: String) -> Transform3D:
 ## Model "group/name" of the house of shop [param id]; "" if there is none.
 func model_of(id: String) -> String:
 	return str(_houses[id]["modell"]) if _houses.has(id) else ""
+
+
+## The same with the business of the house ("group/name=business") where the map or its place
+## chose one: what [StoreRules] plans the shop for.
+func named_of(id: String) -> String:
+	return str(_houses[id]["name"]) if _houses.has(id) else ""
 
 
 ## The door of the sales room of [param b] if it has one, else its [method entrance].

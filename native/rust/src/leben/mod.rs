@@ -55,6 +55,7 @@ pub(crate) mod geschaeft_offen;
 pub mod geschaeft_ort;
 #[cfg(test)]
 mod geschaeft_tests;
+mod geschaeft_theken;
 pub mod handy;
 pub mod hausraeume;
 pub mod haustier;

@@ -239,3 +239,30 @@ fn a_wind_turbine_turns_for_everyone_and_its_levers_turn_with_the_nacelle() {
     w.step(8.1, &[], &[]);
     assert!(w.take_changed(), "news from time to time");
 }
+
+#[test]
+fn a_button_moves_a_round_dome_the_short_way() {
+    let mut w = Works::default();
+    let l = layout(
+        r#"{"geraete":[
+        {"name":"dome","at":[0,0,0],"stellungen":[[0,0,0],[0,0,120],[0,0,240]],"achse":[0,1,0],"rund":true},
+        {"name":"tube","at":[0,0,0],"stellungen":[[0,0,0],[0,0,24]],"achse":[1,0,0]},
+        {"name":"back","at":[0,0,0],"stellungen":[[0,0,0],[0,0,0]],"dauer_s":1,"schiebt":["dome",-1]},
+        {"name":"down","at":[0,0,0],"stellungen":[[0,0,0],[0,0,0]],"dauer_s":1,"schiebt":["tube",-1]},
+        {"name":"star","at":[0,0,0],"stellungen":[[0,0,0],[0,0,0]],"dauer_s":1,"stellt":[["dome",1],["tube",1]]}
+        ]}"#,
+    );
+    let dome = l.devices[0].clone();
+    w.place(vec![("s".into(), l, HERE)]);
+    let me = [100.0, 6.0, 50.0];
+    assert_eq!(w.work("s", "down", me), "Weiter geht es nicht");
+    assert_eq!(w.work("s", "back", me), "");
+    assert_eq!(stand(&w, "dome"), (0, 2));
+    assert_ne!(w.work("s", "star", me), "", "the dome still turns");
+    assert_eq!(stand(&w, "tube"), (0, 0), "nothing moves halfway");
+    w.step(20.0, &[], &[]);
+    assert_eq!(w.work("s", "star", me), "");
+    assert_eq!((stand(&w, "dome").1, stand(&w, "tube").1), (1, 1));
+    let half = device::pose(&dome, 0, 2, 5.0)[2];
+    assert!((half + 60.0).abs() < 1e-6, "{half}");
+}

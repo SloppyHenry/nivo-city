@@ -19,7 +19,9 @@ func test_doors_rest_until_the_figure_comes() -> void:
 	watch.update(at + Vector3(EntranceDoors.RADIUS_M + 0.5, 0.0, 0.0))
 	assert_true(doors.is_processing(), "Tür schläft, obwohl die Figur kommt")
 	RevolvingDoors.focus = at
+	OpenRooms.put(Vector3.ZERO)
 	doors._process(0.1)
+	OpenRooms.drop(Vector3.ZERO)
 	watch.update(Vector3(INF, INF, INF))
 	assert_true(doors.is_processing(), "Offene Tür bleibt stehen")
 	RevolvingDoors.focus = Vector3(INF, INF, INF)

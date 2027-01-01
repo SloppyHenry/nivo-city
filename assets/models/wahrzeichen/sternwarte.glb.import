@@ -1,0 +1,329 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://dmstmyrp0n54h"
+path="res://.godot/imported/sternwarte.glb-ffcea97966751292e53352786644370e.scn"
+
+[deps]
+
+source_file="res://assets/models/wahrzeichen/sternwarte.glb"
+dest_files=["res://.godot/imported/sternwarte.glb-ffcea97966751292e53352786644370e.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"vx_2f7468__aussen_metallpaneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2f7468__aussen_metallpaneel.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2f7468__aussen_metallpaneel.tres"
+},
+"vx_2f7468__aussen_putz_glatt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2f7468__aussen_putz_glatt.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2f7468__aussen_putz_glatt.tres"
+},
+"vx_2f7468__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_2f7468__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_2f7468__moebel_blech_lack.tres"
+},
+"vx_33343c__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_33343c__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_33343c__moebel_blech_lack.tres"
+},
+"vx_3c4f52__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_3c4f52__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_3c4f52__moebel_holz_ruhig.tres"
+},
+"vx_3f5f66__aussen_metallpaneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_3f5f66__aussen_metallpaneel.tres",
+"use_external/path": "res://assets/materials/furniture/vx_3f5f66__aussen_metallpaneel.tres"
+},
+"vx_3f8468__aussen_kupfer": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_3f8468__aussen_kupfer.tres",
+"use_external/path": "res://assets/materials/furniture/vx_3f8468__aussen_kupfer.tres"
+},
+"vx_4f8a86__moebel_marmor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_4f8a86__moebel_marmor.tres",
+"use_external/path": "res://assets/materials/furniture/vx_4f8a86__moebel_marmor.tres"
+},
+"vx_5a9c7a__aussen_kupfer": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_5a9c7a__aussen_kupfer.tres",
+"use_external/path": "res://assets/materials/furniture/vx_5a9c7a__aussen_kupfer.tres"
+},
+"vx_68ab88__aussen_kupfer": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_68ab88__aussen_kupfer.tres",
+"use_external/path": "res://assets/materials/furniture/vx_68ab88__aussen_kupfer.tres"
+},
+"vx_68ab88__aussen_rauputz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_68ab88__aussen_rauputz.tres",
+"use_external/path": "res://assets/materials/furniture/vx_68ab88__aussen_rauputz.tres"
+},
+"vx_6b4527__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_6b4527__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_6b4527__moebel_holz_ruhig.tres"
+},
+"vx_7a4e2c__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7a4e2c__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7a4e2c__moebel_holz_ruhig.tres"
+},
+"vx_7c7268__aussen_natursteinsockel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7c7268__aussen_natursteinsockel.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7c7268__aussen_natursteinsockel.tres"
+},
+"vx_7fbf98__aussen_kupfer": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_7fbf98__aussen_kupfer.tres",
+"use_external/path": "res://assets/materials/furniture/vx_7fbf98__aussen_kupfer.tres"
+},
+"vx_8a5c36__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8a5c36__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8a5c36__moebel_holz_ruhig.tres"
+},
+"vx_8c8478__aussen_gehwegplatten": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8c8478__aussen_gehwegplatten.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8c8478__aussen_gehwegplatten.tres"
+},
+"vx_a87448__moebel_holz_bretter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_a87448__moebel_holz_bretter.tres",
+"use_external/path": "res://assets/materials/furniture/vx_a87448__moebel_holz_bretter.tres"
+},
+"vx_b5793c__moebel_stahl_gebuerstet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b5793c__moebel_stahl_gebuerstet.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b5793c__moebel_stahl_gebuerstet.tres"
+},
+"vx_b9a888__aussen_sandsteinquader": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_b9a888__aussen_sandsteinquader.tres",
+"use_external/path": "res://assets/materials/furniture/vx_b9a888__aussen_sandsteinquader.tres"
+},
+"vx_bfa27c__aussen_sandsteinquader": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_bfa27c__aussen_sandsteinquader.tres",
+"use_external/path": "res://assets/materials/furniture/vx_bfa27c__aussen_sandsteinquader.tres"
+},
+"vx_bild_sternwarte_himmel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_himmel.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_himmel.tres"
+},
+"vx_bild_sternwarte_tafel_komet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_tafel_komet.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_tafel_komet.tres"
+},
+"vx_bild_sternwarte_tafel_mond": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_tafel_mond.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_tafel_mond.tres"
+},
+"vx_bild_sternwarte_tafel_nebel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_tafel_nebel.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_tafel_nebel.tres"
+},
+"vx_bild_sternwarte_tafel_saturn": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_tafel_saturn.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_tafel_saturn.tres"
+},
+"vx_bild_sternwarte_ziel_komet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_ziel_komet.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_ziel_komet.tres"
+},
+"vx_bild_sternwarte_ziel_mond": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_ziel_mond.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_ziel_mond.tres"
+},
+"vx_bild_sternwarte_ziel_nebel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_ziel_nebel.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_ziel_nebel.tres"
+},
+"vx_bild_sternwarte_ziel_saturn": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/pictures/sternwarte_ziel_saturn.tres",
+"use_external/path": "res://assets/materials/pictures/sternwarte_ziel_saturn.tres"
+},
+"vx_c4ae86__aussen_sandsteinquader": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c4ae86__aussen_sandsteinquader.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c4ae86__aussen_sandsteinquader.tres"
+},
+"vx_c98f55__aussen_rauputz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_c98f55__aussen_rauputz.tres",
+"use_external/path": "res://assets/materials/furniture/vx_c98f55__aussen_rauputz.tres"
+},
+"vx_cbbb94__aussen_metallpaneel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_cbbb94__aussen_metallpaneel.tres",
+"use_external/path": "res://assets/materials/furniture/vx_cbbb94__aussen_metallpaneel.tres"
+},
+"vx_cdb78e__moebel_holz_ruhig": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_cdb78e__moebel_holz_ruhig.tres",
+"use_external/path": "res://assets/materials/furniture/vx_cdb78e__moebel_holz_ruhig.tres"
+},
+"vx_cdb892__aussen_sandsteinquader": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_cdb892__aussen_sandsteinquader.tres",
+"use_external/path": "res://assets/materials/furniture/vx_cdb892__aussen_sandsteinquader.tres"
+},
+"vx_d6b87c__aussen_rauputz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d6b87c__aussen_rauputz.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d6b87c__aussen_rauputz.tres"
+},
+"vx_d6c8a6__moebel_blech_lack": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d6c8a6__moebel_blech_lack.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d6c8a6__moebel_blech_lack.tres"
+},
+"vx_d8c08c__aussen_sandsteinquader": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d8c08c__aussen_sandsteinquader.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d8c08c__aussen_sandsteinquader.tres"
+},
+"vx_d9c59a__aussen_rauputz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_d9c59a__aussen_rauputz.tres",
+"use_external/path": "res://assets/materials/furniture/vx_d9c59a__aussen_rauputz.tres"
+},
+"vx_flaeche_boden_dielen_eiche": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/boden_dielen_eiche.tres",
+"use_external/path": "res://assets/materials/surfaces/boden_dielen_eiche.tres"
+},
+"vx_flaeche_buero_decke_raster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/buero_decke_raster.tres",
+"use_external/path": "res://assets/materials/surfaces/buero_decke_raster.tres"
+},
+"vx_flaeche_decke_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/decke_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/decke_putz.tres"
+},
+"vx_flaeche_hotel_tapete_komet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/hotel_tapete_komet.tres",
+"use_external/path": "res://assets/materials/surfaces/hotel_tapete_komet.tres"
+},
+"vx_flaeche_hotel_tapete_luna": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/hotel_tapete_luna.tres",
+"use_external/path": "res://assets/materials/surfaces/hotel_tapete_luna.tres"
+},
+"vx_flaeche_hotel_tapete_orbit": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/hotel_tapete_orbit.tres",
+"use_external/path": "res://assets/materials/surfaces/hotel_tapete_orbit.tres"
+},
+"vx_flaeche_kino_decke_saal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_decke_saal.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_decke_saal.tres"
+},
+"vx_flaeche_kino_teppich": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kino_teppich.tres",
+"use_external/path": "res://assets/materials/surfaces/kino_teppich.tres"
+},
+"vx_flaeche_kk_warte_boden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kk_warte_boden.tres",
+"use_external/path": "res://assets/materials/surfaces/kk_warte_boden.tres"
+},
+"vx_flaeche_kk_warte_wand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/kk_warte_wand.tres",
+"use_external/path": "res://assets/materials/surfaces/kk_warte_wand.tres"
+},
+"vx_flaeche_lobby_boden_raute": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lobby_boden_raute.tres",
+"use_external/path": "res://assets/materials/surfaces/lobby_boden_raute.tres"
+},
+"vx_flaeche_lobby_boden_stern": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lobby_boden_stern.tres",
+"use_external/path": "res://assets/materials/surfaces/lobby_boden_stern.tres"
+},
+"vx_flaeche_lobby_wand_nuss": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/lobby_wand_nuss.tres",
+"use_external/path": "res://assets/materials/surfaces/lobby_wand_nuss.tres"
+},
+"vx_flaeche_saal_wand_akustik": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/saal_wand_akustik.tres",
+"use_external/path": "res://assets/materials/surfaces/saal_wand_akustik.tres"
+},
+"vx_flaeche_schloss_boden_stern": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/schloss_boden_stern.tres",
+"use_external/path": "res://assets/materials/surfaces/schloss_boden_stern.tres"
+},
+"vx_flaeche_tuer_lack_petrol": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/tuer_lack_petrol.tres",
+"use_external/path": "res://assets/materials/surfaces/tuer_lack_petrol.tres"
+},
+"vx_flaeche_wohn_putz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/surfaces/wohn_putz.tres",
+"use_external/path": "res://assets/materials/surfaces/wohn_putz.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

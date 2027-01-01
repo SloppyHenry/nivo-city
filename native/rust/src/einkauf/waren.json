@@ -50,7 +50,7 @@
 	"pinsel": {"form": "laib", "b": 0.05, "t": 0.03, "h": 0.22, "stapel": 1},
 	"pizza_tk": {"form": "karton", "b": 0.28, "t": 0.05, "h": 0.28, "stapel": 1},
 	"platte": {"form": "buch", "b": 0.31, "t": 0.04, "h": 0.31, "stapel": 1},
-	"pommes": {"form": "modell", "b": 0.172, "t": 0.088, "h": 0.256, "stapel": 1},
+	"pommes": {"form": "modell", "b": 0.172, "t": 0.087, "h": 0.256, "stapel": 1},
 	"powerbank": {"form": "karton", "b": 0.18, "t": 0.1, "h": 0.18, "stapel": 1},
 	"pralinen": {"form": "beutel", "b": 0.14, "t": 0.06, "h": 0.14, "stapel": 1},
 	"puzzle": {"form": "karton", "b": 0.22, "t": 0.16, "h": 0.2, "stapel": 1},
