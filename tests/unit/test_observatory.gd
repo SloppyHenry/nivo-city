@@ -65,6 +65,24 @@ func test_every_button_of_the_model_works() -> void:
 	root.free()
 
 
+## The dome counts for the size of the house, in the table of models as well.
+func test_the_dome_counts_for_the_size_of_the_house() -> void:
+	var root := (load(BuildingAssets.path(KEY)) as PackedScene).instantiate() as Node3D
+	var dome := AABB()
+	for part: String in Observatory.DOME:
+		var mi := root.find_child(Observatory.PREFIX + part, true, false) as MeshInstance3D
+		var box := AABB(
+			InteriorModel._local_pos(root, mi) + mi.get_aabb().position, mi.get_aabb().size
+		)
+		dome = box if dome.size == Vector3.ZERO else dome.merge(box)
+	root.free()
+	assert_true(Observatory.DOME_BOX.grow(0.02).encloses(dome), "the dome is %s" % dome)
+	assert_true(dome.grow(0.02).encloses(Observatory.DOME_BOX), "the dome is %s" % dome)
+	assert_true(BuildingAssets.aabb(KEY).encloses(Observatory.DOME_BOX))
+	var other := AABB(Vector3.ZERO, Vector3.ONE)
+	assert_eq(Observatory.with_dome("wahrzeichen/rathaus", other), other)
+
+
 func test_the_dome_turns_step_by_step_and_all_around() -> void:
 	var core := _core()
 	assert_eq(str(_press(core, "taste_warte_kuppel_rechts")["typ"]), WorksMessage.WERK_STAND)
