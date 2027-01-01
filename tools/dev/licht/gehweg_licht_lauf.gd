@@ -86,4 +86,8 @@ func _picture(view: Array, label: String) -> void:
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(port)
 	var frame := (Time.get_ticks_usec() - from) / 1000.0 / FRAMES
 	print("GEHWEG %s: Bild %.2f ms, GPU %.2f ms" % [label, frame, gpu / FRAMES])
+	_save(label)
+
+
+func _save(label: String) -> void:
 	get_tree().root.get_texture().get_image().save_png(OUT + label + ".png")

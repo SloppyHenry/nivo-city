@@ -110,6 +110,7 @@ pub mod traffic_cars;
 pub mod traffic_events;
 pub mod traffic_fires;
 pub mod traffic_gaps;
+mod traffic_light_rows;
 pub mod traffic_node;
 pub mod traffic_node_react;
 pub mod traffic_node_show;

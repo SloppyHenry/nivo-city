@@ -126,7 +126,6 @@ const NEON_COLORS: Array[Color] = [
 ]
 ## Dark background of the neon signs as in the look reference.
 const SIGN_PANEL := Color("05030a")
-
 # --- Licht & Signale ------------------------------------------------------
 ## Golden rather than orange: on the violet walls orange light read as salmon.
 const LAMP_WARM := Color("ffcc85")
@@ -138,6 +137,7 @@ const SIGNAL_YELLOW := Color("ffb020")
 const SIGNAL_GREEN := Color("2aff8a")
 const HEADLIGHT := Color("fff6dd")
 const TAILLIGHT := Color("ff1830")
+const BLUE_LIGHT := Color("2f6bff")
 
 # --- Figuren --------------------------------------------------------------
 const SKIN_TONES: Array[Color] = [

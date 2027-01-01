@@ -122,7 +122,7 @@ func _light(lit: Array[Vehicle], cars: Array[Vehicle]) -> void:
 	var on := fmod(_time * BLINK_HZ, 1.0) < 0.5
 	for k: int in _lamps.size():
 		var l := _lamps[k]
-		l.visible = k < lit.size() and on
+		l.visible = k < lit.size() and on and not CarLight.enabled
 		if not l.visible:
 			continue
 		var v := lit[k]

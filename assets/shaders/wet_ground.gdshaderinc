@@ -4,7 +4,7 @@
 // from a soft noise in world space, so they continue across mesh borders.
 // Reflections: sky radiance always, SSR when the option "ssr" is on.
 #include "res://assets/shaders/weather_snow.gdshaderinc"
-#include "res://assets/shaders/street_light.gdshaderinc"
+#include "res://assets/shaders/car_light.gdshaderinc"
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #ifdef ASPHALT_PATTERNS
@@ -145,7 +145,7 @@ void fragment() {
 #endif
 	ROUGHNESS = mix(ROUGHNESS, 0.9, snow);
 	SPECULAR = specular_amount;
-	if (street_light_grid.z > 0.5) {
+	if (street_light_grid.z > 0.5 || car_light_grid.z > 0.5) {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
 #ifndef ASPHALT_PATTERNS
 		if (slabs > 0.5 && n.y >= 0.6) {
@@ -156,6 +156,9 @@ void fragment() {
 #endif
 		vec3 eye = normalize(CAMERA_POSITION_WORLD - world_pos);
 		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), wet * (1.0 - snow));
+		StreetLight cl = car_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), cl_gloss(wet) * (1.0 - snow));
+		sl.spread += cl.spread;
+		sl.shine += cl.shine;
 		EMISSION = sl_ground(ALBEDO) * sl.spread * SL_GROUND + min(sl.shine * SL_SHINE, vec3(1.0));
 	}
 }

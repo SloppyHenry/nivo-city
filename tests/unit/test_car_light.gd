@@ -1,0 +1,49 @@
+extends "res://tests/test_case.gd"
+## Light of the cars on everything around them ([CarLight]).
+
+
+func test_a_row_arrives_in_the_texture() -> void:
+	var source := CarLightSource.new()
+	source.braking = true
+	source.signs = CarLightSource.signs_of(TrafficCodec.HAZARD)
+	assert_eq(source.signs, CarLightSource.LEFT | CarLightSource.RIGHT)
+	var row := CarLightSource.pack(
+		Transform3D.IDENTITY, source.lamps, 2.0, Color.WHITE, true, source.signs
+	)
+	assert_eq(row.size(), ClassDB.class_get_integer_constant(CarLight.NATIVE, &"ROW"))
+	var data: PackedByteArray = ClassDB.class_call_static(
+		CarLight.NATIVE, &"pack", row, Vector3.ZERO, PackedColorArray([Color.RED]), 0.0
+	)
+	var wide := ClassDB.class_get_integer_constant(CarLight.NATIVE, &"WIDTH")
+	var high := ClassDB.class_get_integer_constant(CarLight.NATIVE, &"HEIGHT")
+	assert_eq(data.size(), wide * high * 16)
+	assert_eq(int(data.decode_float(12)), 1, "one car")
+	source.free()
+
+
+func test_switching_hides_the_patches_and_gives_them_back() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var patch := Node3D.new()
+	tree.root.add_child(patch)
+	CarLight.replaces(patch)
+	assert_true(patch.visible, "off by default")
+	CarLight.use(true, tree)
+	assert_false(patch.visible)
+	var mat := StandardMaterial3D.new()
+	StreetLight.put_on(mat, Color.WHITE)
+	assert_true(mat.next_pass != null, "curbs take the light of the cars too")
+	CarLight.use(false, tree)
+	assert_true(patch.visible and mat.next_pass == null)
+	patch.free()
+
+
+func test_a_car_without_light_is_dark() -> void:
+	var car := PlayerCar.new()
+	car.setup(Color.RED, [], 100.0, VehicleModels.PLAYER_TYPE)
+	car.lights.set_steer(-1.0)
+	assert_eq(car.lights.source.signs, CarLightSource.LEFT)
+	car.lights.set_braking(true)
+	assert_true(car.lights.source.braking)
+	car.lights.visible = false
+	assert_false(car.lights.source.is_visible_in_tree(), "parked = dark")
+	car.free()

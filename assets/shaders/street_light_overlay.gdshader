@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_back, fog_disabled, shadows_disabled;
 
-#include "res://assets/shaders/street_light.gdshaderinc"
+#include "res://assets/shaders/car_light.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 uniform float strength = 6.0;
@@ -13,5 +13,7 @@ void fragment() {
 	vec3 n = mat3(INV_VIEW_MATRIX) * NORMAL;
 	// Curbs and paths are ground, figures (weaker light) keep their colors.
 	vec3 own = strength > 3.0 ? sl_ground(color.rgb) : color.rgb;
-	ALBEDO = own * street_light(p, n, vec3(0.0, 1.0, 0.0), 1.0, 0.0).spread * strength;
+	vec3 up = vec3(0.0, 1.0, 0.0);
+	vec3 light = street_light(p, n, up, 1.0, 0.0).spread + car_light(p, n, up, 1.0, 0.0).spread;
+	ALBEDO = own * light * strength;
 }

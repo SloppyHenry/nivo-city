@@ -97,14 +97,14 @@ static func put_on(mat: BaseMaterial3D, color: Color, strength := GROUND) -> voi
 	_lock.unlock()
 
 
-## The pass that lights [param mat], null while the light is off: an empty pass would still
+## The pass that lights [param mat], null while this light and [CarLight] are off: an empty pass would still
 ## draw every street a second time.
 static func pass_of(mat: Material) -> Material:
-	return mat.get_meta(PASS, null) if enabled else null
+	return mat.get_meta(PASS, null) if enabled or CarLight.enabled else null
 
 
 ## Hangs the passes on the plain materials or takes them off; snow stays where it lies.
-static func _hang() -> void:
+static func hang() -> void:
 	_lock.lock()
 	for ref: WeakRef in _plain:
 		var mat := ref.get_ref() as Material
@@ -117,7 +117,7 @@ static func _hang() -> void:
 static func use(on: bool, tree: SceneTree) -> void:
 	enabled = on
 	tree.set_group(PATCHES, &"visible", not on)
-	_hang()
+	hang()
 	_show()
 
 

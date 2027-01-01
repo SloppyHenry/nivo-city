@@ -64,8 +64,8 @@ func test_no_extra_pass_while_the_light_is_off() -> void:
 	StreetLight.put_on(mat, Color.WHITE)
 	assert_true(mat.next_pass == null, "off")
 	StreetLight.enabled = true
-	StreetLight._hang()
+	StreetLight.hang()
 	assert_eq(mat.next_pass, mat.get_meta(StreetLight.PASS), "on")
 	StreetLight.enabled = false
-	StreetLight._hang()
+	StreetLight.hang()
 	assert_true(mat.next_pass == null, "off again")
