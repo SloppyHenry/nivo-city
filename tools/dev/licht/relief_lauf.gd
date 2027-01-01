@@ -6,12 +6,15 @@ const LOOKS: Dictionary[String, Vector2] = {
 	"0_ohne": Vector2.ZERO,
 	"1_relief": PavingRelief.RELIEF,
 }
-## More places (x, z) and what the camera looks at: alleys, squares, the ground between houses.
-const PLACES: Dictionary[String, Array] = {
-	"gasse": [Vector2(-312.0, 2.0), Vector2(-306.0, 9.0)],
-	"markt": [Vector2(-318.0, -52.0), Vector2(-306.0, -58.0)],
-	"neonplatz": [Vector2(-8.0, 40.0), Vector2(0.0, 24.0)],
-	"nachtmarkt": [Vector2(246.0, -122.0), Vector2(250.0, -134.0)],
+## More places (x, z), looked at from above in four directions: an alley, squares, old town.
+const PLACES: Dictionary[String, Vector2] = {
+	"gasse": Vector2(-307.9, 6.7),
+	"markt": Vector2(-318.0, -52.0),
+	"nachtmarkt": Vector2(243.0, -116.0),
+}
+const PLACES_OF_MAP: Dictionary[String, Vector2] = {
+	"altstadt": Vector2(-850.0, 473.0),
+	"kreuzung": Vector2(405.0, 169.0),
 }
 ## Steps of the slow walk that shows flicker, and their length (m).
 const WALK := 12
@@ -19,23 +22,47 @@ const STEP := 0.015
 
 
 func start(args: PackedStringArray = []) -> void:
-	await super(args)
+	if MapSource.active_dir == "" and "--orte" not in args:
+		await super(args)
+	elif not await _ready_for_places():
+		print("GEHWEG: Welt nicht bereit")
+		return
 	WeatherView.forced = "klar"
-	for place: String in PLACES:
-		var at: Vector2 = PLACES[place][0]
-		var to: Vector2 = PLACES[place][1]
-		_modes.put(at, 0.0, 1)
-		await _wait(20.0)
-		var y := _modes.avatar.global_position.y
-		var view := [Vector3(at.x, y + 2.2, at.y), Vector3(to.x, y, to.y)]
-		_modes.put(at + (at - to).normalized() * 5.0, 0.0, 1)
-		_look(view)
-		await _wait(4.0)
-		get_tree().paused = true
-		await _compare(view, place + "_klar")
-		await _flicker(view, place)
-		get_tree().paused = false
+	var places := PLACES if MapSource.active_dir == "" else PLACES_OF_MAP
+	for place: String in places:
+		await _around(place, places[place])
 	print("GEHWEG ORTE FERTIG")
+
+
+func _ready_for_places() -> bool:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var up := false
+	for turn: int in 8:
+		up = up or await _boot()
+	if up:
+		_cam = Camera3D.new()
+		_cam.fov = 75.0
+		_cam.near = 0.05
+		_modes.avatar.get_parent().add_child(_cam)
+	return up
+
+
+func _around(place: String, at: Vector2) -> void:
+	_modes.put(at, 0.0, 1)
+	await _wait(20.0)
+	var stand := _modes.avatar.global_position
+	print("GEHWEG ORT %s: Figur bei %s" % [place, stand])
+	var from := stand + Vector3.UP * 3.4
+	for turn: int in 4:
+		var ahead := Vector3.FORWARD.rotated(Vector3.UP, TAU * (turn + 0.5) / 4.0)
+		var view := [from - ahead * 1.5, stand + ahead * 4.0]
+		_look(view)
+		await _wait(2.0)
+		get_tree().paused = true
+		await _compare(view, "%s_%d_klar" % [place, turn])
+		if turn == 0:
+			await _flicker(view, place)
+		get_tree().paused = false
 
 
 func _views(xf: Transform3D, door: Vector3, lamp: Vector3) -> Dictionary:
