@@ -256,7 +256,7 @@ fn comes_up_once_and_then_lies_calm() {
 fn lies_still_in_a_river() {
     for flow in [[0.8, 0.0], [-0.8, 0.0], [0.0, 0.8], [0.6, -0.6]] {
         let mut p = over(3.0, 9.0);
-        for _ in 0..(45.0 / DT) as usize {
+        for _ in 0..(60.0 / DT) as usize {
             let mut pr = probes(&p, 3.0, -4.0);
             for q in &mut pr {
                 q.flow = flow;
