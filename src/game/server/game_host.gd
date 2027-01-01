@@ -134,7 +134,7 @@ func share_homes() -> void:
 ## Charging stations and routes on [param graph] (dedicated servers).
 func share_streets(graph: StreetGraph, plan: StreetPlanData = null) -> void:
 	var buildings := CityPlan.load_or_plan(CityBuildings.PLAN).placements
-	_core.mobil = MobilNet.of(graph, buildings, plan)
+	_core.mobil = MobilNet.of(graph, buildings, plan, MobilNet.map_objects())
 	# Parked cars keep off furniture and doorways, as on the clients.
 	_core.mobil.set_kerb_blocked(_kerb)
 

@@ -177,8 +177,11 @@ static func _take(core: ServerCore, player: PlayerRecord, result: Dictionary) ->
 		return out
 	if cost > 0 and not player.wallet.book(-cost, why, core.clock.seconds):
 		return [GameMessage.error(ERR_LIFE, "Dafür reicht dein Bargeld nicht")]
+	var charged := MobilDesk.charging_at(player.leben)
 	player.leben = life
 	core.dirty = true
+	if MobilDesk.charging_at(life) != charged:
+		core.profiles.changed(player, core.online())  # the others see the cable
 	out.append(LifeMessage.changed(player.id, view(core, player)))
 	if cost > 0:
 		out.append(GameMessage.money_changed(player.id, player.wallet.to_dict(), -cost, why))
