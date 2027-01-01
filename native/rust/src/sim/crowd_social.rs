@@ -175,6 +175,9 @@ pub fn offset(c: &Crowd, i: usize) -> [f32; 2] {
 
 /// Runs before the brains: decides shift, pace, waiting, greetings and bumps.
 pub fn step(c: &mut Crowd, delta: f64, run: &[bool], bumpers: &[([f32; 2], [f32; 2])]) {
+    if !c.way.squeezed && !c.walls.is_empty() {
+        c.way.squeeze(&c.graph, &c.walls);
+    }
     let n = c.walkers.len();
     let mut group = vec![1usize; n];
     for w in &c.walkers {

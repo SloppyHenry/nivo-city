@@ -83,4 +83,13 @@ impl CrowdSimNative {
             )
         })
     }
+
+    /// Players on foot on the roadway (xz), for `TrafficSimNative.set_on_foot`.
+    #[func]
+    fn road_players(&self) -> PackedVector2Array {
+        self.crowd.as_ref().map_or(PackedVector2Array::new(), |c| {
+            let at = c.road_players().into_iter();
+            PackedVector2Array::from_iter(at.map(|p| Vector2::new(p[0], p[1])))
+        })
+    }
 }

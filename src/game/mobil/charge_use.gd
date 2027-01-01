@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	if MouseCapture.blocked(get_tree()):
 		return
 	var station := view.station_near(modes.avatar.global_position, REACH)
-	if not station.is_empty():
+	if not station.is_empty() and not view.is_taken(str(station["id"])):
 		_at = str(station["id"])
 		_verb = verb_at(station, client.state.life, car_reach)
 

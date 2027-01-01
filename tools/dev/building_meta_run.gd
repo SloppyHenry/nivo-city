@@ -24,6 +24,9 @@ static func record(key: String) -> Dictionary:
 		has_lettering(key)
 	)
 	out.merge(places(key))
+	var parts := BuildingOutline.cut(key)
+	if not parts.is_empty():
+		out[BuildingMeta.PARTS] = BuildingOutline.encode(parts)
 	var steps := DoorSteps.record(key)
 	if not steps.is_empty():
 		out[DoorSteps.META] = steps

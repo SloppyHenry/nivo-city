@@ -18,6 +18,10 @@ const SWAY_S: f64 = 5.0;
 const SWELL_S: f64 = 8.0;
 const SWAY: f64 = 0.02;
 const SWELL: f64 = 0.1;
+/// A film has this many frames and plays 8 of them per beat; above this tempo and for the
+/// gentle setting half as many.
+const FRAMES: f64 = 32.0;
+const FAST_BPM: f64 = 120.0;
 /// The figure grows by this much on the beat.
 const BEAT_GROW: f64 = 0.03;
 
@@ -34,10 +38,12 @@ pub struct Screen {
     pub sway: f32,
     pub size: f32,
     pub bright: f32,
+    /// Frame of the films now.
+    pub frame: f32,
 }
 
 impl Screen {
-    pub fn numbers(&self) -> [f32; 8] {
+    pub fn numbers(&self) -> [f32; 9] {
         [
             self.picture as f32,
             self.before as f32,
@@ -47,8 +53,16 @@ impl Screen {
             self.sway,
             self.size,
             self.bright,
+            self.frame,
         ]
     }
+}
+
+/// Frame of a film at `m`: 32 frames are four beats.
+fn frame(m: &Moment, gentle: bool) -> f32 {
+    let half = gentle || 60.0 / m.beat_s > FAST_BPM;
+    let per_beat = if half { 4.0 } else { 8.0 };
+    (m.beats * per_beat).rem_euclid(FRAMES).floor() as f32
 }
 
 /// Each picture once per round, a different order per track and place.
@@ -93,5 +107,6 @@ pub fn at(
         } else {
             (0.9 + SWELL * wave(SWELL_S)) as f32 * desk.hell.unwrap_or(1.0)
         },
+        frame: frame(m, gentle),
     }
 }

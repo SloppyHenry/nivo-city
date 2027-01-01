@@ -7,6 +7,8 @@ extends Node3D
 const FACES := {
 	"wanduhr_rund": Vector3(0.0, 0.231, -0.035),
 	"wanduhr_neon": Vector3(0.0, 0.2375, -0.002),
+	# The platform clock places its hands itself ([MetroFurniture]).
+	"bahnsteiguhr": Vector3.ZERO,
 }
 ## Length, width and how far above the face, per hand: hour, minute.
 const HANDS: Array[Vector3] = [Vector3(0.095, 0.020, 0.0), Vector3(0.145, 0.012, -0.002)]

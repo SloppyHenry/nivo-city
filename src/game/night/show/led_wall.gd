@@ -6,7 +6,19 @@ extends MeshInstance3D
 
 const SHADER := preload("res://src/game/night/show/led_wall.gdshader")
 const PATH := "res://assets/textures/led/%s_%s.png"
-const PICTURES: Array[String] = ["wellen", "tunnel", "kugel", "skyline"]
+## The four layered pictures, then the films ([constant FILM] and their name).
+const PICTURES: Array[String] = [
+	"wellen",
+	"tunnel",
+	"kugel",
+	"skyline",
+	"film_tanz",
+	"film_kassette",
+	"film_quallen",
+	"film_fahrt"
+]
+const FILM := "film_"
+const FILM_PATH := "res://assets/textures/led/%s.webp"
 const LAYERS: Dictionary[StringName, String] = {
 	&"ground": "1_grund", &"pattern": "2_muster", &"figure": "3_figur"
 }
@@ -68,6 +80,7 @@ func show_now(now: PackedFloat32Array, delta: float) -> void:
 	_mat.set_shader_parameter(&"figure_way", Vector4(way.x, way.y, old.x, old.y))
 	_mat.set_shader_parameter(&"figure_size", now[6])
 	_mat.set_shader_parameter(&"bright", _bright)
+	_mat.set_shader_parameter(&"frame", now[8])
 
 
 ## Turn and height of the figure of [param picture].
@@ -78,6 +91,11 @@ static func _way(picture: String, now: PackedFloat32Array) -> Vector2:
 
 
 func _load(picture: String, which: String) -> void:
+	var film := picture.begins_with(FILM)
+	_mat.set_shader_parameter(&"film" + which, film)
+	if film:
+		_mat.set_shader_parameter(&"ground" + which, load(FILM_PATH % picture))
+		return
 	for layer: StringName in LAYERS:
 		var path := PATH % [picture, LAYERS[layer]]
 		var image: Texture2D = load(path) if ResourceLoader.exists(path) else null

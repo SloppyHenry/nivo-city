@@ -143,8 +143,7 @@ func swap(p: GlbPlacement, key: String) -> bool:
 	var o := Vector2(p.transform.origin.x, p.transform.origin.z)
 	var rot := rad_to_deg(p.transform.basis.get_euler().y)
 	var poly := BuildingSnap.footprint(o, rot, rect)
-	var taken := cells.footprints_near(o, 60.0)
-	taken.erase(p.footprint)
+	var taken := cells.footprints_near(o, 60.0, [p])
 	if not BuildingSnap.is_free(poly, BuildingSnap.under(key, bands_near(o, 120.0, true)), taken):
 		return false
 	var entry := BuildingOverrides.entry_at(p, key)
@@ -207,9 +206,7 @@ func _refill(b: BlockFinder.Block, all_keys: Array[String], seed: int) -> void:
 	var keys := ZoneFill.keys_for(map, b.polygon, all_keys)
 	var old := _inside(b)
 	_drop(old)
-	var taken := cells.footprints_near(BuildingOverrides.centroid_of(b.polygon), _reach(b))
-	for p: GlbPlacement in old:
-		taken.erase(p.footprint)
+	var taken := cells.footprints_near(BuildingOverrides.centroid_of(b.polygon), _reach(b), old)
 	var opts := {"seed": seed, "info": BuildingFiller.info_for(keys)}
 	opts["twins"] = NeighbourIndex.around(cells, b.polygon, _reach(b), old)
 	var near := bands_near(BuildingOverrides.centroid_of(b.polygon), _reach(b) + 40.0, true)
