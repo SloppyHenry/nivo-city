@@ -19,7 +19,7 @@ const CORNER := 4.5
 ## Blocks: outline and [enum Kind].
 var rings: Array[PackedVector2Array] = []
 var bases := PackedByteArray()
-## Outlines of whole street networks (inside them only blocks can be green).
+## Outlines of whole street networks (between the blocks there is mown grass, no meadow).
 var city: Array[PackedVector2Array] = []
 ## Paving around the houses: polygon and [enum Kind].
 var paved: Array[PackedVector2Array] = []
