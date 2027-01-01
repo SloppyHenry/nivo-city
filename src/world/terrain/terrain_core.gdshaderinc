@@ -40,6 +40,9 @@ const int MUD = 5;
 const int FLOOR = 6;
 const int MUD_LAYER = 9;
 const int FLOOR_LAYER = 7;
+// Both are drawn low, so the blocks of the meadow would stand through them everywhere.
+const float MUD_RAISE = 0.35;
+const float FLOOR_RAISE = 0.2;
 const float TOP_METERS = 4.0;
 const float SIDE_METERS = 8.0;
 // Share of the pattern height in the contest of two patterns, and width of the rim.
@@ -142,6 +145,8 @@ Ground mix_patterns(vec3 n, ivec3 kind, vec3 share, float spot) {
 		// A pattern that cannot win anywhere is not read at all.
 		if (share[i] + LIFT + EDGE > best) {
 			c[i] = read_kind(ground_patterns, s, kind[i]);
+			float raise = kind[i] == MUD ? MUD_RAISE : (kind[i] == FLOOR ? FLOOR_RAISE : 0.0);
+			c[i].a = min(c[i].a + raise, 1.0);
 			lift[i] = share[i] + LIFT * c[i].a;
 		}
 	}
@@ -208,7 +213,7 @@ int local_kind(int kind, float broad, float spot) {
 	float grain = block_grain(wpos.xz);
 	if (kind == SAND) {
 		float near = texture(ground_near, (wpos.xz - ground_rect.xy) / ground_rect.zw).r;
-		return smoothstep(0.62, 0.74, near + (spot - 0.5) * 0.2) > grain ? MUD : SAND;
+		return smoothstep(0.52, 0.64, near + (spot - 0.5) * 0.2) > grain ? MUD : SAND;
 	}
 	float trees = soil_at(wpos.xz + vec2(broad - 0.5, spot - 0.5) * 14.0).y;
 	return smoothstep(0.3, 0.7, trees) > grain ? FLOOR : EARTH;

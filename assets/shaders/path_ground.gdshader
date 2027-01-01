@@ -63,7 +63,8 @@ void fragment() {
 		}
 	}
 	color *= mix(0.82, 1.18, broad) * (1.0 - track * 0.16);
-	float wet = clamp(weather.x, 0.0, 1.0);
+	// The city keeps a wetness of 0.6 in dry weather for its asphalt; earth is dry then.
+	float wet = smoothstep(0.55, 1.0, weather.x);
 	float hollow = fine * 0.55 + broad * 0.45 + track * 0.14 - ground.a * 0.08;
 	float puddle = smoothstep(0.5, 0.54, hollow) * smoothstep(0.4, 0.9, wet);
 	puddle *= step(0.6, world_normal.y);
