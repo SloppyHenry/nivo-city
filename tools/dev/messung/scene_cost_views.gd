@@ -10,6 +10,9 @@ const POSES := {
 	"fluss": [Vector2(-30, -470), Vector3(-30, 1.7, -470), Vector3(20, 0, -540)],
 	"hoehe": [Vector2(0, 22), Vector3(-40, 60, 110), Vector3(60, 5, -150)],
 	"menge": [Vector2(88, -128), Vector3(80, 2.4, -122), Vector3(96, 1.5, -165)],
+	# Only on request: the wooded mountain from the street, and the city from its top.
+	"berg": [Vector2(120, 1142), Vector3(120, 2.2, 1142), Vector3(214, 14, 1280)],
+	"gipfel": [Vector2(246, 1270), Vector3(246, 2.0, 1270), Vector3(150, -12, 600)],
 }
 ## "menge" looks from a person's place to where most others are seen, up to this far (m).
 const CROWD_REACH := 40.0

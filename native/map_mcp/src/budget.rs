@@ -8,7 +8,7 @@ use crate::streets::{node_index, polyline};
 use serde_json::{Value, json};
 
 const MAX_BUILDINGS: f32 = 4200.0;
-const MAX_PLANTS: f32 = 3000.0;
+const MAX_PLANTS: f32 = 3600.0;
 const MAX_LAMPS: f32 = 3200.0;
 /// Area of a green space that counts as one plant (m2).
 const GREEN_PER_PLANT: f32 = 100.0;
