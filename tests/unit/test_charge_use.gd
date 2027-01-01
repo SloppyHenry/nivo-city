@@ -47,7 +47,7 @@ func test_no_charging_station_as_mere_decoration() -> void:
 	var got := GraphFurniturePlanner.plan(StreetGraph.build(plan), none, rng)
 	assert_true(got.size() > 50, "street furniture: %d" % got.size())
 	for spec: StreetFurniturePlanner.FurnitureSpec in got:
-		assert_ne(spec.prop, MobilView.PROP)
+		assert_false(spec.prop == MobilView.PROP)
 
 
 func test_nearest_station_in_reach() -> void:
