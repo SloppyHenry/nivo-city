@@ -32,6 +32,9 @@ var _lit := true
 var _check := 0.0
 var _under_for := 0.0
 var _shake := 0.0
+## Throttle and place of the driver in the last step.
+var _pressed := false
+var _parked := false
 ## Place and turn after the last driven step, for the speeds the fall starts with.
 var _last := Vector3.INF
 var _last_turn := Vector3.ZERO
@@ -58,7 +61,12 @@ func engine_dead() -> bool:
 
 ## Before a driving step, the ground under the wheels is known: over deep water the fall takes
 ## over. true: the car is not driven in this step.
-func takes_over(delta: float) -> bool:
+func takes_over(delta: float, throttle := 0.0) -> bool:
+	var pressed := throttle != 0.0
+	if plunge != null and (_parked or (pressed and not _pressed)):
+		plunge.wake()  # someone got in or stepped on the throttle
+	_pressed = pressed
+	_parked = false
 	if plunge == null and not _goes_over(delta):
 		return false
 	_fall(delta)
@@ -159,9 +167,9 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not _car.is_parked():
 		return
+	_parked = true
 	if plunge != null:
-		if not plunge.rests():
-			_fall(delta)
+		_fall(delta)
 		return
 	_check -= delta
 	if _check <= 0.0 and CarPlunge.available():

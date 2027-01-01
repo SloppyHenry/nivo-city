@@ -250,20 +250,63 @@ fn comes_up_once_and_then_lies_calm() {
     }
 }
 
-/// A full car hardly weighs on the bed: the current of a river must not push it along or
-/// tip it over, from whichever side it comes.
+/// Steps a car in a river with `flow` over a bed at `bed` for `secs`.
+fn river(p: &mut Plunge, flow: [f32; 2], bed: f32, secs: f32, mut each: impl FnMut(&Plunge)) {
+    for _ in 0..(secs / DT) as usize {
+        let mut pr = probes(p, 3.0, bed);
+        for q in &mut pr {
+            q.flow = flow;
+        }
+        p.step(&pr, DT);
+        each(p);
+    }
+}
+
+/// A full car hardly weighs on the bed: the current of a river must not push it along or tip it
+/// over, from whichever side it comes, nor against the quay.
 #[test]
 fn lies_still_in_a_river() {
-    for flow in [[0.8, 0.0], [-0.8, 0.0], [0.0, 0.8], [0.6, -0.6]] {
+    for flow in [
+        [0.8, 0.0],
+        [-0.8, 0.0],
+        [0.0, 0.8],
+        [0.0, -0.8],
+        [0.6, -0.6],
+    ] {
         let mut p = over(3.0, 9.0);
-        for _ in 0..(60.0 / DT) as usize {
-            let mut pr = probes(&p, 3.0, -4.0);
-            for q in &mut pr {
-                q.flow = flow;
+        let mut lies: Option<[f32; 3]> = None;
+        river(&mut p, flow, -4.0, 60.0, |p| {
+            if p.phase == Phase::Rest {
+                // Never while it floats or goes down.
+                assert!(p.filled() >= 1.0 && p.origin()[1] < -3.8, "{flow:?}: {p:?}");
+                assert_eq!(*lies.get_or_insert(p.at), p.at, "{flow:?} moved");
+            } else {
+                assert!(lies.is_none(), "{flow:?} woke up: {p:?}");
             }
-            p.step(&pr, DT);
-        }
-        assert_eq!(p.phase, Phase::Rest, "{flow:?}: {p:?}");
+        });
+        assert!(lies.is_some(), "{flow:?}: {p:?}");
         assert!(p.roll.abs() < 0.2, "{flow:?} on its wheels: {p:?}");
     }
+}
+
+#[test]
+fn wakes_when_pushed_or_when_the_ground_changes() {
+    let mut p = over(3.0, 9.0);
+    let calm = [0.0; 2];
+    river(&mut p, calm, -4.0, 40.0, |_| ());
+    assert_eq!(p.phase, Phase::Rest);
+    p.nudge([0.01, 0.0, 0.0], 0.0);
+    river(&mut p, calm, -4.0, DT * 1.5, |_| ());
+    assert_eq!(p.phase, Phase::Rest, "a touch is no push");
+    p.nudge([0.0, 0.5, 0.5], 0.0);
+    river(&mut p, calm, -4.0, DT * 1.5, |_| ());
+    assert_eq!(p.phase, Phase::Sink, "pushed");
+    river(&mut p, calm, -4.0, 10.0, |_| ());
+    assert_eq!(p.phase, Phase::Rest);
+    assert!((p.origin()[1] + 4.0).abs() < 0.2, "down again: {p:?}");
+    river(&mut p, calm, -6.0, 15.0, |_| ());
+    assert_eq!(p.phase, Phase::Rest);
+    assert!((p.origin()[1] + 6.0).abs() < 0.2, "follows the bed: {p:?}");
+    p.wake();
+    assert_eq!(p.phase, Phase::Sink, "someone got in");
 }

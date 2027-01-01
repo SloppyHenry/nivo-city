@@ -208,7 +208,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 	var before := physics.speed
 	physics.ground = VehicleBuild.ground(road, model, physics.position, physics.yaw, position.y)
-	if water != null and water.takes_over(delta):
+	if water != null and water.takes_over(delta, throttle):
 		return
 	physics.step(delta, throttle, steer, brake)
 	_driven = physics.native != null

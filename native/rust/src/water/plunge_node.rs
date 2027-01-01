@@ -114,8 +114,15 @@ impl CarPlungeNative {
     #[func]
     fn nudge(&mut self, by: Vector3, yaw: f32) {
         if let Some(b) = &mut self.body {
-            b.at = [b.at[0] + by.x, b.at[1] + by.y, b.at[2] + by.z];
-            b.yaw += yaw;
+            b.nudge(by.to_array(), yaw);
+        }
+    }
+
+    /// Someone gets in or steps on the throttle: a car at rest is computed again.
+    #[func]
+    fn wake(&mut self) {
+        if let Some(b) = &mut self.body {
+            b.wake();
         }
     }
 

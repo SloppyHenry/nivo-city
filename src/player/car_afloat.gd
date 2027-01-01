@@ -46,7 +46,6 @@ static func leave(car: Node3D, p: CarPlunge, id: String) -> void:
 		attach(car, p, id)
 		return
 	a.plunge = p
-	a.set_physics_process(true)
 	car.queue_free()
 
 
@@ -66,9 +65,6 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if plunge.rests() and _id.is_empty():
-		set_physics_process(false)
-		return
 	plunge.step(delta)
 	var car := get_parent() as Node3D
 	plunge.show_on(car)

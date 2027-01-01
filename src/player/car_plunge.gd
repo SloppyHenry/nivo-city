@@ -142,6 +142,11 @@ func nudge(by: Vector3, yaw: float) -> void:
 	_native.call(&"nudge", by, yaw)
 
 
+## Someone gets in or steps on the throttle: a car at rest is computed again.
+func wake() -> void:
+	_native.call(&"wake")
+
+
 ## Left the edge but came down on land or in the shallows: it may drive on.
 func landed() -> bool:
 	var dry := wet_time <= 0.0
@@ -156,6 +161,7 @@ func landed() -> bool:
 	)
 
 
+## Lying full and still on the bed: Rust leaves it there until something moves or wakes it.
 func rests() -> bool:
 	return phase == Phase.REST
 

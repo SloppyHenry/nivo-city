@@ -59,6 +59,16 @@ const LIGHT_OUT: f32 = 5.5;
 /// weighs anything there, yet the river must neither push it along nor tip it over.
 const CURRENT_FROM: f32 = 3.0;
 
+/// Lying still on the bed: slower than this (m/s, rad/s) for this long (s).
+const STILL: f32 = 0.08;
+const STILL_TURN: f32 = 0.05;
+const STILL_FOR: f32 = 1.0;
+/// A resting car wakes up when it is moved this far (m) or turned (rad), or when street, water
+/// or bed under it change this much (m).
+const MOVED: f32 = 0.3;
+const TURNED: f32 = 0.1;
+const CHANGED: f32 = 0.05;
+
 /// Number of probed points: four wheels (front +x, front -x, rear +x, rear -x), two under the
 /// belly (front, rear).
 pub const POINTS: usize = 6;
@@ -114,6 +124,30 @@ pub struct Plunge {
     /// Speed (m/s) it hit the water with in the last step; 0 otherwise.
     pub hit: f32,
     still: f32,
+    /// Where a resting car lies; it is not computed until something wakes it.
+    rest: Option<Lying>,
+}
+
+/// Place, heading and ground of a car at rest.
+#[derive(Clone, Copy, Debug)]
+struct Lying {
+    at: V3,
+    yaw: f32,
+    ground: [Probe; POINTS],
+}
+
+impl Lying {
+    fn same(&self, at: V3, yaw: f32, ground: &[Probe; POINTS]) -> bool {
+        let near = |a: f32, b: f32| (a.is_nan() && b.is_nan()) || (a - b).abs() < CHANGED;
+        let moved = [0, 1, 2].map(|i| (at[i] - self.at[i]).powi(2));
+        moved.iter().sum::<f32>() < MOVED * MOVED
+            && (yaw - self.yaw).abs() < TURNED
+            && self
+                .ground
+                .iter()
+                .zip(ground)
+                .all(|(a, b)| near(a.road, b.road) && near(a.level, b.level) && near(a.bed, b.bed))
+    }
 }
 
 type V3 = [f32; 3];
@@ -137,6 +171,7 @@ impl Plunge {
             wet_time: 0.0,
             hit: 0.0,
             still: 0.0,
+            rest: None,
         };
         let up = p.turned([0.0, size.cg, 0.0]);
         p.at = [0, 1, 2].map(|i| origin[i] + up[i]);
@@ -228,6 +263,13 @@ impl Plunge {
 
     pub fn step(&mut self, probes: &[Probe; POINTS], dt: f32) {
         self.hit = 0.0;
+        if let Some(lying) = &self.rest {
+            if lying.same(self.at, self.yaw, probes) {
+                self.wet_time += dt;
+                return;
+            }
+            self.wake();
+        }
         let was_wet = self.wet_time > 0.0;
         let fall = self.vel.iter().map(|v| v * v).sum::<f32>().sqrt();
         let h = dt / SUBSTEPS as f32;
@@ -248,6 +290,29 @@ impl Plunge {
             self.fill(level.map_or(0.0, |l| self.roof_under(l)), dt);
         }
         self.settle(wet, bed, dt);
+        if self.phase == Phase::Rest {
+            self.vel = [0.0; 3];
+            (self.yaw_rate, self.pitch_rate, self.roll_rate) = (0.0, 0.0, 0.0);
+            self.rest = Some(Lying {
+                at: self.at,
+                yaw: self.yaw,
+                ground: *probes,
+            });
+        }
+    }
+
+    /// A resting car is computed again, until it has been lying still anew.
+    pub fn wake(&mut self) {
+        if self.rest.take().is_some() {
+            self.still = 0.0;
+            self.phase = Phase::Sink;
+        }
+    }
+
+    /// Moves it from outside by `by` and turns it by `yaw`; more than a little wakes it.
+    pub fn nudge(&mut self, by: V3, yaw: f32) {
+        self.at = [0, 1, 2].map(|i| self.at[i] + by[i]);
+        self.yaw += yaw;
     }
 
     /// Water runs in, the roof `under` m below the surface.
@@ -273,11 +338,13 @@ impl Plunge {
     }
 
     fn settle(&mut self, wet: f32, bed: bool, dt: f32) {
-        let slow = self.vel.iter().all(|v| v.abs() < 0.08) && self.pitch_rate.abs() < 0.05;
+        let turning = [self.yaw_rate, self.pitch_rate, self.roll_rate];
+        let slow = self.vel.iter().all(|v| v.abs() < STILL)
+            && turning.iter().all(|r| r.abs() < STILL_TURN);
         self.still = if slow && bed { self.still + dt } else { 0.0 };
         self.phase = if self.wet_time <= 0.0 {
             Phase::Fall
-        } else if self.still > 1.0 && self.filled() >= 1.0 {
+        } else if self.still > STILL_FOR && self.filled() >= 1.0 {
             Phase::Rest
         } else if wet > 0.97 && self.filled() > 0.5 {
             Phase::Sink
