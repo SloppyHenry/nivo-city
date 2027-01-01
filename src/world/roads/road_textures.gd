@@ -193,6 +193,7 @@ static func wet_slabs() -> ShaderMaterial:
 	var mat := wet_material(slab_texture(), SLAB_METERS)
 	mat.set_shader_parameter("wet_roughness", SLAB_ROUGHNESS)
 	mat.set_shader_parameter("puddle_from", SLAB_PUDDLE_FROM)
+	mat.set_shader_parameter("slabs", 1.0)
 	return mat
 
 
@@ -201,5 +202,6 @@ static func wet_curb() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = NeonPalette.CURB
 	mat.roughness = CURB_ROUGHNESS
+	StreetLight.put_on(mat, mat.albedo_color)
 	SnowLayer.put_on(mat)
 	return mat

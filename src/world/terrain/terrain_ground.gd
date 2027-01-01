@@ -6,23 +6,27 @@ extends RefCounted
 
 const PATTERNS := preload("res://assets/textures/ground/ground_patterns.png")
 const NORMALS := preload("res://assets/textures/ground/ground_normals.png")
-## Mean colors (linear) of meadow, earth, gravel, sand and rock, printed by
-## tools/dev/bilder/ground_atlas.py.
+## Mean colors (linear) of meadow, earth, gravel, sand, rock, mud and forest floor, printed
+## by tools/dev/bilder/ground_atlas.py.
 const MEANS: PackedVector3Array = [
 	Vector3(0.1041, 0.1312, 0.0442),
-	Vector3(0.1724, 0.1065, 0.0538),
+	Vector3(0.1372, 0.11, 0.0868),
 	Vector3(0.1455, 0.1132, 0.0786),
 	Vector3(0.1516, 0.1094, 0.0562),
 	Vector3(0.1395, 0.1122, 0.0773),
+	Vector3(0.1394, 0.1129, 0.0561),
+	Vector3(0.172, 0.1152, 0.0514),
 ]
 ## Tint of the kinds against each other (all patterns are equally bright): greener meadow,
-## darker earth, pale sand and rock.
+## darker earth, pale sand and rock, dark wet mud.
 const TINTS: PackedVector3Array = [
 	Vector3(0.62, 0.98, 0.95),
-	Vector3(0.72, 0.76, 0.8),
+	Vector3(0.9, 0.78, 0.6),
 	Vector3(1.05, 1.15, 1.25),
 	Vector3(1.5, 1.6, 1.6),
 	Vector3(1.1, 1.22, 1.35),
+	Vector3(0.62, 0.62, 0.62),
+	Vector3(0.66, 0.64, 0.57),
 ]
 ## Slope of the noise (per texture pixel) that fills its color channel.
 const NOISE_SLOPE := 0.08
@@ -109,14 +113,39 @@ static func mix() -> RefCounted:
 	return _mix
 
 
-## Streets of [param plan] (may be null) and water of [param f] as brightness, half as fine as
-## the grid, so both fade out softly. Runs on a worker thread.
-static func near_image(f: HeightField, plan: StreetPlanData) -> Image:
+## Cells of [param f] in the rivers and lakes of the world map, which the field itself does not
+## know; empty without any. Canals with quays are left out: no mud beside a paved bank. Main
+## thread only.
+static func city_water(f: HeightField) -> PackedByteArray:
+	if not WaterQuery.has_city_water():
+		return PackedByteArray()
+	var water := WaterQuery.native()
+	if water == null:
+		return PackedByteArray()
+	var out: PackedByteArray = water.call(&"wet_mask", f.origin, f.cell, f.cols, f.rows)
+	for line: PackedVector2Array in f.waters.harbours.outlines() if not out.is_empty() else []:
+		var box := Rect2(line[0], Vector2.ZERO)
+		for p: Vector2 in line:
+			box = box.expand(p)
+		var a := f.cell_of(box.position.x, box.position.y)
+		var b := f.cell_of(box.end.x, box.end.y)
+		for iz: int in range(a.y - 1, b.y + 2):
+			for ix: int in range(a.x - 1, b.x + 2):
+				if not is_nan(f.waters.harbours.depth_near(f.center_of(ix, iz))):
+					out[f.idx(ix, iz)] = 0
+	return out
+
+
+## Streets of [param plan] (may be null), water of [param f] and [param city] ([method
+## city_water]) as brightness, half as fine as the grid, so all fade out softly. Runs on a
+## worker thread.
+static func near_image(f: HeightField, plan: StreetPlanData, city := PackedByteArray()) -> Image:
 	var out := PackedByteArray()
 	out.resize(f.cols * f.rows)
 	out.fill(NOTHING)
 	_mark(out, TerrainBrush.road_mask(f, plan), WAY)
 	_mark(out, f.water, WATER)
+	_mark(out, city, WATER)
 	_mark(out, _river_mask(f), WATER)
 	for lake: Dictionary in f.waters.lakes:
 		for ci: int in lake["zellen"] as PackedInt32Array:
@@ -153,10 +182,17 @@ static func _show_map(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter(&"ground_rect", _map["rect"])
 
 
+## Detail of the shaders by light quality: 1 low, 2 medium, 3 from high on; 0 = mean colors.
 static func _show_detail(mat: ShaderMaterial) -> void:
-	var weak: bool = Settings.data.graphics.light_quality == SettingsOptions.Quality.LOW
-	var level := 0 if mat.get_meta(&"plain", false) else (1 if weak else 2)
-	mat.set_shader_parameter(&"detail", level)
+	var quality: int = Settings.data.graphics.light_quality
+	var level := clampi(quality - SettingsOptions.Quality.LOW + 1, 1, 3)
+	mat.set_shader_parameter(&"detail", 0 if mat.get_meta(&"plain", false) else level)
+
+
+## Sets and keeps "detail" of [param mat] (paths), which uses the same patterns.
+static func follow(mat: ShaderMaterial) -> void:
+	_mats.append(weakref(mat))
+	_show_detail(mat)
 
 
 ## Puddle noise with its slope in green (x) and blue (y), so the shader gets both in one read.

@@ -39,7 +39,7 @@ static func create(pictures: ShaderMaterial, pools: ShaderMaterial) -> ShopSigns
 	node._native = ClassDB.instantiate(NATIVE)
 	node._native.call(
 		&"setup",
-		FileAccess.get_file_as_string(CityNeon.SIGNS),
+		FileAccess.get_file_as_string(NeonMotifs.FILE),
 		FileAccess.get_file_as_string(LETTERS),
 		AssetLanguage.active() == "en"
 	)
@@ -153,7 +153,7 @@ func _boards(node: Node3D, items: Dictionary) -> void:
 	var motifs: PackedInt32Array = items["motifs"]
 	var rims: PackedFloat32Array = items["rims"]
 	for i: int in motifs.size():
-		customs.append(Color(motifs[i], 0.0, rims[i], CityNeon._level(motifs[i])))
+		customs.append(Color(motifs[i], 0.0, rims[i], NeonMotifs.level(motifs[i])))
 	var colors := _palette(items["colors"], false)
 	_batch(node, "Boards", box, items, colors, customs)
 
@@ -180,6 +180,8 @@ func _pools(node: Node3D, items: Dictionary) -> void:
 	var colors := _palette(items["colors"], true)
 	var batch := _batch(node, "Pools", plane, items, colors, none)
 	batch.end_override = CityNeon.POOL_END
+	StreetLight.replaces(batch)
+	StreetLight.set_signs(batch, transforms, colors)
 
 
 func _batch(

@@ -19,7 +19,7 @@ static var _lock := Mutex.new()
 static func put_on(mat: Material) -> void:
 	_lock.lock()
 	_grounds.append(weakref(mat))
-	mat.next_pass = _layer() if _lies else null
+	mat.next_pass = _layer() if _lies else StreetLight.pass_of(mat)
 	_lock.unlock()
 
 
@@ -33,7 +33,7 @@ static func show_cover(cover: float) -> void:
 	for ref: WeakRef in _grounds:
 		var mat := ref.get_ref() as Material
 		if mat != null:
-			mat.next_pass = _layer() if _lies else null
+			mat.next_pass = _layer() if _lies else StreetLight.pass_of(mat)
 			kept.append(ref)
 	_grounds = kept
 	_lock.unlock()

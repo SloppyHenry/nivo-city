@@ -43,6 +43,7 @@ func _ready() -> void:
 	add_child(NeonMenuStyle.heading("Maus & Tastatur"))
 	_add_slider(0)
 	_add_toggle("invert_y", "Y-Achse umkehren")
+	_info_label(NeonPalette.UI_TEXT_DIM).text = "Zu Fuß: V oder das Mausrad wechselt Ich-/3. Person"
 	_add_heading("Controller & Steam Deck")
 	_device = _info_label(NeonPalette.UI_TEXT)
 	_add_slider(1)

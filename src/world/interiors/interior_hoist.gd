@@ -15,7 +15,13 @@ const WAIT_M := 1.9
 const AGAIN_S := 12.0
 
 ## The figure on foot; it rides along.
-static var figure: Node3D = null
+## Null as soon as the figure is gone (in a car): a freed object must not reach a typed variable.
+static var figure: Node3D:
+	set(value):
+		_figure = value
+	get:
+		return _figure if is_instance_valid(_figure) else null
+static var _figure: Variant = null
 
 var site := ""
 var half := HALF

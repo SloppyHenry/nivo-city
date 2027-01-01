@@ -34,7 +34,7 @@ func _plan(config: String, count: int) -> Dictionary:
 		CityNeon.NATIVE,
 		&"plan",
 		config,
-		FileAccess.get_file_as_string(CityNeon.SIGNS),
+		FileAccess.get_file_as_string(NeonMotifs.FILE),
 		FileAccess.get_file_as_string(ShopSigns.LETTERS),
 		false,
 		PackedStringArray(["haeuser/block"]),
@@ -55,8 +55,8 @@ func test_colors_stand_in_palette_order() -> void:
 
 
 func test_motifs_lie_inside_the_atlas() -> void:
-	var size := (load(CityNeon.ATLAS) as Texture2D).get_size()
-	for m: Dictionary in _json(CityNeon.SIGNS):
+	var size := (load(NeonMotifs.ATLAS) as Texture2D).get_size()
+	for m: Dictionary in _json(NeonMotifs.FILE):
 		var r: Array = m["rect"]
 		var inside := Rect2(Vector2.ZERO, size).encloses(Rect2(r[0], r[1], r[2], r[3]))
 		assert_true(inside, "%s outside the atlas" % m)
@@ -98,7 +98,7 @@ func test_option_stops_the_swelling() -> void:
 ## The letter that dies lies inside its picture, and no more than the shader knows ways.
 func test_dying_letters_lie_in_their_picture() -> void:
 	var broken := 0
-	for m: Dictionary in _json(CityNeon.SIGNS):
+	for m: Dictionary in _json(NeonMotifs.FILE):
 		if not m.has("dying"):
 			continue
 		broken += 1
@@ -108,7 +108,7 @@ func test_dying_letters_lie_in_their_picture() -> void:
 		var whole := Rect2(0, 0, m["rect"][2], m["rect"][3])
 		assert_true(whole.encloses(field) and field.has_area(), "%s: %s" % [m["name"], field])
 	assert_true(broken > 5, "only %d signs have one" % broken)
-	assert_true((_json(CityNeon.SIGNS) as Array).size() <= 192, "the shader holds 192 pictures")
+	assert_true((_json(NeonMotifs.FILE) as Array).size() <= 192, "the shader holds 192 pictures")
 
 
 func test_every_station_of_the_line_has_its_plate() -> void:
