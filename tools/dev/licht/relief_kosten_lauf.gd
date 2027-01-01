@@ -46,6 +46,20 @@ func _compare(view: Array, label: String) -> void:
 		(layer as CanvasLayer).visible = false
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	await _rounds(label)
+	# Without SSR and SSAO Godot needs no pass for the normals: does the way into the joints run twice?
+	_screen_effects(false)
+	await _rounds(label + "_ohne_ssr_ssao")
+	_screen_effects(true)
+
+
+func _screen_effects(on: bool) -> void:
+	Settings.data.graphics.ssr = on
+	Settings.data.graphics.ssao = on
+	Settings.changed.emit(&"graphics")
+
+
+func _rounds(label: String) -> void:
 	var gpu: Dictionary[String, Array] = {}
 	for turn: int in ROUNDS:
 		for look: String in LOOKS:
