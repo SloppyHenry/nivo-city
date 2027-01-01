@@ -1,0 +1,47 @@
+{
+	"spaeti": {
+		"theke": "ladentheke_kiosk",
+		"wand": [["kuehlschrank_getraenke", 3], ["presseregal", 1], ["regal_getraenke", 1], ["regal_markt_blau", 9]],
+		"mitte": [["regal_markt_kopf", 4]],
+		"ecke": [["pappaufsteller", 1], ["tiefkuehltruhe", 1]],
+		"licht": "deckenleuchte_roehre"
+	},
+	"plattenladen": {
+		"theke": "ladentheke_holz",
+		"wand": [["plattenkiste", 5], ["plattenkiste", 9]],
+		"mitte": [["plattenkiste", 4]],
+		"ecke": [["nacht_musikbox", 1], ["nacht_lautsprecher_170", 1]],
+		"bild": [["nacht_plakat", 1.35], ["nacht_blechschild", 1.5]],
+		"licht": "deckenleuchte_schiene"
+	},
+	"kneipe": {
+		"theke": "nacht_theke_holz_34",
+		"hocker": "barhocker",
+		"nische": [["nacht_sitznische_leder", 3]],
+		"tische": [{"tisch": "nacht_kneipentisch_80", "stuhl": "stuhl_holz", "plaetze": 2, "zahl": 6}],
+		"ecke": [["nacht_dartscheibe", 1], ["nacht_musikbox", 1]],
+		"bild": [["nacht_kreidetafel", 1.2], ["nacht_blechschild", 1.5], ["nacht_plakat", 1.3]],
+		"licht": "nacht_haengeleuchte_kupfer_50"
+	},
+	"friseur": {
+		"theke": "ladentheke_fein",
+		"spiegel": {"stuhl": "friseurstuhl", "spiegel": "spiegel_laden", "zahl": 4},
+		"wand": [["friseur_waschplatz", 2], ["regal_schoenheit", 2]],
+		"bild": [["nacht_plakat", 1.35]],
+		"licht": "deckenleuchte_schiene"
+	},
+	"elektro": {
+		"theke": "ladentheke_hell",
+		"wand": [["fernseherwand", 1], ["regal_technik", 4]],
+		"mitte": [["elektroniktisch", 2]],
+		"ecke": [["pappaufsteller", 1]],
+		"licht": "deckenleuchte_schiene"
+	},
+	"baeckerei": {
+		"theke": "theke_kuchen",
+		"wand": [["brotregal", 3], ["backstation", 1], ["kuehlschrank_getraenke", 1], ["brotkoerbe", 3]],
+		"tische": [{"tisch": "nacht_tisch_75", "stuhl": "stuhl_holz", "plaetze": 2, "zahl": 3}],
+		"bild": [["nacht_kreidetafel", 1.2]],
+		"licht": "deckenleuchte_schiene"
+	}
+}

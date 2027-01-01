@@ -8,6 +8,7 @@
 
 mod aenderung;
 mod auswahl;
+mod fensterbild;
 mod geschaeft;
 mod lage;
 mod node;
@@ -25,7 +26,7 @@ use std::sync::LazyLock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub use geschaeft::{Ziel, geschaeft, mit_geschaeft};
+pub use geschaeft::{Ziel, geschaeft, geschaeft_id, mit_geschaeft};
 pub use sonderbau::schilder;
 pub use wunsch::{Wunsch, pruefen};
 

@@ -63,6 +63,8 @@ func build(map: ShopMap, kinds: Array) -> void:
 		var art := str(site["art"])
 		if art == ShopRules.VENDING:
 			add_child(machine(site, body, front))
+		elif HouseKind.is_shop(map.model_of(str(site["id"]))):
+			continue  # its signs come from the map ([ShopSigns])
 		elif not str(signs.get(art, "")).is_empty():
 			add_child(shop_sign(site, str(signs[art])))
 
