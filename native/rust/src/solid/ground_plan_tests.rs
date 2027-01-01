@@ -91,6 +91,23 @@ fn courts_are_free_and_halls_are_not() {
 }
 
 #[test]
+fn a_hall_with_a_missing_wall_is_closed_and_a_bridge_is_not() {
+    let hall = plan(&[
+        ([-30.0, 0.0, -10.0], [30.0, 10.0, -9.0]),
+        ([-30.0, 0.0, 9.0], [30.0, 10.0, 10.0]),
+        ([29.0, 0.0, -10.0], [30.0, 10.0, 10.0]),
+        ([-30.0, 9.0, -10.0], [30.0, 10.0, 10.0]),
+    ]);
+    assert!(hit(&hall, [0.3, 0.3]));
+    let bridge = plan(&[
+        ([-60.0, 0.0, -15.0], [-50.0, 10.0, 15.0]),
+        ([50.0, 0.0, -15.0], [60.0, 10.0, 15.0]),
+        ([-60.0, 9.0, -15.0], [60.0, 10.0, 15.0]),
+    ]);
+    assert!(!hit(&bridge, [0.3, 0.3]) && hit(&bridge, [55.0, 0.3]));
+}
+
+#[test]
 fn slanted_walls_are_straight() {
     let mut f = faces(&[([-20.0, 0.0, -6.0], [20.0, 9.0, 6.0])]);
     let (s, c) = 0.4f32.sin_cos();

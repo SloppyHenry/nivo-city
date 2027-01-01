@@ -13,6 +13,10 @@ const CELL: f32 = 0.25;
 const REACH: f32 = 0.75;
 /// Smallest court under the open sky (m²) that nobody can get into.
 const COURT: f32 = 30.0;
+/// Covered ground from this size (m²) is a hall and closed when less than this share of its rim
+/// leads outside: an open gate, or a wall left out where another house is meant to join.
+const HALL: f32 = 300.0;
+const GATE: f32 = 0.2;
 /// Smaller things (m²) are left out.
 const SMALL: f32 = 0.2;
 /// A corner may be off by this much (m): enough for the steps of a slanted wall, then less and
@@ -148,8 +152,31 @@ fn solid_cells(r: &Raster, faces: &[[f32; 3]], lo: f32, hi: f32) -> Vec<bool> {
             }
         }
     }
+    close_halls(r, &mut open, &roof);
     let open = r.grown(&open);
     wall.iter().zip(open).map(|(w, o)| *w || !o).collect()
+}
+
+/// Takes the halls ([`HALL`]) out of the `open` cells.
+fn close_halls(r: &Raster, open: &mut [bool], roof: &[bool]) {
+    let mut below: Vec<bool> = open.iter().zip(roof).map(|(o, r)| *o && *r).collect();
+    for c in 0..below.len() {
+        if !below[c] {
+            continue;
+        }
+        let hall = r.flood(&mut below, c);
+        if (hall.len() as f32) * CELL * CELL < HALL {
+            continue;
+        }
+        let rim = || hall.iter().flat_map(|c| r.sides(*c));
+        let sky = rim().filter(|c| open[*c] && !roof[*c]).count() as f32;
+        let wall = rim().filter(|c| !open[*c]).count() as f32;
+        if sky < GATE * (sky + wall) {
+            for c in &hall {
+                open[*c] = false;
+            }
+        }
+    }
 }
 
 /// Draws the outline of `poly`.
