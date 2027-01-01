@@ -140,10 +140,13 @@ func nudge(by: Vector3, yaw: float) -> void:
 	_native.call(&"nudge", by, yaw)
 
 
-## Left the edge but came down on land: it may drive on.
+## Left the edge but came down on land or in the shallows: it may drive on.
 func landed() -> bool:
+	var dry := wet_time <= 0.0
+	if not dry and wet_time > 1.0 and roof_under < -0.5:
+		dry = WaterQuery.at(position).depth < CarWater.ENGINE_OFF
 	return (
-		wet_time <= 0.0
+		dry
 		and time > 0.5
 		and absf(velocity.y) < 0.4
 		and absf(turn.y) < 0.35

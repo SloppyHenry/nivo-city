@@ -143,8 +143,8 @@ func _falling(from: Vector3, to: Vector3, keys: Dictionary, delta: float) -> Vec
 		to.y = ground_y
 		fall.stop()
 		_set_posture(Posture.DRY)
-	elif not fall.active:
-		_set_posture(Posture.SWIM)
+	elif not fall.active:  # back at the surface, or standing in the shallows
+		_set_posture(Posture.SWIM if s.depth > CHEST else Posture.WADE)
 	elif fall.phase == FigureFall.Phase.AIR:
 		_set_posture(Posture.HEADER if fall.head else Posture.FALL)
 	else:

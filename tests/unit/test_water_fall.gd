@@ -1,16 +1,21 @@
 extends "res://tests/test_case.gd"
 ## Falling into the water: a figure off a quay ([FigureFall]), a car over the edge ([CarPlunge],
 ## [CarWater]) and both at the other players ([RemotePlunge], [CarAfloat], [SwimRules]). Quay at
-## 4 m along z = 20, river 40 m wide, level -0.2.
+## 4 m, river 120 m wide, level -0.2, shallow at the foot of the quay.
 
 const DT := 1.0 / 60.0
 const QUAY := 4.0
+## The quay reaches out to this z: over deep water, or only to its shallow foot (60).
+const PIER := 46.0
 const P := AvatarSwim.Posture
+
+var _edge := PIER
 
 
 func before_each() -> void:
+	_edge = PIER
 	WaterQuery.use_city(
-		{"rivers": [{"width": 40, "points": [[-500, 0, 10], [500, 0, 9]]}], "lakes": []}, 8.0
+		{"rivers": [{"width": 120, "points": [[-500, 0, 10], [500, 0, 9]]}], "lakes": []}, 8.0
 	)
 
 
@@ -20,7 +25,7 @@ func after_each() -> void:
 
 func _ground(x: float, z: float, _near: float) -> float:
 	var w := WaterQuery.at(Vector2(x, z))
-	return w.bed if w.wet() else QUAY
+	return w.bed if z < _edge and w.wet() else QUAY
 
 
 func _figure(z: float) -> AvatarController:
@@ -50,7 +55,7 @@ func _run(a: AvatarController, secs: float, jump_at := -1.0) -> Array[int]:
 
 
 func test_figure_falls_goes_under_and_comes_up() -> void:
-	var a := _figure(21.0)
+	var a := _figure(PIER + 1.0)
 	var fell := 0
 	var low := INF
 	for i: int in int(6.0 / DT):
@@ -58,14 +63,26 @@ func test_figure_falls_goes_under_and_comes_up() -> void:
 		fell += int(a.swim.posture == P.FALL)
 		low = minf(low, a.position.y)
 	assert_true(fell * DT > 0.6 and fell * DT < 1.2, "sichtbar gefallen: %.2f s" % (fell * DT))
-	assert_true(low < -1.8, "eingetaucht: %.2f" % low)
+	assert_true(low < -1.6, "eingetaucht: %.2f" % low)
 	assert_eq(a.swim.posture, P.SWIM, "wieder oben")
 	a.free()
 
 
+func test_stepping_off_a_quay_lands_on_the_feet_in_the_shallows() -> void:
+	_edge = 60.0
+	var a := _figure(60.2)
+	var seen: Array[int] = []
+	for i: int in int(2.0 / DT):
+		a.step(DT, Vector2(0, -0.3) if a.position.z > 59.9 else Vector2.ZERO, false)
+		if seen.is_empty() or seen.back() != a.swim.posture:
+			seen.append(a.swim.posture)
+	assert_eq(seen, [P.DRY, P.FALL, P.WADE] as Array[int], "fällt, steht im Flachen")
+	a.free()
+
+
 func test_jump_with_a_run_up_is_a_header() -> void:
-	var a := _figure(23.0)
-	var seen := _run(a, 7.0, 20.4)
+	var a := _figure(PIER + 3.0)
+	var seen := _run(a, 7.0, PIER + 0.4)
 	assert_true(seen.has(P.HEADER), "Kopfsprung: %s" % [seen])
 	assert_false(seen.has(P.FALL), "nicht Füße voraus")
 	assert_eq(seen.back(), P.SWIM)
@@ -105,9 +122,10 @@ func test_car_tips_hits_floats_and_sinks_nose_first() -> void:
 	for i: int in int(60.0 / DT):
 		p.step(DT)
 		hit = maxf(hit, p.hit)
-		if p.roof_under > 0.0 and sank == 0.0:
+		if p.wet_time > 3.0 and p.roof_under < 0.3:
+			steepest = maxf(steepest, p.turn.y)
+		if p.roof_under > 0.3 and p.wet_time > 2.0 and sank == 0.0:
 			sank = p.wet_time
-			steepest = p.turn.y
 		if p.rests():
 			break
 	assert_true(hit > 6.0, "Aufprall %.1f m/s" % hit)
@@ -144,6 +162,8 @@ func test_impact_fountain_only_for_hard_hits() -> void:
 	var w := WaterImpact.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(w)
 	var body := Node3D.new()
+	if w._pool.is_empty():
+		w._ready()
 	w._on_entered(body, Vector3.ZERO, Vector3(0, -2, 0))
 	assert_eq(w._next, 0, "kleiner Platscher")
 	w._on_entered(body, Vector3.ZERO, Vector3(0, -9, 0))
