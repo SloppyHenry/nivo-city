@@ -6,7 +6,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_back, fog_disabled, shad
 #include "res://assets/shaders/street_light.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.5, 0.5, 0.5, 1.0);
-uniform float strength = 4.0;
+uniform float strength = 6.0;
 
 void fragment() {
 	vec3 p = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;

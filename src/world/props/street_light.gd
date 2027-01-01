@@ -10,8 +10,8 @@ const OVERLAY: Shader = preload("res://assets/shaders/street_light_overlay.gdsha
 const PATCHES := &"light_patches"
 ## Pass of a material that adds the light ([SnowLayer] puts it back when the snow is gone).
 const PASS := &"light_pass"
-const GROUND := 4.0
-const BODY := 1.2
+const GROUND := 6.0
+const BODY := 0.7
 
 ## Off: the additive patches lie on the ground instead.
 static var enabled := false

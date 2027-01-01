@@ -19,8 +19,11 @@ const vec2 SL_ROOM = vec2(1.7, 0.5);
 const float SL_PANE = 0.8;
 const float SL_BAR = 0.035;
 
+// What a sign adds to the wall it hangs on, which has a glow of its own already (city_neon).
+const float SL_OWN_WALL = 0.2;
+
 // Strength on the dark ground, on walls and on vehicles, and of the mirrored light.
-const float SL_GROUND = 4.0;
+const float SL_GROUND = 6.0;
 const float SL_WALL = 1.0;
 const float SL_VEHICLE = 1.2;
 const float SL_SHINE = 0.35;
@@ -96,7 +99,8 @@ StreetLight street_light(vec3 p, vec3 n, vec3 eye, float rough, float gloss) {
 		if (look.x == SL_LAMP) {
 			reach = length(off.xz) / shape.w;
 			to = vec3(0.0, shape.y, 0.0) - off;
-			light = 1.0 - 0.45 * reach;
+			// The head shines down: walls fade out towards its height.
+			light = (1.0 - 0.45 * reach) * (1.0 - smoothstep(shape.y * 0.4, shape.y, off.y));
 			// The material of the house itself adds the lamp above its door (entrance_light).
 			light *= shape.y < 3.0 ? smoothstep(0.3, 0.8, n.y) : 1.0;
 		} else {
@@ -123,6 +127,10 @@ StreetLight street_light(vec3 p, vec3 n, vec3 eye, float rough, float gloss) {
 				vec3 way = lamp - at;
 				light *= 5.0 / (2.0 + dot(way, way) * 0.3);
 			}
+			// Little goes up past its upper edge, and that ends softly.
+			light *= 1.0 - smoothstep(-0.5, 2.3, off.y - shape.z);
+			float upright = 1.0 - smoothstep(0.3, 0.8, n.y);
+			light *= mix(1.0, mix(SL_OWN_WALL, 1.0, smoothstep(0.6, 3.0, at.z)), upright);
 			vec3 way = lamp - at;
 			to = along * way.x + vec3(0.0, way.y, 0.0) + face * way.z;
 		}
