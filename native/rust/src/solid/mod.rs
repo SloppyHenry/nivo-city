@@ -8,6 +8,7 @@ pub mod grid;
 pub mod ground_plan;
 #[cfg(test)]
 mod ground_plan_tests;
+mod ground_ring;
 pub(crate) mod node;
 pub mod shapes;
 #[cfg(test)]

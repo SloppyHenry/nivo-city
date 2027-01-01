@@ -51,12 +51,16 @@ func test_normal_houses_keep_their_footprint() -> void:
 	assert_eq(p.outlines(), [p.footprint] as Array[PackedVector2Array])
 
 
-## Parts stay inside the box of the model and are simple polygons.
+## Parts stay on the footprint and are simple polygons.
 func test_parts_are_sound() -> void:
 	for key: String in BuildingMeta.keys():
-		var b: Array = BuildingMeta.stored(key)["aabb"]
-		var box := Rect2(b[0], b[2], b[3], b[5]).grow(0.5)
-		for part: PackedVector2Array in BuildingOutline.of(key):
+		var parts := BuildingOutline.of(key)
+		if parts.is_empty():
+			continue
+		var box := BuildingAssets.rect(key).grow(0.05)
+		var out := 0
+		for part: PackedVector2Array in parts:
 			for v: Vector2 in part:
-				assert_true(box.has_point(v), "%s reicht über sich hinaus" % key)
+				out += int(not box.has_point(v))
 			assert_false(Geometry2D.triangulate_polygon(part).is_empty(), "%s überkreuzt" % key)
+		assert_eq(out, 0, "%s reicht über sich hinaus" % key)

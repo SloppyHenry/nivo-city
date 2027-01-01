@@ -19,7 +19,10 @@ func test_roadways_of_all_maps_are_free() -> void:
 	if not ClassDB.class_exists(SolidWorld.NATIVE):
 		return
 	for map: String in DirAccess.get_directories_at(MAPS):
+		if not FileAccess.file_exists(MAPS + map + "/karte.json"):
+			continue  # streets only, cannot be played
 		var city := _city(MAPS + map)
+		assert_eq(MapSource.last_error, "", "%s geladen" % map)
 		var bad := _touched(city)
 		print("    %s: %d zu: %s" % [map, bad.size(), ", ".join(bad.slice(0, 20))])
 		assert_true(bad.is_empty(), "%s: %d Stellen auf Fahrbahnen zu" % [map, bad.size()])

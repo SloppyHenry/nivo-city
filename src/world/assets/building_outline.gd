@@ -10,6 +10,8 @@ extends RefCounted
 const LARGE := 40.0
 ## Parts that fill more of the bounding rectangle than this say nothing new.
 const FULL := 0.9
+## What the cut leaves of a part below this size (m²) is dropped.
+const SMALL := 0.2
 ## Height band (m): above slabs and steps, up to what a figure needs.
 const BAND := Vector2(0.5, 2.0)
 
@@ -43,15 +45,23 @@ static func cut(key: String) -> Array[PackedVector2Array]:
 	var root := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
 	var mesh := GlbFlattener.flatten(root, SolidShapes.SKIP + SolidShapes.BOOMS, true)
 	root.free()
-	out.assign(
-		ClassDB.class_call_static(
-			SolidShapes.NATIVE, &"ground_plan", mesh.get_faces(), BAND.x, BAND.y
-		)
+	var parts: Array[PackedVector2Array] = ClassDB.class_call_static(
+		SolidShapes.NATIVE, &"ground_plan", mesh.get_faces(), BAND.x, BAND.y
+	)
+	# Like the footprint without the steps and canopies in front of the facade.
+	var r := BuildingAssets.rect(key)
+	var c := r.end
+	var plot := PackedVector2Array(
+		[r.position, Vector2(c.x, r.position.y), c, Vector2(r.position.x, c.y)]
 	)
 	var area := 0.0
-	for part: PackedVector2Array in out:
-		area += absf(GlbPlacement._area(part))
-	if area > FULL * BuildingAssets.rect(key).get_area():
+	for part: PackedVector2Array in parts:
+		for cut_part: PackedVector2Array in Geometry2D.intersect_polygons(part, plot):
+			var size := absf(GlbPlacement._area(cut_part))
+			if size >= SMALL:
+				area += size
+				out.append(cut_part)
+	if area > FULL * r.get_area():
 		out.clear()
 	return out
 
