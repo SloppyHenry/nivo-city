@@ -98,7 +98,6 @@ func test_the_light_switches_know_their_rooms() -> void:
 ## The bench stands below a window: looked at, the window has the use key and not the bench.
 func test_a_window_looked_at_comes_before_the_seat_below_it() -> void:
 	var cam := Camera3D.new()
-	Engine.get_main_loop().root.add_child(cam)
 	cam.position = Vector3(0, 1.6, 0)
 	var m := WorksMachines.Machine.new()
 	m.key = KEY

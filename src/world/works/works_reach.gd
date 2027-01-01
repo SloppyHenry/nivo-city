@@ -55,4 +55,5 @@ static func distance(m: WorksMachines.Machine, cam: Camera3D, at: Vector3) -> fl
 static func off_view(cam: Camera3D, at: Vector3) -> float:
 	if cam == null:
 		return 0.0
-	return (-cam.global_basis.z).angle_to(at - cam.global_position)
+	var view := cam.global_transform if cam.is_inside_tree() else cam.transform
+	return (-view.basis.z).angle_to(at - view.origin)
