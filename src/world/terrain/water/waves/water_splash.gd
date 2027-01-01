@@ -105,6 +105,7 @@ func _on_dived(body: Object, under: bool, pos: Vector3) -> void:
 
 
 func _on_stroked(_body: Object, pos: Vector3, strength: float) -> void:
+	pos.y = WaterQuery.surface_at(pos, pos.y)
 	splash(pos, 0.06 + 0.14 * strength, 0.25 + 0.2 * strength)
 
 
