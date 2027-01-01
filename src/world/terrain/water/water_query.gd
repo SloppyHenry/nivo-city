@@ -8,6 +8,8 @@ extends RefCounted
 const NATIVE := &"WaterQueryNative"
 ## Floats per sample in [method at_many].
 const STRIDE := 5
+## Edge above the water (m) that quay stairs lead up (Rust `swim::STAIRS`).
+const STAIRS_UP := 3.5
 ## Bed height at the shore of the city water: just below the land layer of [WorldGround].
 const CITY_EDGE := -0.38
 ## Lake depth of the city water (rivers get theirs from the width).
@@ -215,6 +217,14 @@ static func near_stairs(pos: Vector3, reach := 3.0) -> bool:
 		if s.distance_squared_to(Vector2(pos.x, pos.z)) <= reach * reach:
 			return true
 	return false
+
+
+## Everything that helps out of the water: x, z, height (m) above the water it leads up to.
+static func ways_out() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for s: Vector2 in stairs:
+		out.append(Vector3(s.x, s.y, STAIRS_UP))
+	return out
 
 
 static func _push_city() -> void:

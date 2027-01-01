@@ -5,6 +5,7 @@ use godot::prelude::*;
 
 use super::crowd_node::CrowdSimNative;
 use super::stimulus::Cause;
+use crate::water::query::native::WaterQueryNative;
 
 #[godot_api(secondary)]
 impl CrowdSimNative {
@@ -69,6 +70,24 @@ impl CrowdSimNative {
                     vel: [p[3], p[4]],
                 })
                 .collect();
+        }
+    }
+
+    /// The water of the map ([`super::crowd_water`]); null = none.
+    #[func]
+    fn set_water(&mut self, water: Option<Gd<WaterQueryNative>>) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.water = water.map(|w| -> super::crowd_water::Water {
+                Box::new(move |p| w.bind().scene().sample(p[0], p[1]))
+            });
+        }
+    }
+
+    /// Stairs and ladders out of the water: x, z, height (m) above the water they lead up to.
+    #[func]
+    fn set_exits(&mut self, exits: PackedVector3Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.exits = exits.as_slice().iter().map(|e| [e.x, e.y, e.z]).collect();
         }
     }
 

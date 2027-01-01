@@ -63,6 +63,10 @@ pub struct Crowd {
     pub services: super::services::Services,
     /// The sidewalk as an area: heights and width ([`super::crowd_way`]).
     pub way: super::crowd_way::Walkway,
+    /// Water of the map for whoever falls into it, and stairs and ladders out of it: x, z and
+    /// how high above the water (m) they lead ([`super::crowd_water`]).
+    pub water: Option<super::crowd_water::Water>,
+    pub exits: Vec<[f32; 3]>,
     frame: u64,
 }
 
@@ -91,6 +95,8 @@ impl Crowd {
             wishes: Default::default(),
             services: Default::default(),
             way: Default::default(),
+            water: None,
+            exits: Vec::new(),
             frame: 0,
         }
     }

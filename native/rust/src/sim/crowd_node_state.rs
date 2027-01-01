@@ -27,7 +27,12 @@ impl CrowdSimNative {
                 continue;
             }
             let lead = w.follow.map_or(w, |(l, _)| &c.walkers[l]);
-            let flags = lead.moving as u8
+            let moving = if in_water(w) {
+                w.hit.wet.moves
+            } else {
+                lead.moving
+            };
+            let flags = moving as u8
                 | (((lead.state == CrowdState::Cross) as u8) << 1)
                 | (((w.soc.greet_left > 0.0) as u8) << 2)
                 | (((w.soc.stumble_left > 0.0) as u8) << 3)
@@ -116,7 +121,7 @@ impl CrowdSimNative {
     /// dog act (0 walk, 1 sniff, 2 mark), dog x, z, bark time left,
     /// pose at a place (0 none, 1 stand, 2 sit, 3 inside, 4 bend, 5 talk, 6 eat, 7 look),
     /// facing yaw there,
-    /// hit (0 none, 1 jumping aside, 2 knocked out, 3 up again), lying (0 upright, 1 flat),
+    /// hit (0 none, 1 jumping aside, 2 knocked out, 3 up again, 4 in the water), lying (0 upright, 1 flat),
     /// way of getting up (0 none, 1 over the knees, 2 from a wall, 3 dazed), how far along (0..1),
     /// daze of the first steps after (1 right after, 0 steady),
     /// reaction ([`super::crowd_react::Act`], more codes in `CitizenReact`) and the yaw
@@ -140,7 +145,8 @@ impl CrowdSimNative {
                 w.heading[0],
                 w.heading[1],
                 if held {
-                    (w.hit.phase == crowd_hit::Phase::Back) as u8 as f32
+                    (w.hit.phase == crowd_hit::Phase::Back || in_water(w) && w.hit.wet.moves) as u8
+                        as f32
                 } else {
                     w.moving as u8 as f32
                 },
@@ -170,6 +176,10 @@ impl CrowdSimNative {
         }
         PackedFloat32Array::from(out)
     }
+}
+
+fn in_water(w: &super::crowd::Walker) -> bool {
+    w.hit.phase == crowd_hit::Phase::Water
 }
 
 /// Pose at a place for guests: 32 inside, 64 seated, 96 bent down; with 128 set:

@@ -4,7 +4,8 @@
 pub(crate) mod bed;
 pub(crate) mod car;
 mod dry;
-mod fall;
+pub(crate) mod fall;
+mod flotsam;
 pub(crate) mod grid;
 pub(crate) mod lake;
 mod plunge;
