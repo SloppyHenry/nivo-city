@@ -35,6 +35,16 @@ const FADE_ONCE := 0.12
 ## Lengths of the clips that play once (s).
 const LENGTHS := {SwimClips.DOWN: 1.1, SwimClips.UP: 1.2, SwimClips.CLIMB: AvatarSwim.CLIMB_TIME}
 
+## How much deeper the body lies in a clip (m, [member SwimBob.sink]).
+const SINKS := {
+	SwimClips.TREAD: 0.32,
+	SwimClips.UP: 0.2,
+	SwimClips.BREAST: 0.2,
+	SwimClips.CRAWL: 0.16,
+	SwimClips.SPRINT: 0.14,
+	SwimClips.FINS: 0.16,
+}
+
 ## Stroke style of all figures.
 static var style := Style.CALM
 
@@ -70,6 +80,7 @@ func update(
 	clip = _next(posture, speed, depth, climbing)
 	_posture = posture
 	_climbing = climbing
+	bob.sink = float(SINKS.get(clip, 0.0)) if posture == AvatarSwim.Posture.SWIM else 0.0
 	if clip != before and LENGTHS.has(clip):
 		_left = float(LENGTHS[clip])
 	if motion != null:

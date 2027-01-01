@@ -44,6 +44,12 @@ func _run() -> void:
 	_view.get_node("Scene3D").add_child(_cam)
 	build.call("enter_play")
 	await _frames(200)
+	# The water of the city gives way to the sea of the map only with the fine terrain.
+	var cut: GDScript = load("res://src/world/environment/ground_cut.gd")
+	for i: int in 6000:
+		if not (cut.get("current") as Dictionary).is_empty():
+			break
+		await process_frame
 	_modes = root.find_child("PlayerModeSwitch", true, false)
 	var v: PackedStringArray = str(_args.get("ort", "0,-515,90")).split(",")
 	var at := Vector2(float(v[0]), float(v[1]))

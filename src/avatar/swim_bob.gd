@@ -10,6 +10,9 @@ const RATE := 3.0
 ## How quickly (m/s) it settles to where the surface is drawn.
 const SETTLE := 0.8
 
+## How much deeper than its clip the body lies (m): only head and shoulders look out.
+var sink := 0.0
+
 var _share := 0.0
 var _drop := 0.0
 
@@ -22,7 +25,7 @@ func show_on(
 	var afloat := not is_nan(level)
 	if body == null or (not afloat and _share == 0.0 and _drop == 0.0):
 		return
-	var low := level - WaterQuery.surface_at(at, level) if afloat else 0.0
+	var low := level - WaterQuery.surface_at(at, level) + sink if afloat else 0.0
 	_drop = move_toward(_drop, low, SETTLE * delta)
 	_share = move_toward(_share, 1.0 if swimming and _open(at) else 0.0, RATE * delta)
 	var p := Vector2(at.x, at.z)
