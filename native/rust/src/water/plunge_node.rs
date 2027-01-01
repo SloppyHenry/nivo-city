@@ -166,7 +166,7 @@ impl CarPlungeNative {
                 phase,
                 b.wet_time,
                 b.hit,
-                (b.flood[0] + b.flood[1]) * 0.5,
+                b.filled(),
                 f32::from(u8::from(b.lit())),
                 b.ahead(),
                 under,

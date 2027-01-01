@@ -1,6 +1,6 @@
 //! A car going over an edge into the water: it tips over the edge on its wheels and belly,
-//! falls with the speed and turn it had, hits the water, floats while the cabin fills
-//! (front first), sinks nose first and comes to rest on the bed. One rigid body for the
+//! falls with the speed and turn it had, dives in, comes up once, slowly and low, fills from the
+//! first moment on (front and one side first), sinks nose first and comes to rest on the bed. One rigid body for the
 //! player's car, a car left behind and the cars of the other players.
 //!
 //! All forces are per mass (m/s²). Angles in Godot's `rotation` sense (YXZ): pitch positive
@@ -20,23 +20,31 @@ const SCRAPE: f32 = 0.25;
 const BED: f32 = 0.7;
 /// Pushed away from a wall the car fell down beside (m/s).
 const OFF_WALL: f32 = 1.6;
-/// Water: the hull floats with this share of its box, drag per metre (ahead, sideways, up) and
-/// the slow damping (1/s) the same ways: it dips in and comes up, but does not hop.
-const FILL: f32 = 0.8;
-const DRAG: [f32; 3] = [0.5, 0.7, 1.0];
-const DAMP_WATER: [f32; 3] = [0.9, 0.8, 3.0];
+/// Water: lift of the whole hull over the weight while it is empty, and what is left of it in a
+/// full car (shares of the weight): heavy, it lies low at once and goes down slowly.
+const SPARE: f32 = 1.6;
+const SUNK: f32 = 0.86;
+/// Drag per metre (ahead, sideways, down) and the slow damping (1/s) the same ways.
+const DRAG: [f32; 3] = [1.1, 1.2, 0.35];
+const DAMP_WATER: [f32; 3] = [1.5, 1.6, 2.0];
+/// Up it must drag all the water along: more damping (1/s) than any bouncing survives.
+const DAMP_UP: f32 = 8.5;
+/// Mass per area (kg/m²) of a car; what is heavier for its size is slower in everything.
+const PLAIN: f32 = 193.0;
 /// The soft bed takes the bounce out of a car.
 const DAMP_BED: f32 = 22.0;
 const SPIN_WATER: f32 = 2.6;
 /// Height of the floating box over the wheels' contact and its own height (m).
 const SILL: f32 = 0.2;
 const HULL: f32 = 1.0;
-/// Water fills the front after this long (s), the rear later, each within this time.
-const FLOOD_FROM: f32 = 1.5;
-const FLOOD_LATER: f32 = 3.5;
-const FLOOD_TIME: f32 = 8.0;
-/// Lift left in a full car: it goes down slowly.
-const FULL: f32 = 0.90;
+/// Water runs in from the first moment, fast at first: time constant (s) of the front and the
+/// rear, this share faster on the heavy side and slower on the other.
+const FLOOD: [f32; 2] = [3.3, 5.4];
+const FLOOD_SIDE: f32 = 0.14;
+/// Under water the pressure drives it in: so much faster per metre over the roof, at most at 3 m.
+const PRESSURE: f32 = 1.5;
+/// The flow goes on until the quarter is full, not for ever.
+const BRIM: f32 = 1.03;
 /// Steepest nose down or up (rad).
 const STEEP: f32 = 1.35;
 /// Lights: steady this long in the water (s), then flickering, then out.
@@ -89,8 +97,10 @@ pub struct Plunge {
     pub yaw_rate: f32,
     pub pitch_rate: f32,
     pub roll_rate: f32,
-    /// How full the front and the rear are (0..1).
-    pub flood: [f32; 2],
+    /// How full the quarters are (0..1): front +x, front -x, rear +x, rear -x.
+    pub flood: [f32; 4],
+    /// Side that fills first: +x (1, the driver's) or -x (-1).
+    heavy: f32,
     /// Seconds since it first touched the water; 0 before.
     pub wet_time: f32,
     /// Speed (m/s) it hit the water with in the last step; 0 otherwise.
@@ -114,7 +124,8 @@ impl Plunge {
             yaw_rate: rates[0],
             pitch_rate: rates[1],
             roll_rate: rates[2],
-            flood: [0.0; 2],
+            flood: [0.0; 4],
+            heavy: 1.0,
             wet_time: 0.0,
             hit: 0.0,
             still: 0.0,
@@ -127,7 +138,7 @@ impl Plunge {
     /// A car that has long been lying on the bed.
     pub fn sunk(size: Size, origin: V3, yaw: f32) -> Self {
         let mut p = Plunge::new(size, origin, [yaw, 0.05, 0.0], [0.0; 3], [0.0; 3]);
-        p.flood = [1.0; 2];
+        p.flood = [1.0; 4];
         p.wet_time = 60.0;
         p.phase = Phase::Sink;
         p
@@ -223,21 +234,33 @@ impl Plunge {
             self.wet_time += dt;
             if !was_wet {
                 self.hit = fall;
+                self.heavy = if self.roll > 0.03 { -1.0 } else { 1.0 };
             }
-            self.fill(dt);
+            let level = probes.iter().map(|p| p.level).find(|l| l.is_finite());
+            self.fill(level.map_or(0.0, |l| self.roof_under(l)), dt);
         }
         self.settle(wet, bed, dt);
     }
 
-    fn fill(&mut self, dt: f32) {
-        for (i, from) in [FLOOD_FROM, FLOOD_FROM + FLOOD_LATER]
-            .into_iter()
-            .enumerate()
-        {
-            if self.wet_time > from {
-                self.flood[i] = (self.flood[i] + dt / FLOOD_TIME).min(1.0);
-            }
+    /// Water runs in, the roof `under` m below the surface.
+    fn fill(&mut self, under: f32, dt: f32) {
+        let big = self.light() * (1.0 + PRESSURE * under.clamp(0.0, 3.0));
+        for (i, full) in self.flood.iter_mut().enumerate() {
+            let side = if i % 2 == 0 { self.heavy } else { -self.heavy };
+            let rate = (1.0 + side * FLOOD_SIDE) * big / FLOOD[i / 2];
+            *full = (*full + (BRIM - *full) * rate * dt).min(1.0);
         }
+    }
+
+    /// How light it is for its size: 1 = a car, a bus or truck less.
+    fn light(&self) -> f32 {
+        let s = &self.size;
+        (PLAIN * s.width * s.length / s.mass).clamp(0.3, 1.1)
+    }
+
+    /// Share of water inside (0..1).
+    pub fn filled(&self) -> f32 {
+        self.flood.iter().sum::<f32>() * 0.25
     }
 
     fn settle(&mut self, wet: f32, bed: bool, dt: f32) {
@@ -245,9 +268,9 @@ impl Plunge {
         self.still = if slow && bed { self.still + dt } else { 0.0 };
         self.phase = if self.wet_time <= 0.0 {
             Phase::Fall
-        } else if self.still > 1.0 && self.flood[1] >= 1.0 {
+        } else if self.still > 1.0 && self.filled() >= 1.0 {
             Phase::Rest
-        } else if wet > 0.97 && self.flood[0] > 0.5 {
+        } else if wet > 0.97 && self.filled() > 0.5 {
             Phase::Sink
         } else {
             Phase::Float
@@ -355,7 +378,8 @@ impl Plunge {
     /// Lift and drag of the four quarters of the hull; the share of it under water.
     fn water(&self, probes: &[Probe; POINTS], acc: &mut V3, spin: &mut V3) -> f32 {
         let s = &self.size;
-        let most = 1000.0 * s.width * s.length * HULL * FILL / s.mass * G * 0.25;
+        let light = self.light();
+        let empty = 1.0 + SPARE * light;
         let mut share = 0.0;
         for (i, p) in probes.iter().enumerate().take(4) {
             if !p.level.is_finite() {
@@ -369,7 +393,6 @@ impl Plunge {
                 continue;
             }
             share += under * 0.25;
-            let full = self.flood[usize::from(i >= 2)];
             let v = self.speed_at(r);
             let (sn, cs) = self.yaw.sin_cos();
             let flow = [
@@ -382,9 +405,14 @@ impl Plunge {
             let mut f = [0.0; 3];
             for k in 0..3 {
                 let rel = v[k] - flow[k];
-                f[k] = -(order[k] * rel.abs() + slow[k]) * rel * under * 0.25;
+                let damp = if k == 1 && rel > 0.0 {
+                    DAMP_UP
+                } else {
+                    (order[k] * rel.abs() + slow[k]) * light
+                };
+                f[k] = -damp * rel * under * 0.25;
             }
-            f[1] += most * under * (1.0 - full * FULL);
+            f[1] += (empty + (SUNK - empty) * self.flood[i]) * G * under * 0.25;
             self.push(r, f, acc, spin);
         }
         share

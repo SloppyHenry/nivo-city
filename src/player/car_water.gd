@@ -104,8 +104,13 @@ func _fall(delta: float) -> void:
 			_bubbles = CarBubbles.attach(_car)
 		_bubbles.show_for(plunge)
 		_lights(plunge.lit)
-	_under_for = _under_for + delta if plunge.roof_under > 0.25 else 0.0
+	_under_for = _under_for + delta if _gone_down() else 0.0
 	wants_out = _under_for >= OUT_AFTER
+
+
+## Under for good; not while it only dives in from the fall.
+func _gone_down() -> bool:
+	return plunge.phase >= CarPlunge.Phase.SINK and plunge.roof_under > 0.25
 
 
 func _impact() -> void:

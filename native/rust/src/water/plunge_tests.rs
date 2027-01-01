@@ -83,7 +83,7 @@ fn floats_first_then_sinks_nose_first_to_the_bed() {
             }
         }
     });
-    assert!((-0.9..-0.2).contains(&float), "floats at {float}");
+    assert!((-1.3..-0.7).contains(&float), "floats at {float}");
     assert!((6.0..16.0).contains(&sunk_at), "sinks after {sunk_at} s");
     assert!(nose > 0.25, "nose first: {nose}");
     assert_eq!(p.phase, Phase::Rest, "{p:?}");
@@ -138,6 +138,91 @@ fn a_car_left_on_the_bed_stays_there() {
     assert_eq!(p.phase, Phase::Rest);
 }
 
+const BUS: Size = Size {
+    mass: 11_000.0,
+    width: 2.5,
+    length: 11.5,
+    base: 5.9,
+    track: 2.1,
+    cg: 0.9,
+};
+
+/// Heavy: from any height and at any speed it dives in, comes up once, never higher than an
+/// empty car floats, and from then on only lies deeper.
+#[test]
+fn dives_in_and_never_bounces() {
+    for size in [SIZE, BUS] {
+        for quay in [1.0, 3.1, 8.0, 20.0] {
+            for speed in [3.0, 9.0, 20.0, 35.0] {
+                let mut p = over(quay, speed);
+                p = Plunge::new(size, p.origin(), [0.0; 3], p.vel, [0.0; 3]);
+                // Origin of an empty car afloat: sill and the share of its hull under water.
+                let calm = -(SILL + HULL / (1.0 + SPARE * p.light()));
+                let (mut low, mut turned, mut top) = (9.0f32, false, -99.0f32);
+                let (mut second, mut mean) = (0.0f32, Vec::new());
+                let mut n = 0;
+                run(&mut p, 20.0, quay, -40.0, |p| {
+                    // Not while a long one still hangs over the edge.
+                    if p.wet_time < 0.3 || p.at[2] < p.size.length * 0.5 {
+                        return;
+                    }
+                    let y = p.at[1] - p.size.cg;
+                    low = low.min(y);
+                    turned |= y > low + 0.02;
+                    if turned {
+                        top = top.max(y);
+                    }
+                    if p.wet_time > 6.0 / p.light() {
+                        second += y / 60.0;
+                        n += 1;
+                        if n % 60 == 0 {
+                            mean.push(second);
+                            second = 0.0;
+                        }
+                    }
+                });
+                let what = format!("{} kg, {quay} m, {speed} m/s", size.mass);
+                assert!(top < calm + 0.15, "{what}: comes up to {top}, calm {calm}");
+                assert!(low < calm - 0.25, "{what}: dives to {low} only");
+                assert!(
+                    size.mass > 2000.0 || top > calm - 0.6,
+                    "{what}: comes up to {top} only"
+                );
+                for w in mean.windows(2) {
+                    assert!(w[1] < w[0] + 0.02, "{what}: rises again {mean:?}");
+                }
+            }
+        }
+    }
+}
+
+/// Water to the windows within seconds, leaning to one side, and still time to get out.
+#[test]
+fn fills_at_once_and_goes_under_slowly() {
+    let mut p = over(3.1, 9.0);
+    let (mut deep_at, mut under_at, mut lean, mut last) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
+    let mut fastest = 0.0f32;
+    run(&mut p, 25.0, 3.1, -40.0, |p| {
+        assert!(p.filled() >= last, "only ever fuller");
+        last = p.filled();
+        let t = p.wet_time;
+        if t > 2.5 && deep_at == 0.0 && p.at[1] - p.size.cg < -0.85 {
+            deep_at = t;
+        }
+        if p.phase == Phase::Sink && p.roof_under(0.0) > 0.25 && under_at == 0.0 {
+            under_at = t;
+        }
+        if t > 3.0 {
+            lean = lean.max(p.roll.abs());
+            fastest = fastest.max(-p.vel[1]);
+        }
+    });
+    assert!(deep_at > 0.0 && deep_at < 4.0, "low after {deep_at} s");
+    assert!((5.5..13.0).contains(&under_at), "under after {under_at} s");
+    assert!((0.04..0.6).contains(&lean), "leans by {lean}");
+    assert!(fastest < 1.0, "sinks at {fastest} m/s");
+}
+
 /// After the dive of the impact it comes up once and then lies calm: no hopping, also where the
 /// nose meets the bed of a quay only a few metres deep.
 #[test]
@@ -148,7 +233,7 @@ fn comes_up_once_and_then_lies_calm() {
         run(&mut p, 7.0, 3.1, -2.5, |p| {
             let y = p.origin()[1];
             if p.wet_time > 0.8 {
-                assert!(y < 0.4, "{speed} m/s: hops to {y}");
+                assert!(y < -0.3, "{speed} m/s: hops to {y}");
             }
             if (3.0..4.5).contains(&p.wet_time) {
                 (high, low) = (high.max(y), low.min(y));
