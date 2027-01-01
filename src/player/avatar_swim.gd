@@ -77,7 +77,10 @@ static func ground_at(x: float, z: float, near: float, road: RoadHeight) -> floa
 	var w := WaterQuery.at(Vector3(x, near if is_nan(h) else h, z))
 	if w.wet() and (is_nan(h) or h > near + STEP_UP):
 		return w.bed
-	return road.ground_at(x, z) if is_nan(h) else h
+	if is_nan(h):
+		h = road.ground_at(x, z)
+	var step := DoorSteps.height_at(x, z, near)
+	return step if step > h else h
 
 
 static func available() -> bool:

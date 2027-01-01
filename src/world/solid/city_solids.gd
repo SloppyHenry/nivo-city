@@ -27,6 +27,8 @@ static func jobs(
 	var fill: Array[Callable] = [
 		func() -> void: life.solid_source = [graph, plan, placed],
 		func() -> void: YardModels.use(placed),
+		func() -> void: DoorSteps.use(placed),
+		func() -> void: FootSnap.road = life.road,
 	]
 	var use: Array[Callable] = [
 		func() -> void: YardView.refresh(life),

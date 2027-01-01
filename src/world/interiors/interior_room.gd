@@ -82,6 +82,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	_add_lights(data["lichter"], furnished)
 	VenueLights.hang_tubes(data.get("neon", []), _floor_node)
 	InteriorLeaves.hang(m, current_floor, _floor_node)
+	InteriorStairwell.hang(m, current_floor, _floor_node)
 	_walls = RoomOccluder.hang(data.get("waende", PackedVector3Array()), _floor_node)
 	add_child(_floor_node)
 	_place_lifts()
@@ -221,8 +222,7 @@ func lift_at(local_pos: Vector3) -> int:
 
 ## Center of elevator cabin [index] on the current floor.
 func lift_point(index: int) -> Vector3:
-	var l := model.lifts[index]
-	return Vector3(l.x, floor_y(current_floor), l.z)
+	return Vector3(model.lifts[index].x, floor_y(current_floor), model.lifts[index].z)
 
 
 func lift_count() -> int:
