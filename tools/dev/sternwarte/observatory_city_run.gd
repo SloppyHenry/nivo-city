@@ -7,6 +7,10 @@ extends "res://tools/dev/sternwarte/observatory_probe_lauf.gd"
 const FOOT := Vector2(206, 1343)
 const DOOR := Vector2(214, 1258)
 const PATH_NAME := "Sternwartenweg"
+## The drive: how close to the door, at which speed (m/s) and for how long at most (s).
+const STOP_M := 24.0
+const CAR_SPEED := 7.0
+const CAR_S := 150
 ## Name -> eye and target in the world, heights over the ground there.
 const PLACE: Array[Array] = [
 	["berg_ostring", Vector3(120, 2.2, 1147), Vector3(214, 12, 1246)],
@@ -43,6 +47,43 @@ func _weg() -> void:
 	_check(absf(_here(_xf).y) < 0.3, "vor der Tür auf Hausebene: %s" % _here(_xf))
 	_ground()
 	await super._weg()
+	await _car()
+
+
+## By car up the path to [constant STOP_M] before the door, steered like a player would.
+func _car() -> void:
+	var drive := get_tree().current_scene.find_child("DriveController", true, false)
+	drive = drive if drive != null else _modes.get("_drive")
+	var path := _path().slice(1)
+	var from := path[0]
+	var car := (drive as DriveController).build_car(
+		Color.ORANGE, &"kompakt", from, _heading(from, path[1])
+	)
+	car.set_physics_process(false)
+	var goal := 1
+	var gap := 0.0
+	var aside := 0.0
+	for i: int in 60 * CAR_S:
+		await get_tree().physics_frame
+		var at := Vector2(car.position.x, car.position.z)
+		while goal < path.size() - 1 and at.distance_to(path[goal]) < 7.0:
+			goal += 1
+		if at.distance_to(DOOR) < STOP_M:
+			break
+		var turn := wrapf(_heading(at, path[goal]) - car.physics.yaw, -PI, PI)
+		var slow := 1.0 if car.physics.speed < CAR_SPEED else 0.0
+		car.drive(1.0 / 60.0, slow, clampf(-turn * 3.0, -1.0, 1.0), false)
+		gap = maxf(gap, absf(car.position.y - DrawnGround.height_at(at.x, at.y)))
+		var line := Geometry2D.get_closest_point_to_segment(at, path[goal - 1], path[goal])
+		aside = maxf(aside, at.distance_to(line))
+	var end := car.position
+	_check(Vector2(end.x, end.z).distance_to(DOOR) < STOP_M, "Auto oben, jetzt %s" % end)
+	_check(gap < 0.6 and aside < 4.0, "Auto %.2f m über Grund, %.1f m neben dem Weg" % [gap, aside])
+	car.queue_free()
+
+
+static func _heading(from: Vector2, to: Vector2) -> float:
+	return atan2(to.x - from.x, to.y - from.y)
 
 
 ## Every other point of the path on the map from the junction to the door.
