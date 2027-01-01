@@ -2,9 +2,11 @@ class_name PathTextures
 extends RefCounted
 ## Materials of the forest path, the gravel path and gravel yards: block patterns of
 ## [TerrainGround] with an uneven rim, trodden tracks and puddles in the rain
-## (path_ground.gdshader). [PathMesher] writes the distance from the middle into UV.x.
+## (path_ground.gdshader), from medium light quality down with a straight rim (path_plain).
+## [PathMesher] writes the distance from the middle and its direction into the UV.
 
 const SHADER: Shader = preload("res://assets/shaders/path_ground.gdshader")
+const PLAIN: Shader = preload("res://assets/shaders/path_plain.gdshader")
 ## First layers of the patterns (kind * 2, tools/dev/bilder/ground_atlas.py).
 const FOREST_LAYER := 14.0
 const EARTH_LAYER := 16.0
@@ -51,7 +53,6 @@ static func yard() -> ShaderMaterial:
 
 static func _material(half: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
 	mat.set_shader_parameter(&"ground_patterns", TerrainGround.PATTERNS)
 	mat.set_shader_parameter(&"ground_normals", TerrainGround.NORMALS)
 	mat.set_shader_parameter(&"noise_tex", TerrainGround.noise_texture())
@@ -59,5 +60,5 @@ static func _material(half: float) -> ShaderMaterial:
 	mat.set_shader_parameter(&"loose", EARTH_LAYER)
 	mat.set_shader_parameter(&"trodden", EARTH_LAYER)
 	mat.set_shader_parameter(&"sheen", NeonPalette.MOON)
-	TerrainGround.follow(mat)
+	TerrainGround.follow(mat, SHADER, PLAIN)
 	return mat
