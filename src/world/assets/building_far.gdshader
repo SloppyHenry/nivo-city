@@ -20,6 +20,12 @@ uniform vec3 gain = vec3(1.0);
 uniform vec3 home_window : source_color = vec3(1.0, 0.81, 0.52);
 uniform float home_shift = 0.85;
 uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap, repeat_enable;
+// Rooms behind the windows (WindowCells): number along each side, lowest storey and flats.
+uniform sampler2D rooms_tex : filter_nearest, repeat_disable, hint_default_black;
+uniform float rooms_rule = 0.0;
+const vec2 ROOMS = vec2(0.25, 256.0);
+// Darker texels are wall, where nothing switches.
+const float WINDOW_FROM = 0.02;
 uniform sampler2D emission_tex : source_color, filter_nearest_mipmap, repeat_enable;
 
 varying float v_energy;
@@ -27,6 +33,10 @@ varying vec3 v_world;
 varying vec3 v_normal;
 varying vec3 v_model;
 varying vec3 v_side;
+varying flat vec3 v_place;
+// Side of the house, its lowest living storey (-1 = none) and whether flats are there.
+varying flat vec3 v_rooms;
+varying float v_along;
 // As in building_merged.gdshader.
 varying flat vec4 v_lamps;
 // The far stage has no door leaves: its doorways glow like the panes in them.
@@ -41,6 +51,11 @@ void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_model = VERTEX;
 	v_side = NORMAL;
+	v_place = MODEL_MATRIX[3].xyz;
+	bool along_z = abs(NORMAL.x) > abs(NORMAL.z);
+	float face = along_z ? step(NORMAL.x, 0.0) : 2.0 + step(NORMAL.z, 0.0);
+	v_rooms = vec3(face, floor((rooms_rule - 1.0) * 0.5), mod(rooms_rule - 1.0, 2.0));
+	v_along = (along_z ? VERTEX.z : VERTEX.x) / ROOMS.x + 0.5 * ROOMS.y;
 	v_lamps = INSTANCE_CUSTOM;
 	v_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float energy = COLOR.a * energy_scale;
@@ -76,7 +91,14 @@ void fragment() {
 		vec3 light = texture(emission_tex, UV).rgb;
 		float peak = max(light.r, max(light.g, light.b));
 		EMISSION = mix(light, home_window * peak, home_shift) * v_energy;
-		EMISSION = window_life(EMISSION, wl_room(v_world), TIME);
+		if (peak > WINDOW_FROM && v_rooms.y > -0.5 && v_model.y > v_rooms.y * WL_STOREY) {
+			ivec2 at = ivec2(int(clamp(v_along, 0.0, ROOMS.y - 1.0)), int(v_rooms.x + 0.5));
+			float cell = floor(texelFetch(rooms_tex, at, 0).r * 255.0 + 0.5);
+			if (cell > 0.5) {
+				vec3 room = wl_room(cell, floor(v_rooms.x + 0.5), v_model.y, v_place);
+				EMISSION = window_life(EMISSION, room, v_rooms.z > 0.5, TIME);
+			}
+		}
 		ROUGHNESS = 0.9;
 	} else {
 		ALBEDO = COLOR.rgb;
