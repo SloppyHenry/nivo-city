@@ -65,13 +65,15 @@ void fragment() {
 	float froth = 0.5 + 0.5 * slope.x + 0.3 * slope.y;
 	float seam = 0.0;
 	if (has_bed && deep < 1.0) {
-		float reach = mix(0.1, 0.34, clamp(swell, 0.0, 1.0)) * (1.0 + 1.3 * wind);
+		float reach = mix(0.12, 0.42, clamp(swell, 0.0, 1.0)) * (1.0 + 1.3 * wind);
+		// Seen from afar the seam would be thinner than a pixel.
+		reach *= 1.0 + 0.7 * smoothstep(8.0, 45.0, dist);
 		seam = smoothstep(0.0, 0.04, deep) * (1.0 - smoothstep(reach * 0.3, reach, deep));
 		float line = smoothstep(0.7, 0.97, sin(deep * 17.0 + TIME * 1.3 + froth * 3.0));
 		seam = max(seam, line * (1.0 - smoothstep(0.25, 0.7, deep)) * 0.6);
 	}
 	float white = grade * smoothstep(0.45, 0.85, froth);
-	float foam = clamp(seam * smoothstep(0.3, 0.75, froth) * (0.42 + 0.35 * wind) * (1.0 - calm) + white, 0.0, 0.8);
+	float foam = clamp(seam * smoothstep(0.3, 0.75, froth) * (0.62 + 0.25 * wind) * (1.0 - calm) + white, 0.0, 0.8);
 	foam = max(foam, foam_flakes(world.xz, moved.z));
 
 	NORMAL = n;

@@ -156,7 +156,7 @@ void fragment() {
 			float near = 1.0 - smoothstep(0.7, 0.98, texture(mask, UV * mask_rect.zw + mask_rect.xy).r);
 			near = max(near, smoothstep(0.02, 0.5, hull_in(UV, px.x * 4.0)));
 			float crest = (next + wind_h) / chop_top(chop_wind);
-			foam = max(foam, near * smoothstep(0.5, 1.2, crest) * mix(0.45, 0.95, chop_wind));
+			foam = max(foam, near * smoothstep(0.2, 0.9, crest) * mix(0.6, 1.0, chop_wind));
 		}
 		// Waves fade out towards the edge of the field instead of bouncing off it.
 		vec2 e = min(UV, 1.0 - UV);
