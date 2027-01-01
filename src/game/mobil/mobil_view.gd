@@ -1,11 +1,14 @@
 class_name MobilView
 extends Node3D
 ## Shows what belongs to the electric car in the world (docs/concepts/PHASE4_MOBIL.md): the
-## charging stations as neon pillars and the navigation route as a glowing band on the road.
+## charging stations ([ChargeUse] works them) and the navigation route as a glowing band on the road.
 ## Display only: stations come from [MobilNet], the route from the server ([ClientState.navi]).
 
-## Pillar size in m.
-const PILLAR := Vector3(0.7, 2.2, 0.45)
+## Street furniture that stands for a station ([PropModels]).
+const PROP := "ladesaeule"
+## Height of the name over a station and how far it is seen (m).
+const LABEL_HEIGHT := 2.1
+const LABEL_END := 40.0
 ## Height of the route band above the road and its width in m.
 const BAND_LIFT := 0.12
 const BAND_WIDTH := 1.6
@@ -18,8 +21,10 @@ var net: MobilNet = null
 var stations: Array = []
 var _route_mesh: MeshInstance3D = null
 var _route_key := ""
-## Pillars whose road is still being built ([method _process]).
-var _waiting: Array[MeshInstance3D] = []
+## Id of a station -> [its label, its name].
+var _labels := {}
+## Id of the station that charges the own car.
+var _charging := ""
 
 
 ## Places the stations of [param graph].
@@ -28,9 +33,6 @@ func build(
 ) -> void:
 	net = MobilNet.of(graph, buildings, plan)
 	stations = [] if net == null else net.stations()
-	for s: Variant in stations:
-		if s is Dictionary:
-			_add_station(s)
 	_route_mesh = MeshInstance3D.new()
 	_route_mesh.name = "Route"
 	_route_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -40,8 +42,13 @@ func build(
 	Settings.changed.connect(_on_settings)
 
 
-## Shows the route of [param state] (none: hidden).
+## Shows the route of [param state] (none: hidden) and where the own car charges.
 func show_state(state: ClientState) -> void:
+	var running: Variant = state.life.get("ladung")
+	var charging := str(running.get("saeule", "")) if running is Dictionary else ""
+	if charging != _charging:
+		_charging = charging
+		_show_charge()
 	var points: Array = state.navi.get("punkte", [])
 	var key := str(points.size()) + str(state.navi.get("meter", 0))
 	if key == _route_key or _route_mesh == null:
@@ -96,38 +103,69 @@ static func _height(road: RoadHeight, p: Vector2, near: float) -> float:
 	return (near if is_nan(y) else y) + BAND_LIFT
 
 
-func _add_station(s: Dictionary) -> void:
-	var at := Vector2(float(s["x"]), float(s["z"]))
-	var pillar := MeshInstance3D.new()
-	pillar.name = "Saeule_%s" % s["id"]
-	var box := BoxMesh.new()
-	box.size = PILLAR
-	pillar.mesh = box
-	pillar.material_override = _glow(STATION_COLOR, 1.0)
-	pillar.position = Vector3(at.x, PILLAR.y * 0.5, at.y)
-	pillar.rotation.y = float(s.get("yaw", 0.0))
-	var label := Label3D.new()
-	label.text = "⚡ %s" % s["name"]
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = STATION_COLOR
-	label.font_size = 48
-	label.pixel_size = 0.01
-	label.position = Vector3(0.0, PILLAR.y * 0.5 + 0.6, 0.0)
-	pillar.add_child(label)
-	add_child(pillar)
-	_waiting.append(pillar)
+## The station closest to [param at] within [param reach] m; {} if there is none.
+func station_near(at: Vector3, reach: float) -> Dictionary:
+	var out := {}
+	for s: Variant in stations:
+		if s is Dictionary:
+			var far := Vector2(at.x - float(s["x"]), at.z - float(s["z"])).length()
+			if far < reach:
+				reach = far
+				out = s
+	return out
 
 
-## Stands the pillars on the road once it lies on its terrain (behind the loading screen).
+## The stations as street furniture that stands on no ground yet.
+static func specs_of(list: Array) -> Array[StreetFurniturePlanner.FurnitureSpec]:
+	var out: Array[StreetFurniturePlanner.FurnitureSpec] = []
+	for s: Variant in list:
+		if s is Dictionary:
+			var spec := StreetFurniturePlanner.FurnitureSpec.new()
+			spec.prop = PROP
+			spec.position = Vector3(float(s["x"]), 0.0, float(s["z"]))
+			spec.facing = Vector3.FORWARD.rotated(Vector3.UP, float(s.get("yaw", 0.0)))
+			out.append(spec)
+	return out
+
+
+## Stands the stations on the road once it lies on its terrain (behind the loading screen).
 func _process(_delta: float) -> void:
 	if WorldLoadScreen.is_active() and not WorldLoadScreen.current.world_ready:
 		return
 	set_process(false)
-	var road := _road()
-	for pillar: MeshInstance3D in _waiting:
-		var y := NAN if road == null else road.height_at(pillar.position.x, pillar.position.z)
-		pillar.position.y = (0.0 if is_nan(y) else y) + PILLAR.y * 0.5
-	_waiting.clear()
+	var specs := specs_of(stations)
+	if specs.is_empty():
+		return
+	var posts := StreetFurniture.new()
+	posts.name = "Ladesaeulen"
+	add_child(posts)
+	posts.build_specs(specs, CityLife.BATCH_CELL, _road())
+	for i: int in specs.size():
+		_add_label(stations[i], specs[i].position)
+	_show_charge()
+	var life := _life()
+	if life != null and life.solids != null:
+		life.solids.add_furniture(specs)
+
+
+func _add_label(station: Dictionary, at: Vector3) -> void:
+	var label := Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 48
+	label.pixel_size = 0.006
+	label.position = at + Vector3.UP * LABEL_HEIGHT
+	label.visibility_range_end = LABEL_END
+	add_child(label)
+	_labels[str(station["id"])] = [label, str(station["name"])]
+
+
+## Every station says whether it is free or charges the own car.
+func _show_charge() -> void:
+	for id: String in _labels:
+		var label: Label3D = _labels[id][0]
+		var here := id == _charging
+		label.text = "⚡ %s\n%s" % [_labels[id][1], "lädt dein Auto" if here else "frei"]
+		label.modulate = NeonPalette.NEON_GREEN if here else STATION_COLOR
 
 
 static func _glow(color: Color, alpha: float) -> StandardMaterial3D:
@@ -142,7 +180,11 @@ static func _glow(color: Color, alpha: float) -> StandardMaterial3D:
 	return mat
 
 
-func _road() -> RoadHeight:
+func _life() -> CityLife:
 	var parent := get_parent()
-	var life := null if parent == null else parent.get_node_or_null("CityLife") as CityLife
+	return null if parent == null else parent.get_node_or_null("CityLife") as CityLife
+
+
+func _road() -> RoadHeight:
+	var life := _life()
 	return null if life == null else life.road

@@ -46,7 +46,6 @@ static func density_props() -> Dictionary:
 			"bushaltestelle": 0.05,
 			"telefonzelle": 0.06,
 			"litfasssaeule": 0.10,
-			"ladesaeule": 0.12,
 		},
 		Density.SPARSE:
 		{
