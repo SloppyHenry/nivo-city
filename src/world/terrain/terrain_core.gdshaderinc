@@ -255,8 +255,10 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 	vec4 crags = rock_crags(n);
 	n = normalize(n - vec3(rough.x, 0.0, rough.y) * (0.15 + 0.4 * steep) * (1.0 - rock) + crags.xyz * rock);
 	vec3 share = vec3(w[kind.x], w[kind.y], rock);
-	kind.x = local_kind(kind.x, broad, spot);
-	kind.y = local_kind(kind.y, broad, spot);
+	// Only for a kind that can show at all, see mix_patterns.
+	float least = max(share.x, max(share.y, share.z)) - LIFT - EDGE;
+	kind.x = share.x > least ? local_kind(kind.x, broad, spot) : kind.x;
+	kind.y = share.y > least ? local_kind(kind.y, broad, spot) : kind.y;
 	float far = layers == MIRROR_LAYERS || detail == 0 ? 1.0 : smoothstep(FADE.x, FADE.y, view_dist);
 	if (detail == 1) {
 		// Weak devices: only the strongest pattern.

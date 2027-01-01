@@ -24,6 +24,8 @@ const float TILE = 4.0;
 const float BLOCKS = 32.0;
 // Beyond this distance (m) neither relief nor single blocks at the rim.
 const float NEAR = 40.0;
+// The rim reaches this far into the path (m).
+const float RIM_IN = 0.65;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -35,27 +37,36 @@ void vertex() {
 
 void fragment() {
 	vec2 at = world_pos.xz;
-	float grain = ws_hash(floor(at * BLOCKS));
-	float close = 1.0 - smoothstep(NEAR * 0.5, NEAR, length(VERTEX));
+	float off = abs(UV.x);
 	float broad = texture(noise_tex, at / 47.0).r;
 	float fine = texture(noise_tex, at.yx / 8.0).r;
+	float grain = ws_hash(floor(at * BLOCKS));
+	float close = 1.0 - smoothstep(NEAR * 0.5, NEAR, length(VERTEX));
+	// First of all, and without the patterns: the depth pass runs the shader up to here as well.
+	if (half_width > 0.0 && off > half_width - RIM_IN) {
+		float rim = half_width + 0.1 + (fine - 0.5) * 0.7 + (broad - 0.5) * 0.3 - off;
+		if (rim + (grain - 0.5) * 0.4 * close < 0.0) {
+			discard;
+		}
+	}
 	float variant = step(0.5, broad + (grain - 0.5) * 0.08);
+	// The branches below need the size of a pixel on the ground, taken outside of them.
+	vec2 at_x = dFdx(at) / TILE;
+	vec2 at_y = dFdy(at) / TILE;
 	vec4 ground = texture(ground_patterns, vec3(at / TILE, loose + variant));
 	float layer = loose + variant;
 	float track = 0.0;
 	if (half_width > 0.0) {
-		float off = abs(UV.x);
-		float rim = half_width + 0.1 + (fine - 0.5) * 0.7 + (broad - 0.5) * 0.3 - off;
-		if (rim + ((grain - 0.5) * 0.3 + (ground.a - 0.5) * 0.2) * close < 0.0) {
-			discard;
-		}
 		float side = (off - track_at + (broad - 0.5) * 0.3) / track_wide;
 		track = exp(-side * side) * smoothstep(0.2, 0.5, fine + 0.15);
 	}
 	vec3 color = ground.rgb * loose_tone;
 	// Trodden earth wins where the loose ground is low: leaves and stones stay on top.
 	if (track > 0.02) {
-		vec4 earth = texture(ground_patterns, vec3(at / TILE, trodden + variant));
+		vec4 earth = ground;
+		if (trodden != loose) {
+			earth = textureGrad(ground_patterns, vec3(at / TILE, trodden + variant), at_x, at_y);
+		}
 		if (track + (earth.a - ground.a) * 0.5 > 0.5) {
 			color = earth.rgb * trodden_tone;
 			ground.a = earth.a;
@@ -69,7 +80,7 @@ void fragment() {
 	float puddle = smoothstep(0.5, 0.54, hollow) * smoothstep(0.4, 0.9, wet);
 	puddle *= step(0.6, world_normal.y);
 	if (close > 0.0) {
-		vec2 slope = texture(ground_normals, vec3(at / TILE, layer)).rg * 2.0 - 1.0;
+		vec2 slope = textureGrad(ground_normals, vec3(at / TILE, layer), at_x, at_y).rg * 2.0 - 1.0;
 		slope *= close * (1.0 - puddle) * (1.0 - track * 0.4);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(slope.x, 0.0, -slope.y, 0.0)).xyz);
 	}
