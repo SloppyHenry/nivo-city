@@ -2,7 +2,7 @@ extends SceneTree
 ## Films of swimming strokes and waves, and the frame time at the water.
 ##   godot --path . --fixed-fps 30 --script tools/dev/start.gd -- res://tools/dev/abnahme/schwimmstil_test.gd
 ##     karte=<folder of a map> ort=<x>,<z>,<yaw in degrees> [wetter=<name>]
-##     [stil=0|1] swims past the camera: slow, fast, still (folder stil_<n>); [flossen] fins
+##     [stil] swims past the camera: slow, fast, still (folder stil); [flossen] fins
 ##     [brandung=<x>,<y>,<z>,<x>,<y>,<z>] eye and target of a fixed view of the waves
 ##     [messen] frame time there, without --fixed-fps
 ## Pictures go to .tmp/shots/schwimmstil/<film>/. Untyped: the classes load after the start.
@@ -57,6 +57,7 @@ func _run() -> void:
 	await _frames(120)
 	if _args.has("stil"):
 		await _swim(deg_to_rad(float(v[2])))
+		_modes.call("put", at, deg_to_rad(float(v[2])), 1)
 	if _args.has("brandung"):
 		await _surf()
 	if _args.has("messen"):
@@ -66,9 +67,7 @@ func _run() -> void:
 
 
 func _swim(yaw: float) -> void:
-	var style := int(str(_args["stil"]))
-	(load("res://src/avatar/swim_motion.gd") as GDScript).set("style", style)
-	var film := "stil_%d" % style
+	var film := "stil"
 	var a: Node3D = _modes.get("avatar")
 	if _args.has("flossen"):
 		film += "_flossen"

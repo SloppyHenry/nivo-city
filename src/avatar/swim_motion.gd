@@ -5,17 +5,18 @@ extends RefCounted
 ## With lamp or scooter in the hands ([member AvatarMotion.water_tool]) their own clips.
 ## Used by the own figure and by the other players' figures.
 
-## CALM: breaststroke, calm crawl when fast. SPORTY: calm crawl, fast crawl when fast.
-enum Style { CALM, SPORTY }
-
 ## Speeds (m/s) the clips match at playback speed 1.
 const PACES := {
 	SwimClips.BREAST: 1.15, SwimClips.CRAWL: 1.4, SwimClips.SPRINT: 1.9, SwimClips.FINS: 1.7
 }
-## From this speed (m/s) the next faster stroke, per style; back again SLACK below it.
-const QUICK := {Style.CALM: 1.5, Style.SPORTY: 1.6}
-const STEADY := 0.8
-const SLACK := 0.15
+## Breaststroke at the normal speed; from these speeds (m/s) the calm and the fast crawl, back
+## again SLACK below them.
+const STEADY := 1.4
+const QUICK := 1.75
+const SLACK := 0.1
+## The choice follows the speed this quickly (m/s²): from one stroke to the other the figure
+## passes through the calm crawl.
+const CHANGE := 1.2
 const DIVE_PACE := 1.0
 const WADE_PACE := 0.8
 ## Slowest and fastest playback of the loops.
@@ -45,9 +46,6 @@ const SINKS := {
 	SwimClips.FINS: 0.16,
 }
 
-## Stroke style of all figures.
-static var style := Style.CALM
-
 ## Clip of the last step; empty = standing and walking as on land.
 var clip := &""
 
@@ -59,6 +57,8 @@ var _posture: int = AvatarSwim.Posture.DRY
 var bob := SwimBob.new()
 var _fins := false
 var _played := 0.0
+## Speed the stroke is chosen by.
+var _brisk := 0.0
 var _climbing := false
 var _tool := ""
 ## Went under feet first: treads water up to the surface instead of swimming off.
@@ -76,6 +76,8 @@ func update(
 	_tool = motion.water_tool if motion != null else ""
 	_fins = motion != null and motion.water_fins
 	var before := clip
+	var swam := _posture == AvatarSwim.Posture.SWIM
+	_brisk = move_toward(_brisk, speed, CHANGE * delta) if swam and _brisk > 0.0 else speed
 	var ended := LENGTHS.has(before) and _left == 0.0
 	clip = _next(posture, speed, depth, climbing)
 	_posture = posture
@@ -149,20 +151,17 @@ func _at_surface(speed: float) -> StringName:
 	if _posture == DIVING and clip != SwimClips.TREAD:
 		return SwimClips.UP
 	var from := TREAD_BELOW if PACES.has(clip) else CRAWL_FROM
-	return _stroke(speed) if speed > from else SwimClips.TREAD
+	return _stroke() if speed > from else SwimClips.TREAD
 
 
-## Stroke for [param speed]: with fins always the wide kicks, else by [member style].
-func _stroke(speed: float) -> StringName:
+## With fins always the wide kicks, else the stroke for the speed.
+func _stroke() -> StringName:
 	if _fins:
 		return SwimClips.FINS
-	var fast := SwimClips.CRAWL if style == Style.CALM else SwimClips.SPRINT
-	if speed > float(QUICK[style]) - (SLACK if clip == fast else 0.0):
-		return fast
-	if style == Style.CALM:
-		return SwimClips.BREAST
-	var slow := clip == SwimClips.BREAST
-	return SwimClips.CRAWL if speed > STEADY + (SLACK if slow else 0.0) else SwimClips.BREAST
+	if _brisk > QUICK - (SLACK if clip == SwimClips.SPRINT else 0.0):
+		return SwimClips.SPRINT
+	var crawls := clip in [SwimClips.CRAWL, SwimClips.SPRINT]
+	return SwimClips.CRAWL if _brisk > STEADY - (SLACK if crawls else 0.0) else SwimClips.BREAST
 
 
 ## Whether the clip playing once still fits [param posture]: pulling up always ends.

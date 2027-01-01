@@ -7,10 +7,6 @@ const DIR := "res://assets/models/nivopixelv2/koerper/"
 const P := AvatarSwim.Posture
 
 
-func after_each() -> void:
-	SwimMotion.style = SwimMotion.Style.CALM
-
-
 func _run(m: SwimMotion, posture: int, speed: float, secs: float, climbing := false) -> void:
 	for i: int in ceili(secs / DT):
 		m.update(null, posture, speed, 1.0, climbing, DT)
@@ -67,21 +63,20 @@ func test_surface_dive_and_back() -> void:
 	assert_eq(m.clip, SwimClips.BREAST, "schwimmt weiter")
 
 
-func test_strokes_follow_speed_and_style() -> void:
+func test_strokes_follow_the_speed_softly() -> void:
 	var m := SwimMotion.new()
-	_run(m, P.SWIM, 2.0, 0.2)
-	assert_eq(m.clip, SwimClips.CRAWL, "ruhig, schnell: Kraulen")
-	_run(m, P.SWIM, 1.4, 0.2)
-	assert_eq(m.clip, SwimClips.CRAWL, "knapp darunter kein Wechsel")
-	_run(m, P.SWIM, 1.2, 0.2)
-	assert_eq(m.clip, SwimClips.BREAST, "ruhig: Brust")
-	SwimMotion.style = SwimMotion.Style.SPORTY
-	_run(m, P.SWIM, 1.2, 0.2)
-	assert_eq(m.clip, SwimClips.CRAWL, "sportlich: Kraulen")
-	_run(m, P.SWIM, 2.0, 0.2)
-	assert_eq(m.clip, SwimClips.SPRINT, "sportlich, schnell")
-	_run(m, P.SWIM, 0.6, 0.2)
-	assert_eq(m.clip, SwimClips.BREAST, "sportlich, langsam")
+	_run(m, P.SWIM, 1.2, 0.5)
+	assert_eq(m.clip, SwimClips.BREAST, "normal: Brust")
+	_run(m, P.SWIM, 2.0, 0.3)
+	assert_eq(m.clip, SwimClips.CRAWL, "Übergang: ruhiges Kraulen")
+	_run(m, P.SWIM, 2.0, 0.6)
+	assert_eq(m.clip, SwimClips.SPRINT, "schnell: sportlich")
+	_run(m, P.SWIM, 1.7, 0.5)
+	assert_eq(m.clip, SwimClips.SPRINT, "knapp darunter kein Wechsel")
+	_run(m, P.SWIM, 1.2, 0.35)
+	assert_eq(m.clip, SwimClips.CRAWL, "zurück über ruhiges Kraulen")
+	_run(m, P.SWIM, 1.2, 0.5)
+	assert_eq(m.clip, SwimClips.BREAST, "wieder Brust")
 
 
 func test_fins_kick_and_hands_hit_the_water_in_time() -> void:
