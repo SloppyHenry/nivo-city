@@ -8,9 +8,8 @@ signal autosave_requested(id: String)
 signal autosave_now
 signal closed
 
-const HINT_DIRTY := "Ungespeicherte Änderungen: Ja sichert per Autosave und fährt fort."
-
 var _new: MapNewDialog
+var _load: MapLoadDialog
 var _confirm: String = ""
 var _action_id: String = ""
 
@@ -31,15 +30,21 @@ func _ready() -> void:
 	_new = MapNewDialog.new()
 	add_child(_new)
 	_new.created.connect(_on_created)
-	_new.visibility_changed.connect(_cover_for_new)
+	_new.visibility_changed.connect(_cover)
+	_load = MapLoadDialog.new()
+	add_child(_load)
+	_load.chosen.connect(_on_load_chosen)
+	_load.cancelled.connect(func() -> void: _hint.text = "Abgebrochen.")
+	_load.visibility_changed.connect(_cover)
 
 
-## The "Neue Karte" dialog covers the whole menu; the list behind it stays out of sight.
-func _cover_for_new() -> void:
+## The "Neue Karte" and load dialogs cover the whole menu; the list behind stays out of sight.
+func _cover() -> void:
+	var covered := _new.visible or (_load != null and _load.visible)
 	var content := get_node_or_null(^"Inhalt") as Control
 	if content != null:
-		content.visible = not _new.visible
-	if not _new.visible and visible:
+		content.visible = not covered
+	if not covered and visible:
 		_focus.call_deferred()
 
 
@@ -53,6 +58,7 @@ func _connect(node_name: StringName, cb: Callable) -> void:
 func open() -> void:
 	_clear_confirm()
 	_new.visible = false
+	_load.visible = false
 	super.open()
 	_focus.call_deferred()
 
@@ -67,8 +73,6 @@ func _ask(action: String, id: String, question: String, input: String = "") -> v
 	_input.visible = not input.is_empty()
 	_input.text = input
 	_hint.text = question
-	if session != null and session.dirty:
-		_hint.text += "\n" + HINT_DIRTY
 	_confirm_visible(true)
 	if not input.is_empty():
 		_input.grab_focus()
@@ -103,14 +107,6 @@ func _on_yes() -> void:
 	elif action == &"save_as" and not text.is_empty() and session != null:
 		var new_id := session.save_as(text)
 		_hint.text = "Gespeichert als %s." % text if not new_id.is_empty() else "Fehlgeschlagen."
-	elif action == &"laden":
-		if session != null and session.dirty:
-			autosave_now.emit()
-		load_requested.emit(id)
-	elif action == &"autosave":
-		if session != null and session.dirty:
-			autosave_now.emit()
-		autosave_requested.emit(id)
 	_clear_confirm()
 	if action != &"loeschen":
 		refresh()
@@ -135,13 +131,43 @@ func _on_load() -> void:
 	var id := str(e["id"])
 	if session == null or id == session.map_id:
 		return
-	_ask(&"laden", id, "%s laden?" % str(e["name"]))
+	_open_map(&"laden", id)
 
 
 func _on_autosave() -> void:
 	var e := _selected()
 	if not e.is_empty():
-		_ask(&"autosave", str(e["id"]), "Autosave dieser Karte laden?")
+		_open_map(&"autosave", str(e["id"]))
+
+
+## Loads map [param id] ([param action] "laden" or "autosave"); asks only about unsaved changes.
+func _open_map(action: StringName, id: String) -> void:
+	_clear_confirm()
+	_confirm = action
+	_action_id = id
+	if session != null and session.dirty:
+		_load.open(session.display_name(), not session.map_id.is_empty())
+	else:
+		_load_now()
+
+
+func _on_load_chosen(save: bool) -> void:
+	if save and not session.save():
+		_hint.text = "Speichern fehlgeschlagen, nichts geladen."
+		return
+	if not save:
+		autosave_now.emit()  # the discarded state stays available as autosave
+	_load_now()
+
+
+func _load_now() -> void:
+	var action := _confirm
+	var id := _action_id
+	_clear_confirm()
+	if action == &"autosave":
+		autosave_requested.emit(id)
+	else:
+		load_requested.emit(id)
 
 
 ## Writes the map as `.npkarte` for the server admin service; the path is shown in the hint.

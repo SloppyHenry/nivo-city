@@ -1,14 +1,19 @@
 class_name MapStartDialog
 extends PanelContainer
 ## Start screen of the editor: open an existing map, create a new one or keep
-## editing the map that is loaded. Shown once when coming from the main menu.
+## editing the map that is loaded. Shown once when coming from the main menu, and after an
+## unclean close with the autosave as its own entry.
 
 signal open_pressed
 signal new_pressed
 signal continue_pressed
+signal restore_pressed(dir: String)
 
 var _current: Label
 var _first: Button
+var _restore: Button
+var _note: Label
+var _recover_dir := ""
 
 
 func _ready() -> void:
@@ -39,7 +44,18 @@ func _ready() -> void:
 	_current.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_SMALL)
 	_current.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT_DIM)
 	box.add_child(_current)
+	_note = Label.new()
+	_note.name = "Hinweis"
+	_note.text = "Der Editor wurde nicht sauber beendet."
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_SMALL)
+	_note.add_theme_color_override(&"font_color", NeonPalette.MOON)
+	_note.visible = false
+	box.add_child(_note)
 	box.add_child(NeonMenuStyle.divider())
+	_restore = _button(box, "BtnWiederherstellen", "Letzten Stand wiederherstellen", null, true)
+	_restore.pressed.connect(func() -> void: restore_pressed.emit(_recover_dir))
+	_restore.visible = false
 	_first = _button(box, "BtnOeffnen", "Bestehende Karte öffnen", open_pressed, false)
 	_button(box, "BtnNeu", "Neue Karte anlegen", new_pressed, false)
 	_button(box, "BtnWeiter", "Aktuelle Karte weiterbearbeiten", continue_pressed, true)
@@ -55,10 +71,21 @@ func open(current_name: String) -> void:
 	_current.text = "Geladen: %s" % current_name
 	visible = true
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	_first.grab_focus.call_deferred()
+	(_restore if _restore.visible else _first).grab_focus.call_deferred()
 
 
-func _button(parent: Node, node_name: String, text: String, sig: Signal, primary: bool) -> Button:
+## Adds the entry that loads the autosave in [param dir] (after an unclean close).
+func offer_recovery(dir: String) -> void:
+	_recover_dir = dir
+	# One highlighted choice only.
+	var weiter := find_child("BtnWeiter", true, false) as Button
+	NeonMenuStyle.style_button(weiter, false)
+	weiter.add_theme_font_size_override(&"font_size", NeonMenuStyle.SIZE_ROW)
+	_restore.visible = true
+	_note.visible = true
+
+
+func _button(parent: Node, node_name: String, text: String, sig: Variant, primary: bool) -> Button:
 	var b := Button.new()
 	b.name = node_name
 	b.text = text
@@ -68,7 +95,8 @@ func _button(parent: Node, node_name: String, text: String, sig: Signal, primary
 	b.pressed.connect(
 		func() -> void:
 			visible = false
-			sig.emit()
+			if sig is Signal:
+				(sig as Signal).emit()
 	)
 	parent.add_child(b)
 	return b

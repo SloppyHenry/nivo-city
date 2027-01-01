@@ -11,7 +11,6 @@ var autosave: MapAutosave
 var menu: MapMenu
 var start: MapStartDialog
 var versions: MapVersionsDialog
-var recover: MapRecoverDialog
 var settings: MapSettingsDialog
 var publish: MapPublishDialog
 var live: MapLiveDialog
@@ -50,9 +49,7 @@ func setup(active_map: MapData, history: BuildHistory, layer: CanvasLayer, dock:
 	versions = MapVersionsDialog.new()
 	layer.add_child(versions)
 	versions.restore_requested.connect(restore_version)
-	recover = MapRecoverDialog.new()
-	layer.add_child(recover)
-	recover.load_pressed.connect(func(dir: String) -> void: _go(dir))
+	start.restore_pressed.connect(func(dir: String) -> void: _go(dir))
 	settings = MapSettingsDialog.new()
 	layer.add_child(settings)
 	publish = MapPublishDialog.new()
@@ -72,7 +69,8 @@ func _guard_start() -> void:
 	var pending := MapCrashGuard.pending()
 	MapCrashGuard.open(autosave.target_dir())
 	if not pending.is_empty():
-		recover.open(pending)
+		start.offer_recovery(pending)
+		ask_start()
 
 
 ## "Ältere Stände …" of the open map.
@@ -154,7 +152,7 @@ func open_new() -> void:
 func close() -> void:
 	if menu != null:
 		menu.visible = false
-	for d: Control in [versions, recover, settings, publish, live]:
+	for d: Control in [versions, settings, publish, live]:
 		if d != null:
 			d.visible = false
 
@@ -165,7 +163,7 @@ func blocking() -> bool:
 
 ## The open dialog of the map management (gamepad focus), or null.
 func focus_control() -> Control:
-	for d: Control in [menu, start, versions, recover, settings, publish, live]:
+	for d: Control in [menu, start, versions, settings, publish, live]:
 		if d != null and d.visible:
 			return d
 	return null
@@ -198,9 +196,9 @@ func handle_key(event: InputEvent) -> bool:
 	return false
 
 
-## Esc in the versions or recovery dialog; true while one of them is open.
+## Esc in the versions or another side dialog; true while one of them is open.
 func _dialog_key(key: InputEventKey) -> bool:
-	var open := [versions, recover, settings, publish, live].filter(
+	var open := [versions, settings, publish, live].filter(
 		func(d: Control) -> bool: return d != null
 	)
 	if not open.any(func(d: Control) -> bool: return d.visible):
