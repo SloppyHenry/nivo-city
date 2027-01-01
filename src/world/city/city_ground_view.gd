@@ -174,8 +174,6 @@ func _add_mesh(kind: int, verts: PackedVector3Array) -> void:
 
 func _material(kind: int) -> Material:
 	if _mats.is_empty():
-		var rng := RandomNumberGenerator.new()
-		rng.seed = StreetBuilder.SEED
 		var lawn := StandardMaterial3D.new()
 		lawn.albedo_color = NeonPalette.TREE_LEAF
 		lawn.emission_enabled = true
@@ -183,8 +181,8 @@ func _material(kind: int) -> Material:
 		lawn.emission_energy_multiplier = LAWN_GLOW
 		lawn.roughness = RoadTextures.ROUGHNESS
 		SnowLayer.put_on(lawn)
-		var gravel := PathTextures.material(PathTextures.gravel(rng))
-		_mats = [null, lawn, RoadTextures.wet_slabs(), gravel, RoadTextures.tile_material()]
+		var slabs := RoadTextures.wet_slabs()
+		_mats = [null, lawn, slabs, PathTextures.yard(), RoadTextures.tile_material()]
 	return _mats[kind]
 
 

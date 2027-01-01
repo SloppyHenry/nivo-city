@@ -25,15 +25,31 @@ func _ready() -> void:
 	_update_size()
 
 
-## Pass mouse and trackpad input on to the 3D world (zoom, rotate).
-## A SubViewport under a Control gets no input otherwise.
+## Pass mouse and trackpad input on to the 3D world (zoom, rotate), and the view keys (first
+## and third person on foot). A SubViewport under a Control gets no input otherwise.
 func _unhandled_input(event: InputEvent) -> void:
 	if (
 		event is InputEventMouseButton
 		or event is InputEventMouseMotion
 		or event is InputEventGesture
+		or (_is_view_key(event) and not _keys_taken())
 	):
 		_sub_viewport.push_input(event)
+
+
+## A fresh press of V or G without Ctrl or Cmd; repeats and releases stay outside.
+static func _is_view_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or key.ctrl_pressed or key.meta_pressed:
+		return false
+	return key.is_action("toggle_view") or key.is_action("car_view")
+
+
+## A window (inventory, chat, instrument, menu) or a text field has the keys. What handles
+## them itself (editors, driving, talking) does not let them get this far.
+func _keys_taken() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus is LineEdit or focus is TextEdit or MouseCapture.blocked(get_tree())
 
 
 ## New render size when the graphics options changed.

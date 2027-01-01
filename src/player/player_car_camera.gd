@@ -13,10 +13,20 @@ const LOOK_HEIGHT: float = 1.0
 const LOOK_AHEAD: float = 4.0
 ## Camera follow speed.
 const CAM_FOLLOW: float = 5.0
+## Least height of the camera above the ground behind the car, and of the sight line to it (m).
+const CLEAR: float = 1.2
+const SIGHT_GAP: float = 0.3
+## Ground this far above the car's own place is a roof over it (tunnel, garage) and does not count.
+const ROOF: float = 1.0
+## Never higher above the car than this (m): a wall beside the road is no hill.
+const MAX_RISE: float = 8.0
+const SAMPLES: int = 12
 ## Look direction in the driver's view: slightly down, in front of the car.
 const INSIDE_PITCH: float = -0.08
 
 var car: PlayerCar
+## Height of the ground `func(x, z, near) -> float`; unset: that of the car's streets.
+var ground := Callable()
 ## Camera position without obstacles (smoothed) and the free fraction of the way to it.
 var _free := Vector3.ZERO
 var _share: float = 1.0
@@ -43,10 +53,10 @@ func snap() -> void:
 	if car.inside:
 		seat()
 		return
-	_free = target()
+	_free = raised(target())
 	car.camera.position = _free
 	_share = free_share()
-	car.camera.position = pivot().lerp(car.camera.position, _share)
+	car.camera.position = raised(pivot().lerp(car.camera.position, _share))
 	aim()
 
 
@@ -57,13 +67,13 @@ func follow(delta: float) -> void:
 		seat()
 		return
 	var t: float = 1.0 - exp(-CAM_FOLLOW * delta)
-	_free = _free.lerp(target(), t)
+	_free = _free.lerp(raised(target()), t)
 	var share := free_share()
 	if share < _share:
 		_share = share
 	else:
 		_share = lerpf(_share, share, 1.0 - exp(-OrbitCamera.GROW_RATE * 0.5 * delta))
-	car.camera.position = pivot().lerp(_free, _share)
+	car.camera.position = raised(pivot().lerp(_free, _share))
 	aim()
 
 
@@ -91,6 +101,32 @@ func target() -> Vector3:
 		car.position.y + CAM_HEIGHT - sin(car.look.y) * CAM_BACK,
 		car.position.z - f.y * CAM_BACK
 	)
+
+
+## [param at] lifted until it is clear of the ground behind the car and sees the car: going
+## downhill it climbs instead of diving under the road or coming very close.
+func raised(at: Vector3) -> Vector3:
+	var g := ground
+	if not g.is_valid() and car.road != null:
+		g = AvatarSwim.ground_at.bind(car.road)
+	if not g.is_valid():
+		return at
+	var near := car.position.y
+	if float(g.call(car.position.x, car.position.z, near)) > near + ROOF:
+		return at
+	var from := pivot()
+	var y := at.y
+	for i: int in range(1, SAMPLES + 1):
+		var t := float(i) / float(SAMPLES)
+		var p := from.lerp(at, t)
+		var h := float(g.call(p.x, p.z, near))
+		if h > car.position.y + MAX_RISE:
+			continue
+		near = h
+		if i * 4 >= SAMPLES:
+			var gap := CLEAR if i == SAMPLES else SIGHT_GAP
+			y = maxf(y, from.y + (h + gap - from.y) / t)
+	return Vector3(at.x, minf(y, maxf(at.y, car.position.y + MAX_RISE)), at.z)
 
 
 ## Points the camera at a spot in front of the car.
