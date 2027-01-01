@@ -70,6 +70,7 @@ func build() -> void:
 	# Mesh first, publish the graph after: traffic never sees it inside the sweep scope.
 	var plazas := StreetPlazas.build(surf["graph"], plan)
 	graph = surf["graph"]
+	graph.stops = plan.stops  # the cache does not keep them
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	var slabs := RoadTextures.wet_slabs()

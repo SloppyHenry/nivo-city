@@ -11,7 +11,7 @@ const MIN_KANTE: f64 = 40.0;
 /// One station per this much road, at least [`MIN_ANZAHL`], at most [`MAX_ANZAHL`].
 const STRASSE_JE_SAEULE: f64 = 1500.0;
 const MIN_ANZAHL: usize = 4;
-const MAX_ANZAHL: usize = 16;
+const MAX_ANZAHL: usize = 48;
 /// Distance from the road edge in m.
 const RAND: f64 = 2.5;
 
@@ -29,6 +29,15 @@ const NAMEN: [&str; 16] = [
     "Volt", "Ampere", "Funke", "Blitz", "Strom", "Pol", "Kabel", "Spule", "Ohm", "Watt", "Joule",
     "Tesla", "Faraday", "Kelvin", "Neon", "Plasma",
 ];
+
+/// Name of station number `i`: each one only once, "Volt" and later "Volt 2".
+fn name(i: usize) -> String {
+    let wort = NAMEN[i % NAMEN.len()];
+    match i / NAMEN.len() {
+        0 => format!("Ladepunkt {wort}"),
+        n => format!("Ladepunkt {wort} {}", n + 1),
+    }
+}
 
 /// The stations of `netz`, always the same ones for the same network.
 pub fn saeulen(netz: &Netz) -> Vec<Saeule> {
@@ -91,7 +100,7 @@ pub fn saeulen(netz: &Netz) -> Vec<Saeule> {
             let (strasse, ort, _) = kandidaten[k];
             Saeule {
                 id: format!("s{}", i + 1),
-                name: format!("Ladepunkt {}", NAMEN[i % NAMEN.len()]),
+                name: name(i),
                 x: (ort.0 * 10.0).round() / 10.0,
                 z: (ort.1 * 10.0).round() / 10.0,
                 yaw: (-(strasse.0 - ort.0)).atan2(-(strasse.1 - ort.1)),
@@ -118,6 +127,15 @@ mod tests {
                 assert!(a.id == b.id || abstand((a.x, a.z), (b.x, b.z)) > 60.0);
             }
         }
+    }
+
+    #[test]
+    fn every_name_only_once() {
+        let mut namen: Vec<String> = (0..MAX_ANZAHL).map(name).collect();
+        assert_eq!(namen[16], "Ladepunkt Volt 2");
+        namen.sort();
+        namen.dedup();
+        assert_eq!(namen.len(), MAX_ANZAHL);
     }
 
     #[test]

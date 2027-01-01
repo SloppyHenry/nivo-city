@@ -57,6 +57,13 @@ static func refresh_shops(scene: Node3D, houses: Array[GlbPlacement]) -> void:
 	ShopPictures.sync(houses)
 	var neon := scene.get_node_or_null("CityNeon") as CityNeon
 	if neon != null and neon.shops != null and neon.shops.sync(houses):
+		light_again(scene)
+
+
+## The signs in [param scene] shine through its lamps again (the lamps are new).
+static func light_again(scene: Node3D) -> void:
+	var neon := scene.get_node_or_null("CityNeon") as CityNeon
+	if neon != null:
 		neon._light_up(_budget_of(scene))
 
 

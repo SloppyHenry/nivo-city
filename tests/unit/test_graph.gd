@@ -200,7 +200,7 @@ func test_lamp_pole_without_far_part() -> void:
 func test_far_rod_inside_pole() -> void:
 	for kind: int in StreetLampAssets.GLB_PATHS.size():
 		var foot := StreetLampAssets.pole_foot(kind)
-		var rod := StreetLamps._pole_stick(kind).get_aabb()
+		var rod := StreetLampAssets.far_rod(kind).get_aabb()
 		var rect := Rect2(rod.position.x, rod.position.z, rod.size.x, rod.size.z)
 		assert_true(
 			foot.has_area() and foot.encloses(rect),
