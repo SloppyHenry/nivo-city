@@ -20,6 +20,18 @@ pub struct Layers {
 /// Triangles below this 3D area are dropped (folded wedge stations).
 const MIN_AREA: f64 = 1e-6;
 
+/// The outer strip of a sidewalk that runs down to the ground behind it: width (m) and largest
+/// share of the sidewalk, so people in the middle still walk on the level part.
+pub const RAMP: f64 = 1.0;
+const RAMP_SHARE: f64 = 0.4;
+/// Sidewalks narrower than this (m) go down less, so the strip never gets steep.
+const RAMP_WALK: f64 = 0.5;
+
+/// Width of the strip of a sidewalk `w` m wide.
+fn ramp(w: f64) -> f64 {
+    RAMP.min(w * RAMP_SHARE)
+}
+
 fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     [
         a[1] * b[2] - a[2] * b[1],
@@ -56,9 +68,8 @@ fn same(a: [f64; 2], b: [f64; 2]) -> bool {
     (a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) < 1e-12
 }
 
-/// Heights of one offset row; folded runs (equal points) share their mean height.
-fn row_heights(st: &[Station], pts: &[[f64; 2]], knot: Knot) -> Vec<f64> {
-    let mut ys: Vec<f64> = st.iter().map(|s| s.y + knot.lift * s.s).collect();
+/// Folded runs (equal points) of one offset row share their mean height.
+fn level_folds(pts: &[[f64; 2]], ys: &mut [f64]) {
     let mut i = 0;
     while i < pts.len() {
         let mut j = i;
@@ -71,7 +82,42 @@ fn row_heights(st: &[Station], pts: &[[f64; 2]], knot: Knot) -> Vec<f64> {
         }
         i = j + 1;
     }
-    ys
+}
+
+/// One line along the whole sweep.
+struct Row {
+    pts: Vec<[f64; 2]>,
+    ys: Vec<f64>,
+    /// Layer of the piece to the next row, and whether that piece stands upright.
+    layer: usize,
+    face: bool,
+}
+
+/// The knots of `profile` as rows, with one more where the outer strip starts to go down.
+fn rows(st: &[Station], profile: &[Knot]) -> Vec<Row> {
+    let last = profile.len() - 1;
+    let row = |k: usize, d: &dyn Fn(&Station) -> f64, drop: &dyn Fn(&Station) -> f64| {
+        let knot = profile[k];
+        let dist: Vec<f64> = st.iter().map(|s| knot.d * s.s + d(s)).collect();
+        let pts = offset(st, &dist);
+        let mut ys: Vec<f64> = st.iter().map(|s| s.y + knot.lift * s.s - drop(s)).collect();
+        level_folds(&pts, &mut ys);
+        let face = k + 1 < last && (knot.d - profile[k + 1].d).abs() < 1e-9;
+        Row {
+            pts,
+            ys,
+            layer: knot.layer,
+            face,
+        }
+    };
+    let mut out: Vec<Row> = (0..last).map(|k| row(k, &|_| 0.0, &|_| 0.0)).collect();
+    let mut inner = row(last, &|s| s.w - ramp(s.w), &|_| 0.0);
+    inner.layer = profile[last - 1].layer;
+    out.push(inner);
+    out.push(row(last, &|s| s.w, &|s| {
+        s.fall * (s.w / RAMP_WALK).clamp(0.0, 1.0)
+    }));
+    out
 }
 
 /// Sweeps `profile` along `st` (open chain). Knots with equal `d` give vertical faces
@@ -80,42 +126,25 @@ pub fn sweep(st: &[Station], profile: &[Knot], out: &mut Layers) {
     if st.len() < 2 || profile.len() < 2 {
         return;
     }
-    let last = profile.len() - 1;
-    // Effective distance of knot `k` at every station.
-    let dist = |k: usize| -> Vec<f64> {
-        st.iter()
-            .map(|s| profile[k].d * s.s + if k == last { s.w } else { 0.0 })
-            .collect()
-    };
-    let rows: Vec<Vec<[f64; 2]>> = (0..profile.len()).map(|k| offset(st, &dist(k))).collect();
-    let ys: Vec<Vec<f64>> = (0..profile.len())
-        .map(|k| row_heights(st, &rows[k], profile[k]))
-        .collect();
-    for k in 0..last {
-        let (p, q) = (&rows[k], &rows[k + 1]);
-        let (yp, yq) = (&ys[k], &ys[k + 1]);
-        let face = (profile[k].d - profile[k + 1].d).abs() < 1e-9 && k + 1 != last;
+    let rows = rows(st, profile);
+    for pair in rows.windows(2) {
+        let (p, q) = (&pair[0], &pair[1]);
         for i in 0..st.len() - 1 {
-            let a = [p[i][0], yp[i], p[i][1]];
-            let b = [p[i + 1][0], yp[i + 1], p[i + 1][1]];
-            let c = [q[i + 1][0], yq[i + 1], q[i + 1][1]];
-            let d = [q[i][0], yq[i], q[i][1]];
-            let want = if face {
+            let at = |r: &Row, i: usize| [r.pts[i][0], r.ys[i], r.pts[i][1]];
+            let (a, b, c, d) = (at(p, i), at(p, i + 1), at(q, i + 1), at(q, i));
+            let want = if p.face {
                 let n = [st[i].n[0] + st[i + 1].n[0], st[i].n[1] + st[i + 1].n[1]];
                 [-n[0], 0.0, -n[1]]
             } else {
                 [0.0, 1.0, 0.0]
             };
-            push(&mut out.tris[profile[k].layer], a, b, c, want);
-            push(&mut out.tris[profile[k].layer], a, c, d, want);
+            push(&mut out.tris[p.layer], a, b, c, want);
+            push(&mut out.tris[p.layer], a, c, d, want);
         }
     }
-    wedges(
-        st,
-        &rows[last],
-        &ys[last],
-        &mut out.tris[profile[last - 1].layer],
-    );
+    let rim = &rows[rows.len() - 1];
+    let layer = profile[profile.len() - 2].layer;
+    wedges(st, &rim.pts, &rim.ys, &mut out.tris[layer]);
 }
 
 /// Paves the tip of acute land wedges at folded outer corners: the triangle from the
