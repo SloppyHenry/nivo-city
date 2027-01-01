@@ -40,7 +40,25 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"vx_4f6b50__aussen_holzschindeln": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_4f6b50__aussen_holzschindeln.tres",
+"use_external/path": "res://assets/materials/furniture/vx_4f6b50__aussen_holzschindeln.tres"
+},
+"vx_6c9c60__aussen_holzschindeln": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_6c9c60__aussen_holzschindeln.tres",
+"use_external/path": "res://assets/materials/furniture/vx_6c9c60__aussen_holzschindeln.tres"
+},
+"vx_8c8078__aussen_gehwegplatten": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/furniture/vx_8c8078__aussen_gehwegplatten.tres",
+"use_external/path": "res://assets/materials/furniture/vx_8c8078__aussen_gehwegplatten.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1
