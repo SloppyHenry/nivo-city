@@ -26,14 +26,16 @@ vec3 soil_at(vec2 p) {
 	);
 }
 
-// Wanted shares of meadow, earth, gravel, sand; rock = share of the rock face.
-vec4 ground_shares(float steep, float broad, float spot, out float rock) {
+// Wanted shares of meadow, earth, gravel, sand; rock = share of the rock face, place = share of
+// the forest and nearness here.
+vec4 ground_shares(float steep, float broad, float spot, out float rock, out vec2 place) {
 	vec2 warp = vec2(broad - 0.5, spot - 0.5) * 14.0;
 	vec3 soil = soil_at(wpos.xz + warp);
 	float near = 0.5;
 	if (ground_rect.z > 0.0) {
 		near = texture(ground_near, (wpos.xz - ground_rect.xy) / ground_rect.zw).r;
 	}
+	place = vec2(soil.y, near);
 	float way = smoothstep(0.42, 0.12, near);
 	float shore = smoothstep(0.55, 0.8, near + (spot - 0.5) * 0.12);
 	float meadow = 1.0 - soil.x - soil.y - soil.z;

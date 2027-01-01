@@ -306,6 +306,9 @@ FIXED = {
         "vx_ead8b4": ASHLAR,
         **{"vx_" + c: ["rauputz"] * 2 for c in ("84ac62", "8db56a", "5f8f4c", "6b9a56", "568546", "4e6355")},
     },
+    "weltwahrzeichen/lumenbluete": {
+        **{"vx_" + c: ["rauputz"] * 2 for c in ("7fae6e", "6c9c60", "93be7c", "79a568", "85b774", "71a465", "67945b", "8cb476", "9ac882")},
+        **{"vx_" + c: [PLASTER] * 2 for c in ("f2b76c", "eaaa5e", "f2bf80", "f0b878", "f3e3b8", "e6a766", "f6cf9c", "d9a441")}},
 }  # fmt: skip
 
 
