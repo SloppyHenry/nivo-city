@@ -16,7 +16,7 @@ const GENERAL: Dictionary[String, Array] = {
 ## All pictures for [param side].
 static func all(side: String) -> Array[String]:
 	var out: Array[String] = []
-	for m: Dictionary in CityNeon._motifs():
+	for m: Dictionary in NeonMotifs.all():
 		if str(m["name"]).begins_with(PREFIX[side]):
 			out.append(str(m["name"]))
 	return out
@@ -34,11 +34,11 @@ static func near(side: String, shown: String, business: String, most: int) -> Ar
 
 
 static func picture(motif: String) -> AtlasTexture:
-	for m: Dictionary in CityNeon._motifs():
+	for m: Dictionary in NeonMotifs.all():
 		if m["name"] == motif:
 			var r: Array = m["rect"]
 			var out := AtlasTexture.new()
-			out.atlas = load(CityNeon.ATLAS)
+			out.atlas = load(NeonMotifs.ATLAS)
 			out.region = Rect2(r[0], r[1], r[2], r[3])
 			return out
 	return null

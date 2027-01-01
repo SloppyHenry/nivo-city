@@ -4,6 +4,7 @@
 // from a soft noise in world space, so they continue across mesh borders.
 // Reflections: sky radiance always, SSR when the option "ssr" is on.
 #include "res://assets/shaders/weather_snow.gdshaderinc"
+#include "res://assets/shaders/street_light.gdshaderinc"
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #ifdef ASPHALT_PATTERNS
@@ -27,6 +28,14 @@ const float PLAIN = 10.0;
 const float PATCHED = 12.0;
 #else
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
+// 1 = the texture shows the slabs of RoadTextures.slab_texture, which get rounded edges.
+uniform float slabs = 0.0;
+// Size of a slab in pixels, pixels per meter; tilt of a slab, slope of its edges.
+const vec2 SLAB = vec2(16.0, 8.0);
+const float SLAB_PIXELS = 16.0;
+const float SLAB_TILT = 0.09;
+const float SLAB_EDGE = 0.55;
+const float SLAB_TO = 26.0;
 #endif
 uniform sampler2D puddle_tex : hint_default_black, filter_linear, repeat_enable;
 // Size of one albedo tile and of one puddle noise tile in meters.
@@ -80,6 +89,21 @@ vec3 asphalt(vec2 uv, float view_dist, out vec2 t, out float tone) {
 }
 #endif
 
+#ifndef ASPHALT_PATTERNS
+// Slope of the paving at p (m): every slab lies a little askew and falls off at its joints.
+vec2 slab_slope(vec2 p) {
+	vec2 at = p * SLAB_PIXELS;
+	float row = floor(at.y / SLAB.y);
+	at.x -= mod(row, 2.0) * SLAB.x * 0.5;
+	vec2 slab = vec2(floor(at.x / SLAB.x), row);
+	vec2 in_slab = at - slab * SLAB;
+	vec2 low = 1.0 - smoothstep(vec2(0.5), vec2(2.0), in_slab);
+	vec2 high = 1.0 - smoothstep(vec2(0.0), vec2(1.2), SLAB - in_slab);
+	vec2 roll = fract(sin(vec2(dot(slab, vec2(12.99, 78.23)), dot(slab, vec2(39.35, 11.14)))) * 4375.85);
+	return (high - low) * SLAB_EDGE + (roll - 0.5) * 2.0 * SLAB_TILT;
+}
+#endif
+
 void fragment() {
 	vec3 n = abs(world_normal);
 	// Top-down on flat ground, side projection on steep faces (ramps, edges).
@@ -121,4 +145,17 @@ void fragment() {
 #endif
 	ROUGHNESS = mix(ROUGHNESS, 0.9, snow);
 	SPECULAR = specular_amount;
+	if (street_light_grid.z > 0.5) {
+		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
+#ifndef ASPHALT_PATTERNS
+		if (slabs > 0.5 && n.y >= 0.6) {
+			vec2 lean = slab_slope(world_pos.xz) * (1.0 - snow) * (1.0 - puddle);
+			lean *= 1.0 - smoothstep(SLAB_TO * 0.4, SLAB_TO, length(VERTEX));
+			wn = normalize(wn + vec3(lean.x, 0.0, lean.y));
+		}
+#endif
+		vec3 eye = normalize(CAMERA_POSITION_WORLD - world_pos);
+		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), wet * (1.0 - snow));
+		EMISSION = sl_ground(ALBEDO) * sl.spread * SL_GROUND + min(sl.shine * SL_SHINE, vec3(1.0));
+	}
 }
