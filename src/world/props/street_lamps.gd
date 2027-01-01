@@ -13,10 +13,6 @@ const POLE_DETAIL_END := 140.0
 ## Share of the usual quarter side for the GLB poles: all poles of a quarter show the stage of the
 ## nearest one, so smaller quarters leave fewer full poles around the player.
 const POLE_CELL := 0.5
-## Edge length of the far rod (m), at most the shaft minus [constant STICK_INSET].
-const POLE_STICK_WIDTH := 0.2
-## The far rod stays this much thinner than the shaft (m).
-const STICK_INSET := 0.02
 ## Glow shader for the lamp heads (instance color x energy).
 const GLOW_SHADER: Shader = preload("res://assets/shaders/instanced_glow.gdshader")
 ## Additive shader for the light spot on the ground.
@@ -124,24 +120,6 @@ func _ground_material() -> ShaderMaterial:
 	return mat
 
 
-## Far rod of lamp type [kind]: inside the GLB shaft ([method StreetLampAssets.pole_foot]),
-## which does not stand at the lamp origin; so rod and pole never show as two poles
-## where near and far stage overlap.
-static func _pole_stick(kind: int) -> Mesh:
-	var top := StreetLampAssets.pole_top(kind)
-	var foot := StreetLampAssets.pole_foot(kind)
-	var width := minf(POLE_STICK_WIDTH, minf(foot.size.x, foot.size.y) - STICK_INSET)
-	var box := BoxMesh.new()
-	box.size = Vector3(width, top, width)
-	var st := SurfaceTool.new()
-	var center := foot.get_center()
-	st.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(center.x, top * 0.5, center.y)))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = NeonPalette.METAL_DARK
-	st.set_material(mat)
-	return st.commit()
-
-
 ## View end of poles and rods. The engine measures to the middle of a quarter of [param cells]
 ## block cells, so its corner is added: otherwise the pole in front of the player fades out at
 ## the edge of a quarter.
@@ -178,7 +156,7 @@ func _build_poles(layout: LampLayout) -> Node3D:
 		)
 		var near := parent.get_child(-1) as QuarterBatchNode
 		near.end_override = pole_end(_spacing * POLE_CELL, QuarterBatchNode.CELLS)
-		var stick := _pole_stick(kind)
+		var stick := StreetLampAssets.far_rod(kind)
 		parent.add_child(
 			FarBatchNode.build(
 				"PoleSticks%d" % kind,

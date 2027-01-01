@@ -68,11 +68,10 @@ static func same(a: LampLayout, b: LampLayout) -> bool:
 	return a.positions == b.positions and a.facings == b.facings and a.kinds == b.kinds
 
 
-func _half(node: Node3D) -> Node3D:
+func _half(node: Node3D) -> void:
 	node.visible = false
 	node.set_meta(HALF, true)
 	_life.add_child(node)
-	return node
 
 
 ## [param fresh] takes the name and the place of [param old].
@@ -87,8 +86,8 @@ func _swap(old: Node, fresh: Node3D, title: String) -> void:
 
 func _lamp_jobs() -> Array[Callable]:
 	var fresh := StreetLamps.new()
-	var out: Array[Callable] = [func() -> void: _half(fresh)]
-	out.append_array(fresh.jobs(_layout, CityLife.BATCH_CELL))
+	_half(fresh)
+	var out := fresh.jobs(_layout, CityLife.BATCH_CELL)
 	out.append(_use_lamps.bind(fresh))
 	return out
 
@@ -107,9 +106,9 @@ func _use_lamps(fresh: StreetLamps) -> void:
 
 func _furniture_jobs() -> Array[Callable]:
 	var fresh := StreetFurniture.new()
-	var out: Array[Callable] = [func() -> void: _half(fresh)]
+	_half(fresh)
 	var named := [_plan, _city.placements + _city.kit]
-	out.append_array(fresh.jobs(_pieces, CityLife.BATCH_CELL, _life.road, named))
+	var out := fresh.jobs(_pieces, CityLife.BATCH_CELL, _life.road, named)
 	out.append(
 		func() -> void:
 			_swap(_life.get_node_or_null("StreetFurniture"), fresh, "StreetFurniture")

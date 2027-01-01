@@ -4,7 +4,6 @@ extends "res://tools/dev/abnahme/werkzeug_eingabe_test.gd"
 ## must be what building everything at once gives, and the city a fresh load of the map shows.
 ## Heights are left out of the second comparison and places may differ by [constant NEAR]:
 ## storing the street profiles in the map rounds them, also without any change.
-## Lamps, street furniture and street trees are only planned when a map loads; left out too.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/strasse_schritte_test.gd
 ## Output as in werkzeug_eingabe_test.gd; further argument: folder of the map. Untyped (--script).
 
@@ -37,7 +36,7 @@ func _run() -> void:
 		_compare(part + " wie in einem Rutsch", stepped[part], full[part])
 	await _reload()
 	var fresh := _state()
-	for part: String in ["Ampeln", "Fußgängerampeln", "Gehwegnetz", "Spuren", "Orte"]:
+	for part: String in ["Ampeln", "Fußgängerampeln", "Gehwegnetz", "Spuren", "Orte", "Laternen"]:
 		var gone := _far(stepped[part], fresh[part])
 		var off := gone + _far(fresh[part], stepped[part])
 		var names := off.map(func(p: String) -> String: return _names.get(p, p))
@@ -139,6 +138,7 @@ func _state() -> Dictionary:
 	out["Brückenteile"] = bm.terrain.view._kit.parts_shown() if bm.terrain.view._kit != null else []
 	out["Ampeln"] = _points(life.traffic_layout.vehicle_positions)
 	out["Fußgängerampeln"] = _points(life.traffic_layout.ped_positions)
+	out["Laternen"] = _points(life.lamps.layout.positions)
 	out["Gehwegnetz"] = _points(Array(life.walks.graph.nodes))
 	out["Spuren"] = _points(life.lanes.pieces.map(func(p: Object) -> Variant: return p.points[0]))
 	out["Festes"] = _points(Array(life.solids.points()))
@@ -156,9 +156,7 @@ func _state() -> Dictionary:
 
 func _places(people: CitizenSpawner) -> Array:
 	var out: Array = []
-	for i: int in people.place_models.size() - bm._life.furniture_plan.size():
-		if people.place_models[i].begins_with("baeume/"):
-			continue
+	for i: int in people.place_models.size():
 		out.append(Vector2(people.place_data[i * 4], people.place_data[i * 4 + 1]))
 		_names[_points([out[-1]])[0]] = people.place_models[i]
 	return out
