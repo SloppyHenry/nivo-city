@@ -14,6 +14,9 @@ use crate::leben::moebel_angebot;
 /// Rooms from here on get checkout belts and self-service tills.
 const GROSS: f64 = 14.0;
 
+/// More goods per m² of sales area than this do not all fit on the shelves.
+const WAREN_JE_M2: f64 = 3.0;
+
 /// Which shelf the group of goods stands on.
 fn bau_fuer(gruppe: &str) -> Bau {
     match gruppe {
@@ -115,12 +118,15 @@ fn regalladen(l: &mut Laden, art: &Art) {
             None => gruppen.push((&w.gruppe, vec![w])),
         }
     }
-    // The special shelves take their goods only; everything else shares the rest.
+    // The special shelves take their goods only; everything else shares the rest. Where the range
+    // is too big for the room, one of each leaves the walls to the other groups.
+    let [x0, z0, x1, z1] = l.raum.raum;
+    let eng = waren.len() as f64 > WAREN_JE_M2 * (x1 - x0) * (z1 - z0);
     let mut rest: Vec<&Ware> = Vec::new();
     for (gruppe, waren) in gruppen {
         let bau = bau_fuer(gruppe);
         let je = bau.je_boden * bau.boeden.len();
-        let ziel = waren.len().div_ceil(je);
+        let ziel = if eng { 1 } else { waren.len().div_ceil(je) };
         if bau.form == WANDREGAL.form || l.an_die_wand(&bau, ziel) == 0 {
             rest.extend(waren);
             continue;
