@@ -61,6 +61,9 @@ func test_surface_dive_and_back() -> void:
 	assert_eq(m.clip, SwimClips.UP, "taucht auf")
 	_run(m, P.SWIM, 1.2, 1.0)
 	assert_eq(m.clip, SwimClips.BREAST, "schwimmt weiter")
+	_run(m, P.DIVE, 1.0, 1.5)
+	_run(m, P.SWIM, 0.0, 0.1)
+	assert_eq(m.clip, SwimClips.TREAD, "taucht im Stand auf: nicht aus dem Wasser gehoben")
 
 
 func test_strokes_follow_the_speed_softly() -> void:

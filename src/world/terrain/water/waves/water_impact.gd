@@ -10,6 +10,11 @@ const FROM_CAR := 1.5
 ## Impact (m/s) of a full fountain, and how high its drops fly (m/s).
 const FULL_AT := 12.0
 const UP := 9.5
+## A car throws so many times the drops of a figure, out of its whole length (m, half), this much
+## higher and wider; the drops stay as small.
+const CAR_DROPS := 4.0
+const CAR_REACH := 1.5
+const CAR_UP := 1.25
 const POOL_FULL := 3
 const POOL_SIMPLE := 1
 ## Only near the camera (m).
@@ -30,6 +35,8 @@ class Fountain:
 
 
 var _pool: Array[Fountain] = []
+## The fountain of cars.
+var _big: Fountain = null
 var _next := 0
 var _dripping := 0
 
@@ -40,6 +47,11 @@ func _ready() -> void:
 		var f := _fountain(1.0 if full else 0.4)
 		add_child(f)
 		_pool.append(f)
+	_big = _fountain(CAR_DROPS * (1.0 if full else 0.4))
+	for p: GPUParticles3D in [_big.column, _big.crown, _big.ring]:
+		p.visibility_aabb = AABB(Vector3(-14, -3, -14), Vector3(28, 20, 28))
+	(_big.column.process_material as ParticleProcessMaterial).spread = 24.0
+	add_child(_big)
 	CityMirror.leave_out(self)
 	WaterQuery.bodies.entered.connect(_on_entered)
 	WaterQuery.bodies.left.connect(_on_left)
@@ -121,6 +133,17 @@ func burst(at: Vector3, share: float, size: float) -> void:
 	_go(f.ring, share, 0.4 * size, 1.2 + 1.5 * sqrt(size) * share)
 
 
+## The same for a car: high, broad and with a wide ring of foam.
+func burst_car(at: Vector3, share: float) -> void:
+	if _big == null or not _near(at):
+		return
+	_big.global_position = at
+	var up := UP * CAR_UP * sqrt(share)
+	_go(_big.column, share, CAR_REACH * 0.7, up)
+	_go(_big.crown, share, CAR_REACH, up * 0.7)
+	_go(_big.ring, share, CAR_REACH, 3.0 + 3.5 * share)
+
+
 static func _go(p: GPUParticles3D, share: float, radius: float, speed: float) -> void:
 	var m := p.process_material as ParticleProcessMaterial
 	m.emission_sphere_radius = radius
@@ -142,7 +165,11 @@ func _on_entered(body: Object, pos: Vector3, velocity: Vector3) -> void:
 	if hit < (FROM_CAR if car else FROM) or not w.wet() or w.depth < 0.8:
 		return
 	var at := Vector3(pos.x, WaterQuery.surface_at(pos, w.level) + 0.03, pos.z)
-	burst(at, clampf(hit / FULL_AT, 0.15, 1.0), WaveSources.size_of(body))
+	var share := clampf(hit / FULL_AT, 0.15, 1.0)
+	if car:
+		burst_car(at, maxf(share, 0.35))
+	else:
+		burst(at, share, WaveSources.size_of(body))
 
 
 ## Out of the water: [param body] drips (figures and pets, not boats and cars).

@@ -148,7 +148,8 @@ func _at_surface(speed: float) -> StringName:
 	if _tool == DiveGear.SCOOTER:
 		var least := TREAD_BELOW if clip == SwimClips.SCOOTER_SURFACE else CRAWL_FROM
 		return SwimClips.SCOOTER_SURFACE if speed > least else SwimClips.SCOOTER_IDLE
-	if _posture == DIVING and clip != SwimClips.TREAD:
+	# The way up ends lying flat, ready to swim off; who does not swim on treads water at once.
+	if _posture == DIVING and clip != SwimClips.TREAD and speed > CRAWL_FROM:
 		return SwimClips.UP
 	var from := TREAD_BELOW if PACES.has(clip) else CRAWL_FROM
 	return _stroke() if speed > from else SwimClips.TREAD

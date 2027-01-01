@@ -117,32 +117,32 @@ func _eye() -> void:
 	_cam.make_current()
 
 
-## Frame time of the same view with and without the wind's waves in the field (if it has them).
+## Frame time of the same view, swimming on the spot, several rounds. Only frames really drawn
+## count, and only rounds with the window in front.
 func _measure() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	if _args.has("brandung"):
+		_eye()
 	var rid := _view.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
-	var field: Object = null
-	for n: Node in root.find_children("*", "Node", true, false):
-		if n.get_script() != null and n.get_script().get_global_name() == &"WaveField":
-			field = n
 	for round: int in 4:
-		if field != null and field.get("chop") != null:
-			field.set("chop", round % 2 == 0)
-		await _frames(360)
+		DisplayServer.window_move_to_foreground()
+		await _frames(300)
 		var gpu := 0.0
-		var steps: int = field.get("steps") if field != null else 0
+		var front := DisplayServer.window_is_focused()
+		var drawn := Engine.get_frames_drawn()
 		var t0 := Time.get_ticks_usec()
-		for i: int in 300:
+		for i: int in 400:
 			await process_frame
 			gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-		var ms := (Time.get_ticks_usec() - t0) / 300000.0
-		steps = (int(field.get("steps")) if field != null else 0) - steps
+			front = front and DisplayServer.window_is_focused()
+		drawn = Engine.get_frames_drawn() - drawn
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0 / maxi(drawn, 1)
 		print(
 			(
-				"STIL MESSEN runde=%d wind_im_feld=%s bild_ms=%.2f gpu_ms=%.2f schritte=%d"
-				% [round, round % 2 == 0, ms, gpu / 300.0, steps]
+				"STIL MESSEN %s runde=%d vorn=%s gezeichnet=%d/400 bild_ms=%.2f gpu_ms=%.2f"
+				% [_args.get("name", ""), round, front, drawn, ms, gpu / 400.0]
 			)
 		)
 
