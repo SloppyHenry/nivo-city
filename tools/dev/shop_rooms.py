@@ -38,13 +38,13 @@ KINDS = {
 # Goods of the models that the game sells under another name (clothes: pieces the avatar can wear).
 SOLD_AS = {
     "hundeleine": "leine",
-    "kleid_gefaltet": "hoodie_rost",
-    "kleid_hose_gefaltet": "cargo_dunkel",
-    "kleid_muetze": "cap_lila",
-    "kleid_oberteil": "hoodie_rost",
-    "kleid_schuhe": "s_sneaker_weiss",
-    "kleid_shorts": "cargo_dunkel",
-    "kleid_top": "hemd_hell",
+    "kleid_gefaltet": "sport_hoodie_gruen",
+    "kleid_hose_gefaltet": "sport_shorts_grau",
+    "kleid_muetze": "sport_cap_rot",
+    "kleid_oberteil": "sport_hoodie_gruen",
+    "kleid_schuhe": "sport_laufschuhe_gruen",
+    "kleid_shorts": "sport_shorts_grau",
+    "kleid_top": "sport_shirt_rot",
 }
 MIN_AREA = 9.0
 MAX_AREA = 350.0
@@ -56,6 +56,9 @@ NO_SHOP = ("autohaus", "studio", "bad", "bude", "notaufnahme", "reisezentrum", "
 # Shops whose rooms are furnished by the chosen business (`ausstattung.rs`), not by the model.
 REFIT = ("stadtbauten/gruenderzeit",)
 REFIT_ROOMS = ("laden", "verkauf", "diner", "lounge", "saal")
+# Entries that stay as they are: these models have furniture of their own by now, but no goods
+# the game sells on it.
+KEPT = ("kulturmeile/plattenladen", "little_italy/tenement_schmal")
 # Half the way from the hinge of an inner door to the wall it hangs in (m).
 AT_WALL = 0.6
 # What reaches into the room only as free floor: depth of the thing itself (m).
@@ -69,6 +72,7 @@ GROUP = {
     "kaese": ("keil", 0.16, 0.12, 0.07, 1),
     "fleisch": ("laib", 0.18, 0.10, 0.06, 1),
     "getraenke": ("flasche", 0.08, 0.08, 0.26, 1),
+    "kasten": ("karton", 0.40, 0.30, 0.30, 1),
     "wein": ("flasche", 0.09, 0.09, 0.32, 1),
     "trocken": ("karton", 0.13, 0.07, 0.20, 1),
     "suess": ("beutel", 0.14, 0.06, 0.14, 1),
@@ -367,8 +371,10 @@ def main() -> None:
         if "raeume" in ex:
             houses[path.relative_to(MODELS).with_suffix("").as_posix()] = ex
     rooms = {key: refit(gltf(MODELS / f"{key}.glb"), houses[key]) for key in REFIT}
+    before = json.loads((OUT / "raeume.json").read_text(encoding="utf-8"))
+    rooms |= {key: before[key] for key in KEPT}
     for key, ex in houses.items():
-        if key in REFIT:
+        if key in rooms:
             continue
         room = sales_room(ex)
         if room and key not in PUBS:

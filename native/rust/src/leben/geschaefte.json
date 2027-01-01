@@ -49,7 +49,7 @@
 			]
 		},
 		{
-			"id": "supermarkt", "name": "Supermarkt", "schild": "SUPERMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "fleisch", "kaese", "trocken", "suess", "getraenke", "wein", "drogerie", "lesen", "tier", "fisch", "tk", "blumen", "feinkost"],
+			"id": "supermarkt", "name": "Supermarkt", "schild": "SUPERMARKT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 100, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "fleisch", "kaese", "trocken", "suess", "getraenke", "kasten", "wein", "drogerie", "lesen", "tier", "fisch", "tk", "blumen", "feinkost"],
 			"sortiment": []
 		},
 		{
@@ -57,7 +57,7 @@
 			"sortiment": []
 		},
 		{
-			"id": "discounter", "name": "Discounter", "schild": "DISCOUNT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 75, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "trocken", "suess", "getraenke", "drogerie", "tk", "tier"],
+			"id": "discounter", "name": "Discounter", "schild": "DISCOUNT", "oeffnet": 7, "schliesst": 24, "anzahl": 4, "form": "regal", "stufe": 75, "nur_passend": true, "koerbe": "wagen", "gruppen": ["obst", "gemuese", "backwaren", "kuehl", "trocken", "suess", "getraenke", "kasten", "drogerie", "tk", "tier"],
 			"sortiment": []
 		},
 		{
@@ -136,7 +136,7 @@
 			]
 		},
 		{
-			"id": "getraenkemarkt", "name": "Getränkemarkt", "schild": "GETRÄNKE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 85, "nur_passend": true, "koerbe": "wagen", "gruppen": ["getraenke", "wein"],
+			"id": "getraenkemarkt", "name": "Getränkemarkt", "schild": "GETRÄNKE", "oeffnet": 8, "schliesst": 24, "anzahl": 2, "form": "regal", "stufe": 85, "nur_passend": true, "koerbe": "wagen", "gruppen": ["getraenke", "kasten", "wein"],
 			"sortiment": []
 		},
 		{
@@ -197,7 +197,7 @@
 			]
 		},
 		{
-			"id": "lebensmittel", "name": "Späti & Lebensmittel", "schild": "SPÄTI", "oeffnet": 0, "schliesst": 0, "anzahl": 3, "form": "regal", "stufe": 120, "koerbe": "korb", "gruppen": ["getraenke", "suess", "lesen", "trocken", "tk"],
+			"id": "lebensmittel", "name": "Späti & Lebensmittel", "schild": "SPÄTI", "oeffnet": 0, "schliesst": 0, "anzahl": 3, "form": "regal", "stufe": 120, "koerbe": "korb", "gruppen": ["getraenke", "kasten", "suess", "lesen", "trocken", "tk"],
 			"sortiment": [
 				{"id": "brot", "art": "gegenstand"},
 				{"id": "apfel", "art": "gegenstand"},
@@ -262,11 +262,11 @@
 		{
 			"id": "sport", "name": "Sportladen", "schild": "SPORT", "oeffnet": 10, "schliesst": 24, "anzahl": 0, "form": "regal", "stufe": 100, "koerbe": "korb", "gruppen": ["sport"],
 			"sortiment": [
-				{"id": "hoodie_rost", "art": "kleidung", "name": "Hoodie Rost", "preis": 60, "teil": ["oberteil", "hoodie"], "farbe": ["oberteil", 6]},
-				{"id": "hemd_hell", "art": "kleidung", "name": "Hemd Hellgrau", "preis": 45, "teil": ["oberteil", "hemd"], "farbe": ["oberteil", 7]},
-				{"id": "cargo_dunkel", "art": "kleidung", "name": "Cargohose Dunkel", "preis": 55, "teil": ["hose", "cargo"], "farbe": ["unterteil", 8]},
-				{"id": "cap_lila", "art": "kleidung", "name": "Cap Lila", "preis": 25, "teil": ["kopfbedeckung", "cap"], "farbe": ["kopfbedeckung", 4]},
-				{"id": "s_sneaker_weiss", "art": "kleidung", "name": "Sneaker Hell", "preis": 55, "teil": ["schuhe", "sneaker"], "farbe": ["schuhe", 7]}
+				{"id": "sport_hoodie_gruen", "art": "kleidung", "name": "Trainingshoodie Grün", "preis": 49, "teil": ["oberteil", "hoodie"], "farbe": ["oberteil", 5]},
+				{"id": "sport_shirt_rot", "art": "kleidung", "name": "Sportshirt Rot", "preis": 29, "teil": ["oberteil", "tshirt"], "farbe": ["oberteil", 9]},
+				{"id": "sport_shorts_grau", "art": "kleidung", "name": "Sportshorts Grau", "preis": 35, "teil": ["hose", "shorts"], "farbe": ["unterteil", 3]},
+				{"id": "sport_laufschuhe_gruen", "art": "kleidung", "name": "Laufschuhe Grün", "preis": 75, "teil": ["schuhe", "sneaker"], "farbe": ["schuhe", 5]},
+				{"id": "sport_cap_rot", "art": "kleidung", "name": "Sportcap Rot", "preis": 19, "teil": ["kopfbedeckung", "cap"], "farbe": ["kopfbedeckung", 9]}
 			]
 		},
 		{
