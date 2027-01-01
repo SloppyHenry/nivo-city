@@ -185,7 +185,7 @@ func test_against_a_wall_the_figure_stays_visible() -> void:
 	var wall := func(from: Vector3, at: Vector3) -> Vector3:
 		return Vector3(at.x, at.y, maxf(at.z, -0.3)) if from.z >= -0.3 else at
 	cam.follow(pivot, [], 0.0, wall)
-	assert_false(cam.hides_figure(pivot), "figure drawn")
+	assert_false(cam.crowds_figure(pivot), "figure clear")
 	assert_true(cam.position.y > pivot.y + 0.7, "from above")
 	var feet := pivot - Vector3(0.0, OrbitCamera.PIVOT_HEIGHT - 1.0, 0.0)
 	var down := (-cam.basis.z).angle_to(feet - cam.position)
@@ -236,7 +236,7 @@ func test_narrow_room_turns_freely_and_the_view_recovers() -> void:
 		for i: int in 30:
 			cam.follow(pivot, [], 1.0 / 60.0, clip)
 		assert_true(box.grow(0.01).has_point(cam.position), "inside at %d" % turn)
-		assert_false(cam.hides_figure(pivot), "figure drawn at %d" % turn)
+		assert_false(cam.crowds_figure(pivot), "figure clear at %d" % turn)
 	for i: int in 180:
 		cam.follow(pivot, [], 1.0 / 60.0)
 	assert_almost_eq(cam._current, OrbitCamera.INDOOR_DIST_MAX, 0.05, "distance again")

@@ -238,7 +238,8 @@ func _follow(delta: float) -> void:
 	camera.walls = walls
 	camera.follow(pivot, lots, delta, AvatarWaterFrame.camera_clip(self))
 	if body != null and camera.is_inside_tree():
-		body.visible = not camera.hides_figure(pivot)
+		body.visible = not camera.first_person
+		CameraSqueeze.fade(body, camera.crowds_figure(pivot))
 
 
 ## Indoors [member blocker] decides the position, outdoors the lots.

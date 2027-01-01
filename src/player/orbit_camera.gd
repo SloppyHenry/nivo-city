@@ -34,12 +34,7 @@ const SHOULDER_DIST := 2.1
 const RIDING_UP := 0.2
 ## Between the seats of a car there is less room beside the figure (m).
 const RIDING_SIDE := 0.38
-## Closer behind than this (m), against a wall, it rises up to [constant RISE] and looks down
-## past the figure, which would fill the picture or vanish otherwise.
-const CRAMPED := 1.6
-const RISE := 1.2
-const LOOK_AHEAD := 0.8
-## Closer to the figure than this (m) it would fill the picture and is not drawn.
+## Closer to the figure than this (m) it fills the picture and is drawn half transparent.
 const CROWDED := 0.65
 const CROWDED_RIDING := 1.0
 ## How quickly [method turn_to] gets there, when it has arrived and what stops it (rad).
@@ -54,8 +49,7 @@ var pitch: float = PITCH_START
 ## Desired distance (mouse wheel).
 var distance: float = DIST_START
 var _current: float = DIST_START
-## How far it has risen for lack of room (0..1); eased, so narrow rooms do not make it hop.
-var _lift := 0.0
+var _squeeze := CameraSqueeze.new()
 ## Real building footprints; when set they are checked in addition to the lots.
 var walls: FootprintGrid = null
 ## First person: eyes of the figure instead of the camera behind it.
@@ -119,10 +113,10 @@ func set_first_person(on: bool) -> void:
 	_current = MIN_CLIPPED if on else distance
 
 
-## Whether the figure around [param pivot] would hide the view.
-func hides_figure(pivot: Vector3) -> bool:
+## Whether the camera is so close to the figure around [param pivot] that it fills the picture.
+func crowds_figure(pivot: Vector3) -> bool:
 	var least := CROWDED_RIDING if riding else CROWDED
-	return first_person or position.distance_to(pivot) < least
+	return not first_person and position.distance_to(pivot) < least
 
 
 func zoom(steps: float) -> void:
@@ -179,14 +173,12 @@ func follow(pivot: Vector3, lots: Array[Rect2], delta: float, clip: Callable = C
 	var at := pivot + back * _current
 	if not indoors and ground.is_valid():
 		at.y = maxf(at.y, float(ground.call(at.x, at.z, at.y)) + MIN_HEIGHT)
-	var cramped := clampf(1.0 - _current / CRAMPED, 0.0, 1.0)
-	_lift = cramped if delta <= 0.0 else lerpf(_lift, cramped, 1.0 - exp(-GROW_RATE * delta))
-	if _lift > 0.001:
-		var up := at + Vector3.UP * RISE * _lift
-		at = clip.call(at, up) if clip.is_valid() else up
+	at = _squeeze.place(pivot, at, _current, view_direction(), delta, clip, walls)
 	at.y = minf(at.y, minf(ceiling_y, head_y))
 	# Top level, so local is global; this works outside the tree as well (tests).
-	var aim := (at - back).lerp(pivot + view_direction() * LOOK_AHEAD, _lift)
+	var aim := (at + view_direction()).lerp(
+		pivot + view_direction() * CameraSqueeze.LOOK_AHEAD, _squeeze.weight
+	)
 	transform = Transform3D(Basis.looking_at(aim - at), at)
 
 
