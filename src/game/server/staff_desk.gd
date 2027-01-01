@@ -19,7 +19,7 @@ static func share(core: ServerCore, placements: Array[GlbPlacement]) -> void:
 		var key := WorksState.key_of(p)
 		if key == StaffMood.CONTROL or not StaffPlan.people(key).is_empty():
 			known.append(p)
-	place(core, ParkingGround.lifted(known, CityBuildings.PLAN))
+	place(core, ParkingGround.on_map(known, CityBuildings.PLAN))
 
 
 ## Like [method share] with buildings that are already on the ground.

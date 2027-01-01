@@ -46,8 +46,7 @@ static func input(m: BuildMode, modes: PlayerModeSwitch) -> void:
 	h.overlay_on = m.visuals.overlay.visible
 	h.underground = m.roads.bar.kind_row.toggle_underground
 	m.roads.bar.kind_row.underground_toggled.connect(m.terrain.view.set_underground)
-	h.pick = func(e: InputEvent) -> bool:
-		return BuildPick.try(e, m.dock, m.pointer, m.houses, m.roads)
+	h.pick = func(e: InputEvent) -> bool: return BuildPick.try(e, m)
 
 
 ## Nothing half done is left when the game begins: the last brush stroke, shops and homes.

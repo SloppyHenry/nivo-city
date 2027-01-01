@@ -244,3 +244,6 @@ func test_neontal_cooling_canals_reach_the_river() -> void:
 		assert_true(WaterQuery.at(p).depth > 3.0, "intake at %s" % p)
 	for p: Vector2 in [Vector2(-625, 1341), Vector2(-800, 1350), Vector2(-968, 1366)]:
 		assert_true(WaterQuery.at(p).depth > 2.0, "outlet at %s" % p)
+	for m: int in 40:
+		var p := Vector2(-968, 1366).lerp(Vector2(-1000, 1369), m / 39.0)
+		assert_true(WaterQuery.at(p).depth > 0.5, "from the outlet into the river at %s" % p)
