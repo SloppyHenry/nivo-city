@@ -120,3 +120,24 @@ func test_key_changes_with_the_code() -> void:
 	PlanCache._stamp = "other code"
 	assert_true(PlanCache.key_for("res://resources/world/plan.json") != before)
 	PlanCache._stamp = stamp
+
+
+## The menu would plan its houses itself, half a minute at the first start, without a word.
+func test_finished_plan_of_the_menu_has_the_present_format() -> void:
+	var plan := CityPlan.load_ready(MenuCity.PLAN)
+	assert_true(plan != null, "menu_map.py und menu_plan.gd in tools/dev/karten ausführen")
+	if plan == null:
+		return
+	assert_true(plan.placements.size() > 100, "Häuser %d" % plan.placements.size())
+	assert_true(plan.kit.size() > 100, "Kleinteile %d" % plan.kit.size())
+
+
+func test_models_of_the_menu_are_there() -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(MenuCity.PLAN))
+	var data: Dictionary = Marshalls.base64_to_variant(str((raw as Dictionary)["plan"]))
+	var gone: Dictionary[String, bool] = {}
+	for row: Array in data["p"] + data["k"]:
+		var key := "%s/%s" % [row[0], row[1]]
+		if not ResourceLoader.exists(BuildingAssets.path(key)):
+			gone[key] = true
+	assert_true(gone.is_empty(), "Modelle fehlen: %s" % ", ".join(gone.keys()))
