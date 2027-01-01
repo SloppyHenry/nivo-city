@@ -115,13 +115,14 @@ func test_a_quay_carries_up_to_its_edge() -> void:
 			var x := f.center_of(ix, iz).x
 			f.heights[f.idx(ix, iz)] = -2.0 if x < 100.0 else 1.5
 			f.water[f.idx(ix, iz)] = 1 if x < 92.0 else 0
-	var line := PackedVector2Array([Vector2(100, 40), Vector2(100, 200)])
+	var line := PackedVector2Array([Vector2(97, 40), Vector2(97, 200)])
 	f.waters.add_work(WorksBuild.wall(f, "kai", line, 2.0))
 	WaterQuery.use_field(f)
+	var deck := float(f.waters.works.list[0]["krone"]) - WorksDeck.TOP_GAP
 	var road := RoadHeight.new()
 	road.use_surfaces({}, f)
-	for x: float in [100.3, 102.0, 105.0]:
-		assert_almost_eq(road.ground_at(x, 120.0), 1.9, 0.02, "Kai bei %.1f" % x)
-	for x: float in [99.7, 98.0]:
+	for x: float in [97.3, 99.0, 105.0]:
+		assert_almost_eq(road.ground_at(x, 120.0), deck, 0.02, "Kai bei %.1f" % x)
+	for x: float in [96.7, 95.0]:
 		var s := WaterQuery.at(Vector3(x, 0.0, 120.0))
 		assert_true(s.wet() and s.depth > 1.25, "tief vor der Mauer bei %.1f" % x)

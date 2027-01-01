@@ -139,6 +139,11 @@ fn painted_sea_takes_the_place_of_the_city_river() {
     let p = s.sample(40.0, 48.0);
     assert_eq!((p.level, p.bed), (SEA, -4.0));
     assert!(s.sea_at(40.0, 48.0));
+    // Nor does it lie higher in the strip between the last painted cell and the quay.
+    s.field.heights[6 * 20 + 10] = -1.0;
+    assert_eq!(s.sample(84.0, 52.0).level, SEA);
+    let b = s.sea_block(ALL, 8);
+    assert_eq!(count(&b.open, 10, 6) + count(&b.bank, 10, 6), 1);
     s.covered = true;
     assert_eq!(s.sample(40.0, 48.0).level, -0.2, "the city water itself");
 }

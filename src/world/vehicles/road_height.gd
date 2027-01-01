@@ -101,8 +101,6 @@ func ground_at(x: float, z: float) -> float:
 	var drawn := DrawnGround.height_at(x, z)
 	if not is_nan(drawn):
 		return drawn
-	if _editor != null:
-		return _editor.ground.height_at(x, z)
 	var beside := terrain()
 	# At quays and walls the land is level up to the edge: the coarse grid knows only a slope.
 	if beside is HeightField:
