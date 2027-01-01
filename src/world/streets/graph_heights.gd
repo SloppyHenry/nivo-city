@@ -1,8 +1,9 @@
 class_name GraphHeights
 extends RefCounted
 ## Adapt the heights of a finished [StreetGraph] to a new street plan without rebuilding
-## the graph (terrain change: only y changes, the shape in xz stays). The rebuild takes
-## ≈ 4 s, the update a fraction of that.
+## the graph (terrain change: the shape in xz stays). Where the plan bends up or down between
+## two points of the graph, the graph gets a point too: otherwise it would lie beside the street
+## until the map is saved with its profiles. The rebuild takes ≈ 4 s, the update a fraction.
 
 ## Edge length of the search cells in m.
 const CELL := 32.0
@@ -13,6 +14,8 @@ const MAX_DIST := 2.0
 const SAME := 0.05
 
 var _grid := {}
+## Cell -> points of the plan lines between their ends.
+var _bends := {}
 
 
 ## Copy of [param graph] with the heights from [param plan]; null if [param graph] is null.
@@ -38,6 +41,7 @@ static func patched(graph: StreetGraph, plan: StreetPlanData) -> StreetGraph:
 		ne.points = e.points.duplicate()
 		for i: int in ne.points.size():
 			ne.points[i].y = h._height(ne.points[i])
+		ne.points = h._with_bends(ne.points)
 		sum[e.a] += ne.points[0].y
 		cnt[e.a] += 1
 		sum[e.b] += ne.points[ne.points.size() - 1].y
@@ -69,6 +73,10 @@ func _index(plan: StreetPlanData) -> void:
 	for r: StreetPlanData.Poly in plan.roads:
 		if not StreetGraph.GRAPH_CLASSES.has(r.cls):
 			continue
+		for i: int in range(1, r.points.size() - 1):
+			var p := r.points[i]
+			var at := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+			_bends.get_or_add(at, []).append(Vector2(p.x, p.z))
 		for i: int in r.points.size() - 1:
 			var a := r.points[i]
 			var b := r.points[i + 1]
@@ -80,6 +88,44 @@ func _index(plan: StreetPlanData) -> void:
 					if not _grid.has(key):
 						_grid[key] = []
 					_grid[key].append([a, b])
+
+
+## [param points] with a point wherever the plan has one on the way.
+func _with_bends(points: Array[Vector3]) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for i: int in points.size() - 1:
+		out.append(points[i])
+		for t: float in _bends_between(points[i], points[i + 1]):
+			var p := points[i].lerp(points[i + 1], t)
+			p.y = _height(p)
+			out.append(p)
+	if not points.is_empty():
+		out.append(points[-1])
+	return out
+
+
+## Shares of the way from [param a] to [param b] where the plan has points, in order.
+func _bends_between(a: Vector3, b: Vector3) -> Array[float]:
+	var from := Vector2(a.x, a.z)
+	var way := Vector2(b.x, b.z) - from
+	var length := way.length()
+	var found: Array[float] = []
+	if length <= 2.0 * SAME:
+		return found
+	var box := Rect2(from, Vector2.ZERO).expand(from + way).grow(SAME)
+	for cx: int in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
+		for cz: int in range(floori(box.position.y / CELL), floori(box.end.y / CELL) + 1):
+			for p: Vector2 in _bends.get(Vector2i(cx, cz), []):
+				var along := (p - from).dot(way) / length
+				var beside := absf((p - from).cross(way)) / length
+				if beside < SAME and along > SAME and along < length - SAME:
+					found.append(along / length)
+	found.sort()
+	var out: Array[float] = []
+	for t: float in found:
+		if out.is_empty() or (t - out[-1]) * length > SAME:
+			out.append(t)
+	return out
 
 
 func _height(p: Vector3) -> float:
