@@ -114,7 +114,7 @@ func test_station_serves_one_car_and_the_others_hear_of_it() -> void:
 	if not MobilNet.available():
 		return
 	var core := _core()
-	core.handle(GameMessage.hello(2, "gast", "Besuch"))
+	core.handle(GameMessage.hello(2, "gast", "Gast"))
 	var station: Dictionary = core.mobil.stations()[0]
 	for id: String in [ID, "gast"]:
 		var car: Dictionary = core.record(id).leben["fahrzeuge"][0]

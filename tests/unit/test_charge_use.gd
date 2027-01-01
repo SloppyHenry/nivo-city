@@ -102,7 +102,7 @@ func test_every_charging_post_of_every_map_charges() -> void:
 
 
 func _check_map(dir: String) -> void:
-	var plan := StreetPlanData.load_file(MapSource.LEGACY_PLAN)
+	var plan := StreetPlanData.load_file(MapSource.LEGACY_PLAN, GroundHeight.new())
 	var houses := CityBuildings.plan_all(MapSource.LEGACY_PLAN, true, true)
 	var net := MobilNet.of(StreetGraph.build(plan), houses, plan, MobilNet.map_objects())
 	var stations := net.stations()
