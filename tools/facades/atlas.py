@@ -23,7 +23,7 @@ SMALL = {
     "rauputz": (0.25, 0.0),
     "sandsteinquader": (0.6, 0.04),
     "tuffstein": (0.55, 0.04),
-    "bruchstein": (0.6, 0.05),
+    "bruchstein": (0.6, 0.035),
     "basalt": (0.6, 0.04),
     "sichtbeton": (0.35, 0.0),
     "betonplatten": (0.5, 0.02),
@@ -44,6 +44,8 @@ SMALL = {
     "kies": (0.4, 0.0),
     "bitumen": (0.3, 0.0),
 }
+# Edge of a picture on the wall in metres: `SMALL` 2, `BIG` 8, rubble smaller, or its stones look like boulders.
+SIZES = {"bruchstein": 1.2}
 BIG = {"ziegel_alt": (0.6, 0.03), "putz_alt": (0.3, 0.0)}
 
 
@@ -100,7 +102,10 @@ def main() -> None:
     src = Path(sys.argv[1])
     pack(src, SMALL, 512, 2, 7.0, "tiles_2m.png")
     pack(src, BIG, 1024, 2, 3.5, "tiles_8m.png")
-    layers = [{"name": n, "depth": d} for n, (_, d) in {**SMALL, **BIG}.items()]
+    layers = [
+        {"name": n, "depth": d, "size": SIZES.get(n, 2.0 if n in SMALL else 8.0)}
+        for n, (_, d) in {**SMALL, **BIG}.items()
+    ]
     text = json.dumps({"small": len(SMALL), "layers": layers}, indent=1)
     (OUT / "layers.json").write_text(text + "\n")
 

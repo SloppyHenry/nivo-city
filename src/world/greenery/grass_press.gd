@@ -25,8 +25,11 @@ func setup(mat: ShaderMaterial, size: Vector2) -> void:
 	mat.set_shader_parameter("press_span", size.y)
 
 
-## One frame around [param at] (xz) with the ground at [param y]; [param reach] in m.
-func update(delta: float, field: RefCounted, tree: SceneTree, at: Vector3, reach: float) -> void:
+## One frame around [param at] (xz); [param reach] in m. [param ground] gives the height of the
+## ground at a place (xz), NAN where there is none.
+func update(
+	delta: float, field: RefCounted, tree: SceneTree, at: Vector2, reach: float, ground: Callable
+) -> void:
 	_wait -= delta
 	if _wait > 0.0 or _texture == null:
 		return
@@ -34,10 +37,10 @@ func update(delta: float, field: RefCounted, tree: SceneTree, at: Vector3, reach
 	_wait = UPDATE_S
 	var bodies := PackedFloat32Array()
 	for n: Node in tree.get_nodes_in_group(SnowTrails.CARS):
-		_add(bodies, n as Node3D, at, reach, true)
+		_add(bodies, n as Node3D, at, reach, ground, CAR)
 	for n: Node in tree.get_nodes_in_group(SnowTrails.FEET):
-		_add(bodies, n as Node3D, at, reach, false)
-	var bytes: PackedByteArray = field.call(&"pressed", dt, Vector2(at.x, at.z), bodies)
+		_add(bodies, n as Node3D, at, reach, ground, FEET)
+	var bytes: PackedByteArray = field.call(&"pressed", dt, at, bodies)
 	if bytes.is_empty():
 		return
 	_picture.set_data(_picture.get_width(), _picture.get_height(), false, Image.FORMAT_RGBA8, bytes)
@@ -45,22 +48,34 @@ func update(delta: float, field: RefCounted, tree: SceneTree, at: Vector3, reach
 
 
 static func _add(
-	out: PackedFloat32Array, body: Node3D, at: Vector3, reach: float, car: bool
+	out: PackedFloat32Array,
+	body: Node3D,
+	at: Vector2,
+	reach: float,
+	ground: Callable,
+	half: Vector2
 ) -> void:
 	if body == null or not body.is_visible_in_tree():
 		return
-	var half := FEET
-	if car:
-		var model := body.get(&"model") as VehicleModels.Model
-		half = CAR if model == null else Vector2(model.breite_m, model.laenge_m) * 0.5
-	out.append_array(row(body.global_transform, half, at, reach))
+	var p := body.global_position
+	if Vector2(p.x, p.z).distance_to(at) > reach:
+		return
+	var model := body.get(&"model") as VehicleModels.Model if half == CAR else null
+	if model != null:
+		half = Vector2(model.breite_m, model.laenge_m) * 0.5
+	out.append_array(row_on(body.global_transform, half, ground))
 
 
-## Numbers for Rust of a body at [param where]; empty if it does not touch the grass around
-## [param at] (y = ground).
-static func row(where: Transform3D, half: Vector2, at: Vector3, reach: float) -> PackedFloat32Array:
+## [method row] with the ground right below the body: on a hill the camera stands higher.
+static func row_on(where: Transform3D, half: Vector2, ground: Callable) -> PackedFloat32Array:
+	return row(where, half, ground.call(Vector2(where.origin.x, where.origin.z)) as float)
+
+
+## Numbers for Rust of a body at [param where] over ground at height [param ground]; empty if it
+## does not touch the grass.
+static func row(where: Transform3D, half: Vector2, ground: float) -> PackedFloat32Array:
 	var p := where.origin
-	if absf(p.y - at.y) > LEVEL_M or Vector2(p.x - at.x, p.z - at.z).length() > reach:
+	if is_nan(ground) or absf(p.y - ground) > LEVEL_M:
 		return PackedFloat32Array()
 	var ahead := Vector2(where.basis.z.x, where.basis.z.z).normalized()
 	return PackedFloat32Array([p.x, p.z, ahead.x, ahead.y, half.x, half.y])
