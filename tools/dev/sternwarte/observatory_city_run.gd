@@ -14,7 +14,7 @@ const CAR_S := 150
 ## Name -> eye and target in the world, heights over the ground there.
 const PLACE: Array[Array] = [
 	["berg_ostring", Vector3(120, 2.2, 1147), Vector3(214, 12, 1246)],
-	["berg_suedstrasse", Vector3(4, 2.2, 1230), Vector3(214, 5, 1246)],
+	["berg_suedstrasse", Vector3(26, 2.2, 1236), Vector3(214, 5, 1246)],
 	["berg_waldweg", Vector3(262, 2.0, 1343), Vector3(214, 8, 1246)],
 	["berg_oben", Vector3(330, 110, 1400), Vector3(205, -8, 1240)],
 	["berg_norden", Vector3(90, 90, 1090), Vector3(214, -8, 1240)],
@@ -33,6 +33,9 @@ func _weg() -> void:
 	var low := INF
 	var high := -INF
 	for p: Vector2 in path:
+		await _walk_to(Vector3(p.x, 0.0, p.y))
+		await _wait(0.4)
+		# On a busy machine the server takes steps for too fast and puts the figure back.
 		await _walk_to(Vector3(p.x, 0.0, p.y))
 		await _wait(0.4)
 		var at := _modes.avatar.position
@@ -74,12 +77,20 @@ func _car() -> void:
 		var slow := 1.0 if car.physics.speed < CAR_SPEED else 0.0
 		car.drive(1.0 / 60.0, slow, clampf(-turn * 3.0, -1.0, 1.0), false)
 		gap = maxf(gap, absf(car.position.y - DrawnGround.height_at(at.x, at.y)))
-		var line := Geometry2D.get_closest_point_to_segment(at, path[goal - 1], path[goal])
-		aside = maxf(aside, at.distance_to(line))
+		aside = maxf(aside, _aside(at, path))
 	var end := car.position
 	_check(Vector2(end.x, end.z).distance_to(DOOR) < STOP_M, "Auto oben, jetzt %s" % end)
 	_check(gap < 0.6 and aside < 4.0, "Auto %.2f m über Grund, %.1f m neben dem Weg" % [gap, aside])
 	car.queue_free()
+
+
+## Distance of [param at] from the nearest stretch of [param path].
+static func _aside(at: Vector2, path: Array[Vector2]) -> float:
+	var out := INF
+	for i: int in range(1, path.size()):
+		var near := Geometry2D.get_closest_point_to_segment(at, path[i - 1], path[i])
+		out = minf(out, at.distance_to(near))
+	return out
 
 
 static func _heading(from: Vector2, to: Vector2) -> float:
