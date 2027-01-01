@@ -26,7 +26,7 @@ const TINTS: PackedVector3Array = [
 	Vector3(1.5, 1.6, 1.6),
 	Vector3(1.1, 1.22, 1.35),
 	Vector3(0.62, 0.62, 0.62),
-	Vector3(0.72, 0.64, 0.54),
+	Vector3(0.66, 0.64, 0.57),
 ]
 ## Slope of the noise (per texture pixel) that fills its color channel.
 const NOISE_SLOPE := 0.08

@@ -42,7 +42,7 @@ const int MUD_LAYER = 9;
 const int FLOOR_LAYER = 7;
 // Both are drawn low, so the blocks of the meadow would stand through them everywhere.
 const float MUD_RAISE = 0.35;
-const float FLOOR_RAISE = 0.2;
+const float FLOOR_RAISE = 0.14;
 const float TOP_METERS = 4.0;
 const float SIDE_METERS = 8.0;
 // Share of the pattern height in the contest of two patterns, and width of the rim.
