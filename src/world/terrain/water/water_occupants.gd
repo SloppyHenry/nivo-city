@@ -9,6 +9,8 @@ signal entered(body: Object, pos: Vector3, velocity: Vector3)
 signal left(body: Object, pos: Vector3)
 ## [param body] went under ([param under] true) or came up again.
 signal dived(body: Object, under: bool, pos: Vector3)
+## A hand or foot of [param body] hit the surface at [param pos], [param strength] 0..1.
+signal stroked(body: Object, pos: Vector3, strength: float)
 
 ## A report older than this many physics steps counts as out of the water (the owner was freed or
 ## stopped). Not by the clock: when one picture takes long, nobody can report meanwhile, and the
@@ -27,6 +29,8 @@ class Entry:
 	## Water level at the body.
 	var level := 0.0
 	var under := false
+	## Reports its strokes itself ([method WaterOccupants.stroke]).
+	var strokes := false
 	var seen_step := 0
 
 
@@ -59,6 +63,17 @@ func report(
 	e.level = level
 	e.under = under
 	e.seen_step = Engine.get_physics_frames()
+
+
+## The [param strokes] ([member SwimMotion.strokes]) of [param body] facing [param yaw] this frame.
+func stroke(body: Object, yaw: float, strokes: Array[Vector4]) -> void:
+	var e: Entry = _list.get(body.get_instance_id())
+	if e == null:
+		return
+	e.strokes = true
+	for s: Vector4 in strokes:
+		var off := Vector3(s.y, 0.0, s.z).rotated(Vector3.UP, yaw)
+		stroked.emit(body, Vector3(e.pos.x, e.level, e.pos.z) + off, s.w)
 
 
 ## The bodies in the water now (reports of freed or silent owners drop out).

@@ -70,3 +70,16 @@ func test_changes_are_counted_and_quays_left_out() -> void:
 	DrawnGround.set_tile(_f, Vector2i.ZERO, PackedVector3Array())
 	assert_true(DrawnGround.version > before)
 	assert_true(is_nan(DrawnGround.height_at(0.0, 0.0)))
+
+
+## Another map: nothing of the old hills stays, and the old view going late takes nothing along.
+func test_another_map_starts_empty() -> void:
+	var f := HeightField.create(Rect2(-128.0, -128.0, 512.0, 512.0))
+	f.heights.fill(3.0)
+	var verts: PackedVector3Array = TerrainTileMesher.build(f, Vector2i(1, 0), 2, f)[0]
+	DrawnGround.set_tile(f, Vector2i(1, 0), verts)
+	assert_true(is_nan(DrawnGround.height_at(0.0, 0.0)), "tile of the old map is gone")
+	DrawnGround.release(_f)
+	assert_almost_eq(DrawnGround.height_at(200.0, 0.0), 3.0, 0.01)
+	DrawnGround.release(f)
+	assert_true(is_nan(DrawnGround.height_at(200.0, 0.0)))

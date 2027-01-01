@@ -4,8 +4,11 @@
 pub(crate) mod bed;
 pub(crate) mod car;
 mod dry;
+mod fall;
 pub(crate) mod grid;
 pub(crate) mod lake;
+mod plunge;
+mod plunge_node;
 pub(crate) mod query;
 pub(crate) mod river;
 pub(crate) mod swim;

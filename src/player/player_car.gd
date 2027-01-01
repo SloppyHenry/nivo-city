@@ -143,6 +143,8 @@ func apply_plan(plan: Dictionary) -> void:
 ## Puts the car at a spot facing [yaw] (0 = +z).
 func place(pos: Vector2, yaw: float, near: float = INF) -> void:
 	physics.place(pos, yaw)
+	if water != null:
+		water.reset()
 	apply_pose(near)
 	_snap_camera()
 
@@ -204,11 +206,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## One driving step with given controls (also for tests).
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
-	if water != null and water.engine_dead():
-		throttle = 0.0
-		steer = 0.0
 	var before := physics.speed
 	physics.ground = VehicleBuild.ground(road, model, physics.position, physics.yaw, position.y)
+	if water != null and water.takes_over(delta, throttle):
+		return
 	physics.step(delta, throttle, steer, brake)
 	_driven = physics.native != null
 	if parts != null:

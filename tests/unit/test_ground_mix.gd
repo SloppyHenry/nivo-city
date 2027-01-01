@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 const SHADER := "res://src/world/terrain/terrain_shares.gdshaderinc"
 ## MD5 of `ground_shares` in the shader that `native/rust/src/ground_mix/shares.rs` follows.
 ## After a change: change the Rust side as well, then enter the new value here.
-const KNOWN := "bb563472fc74df4234267386ebc46349"
+const KNOWN := "b476775bbaf210e2e8f85c6050aee16b"
 
 
 func test_rust_follows_the_shader() -> void:
