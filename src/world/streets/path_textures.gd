@@ -11,10 +11,10 @@ const EARTH_LAYER := 16.0
 ## Tint: all patterns are equally bright and the moon is bluish. The litter beside the forest path
 ## looks like the forest floor of the terrain, the trodden earth on it is paler and shows the way.
 const FOREST_TONE := Vector3(0.72, 0.64, 0.54)
-const TRODDEN_TONE := Vector3(2.1, 1.75, 1.35)
-const GRAVEL_TONE := Vector3(1.65, 1.4, 1.1)
+const TRODDEN_TONE := Vector3(2.8, 2.3, 1.75)
+const GRAVEL_TONE := Vector3(1.9, 1.6, 1.25)
 ## Wheels press the earth of the gravel path down to this share of its brightness.
-const WHEEL_SHADE := 0.75
+const WHEEL_SHADE := 0.82
 ## Wheel tracks of the gravel path: distance from the middle and half width (m).
 const WHEELS_AT := 0.75
 const WHEELS_WIDE := 0.32

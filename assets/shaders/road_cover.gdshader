@@ -8,6 +8,8 @@ uniform sampler2DArray covers : source_color, filter_nearest_mipmap_anisotropic,
 uniform sampler2DArray cover_normals : filter_nearest_mipmap_anisotropic, repeat_disable;
 uniform vec3 gain = vec3(0.1);
 uniform float relief = 0.6;
+// Iron stands out from the asphalt around it.
+uniform float iron_light = 2.4;
 
 // Layers from here on are cracks and patches: asphalt, not iron.
 const float ASPHALT_FROM = 3.5;
@@ -44,7 +46,7 @@ void fragment() {
 	float iron = step(layer, ASPHALT_FROM);
 	float wet = clamp(weather.x, 0.0, 1.0);
 	SnowGround snowy = snow_ground(world_pos, world_normal);
-	vec3 color = cover.rgb * gain * (1.0 - snowy.contact * 0.45);
+	vec3 color = cover.rgb * gain * mix(1.0, iron_light, iron) * (1.0 - snowy.contact * 0.45);
 	ALBEDO = mix(color, snowy.color, snowy.amount);
 	ROUGHNESS = mix(mix(mix(0.8, 0.55, iron), mix(0.34, 0.24, iron), wet), 0.9, snowy.amount);
 	SPECULAR = 0.5;
