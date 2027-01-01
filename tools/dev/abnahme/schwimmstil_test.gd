@@ -70,6 +70,11 @@ func _swim(yaw: float) -> void:
 		a.get("body").call("apply", a.get("body").config)
 	a.get("camera").set("yaw", yaw)
 	_cam.make_current()
+	for k: int in 300:  # put into the water it starts at the bed
+		if int(a.get("swim").get("posture")) == 2:
+			break
+		await process_frame
+	await _frames(45)
 	var i := 0
 	for part: Array in PARTS:
 		for key: String in part[0]:

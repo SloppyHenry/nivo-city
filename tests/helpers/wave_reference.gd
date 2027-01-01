@@ -4,6 +4,8 @@ extends RefCounted
 ## drops push down with a Gauss bell, waves fade out towards the field edge.
 
 const EDGE_FADE := 0.06
+const THROWN := 0.8
+const SWALLOWED := 0.3
 
 var n := 32
 var h := PackedFloat32Array()
@@ -122,15 +124,18 @@ func _shifted(f: PackedFloat32Array, s: Vector2i) -> PackedFloat32Array:
 	return out
 
 
-## What dry neighbours of (x, y) take off the wind's waves (wave_step.gdshader, side()).
+## What dry neighbours of (x, y) take off the wind's waves (wave_step.gdshader, side()), and
+## what they swallow of the water's speed.
 func _stopped(x: int, y: int) -> float:
 	var sum := 0.0
+	var wall := 0.0
 	for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		var a := x + o.x
 		var b := y + o.y
 		if a >= 0 and b >= 0 and a < n and b < n and not _seen(a, b):
 			sum += float(wind.call(x, y)) - float(wind.call(a, b))
-	return sum
+			wall = SWALLOWED
+	return speed * sum * THROWN - wall * (h[y * n + x] - prev[y * n + x])
 
 
 ## Loss of one step at height [param v]: the damping, more where a wave grows too high.
@@ -165,9 +170,9 @@ func step(drops: Array[Vector4] = []) -> void:
 			var sum := (
 				_side(x + 1, y, c) + _side(x - 1, y, c) + _side(x, y + 1, c) + _side(x, y - 1, c)
 			)
-			if wind.is_valid():
-				sum += _stopped(x, y)
 			var v := 2.0 * c - prev[i] + speed * (sum - 4.0 * c) - smooth * bilap[i]
+			if wind.is_valid():
+				v += _stopped(x, y)
 			v *= loss(c)
 			for d: Vector4 in drops:
 				var off := (Vector2(x + 0.5, y + 0.5) - Vector2(d.x, d.y)) / absf(d.z)

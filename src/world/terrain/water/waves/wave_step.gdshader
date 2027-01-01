@@ -35,6 +35,11 @@ uniform vec4 chop_area = vec4(0.0, 0.0, 32.0, 0.0);
 uniform float chop_wind = -1.0;
 
 const float EDGE_FADE = 0.06;
+// Share of the wind's waves a wall throws back (the field's damping makes them a little
+// higher), and what a wall takes off the speed of the water beside it: nothing builds up
+// between two quays (same numbers in tests/helpers/wave_reference.gd).
+const float THROWN = 0.8;
+const float SWALLOWED = 0.3;
 
 // 1 inside a hull, soft over about one texel at its side.
 float hull_in(vec2 uv, float px) {
@@ -76,11 +81,12 @@ float wind_wave(vec2 uv) {
 		chop_speed(chop_area.z / texels));
 }
 
-float side(vec2 uv, vec2 back, float own, float wind_own) {
+float side(vec2 uv, vec2 back, float own, float wind_own, inout float wall) {
 	if (wet(uv)) {
 		return at(uv + back).r;
 	}
-	return chop_wind < 0.0 ? own : own + wind_own - wind_wave(uv);
+	wall = 1.0;
+	return chop_wind < 0.0 ? own : own + (wind_own - wind_wave(uv)) * THROWN;
 }
 
 // Change since the last step at uv; a dry neighbour mirrors `own`.
@@ -119,12 +125,16 @@ void fragment() {
 		vec4 s = at(src);
 		float h = s.r;
 		float wind_h = chop_wind < 0.0 ? 0.0 : wind_wave(UV);
-		float sum = side(UV + vec2(px.x, 0.0), back, h, wind_h)
-			+ side(UV - vec2(px.x, 0.0), back, h, wind_h)
-			+ side(UV + vec2(0.0, px.y), back, h, wind_h)
-			+ side(UV - vec2(0.0, px.y), back, h, wind_h);
+		float wall = 0.0;
+		float sum = side(UV + vec2(px.x, 0.0), back, h, wind_h, wall)
+			+ side(UV - vec2(px.x, 0.0), back, h, wind_h, wall)
+			+ side(UV + vec2(0.0, px.y), back, h, wind_h, wall)
+			+ side(UV - vec2(0.0, px.y), back, h, wind_h, wall);
 		float next = 2.0 * h - s.g + speed * (sum - 4.0 * h)
 			- ripple_smooth * bilap_q(UV, back, px);
+		if (chop_wind >= 0.0) {
+			next -= SWALLOWED * wall * (h - s.g);
+		}
 		next *= damping * (1.0 - break_at.z * smoothstep(break_at.x, break_at.y, abs(h)));
 		float foam = s.b * foam_fade;
 		for (int i = 0; i < 24; i++) {
