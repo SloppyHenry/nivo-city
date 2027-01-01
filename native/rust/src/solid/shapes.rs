@@ -57,7 +57,7 @@ pub fn slice(faces: &[[f32; 3]], lo: f32, hi: f32) -> (Vec<Piece>, f32) {
 }
 
 /// Part of polygon `poly` with `sign * y >= at`.
-fn clip(poly: &[[f32; 3]], at: f32, sign: f32) -> Vec<[f32; 3]> {
+pub(super) fn clip(poly: &[[f32; 3]], at: f32, sign: f32) -> Vec<[f32; 3]> {
     let mut out = Vec::with_capacity(poly.len() + 1);
     for i in 0..poly.len() {
         let (p, q) = (poly[i], poly[(i + 1) % poly.len()]);

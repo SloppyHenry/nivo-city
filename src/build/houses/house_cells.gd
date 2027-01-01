@@ -88,12 +88,16 @@ func kit_near(pos: Vector2, r: float) -> Array[GlbPlacement]:
 	return _near(_kit, pos, r, true)
 
 
-## The house (without islands) whose footprint contains [pos], otherwise null.
+## The house (without islands) at [pos], else one reaching over it (court, cables), or null.
 func house_at(pos: Vector2) -> GlbPlacement:
+	var over: GlbPlacement = null
 	for p: GlbPlacement in _near(_houses, pos, 40.0, false):
+		for part: PackedVector2Array in p.outlines():
+			if Geometry2D.is_point_in_polygon(pos, part):
+				return p
 		if p.footprint.size() >= 3 and Geometry2D.is_point_in_polygon(pos, p.footprint):
-			return p
-	return null
+			over = p
+	return over
 
 
 ## Every cell with houses.
@@ -116,12 +120,12 @@ func set_model(p: GlbPlacement, model: String) -> void:
 	_mark(p)
 
 
-## Footprints of all houses (islands too) around [pos] – the "taken" for snapping.
-func footprints_near(pos: Vector2, r: float) -> Array[PackedVector2Array]:
+## What all houses (islands too) around [pos] have on the ground – the "taken" for snapping.
+func footprints_near(pos: Vector2, r: float, but: Array = []) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for p: GlbPlacement in _near(_houses, pos, r, true):
-		if p.footprint.size() >= 3:
-			out.append(p.footprint)
+		if not but.has(p):
+			out.append_array(p.outlines())
 	return out
 
 

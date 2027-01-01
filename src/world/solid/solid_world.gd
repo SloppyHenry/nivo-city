@@ -44,8 +44,8 @@ func native() -> RefCounted:
 	return _grid
 
 
-## Buildings block with their footprint, street models with their outline ([SolidShapes]); car
-## parks have walls of their own ([ParkingDecks]).
+## Buildings block with what they have on the ground ([method GlbPlacement.outlines]), street
+## models with their outline ([SolidShapes]); car parks have walls of their own ([ParkingDecks]).
 func add_placed(placed: Array[GlbPlacement]) -> void:
 	var by_key: Dictionary[String, Array] = {}
 	for p: GlbPlacement in placed:
@@ -57,7 +57,8 @@ func add_placed(placed: Array[GlbPlacement]) -> void:
 				by_key[key] = [] as Array[Transform3D]
 			by_key[key].append(p.transform)
 		elif p.footprint.size() >= 3 and not SolidShapes.SOFT.has(p.group):
-			_grid.call(&"add_building", p.footprint)
+			for part: PackedVector2Array in p.outlines():
+				_grid.call(&"add_building", part)
 	for key: String in by_key:
 		add_models(key, by_key[key] as Array[Transform3D])
 

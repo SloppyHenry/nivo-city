@@ -3,6 +3,7 @@
 use godot::prelude::*;
 
 use super::grid::{Bump, CAR_HALF, Figure, Solid, Solids, V2};
+use super::ground_plan::ground_plan;
 use super::shapes::{Piece, slice};
 
 fn v2(v: Vector2) -> V2 {
@@ -214,5 +215,15 @@ impl SolidShapeNative {
             out.extend([p.at[0], p.at[1], p.half[0], p.half[1]]);
         }
         PackedFloat32Array::from(out)
+    }
+
+    /// Ground plan of the triangles `faces` between `lo` and `hi`: simple polygons (x, z).
+    #[func]
+    fn ground_plan(faces: PackedVector3Array, lo: f32, hi: f32) -> Array<PackedVector2Array> {
+        let pts: Vec<[f32; 3]> = faces.as_slice().iter().map(|p| [p.x, p.y, p.z]).collect();
+        ground_plan(&pts, lo, hi)
+            .iter()
+            .map(|part| part.iter().map(|p| Vector2::new(p[0], p[1])).collect())
+            .collect()
     }
 }
