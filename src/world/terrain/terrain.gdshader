@@ -3,11 +3,14 @@ render_mode unshaded, cull_disabled;
 // Terrain (look: terrain_core.gdshaderinc).
 
 #include "res://src/world/terrain/terrain_core.gdshaderinc"
+#include "res://assets/shaders/street_light.gdshaderinc"
 
 void fragment() {
 	if (in_portal(wpos)) {
 		discard;
 	}
 	Ground g = terrain_ground(COLOR, length(VERTEX), CAMERA_VISIBLE_LAYERS);
-	ALBEDO = terrain_night(g, normalize(CAMERA_POSITION_WORLD - wpos));
+	vec3 eye = normalize(CAMERA_POSITION_WORLD - wpos);
+	ALBEDO = terrain_night(g, eye);
+	ALBEDO += g.albedo * street_light(wpos, g.normal, eye, 1.0, 0.0).spread * SL_GROUND * 0.5;
 }

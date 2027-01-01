@@ -164,11 +164,12 @@ func _start_fine() -> void:
 	_t_fine = Time.get_ticks_usec()
 	var snap := _snapshot
 	var plan := fine_plan
+	var wet := TerrainGround.city_water(snap)
 	_conformed = snap
 	_prep = WorkerThreadPool.add_task(
 		func() -> void:
 			_conformed = ConformedHeight.create(plan, snap) if plan != null else snap
-			_near = TerrainGround.near_image(snap, plan),
+			_near = TerrainGround.near_image(snap, plan, wet),
 		false,
 		"Gelaende-Boeschung"
 	)

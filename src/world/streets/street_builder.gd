@@ -75,6 +75,7 @@ func build() -> void:
 	rng.seed = SEED
 	var slabs := RoadTextures.wet_slabs()
 	_add("Asphalt", surf["asphalt"], RoadTextures.wet_asphalt(rng))
+	_add(StreetCovers.LABEL, StreetCovers.build(graph), StreetCovers.material())
 	_add("Gehweg", surf["sidewalk"], slabs)
 	_add("Kantstein", surf["curb"], RoadTextures.wet_curb())
 	_add("MarkierungWeiss", surf["white"], _flat(NeonPalette.MARKING_WHITE))
@@ -130,6 +131,7 @@ func _flat(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = RoadTextures.ROUGHNESS
+	StreetLight.put_on(mat, color)
 	SnowLayer.put_on(mat)
 	return mat
 
@@ -180,13 +182,11 @@ func _add_stairs(plan: StreetPlanData) -> void:
 
 ## Gravel and soil patterns ([PathTextures]); park path single-colored.
 func _path_material(cls: int, color: Color) -> Material:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEED + cls
 	match cls:
 		StreetGraph.Class.GRAVEL:
-			return PathTextures.material(PathTextures.gravel(rng))
+			return PathTextures.gravel()
 		StreetGraph.Class.FOREST:
-			return PathTextures.material(PathTextures.forest(rng))
+			return PathTextures.forest()
 	return _flat(color)
 
 

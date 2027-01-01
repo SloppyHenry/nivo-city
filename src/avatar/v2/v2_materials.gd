@@ -124,6 +124,8 @@ static func _mat(col: Color, roughness: float, emission: float) -> StandardMater
 		m.emission_enabled = true
 		m.emission = col
 		m.emission_energy_multiplier = emission
+	else:
+		StreetLight.put_on(m, col, StreetLight.BODY)
 	_cache[key] = m
 	return m
 

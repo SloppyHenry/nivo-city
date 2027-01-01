@@ -17,6 +17,8 @@ pub enum Kind {
     Wall = 4,
     /// Room for the sign above the door of a shop.
     Door = 5,
+    /// Pane of a shop, see `panes`.
+    Pane = 6,
 }
 
 /// Number of floats per spot in the flat list.
@@ -46,6 +48,7 @@ impl Spot {
             Kind::Band,
             Kind::Wall,
             Kind::Door,
+            Kind::Pane,
         ];
         Some(Self {
             kind: *kind.get(*row.first()? as usize)?,

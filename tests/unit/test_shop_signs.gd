@@ -21,7 +21,7 @@ func _house(key: String, x: float, shop: Dictionary = {}) -> GlbPlacement:
 
 
 func _signs() -> ShopSigns:
-	var signs := ShopSigns.create(CityNeon._sign_material(), ShaderMaterial.new())
+	var signs := ShopSigns.create(NeonMotifs.material(), ShaderMaterial.new())
 	_nodes.append(signs)
 	return signs
 

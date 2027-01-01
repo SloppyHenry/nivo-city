@@ -23,6 +23,7 @@ static func build_all(
 	var marks := StreetMarkings.build(graph, plan)
 	var plazas := StreetPlazas.build(graph, plan)
 	_put(out, "Asphalt", meshes.asphalt)
+	_put(out, StreetCovers.LABEL, StreetCovers.build(graph))
 	_put(out, "Gehweg", meshes.sidewalk)
 	_put(out, "Kantstein", meshes.curb)
 	_put(out, "MarkierungWeiss", marks.white)
