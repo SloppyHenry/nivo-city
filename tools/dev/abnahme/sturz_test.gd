@@ -45,6 +45,12 @@ func _run() -> void:
 	_view.get_node("Scene3D").add_child(_cam)
 	build.call("enter_play")
 	await _frames(200)
+	# The water of the city gives way to the sea of the map only with the fine terrain.
+	var cut: GDScript = load("res://src/world/environment/ground_cut.gd")
+	for i: int in 6000:
+		if not (cut.get("current") as Dictionary).is_empty():
+			break
+		await process_frame
 	_modes = root.find_child("PlayerModeSwitch", true, false)
 	var kai: PackedStringArray = str(_args.get("kai", "0,0,0")).split(",")
 	_edge = Vector2(float(kai[0]), float(kai[1]))
@@ -82,7 +88,7 @@ func _follow(at: Vector3) -> void:
 
 
 func _car(film: String, play: bool) -> void:
-	var start := _ahead(-16.0)
+	var start := _ahead(-8.0)
 	var beside := start + Vector2(cos(_yaw), -sin(_yaw)) * 2.0
 	_modes.call("put", beside, _yaw, 1)
 	await _frames(20)
@@ -94,7 +100,10 @@ func _car(film: String, play: bool) -> void:
 	drive.set("driving_own", false)
 	drive.call("park_own", Color(0.1, 0.5, 0.5), start, _yaw)
 	await _frames(10)
-	_modes.call("_enter", 2)
+	print("STURZ %s eigenes=%s" % [film, drive.get("own").position])
+	_modes.call("_remove_avatar")
+	drive.call("resume_own")
+	_modes.call("_set_mode", 1, 2)
 	await _frames(20)
 	var car: Node3D = drive.get("car")
 	if car == null:

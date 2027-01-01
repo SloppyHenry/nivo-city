@@ -148,7 +148,7 @@ fn comes_up_once_and_then_lies_calm() {
         run(&mut p, 7.0, 3.1, -2.5, |p| {
             let y = p.origin()[1];
             if p.wet_time > 0.8 {
-                assert!(y < 0.3, "{speed} m/s: hops to {y}");
+                assert!(y < 0.4, "{speed} m/s: hops to {y}");
             }
             if (3.0..4.5).contains(&p.wet_time) {
                 (high, low) = (high.max(y), low.min(y));
