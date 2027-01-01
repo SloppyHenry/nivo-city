@@ -22,6 +22,7 @@ const BALK_LEAN: float = -0.18
 ## A petted pet wiggles for this long (s).
 const HAPPY_TIME: float = 1.6
 
+var _feet := FootSnap.new()
 var kind: String = ""
 var body: MeshInstance3D
 var front_legs: Node3D
@@ -83,7 +84,7 @@ func show_at(p: Vector2, ground_y: float, p_action: int, delta: float) -> void:
 	pos = p
 	action = p_action
 	var moved := before.distance_to(pos)
-	position = Vector3(pos.x, ground_y, pos.y)
+	position = Vector3(pos.x, _feet.height(pos.x, pos.y, ground_y), pos.y)
 	if moved > MOVING_MIN and moved < 5.0:
 		_yaw_target = atan2(pos.x - before.x, pos.y - before.y)
 	rotation.y = lerp_angle(rotation.y, _yaw_target, minf(1.0, TURN_SPEED * delta))

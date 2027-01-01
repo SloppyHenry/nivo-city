@@ -24,6 +24,9 @@ static func record(key: String) -> Dictionary:
 		has_lettering(key)
 	)
 	out.merge(places(key))
+	var steps := DoorSteps.record(key)
+	if not steps.is_empty():
+		out[DoorSteps.META] = steps
 	return out
 
 
