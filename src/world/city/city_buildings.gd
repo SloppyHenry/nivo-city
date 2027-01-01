@@ -282,7 +282,7 @@ func _instance(key: String, center: Vector3, fern_ab := -1.0) -> Node3D:
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var gi := node as GeometryInstance3D
 		var n := String(gi.name)
-		if n.ends_with(INNEN) or n.ends_with(FERN) or n.ends_with(BuildingAssets.MITTE):
+		if n.ends_with(INNEN) or StageNodes.is_stage(gi, root):
 			gi.queue_free()
 		else:
 			IslandGlow.soften(gi)
