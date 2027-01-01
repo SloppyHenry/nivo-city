@@ -81,11 +81,15 @@ static func hang(
 	for l: Dictionary in lights:
 		node._lights.append(l["pos"])
 	node._own_lights = node._lights.size()
+	var there: Dictionary[String, bool] = {}  # a full house has hundreds of cells, few kinds
 	for g: Dictionary in groups:
-		if InteriorPiece.exists(str(g["teil"])):
+		var part := str(g["teil"])
+		if not there.has(part):
+			there[part] = InteriorPiece.exists(part)
+		if there[part]:
 			node._waiting.append(g)
 		else:
-			_tell(str(g["teil"]))
+			_tell(part)
 	parent.add_child(node)
 	return node
 
