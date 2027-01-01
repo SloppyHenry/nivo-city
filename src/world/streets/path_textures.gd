@@ -57,4 +57,6 @@ static func _material(half: float) -> ShaderMaterial:
 	mat.set_shader_parameter(&"half_width", half)
 	mat.set_shader_parameter(&"loose", EARTH_LAYER)
 	mat.set_shader_parameter(&"trodden", EARTH_LAYER)
+	mat.set_shader_parameter(&"sheen", NeonPalette.MOON)
+	TerrainGround.follow(mat)
 	return mat

@@ -12,8 +12,8 @@ uniform sampler2DArray ground_patterns : source_color, filter_nearest_mipmap_ani
 uniform sampler2DArray ground_normals : filter_nearest_mipmap_anisotropic, repeat_enable;
 // Soft noise: red = value, green and blue = its slope along x and z (0.5 = level).
 uniform sampler2D ground_noise : hint_default_black, filter_linear_mipmap, repeat_enable;
-// 0 = mean colors only, 1 = one pattern without relief, 2 = everything.
-uniform int detail = 2;
+// 0 = mean colors only, 1 = one pattern without relief, 2 = all of them, 3 = with mud and forest floor.
+uniform int detail = 3;
 // Mean color (linear) and brightness of the kinds meadow, earth, gravel, sand, rock, mud, forest floor.
 uniform vec3 ground_mean[7];
 uniform vec3 ground_tint[7];
@@ -207,7 +207,7 @@ ivec3 strongest(vec4 w) {
 // Sand right at the water is mud, earth in the forest is forest floor. They turn in single
 // blocks, not along a line; only the look, so the grass rule (ground_shares) does not know it.
 int local_kind(int kind, float broad, float spot) {
-	if ((kind != SAND && kind != EARTH) || ground_rect.z <= 0.0) {
+	if (detail < 3 || (kind != SAND && kind != EARTH) || ground_rect.z <= 0.0) {
 		return kind;
 	}
 	float grain = block_grain(wpos.xz);

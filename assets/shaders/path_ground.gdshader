@@ -20,12 +20,19 @@ uniform float half_width = 0.0;
 uniform float track_at = 0.0;
 uniform float track_wide = 0.4;
 
+// As in terrain_core.gdshaderinc; relief from 3 on.
+uniform int detail = 3;
+// Color of the sky on puddles at a flat angle.
+uniform vec3 sheen : source_color = vec3(0.9, 0.9, 1.0);
+
 const float TILE = 4.0;
 const float BLOCKS = 32.0;
 // Beyond this distance (m) neither relief nor single blocks at the rim.
 const float NEAR = 40.0;
-// The rim reaches this far into the path (m).
+// The rim reaches this far into the path (m) and ends in clods of this size. From where a clod
+// is smaller than a few pixels (far, at a flat angle) the rim is a smooth line.
 const float RIM_IN = 0.65;
+const float CLOD = 0.0625;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -42,10 +49,12 @@ void fragment() {
 	float fine = texture(noise_tex, at.yx / 8.0).r;
 	float grain = ws_hash(floor(at * BLOCKS));
 	float close = 1.0 - smoothstep(NEAR * 0.5, NEAR, length(VERTEX));
+	vec2 pixel = fwidth(at);
 	// First of all, and without the patterns: the depth pass runs the shader up to here as well.
 	if (half_width > 0.0 && off > half_width - RIM_IN) {
 		float rim = half_width + 0.1 + (fine - 0.5) * 0.7 + (broad - 0.5) * 0.3 - off;
-		if (rim + (grain - 0.5) * 0.4 * close < 0.0) {
+		float clods = 1.0 - smoothstep(0.2, 0.6, max(pixel.x, pixel.y) / CLOD);
+		if (rim + (ws_hash(floor(at / CLOD)) - 0.5) * 0.3 * clods < 0.0) {
 			discard;
 		}
 	}
@@ -79,12 +88,12 @@ void fragment() {
 	float hollow = fine * 0.55 + broad * 0.45 + track * 0.14 - ground.a * 0.08;
 	float puddle = smoothstep(0.5, 0.54, hollow) * smoothstep(0.4, 0.9, wet);
 	puddle *= step(0.6, world_normal.y);
-	if (close > 0.0) {
+	if (close > 0.0 && detail >= 3) {
 		vec2 slope = textureGrad(ground_normals, vec3(at / TILE, layer), at_x, at_y).rg * 2.0 - 1.0;
 		slope *= close * (1.0 - puddle) * (1.0 - track * 0.4);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(slope.x, 0.0, -slope.y, 0.0)).xyz);
 	}
-	color *= mix(1.0, 0.62, wet) * mix(1.0, 0.5, puddle);
+	color *= mix(1.0, 0.75, wet) * mix(1.0, 0.55, puddle);
 	SnowGround snowy = snow_ground(world_pos, world_normal);
 	float snow = snowy.amount;
 	puddle *= 1.0 - snow;
@@ -94,4 +103,6 @@ void fragment() {
 	}
 	ROUGHNESS = mix(mix(mix(0.95, 0.6, wet), 0.1, puddle), 0.9, snow);
 	SPECULAR = mix(0.3, 0.5, puddle);
+	float flat_view = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	EMISSION = sheen * puddle * flat_view * 0.07;
 }

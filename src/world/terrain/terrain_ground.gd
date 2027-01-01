@@ -182,10 +182,17 @@ static func _show_map(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter(&"ground_rect", _map["rect"])
 
 
+## Detail of the shaders by light quality: 1 low, 2 medium, 3 from high on; 0 = mean colors.
 static func _show_detail(mat: ShaderMaterial) -> void:
-	var weak: bool = Settings.data.graphics.light_quality == SettingsOptions.Quality.LOW
-	var level := 0 if mat.get_meta(&"plain", false) else (1 if weak else 2)
-	mat.set_shader_parameter(&"detail", level)
+	var quality: int = Settings.data.graphics.light_quality
+	var level := clampi(quality - SettingsOptions.Quality.LOW + 1, 1, 3)
+	mat.set_shader_parameter(&"detail", 0 if mat.get_meta(&"plain", false) else level)
+
+
+## Sets and keeps "detail" of [param mat] (paths), which uses the same patterns.
+static func follow(mat: ShaderMaterial) -> void:
+	_mats.append(weakref(mat))
+	_show_detail(mat)
 
 
 ## Puddle noise with its slope in green (x) and blue (y), so the shader gets both in one read.
