@@ -28,6 +28,7 @@ static func forest() -> ShaderMaterial:
 	mat.set_shader_parameter(&"loose_tone", FOREST_TONE)
 	mat.set_shader_parameter(&"trodden_tone", TRODDEN_TONE)
 	mat.set_shader_parameter(&"track_wide", FEET_WIDE)
+	mat.set_shader_parameter(&"track_water", 0.0)
 	return mat
 
 

@@ -19,6 +19,8 @@ uniform float half_width = 0.0;
 // Distance of the tracks from the middle, and their half width (m).
 uniform float track_at = 0.0;
 uniform float track_wide = 0.4;
+// How much more water stands in the tracks than beside them.
+uniform float track_water = 0.14;
 
 // As in terrain_core.gdshaderinc; relief from 3 on.
 uniform int detail = 3;
@@ -53,7 +55,7 @@ void fragment() {
 	// First of all, and without the patterns: the depth pass runs the shader up to here as well.
 	if (half_width > 0.0 && off > half_width - RIM_IN) {
 		float rim = half_width + 0.1 + (fine - 0.5) * 0.7 + (broad - 0.5) * 0.3 - off;
-		float clods = 1.0 - smoothstep(0.2, 0.6, max(pixel.x, pixel.y) / CLOD);
+		float clods = 1.0 - smoothstep(0.12, 0.35, max(pixel.x, pixel.y) / CLOD);
 		if (rim + (ws_hash(floor(at / CLOD)) - 0.5) * 0.3 * clods < 0.0) {
 			discard;
 		}
@@ -85,7 +87,7 @@ void fragment() {
 	color *= mix(0.82, 1.18, broad) * (1.0 - track * 0.16);
 	// In dry weather the city stays at WeatherView.MIN_WET for its shining asphalt; earth is dry.
 	float wet = smoothstep(0.86, 1.0, weather.x);
-	float hollow = fine * 0.55 + broad * 0.45 + track * 0.14 - ground.a * 0.08;
+	float hollow = fine * 0.55 + broad * 0.45 + track * track_water - ground.a * 0.08;
 	float puddle = smoothstep(0.5, 0.54, hollow) * smoothstep(0.4, 0.9, wet);
 	puddle *= step(0.6, world_normal.y);
 	if (close > 0.0 && detail >= 3) {
