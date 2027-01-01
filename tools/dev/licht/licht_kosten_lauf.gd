@@ -38,7 +38,7 @@ func _compare(view: Array, label: String) -> void:
 			StreetLight.use(look != "0_aus", get_tree())
 			if look == "7_ohne_auflage":
 				StreetLight.enabled = false
-				StreetLight._hang()
+				StreetLight.hang()
 			await _wait(2.0)
 			sum[look] = sum.get(look, 0.0) + await _picture(view, label + " " + look) / TURNS
 			_restore(LOOKS[look], old)
