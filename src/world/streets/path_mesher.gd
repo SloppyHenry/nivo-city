@@ -20,7 +20,7 @@ const MUSHROOM_STEP := 5.0
 ## Edge length of a glowing stone / glowing mushroom in m.
 const DOT := 0.25
 ## Forest and gravel paths are drawn this much wider on both sides (m): the shader leaves an
-## uneven rim (path_ground.gdshader).
+## uneven rim (path_ground.gdshader) or draws them without it (path_plain.gdshader).
 const RIM := 0.5
 
 
@@ -36,7 +36,8 @@ static func build(plan: StreetPlanData) -> Dictionary:
 	return out
 
 
-## The path itself; forest and gravel with the distance from the middle in UV.x.
+## The path itself; forest and gravel with the distance from the middle in UV.x and
+## its direction (angle in the xz plane, the same turn for a whole quad) in UV.y.
 static func _band(surf: StreetMesher.Surface, road: StreetPlanData.Poly, half: float) -> void:
 	if road.cls == StreetGraph.Class.FOOTPATH:
 		StreetMesher.ribbon(surf, road.points, -half, half, LIFT)
@@ -45,8 +46,14 @@ static func _band(surf: StreetMesher.Surface, road: StreetPlanData.Poly, half: f
 	var wide := half + RIM
 	StreetMesher.ribbon(surf, road.points, -wide, wide, LIFT)
 	for i: int in range(first, surf.verts.size(), 4):  # quads: low, high, high, low side
+		var low := _angle(surf.verts[i], surf.verts[i + 1])
+		var high := low + angle_difference(low, _angle(surf.verts[i + 3], surf.verts[i + 2]))
 		for k: int in 4:
-			surf.uvs[i + k] = Vector2(wide if k == 1 or k == 2 else -wide, 0.0)
+			surf.uvs[i + k] = Vector2(wide if k == 1 or k == 2 else -wide, low if k < 2 else high)
+
+
+static func _angle(from: Vector3, to: Vector3) -> float:
+	return atan2(to.z - from.z, to.x - from.x)
 
 
 ## The paths of [param plan] as drawn: below the streets they run into ([PathCrossings]).
