@@ -57,13 +57,14 @@ func _run() -> void:
 	_yaw = deg_to_rad(float(kai[2]))
 	if _args.has("stelle"):
 		await _spot()
+	if _args.has("figur"):
+		await _figure("figur_platsch", false)
+		await _figure("figur_kopfsprung", true)
+	# Last: right after the start the game still parks the own car itself.
 	if _args.has("auto"):
 		await _car("auto_seite", false)
 	if _args.has("spiel"):
 		await _car("auto_spiel", true)
-	if _args.has("figur"):
-		await _figure("figur_platsch", false)
-		await _figure("figur_kopfsprung", true)
 	print("STURZ FERTIG")
 	quit()
 
