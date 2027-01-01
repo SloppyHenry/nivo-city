@@ -24,7 +24,7 @@ const CLIP_ALIASES: Dictionary = {
 	"tragen": "Walk_Carry",
 	"fegen": "Walk",
 	"haende_hoch": "Victory",
-	"schwimmen": "Swim_Crawl",
+	"schwimmen": "Swim_Breast",
 }
 
 static var _anim_cache: Dictionary = {}

@@ -69,6 +69,7 @@ func mount(skeleton: Skeleton3D, motion: AvatarMotion, cfg: AvatarConfig) -> voi
 	_clear()
 	_motion = motion
 	motion.water_tool = tool_of(cfg)
+	motion.water_fins = cfg.accessories.has(FINS)
 	if skeleton == null:
 		return
 	var worn := cfg.accessories

@@ -20,14 +20,18 @@ static func available() -> bool:
 ## without the library or graph.
 ## [param plan]: the map's street plan; its streets outside the graph (residential streets,
 ## paths) appear on the map, not in routing.
+## [param objects]: what somebody placed on the map ([method map_objects]).
 static func of(
-	graph: StreetGraph, buildings: Array[GlbPlacement] = [], plan: StreetPlanData = null
+	graph: StreetGraph,
+	buildings: Array[GlbPlacement] = [],
+	plan: StreetPlanData = null,
+	objects: Array = []
 ) -> MobilNet:
 	if graph == null or not available():
 		return null
 	var out := MobilNet.new()
 	out._native = ClassDB.instantiate(NATIVE)
-	out._native.call(&"set_net", export(graph, buildings, plan))
+	out._native.call(&"set_net", export(graph, buildings, plan, objects))
 	var data: Variant = JSON.parse_string(str(out._native.call(&"stations")))
 	out._stations = data if data is Array else []
 	var stands: Variant = JSON.parse_string(str(out._native.call(&"taxi_stands")))
@@ -42,7 +46,10 @@ static func known_height(key: String) -> bool:
 
 ## `{knoten, kanten, wege, gebaeude}` as `MobilNative.set_net` reads it.
 static func export(
-	graph: StreetGraph, buildings: Array[GlbPlacement] = [], plan: StreetPlanData = null
+	graph: StreetGraph,
+	buildings: Array[GlbPlacement] = [],
+	plan: StreetPlanData = null,
+	objects: Array = []
 ) -> String:
 	var nodes: Array = []
 	for p: Vector3 in graph.nodes:
@@ -90,10 +97,37 @@ static func export(
 		paths.append({"klasse": road.cls, "punkte": points})
 	var out := {"knoten": nodes, "kanten": edges, "wege": paths, "gebaeude": houses}
 	out["haltepunkte"] = graph.stops
+	out["ladesaeulen"] = _posts(buildings, objects)
 	return JSON.stringify(out)
 
 
-## [{id, name, x, z, yaw}].
+## The single objects of the active map ({key, x, z, rot}).
+static func map_objects() -> Array:
+	var green: Variant = MapSource.greenery(MapSource.LEGACY_PLAN)
+	return (green as Dictionary)["objects"] if green is Dictionary else []
+
+
+## Charging posts and charging parks [{modell, x, z, yaw}] among houses and objects of the map.
+static func _posts(buildings: Array[GlbPlacement], objects: Array) -> Array:
+	var out: Array = []
+	for b: GlbPlacement in buildings:
+		var key := "%s/%s" % [b.group, b.model]
+		if _has_posts(key):
+			var at := b.transform.origin
+			var yaw := b.transform.basis.get_euler().y
+			out.append({"modell": key, "x": at.x, "z": at.z, "yaw": yaw})
+	for o: Dictionary in objects:
+		if _has_posts(str(o["key"])):
+			var yaw := deg_to_rad(float(o.get("rot", 0.0)))
+			out.append({"modell": o["key"], "x": float(o["x"]), "z": float(o["z"]), "yaw": yaw})
+	return out
+
+
+static func _has_posts(key: String) -> bool:
+	return available() and bool(ClassDB.class_call_static(NATIVE, &"has_posts", key))
+
+
+## [{id, name, x, z, yaw, gesetzt}].
 func stations() -> Array:
 	return _stations
 

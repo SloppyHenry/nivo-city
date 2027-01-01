@@ -34,6 +34,17 @@ func start(allowed: bool) -> bool:
 	return true
 
 
+## Upward speed now (m/s).
+func velocity() -> float:
+	return _velocity
+
+
+## Ends the jump in the air: something else moves the figure now ([FigureFall]).
+func stop() -> void:
+	height = 0.0
+	_velocity = 0.0
+
+
 ## Advances by [param delta]; returns true in the step the figure lands.
 func step(delta: float) -> bool:
 	_rest = maxf(0.0, _rest - delta)

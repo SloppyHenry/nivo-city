@@ -48,6 +48,15 @@ func test_inside_view_sits_behind_wheel() -> void:
 	car.free()
 
 
+## Open cars have a low windscreen: the eye moves up to it and stays below its frame.
+func test_eye_looks_through_a_low_windscreen() -> void:
+	for typ: StringName in [&"car_convertible", &"car_roadster"]:
+		var car := _car(typ)
+		var behind := car.model.lenkrad_m.z - car.eye_local().z
+		assert_true(behind > 0.05 and behind < 0.2, "%s: %.2f m behind the wheel" % [typ, behind])
+		car.free()
+
+
 ## Lights on the boot lid open with it; those of the body stay.
 func test_lights_on_the_boot_lid_move_with_it() -> void:
 	for typ: StringName in [&"car_jdm_coupe", &"emg_police_patrol", &"util_pickup_truck"]:

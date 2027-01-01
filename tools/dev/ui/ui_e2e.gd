@@ -129,13 +129,17 @@ func _bm() -> Node:
 	return current_scene.get_node("BuildMode")
 
 
-func _car_pos() -> Vector2:
-	var drive: Node = current_scene.get_node("DriveController")
-	var car: Node3D = drive.get("car")
-	return Vector2(car.position.x, car.position.z) if car != null else Vector2(1e9, 1e9)
+func _player_pos() -> Vector2:
+	return current_scene.get_node("PlayerModeSwitch").call(&"spot")
 
 
-func _drive_a_bit() -> void:
+## Clicks the card of [param slot] in the open list of saves.
+func _pick_slot(slot: String) -> void:
+	var list: Node = root.find_child("SaveList", true, false).get("list")
+	await _click_node(list.get_child(SaveGame.slots().find(slot)) as Control)
+
+
+func _walk_a_bit() -> void:
 	var e := InputEventKey.new()
 	e.physical_keycode = KEY_W
 	e.keycode = KEY_W
@@ -176,28 +180,33 @@ func _menue() -> void:
 	if not ok:
 		return
 	_check("Spielwelt hat Gelände", _bm().get("terrain").get("field") != null)
-	_check("Modus Auto", str(current_scene.get_node("PlayerModeSwitch").get("mode")) == "2")
-	await _drive_a_bit()
-	var saved := _car_pos()
+	# A new player starts on foot in the own apartment.
+	_check("zu Fuß", str(current_scene.get_node("PlayerModeSwitch").get("mode")) == "1")
+	# Loaded here like the loading screen in _wait_world.
+	await (load("res://tools/dev/messung/map_pick.gd") as GDScript).call(&"go_out", self)
+	var door := _player_pos()
+	await _walk_a_bit()
+	var saved := _player_pos()
+	_check("gegangen", saved.distance_to(door) > 1.0, "%s %s" % [door, saved])
 	await _key(KEY_ESCAPE)
 	_check("Pause offen", _bm().get("game").call("is_paused"))
 	await _shot("pause")
-	await _key(KEY_DOWN, 3)
-	await _key(KEY_ENTER)
-	_check("Speichern-Liste", root.find_child("SaveList", true, false) != null)
-	await _key(KEY_DOWN, 2)
+	await _click_node(_button("Speichern …"))
+	var list := root.find_child("SaveList", true, false)
+	_check("Speichern-Liste", list != null and bool(list.get("saving")))
 	await _shot("speichern")
-	await _key(KEY_ENTER)
+	await _pick_slot("platz1")
 	var data := SaveGame.read("platz1")
 	_check("Platz 1 gespeichert", not data.is_empty())
+	if data.is_empty():
+		return
 	_check(
 		"Position gespeichert",
 		Vector2(data["spieler"]["x"], data["spieler"]["z"]).distance_to(saved) < 2.0,
 		str(data.get("spieler"))
 	)
 	await _key(KEY_ESCAPE)
-	await _key(KEY_DOWN, 5)
-	await _key(KEY_ENTER)
+	await _click_node(_button("Hauptmenü"))
 	for i: int in 900:
 		await process_frame
 		if (
@@ -211,13 +220,14 @@ func _menue() -> void:
 	await _click_node(_button("Spiel laden"))
 	await _shot("spielstaende")
 	_check("Autosave vorhanden", not SaveGame.read("auto").is_empty())
-	await _key(KEY_DOWN)
-	await _key(KEY_ENTER)
+	await _pick_slot("platz1")
 	ok = await _wait_world(true)
 	_check("geladen: Spielmodus", ok)
 	if ok:
 		_check(
-			"geladen: Position", _car_pos().distance_to(saved) < 4.0, "%s %s" % [_car_pos(), saved]
+			"geladen: Position",
+			_player_pos().distance_to(saved) < 4.0,
+			"%s %s" % [_player_pos(), saved]
 		)
 		var t0 := float(_server()["uhr"]["sekunden"])
 		_check("geladen: Spielzeit übernommen", t0 >= float(data["uhr"]["sekunden"]) - 0.5)

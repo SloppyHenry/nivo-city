@@ -25,6 +25,7 @@ const MOUNTED := 0.05
 const DARK := 0.12
 
 static var _material: ShaderMaterial
+static var _known: Dictionary[String, bool] = {}
 static var _dead: ShaderMaterial
 static var _dark: Dictionary[Material, Material] = {}
 
@@ -51,8 +52,11 @@ static func path(piece: String) -> String:
 	return DIR + piece + ".res"
 
 
+## Asked once per piece: a full house names the same few hundreds of times.
 static func exists(piece: String) -> bool:
-	return ResourceLoader.exists(path(piece))
+	if not _known.has(piece):
+		_known[piece] = ResourceLoader.exists(path(piece))
+	return _known[piece]
 
 
 ## The material of all merged stages (main thread only).

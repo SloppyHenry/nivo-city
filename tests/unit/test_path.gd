@@ -36,6 +36,7 @@ func test_gravel_width_and_stones() -> void:
 	assert_almost_eq(zs.max(), 1.75 + PathMesher.RIM, 1e-4)
 	for i: int in surf.verts.size():
 		assert_almost_eq(surf.uvs[i].x, surf.verts[i].z, 1e-4, "UV.x = Abstand zur Wegmitte")
+		assert_almost_eq(sin(surf.uvs[i].y), 1.0, 1e-4, "UV.y = Richtung dieses Abstands")
 	var glow: StreetMesher.Surface = out[StreetGraph.Class.GRAVEL]["glow"]
 	assert_eq(glow.tris, 10 * 2 * 2, "10 Takte, beide Seiten, je 2 Dreiecke")
 
@@ -91,6 +92,20 @@ func test_paths_know_their_width_and_a_yard_has_no_rim() -> void:
 	half = StreetGraph.road_half(StreetGraph.Class.GRAVEL)
 	assert_eq(PathTextures.gravel().get_shader_parameter(&"half_width"), half)
 	assert_eq(PathTextures.yard().get_shader_parameter(&"half_width"), 0.0)
+
+
+func test_paths_are_simple_below_high_light_quality() -> void:
+	var g := Settings.data.graphics
+	var was := g.light_quality
+	var mat := PathTextures.gravel()
+	g.light_quality = SettingsOptions.Quality.MEDIUM
+	TerrainGround.refresh()
+	assert_eq(mat.shader, PathTextures.PLAIN)
+	g.light_quality = SettingsOptions.Quality.HIGH
+	TerrainGround.refresh()
+	assert_eq(mat.shader, PathTextures.SHADER)
+	g.light_quality = was
+	TerrainGround.refresh()
 
 
 # --- street_covers -------------------------------------------------

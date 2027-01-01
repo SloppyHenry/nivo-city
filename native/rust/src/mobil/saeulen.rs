@@ -23,6 +23,8 @@ pub struct Saeule {
     pub z: f64,
     /// Facing towards the road, radians around y (Godot: 0 looks along −z).
     pub yaw: f64,
+    /// Stands in the map already ([`super::saeulen_gesetzt`]): nothing to put up for it.
+    pub gesetzt: bool,
 }
 
 const NAMEN: [&str; 16] = [
@@ -104,6 +106,7 @@ pub fn saeulen(netz: &Netz) -> Vec<Saeule> {
                 x: (ort.0 * 10.0).round() / 10.0,
                 z: (ort.1 * 10.0).round() / 10.0,
                 yaw: (-(strasse.0 - ort.0)).atan2(-(strasse.1 - ort.1)),
+                gesetzt: false,
             }
         })
         .collect()

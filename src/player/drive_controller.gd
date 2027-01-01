@@ -8,6 +8,8 @@ signal driving_changed(active: bool)
 
 ## Half the edge length of the world map; the car may leave the grid.
 const MAP_HALF: float = 5000.0
+## A car left in the water may drift this far from the spot the server knows (m).
+const AFLOAT := 40.0
 
 ## The player car while driving.
 var car: PlayerCar = null
@@ -100,6 +102,9 @@ func standing_boxes(at: Vector2) -> Array[Vector3]:
 ## Where the player stands after getting out of the car left at [param at] facing
 ## [param yaw]: beside the door if there is room, never in a wall or another car.
 func exit_spot(at: Vector2, yaw: float) -> Vector2:
+	for other: PlayerCar in [own, parked]:
+		if other != null and other.water.engine_dead() and other.physics.position == at:
+			return other.water.way_out()
 	var usual := at + Vector2(cos(yaw), -sin(yaw)) * PlayerModeSwitch.EXIT_SIDE
 	if _city == null or _city.solids == null:
 		return usual
@@ -193,6 +198,8 @@ func park_own(
 		own.name = "OwnCar"
 		own.place(pos, yaw, near)
 		own.park()
+	elif own.water.engine_dead() and own.physics.position.distance_to(pos) < AFLOAT:
+		return  # it drifts on from where it was left
 	elif Vector2(own.position.x, own.position.z).distance_to(pos) > 0.5:
 		own.place(pos, yaw, near)
 

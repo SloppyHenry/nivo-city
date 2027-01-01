@@ -9,6 +9,10 @@ const PROP := "ladesaeule"
 ## Height of the name over a station and how far it is seen (m).
 const LABEL_HEIGHT := 2.1
 const LABEL_END := 40.0
+## The same for stations the map brings along: in a charging park they stand side by side.
+const LABEL_END_PLACED := 14.0
+## Nearer to the camera than this (m) a label would fill the picture.
+const LABEL_FROM := 3.0
 ## Height of the route band above the road and its width in m.
 const BAND_LIFT := 0.12
 const BAND_WIDTH := 1.6
@@ -16,6 +20,8 @@ const BAND_WIDTH := 1.6
 const BAND_STEP := 4.0
 const STATION_COLOR := NeonPalette.NEON_CYAN
 const ROUTE_COLOR := NeonPalette.NEON_PINK
+const TAKEN_COLOR := NeonPalette.UI_FOCUS
+const OWN := ""
 
 var net: MobilNet = null
 var stations: Array = []
@@ -23,15 +29,18 @@ var _route_mesh: MeshInstance3D = null
 var _route_key := ""
 ## Id of a station -> [its label, its name].
 var _labels := {}
-## Id of the station that charges the own car.
-var _charging := ""
+## Who charges: [constant OWN] or a player id -> where that car stands ({x, z, yaw, laedt}).
+var _cars := {}
+## Battery level of the own car (%).
+var _level := 0
+var _cables := ChargeCables.new()
 
 
 ## Places the stations of [param graph].
 func build(
 	graph: StreetGraph, buildings: Array[GlbPlacement] = [], plan: StreetPlanData = null
 ) -> void:
-	net = MobilNet.of(graph, buildings, plan)
+	net = MobilNet.of(graph, buildings, plan, MobilNet.map_objects())
 	stations = [] if net == null else net.stations()
 	_route_mesh = MeshInstance3D.new()
 	_route_mesh.name = "Route"
@@ -39,22 +48,40 @@ func build(
 	_route_mesh.material_override = _glow(ROUTE_COLOR, 0.55)
 	_route_mesh.visible = Settings.data.display.show_route_band
 	add_child(_route_mesh)
+	add_child(_cables)
 	Settings.changed.connect(_on_settings)
 
 
 ## Shows the route of [param state] (none: hidden) and where the own car charges.
 func show_state(state: ClientState) -> void:
-	var running: Variant = state.life.get("ladung")
-	var charging := str(running.get("saeule", "")) if running is Dictionary else ""
-	if charging != _charging:
-		_charging = charging
-		_show_charge()
+	var spot := OwnCarRules.parked_spot(state.life)
+	spot["laedt"] = MobilDesk.charging_at(state.life)
+	var level := int(OwnCarRules.car(state.life).get("akku", 0))
+	if level != _level or spot != _cars.get(OWN):
+		_level = level
+		set_car(OWN, spot)
 	var points: Array = state.navi.get("punkte", [])
 	var key := str(points.size()) + str(state.navi.get("meter", 0))
 	if key == _route_key or _route_mesh == null:
 		return
 	_route_key = key
 	_route_mesh.mesh = band(points, _road()) if points.size() >= 2 else null
+
+
+## The car of [param player] ([constant OWN]: the own one) stands at [param spot] ({x, z, yaw}),
+## `laedt` names the station that charges it.
+func set_car(player: String, spot: Dictionary) -> void:
+	if _cars.get(player, {}) == spot and player != OWN:
+		return
+	_cars[player] = spot
+	_show_charge()
+
+
+## Does somebody else's car charge at the station [param id]?
+func is_taken(id: String) -> bool:
+	return _cars.keys().any(
+		func(p: String) -> bool: return p != OWN and str(_cars[p].get("laedt", "")) == id
+	)
 
 
 ## The line on the road can be switched off in the settings (display).
@@ -133,15 +160,18 @@ func _process(_delta: float) -> void:
 	if WorldLoadScreen.is_active() and not WorldLoadScreen.current.world_ready:
 		return
 	set_process(false)
-	var specs := specs_of(stations)
-	if specs.is_empty():
-		return
-	var posts := StreetFurniture.new()
-	posts.name = "Ladesaeulen"
-	add_child(posts)
-	posts.build_specs(specs, CityLife.BATCH_CELL, _road())
-	for i: int in specs.size():
-		_add_label(stations[i], specs[i].position)
+	# Those the map brings along stand there already.
+	var fresh := stations.filter(func(s: Dictionary) -> bool: return not s.get("gesetzt", false))
+	var specs := specs_of(fresh)
+	if not specs.is_empty():
+		var posts := StreetFurniture.new()
+		posts.name = "Ladesaeulen"
+		add_child(posts)
+		posts.build_specs(specs, CityLife.BATCH_CELL, _road())
+	var all := specs_of(stations)
+	StreetFurniture.snap_to_ground(all, _road())
+	for i: int in all.size():
+		_add_label(stations[i], all[i].position)
 	_show_charge()
 	var life := _life()
 	if life != null and life.solids != null:
@@ -154,18 +184,41 @@ func _add_label(station: Dictionary, at: Vector3) -> void:
 	label.font_size = 48
 	label.pixel_size = 0.006
 	label.position = at + Vector3.UP * LABEL_HEIGHT
-	label.visibility_range_end = LABEL_END
+	label.visibility_range_begin = LABEL_FROM
+	label.visibility_range_end = LABEL_END_PLACED if station.get("gesetzt", false) else LABEL_END
 	add_child(label)
-	_labels[str(station["id"])] = [label, str(station["name"])]
+	_labels[str(station["id"])] = [label, str(station["name"]), station, at.y]
 
 
-## Every station says whether it is free or charges the own car.
+## Every station says whether it is free, taken or charges the own car; cables to the cars.
 func _show_charge() -> void:
+	var own := str(_cars.get(OWN, {}).get("laedt", ""))
 	for id: String in _labels:
 		var label: Label3D = _labels[id][0]
-		var here := id == _charging
-		label.text = "⚡ %s\n%s" % [_labels[id][1], "lädt dein Auto" if here else "frei"]
-		label.modulate = NeonPalette.NEON_GREEN if here else STATION_COLOR
+		var text := "frei"
+		label.modulate = STATION_COLOR
+		if id == own:
+			text = "lädt dein Auto · %d %%" % _level
+			label.modulate = NeonPalette.NEON_GREEN
+		elif is_taken(id):
+			text = "belegt"
+			label.modulate = TAKEN_COLOR
+		label.text = "⚡ %s\n%s" % [_labels[id][1], text]
+	for player: String in _cars:
+		_plug(player, _cars[player])
+
+
+func _plug(player: String, spot: Dictionary) -> void:
+	var entry: Array = _labels.get(str(spot.get("laedt", "")), [])
+	if entry.is_empty() or not spot.has("x"):
+		_cables.plug(player, {}, {}, 0.0, 0.0)
+		return
+	var near := float(spot.get("hoehe", entry[3]))
+	var ground := near
+	if _road() != null:
+		ground = _road().height_at(float(spot["x"]), float(spot["z"]), near)
+	ground = near if is_nan(ground) else ground
+	_cables.plug(player, entry[2], spot, entry[3], ground)
 
 
 static func _glow(color: Color, alpha: float) -> StandardMaterial3D:

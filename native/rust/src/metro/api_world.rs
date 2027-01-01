@@ -128,6 +128,19 @@ impl MetroMapNative {
             .collect()
     }
 
+    /// Seconds until the next train at every place of [`Self::calls`], at clock second `now`.
+    #[func]
+    fn waits(&self, id: u32, now: f64) -> PackedFloat64Array {
+        let line = self.doc.services.iter().find(|s| s.id == id);
+        let (Some(line), Some(times)) = (line, self.times.as_ref()) else {
+            return PackedFloat64Array::new();
+        };
+        let all = calls(&self.doc, line);
+        all.iter()
+            .map(|c| times.wait(c.stop, c.forward, now))
+            .collect()
+    }
+
     /// All tracks: id and length each.
     #[func]
     fn tracks(&self) -> PackedFloat64Array {

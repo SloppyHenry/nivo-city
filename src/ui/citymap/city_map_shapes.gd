@@ -209,11 +209,12 @@ func _add_houses(houses: Array[GlbPlacement], relief: bool) -> void:
 		var high := BuildingAssets.aabb(h.group + "/" + h.model).end.y
 		if high < PAVING_M:
 			high = 0.0
-		feet.append(h.footprint)
-		heights.append(high)
 		var t := pow(clampf(high / TOWER_M, 0.0, 1.0), 0.8)
 		var tone := MapPalette.HOUSE.lerp(MapPalette.TOWER, t)
-		fills.append(tone if high > 0.0 else MapPalette.SQUARE)
+		for part: PackedVector2Array in h.outlines():
+			feet.append(part)
+			heights.append(high)
+			fills.append(tone if high > 0.0 else MapPalette.SQUARE)
 	if feet.is_empty():
 		return
 	var lines: Array[PackedVector2Array] = []

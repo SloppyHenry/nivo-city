@@ -140,6 +140,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 		buildings = city.placements
 	view.build(streets.graph, buildings, streets.plan)
 	client.state_changed.connect(view.show_state)
+	client.parked_received.connect(view.set_car)
 	if view.net != null:
 		var life := scene.get_node_or_null("CityLife") as CityLife
 		if life != null and life.road != null:

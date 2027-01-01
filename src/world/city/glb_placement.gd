@@ -29,6 +29,23 @@ var on_profile: bool = false
 var shop: Dictionary = {}
 
 
+## What of it stands on the ground (world xz): [member footprint], or for a large model its
+## true parts with courts and passages between them ([BuildingOutline]). Empty without a footprint.
+func outlines() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if footprint.size() < 3:
+		return out
+	for part: PackedVector2Array in BuildingOutline.of(group + "/" + model):
+		var world := PackedVector2Array()
+		for v: Vector2 in part:
+			var at := transform * Vector3(v.x, 0.0, v.y)
+			world.append(Vector2(at.x, at.z))
+		out.append(world)
+	if out.is_empty():
+		out.append(footprint)
+	return out
+
+
 ## Path to the GLB.
 func path() -> String:
 	return "res://assets/models/%s/%s.glb" % [group, model]

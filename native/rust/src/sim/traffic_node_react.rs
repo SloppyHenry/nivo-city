@@ -92,6 +92,15 @@ impl TrafficSimNative {
         }
     }
 
+    /// Players on foot on the roadway, `dt` s after the last call; after `set_people`.
+    #[func]
+    fn set_on_foot(&mut self, players: PackedVector2Array, dt: f32) {
+        if let Some(sim) = self.sim.as_mut() {
+            let now: Vec<[f32; 2]> = players.as_slice().iter().map(|v| [v.x, v.y]).collect();
+            super::traffic_on_foot::set(sim, &now, dt);
+        }
+    }
+
     /// Per car x, z, yaw, velocity x, z (for the people, `CrowdSimNative.set_traffic`);
     /// wrecks stand still.
     #[func]

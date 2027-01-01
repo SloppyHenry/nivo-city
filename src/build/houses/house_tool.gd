@@ -169,7 +169,7 @@ func _show_house() -> void:
 	if swap_mode:
 		var h := cells.house_at(_pos)
 		preview.hide_ghost()
-		preview.show_polys([h.footprint] if h != null else [], true)
+		preview.show_polys(h.outlines() if h != null else [] as Array[PackedVector2Array], true)
 		_say("Tauschen" if h != null else "kein Haus hier", h != null)
 		return
 	var s := actions.snap(key, _pos, turn, _free)

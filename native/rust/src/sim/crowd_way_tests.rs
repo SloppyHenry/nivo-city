@@ -230,3 +230,25 @@ fn a_companion_starts_at_the_height_of_the_leader() {
     let gap = c.walkers[1].ground_y - c.walkers[0].ground_y;
     assert!(gap.abs() < 0.1, "{gap} m");
 }
+
+/// A house reaches out to 0.5 m beside the walking line; another one has a passage.
+#[test]
+fn nobody_steps_aside_into_a_house() {
+    let mut walls = super::super::walls::Walls::default();
+    let house = [[30.5, -4.0], [38.0, -4.0], [38.0, 4.0], [30.5, 4.0]];
+    walls.add(&house);
+    let mut c = ring(1.5, 40);
+    c.walls = walls.clone();
+    for _ in 0..(60.0 / DT) as usize {
+        c.step(DT, &[0; 40]);
+        for i in 0..c.walkers.len() {
+            let p = shown(&c, i);
+            assert!(!walls.inside(p), "person {i} in the house at {p:?}");
+        }
+    }
+    let (g, mut w) = way();
+    let mut passage = super::super::walls::Walls::default();
+    passage.add(&[[-5.0, -2.0], [5.0, -2.0], [5.0, 30.0], [-5.0, 30.0]]);
+    w.squeeze(&g, &passage);
+    assert_eq!(w.off_by(&g, [1.0, 6.0]), 0.0, "a passage stays as wide");
+}

@@ -2,30 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bldpdoqmed4tf"
-path="res://.godot/imported/rathaus_fern_rathaus_licht.png-85910ec276bba3ce39398751855c36c3.ctex"
+uid="uid://belibs0lbk18i"
+path.s3tc="res://.godot/imported/aussen_holzschindeln_normal.png-3d4f8c45673e8df4935790fb35f87f24.s3tc.ctex"
+path.etc2="res://.godot/imported/aussen_holzschindeln_normal.png-3d4f8c45673e8df4935790fb35f87f24.etc2.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "397256db1c40ca88d181371f9090460c"
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/models/wahrzeichen/rathaus_fern_rathaus_licht.png"
-dest_files=["res://.godot/imported/rathaus_fern_rathaus_licht.png-85910ec276bba3ce39398751855c36c3.ctex"]
+source_file="res://assets/textures/surfaces/aussen_holzschindeln_normal.png"
+dest_files=["res://.godot/imported/aussen_holzschindeln_normal.png-3d4f8c45673e8df4935790fb35f87f24.s3tc.ctex", "res://.godot/imported/aussen_holzschindeln_normal.png-3d4f8c45673e8df4935790fb35f87f24.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

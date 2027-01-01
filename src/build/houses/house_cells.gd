@@ -11,6 +11,7 @@ var _kit := {}
 ## Cell → Array[String]: built stacks "group/model@zx,zz" (for clearing).
 var _built := {}
 var _dirty := {}
+var _on_ground := HouseGround.new()
 var _city: CityBuildings
 var _plants := PlantStacks.new()
 ## Houses hidden by road building no longer count (they are as good as removed).
@@ -28,6 +29,7 @@ func setup(city: CityBuildings) -> void:
 		city.stages.built.connect(_near_built)
 	for p: GlbPlacement in city.placements:
 		_put(_houses, p)
+		_on_ground.add(p)
 	for p: GlbPlacement in city.kit:
 		_put(_kit, p)
 	for c: Vector2i in _houses.keys() + _kit.keys():
@@ -57,6 +59,7 @@ func add_house(p: GlbPlacement) -> void:
 	_lift(p, true)
 	_city.placements.append(p)
 	_put(_houses, p)
+	_on_ground.add(p)
 	_mark(p)
 
 
@@ -70,6 +73,7 @@ func add_kit(p: GlbPlacement) -> void:
 func remove_house(p: GlbPlacement) -> void:
 	_city.placements.erase(p)
 	_take(_houses, p)
+	_on_ground.remove(p)
 	_mark(p)
 
 
@@ -88,12 +92,9 @@ func kit_near(pos: Vector2, r: float) -> Array[GlbPlacement]:
 	return _near(_kit, pos, r, true)
 
 
-## The house (without islands) whose footprint contains [pos], otherwise null.
+## The house (without islands) that stands at [pos], otherwise null.
 func house_at(pos: Vector2) -> GlbPlacement:
-	for p: GlbPlacement in _near(_houses, pos, 40.0, false):
-		if p.footprint.size() >= 3 and Geometry2D.is_point_in_polygon(pos, p.footprint):
-			return p
-	return null
+	return _on_ground.house_at(_near(_houses, pos, 40.0, false), pos, _gone)
 
 
 ## Every cell with houses.
@@ -116,13 +117,9 @@ func set_model(p: GlbPlacement, model: String) -> void:
 	_mark(p)
 
 
-## Footprints of all houses (islands too) around [pos] – the "taken" for snapping.
-func footprints_near(pos: Vector2, r: float) -> Array[PackedVector2Array]:
-	var out: Array[PackedVector2Array] = []
-	for p: GlbPlacement in _near(_houses, pos, r, true):
-		if p.footprint.size() >= 3:
-			out.append(p.footprint)
-	return out
+## What all houses (islands too) around [pos] have on the ground – the "taken" for snapping.
+func footprints_near(pos: Vector2, r: float, but: Array = []) -> Array[PackedVector2Array]:
+	return _on_ground.outlines(_near(_houses, pos, r, true), pos, r, _gone, but)
 
 
 ## All houses of the cells that touch [box].

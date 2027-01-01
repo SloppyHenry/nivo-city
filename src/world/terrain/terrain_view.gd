@@ -60,7 +60,13 @@ func _on_settings_changed(section: StringName) -> void:
 
 func _exit_tree() -> void:
 	GroundCut.current = {}
-	DrawnGround.clear()
+	DrawnGround.release(field)
+
+
+## Also a view that never was in the tree takes its ground along.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		DrawnGround.release(field)
 
 
 ## Rebuild coarse tiles (instantly); the fine stage follows in the background. The loading screen
