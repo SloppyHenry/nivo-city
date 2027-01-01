@@ -1,10 +1,12 @@
 extends "res://tools/dev/abnahme/werkzeug_eingabe_test.gd"
-## Map editor with real input: the wind turbine and the ruined shelter have a card with a
+## Map editor with real input: the wind turbine, the ruined shelter and the observatory have a card with a
 ## picture, and each is turned, placed, demolished and brought back by undo.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/abnahme/werke_setzen_test.gd
 ## Output as in werkzeug_eingabe_test.gd. Untyped (--script).
 
-const KEYS: Array[String] = ["arbeit/windkraftanlage", "ruine/ruine_schutzbau"]
+const KEYS: Array[String] = [
+	"arbeit/windkraftanlage", "ruine/ruine_schutzbau", "wahrzeichen/sternwarte"
+]
 const TURBINE := "arbeit/windkraftanlage"
 ## Room a model needs around it (m).
 const ROOM := 75.0

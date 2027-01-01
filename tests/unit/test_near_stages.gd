@@ -58,6 +58,20 @@ func test_near_comes_and_goes_and_one_half_always_shows() -> void:
 	assert_true(_part(BuildingBatch.SCHATTEN) != null, "the shadow copy stays")
 
 
+func test_the_ends_of_a_very_long_model_are_near() -> void:
+	var key := "koeln_wahrzeichen/rheinseilbahn"
+	var batch := key + "@-1,-1"
+	var at: Array[Transform3D] = [Transform3D(Basis.IDENTITY, Vector3(-28, 0, -480))]
+	BuildingBatch.add(_city, _lod, batch, at, false, _stages)
+	BuildingBatch.add(_city, _lod, batch, at, true, _stages)
+	_look(Vector3(397, 7, -517))  # in front of the station, 430 m from the middle
+	var label := BuildingBatch.label_of(batch)
+	assert_true(_city.has_node(label), "near stage stands")
+	assert_false(
+		(_city.get_node(label + BuildingBatch.FERN) as Node3D).visible, "coarse half hidden"
+	)
+
+
 func test_a_locked_city_has_no_near_stages() -> void:
 	_look(Vector3(50, 0, 50))
 	assert_true(_part() != null)

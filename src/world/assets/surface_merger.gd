@@ -69,6 +69,7 @@ static func material() -> ShaderMaterial:
 		_material.set_shader_parameter("shop_wood", NeonPalette.TREE_TRUNK)
 		_material.set_shader_parameter("entrance_warm", NeonPalette.LAMP_WARM)
 		FacadeTiles.dress(_material)
+		ShopPictures.dress(_material)
 	return _material
 
 

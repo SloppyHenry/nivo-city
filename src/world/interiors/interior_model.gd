@@ -1,10 +1,9 @@
 class_name InteriorModel
 extends RefCounted
 ## Data of an enterable model: metadata, interior meshes, lights and floor data. Thread-safe:
-## [method from_scene] and [method floor_data] run in the background (no nodes in the tree, only
-## resources). Materials are NEVER created or changed here: Godot then locks a global material
-## mutex and waits for the main thread (deadlock). The indoor materials are set by
-## [InteriorRoom] on the main thread ([InteriorLook]).
+## [method from_scene] and [method floor_data] run in the background (no nodes in the tree).
+## Materials are NEVER created or changed here: Godot then locks a global material mutex and waits
+## for the main thread (deadlock). [InteriorRoom] sets the indoor ones there ([InteriorLook]).
 
 ## Lamps of furniture: weaker and shorter than the ceiling lamps of an apartment.
 const SLOT_ENERGY := 0.35
@@ -238,7 +237,8 @@ func _floor_lights(index: int, y0: float, y1: float) -> Array[Dictionary]:
 func _read_meta(ex: Dictionary) -> void:
 	floor_height = float(ex.get("etagenhoehe_m", 3.0))
 	_dug = ex.has(BuildingPlaces.WATER) or not InteriorCellar.rooms(ex).is_empty()
-	pieces = GuestPictures.hung(key, HarbourModels.furnished(key, HouseList.read(ex)))
+	pieces = StoreRefit.emptied(key, HouseList.read(ex))
+	pieces = GuestPictures.hung(key, HarbourModels.furnished(key, pieces))
 	_levels = maxi(int(ex.get("etagen", 1)), 1)
 	floors = 1 if bool(entry.get("ganz", false)) else _levels
 	room_meta = {

@@ -9,16 +9,21 @@
 mod ablauf;
 mod absage;
 pub mod auslage;
+mod ausstattung;
 mod kassen;
 pub mod kunde;
 pub mod laden;
+mod moebelliste;
 mod moeblierung;
 mod node;
 pub mod plan;
 mod regale;
+mod sitzgruppen;
 mod stellplan;
+mod stellplan_frei;
 #[cfg(test)]
 mod tests;
+mod warenplaetze;
 mod wege;
 
 use std::collections::HashMap;
@@ -40,6 +45,44 @@ pub struct Raum {
     /// Plans of a house that was furnished in the model.
     #[serde(default)]
     pub plaene: Vec<plan::Plan>,
+    /// Furnished for the business chosen on the map, whatever stands in the model.
+    #[serde(default)]
+    pub neu: bool,
+    /// Middles of the inner doors (x, z).
+    #[serde(default)]
+    pub gaenge: Vec<[f64; 2]>,
+    /// Further rooms of the same shop, each with its own door to the street.
+    #[serde(default)]
+    pub weitere: Vec<Nebenraum>,
+}
+
+/// One more sales room of a house.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Nebenraum {
+    pub raum: [f64; 4],
+    pub boden: f64,
+    pub tuer: [f64; 3],
+    #[serde(default)]
+    pub gaenge: Vec<[f64; 2]>,
+}
+
+impl Raum {
+    /// This room and the further ones, each as a room of its own.
+    pub fn einzeln(&self) -> Vec<Raum> {
+        let allein = Raum {
+            weitere: Vec::new(),
+            plaene: Vec::new(),
+            ..self.clone()
+        };
+        let mehr = self.weitere.iter().map(|n| Raum {
+            raum: n.raum,
+            boden: n.boden,
+            tuer: n.tuer,
+            gaenge: n.gaenge.clone(),
+            ..allein.clone()
+        });
+        std::iter::once(allein.clone()).chain(mehr).collect()
+    }
 }
 
 /// Size of a ware on the shelf and how its placeholder looks.
@@ -62,9 +105,9 @@ static WAREN: LazyLock<HashMap<String, Masse>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("waren.json")).expect("waren.json is checked by the tests")
 });
 
-/// The sales room of the house `modell` ("group/name").
+/// The sales room of the house `modell` ("group/name", with or without place and business).
 pub fn raum(modell: &str) -> Option<&'static Raum> {
-    RAEUME.get(modell)
+    RAEUME.get(crate::hausart::ohne_ort(modell))
 }
 
 /// All houses with a sales room.

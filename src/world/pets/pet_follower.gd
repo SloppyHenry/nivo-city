@@ -17,6 +17,7 @@ var _walk: RefCounted
 var _last := Vector2.INF
 var _on_shoulder := false
 var _water := PetWater.new()
+var _ground := FootSnap.new()
 var _size := 1.0
 
 
@@ -70,7 +71,12 @@ func follow(feet: Vector3, yaw: float, speed: float, delta: float) -> void:
 	else:
 		var art := str(shown.get("art", ""))
 		var at := _water.place(Vector2(out[0], out[1]), feet, art, _size, delta)
-		body.show_at(Vector2(at.x, at.z), at.y, int(out[2]), delta)
+		var y := at.y
+		# Only where its figure stands on the open ground: indoors, on a boat or a floor of
+		# its own the pet stays at the figure's height.
+		if _water.posture == 0 and FootSnap.on_ground(feet):
+			y = _ground.height(at.x, at.z, y)
+		body.show_at(Vector2(at.x, at.z), y, int(out[2]), delta)
 		body.update_leash(feet + basis * HAND)
 	if out[3] > 0.5:
 		body.speak()
