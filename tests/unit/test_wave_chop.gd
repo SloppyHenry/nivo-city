@@ -77,6 +77,13 @@ func test_shader_and_script_share_their_numbers() -> void:
 		"res://src/world/terrain/water/waves/water_chop.gdshaderinc"
 	)
 	for w: Vector3 in WaterChop.WAVES:
-		assert_true(code.contains("vec3(%s, %s, %s)" % [_num(w.x), _num(w.y), _num(w.z)]), "Welle %s" % w)
-	assert_true(code.contains("mix(%s, %s," % [String.num(WaterChop.CALM, 3), String.num(WaterChop.STORM, 3)]), "Höhe")
+		assert_true(
+			code.contains("vec3(%s, %s, %s)" % [_num(w.x), _num(w.y), _num(w.z)]), "Welle %s" % w
+		)
+	assert_true(
+		code.contains(
+			"mix(%s, %s," % [String.num(WaterChop.CALM, 3), String.num(WaterChop.STORM, 3)]
+		),
+		"Höhe"
+	)
 	assert_true(code.contains("CHOP_SWELL_SPEED = %s;" % _num(WaterChop.SWELL_SPEED)), "Tempo")
