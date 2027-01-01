@@ -32,13 +32,14 @@ func start() -> void:
 ## A new game begins in the own flat, where walls, ground and far stages are those of the flat.
 func _outdoors() -> void:
 	var game := get_tree().root.find_children("*", "InteriorGame", true, false)[0] as InteriorGame
-	await _wait(3.0)
-	if game.home.is_inside():
-		game.home.leave(_modes.avatar, game.home.entrance_door(_modes.avatar.global_position))
-	for i: int in 100:
-		if not game.home.is_inside() and not game.home.busy:
+	# The flat opens some seconds after the world is ready, with filled caches later than that.
+	for i: int in 150:
+		if game.home.is_inside() and not game.home.busy:
 			break
 		await _wait(0.2)
+	if game.home.is_inside():
+		await game.home.leave(_modes.avatar, game.home.entrance_door(_modes.avatar.global_position))
+	await _wait(1.0)
 	_check(not game.home.is_inside(), "vor der Haustür bei %s" % _modes.avatar.position)
 
 
