@@ -13,9 +13,9 @@ func test_every_slab_material_shares_one_texture() -> void:
 
 func test_deep_joints_only_from_high_light_quality_on() -> void:
 	var before := PavingRelief.wanted
-	PavingRelief.use(PavingRelief.STRONG)
-	assert_eq(PavingRelief.relief_at(SettingsOptions.Quality.HIGH), PavingRelief.STRONG)
+	PavingRelief.use(PavingRelief.RELIEF)
+	assert_eq(PavingRelief.relief_at(SettingsOptions.Quality.HIGH), PavingRelief.RELIEF)
 	var flat := PavingRelief.relief_at(SettingsOptions.Quality.MEDIUM)
 	assert_eq(flat.x, 0.0)
-	assert_eq(flat.y, PavingRelief.STRONG.y, "the slopes stay")
+	assert_eq(flat.y, PavingRelief.RELIEF.y, "the slopes stay")
 	PavingRelief.use(before)

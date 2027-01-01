@@ -19,7 +19,7 @@ static var _lock := Mutex.new()
 static func put_on(mat: Material) -> void:
 	_lock.lock()
 	_grounds.append(weakref(mat))
-	mat.next_pass = _layer() if _lies else StreetLight.pass_of(mat)
+	lay(mat)
 	_lock.unlock()
 
 
@@ -33,10 +33,20 @@ static func show_cover(cover: float) -> void:
 	for ref: WeakRef in _grounds:
 		var mat := ref.get_ref() as Material
 		if mat != null:
-			mat.next_pass = _layer() if _lies else StreetLight.pass_of(mat)
+			lay(mat)
 			kept.append(ref)
 	_grounds = kept
 	_lock.unlock()
+
+
+## The passes of [param mat]: the light of the streets, the snow on top. Even the last rest of snow
+## hangs here, which must not take the light away.
+static func lay(mat: Material) -> void:
+	var snow := _layer() if _lies else null
+	var light := StreetLight.pass_of(mat)
+	if light != null:
+		light.next_pass = snow
+	mat.next_pass = light if light != null else snow
 
 
 static func _layer() -> ShaderMaterial:

@@ -109,9 +109,17 @@ static func hang() -> void:
 	_lock.lock()
 	for ref: WeakRef in _plain:
 		var mat := ref.get_ref() as Material
-		if mat != null and (mat.next_pass == null or mat.next_pass == mat.get_meta(PASS)):
-			mat.next_pass = pass_of(mat)
+		if mat != null:
+			_hang(mat)
 	_lock.unlock()
+
+
+## Puts the light of [param mat] below the pass it has, or takes it out.
+static func _hang(mat: Material) -> void:
+	var own: Material = mat.get_meta(PASS)
+	var above := own.next_pass if mat.next_pass == own else mat.next_pass
+	own.next_pass = above if pass_of(mat) != null else null
+	mat.next_pass = own if pass_of(mat) != null else above
 
 
 ## On unless the option `light_quality` asks for the cheap patches; changes with it.

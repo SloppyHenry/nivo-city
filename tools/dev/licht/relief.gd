@@ -1,5 +1,5 @@
 extends SceneTree
-## Sidewalk slabs without, with moderate and with strong relief ([PavingRelief]) side by side, in
+## Sidewalk slabs without and with relief ([PavingRelief]) side by side, in
 ## clear weather and in rain, with the time a frame takes.
 ##   godot --path . --resolution 1280x720 --script tools/dev/start.gd -- \
 ##     res://tools/dev/licht/relief.gd

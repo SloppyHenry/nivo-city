@@ -7,11 +7,10 @@ extends RefCounted
 const NATIVE := &"PavingNative"
 const PARAMETER := &"paving_relief"
 ## Depth of the joints (m) and strength of the slopes.
-const MODERATE := Vector2(0.035, 0.7)
-const STRONG := Vector2(0.085, 1.5)
+const RELIEF := Vector2(0.035, 0.7)
 
 ## What the ground shows at light quality "high"; zero = no relief.
-static var wanted := Vector2.ZERO
+static var wanted := RELIEF
 
 static var _texture: ImageTexture
 
