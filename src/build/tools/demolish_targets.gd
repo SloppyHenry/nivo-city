@@ -49,8 +49,7 @@ func _house(p: Vector2) -> Dictionary:
 	var h := _m.houses.cells.house_at(p)
 	if h == null:
 		return {}
-	var poly: Array[PackedVector2Array] = [h.footprint]
-	var draw := _m.houses.preview.show_polys.bind(poly, false)
+	var draw := _m.houses.preview.show_polys.bind(h.outlines(), false)
 	return _entry("Haus entfernen", true, draw, _m.houses.actions.remove.bind(h))
 
 
