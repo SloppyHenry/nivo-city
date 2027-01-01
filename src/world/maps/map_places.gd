@@ -78,7 +78,13 @@ static func blocked_on(plan_path: String) -> Array[PackedVector2Array]:
 
 ## [param list] without what the plan of [param plan_path] put into no-go areas.
 static func keep_off(list: Array[GlbPlacement], plan_path: String) -> Array[GlbPlacement]:
-	var areas := blocked_on(plan_path)
+	return out_of(list, blocked_on(plan_path))
+
+
+## [param list] without what stands in one of [param areas].
+static func out_of(
+	list: Array[GlbPlacement], areas: Array[PackedVector2Array]
+) -> Array[GlbPlacement]:
 	if areas.is_empty():
 		return list
 	return list.filter(

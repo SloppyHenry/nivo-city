@@ -281,7 +281,7 @@ func _values() -> String:
 ## The figure aboard turns with the nacelle.
 func _carry(turn: float) -> void:
 	var figure := InteriorHoist.figure as AvatarController
-	if turn == 0.0 or figure == null or not is_instance_valid(figure):
+	if turn == 0.0 or figure == null:
 		return
 	if not aboard(figure.global_position):
 		return
