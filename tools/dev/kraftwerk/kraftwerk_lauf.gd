@@ -10,9 +10,10 @@ const NOON := 930.0
 func _site(model: String) -> Transform3D:
 	var world := get_tree().current_scene
 	var city := world.get_node("PixelViewport/SubViewport/Scene3D/Buildings") as CityBuildings
-	for p: GlbPlacement in city.placements:
-		if p.model in ["kw_" + model, model]:
-			return p.transform
+	for key: String in ["kw_" + model, model]:  # the city has a gate named "werkstor" of its own
+		for p: GlbPlacement in city.placements:
+			if p.model == key:
+				return p.transform
 	_check(false, model + " steht auf der Karte")
 	return Transform3D.IDENTITY
 

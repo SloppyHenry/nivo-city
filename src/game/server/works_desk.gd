@@ -22,7 +22,7 @@ static func share(core: ServerCore, placements: Array[GlbPlacement]) -> void:
 	for p: GlbPlacement in placements:
 		if WorksState.known(WorksState.key_of(p)):
 			known.append(p)
-	place_raw(core, ParkingGround.lifted(known, CityBuildings.PLAN).map(WorksState.entry))
+	place_raw(core, ParkingGround.on_map(known, CityBuildings.PLAN).map(WorksState.entry))
 
 
 ## Like [method share] with ready entries ([method WorksState.entry]).

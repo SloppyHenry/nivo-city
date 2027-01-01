@@ -216,6 +216,24 @@ impl Works {
         if !plan.lock.as_ref().is_none_or(free) {
             return "Erst muss der andere Kran in die Ruhelage";
         }
+        let mut moves = plan.puts.clone();
+        if let Some((other, by)) = &plan.pushes {
+            let to = (site.devices.iter().find(|d| d.plan.name == *other))
+                .map(|d| (d.to, d.further(*by)));
+            match to {
+                Some((now, next)) if now != next => moves.push((other.clone(), next)),
+                _ => return "Weiter geht es nicht",
+            }
+        }
+        let asked = |d: &Device| moves.iter().any(|(n, _)| *n == d.plan.name);
+        if site.devices.iter().any(|d| asked(d) && d.moving()) {
+            return "Einen Moment, da bewegt sich noch etwas";
+        }
+        for (other, to) in &moves {
+            for d in site.devices.iter_mut().filter(|d| d.plan.name == *other) {
+                d.go(*to);
+            }
+        }
         if let Some((other, to)) = &plan.sets {
             for d in site.devices.iter_mut().filter(|d| d.plan.name == *other) {
                 d.go(*to);

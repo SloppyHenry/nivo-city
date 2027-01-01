@@ -173,7 +173,7 @@ static func _load(key: String) -> Dictionary:
 	var gates := not StationCars.gate_names(key).is_empty()
 	BuildingNear.put(key, raw.meshes, raw.near_file)
 	return {
-		"aabb": raw.plot if raw.plot.has_volume() else raw.box,
+		"aabb": Observatory.with_dome(key, raw.plot if raw.plot.has_volume() else raw.box),
 		"far": raw.far,
 		"has_mid": raw.has_mid and not gates,  # its gates never open
 		"mitte_ab": float(raw.lod.get("mitte_ab_m", 0.0)),
