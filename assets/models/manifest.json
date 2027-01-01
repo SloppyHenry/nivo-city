@@ -11769,13 +11769,13 @@
     "laeden/apotheke.glb": {
       "file": "export/spiel/apotheke.glb",
       "group": "laeden",
-      "sha256": "b36d86d41c29240c6c1552ac1932666d648feae77326139e6446f8938b7c9154",
+      "sha256": "b8a1453b2a295954a0dc15db51afa96df9849e4b1767beb2814b8ec7b17b4758",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/blumenladen.glb": {
       "file": "export/spiel/blumenladen.glb",
       "group": "laeden",
-      "sha256": "a1982c4bbab41e23fda5e29510d815390ecef4fe2b31873a0557741563110e82",
+      "sha256": "24937c49639fb445f42c400c2068cc804617a2a9be4ad8d727c78c74d743897b",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/drogerie.glb": {
@@ -11793,7 +11793,7 @@
     "laeden/fischladen.glb": {
       "file": "export/spiel/fischladen.glb",
       "group": "laeden",
-      "sha256": "c6410dcf80ea797c9f4b9dcc87dbb6101b8e188f2acc791b497a07bb584e6360",
+      "sha256": "be45e7e1d5a78e7ee22468c137e58fb67a09ffd6a051bac68af46d2c201a4859",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/friseur.glb": {
@@ -11805,7 +11805,7 @@
     "laeden/kaeseladen.glb": {
       "file": "export/spiel/kaeseladen.glb",
       "group": "laeden",
-      "sha256": "224a5d87f8bac02c45cbe9a0fcb599c6fe1f2f24f80efdccd704ad469dae6142",
+      "sha256": "4b6ef620779220975e9809387d2307fa94a441f7ecc4a6a4b2d792cc4e82e46e",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/kleidung_billig.glb": {
@@ -11829,7 +11829,7 @@
     "laeden/metzgerei.glb": {
       "file": "export/spiel/metzgerei.glb",
       "group": "laeden",
-      "sha256": "5d31b73c2bd27fdc2e69993e5fffe3988fa0f006ca4691b668b9c3c8e481e79d",
+      "sha256": "dffd4c7facf11817b3d86cb08da36932800c090c3c6970359fe613215398ce2f",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/moebelhaus.glb": {
@@ -11841,13 +11841,13 @@
     "laeden/obstladen.glb": {
       "file": "export/spiel/obstladen.glb",
       "group": "laeden",
-      "sha256": "388e0e224db22a5c501e1e3a46099acf8f111080411c00e5b6e7e66ddc408d15",
+      "sha256": "19018be4c70d076ef8c95c50172acc7b2af5daf502944a37f6d14cd60bff8739",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/sportladen.glb": {
       "file": "export/spiel/sportladen.glb",
       "group": "laeden",
-      "sha256": "dfdc5e616bfb94e544aeb038218ce604c3623dd08e3201d6647f3865efc6bc05",
+      "sha256": "86518027d7cdc684d594a9b4f1533a437bf716c32d8e94858c2d5a85e4eaa246",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/tattoo_studio.glb": {
@@ -11859,13 +11859,13 @@
     "laeden/tierbedarf.glb": {
       "file": "export/spiel/tierbedarf.glb",
       "group": "laeden",
-      "sha256": "aed4d0e6da87200651fabed97f9c52c3ed48a55b49d20b5ac909e2780786a5f6",
+      "sha256": "55c42e6da2c54878ee7a04889732d1fb9e257a06c034ba1f95b20a605f99a646",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "laeden/weinhandlung.glb": {
       "file": "export/spiel/weinhandlung.glb",
       "group": "laeden",
-      "sha256": "e6fdaa9c4ff36744e903fa42ddde3c0b206296762071ce620a319c55f59dd1e2",
+      "sha256": "2146f7bd533c8c4a4b076825ced20bcc508c6a2a74301e3ad09d856b8d0fd490",
       "source_package": "neonpixel-ladenwelt-cozy"
     },
     "little_italy/gelateria.glb": {
