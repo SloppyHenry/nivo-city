@@ -148,12 +148,31 @@ fn fuellen(l: &mut Laden, waren: &[&Ware]) {
     while leer.len() < waren.len() && leer.iter().any(|f| f.breite > 0.4) {
         leer = leer.into_iter().flat_map(halbiert).collect();
     }
-    verteilen(&mut leer.iter_mut().collect::<Vec<_>>(), waren);
+    let waren = auswahl(waren, leer.len());
+    verteilen(&mut leer.iter_mut().collect::<Vec<_>>(), &waren);
     // A ware wider than its compartment would reach into the next one.
     for f in &mut leer {
         f.breite = f.breite.max(masse(&f.ware).b);
     }
     l.plan.faecher.append(&mut leer);
+}
+
+/// What a small shop carries of its range: `platz` goods, in turn one of every group, in the
+/// order of the range.
+fn auswahl<'a>(waren: &[&'a Ware], platz: usize) -> Vec<&'a Ware> {
+    if waren.len() <= platz {
+        return waren.to_vec();
+    }
+    // The how manieth of its group every ware is.
+    let reihe = |i: usize| {
+        let gruppe = &waren[i].gruppe;
+        waren[..i].iter().filter(|w| &w.gruppe == gruppe).count()
+    };
+    let mut nummern: Vec<usize> = (0..waren.len()).collect();
+    nummern.sort_by_key(|&i| reihe(i));
+    nummern.truncate(platz);
+    nummern.sort_unstable();
+    nummern.into_iter().map(|i| waren[i]).collect()
 }
 
 fn halbiert(f: Fach) -> Vec<Fach> {

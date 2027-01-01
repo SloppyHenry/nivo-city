@@ -3,12 +3,12 @@
 		"stadtbauten/gruenderzeit=baeckerei": {
 			"count": 2,
 			"first": 8,
-			"plan": "817f6cc6b417"
+			"plan": "fd6b77d7bf09"
 		},
 		"stadtbauten/gruenderzeit=elektro": {
 			"count": 2,
 			"first": 6,
-			"plan": "8610d14aac50"
+			"plan": "2ef40d1f6a8c"
 		},
 		"stadtbauten/gruenderzeit=friseur": {
 			"count": 2,
@@ -28,7 +28,7 @@
 		"stadtbauten/gruenderzeit=spaeti": {
 			"count": 2,
 			"first": 0,
-			"plan": "b55a5d3a0317"
+			"plan": "0b9d845d2c0d"
 		}
 	},
 	"rooms": [
