@@ -110,7 +110,7 @@ func _take_helm(boat: BoatNode) -> void:
 	_boat = boat
 	fleet.own = boat.nr
 	_decks_at = Vector2.INF
-	var inside := modes.first_person
+	var inside := modes.inside_view
 	view.start(boat, inside)
 	modes.start_ride(boat, view.camera, PlayerModeSwitch.Mode.BOOT)
 	_figure = Avatar.new()
@@ -130,7 +130,7 @@ func get_out() -> void:
 		return
 	var spot := _boat.physics.exit_spot(Vector2(AvatarController.RADIUS, AvatarController.RADIUS))
 	var yaw := _boat.physics.yaw
-	modes.first_person = view.inside
+	modes.inside_view = view.inside
 	modes.end_ride(Vector2(spot.x, spot.y), yaw)
 
 

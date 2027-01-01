@@ -60,8 +60,6 @@ func _physics_process(delta: float) -> void:
 	if _wheels.is_empty():
 		return
 	var figure := InteriorHoist.figure
-	if figure != null and not is_instance_valid(figure):
-		figure = null
 	for w: BigWheel in _wheels:
 		w.before(figure)
 	var people := PackedVector3Array()
