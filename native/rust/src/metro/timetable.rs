@@ -144,6 +144,28 @@ impl Timetable {
         }
     }
 
+    /// Seconds until a train going `forward` arrives at stop `at`; 0 while one stands there.
+    pub fn wait(&self, at: usize, forward: bool, time: f64) -> f64 {
+        let stops = self
+            .phases
+            .iter()
+            .filter(|p| p.forward == forward && matches!(p.kind, Kind::Stop(i) if i == at));
+        let mut best = f64::INFINITY;
+        for p in stops {
+            for i in 0..self.trains {
+                let t = (time + i as f64 * self.headway).rem_euclid(self.round);
+                let since = (t - p.from).rem_euclid(self.round);
+                let wait = if since < p.len {
+                    0.0
+                } else {
+                    self.round - since
+                };
+                best = best.min(wait);
+            }
+        }
+        best
+    }
+
     /// Side of the platform seen along the route: 1 right, -1 left.
     pub fn platform(&self, t: &Train) -> f64 {
         self.route.lane(t.s, t.forward).signum()

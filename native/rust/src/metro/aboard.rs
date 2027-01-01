@@ -77,6 +77,9 @@ pub struct Call {
     pub station: u32,
     pub side: f64,
     pub to: u32,
+    /// Stop of the line and direction of the trains that leave here.
+    pub stop: usize,
+    pub forward: bool,
 }
 
 /// Where one gets on, for every stop and direction of the line `s`.
@@ -94,6 +97,8 @@ pub fn calls(doc: &Doc, s: &Service) -> Vec<Call> {
             station: h.id,
             side: across.signum(),
             to,
+            stop: k,
+            forward,
         };
         (k != end).then_some(call)
     };
