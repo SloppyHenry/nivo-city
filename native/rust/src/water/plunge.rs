@@ -23,8 +23,8 @@ const OFF_WALL: f32 = 1.6;
 /// Water: the hull floats with this share of its box, drag per metre (ahead, sideways, up) and
 /// the slow damping (1/s) the same ways: it dips in and comes up, but does not hop.
 const FILL: f32 = 0.8;
-const DRAG: [f32; 3] = [0.25, 0.6, 1.0];
-const DAMP_WATER: [f32; 3] = [0.5, 0.5, 3.0];
+const DRAG: [f32; 3] = [0.5, 0.7, 1.0];
+const DAMP_WATER: [f32; 3] = [0.9, 0.8, 3.0];
 /// The soft bed takes the bounce out of a car.
 const DAMP_BED: f32 = 22.0;
 const SPIN_WATER: f32 = 2.6;
