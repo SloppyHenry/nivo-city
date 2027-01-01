@@ -22,6 +22,7 @@ REPORT="$TREES/_integration_report.txt"
 GODOT="${GODOT:-godot}"
 SCHWER="${SCHWER:-$ROOT/../tools/schwer.sh}"
 META="resources/world/building_meta.json"
+. "$(dirname "${BASH_SOURCE[0]}")/import_noise.sh"
 cd "$ROOT" || exit 1
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -166,7 +167,10 @@ cmd_build() {
   local imp="$TREES/_integration_import.log" import_errors
   run_heavy bash -c 'tools/native_build.sh && "${GODOT:-godot}" --headless --path . --import && "${GODOT:-godot}" --headless --path . -s res://tools/dev/building_meta.gd' >"$imp" 2>&1
   grep BUILDING_META "$imp"
-  import_errors="$(grep -a -E 'SCRIPT ERROR|Parse Error|Compile Error|ERROR:' "$imp" | sort | uniq -c | sort -rn | head -10)"
+  local ignore="$TREES/_integration_ignore.txt" ignored
+  gone_uid_messages "$INT" "$base_sha" >"$ignore"
+  ignored="$(grep -a -x -F -f "$ignore" "$imp" | sort | uniq -c)"
+  import_errors="$(grep -a -v -x -F -f "$ignore" "$imp" | grep -a -E 'SCRIPT ERROR|Parse Error|Compile Error|ERROR:' | sort | uniq -c | sort -rn | head -10)"
   if ! git -C "$INT" diff --quiet -- "$META"; then
     git -C "$INT" commit -q -m "Regenerate building meta after integration" -- "$META"
   fi
@@ -202,6 +206,7 @@ cmd_build() {
     echo "merged:  ${merged[*]:-none}"
     [ ${#skipped[@]} -gt 0 ] && printf 'skipped: %s\n' "${skipped[@]}"
     echo "log:     $log"
+    [ -n "$ignored" ] && printf 'note:    ignored, about deleted and unused files:\n%s\n' "$ignored"
   } >"$REPORT"
   cat "$REPORT"
   case "$result" in GREEN*) ;; *)
