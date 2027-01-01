@@ -132,6 +132,6 @@ fn a_narrow_lawn_has_no_gaps() {
 #[test]
 fn land_inside_the_outline_without_a_block_is_mown() {
     let f = town();
-    assert_eq!(f.grass_at([105.0, 50.0]), Some((Grass::Lawn, 0.0)));
+    assert_eq!(f.grass_at([102.0, 50.0]), Some((Grass::Lawn, 0.0)));
     assert_eq!(f.grass_at([150.0, 50.0]), Some((Grass::Meadow, 0.0)));
 }
