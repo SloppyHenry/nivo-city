@@ -71,6 +71,7 @@ const BY_MAP: PackedStringArray = [
 	"wachen/bld_rettungswache",
 	"wachen/xxl_airfield_fire_station",
 	"wachen/harbor_water_rescue",
+	"wahrzeichen/sternwarte",
 	"chinatown/pagodenhaus",
 	"chinatown/teehaus",
 	"koreatown/pc_bang",

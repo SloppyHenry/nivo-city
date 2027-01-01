@@ -613,6 +613,7 @@
 					"wachen/harbor_water_rescue",
 					"wachen/xxl_airfield_fire_station",
 					"wahrzeichen/broadway_bruecke",
+					"wahrzeichen/sternwarte",
 					"weltwahrzeichen/himmelsspindel",
 					"weltwahrzeichen/lumenbluete",
 					"weltwahrzeichen/lumenwaechterin",
@@ -4922,6 +4923,15 @@
 					-18.12,
 					60.0,
 					40.0
+				]
+			},
+			"wahrzeichen/sternwarte": {
+				"height": 14.67,
+				"rect": [
+					-15.25,
+					-8.75,
+					30.5,
+					15.5
 				]
 			},
 			"weltwahrzeichen/himmelsspindel": {

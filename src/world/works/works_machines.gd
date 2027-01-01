@@ -30,9 +30,13 @@ class Machine:
 	var turned := 0.0
 	var voice: AudioStreamPlayer3D = null
 
-	## The desk in the world.
+	## The desk in the world; `mit` is one that turns with the machine it names.
 	func desk() -> Vector3:
 		var at := WorksState.vec(plan["at"])
+		if plan.has("mit"):
+			at = WorksState.vec(plan["ort"])
+			var turn := WorksState.named_pose(site, key, str(plan["mit"]))[2]
+			at = at.rotated(Vector3.UP, deg_to_rad(turn))
 		if bool(plan.get("an_gondel", false)):
 			var tree := Engine.get_main_loop() as SceneTree
 			at = at.rotated(Vector3.UP, WindTurbine.yaw_of(tree, site))
@@ -84,7 +88,7 @@ static func part_names(key: String) -> PackedStringArray:
 		for field: String in ["teile", "dreht"]:
 			for part: String in plan.get(field, {}):
 				out.append("_" + part)
-	return out + WindTurbine.part_names(key)
+	return out + WindTurbine.part_names(key) + Observatory.part_names(key)
 
 
 func place(placed: Array[GlbPlacement]) -> void:
@@ -105,6 +109,7 @@ func place(placed: Array[GlbPlacement]) -> void:
 		_build(p)
 	WorksBoard.hang(self, mine)
 	WindTurbine.hang(self, mine)
+	Observatory.hang(self, mine)
 	_look = 0.0
 
 
@@ -140,7 +145,7 @@ func _add_part(m: Machine, root: Node3D, part: String) -> void:
 		var from := n as MeshInstance3D
 		var mi := MeshInstance3D.new()
 		mi.mesh = from.mesh
-		mi.visibility_range_end = FAR_M
+		mi.visibility_range_end = float(m.plan.get("sicht_m", FAR_M))
 		InteriorLook.apply(mi)
 		add_child(mi)
 		m.parts[part] = [mi, InteriorModel._local_pos(root, from)]
@@ -259,7 +264,7 @@ static func part_place(
 	if not plan.has("achse"):
 		return Transform3D(Basis(), at + way)
 	var basis := Basis(WorksState.vec(plan["achse"]), deg_to_rad(way.z))
-	var hub := WorksState.vec(plan["pol"])
+	var hub := WorksState.vec(plan["pol"]) if plan.has("pol") else at
 	return Transform3D(basis, hub + basis * (at + Vector3(way.x, way.y, 0.0) - hub))
 
 
@@ -285,14 +290,7 @@ func _sound(m: Machine) -> void:
 	m.voice.pitch_scale = 0.6 + 0.4 * m.level if kind in ["turbine", "sirene"] else 1.0
 
 
-## The machine whose desk somebody at [param at] can reach, null without one.
+## The machine whose desk somebody at [param at] can reach, null without one ([WorksReach]).
 func at_desk(at: Vector3, reach: float, high: float) -> Machine:
-	var best := reach
-	var out: Machine = null
-	for m: Machine in _near:
-		var way := m.desk() - at
-		var far := Vector2(way.x, way.z).length()
-		if absf(way.y) < high and far < best and not m.verb().is_empty():
-			best = far
-			out = m
-	return out
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return WorksReach.pick(_near, cam, at, Vector2(reach, high))
