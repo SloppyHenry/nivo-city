@@ -57,7 +57,7 @@ func _car() -> void:
 	var path := _path().slice(1)
 	var from := path[0]
 	var car := (drive as DriveController).build_car(
-		Color.ORANGE, &"kompakt", from, _heading(from, path[1])
+		Color.ORANGE, VehicleModels.PLAYER_TYPE, from, _heading(from, path[1])
 	)
 	car.set_physics_process(false)
 	var goal := 1
