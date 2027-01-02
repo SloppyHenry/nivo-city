@@ -192,15 +192,20 @@ func _apply(i: int, eye: Vector3, initial: bool) -> void:
 		node.visible = _inner[i] < 0.0 and far
 		return
 	var d := eye.distance_to(_centers[i])
-	var now_far := d > _limits[i]
+	# The mid stage begins where the full model ends, so only these two limits know a close house.
+	var beyond := d - _limits[i]
+	if _inner[i] < 0.0:
+		beyond = NearDetail.beyond(node, eye, beyond)
+	var now_far := beyond > 0.0
 	if not initial or node.has_meta(&"lod_is_far"):
-		now_far = wants_far(d, _limits[i], node.get_meta(&"lod_is_far", now_far))
+		now_far = wants_far(beyond, 0.0, node.get_meta(&"lod_is_far", now_far))
 	node.set_meta(&"lod_is_far", now_far)
 	node.visible = now_far == far or node.has_meta(NearStages.META_ALONE)
 	if _inner[i] >= 0.0:
-		var past := d > _inner[i]
+		beyond = NearDetail.beyond(node, eye, d - _inner[i])
+		var past := beyond > 0.0
 		if not initial or node.has_meta(&"lod_past_inner"):
-			past = wants_far(d, _inner[i], node.get_meta(&"lod_past_inner", past))
+			past = wants_far(beyond, 0.0, node.get_meta(&"lod_past_inner", past))
 		node.set_meta(&"lod_past_inner", past)
 		node.visible = node.visible and past
 

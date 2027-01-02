@@ -120,13 +120,13 @@ static func add_near(city: Node3D, lod: LodSwitch, batch: String, xfs: Array[Tra
 	if not Engine.is_editor_hint():
 		_request_snow(inst, label, xfs)
 	var mid := BuildingAssets.mid_mesh(key)
-	var inner := NearDetail.until(key, BuildingAssets.mitte_ab(key)) + _spread(key, xfs, c)
+	var inner := BuildingAssets.mitte_ab(key) + _spread(key, xfs, c)
 	if mid != null and inner < limit:
 		var band := _add(city, label + MITTE, mid, xfs, EntranceLamps.of(key))
 		if far != null:
 			InteriorCityShell.follow(far.multimesh, band.multimesh)
 		lod.add_band(band, c, inner, limit)
-		near.append(band)
+		near = NearDetail.kept([inst, band], key, xfs)
 		limit = inner
 	lod.add(inst, c, limit, false)
 	lod.joined(far, near)
