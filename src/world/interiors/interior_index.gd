@@ -54,7 +54,7 @@ func near(pos: Vector3, radius: float) -> PackedInt32Array:
 func pick(pos: Vector3, forward: Vector3, radius: float, count: int) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for i: int in near(pos, radius):
-		var to_door := _doors[i][0] - pos
+		var to_door := _closest_door(i, pos) - pos
 		var facing := Vector2(forward.x, forward.z).dot(Vector2(to_door.x, to_door.z).normalized())
 		if facing >= FACING_DOT or distance(i, pos) < CLOSE:
 			out.append(i)
@@ -78,4 +78,12 @@ func distance(site: int, pos: Vector3) -> float:
 	var best := INF
 	for p: Vector3 in _doors[site]:
 		best = minf(best, Vector2(p.x - pos.x, p.z - pos.z).length())
+	return best
+
+
+func _closest_door(site: int, pos: Vector3) -> Vector3:
+	var best := _doors[site][0]
+	for p: Vector3 in _doors[site]:
+		if p.distance_squared_to(pos) < best.distance_squared_to(pos):
+			best = p
 	return best
