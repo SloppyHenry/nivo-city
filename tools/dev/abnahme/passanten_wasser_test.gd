@@ -19,6 +19,7 @@ var _modes: Node
 var _life: Node
 var _water: GDScript
 var _look := Vector3.INF
+var _dir := DIR
 
 
 func _initialize() -> void:
@@ -58,20 +59,24 @@ func _run() -> void:
 	_life = _modes.get("_city")
 	var spawner: Node = _life.get("citizens")
 	spawner.set("recycle", false)
-	var spot := _quay(spawner)
-	if spot.is_empty():
+	var spots := _quays(spawner)
+	if spots.is_empty():
 		print("PASSANTEN FEHLER kein Gehweg am Wasser")
 		quit(1)
 		return
-	await _film(spawner, spot)
+	for k: int in spots.size():
+		_dir = DIR + "/%d" % k
+		await _film(spawner, spots[k])
 	print("PASSANTEN FERTIG")
 	quit()
 
 
-## {node, at, out}: the pavement node closest to open water, and the way there.
-func _quay(spawner: Node) -> Dictionary:
+## Up to [code]orte[/code] places {node, at, out, r}: pavement on a quay right at open water, with room
+## for the car to start, and the way to the water.
+func _quays(spawner: Node) -> Array[Dictionary]:
 	var graph: Object = spawner.get("_graph")
 	var nodes: Array = graph.get("nodes")
+	var heights: PackedFloat32Array = graph.get("heights")
 	var near := Vector2.INF
 	if _args.has("nah"):
 		var v: PackedStringArray = str(_args["nah"]).split(",")
@@ -81,20 +86,42 @@ func _quay(spawner: Node) -> Dictionary:
 		var at: Vector2 = nodes[i]
 		if near != Vector2.INF and at.distance_to(near) > float(_args.get("weit", "250")):
 			continue
-		if _water.call("at", at).wet():
+		var ground: Object = _water.call("at", at)
+		if ground.wet() or absf(ground.bed - heights[i]) > 0.8:
 			continue
 		for k: int in 16:
 			var out := Vector2.from_angle(TAU * k / 16)
 			for s: int in range(3, 25):
 				var r := s * 0.5
 				var w: Object = _water.call("at", at + out * r)
-				if w.wet() and w.depth > 1.5 and _water.call("at", at + out * (r + 8.0)).wet():
-					found.append({"node": i, "at": at, "out": out, "r": r})
-					break
+				if not w.wet():
+					continue
+				var high: float = heights[i] - w.level
+				if w.depth > 1.5 and high > 0.8 and high < 5.0 and _room(at, out, r, heights[i]):
+					found.append({"node": i, "at": at, "out": out, "r": r, "hoch": high})
+				break
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.r < b.r)
-	for f: Dictionary in found.slice(0, 6):
-		print("PASSANTEN Ufer %s" % [f])
-	return found[0] if not found.is_empty() else {}
+	var chosen: Array[Dictionary] = []
+	for f: Dictionary in found:
+		if chosen.all(func(c: Dictionary) -> bool: return c.at.distance_to(f.at) > 60.0):
+			print("PASSANTEN Ufer %s" % [f])
+			chosen.append(f)
+		if chosen.size() >= int(_args.get("orte", "3")):
+			break
+	return chosen
+
+
+## Open water for the swimmers and the camera, level dry ground for the car.
+func _room(at: Vector2, out: Vector2, r: float, height: float) -> bool:
+	var side := Vector2(out.y, -out.x)
+	for p: Vector2 in [Vector2(r + 10.0, 0.0), Vector2(r + 5.0, 11.0), Vector2(r + 5.0, -6.0)]:
+		if not _water.call("at", at + out * p.x + side * p.y).wet():
+			return false
+	for back: float in [3.0, 6.0, RUN_UP]:
+		var w: Object = _water.call("at", at - out * back)
+		if w.wet() or absf(w.bed - height) > 1.0:
+			return false
+	return true
 
 
 func _film(spawner: Node, spot: Dictionary) -> void:
@@ -118,12 +145,14 @@ func _film(spawner: Node, spot: Dictionary) -> void:
 	drive.call("resume_own")
 	_modes.call("_set_mode", 1, 2)
 	await _frames(20)
+	var recycler: GDScript = load("res://src/world/citizens/citizen_recycler.gd")
 	# Dog owners first, so the film has a dog.
 	var cast: Array = []
 	for dogs: bool in [true, false]:
 		for i: int in people.size():
 			if cast.size() < (2 if dogs else PEOPLE) and (people[i].get("dog") != null) == dogs:
 				if crowd.call("relocate", i, spot.node):
+					recycler.call("_snap", spawner, i)
 					cast.append(people[i])
 	print("PASSANTEN %d Leute bei %s, Wasser %s" % [cast.size(), at, out])
 	var level: float = _water.call("at", at + out * (float(spot.r) + 2.0)).level
@@ -136,36 +165,50 @@ func _film(spawner: Node, spot: Dictionary) -> void:
 	car.get("physics").set("speed", 12.0)
 	Input.action_press("car_forward")
 	var codes := {}
+	var star: Node3D = null
+	var seen := 0
+	_look = Vector3.INF
 	for i: int in int(_args.get("bilder", "900")):
 		if i == 24:
 			Input.action_release("car_forward")
-		var middle := Vector3.ZERO
-		var n := 0
-		for c: Node3D in cast:
-			var wet: bool = c.get("swim") != null
+		var wet := _swimmers(people, at)
+		for c: Node3D in cast + wet:
 			var clip: String = c.get("body").get("_v2").get("_current_clip")
 			if codes.get(c, "") != clip:
 				codes[c] = clip
 				print("PASSANTEN bild=%d %s %s ort=%s" % [i, c.name, clip, c.position])
-			if wet:
-				middle += c.position
-				n += 1
-		var t := middle / n if n > 0 else Vector3(at.x, level + 1.0, at.y)
-		if _look == Vector3.INF:
-			_look = t
-		if n > 0 or i < 60:
-			_look = _look.lerp(t, 0.06)
-		_cam.look_at(_look + Vector3.UP * 0.8)
+		if not wet.is_empty():
+			if star == null or not wet.has(star) and seen < 30:
+				star = wet[0]
+				seen = 0
+			seen += 1
+		if star != null:
+			var t := star.position + Vector3.UP * 1.0
+			_look = t if _look == Vector3.INF else _look.lerp(t, 0.15)
+			var eye2 := (
+				_look + Vector3(out.x, 0.0, out.y) * 5.0 + Vector3(side.x, 0.0, side.y) * 3.5
+			)
+			eye2.y = maxf(level + 1.6, _look.y + 0.6)
+			_cam.look_at_from_position(eye2, _look)
 		await _picture(i)
 	for c: Node3D in cast:
 		print("PASSANTEN Ende %s nass=%s ort=%s" % [c.name, c.get("swim") != null, c.position])
 
 
+## Who is in the water near [param at] now.
+func _swimmers(people: Array, at: Vector2) -> Array:
+	return people.filter(
+		func(c: Node3D) -> bool:
+			var here := Vector2(c.position.x, c.position.z)
+			return c.get("swim") != null and here.distance_to(at) < 60.0
+	)
+
+
 func _picture(i: int) -> void:
 	if i == 0:
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_dir))
 	await RenderingServer.frame_post_draw
-	_view.get_texture().get_image().save_jpg(DIR + "/%04d.jpg" % i, 0.9)
+	_view.get_texture().get_image().save_jpg(_dir + "/%04d.jpg" % i, 0.9)
 	await process_frame
 
 

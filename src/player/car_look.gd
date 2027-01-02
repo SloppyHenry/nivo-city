@@ -24,8 +24,9 @@ const HOOK := "*_kupplung"
 const HOOK_GAP := 0.075
 ## Glow energy of a recoloured headlight.
 const HEADLIGHT_ENERGY := 2.0
-## Glowing red of the tail lights in every vehicle model.
+## Glowing red of the tail lights and amber of the indicator glass in every vehicle model.
 const TAIL_MATERIAL := "vx_neon_ff241b"
+const AMBER_MATERIAL := "vx_neon_ff9410"
 ## Second paint colours this close in hue to the paint are a shade of it (sills); others such as
 ## a black roof keep their own colour.
 const SHADE_HUE := 0.06
@@ -181,7 +182,7 @@ func _sort(mat: StandardMaterial3D, mi: MeshInstance3D, s: int, role: String) ->
 		if not _glass.has(mat):
 			_glass.append(mat)
 			_glass_base.append(mat.albedo_color)
-	elif name == TAIL_MATERIAL:
+	elif name in [TAIL_MATERIAL, AMBER_MATERIAL]:
 		if not _tails.has(mat):
 			_tails.append(mat)
 	elif role.is_empty() and name.begins_with("vx_neon_") and mat.albedo_color.s < 0.2:

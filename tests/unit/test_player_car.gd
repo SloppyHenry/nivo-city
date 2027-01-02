@@ -123,13 +123,14 @@ func test_park_and_unpark() -> void:
 	car.free()
 
 
-## Red glass of the model that still glows.
+## Red and amber glass of the model that still glows.
 func _tails_glow(car: Node3D) -> Array[bool]:
 	var out: Array[bool] = []
 	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
 		for i: int in mi.mesh.get_surface_count() if mi.mesh != null else 0:
 			var base := mi.mesh.surface_get_material(i)
-			if base != null and base.resource_name == CarLook.TAIL_MATERIAL:
+			var glass := [CarLook.TAIL_MATERIAL, CarLook.AMBER_MATERIAL]
+			if base != null and base.resource_name in glass:
 				out.append((mi.get_active_material(i) as StandardMaterial3D).emission_enabled)
 	return out
 
