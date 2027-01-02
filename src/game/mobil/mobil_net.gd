@@ -6,6 +6,8 @@ extends RefCounted
 
 const NATIVE := &"MobilNative"
 
+## Areas a car put down beside the kerb keeps off besides the houses ([ParkedSpotFilter]).
+var kept_free: Array[PackedVector2Array] = []
 var _native: RefCounted = null
 var _stations: Array = []
 var _stands: Array = []
@@ -237,6 +239,12 @@ static func on_route(points: Array, at: Vector2) -> PackedFloat64Array:
 func parked_cars(hour: float, seed: int, density: float) -> Array:
 	var raw: Variant = _native.call(&"parked_cars", hour, seed, density)
 	var data: Variant = JSON.parse_string(str(raw))
+	return data if data is Array else []
+
+
+## Every kerbside spot, occupied or not, as in [method parked_cars].
+func kerb_spots(seed: int) -> Array:
+	var data: Variant = JSON.parse_string(str(_native.call(&"kerb_spots", seed)))
 	return data if data is Array else []
 
 

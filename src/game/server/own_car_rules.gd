@@ -104,6 +104,14 @@ static func settle_parked(life: Dictionary, spot: Vector3, now: int) -> Dictiona
 	)
 
 
+## Puts the parked car, which stands in a house, at [param spot] (x, z, yaw), free of charge.
+static func resettle(life: Dictionary, spot: Vector3, now: int) -> Dictionary:
+	if not available():
+		return {}
+	var text := JSON.stringify(life)
+	return _parse(ClassDB.class_call_static(NATIVE, &"resettle", text, spot.x, spot.y, spot.z, now))
+
+
 ## Tows the car to [param spot] (x, z, yaw); `kosten` is booked from [param cash].
 static func tow(life: Dictionary, spot: Vector3, cash: int, now: int) -> Dictionary:
 	if not available():
