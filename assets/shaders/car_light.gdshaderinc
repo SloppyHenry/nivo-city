@@ -30,6 +30,8 @@ const float CL_BESIDE = 0.85;
 // The beam ends here (m), its mirror image on a wet road there.
 const vec2 CL_REACH = vec2(8.0, 22.0);
 const float CL_ROOF = 2.0;
+// Small lamps light the road softly from the bumper and the middle of the car on (m).
+const float CL_EDGE = 0.9;
 
 vec4 cl_texel(int i) {
 	return texelFetch(car_lights, ivec2(i % CL_WIDTH, i / CL_WIDTH), 0);
@@ -99,6 +101,7 @@ void cl_car(int at, vec3 q, vec3 n, vec3 eye, float rough, float gloss, inout St
 			float d = length(v);
 			vec3 to = -v / d;
 			float light = (1.0 - smoothstep(1.5, 4.5, d)) / (1.0 + d * d);
+			light *= smoothstep(0.0, CL_EDGE, -v.z);
 			sum.spread += red * (light * signs.w * CL_TAIL * amount * cl_facing(n, to, ground * 0.7));
 			if (gloss > 0.0) {
 				float seen = (1.0 - smoothstep(7.0, 14.0, d)) * signs.w;
@@ -112,6 +115,7 @@ void cl_car(int at, vec3 q, vec3 n, vec3 eye, float rough, float gloss, inout St
 		vec3 v = q - vec3(sign(q.x) * (place.w + 0.12), head.w, end);
 		float d = length(v);
 		float light = (1.0 - smoothstep(1.5, 4.0, d)) / (1.0 + d * d);
+		light *= smoothstep(0.0, CL_EDGE, abs(v.z)) * smoothstep(0.0, CL_EDGE, abs(q.x));
 		vec3 orange = cl_texel(1).rgb;
 		sum.spread += orange * (light * CL_BLINK * amount * cl_facing(n, -v / d, ground * 0.7));
 		if (gloss > 0.0) {
