@@ -74,6 +74,23 @@ func test_no_house_on_a_street() -> void:
 				assert_true(walk <= most, at + " auf dem Gehweg")
 
 
+## The houses behind the main menu come from a finished plan, its streets from a map.
+func test_no_house_on_a_street_behind_the_menu() -> void:
+	var plan := CityPlan.load_ready(MenuCity.PLAN)
+	if plan == null or not ClassDB.class_exists(StreetCover.NATIVE):
+		return
+	var before := MapSource.active_dir
+	MapSource.active_dir = MenuCity.CITY
+	MapSource.reset()
+	var cover := PlanBasis.of(CityBuildings.PLAN).cover()
+	MapSource.active_dir = before
+	MapSource.reset()
+	for p: GlbPlacement in plan.placements:
+		if p.footprint.size() >= 3:
+			var road := cover.overlap(StreetCover.Layer.ROAD, p.footprint, p.transform.origin.y)
+			assert_true(road <= StreetCover.TOUCH, "%s %v" % [p.model, p.transform.origin])
+
+
 ## The part of [param p] that may not stand on a street.
 func _solid(p: GlbPlacement) -> PackedVector2Array:
 	if p.model != PLANT_GATE:

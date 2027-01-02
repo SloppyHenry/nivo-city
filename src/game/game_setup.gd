@@ -150,7 +150,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 			solids = life.solids.native()
 		var minimap := Minimap.new()
 		world.get_node("Hud").add_child(minimap)
-		minimap.set_city(_city_map(streets.plan, city, view, solids))
+		minimap.set_city(_city_map(streets, city, view, solids))
 		client.state_changed.connect(minimap.show_state)
 		var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 		modes.pose_changed.connect(minimap.show_pose)
@@ -174,7 +174,7 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 
 ## The city as all maps draw it, with charging stations and taxi stands.
 static func _city_map(
-	plan: StreetPlanData, city: CityBuildings, view: MobilView, solids: RefCounted
+	streets: StreetBuilder, city: CityBuildings, view: MobilView, solids: RefCounted
 ) -> CityMapData:
 	var houses: Array[GlbPlacement] = []
 	var trees: Array[GlbPlacement] = []
@@ -182,7 +182,7 @@ static func _city_map(
 		houses = city.placements
 		trees = city.placements + city.kit
 	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
-	var data := CityMapData.of(plan, houses, trees, map)
+	var data := CityMapData.of(streets.plan, houses, trees, map, streets.graph)
 	data.drop_empty_berths(map, solids)
 	data.add_spots(&"saeule", view.stations)
 	data.add_spots(&"taxi", view.net.taxi_stands())
