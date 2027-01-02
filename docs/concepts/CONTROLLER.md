@@ -41,7 +41,7 @@ Y is the special action, Start pauses.**
 | Button | Bird's eye | On foot | Car |
 |---|---|---|---|
 | Left stick | move camera | walk | steer |
-| Right stick | orbit | look around | – |
+| Right stick | orbit | look around | move the camera around the vehicle; inside: look left and right |
 | Gyro (if available) | – | fine look around | – |
 | LT / RT | zoom | shove / punch (only outdoors) | brake/reverse / throttle |
 | A | – | jump (Space on the keyboard); in the water: rise, pull up at an edge, hold when stuck: to the shore | – |
@@ -53,7 +53,7 @@ Y is the special action, Start pauses.**
 | Start | pause menu (settings live there) | | |
 | D-pad ↑ | chat (multiplayer) | | |
 | D-pad ← / → / ↓ | orders (J) / inventory (I) / map (M) | | |
-| RB | shift mini-game (K) | | |
+| RB | shift mini-game (K) | | camera distance (mouse wheel) |
 | LB | – | next radio station (at home) | next radio station |
 
 In a shop X takes and pays, B puts back, Y tries a device, the D-pad moves to the compartment

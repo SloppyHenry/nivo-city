@@ -18,8 +18,8 @@ const MAX_ANZAHL: usize = 12;
 /// Taxis waiting in a row per stand and their spacing along the road in m.
 pub const PLAETZE: usize = 3;
 const ABSTAND_PLATZ: f64 = 6.5;
-/// The taxis stand this far beyond the roadway edge (half on the kerb), the sign further out.
-const AM_RAND: f64 = 0.3;
+/// The taxis stand this far beyond the roadway edge, like parked cars; the sign further out.
+const AM_RAND: f64 = super::parken::AM_RAND;
 const SCHILD_RAND: f64 = 2.2;
 
 /// Default tariff: base fare and one more CR for every started [`METER_JE_CR`] metres (the

@@ -12,6 +12,14 @@ const Shell := preload("res://tools/fern/fern_huelle.gd")
 const Atlas := preload("res://tools/fern/fern_bild.gd")
 
 const SHELL: PackedStringArray = [
+	# Old landmarks: their far stages were dark slabs or half the size of the house.
+	"bonn_wahrzeichen/altes_rathaus",
+	"bonn_wahrzeichen/bundeskunsthalle",
+	"bonn_wahrzeichen/godesburg",
+	"bonn_wahrzeichen/hauptbahnhof",
+	"bonn_wahrzeichen/kurfuerstliches_schloss",
+	"bonn_wahrzeichen/poppelsdorfer_schloss",
+	"bonn_wahrzeichen/uniklinikum_hauptgebaeude",
 	"flughafen/xxl_cargo_logistics_hub",
 	"flughafen/xxl_concourse_gates",
 	"justiz/gefaengnis_hof_sport",
