@@ -7,7 +7,7 @@ extends RefCounted
 
 ## Limits (Neontal including the generator is at about 75 % load).
 const MAX_BUILDINGS := 4200
-const MAX_PLANTS := 3000
+const MAX_PLANTS := 3600
 const MAX_LAMPS := 3200
 const GREEN_PER_PLANT := 100.0
 const METERS_PER_LAMP := 30.0

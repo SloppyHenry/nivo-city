@@ -26,10 +26,16 @@ func test_v2_has_terrain_and_flat_core() -> void:
 	assert_true(f != null, "Gelände lesbar")
 	assert_almost_eq(f.height_at(0.0, 0.0), 0.0, 0.001, "Kern eben")
 	assert_almost_eq(f.height_at(300.0, -300.0), 0.0, 0.001, "Kern eben")
+	var mountain := Vector2(214, 1280)  # the observatory stands on it
 	var top := 0.0
-	for h: float in f.heights:
-		top = maxf(top, h)
-	assert_true(top > 5.0 and top < 30.0, "sanfte Hügel, höchster Punkt %.1f m" % top)
+	var hills := 0.0
+	for i: int in f.heights.size():
+		var at := f.origin + Vector2(i % f.cols, i / f.cols) * f.cell
+		top = maxf(top, f.heights[i])
+		if at.distance_to(mountain) > 200.0:
+			hills = maxf(hills, f.heights[i])
+	assert_true(hills > 5.0 and hills < 30.0, "sanfte Hügel, höchster Punkt %.1f m" % hills)
+	assert_true(top > 55.0 and top < 65.0, "Berg der Sternwarte, höchster Punkt %.1f m" % top)
 
 
 func test_roads_respect_grade_limits() -> void:

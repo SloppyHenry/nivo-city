@@ -3,7 +3,7 @@ extends SceneTree
 ## the terrace, every button, window and switch with the use key, pictures by day and night.
 ##   godot --path . --script tools/dev/start.gd -- res://tools/dev/sternwarte/observatory_probe.gd
 ## Behind it parts to run alone: weg, geraete, bilder, zeit. Pictures: `.tmp/shots/sternwarte/`.
-## `neontal`: the one of the bundled city instead (parts weg, geraete, spieler, bilder, zeit).
+## `neontal`: the one of the bundled city instead (parts weg, sitzen, geraete, spieler, bilder, zeit).
 ## End: "STERNWARTE ERGEBNIS ok|FEHLER".
 
 const DIR := "user://karten_e2e/sternwarte_probe"
