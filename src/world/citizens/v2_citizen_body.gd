@@ -30,6 +30,9 @@ var _blink := 0.5
 ## Opened umbrella (only shown in rain) and the rain at which this citizen opens it.
 var _umbrella: UmbrellaProp
 var _opens_at := 2.0
+## Clip in the water, and what this citizen can lose there.
+var _wet := &""
+var _loose := CitizenLoose.new()
 
 
 ## Builds the 3D citizen mesh, head, hair/hat and optional accessory from [param profile].
@@ -60,8 +63,8 @@ func setup(profile: CitizenProfile) -> void:
 ## Drives Walk vs Idle based on whether the citizen is moving.
 func animate(delta: float, moved: float, walking: bool) -> void:
 	if _umbrella != null:
-		_umbrella.open_in(WeatherView.rain_now, _opens_at, self)
-	if _player == null:
+		_umbrella.open_in(0.0 if _wet else WeatherView.rain_now, _opens_at, self)
+	if _player == null or _wet:
 		return
 	_dodge_left = maxf(_dodge_left - delta, 0.0)
 	if _current_clip == "SitDown" or _dodge_left > 0.0:
@@ -77,7 +80,7 @@ func animate(delta: float, moved: float, walking: bool) -> void:
 
 ## Switches to seated pose when sitting on a bench.
 func pose_at(pose: int) -> void:
-	if _player == null:
+	if _player == null or _wet:
 		return
 	if _gesture != null:
 		var gestures := [CitizenBody.TALK, CitizenBody.EAT, CitizenBody.LOOK]
@@ -107,6 +110,20 @@ func react(code: int, turn: float) -> void:
 	_current_clip = ""
 	_play(clip[0])
 	_player.speed_scale = clip[1]
+
+
+## Clip in the water at playback speed [param pace]; empty = on land again.
+func swim(clip: StringName, pace: float) -> void:
+	if _player == null or (clip == _wet and not clip):
+		return
+	_wet = clip
+	_play(String(clip) if clip else "Idle")
+	_player.speed_scale = pace
+
+
+## What is not fixed to the body stays in the water.
+func let_go(owner: Node3D) -> void:
+	_loose.let_go(owner, _umbrella)
 
 
 func _play(clip: String) -> void:
@@ -141,27 +158,30 @@ func _attach_head(
 		_blink = float(posmod(h >> 12, 100) + 1) / 101.0
 		show_face("neutral")
 	var anchor := V2Mapping.head_anchor(gehaeuse)
-	var hair_id := _hair_id(profile)
-	var hat_id := _hat_id(profile)
+	var hair_id := CitizenLoose.hair_id(profile)
+	var hat_id := CitizenLoose.hat_id(profile)
 	var top_y: float = float(anchor["top_z"])
 	var hair_path := V2Mapping.hair_glb_for(gehaeuse, hair_id, hat_id)
 	_mount_top(holder, hair_path, top_y, Vector3.ONE, colors)
 	var hat_path := V2Mapping.hat_glb(hat_id, gehaeuse)
 	var tailored := hat_path.get_file().begins_with("hut_%s_" % V2Mapping.head_key(gehaeuse))
 	var hat_scale: float = 1.0 if tailored else float(anchor["hat_scale"])
-	_mount_top(holder, hat_path, top_y, Vector3.ONE * hat_scale, colors)
+	var hat := _mount_top(holder, hat_path, top_y, Vector3.ONE * hat_scale, colors)
+	if hat_id != "kopfhoerer":
+		_loose.add(hat, Flotsam.Kind.HAT)
 
 
 func _mount_top(
 	holder: Node3D, path: String, top_y: float, part_scale: Vector3, colors: Dictionary
-) -> void:
+) -> Node3D:
 	var node := _spawn(path)
 	if node == null:
-		return
+		return null
 	node.position = Vector3(0.0, top_y, 0.0)
 	node.scale = part_scale
 	holder.add_child(node)
 	V2Materials.apply_headwear_colors(node, colors)
+	return node
 
 
 func _attach_accessory(
@@ -178,7 +198,7 @@ func _attach_accessory(
 		_umbrella.visible = false
 		add_child(_umbrella)
 	elif profile.accessory == CitizenProfile.Accessory.PHONE:
-		_hold(sk, arm_scale, "handy")
+		_loose.add(_hold(sk, arm_scale, "handy"), Flotsam.Kind.PHONE)
 
 
 ## Rain (0 to 1) at which [param profile] opens an umbrella; 2 without one. The crowd sim
@@ -240,26 +260,6 @@ static func _pick_outfit(profile: CitizenProfile, h: int) -> String:
 		fem = (h & 1) == 1
 	var list := OUTFITS_F if fem else OUTFITS_M
 	return list[posmod(h >> 2, list.size())]
-
-
-static func _hair_id(profile: CitizenProfile) -> String:
-	match profile.hair_style:
-		CitizenProfile.HairStyle.SHORT:
-			return "kurz"
-		CitizenProfile.HairStyle.LONG:
-			return "lang"
-		CitizenProfile.HairStyle.BUN:
-			return "dutt"
-		CitizenProfile.HairStyle.MOHAWK:
-			return "iro"
-		_:
-			return "glatze"
-
-
-static func _hat_id(profile: CitizenProfile) -> String:
-	var phones := profile.accessory == CitizenProfile.Accessory.HEADPHONES
-	var rolled := "cap" if profile.hair_style == CitizenProfile.HairStyle.CAP else "keine"
-	return profile.hat if profile.hat else "kopfhoerer" if phones else rolled
 
 
 static func _profile_hash(p: CitizenProfile) -> int:

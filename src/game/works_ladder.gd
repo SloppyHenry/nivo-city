@@ -2,7 +2,8 @@ class_name WorksLadder
 extends Node
 ## Ladders of the works (list `leitern`): the use key takes hold, forward climbs, back goes down,
 ## and the use key lets go at a landing. Meanwhile the figure hangs at the ladder, whatever is
-## around it; a ladder in a nacelle turns with it ([WindTurbine]).
+## around it; a ladder in a nacelle turns with it ([WindTurbine]). Ladders on quay walls
+## ([WaterLadders]) lead out of the water and let go by themselves at both ends.
 
 const REACH := 0.85
 const LEVEL := 0.7
@@ -44,6 +45,8 @@ func verb() -> String:
 func _physics_process(delta: float) -> void:
 	var avatar := modes.avatar if modes != null else null
 	if avatar == null or modes.mode != PlayerModeSwitch.Mode.FUSS:
+		if _climbing and avatar != null:
+			avatar.swim.held = false
 		_climbing = false
 		_at = {}
 		return
@@ -53,7 +56,7 @@ func _physics_process(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:
 		_look = LOOK_EVERY
-		_at = _find(avatar.global_position)
+		_at = _find(avatar.position)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -71,6 +74,9 @@ func take_hold() -> void:
 	_climbing = true
 	_before = avatar.blocker
 	avatar.blocker = _hang
+	if _wet():
+		avatar.swim.held = true
+		avatar.swim.let_go()
 
 
 ## Lets go at the nearest landing.
@@ -81,8 +87,17 @@ func let_go() -> void:
 	var avatar := modes.avatar
 	avatar.blocker = _before
 	_climbing = false
-	avatar.global_position = _place(_at, stop) * beside(_at["plan"], stop)
+	var at := _place(_at, stop) * beside(_at["plan"], stop)
+	avatar.swim.held = false
+	if _wet() and stop == 0:
+		at.y = avatar.swim.arrive(Vector3(at.x, WaterQuery.at(at).bed, at.z), at.y)
+	avatar.position = at
 	_at = {}
+
+
+## At the wall of a quay.
+func _wet() -> bool:
+	return _at["plan"].has("wasser")
 
 
 ## Where one stands next to landing [param stop] of the ladder [param plan].
@@ -95,10 +110,12 @@ static func beside(plan: Dictionary, stop: int) -> Vector3:
 
 func _climb(delta: float) -> void:
 	var stops: Array = _at["plan"]["halte"]
-	if not MouseCapture.blocked(get_tree()):
+	if not is_inside_tree() or not MouseCapture.blocked(get_tree()):
 		var way := Input.get_axis("move_back", "move_forward")
 		var speed := SPEED.y if Input.is_action_pressed("avatar_run") else SPEED.x
 		_y = clampf(_y + way * speed * delta, stops[0], stops[-1])
+		if _wet() and (way > 0.0 and _y >= stops[-1] or way < 0.0 and _y <= stops[0]):
+			let_go()
 
 
 ## Stands in for the walls of [AvatarController] while the figure climbs.
@@ -132,12 +149,21 @@ func _stop_near(y: float) -> int:
 	return -1
 
 
+## Ladders of the works, and those on quay walls close to [param here].
+func _all(here: Vector3) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if machines != null:
+		out.append_array(machines.ladders)
+	for l: Dictionary in WaterQuery.ladders:
+		if (l["at"] as Vector2).distance_to(Vector2(here.x, here.z)) < 3.0:
+			out.append(WaterLadders.to_climb(l))
+	return out
+
+
 func _find(here: Vector3) -> Dictionary:
-	if machines == null:
-		return {}
 	var best := REACH
 	var out := {}
-	for l: Dictionary in machines.ladders:
+	for l: Dictionary in _all(here):
 		var spot: Transform3D = l["place"]
 		if (spot.origin - here).slide(Vector3.UP).length() > WorksMachines.LADDER_NEAR_M:
 			continue

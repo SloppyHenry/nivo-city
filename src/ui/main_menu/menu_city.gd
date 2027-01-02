@@ -10,7 +10,7 @@ const CITY := "res://resources/menu/city"
 const PLAN := CITY + "/plan.json"
 ## Corners of the flight (xz): up Broadway, around the blocks east of it and back.
 const CORNERS: Array[Vector2] = [
-	Vector2(33.0, -44.0), Vector2(121.0, -220.0), Vector2(220.0, -220.0), Vector2(220.0, -44.0)
+	Vector2(55.0, -88.0), Vector2(99.0, -176.0), Vector2(220.0, -176.0), Vector2(220.0, -88.0)
 ]
 ## Distance (m) of the waypoints between the corners, which rounds the turns.
 const STEP := 22.0

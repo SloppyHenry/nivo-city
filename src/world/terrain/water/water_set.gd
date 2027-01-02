@@ -54,6 +54,11 @@ func add_work(w: Dictionary) -> void:
 	_changed()
 
 
+func add_ladder(l: Dictionary) -> void:
+	works.ladders.append(l)
+	_changed()
+
+
 ## Removes every river and lake (the generator replaces them all).
 func clear() -> void:
 	rivers.clear()
@@ -88,6 +93,8 @@ func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
 	if hit.is_empty():
 		return false
 	match str(hit["sort"]):
+		"ladder":
+			works.ladders.remove_at(int(hit["index"]))
 		"works":
 			works.remove_near(p, reach)
 		"lake":
@@ -104,6 +111,9 @@ func remove_near(f: HeightField, p: Vector2, reach: float) -> bool:
 ## What [method remove_near] would take at [param p]: {"sort", "index", "name"}; empty if
 ## nothing is within [param reach] m.
 func find_near(f: HeightField, p: Vector2, reach: float) -> Dictionary:
+	var ladder := WaterLadders.index_near(works.ladders, p, reach)
+	if ladder >= 0:
+		return {"sort": "ladder", "index": ladder, "name": "Leiter"}
 	var work := works.index_near(p, reach)
 	if work >= 0:
 		var kind := str(works.list[work]["art"])

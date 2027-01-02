@@ -34,7 +34,7 @@ const DIVING := AvatarSwim.Posture.DIVE
 ## Quick fade into a way down or up, or onto an edge.
 const FADE_ONCE := 0.12
 ## Lengths of the clips that play once (s).
-const LENGTHS := {SwimClips.DOWN: 1.1, SwimClips.UP: 1.2, SwimClips.CLIMB: AvatarSwim.CLIMB_TIME}
+const LENGTHS := {SwimClips.DOWN: 1.1, SwimClips.UP: 1.2, SwimClips.CLIMB: SwimClimb.TIME}
 
 ## How much deeper the body lies in a clip (m, [member SwimBob.sink]).
 const SINKS := {

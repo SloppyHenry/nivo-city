@@ -4,7 +4,13 @@
 // from a soft noise in world space, so they continue across mesh borders.
 // Reflections: sky radiance always, SSR when the option "ssr" is on.
 #include "res://assets/shaders/weather_snow.gdshaderinc"
-#include "res://assets/shaders/street_light.gdshaderinc"
+#ifndef ASPHALT_PATTERNS
+#define SL_PAVING
+#include "res://assets/shaders/paving_relief.gdshaderinc"
+#else
+#include "res://assets/shaders/road_relief.gdshaderinc"
+#endif
+#include "res://assets/shaders/car_light.gdshaderinc"
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #ifdef ASPHALT_PATTERNS
@@ -26,6 +32,7 @@ uniform float patched_share = 0.22;
 uniform float relief_to = 30.0;
 const float PLAIN = 10.0;
 const float PATCHED = 12.0;
+const float CAR_EVEN = 0.75;
 #else
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
 // 1 = the texture shows the slabs of RoadTextures.slab_texture, which get rounded edges.
@@ -36,6 +43,8 @@ const float SLAB_PIXELS = 16.0;
 const float SLAB_TILT = 0.09;
 const float SLAB_EDGE = 0.55;
 const float SLAB_TO = 26.0;
+// Share of the mirrored lamps of cars on slabs, whose joints would glow red otherwise.
+const float CAR_ON_SLABS = 0.4;
 #endif
 uniform sampler2D puddle_tex : hint_default_black, filter_linear, repeat_enable;
 // Size of one albedo tile and of one puddle noise tile in meters.
@@ -80,12 +89,12 @@ vec3 asphalt(vec2 uv, float view_dist, out vec2 t, out float tone) {
 	t = vec2(0.0);
 	if (view_dist < relief_to) {
 		t = textureGrad(ground_normals, at, dx, dy).rg * 2.0 - 1.0;
-		float strong = relief * (roll < patched_share ? 1.8 : 1.0);
+		float strong = rr_slope(weather.x, relief) * (roll < patched_share ? 1.8 : 1.0);
 		t *= vec2(side, -side) * strong * (1.0 - smoothstep(relief_to * 0.6, relief_to, view_dist));
 	}
 	tone = roll < patched_share ? c.a * 4.0 - 2.0 : 0.0;
 	vec3 color = pattern_mean + (c.rgb - pattern_mean) * pattern_contrast;
-	return max(color, vec3(0.0)) * pattern_gain * (1.0 + tone * patch_tone);
+	return rr_tone(max(color, vec3(0.0)) * pattern_gain * (1.0 + tone * patch_tone));
 }
 #endif
 
@@ -115,12 +124,21 @@ void fragment() {
 	vec2 slope;
 	float tone;
 	vec3 base = asphalt(uv / tile_meters, length(VERTEX), slope, tone);
+	vec3 tar = n.y >= 0.6 ? rr_tar(world_pos.xz, length(VERTEX)) : vec3(0.0);
+	slope += tar.yz;
+	base *= 1.0 - 0.6 * tar.x;
 	if (n.y >= 0.6 && slope != vec2(0.0)) {
 		vec3 rough = (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz;
 		NORMAL = normalize(NORMAL + rough);
 	}
 #else
-	vec3 base = texture(albedo_tex, uv / tile_meters).rgb;
+	Paving stones = Paving(uv, 1.0, vec2(0.0), 0.0, 0.0, 0.0);
+	bool rough_stones = slabs > 0.5 && n.y >= 0.6 && paving_relief.y > 0.0;
+	if (rough_stones) {
+		vec3 look = normalize(world_pos - CAMERA_POSITION_WORLD);
+		stones = paving(uv, look, length(VERTEX), smoothstep(0.88, 1.0, weather.x));
+	}
+	vec3 base = textureGrad(albedo_tex, stones.at / tile_meters, dFdx(uv), dFdy(uv)).rgb;
 #endif
 	float noise = texture(puddle_tex, world_pos.xz / puddle_meters).r;
 	float puddle = smoothstep(puddle_from, puddle_from + puddle_edge, noise);
@@ -135,27 +153,62 @@ void fragment() {
 	puddle *= 1.0 - snow;
 	base *= 1.0 - ground.contact * 0.45;
 	ALBEDO = mix(base * mix(1.0, puddle_darken, puddle), ground.color, snow);
+#ifndef ASPHALT_PATTERNS
+	if (rough_stones) {
+		float bare = (1.0 - snow) * (1.0 - puddle);
+		vec3 lean = vec3(stones.lean.x, 0.0, stones.lean.y) * bare;
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(lean, 0.0)).xyz);
+		float open = mix(PR_JOINT, 1.0, smoothstep(0.0, 0.7, stones.height));
+		AO = mix(1.0, open, 1.0 - snow);
+		AO_LIGHT_AFFECT = 0.6;
+		ALBEDO *= mix(1.0, sqrt(open), 1.0 - snow);
+		stones.depth *= 1.0 - snow;
+	}
+#endif
 	if (snow > 0.0) {
 		vec3 sn = (VIEW_MATRIX * vec4(ground.normal, 0.0)).xyz;
 		NORMAL = normalize(mix(NORMAL, sn, snow));
 	}
 	ROUGHNESS = mix(mix(0.8, wet_roughness, wet), puddle_roughness, puddle);
 #ifdef ASPHALT_PATTERNS
-	ROUGHNESS = clamp(ROUGHNESS + tone * patch_gloss, 0.12, 0.95);
+	ROUGHNESS = clamp(ROUGHNESS + tone * patch_gloss - tar.x * 0.22, 0.12, 0.95);
+#endif
+#ifndef ASPHALT_PATTERNS
+	if (rough_stones) {
+		ROUGHNESS = clamp(ROUGHNESS + stones.gloss * PR_GLOSS, 0.12, 0.95);
+		ROUGHNESS = mix(ROUGHNESS, PR_WATER_ROUGH, stones.water);
+	}
 #endif
 	ROUGHNESS = mix(ROUGHNESS, 0.9, snow);
 	SPECULAR = specular_amount;
-	if (street_light_grid.z > 0.5) {
+#ifndef ASPHALT_PATTERNS
+	SPECULAR = rough_stones ? mix(PR_SPECULAR, specular_amount, puddle) : SPECULAR;
+#endif
+	if (street_light_grid.z > 0.5 || car_light_grid.z > 0.5) {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
 #ifndef ASPHALT_PATTERNS
-		if (slabs > 0.5 && n.y >= 0.6) {
+		if (slabs > 0.5 && n.y >= 0.6 && !rough_stones) {
 			vec2 lean = slab_slope(world_pos.xz) * (1.0 - snow) * (1.0 - puddle);
 			lean *= 1.0 - smoothstep(SLAB_TO * 0.4, SLAB_TO, length(VERTEX));
 			wn = normalize(wn + vec3(lean.x, 0.0, lean.y));
 		}
 #endif
 		vec3 eye = normalize(CAMERA_POSITION_WORLD - world_pos);
+#ifdef ASPHALT_PATTERNS
 		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), wet * (1.0 - snow));
-		EMISSION = sl_ground(ALBEDO) * sl.spread * SL_GROUND + min(sl.shine * SL_SHINE, vec3(1.0));
+#else
+		float gloss = wet * (1.0 - snow);
+		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), gloss, stones);
+#endif
+		StreetLight cl = car_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), cl_gloss(wet) * (1.0 - snow));
+		// The low beams rake over the ground: with its full contrast every grain would sparkle.
+		vec3 raked = sl_ground(ALBEDO);
+#ifdef ASPHALT_PATTERNS
+		raked = mix(raked, sl_ground(rr_tone(pattern_mean * pattern_gain)), CAR_EVEN * (1.0 - snow));
+#else
+		cl.shine *= CAR_ON_SLABS;
+#endif
+		EMISSION = (sl_ground(ALBEDO) * sl.spread + raked * cl.spread) * SL_GROUND;
+		EMISSION += min((sl.shine + cl.shine) * SL_SHINE, vec3(1.0));
 	}
 }

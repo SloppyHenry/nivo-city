@@ -9,8 +9,8 @@ func _initialize() -> void:
 
 func _process(_d: float) -> bool:
 	_f += 1
-	if _f == 120:
-		root.get_texture().get_image().save_png(".tmp/shots/menu1.png")
+	if _f % 300 == 120 and _f < 1500:
+		root.get_texture().get_image().save_png(".tmp/shots/menu_%d.png" % _f)
 	if _f == 1500:
 		root.get_texture().get_image().save_png(".tmp/shots/menu2.png")
 		return true

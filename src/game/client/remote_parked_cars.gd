@@ -135,6 +135,7 @@ func _build(key: String, player_id: String, look: Dictionary) -> Node3D:
 	car.set_meta(&"look", look)
 	if look.is_empty():
 		parts.show_plan(_plans.get(player_id, {}))
+	parts.light(false)
 	add_child(car)
 	_cars[key] = car
 	return car

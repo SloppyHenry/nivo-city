@@ -24,8 +24,8 @@ pub struct StreetSweepNative;
 
 #[godot_api]
 impl StreetSweepNative {
-    /// `stations`: 8 floats each (bx, bz, y, nx, nz, miter, profile scale, sidewalk
-    /// width); `profile`: 3 floats per knot
+    /// `stations`: 9 floats each (bx, bz, y, nx, nz, miter, profile scale, sidewalk
+    /// width, fall of its outer edge); `profile`: 3 floats per knot
     /// (d, lift, layer of the piece to the next knot). Returns one PackedVector3Array of
     /// unindexed triangle corners per layer (asphalt, curb, sidewalk).
     /// Delaunay flips for triangle indices `idx` of polygon points `pts` (outline stays).
@@ -52,7 +52,7 @@ impl StreetSweepNative {
     fn sweep(stations: PackedFloat64Array, profile: PackedFloat64Array) -> VarArray {
         let st: Vec<Station> = stations
             .as_slice()
-            .as_chunks::<8>()
+            .as_chunks::<9>()
             .0
             .iter()
             .map(|c| Station {
@@ -62,6 +62,7 @@ impl StreetSweepNative {
                 m: c[5],
                 s: c[6],
                 w: c[7],
+                fall: c[8],
             })
             .collect();
         let knots: Vec<Knot> = profile

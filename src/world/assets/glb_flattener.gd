@@ -172,7 +172,7 @@ static func _skipped(mi: Node3D, root: Node, skip_parts: PackedStringArray) -> b
 	var node: Node = mi
 	while node != null and node != root:
 		for suffix: String in skip_parts:
-			if node.name.ends_with(suffix):
+			if StageNodes.matches(node, root, suffix):
 				return true
 		node = node.get_parent()
 	return false

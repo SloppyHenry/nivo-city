@@ -75,6 +75,9 @@ var pose: float = 0.0
 var clock: float = 0.0
 ## Bark sound, created on the first bark.
 var barker: AudioStreamPlayer3D = null
+## Set while its owner is in the water ([CitizenSwim]), and the way it swims along.
+var owner_wet := false
+var swim := DogSwim.new()
 
 
 ## Builds body, leg joints and leash and puts the dog behind the person.
@@ -141,11 +144,13 @@ func advance(
 		var goal_pos: Vector2 = DogMotion.goal(owner_pos, owner_heading)
 		pos = DogMotion.step(pos, goal_pos, owner_pos, owner_speed, delta)
 	var moved: float = before.distance_to(pos)
-	position = Vector3(pos.x, _feet.height(pos.x, pos.y, ground_y), pos.y)
+	var land := ground_y if owner_wet else _feet.height(pos.x, pos.y, ground_y)
+	position = Vector3(pos.x, swim.height(self, pos, land, owner_wet, delta), pos.y)
 	if moved > MOVING_MIN:
 		yaw_target = atan2(pos.x - before.x, pos.y - before.y)
 	rotation.y = lerp_angle(rotation.y, yaw_target, minf(1.0, TURN_SPEED * delta))
-	_animate_legs(delta, moved)
+	if not swim.paddle(self):
+		_animate_legs(delta, moved)
 	_animate_pose(delta)
 	_update_leash(hand)
 

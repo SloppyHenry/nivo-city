@@ -12,6 +12,7 @@ pub fn of(c: &Crowd, i: usize) -> (u8, f32) {
     match h.phase {
         Phase::Alert(t) if t.is_finite() => return (SCARED, c.walkers[i].yaw),
         Phase::Dodge(_) => return (h.style, h.yaw),
+        Phase::Water => return (h.wet.code(), h.yaw),
         _ => {}
     }
     if super::crowd_night::shows(c, i) {
@@ -37,7 +38,8 @@ pub fn byte(c: &Crowd, i: usize) -> u8 {
     if code == 0 {
         return 0;
     }
-    let rel = yaw - c.walkers[i].yaw;
+    let w = &c.walkers[i];
+    let rel = yaw - if w.hit.holds() { w.hit.yaw } else { w.yaw };
     let eighth = std::f32::consts::TAU / 8.0;
     let sector = ((rel / eighth).round() as i32).rem_euclid(8) as u8;
     (code & 31) | (sector << 5)

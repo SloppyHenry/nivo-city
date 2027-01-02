@@ -167,6 +167,10 @@ it) and `tiefe` (depth below the level):
 | `becken` | `offen` (indices of edges without wall, the mouth) | Harbour basin: polygon dug to `pegel − tiefe`, quays on the closed edges; `pegel` is the water it opens to. |
 | `staumauer` | `strasse` (bool) | Dam from the first to the second point; body raised to `krone`, walkable crest (optional road), overflow as waterfall on the air side. Its lake (cells below `pegel` behind the dam, the dam counting as a wall) is filled again from `hoehe` on load. |
 
+`leitern` (optional, at most 512) holds ladders on quay walls as `[x, z, degrees, krone, pegel]`:
+the point on the edge of the water, the direction towards the water (0 = +z), the top of the wall
+and the water level. Players climb them with the use key, passers-by in the water head for them.
+
 Like river beds, structures are height layers of the fine terrain mesh, not written into `hoehe`.
 `HeightField.is_water_at`/`water_height_at` include basins and dam lakes. Waterfalls set by hand
 are stored in the river levels themselves (the level drops at once; it still never rises).

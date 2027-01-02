@@ -47,7 +47,9 @@ static func load_ready(file: String) -> CityPlan:
 		return null
 	var data: Variant = Marshalls.base64_to_variant(str((raw as Dictionary).get("plan", "")))
 	var out := _decode(data as Dictionary) if data is Dictionary else null
-	if out != null:
+	if out == null:
+		push_error("CityPlan: %s is outdated, make it anew (menu_plan.gd)" % file)
+	else:
 		var there := func(p: GlbPlacement) -> bool: return ResourceLoader.exists(p.path())
 		out.placements.assign(out.placements.filter(there))
 		out.kit.assign(out.kit.filter(there))

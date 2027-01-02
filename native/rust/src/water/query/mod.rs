@@ -133,8 +133,21 @@ impl Scene {
         self.rivers = rivers;
     }
 
-    /// Water at (x, z).
+    /// Water at (x, z). The land a quay or dam holds up is dry, whatever the coarse grid has there.
     pub fn sample(&self, x: f32, z: f32) -> Sample {
+        let s = self.sample_open(x, z);
+        if self.works.is_empty() || !s.wet() {
+            return s;
+        }
+        let Some(g) = self.field.grid() else {
+            return s;
+        };
+        let bed = self.bed(&g, x, z);
+        let held = bed > s.level + 0.05 && bed > g.height_at(x, z) + 0.05;
+        if held { Sample::dry(bed) } else { s }
+    }
+
+    fn sample_open(&self, x: f32, z: f32) -> Sample {
         if let Some(h) = self.city_over(x, z) {
             return Sample {
                 level: h.level,
