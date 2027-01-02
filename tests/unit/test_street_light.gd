@@ -54,7 +54,6 @@ func test_only_the_lowest_quality_keeps_the_patches() -> void:
 	Settings.changed.emit(&"graphics")
 	assert_true(StreetLight.enabled, "follows while the game runs")
 	Settings.data.graphics.light_quality = before
-	Settings.changed.disconnect(StreetLight._on_settings)  # else a later test turns it on again
 	StreetLight.use(false, Engine.get_main_loop() as SceneTree)
 
 
