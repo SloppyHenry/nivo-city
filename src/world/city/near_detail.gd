@@ -9,12 +9,15 @@ extends RefCounted
 ## whose houses are all further away costs nothing more.
 
 ## Least distance (m) for a house in a picture of [constant LINES] lines.
-const HOUSE := 60.0
+const HOUSE := 50.0
 const LINES := 720.0
 ## Small things (building site, front yard) have small details: this many times their longest edge,
 ## but at least [constant SMALL] m.
 const PER_SIZE := 9.0
 const SMALL := 35.0
+## A close house switches within this many m of its distance, not within the wide
+## [constant LodSwitch.HYSTERESIS] of whole stacks: each full model more has to be worth it.
+const MARGIN := 5.0
 ## Factor at the coarsest and the finest picture.
 const FACTOR := Vector2(0.6, 1.3)
 ## On both halves of a stack: where its houses stand and up to where they stay detailed.
@@ -45,12 +48,12 @@ static func beyond(node: Node3D, eye: Vector3, usual: float) -> float:
 	if usual <= -LodSwitch.HYSTERESIS or not node.has_meta(META_AT):
 		return usual
 	var until: float = node.get_meta(META_UNTIL)
-	if usual > until + LodSwitch.HYSTERESIS:  # then no house can be close
+	if usual > until + MARGIN:  # then no house can be close
 		return usual
 	var closest := INF
 	for at: Vector3 in node.get_meta(META_AT) as PackedVector3Array:
 		closest = minf(closest, eye.distance_to(at))
-	return minf(usual, closest - until)
+	return minf(usual, (closest - until) * LodSwitch.HYSTERESIS / MARGIN)
 
 
 ## Least distance (m) for a model of [param size] m in a picture of [param lines] lines.

@@ -26,9 +26,9 @@ func test_a_stack_counts_from_its_closest_house() -> void:
 		var x := 50.0 + 4.0 * absf(30.0 - step)
 		lod.update(Vector3(x, 0.0, 0.0))
 		assert_true(near.visible != mid.visible, "one half at %.0f m" % x)
-		if x < 50.0 + 60.0 - LodSwitch.HYSTERESIS:
+		if x < 50.0 + 60.0 - NearDetail.MARGIN:
 			assert_true(near.visible, "close house at %.0f m" % x)
-		elif x > 50.0 + 60.0 + LodSwitch.HYSTERESIS:
+		elif x > 50.0 + 60.0 + NearDetail.MARGIN:
 			assert_true(mid.visible, "no house close at %.0f m" % x)
 	lod.update(Vector3(0.0, 0.0, 105.0))
 	assert_true(mid.visible, "in the middle, both houses far")
