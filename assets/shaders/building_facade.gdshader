@@ -62,7 +62,7 @@ void fragment() {
 				float bright = 0.35 + 0.65 * hash(cell + 3.17);
 				float far = clamp(1.0 - (view_dist - haze_start) / (haze_end - haze_start), haze_floor, 1.0);
 				EMISSION = tint * bright * window_energy * far;
-				EMISSION = window_life(EMISSION, vec3(cell, world_normal.x * 3.0 + world_normal.z), TIME);
+				EMISSION = window_life(EMISSION, vec3(cell, world_normal.x * 3.0 + world_normal.z), false, TIME);
 			}
 		}
 	}

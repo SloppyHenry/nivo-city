@@ -146,3 +146,15 @@ func test_berths_of_neontal_lie_on_open_water() -> void:
 		b.place(at, deg_to_rad(p["richtung"]))
 		assert_eq(b.exit_spot(Vector2(0.35, 0.3)).z, 1.0, "%s: Ufer in Reichweite" % p["name"])
 	assert_true(count >= 3, "%d Liegeplätze" % count)
+
+
+func test_only_usable_berths_are_marked_on_the_map() -> void:
+	var map := MapData.new()
+	var data := CityMapData.new()
+	for at: Vector2 in [Vector2(0, 0), Vector2(0, 200)]:  # in the river and on dry land
+		map.places.append(BoatBerths.mark(Vector3(at.x, at.y, PI / 2)))
+		data.places.append({"kind": &"boot", "name": "", "at": at})
+	data.places.append({"kind": &"taxi", "name": "", "at": Vector2(0, 300)})
+	data.drop_empty_berths(map, null)
+	var left := data.places.map(func(p: Dictionary) -> Vector2: return p["at"])
+	assert_eq(left, [Vector2(0, 0), Vector2(0, 300)])

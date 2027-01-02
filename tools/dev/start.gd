@@ -20,6 +20,16 @@ func _swap() -> void:
 		printerr("start.gd: first user argument must be a tool script (res://…)")
 		quit(1)
 		return
-	set_script(load(args[0]))
+	# A script with a parse error would leave this starter idle with an empty window for good.
+	var tool := load(args[0]) as GDScript
+	if (
+		tool == null
+		or not tool.can_instantiate()
+		or not ClassDB.is_parent_class(tool.get_instance_base_type(), &"SceneTree")
+	):
+		printerr("start.gd: not a loadable script extending SceneTree: %s" % args[0])
+		quit(1)
+		return
+	set_script(tool)
 	if has_method(&"_initialize"):
 		call(&"_initialize")
