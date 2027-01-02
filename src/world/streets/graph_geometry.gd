@@ -196,12 +196,14 @@ static func _y_at(pts: Array, seg: int, t: float) -> float:
 	return lerpf(pts[seg].y, pts[seg + 1].y, t)
 
 
-## One split; duplicates (same poly/seg/t within 1 cm) are ignored.
+## One split; duplicates are ignored: same poly and segment, less than 1 % of the segment and
+## less than [constant TOUCH_TOL] apart. The share alone swallowed 2.3 m on a 232 m stretch, and
+## a street crossing that close to the end got no crossing.
 static func _add_split(splits: Dictionary, poly: int, seg: int, t: float, point: Vector2) -> void:
 	if not splits.has(poly):
 		splits[poly] = []
 	for s: Split in splits[poly]:
-		if s.seg == seg and absf(s.t - t) < 0.01:
+		if s.seg == seg and absf(s.t - t) < 0.01 and s.point.distance_to(point) < TOUCH_TOL:
 			return
 	var s := Split.new()
 	s.poly = poly

@@ -37,3 +37,19 @@ static func conflicts(
 			mapped.append(links[h])
 		out[links[k]] = mapped
 	return out
+
+
+## Oncoming turns at lights that exclude each other, as the Rust traffic has them.
+static func oncoming(net: LaneNet) -> Dictionary:
+	var points: Array[PackedVector3Array] = []
+	var kinds := PackedInt32Array()
+	var speeds := PackedFloat64Array()
+	var next: Array[PackedInt32Array] = []
+	var attrs := PackedInt32Array()
+	for p: LaneNet.Piece in net.pieces:
+		points.append(p.points)
+		kinds.append(0 if p.kind == LaneNet.Kind.LANE else 1)
+		speeds.append(p.speed)
+		next.append(p.next)
+		attrs.append_array([p.light, p.cw_in, p.cw_out, p.side, p.src])
+	return ClassDB.class_call_static(NATIVE, &"oncoming", points, kinds, speeds, next, attrs)

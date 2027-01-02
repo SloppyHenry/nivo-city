@@ -60,6 +60,8 @@ func joined(far: Node3D, near: Array[Node3D]) -> void:
 	far.visible = is_far
 	for node: Node3D in near:
 		node.set_meta(&"lod_is_far", is_far)
+		# The mid stage sides with the full model, else both hide just before the inner limit.
+		node.set_meta(&"lod_past_inner", is_far)
 
 
 ## Hangs [param mesh] as far half under [param root] (islands) and registers it.
@@ -197,7 +199,7 @@ func _apply(i: int, eye: Vector3, initial: bool) -> void:
 	node.visible = now_far == far or node.has_meta(NearStages.META_ALONE)
 	if _inner[i] >= 0.0:
 		var past := d > _inner[i]
-		if not initial:
+		if not initial or node.has_meta(&"lod_past_inner"):
 			past = wants_far(d, _inner[i], node.get_meta(&"lod_past_inner", past))
 		node.set_meta(&"lod_past_inner", past)
 		node.visible = node.visible and past
