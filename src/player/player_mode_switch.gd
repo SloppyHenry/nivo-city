@@ -133,8 +133,7 @@ func put(pos: Vector2, yaw: float, wanted: int) -> void:
 		return
 	if not PlayerModeRules.is_mode(wanted) or wanted >= Mode.TAXI:
 		wanted = Mode.FUSS
-	if _drive.car != null:
-		_drive.car.place(pos, yaw)
+	_drive.bring(pos, yaw, wanted == Mode.AUTO)
 	# A new figure appears at the start camera's look-at target.
 	_camera.jump_to(Vector3(pos.x, 0.0, pos.y))
 	if mode == Mode.FUSS and avatar == null and wanted != Mode.AUTO:

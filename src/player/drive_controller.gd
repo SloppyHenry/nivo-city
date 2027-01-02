@@ -225,6 +225,25 @@ func _drive_off() -> void:
 	driving_changed.emit(true)
 
 
+## The player is put at [param pos]: with [param seated] the car comes along. Otherwise it must
+## not end at their feet, often a house door: a car taken over drives on in the traffic, the
+## own one stays where it is.
+func bring(pos: Vector2, yaw: float, seated: bool) -> void:
+	if car == null:
+		return
+	if seated:
+		car.place(pos, yaw)
+	elif not driving_own and not vanishes:
+		give_back()
+
+
+## [member car] goes back into the traffic shown; what is driven here is gone after getting out.
+func give_back() -> void:
+	TakenTraffic.restore(_city.vehicles, number)
+	number = -1
+	vanishes = true
+
+
 ## Gets out: the car stays parked and keeps AI traffic at a distance.
 ## A previously parked car disappears, and an AI car spawns in its place.
 ## [param to_camera]: back to the start camera (editor).
