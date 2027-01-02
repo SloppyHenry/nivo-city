@@ -6,6 +6,7 @@ extends SceneTree
 ## (the other entries stay as they are):
 ##   godot --headless --path . -s res://tools/dev/innenraum/gebaeude_katalog.gd [-- <group or key>…]
 
+const DOORS := preload("res://tools/dev/innenraum/haustueren.gd")
 const OUT := "res://resources/interiors/gebaeude.json"
 const HEIGHT := 3.0
 const SILL_PROBE := 0.625
@@ -15,17 +16,12 @@ const MIN_WIDTH := 3.0
 const FIXED_DOORS := {
 	"haeuser/stadthaus_laden": [[-1.25, -4.25], [2.0, -4.25]],
 	"haeuser/stadthaus_wohnen": [[0.75, -4.25]],
-	"bahnhofsviertel/pfandhaus": [[2.0, -4.1]],
 	"stadtbauten/parkhaus": [[2.0, -8.9]],
 	"wahrzeichen/museum": [[-1.37, -23.88]],
 	"nachtleben/strandbar": [[0.0, -3.4]],
 }
-## A door this much higher than the lowest one (m) is on another floor.
-const UPSTAIRS := 2.0
 ## Houses with a drive in front of an upper floor: its doors count as well.
 const DRIVES: PackedStringArray = ["xxl_terminal_main"]
-## A door leads into a room that begins this close (m) behind it.
-const BEHIND := 1.0
 ## Columns in front of a door: cut free this far out (m).
 const PORCHES := {"wahrzeichen/oper": 4.5}
 
@@ -112,6 +108,9 @@ func _doors(key: String, root_node: Node3D, shell: Mesh) -> Array:
 	var exact := _exact_doors(root_node)
 	if not exact.is_empty():
 		return exact.map(_side_door)
+	var ways: Array = DOORS.ways_in(root_node)
+	if not ways.is_empty():
+		return ways.map(_side_door)
 	var known := BuildingEntrances.read(root_node)
 	if not known.is_empty():  # the model lists its main door first
 		var pos: Vector3 = known[0]["pos"]
@@ -203,7 +202,7 @@ static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
 	var doors := BuildingEntrances.read(root_node).filter(
 		func(e: Dictionary) -> bool:
 			var counts := any or str(e["art"]) == BuildingEntrances.DOOR
-			return counts and _leads_in(root_node, e)
+			return counts and DOORS.leads_in(root_node, e)
 	)
 	doors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	if DRIVES.has(str(GlbMeta.extras(root_node).get("prop", ""))):
@@ -212,23 +211,8 @@ static func _exact_doors(root_node: Node3D) -> Array[Dictionary]:
 	for e: Dictionary in doors:
 		low = minf(low, (e["pos"] as Vector3).y)
 	return doors.filter(
-		func(e: Dictionary) -> bool: return (e["pos"] as Vector3).y < low + UPSTAIRS
+		func(e: Dictionary) -> bool: return (e["pos"] as Vector3).y < low + DOORS.UPSTAIRS
 	)
-
-
-## Whether a listed room begins behind entrance [param e]; some doors only belong to the front.
-static func _leads_in(root_node: Node3D, e: Dictionary) -> bool:
-	var rooms: Variant = GlbMeta.json_extra(root_node, "raeume")
-	var pos: Vector3 = e["pos"]
-	var dir: Vector2 = e["dir"]
-	var at := Vector2(pos.x, pos.z) - dir * BEHIND
-	for r: Dictionary in rooms if rooms is Array else []:
-		var x: Array = r["x"]
-		var y: Array = r["y"]
-		var box := Rect2(x[0], -float(y[1]), float(x[1]) - float(x[0]), float(y[1]) - float(y[0]))
-		if absf(float(r.get("boden_z", 0.0)) - pos.y) < UPSTAIRS and box.grow(0.3).has_point(at):
-			return true
-	return false
 
 
 ## The door at entrance [param e], which may lie on any side of the house.

@@ -20,7 +20,10 @@
 	"freizeit/bowlingcenter": {
 		"art": "lokal",
 		"ganz": true,
-		"tueren": [{"name": "eingang", "x": 0.0, "z": 0.0, "richtung": [0, 1]}]
+		"tueren": [
+			{"name": "eingang", "x": 0.0, "z": 0.0, "richtung": [0, 1]},
+			{"name": "hintertuer", "x": 0.0, "z": -41.0, "richtung": [0, -1]}
+		]
 	},
 	"innen/justiz/polizeiwache": {
 		"art": "dienst",

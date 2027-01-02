@@ -2,25 +2,16 @@ extends "res://tests/test_case.gd"
 ## Every house of the city can be entered: catalog coverage, generated interiors,
 ## furniture, door index.
 
+const DOORS := preload("res://tools/dev/innenraum/haustueren.gd")
 const TOWER := "wolkenkratzer/wk_glas"
 ## Catalog door to entrance of the model (m).
 const MAX_GAP := 1.2
-## Houses whose catalog door is older than their model; each leaves the list with its rebuild.
+## Landmarks whose doors are older than their model; each leaves the list with its rebuild.
 const OLD_DOORS: PackedStringArray = [
-	"bahnhofsviertel/pfandhaus",
-	"bahnhofsviertel/spielhalle",
-	"kulturmeile/cafe",
-	"kulturmeile/galerie",
-	"kulturmeile/jazzclub",
-	"kulturmeile/plattenladen",
-	"kulturmeile/theater",
-	"oeffentlich/schule",
-	"slums/huette_anbau",
-	"slums/huette_klein",
-	"slums/huette_laden",
+	"wahrzeichen/hauptbahnhof",
+	"wahrzeichen/konzerthaus",
 	"wahrzeichen/museum",
 	"wahrzeichen/rathaus",
-	"werkviertel/fabrik_shed",
 ]
 
 
@@ -53,6 +44,27 @@ func test_doors_are_at_the_entrances() -> void:
 			gap = minf(gap, Vector2(pos.x - door.x, pos.z - door.z).length())
 		if gap > MAX_GAP:
 			bad.append("%s %.1f m" % [key, gap])
+	assert_eq(bad, PackedStringArray(), "gebaeude_katalog.gd -- <key>")
+
+
+## Rooms are loaded near the doors of the catalog only: through a side door it does not know one
+## would walk into nothing.
+func test_every_way_into_a_house_is_in_the_catalog() -> void:
+	var cat := InteriorCatalog.load_file()
+	var bad: PackedStringArray = []
+	for key: String in cat.keys():
+		var entry := cat.entry(key)
+		if bool(entry["erzeugt"]) or OLD_DOORS.has(key) or not BuildingAssets.exists(key):
+			continue
+		var house := (load(BuildingAssets.path(key)) as PackedScene).instantiate() as Node3D
+		for e: Dictionary in DOORS.ways_in(house):
+			var at: Vector3 = e["pos"]
+			var known := (entry["tueren"] as Array).any(
+				func(d: Dictionary) -> bool: return DOORS.gap(d["pos"], at) < MAX_GAP
+			)
+			if not known:
+				bad.append("%s %s" % [key, at])
+		house.free()
 	assert_eq(bad, PackedStringArray(), "gebaeude_katalog.gd -- <key>")
 
 
@@ -95,6 +107,15 @@ func test_index_finds_nearest_door() -> void:
 	index.add(Transform3D(Basis(), Vector3(0, -400, 0)), entry, true)
 	assert_eq(index.near(Vector3.ZERO, 25.0), PackedInt32Array([1]))
 	assert_almost_eq(index.distance(1, Vector3(10, 0, -4)), 0.0, 0.01)
+
+
+## Who walks up to the side door of a long house has its rooms, though the main door is behind.
+func test_rooms_load_ahead_of_a_side_door() -> void:
+	var index := InteriorIndex.new()
+	var doors := [{"pos": Vector3(0, 0, 50)}, {"pos": Vector3(0, 0, -12)}]
+	index.add(Transform3D(), {"tueren": doors})
+	assert_eq(index.pick(Vector3.ZERO, Vector3.FORWARD, 25.0, 1), PackedInt32Array([0]))
+	assert_eq(index.pick(Vector3.ZERO, Vector3.BACK, 25.0, 1), PackedInt32Array())
 
 
 ## The street in front of the hotel is outside: revolving door and canopy parts sit at
