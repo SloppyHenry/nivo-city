@@ -3,6 +3,7 @@ shader_type spatial;
 // UV2.x = kind (0 vertex color linear, 1 facade texture, 2 material color sRGB).
 render_mode cull_back;
 #include "res://assets/shaders/window_life.gdshaderinc"
+#include "res://assets/shaders/city_look.gdshaderinc"
 #include "res://assets/shaders/weather_snow.gdshaderinc"
 #include "res://assets/shaders/entrance_light.gdshaderinc"
 
@@ -16,6 +17,9 @@ const float NEON_FROM = 1.5;
 // Strength of neon in the facade texture, and how much a dim texel of it may be lifted.
 const float NEON_PEAK = 1.2;
 const float NEON_LIFT = 3.5;
+// Glass of plain color (v_energy), above the shops at street level (m), as in the near stage.
+const vec2 GLASS = vec2(0.04, 0.4);
+const float SHOP_TOP = 3.2;
 // Match with the near stage, per model (linear).
 uniform vec3 gain = vec3(1.0);
 // Baked facade windows still carry the cyan/pink GLB panes: pull their light
@@ -104,12 +108,15 @@ void fragment() {
 		vec3 light = texture(emission_tex, UV).rgb;
 		float peak = max(light.r, max(light.g, light.b));
 		EMISSION = mix(light, home_window * peak, home_shift) * v_energy;
-		if (peak > WINDOW_FROM && v_rooms.y > -0.5 && v_model.y > v_rooms.y * WL_STOREY) {
+		if (peak > WINDOW_FROM && v_rooms.y <= -0.5) {
+			EMISSION = ck_storey(EMISSION, v_model.y, v_place.xz);
+		} else if (peak > WINDOW_FROM && v_model.y > v_rooms.y * WL_STOREY) {
 			ivec2 at = ivec2(int(clamp(v_along, 0.0, ROOMS.y - 1.0)), int(v_rooms.x + 0.5));
 			float cell = floor(texelFetch(rooms_tex, at, 0).r * 255.0 + 0.5);
 			if (cell > 0.5) {
 				vec3 room = wl_room(cell, floor(v_rooms.x + 0.5), v_model.y, v_place);
 				EMISSION = window_life(EMISSION, room, v_rooms.z > 0.5, TIME);
+				EMISSION = ck_window(EMISSION, room, v_place.xz);
 			}
 		}
 		if (keep_neon > 0.0) {
@@ -121,8 +128,13 @@ void fragment() {
 	} else {
 		ALBEDO = COLOR.rgb;
 		EMISSION = COLOR.rgb * v_energy;
+		if (v_energy > GLASS.x && v_energy < GLASS.y && v_model.y > SHOP_TOP) {
+			EMISSION = ck_storey(EMISSION, v_model.y, v_place.xz);
+		}
 		ROUGHNESS = 0.9;
 	}
+	ALBEDO *= ck_shade(v_model.y, v_normal.y);
+	ALBEDO = ck_wall(ALBEDO, v_place.xz);
 	EMISSION += entrances(ALBEDO);
 	ALBEDO *= gain;
 	ALBEDO = mix(ALBEDO, SNOW_WHITE, snow_amount(v_world, v_normal));

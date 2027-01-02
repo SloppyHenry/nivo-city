@@ -21,7 +21,7 @@ static func file_of(cache: String) -> String:
 static func put(key: String, meshes: BuildingNearMeshes, file: String) -> void:
 	_files[key] = file
 	if meshes != null:
-		_held[key] = meshes
+		_held[key] = _dressed(key, meshes)
 
 
 ## Meshes of [param key], loaded right now if need be; null for models without any.
@@ -43,7 +43,13 @@ static func of(key: String) -> BuildingNearMeshes:
 	SurfaceMerger.share_material(meshes.near)
 	SurfaceMerger.share_material(meshes.mid)
 	SnowCapFiles.tag(meshes.near, file)
-	_held[key] = meshes
+	_held[key] = _dressed(key, meshes)
+	return meshes
+
+
+static func _dressed(key: String, meshes: BuildingNearMeshes) -> BuildingNearMeshes:
+	CityLook.worn(key, meshes.near)
+	CityLook.worn(key, meshes.mid)
 	return meshes
 
 

@@ -174,7 +174,7 @@ static func _load(key: String) -> Dictionary:
 	BuildingNear.put(key, raw.meshes, raw.near_file)
 	return {
 		"aabb": Observatory.with_dome(key, raw.plot if raw.plot.has_volume() else raw.box),
-		"far": TallHouses.lit(key, raw.box.size.y, raw.far),
+		"far": CityLook.worn(key, TallHouses.lit(key, raw.box.size.y, raw.far)),
 		"has_mid": raw.has_mid and not gates,  # its gates never open
 		"mitte_ab": float(raw.lod.get("mitte_ab_m", 0.0)),
 		"fern_ab":
