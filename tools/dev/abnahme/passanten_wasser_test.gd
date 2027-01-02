@@ -79,13 +79,14 @@ func _quay(spawner: Node) -> Dictionary:
 	var found: Array[Dictionary] = []
 	for i: int in nodes.size():
 		var at: Vector2 = nodes[i]
-		if near != Vector2.INF and at.distance_to(near) > 250.0:
+		if near != Vector2.INF and at.distance_to(near) > float(_args.get("weit", "250")):
 			continue
 		if _water.call("at", at).wet():
 			continue
 		for k: int in 16:
 			var out := Vector2.from_angle(TAU * k / 16)
-			for r: float in [2.0, 3.0, 4.0, 5.0, 6.0]:
+			for s: int in range(3, 25):
+				var r := s * 0.5
 				var w: Object = _water.call("at", at + out * r)
 				if w.wet() and w.depth > 1.5 and _water.call("at", at + out * (r + 8.0)).wet():
 					found.append({"node": i, "at": at, "out": out, "r": r})

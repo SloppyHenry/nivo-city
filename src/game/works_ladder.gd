@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:
 		_look = LOOK_EVERY
-		_at = _find(avatar.global_position)
+		_at = _find(avatar.position)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,7 +91,7 @@ func let_go() -> void:
 	avatar.swim.held = false
 	if _wet() and stop == 0:
 		at.y = avatar.swim.arrive(Vector3(at.x, WaterQuery.at(at).bed, at.z), at.y)
-	avatar.global_position = at
+	avatar.position = at
 	_at = {}
 
 
@@ -110,7 +110,7 @@ static func beside(plan: Dictionary, stop: int) -> Vector3:
 
 func _climb(delta: float) -> void:
 	var stops: Array = _at["plan"]["halte"]
-	if not MouseCapture.blocked(get_tree()):
+	if not is_inside_tree() or not MouseCapture.blocked(get_tree()):
 		var way := Input.get_axis("move_back", "move_forward")
 		var speed := SPEED.y if Input.is_action_pressed("avatar_run") else SPEED.x
 		_y = clampf(_y + way * speed * delta, stops[0], stops[-1])

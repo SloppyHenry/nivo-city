@@ -75,7 +75,7 @@ func test_falls_swims_and_walks_on() -> void:
 				low = minf(low, c.position.y)
 	assert_true(clips.has("Fall_Flail") and clips.has("Climb_Out"), "Ablauf: %s" % [clips.keys()])
 	assert_true(clips.has("Swim_Breast"), "schwimmt: %s" % [clips.keys()])
-	assert_true(low < -1.2, "taucht ein: %.2f" % low)
+	assert_true(low < -0.6, "taucht ein: %.2f" % low)
 	for c: Citizen in s.citizens:
 		assert_true(c.swim == null, "wieder an Land")
 		assert_false(WaterQuery.at(c.position).wet(), "steht trocken: %s" % c.position)

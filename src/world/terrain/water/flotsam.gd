@@ -77,6 +77,6 @@ func _physics_process(delta: float) -> void:
 	_last = at
 
 
-func _exit_tree() -> void:
-	if is_instance_valid(_owner_part):
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_owner_part):
 		_owner_part.visible = true

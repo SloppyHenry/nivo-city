@@ -56,6 +56,7 @@ func test_saved_loaded_and_removed() -> void:
 
 func test_shown_and_known_as_a_way_out() -> void:
 	var f := _harbour()
+	WaterQuery.native()
 	var before := WaterQuery.ways_out().size()
 	f.waters.add_ladder(WaterLadders.place(Vector2(101, 60)))
 	WaterQuery.native()
@@ -81,7 +82,7 @@ func test_climbs_out_of_the_water_and_back() -> void:
 	ladder.modes = modes
 	tree.root.add_child(ladder)
 	ladder.set_physics_process(false)
-	avatar.global_position = Vector3(104.7, level - AvatarSwim.FLOAT, 120)
+	avatar.position = Vector3(104.7, level - AvatarSwim.FLOAT, 120)
 	ladder._physics_process(0.2)
 	assert_eq(ladder.verb(), "Leiter hochsteigen", "aus dem Wasser")
 	ladder.take_hold()
@@ -94,8 +95,8 @@ func test_climbs_out_of_the_water_and_back() -> void:
 	Input.action_release("move_forward")
 	assert_false(ladder._climbing, "oben losgelassen")
 	assert_false(avatar.swim.held)
-	assert_almost_eq(avatar.global_position.y, KRONE, 0.6, "steht oben")
-	assert_false(WaterQuery.at(avatar.global_position).wet(), "auf dem Kai")
+	assert_almost_eq(avatar.position.y, KRONE, 0.6, "steht oben")
+	assert_false(WaterQuery.at(avatar.position).wet(), "auf dem Kai")
 	ladder._physics_process(0.2)
 	assert_eq(ladder.verb(), "Auf die Leiter steigen", "von oben")
 	ladder.take_hold()
@@ -106,7 +107,7 @@ func test_climbs_out_of_the_water_and_back() -> void:
 			break
 	Input.action_release("move_back")
 	assert_true(avatar.swim.is_swimming(), "schwimmt wieder")
-	assert_almost_eq(avatar.global_position.y, level - AvatarSwim.FLOAT, 0.1)
+	assert_almost_eq(avatar.position.y, level - AvatarSwim.FLOAT, 0.1)
 	ladder.free()
 	avatar.free()
 	modes.free()

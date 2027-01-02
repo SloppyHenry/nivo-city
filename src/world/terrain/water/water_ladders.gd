@@ -29,10 +29,12 @@ static func place(p: Vector2) -> Dictionary:
 	for k: int in RAYS:
 		var dir := Vector2.from_angle(TAU * k / RAYS)
 		var r := STEP
-		while r < best:
+		while r < best + STEP:
 			if WaterQuery.at(p + dir * r).wet() != wet:
-				edge = _between(p + dir * (r - STEP), p + dir * r, wet)
-				best = p.distance_to(edge)
+				var at := _between(p + dir * (r - STEP), p + dir * r, wet)
+				if p.distance_to(at) < best:
+					best = p.distance_to(at)
+					edge = at
 				break
 			r += STEP
 	return {} if edge == Vector2.INF else _at(edge)
