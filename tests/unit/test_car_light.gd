@@ -47,9 +47,9 @@ func test_patches_show_only_while_it_is_off() -> void:
 func test_a_car_without_light_is_dark() -> void:
 	var car := PlayerCar.new()
 	car.setup(Color.RED, [], 100.0, VehicleModels.PLAYER_TYPE)
-	car.lights.set_steer(-1.0)
+	car.lights.set_braking(false, -1.0)
 	assert_eq(car.lights.source.signs, CarLightSource.LEFT)
-	car.lights.set_braking(true)
+	car.lights.set_braking(true, -1.0)
 	assert_true(car.lights.source.braking)
 	assert_true(car.lights.is_ancestor_of(car.lights.source), "parked = dark")
 	car.free()
