@@ -17,6 +17,7 @@ const float NEON_FROM = 1.5;
 // Glass of plain color (v_energy), above the shops at street level (m), as in the near stage.
 const vec2 GLASS = vec2(0.04, 0.4);
 const float SHOP_TOP = 3.2;
+const float PALE = 0.5;
 // Match with the near stage, per model (linear).
 uniform vec3 gain = vec3(1.0);
 // Baked facade windows still carry the cyan/pink GLB panes: pull their light
@@ -105,6 +106,8 @@ void fragment() {
 				EMISSION = window_life(EMISSION, room, v_rooms.z > 0.5, TIME);
 				EMISSION = ck_window(EMISSION, room, v_place.xz);
 			}
+		} else if (peak > WINDOW_FROM && min(light.r, min(light.g, light.b)) > peak * PALE) {
+			EMISSION = ck_below(EMISSION, v_place.xz);  // panes, not the signs of the shops
 		}
 		ROUGHNESS = 0.9;
 	} else {

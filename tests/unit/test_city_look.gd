@@ -33,7 +33,7 @@ func test_both_stages_share_the_rules() -> void:
 	var rules := "res://assets/shaders/city_look.gdshaderinc"
 	for path: String in [SurfaceMerger.SHADER_PATH, FarMerger.SHADER_PATH]:
 		var code := (load(path) as Shader).code
-		for word: String in [rules, "ck_window(", "ck_storey(", "ck_wall(", "ck_shade("]:
+		for word: String in [rules, "ck_window(", "ck_storey(", "ck_below(", "ck_wall(", "ck_shade("]:
 			assert_true(word in code, "%s in %s" % [word, path.get_file()])
 
 

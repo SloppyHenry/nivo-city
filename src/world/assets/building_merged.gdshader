@@ -182,6 +182,8 @@ void fragment() {
 				vec3 room = wl_room(floor(0.001 - UV.x), face, v_model.y, v_place);
 				EMISSION = window_life(EMISSION, room, mod(rule, 2.0) > 0.5, TIME);
 				EMISSION = ck_window(EMISSION, room, v_place.xz);
+			} else {
+				EMISSION = ck_below(EMISSION, v_place.xz);
 			}
 		} else {
 			EMISSION = ck_storey(EMISSION, v_model.y, v_place.xz);
