@@ -7,6 +7,9 @@ extends SceneTree
 ## Exit code 0 = all tests green, 1 = at least one failure.
 
 const TEST_DIR := "res://tests/unit"
+const LIGHTS: Array[String] = [
+	"res://src/world/vehicles/car_light.gd", "res://src/world/props/street_light.gd"
+]
 
 
 func _initialize() -> void:
@@ -80,6 +83,7 @@ func _run_single(suite: RefCounted, file_name: String, test_name: String) -> boo
 	suite.call("before_each")
 	suite.call(test_name)
 	suite.call("after_each")
+	_lights_off()
 	var failures: PackedStringArray = suite.call("get_failures")
 	_times["%s :: %s" % [file_name, test_name]] = Time.get_ticks_msec() - t0
 	if failures.is_empty():
@@ -89,3 +93,12 @@ func _run_single(suite: RefCounted, file_name: String, test_name: String) -> boo
 	for failure: String in failures:
 		print("        - %s" % failure)
 	return false
+
+
+## Traffic and lamps built by a test switch the light in the shaders on for everybody; the next
+## test starts without it. Loaded by path for the same reason as the snow caps above.
+func _lights_off() -> void:
+	for path: String in LIGHTS:
+		var light := load(path) as GDScript
+		if light.get("enabled"):
+			light.call("use", false, self)
