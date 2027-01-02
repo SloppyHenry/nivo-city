@@ -7,6 +7,8 @@ extends RefCounted
 const FREEBOARD := 1.5
 ## Probe distance for water next to a wall or basin edge, in m.
 const PROBE := 8.0
+## How far an open side of a basin reaches out over a dry shore to the water, in m.
+const SHORE_REACH := 12
 
 
 static func available() -> bool:
@@ -65,7 +67,7 @@ static func basin(
 		return {}
 	return {
 		"art": "becken",
-		"punkte": pts.duplicate(),
+		"punkte": _over_shore(f, pts, open),
 		"offen": open,
 		"krone": level + above,
 		"pegel": level,
@@ -73,6 +75,31 @@ static func basin(
 		"seite": 1.0,
 		"strasse": false,
 	}
+
+
+## [param pts] with the open sides moved out over the shore of the neighbouring water:
+## the dry strip of that shore would stay as a bar of land between the two.
+static func _over_shore(
+	f: HeightField, pts: PackedVector2Array, open: PackedByteArray
+) -> PackedVector2Array:
+	var out := pts.duplicate()
+	for i: int in pts.size():
+		if open[i] == 0:
+			continue
+		var j := (i + 1) % pts.size()
+		var mid := (pts[i] + pts[j]) * 0.5
+		var n := (pts[j] - pts[i]).normalized().rotated(PI * 0.5)
+		if Geometry2D.is_point_in_polygon(mid + n, pts):
+			n = -n
+		var dry := 0
+		for d: int in range(1, SHORE_REACH):
+			var q := mid + n * d
+			if is_nan(f.water_height_at(q.x, q.y)):
+				dry = d
+		if dry > 0:
+			out[i] += n * (dry + 1)
+			out[j] += n * (dry + 1)
+	return out
 
 
 ## Dam from [param a] to [param b] holding water [param rise] m above the lowest ground of the
