@@ -8,8 +8,9 @@
 x, y, degrees] for people who stand (`steh`) or sit in an armchair (`sofa`). Only the lists in
 the extras change, never the geometry. `etage` says which floor the pieces belong to (-1 = below
 the street, 0 without it) and `sitze` [x, y, z of the cushion, degrees] where people may sit
-down on the new pieces. `weg` [piece, floor, x, y] takes a piece of the model out of the list,
-with the seats and beds on it, to leave room for furniture of the owner. `anker` {name: [x, y, z]}
+down on the new pieces, `liegen` the same for beds. `weg` [piece, floor, x, y] takes a piece of the model out of the list,
+with the seats and beds on it (or up to a fifth number in m away: both places of a double
+bed), to leave room for furniture of the owner. `anker` {name: [x, y, z]}
 moves named places (axes of the game). `weitere` holds more wishes of this kind, one per floor.
 A house without `nachtleben_json` has no `gaeste`. Run it again after a new export of a model:
 entries that are there already stay single. Afterwards: import, tools/dev/karten/nachtleben_punkte.gd.
@@ -17,6 +18,7 @@ entries that are there already stay single. Afterwards: import, tools/dev/karten
 
 import json
 import struct
+from math import dist
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -44,15 +46,18 @@ def clear(extras: dict, gone: list) -> None:
         return
     pieces = json.loads(extras["einrichtung_json"])
     seats = json.loads(extras["plaetze_json"])
-    for piece, floor, x, y in gone:
+    for piece, floor, x, y, *around in gone:
+        near = around[0] if around else 0.0
         kind = pieces["teile"].index(piece)
         pieces["orte"] = [o for o in pieces["orte"] if o[:4] != [kind, floor, x, y]]
-        seats = [s for s in seats if [s["e"], s["x"], s["y"]] != [floor, x, y]]
+        seats = [s for s in seats if s["e"] != floor or dist((s["x"], s["y"]), (x, y)) > near]
     extras["einrichtung_json"] = json.dumps(pieces, ensure_ascii=False)
     extras["plaetze_json"] = json.dumps(seats, ensure_ascii=False, separators=(",", ":"))
 
 
 def furnish(extras: dict, wish: dict) -> None:
+    extras.setdefault("einrichtung_json", '{"teile": [], "orte": []}')  # a house that had none
+    extras.setdefault("plaetze_json", "[]")
     clear(extras, wish.get("weg", []))
     level = wish.get("etage", 0)
     pieces = json.loads(extras["einrichtung_json"])
@@ -67,10 +72,11 @@ def furnish(extras: dict, wish: dict) -> None:
         places = json.loads(extras["anker_json"]) | wish["anker"]
         extras["anker_json"] = json.dumps(places, ensure_ascii=False)
     seats = json.loads(extras["plaetze_json"])
-    for x, y, z, turn in wish.get("sitze", []):
-        seat = {"art": "sitz", "e": level, "x": x, "y": y, "z": z, "grad": float(turn)}
-        if seat not in seats:
-            seats.append(seat)
+    for kind, places in (("sitz", "sitze"), ("liege", "liegen")):
+        for x, y, z, turn in wish.get(places, []):
+            seat = {"art": kind, "e": level, "x": x, "y": y, "z": z, "grad": float(turn)}
+            if seat not in seats:
+                seats.append(seat)
     extras["plaetze_json"] = json.dumps(seats, ensure_ascii=False, separators=(",", ":"))
     if wish.get("gaeste"):
         invite(extras, wish, seats)
