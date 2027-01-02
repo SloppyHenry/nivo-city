@@ -26,3 +26,22 @@ func test_a_bench_offers_two_seats_in_front_of_it() -> void:
 	assert_true(bench.spot(0).distance_to(bench.spot(1)) > 0.5, "two places apart")
 	assert_true(bench.spot(0).distance_to(at.origin) < 1.2, "reached from the bench")
 	assert_true(venues.near(Vector2(10.0, 19.0), 1.0).has(bench))
+
+
+func test_seats_follow_the_bench_when_the_terrain_arrives() -> void:
+	var city := Node.new()
+	var life := CityLife.new()
+	city.add_child(life)
+	var spec := StreetFurniturePlanner.FurnitureSpec.new()
+	spec.prop = "parkbank"
+	spec.position = Vector3(10.0, 0.2, 20.0)
+	spec.facing = Vector3.FORWARD
+	life.furniture_plan.append(spec)
+	var venues := NightVenues.new()
+	StreetSeats.add_to(venues, life, true)
+	assert_eq(venues.list.size(), 1, "the bench is a venue")
+	spec.position.y = 7.6  # the furniture is put on the terrain again
+	spec.position.x += 0.00001  # a rebuilt plan differs in the last digit
+	var seat: NightVenues.Venue = venues.list[0]
+	assert_true(absf(seat.spot(0).y - 7.6) < 1.0, "the seat went up with it: %s" % seat.spot(0))
+	city.free()

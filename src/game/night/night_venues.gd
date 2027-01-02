@@ -15,6 +15,8 @@ class Venue:
 	var xf := Transform3D.IDENTITY
 	## Source placement when built from the city (stays in sync after terrain lifts).
 	var placement: GlbPlacement = null
+	## Height of a piece without placement that follows the ground later ([StreetSeats]).
+	var height := Callable()
 	var at := Vector2.ZERO
 	## {art, innen, pos (model space, feet), rot (degrees), hoehe, clips, frei, privat, polster}.
 	var stands: Array = []
@@ -23,7 +25,12 @@ class Venue:
 
 	## Current world transform of this venue (follows terrain lifts of [member placement]).
 	func current_xf() -> Transform3D:
-		return placement.transform if placement != null else xf
+		if placement != null:
+			return placement.transform
+		var now := xf
+		if height.is_valid():
+			now.origin.y = height.call()
+		return now
 
 	## Feet of a figure at stand [param i] in the world.
 	func spot(i: int) -> Vector3:
