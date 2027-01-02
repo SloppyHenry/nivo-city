@@ -3,7 +3,7 @@ extends RefCounted
 ## What a ware looks like on the shelf: its model if the game has one, else a simple shape in
 ## its size (`masse` of the plan). The origin is where it stands (clothes: hangs), front −Z.
 
-const DIR := "res://assets/models/waren/%s.glb"
+const DIR := "res://assets/models/innen/waren/%s.glb"
 
 ## Colours of goods everybody knows; all others get one from their id.
 static var colors: Dictionary = {

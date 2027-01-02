@@ -109,6 +109,35 @@ fn the_longest_text_stays_on_the_facade() {
     }
 }
 
+/// Picture and name share the sign above the door: neither covers the other nor leaves the panel.
+#[test]
+fn the_picture_of_every_business_stands_clear_of_its_name() {
+    let along = |v: [f32; 3]| v[0];
+    for (id, g) in crate::hausart::geschaefte() {
+        if g.vorne.is_empty() {
+            continue;
+        }
+        let changes = format!(r#"{{"geschaeft": "{id}", "seitlich": {{"an": false}}}}"#);
+        let s = hang(BUCH, &changes, true);
+        assert_eq!(s.boards.len(), 2, "{id}: panel and picture");
+        let span = |at: f32, wide: f32| [at - wide.abs() * 0.5, at + wide.abs() * 0.5];
+        let [panel, picture] = [0, 1].map(|i| {
+            let b = &s.boards[i].0;
+            span(along(b.at), along(b.x))
+        });
+        assert!(
+            picture[0] >= panel[0] && picture[1] <= panel[1],
+            "{id}: picture"
+        );
+        assert!(!s.letters.is_empty(), "{id}: no name");
+        for l in &s.letters {
+            let l = span(along(l.at), along(l.x));
+            assert!(l[0] >= panel[0] && l[1] <= panel[1], "{id}: name");
+            assert!(l[1] <= picture[0] || l[0] >= picture[1], "{id}: covered");
+        }
+    }
+}
+
 #[test]
 fn letters_read_from_outside_from_left_to_right() {
     let s = hang(BUCH, r#"{"seitlich": {"an": false}}"#, true);

@@ -145,9 +145,12 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 		var life := scene.get_node_or_null("CityLife") as CityLife
 		if life != null and life.road != null:
 			WaterQuery.use_field(life.road.terrain() as HeightField)
+		var solids: RefCounted = null
+		if life != null and life.solids != null:
+			solids = life.solids.native()
 		var minimap := Minimap.new()
 		world.get_node("Hud").add_child(minimap)
-		minimap.set_city(_city_map(streets.plan, city, view))
+		minimap.set_city(_city_map(streets.plan, city, view, solids))
 		client.state_changed.connect(minimap.show_state)
 		var modes := world.get_node("PlayerModeSwitch") as PlayerModeSwitch
 		modes.pose_changed.connect(minimap.show_pose)
@@ -170,13 +173,17 @@ static func _add_mobil(world: Node, client: GameClient) -> void:
 
 
 ## The city as all maps draw it, with charging stations and taxi stands.
-static func _city_map(plan: StreetPlanData, city: CityBuildings, view: MobilView) -> CityMapData:
+static func _city_map(
+	plan: StreetPlanData, city: CityBuildings, view: MobilView, solids: RefCounted
+) -> CityMapData:
 	var houses: Array[GlbPlacement] = []
 	var trees: Array[GlbPlacement] = []
 	if city != null:
 		houses = city.placements
 		trees = city.placements + city.kit
-	var data := CityMapData.of(plan, houses, trees, MapSource.map_for(MapSource.LEGACY_PLAN))
+	var map := MapSource.map_for(MapSource.LEGACY_PLAN)
+	var data := CityMapData.of(plan, houses, trees, map)
+	data.drop_empty_berths(map, solids)
 	data.add_spots(&"saeule", view.stations)
 	data.add_spots(&"taxi", view.net.taxi_stands())
 	return data
