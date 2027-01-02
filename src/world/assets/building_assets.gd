@@ -1,9 +1,8 @@
 class_name BuildingAssets
 extends RefCounted
-## City building GLBs: footprint, top attachment and LOD meshes per
-## model ("group/model" under `res://assets/models/`). Near mesh without `_innen`/`_fern`
-## (non-emissive materials merged), far mesh from `_fern` or – if missing (high-rises, civic
-## buildings) – a dark box of the model AABB. Loads every GLB once and caches it.
+## City building GLBs: footprint, top attachment and LOD meshes per model ("group/model" under
+## `res://assets/models/`). Near mesh without `_innen`/`_fern` (non-emissive materials merged), far
+## mesh from `_fern` or a dark box of the model AABB. Loads every GLB once and caches it.
 
 const MODELS_DIR := "res://assets/models/"
 ## Folders with non-building models (figures, job props, subway): no catalog, no far stage and no plan.
@@ -291,10 +290,11 @@ static func _stepped(mesh: ArrayMesh, key: String) -> ArrayMesh:
 	return mesh if fixed else MeshLods.auto(mesh, MeshStages.NEAR)
 
 
-## The `_mitte` nodes merged like the near stage, or null without them.
+## The `_mitte` nodes merged like the near stage, tiles included, or null without them.
 static func _mid(root: Node3D, key: String, lang: String, cells: WindowCells) -> ArrayMesh:
-	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang)
+	var mid := GlbFlattener.flatten_suffix(root, MITTE, true, lang, FacadeTiles.of(key))
 	if mid.get_surface_count() == 0:
 		return null
 	WindowGlow.brighten(mid, key)
-	return _stepped(cells.marked(ShopRooms.merged(mid, root, key, false)), key)
+	var whole := ShopRooms.merged(mid, root, key, FacadeTiles.has(key))
+	return _stepped(cells.marked(whole), key)

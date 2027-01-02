@@ -2,12 +2,11 @@ class_name NearDetail
 extends RefCounted
 ## How long a building keeps its full model. The mid stages have a tenth of the triangles or less,
 ## and many models ask for theirs at 35 m, where one still sees every window sill. Here is the
-## least distance for all of them: where the details the mid stage leaves out fall below a pixel
-## or two. It follows the size of the model and the height of the picture, so no model has to be
-## exported again. Up to there the coarser lists of the full model ([MeshStages]) save the work.
+## least distance for all of them. It follows the size of the model and the height of the picture,
+## so no model has to be exported again.
 
 ## Least distance (m) for a house in a picture of [constant LINES] lines.
-const HOUSE := 110.0
+const HOUSE := 60.0
 const LINES := 540.0
 ## Small things (building site, front yard) have small details: this many times their longest edge,
 ## but at least [constant SMALL] m.
