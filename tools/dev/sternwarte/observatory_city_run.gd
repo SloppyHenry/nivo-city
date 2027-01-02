@@ -93,6 +93,23 @@ func _sitzen() -> void:
 		await _wait(0.8)
 		_check(not _use.is_seated(), "wieder aufgestanden")
 	_check(seen >= 10, "Bänke und Tische am Berg: %d" % seen)
+	await _standing()
+
+
+## Everything planted on the mountain stands on the drawn ground.
+func _standing() -> void:
+	var kit: Array[GlbPlacement] = []
+	kit.assign(get_tree().current_scene.find_child("Buildings", true, false).get(&"kit"))
+	var seen := 0
+	for p: GlbPlacement in kit:
+		var at := p.transform.origin
+		if Vector3(at.x, 0.0, at.z).distance_to(MOUNTAIN) > MOUNTAIN_M:
+			continue
+		seen += 1
+		var off := at.y - DrawnGround.height_at(at.x, at.z)
+		if absf(off) > 0.25:
+			_check(false, "%s (%.1f, %.1f) %.2f m daneben" % [p.model, at.x, at.z, off])
+	_check(seen > 200, "Teile am Berg auf dem Boden: %d geprüft" % seen)
 
 
 ## On foot along the small path [param title], from its beginning to its end.
