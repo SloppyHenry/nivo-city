@@ -265,3 +265,5 @@ func _grade_for_snow(cover: float) -> void:
 	var look: NightLookConfig = night.look if night != null else NightEnvironment.DEFAULT_LOOK
 	_env.ambient_light_energy = look.ambient_energy * lerpf(1.0, SNOW_AMBIENT, closed)
 	_env.tonemap_exposure = look.tonemap_exposure * lerpf(1.0, SNOW_EXPOSURE, closed)
+	HazeOptions.snow_closed = closed
+	HazeOptions.apply_glow(_env, Settings.data.graphics.glow, look)
