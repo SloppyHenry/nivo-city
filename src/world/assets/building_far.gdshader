@@ -14,6 +14,9 @@ uniform float max_energy = 0.9;
 uniform float neon_max = 0.875;
 uniform float window_level = 0.42;
 const float NEON_FROM = 1.5;
+// Strength of neon in the facade texture, and how much a dim texel of it may be lifted.
+const float NEON_PEAK = 1.2;
+const float NEON_LIFT = 3.5;
 // Glass of plain color (v_energy), above the shops at street level (m), as in the near stage.
 const vec2 GLASS = vec2(0.04, 0.4);
 const float SHOP_TOP = 3.2;
@@ -23,6 +26,8 @@ uniform vec3 gain = vec3(1.0);
 // toward the homely window tone of the near stage, keeping the brightness.
 uniform vec3 home_window : source_color = vec3(1.0, 0.81, 0.52);
 uniform float home_shift = 0.85;
+// 1: neon in the facade texture keeps its own colour and strength (very tall houses).
+uniform float keep_neon = 0.0;
 uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap, repeat_enable;
 // Rooms behind the windows (WindowCells): number along each side, lowest storey and flats.
 uniform sampler2D rooms_tex : filter_nearest, repeat_disable, hint_default_black;
@@ -69,6 +74,14 @@ void vertex() {
 	}
 }
 
+// How much [light] has the colour of a neon tube: turquoise, pink and green, or deep red and
+// orange. Windows, warm or white, have none.
+float neon_of(vec3 light, float peak) {
+	float cold = max(light.g - light.r, light.b - light.g) / max(peak, 0.001);
+	float hot = (light.r - light.g) / max(peak, 0.001);
+	return max(smoothstep(0.35, 0.6, cold), smoothstep(0.65, 0.8, hot));
+}
+
 // Light of the lamps over the entrances and of the panes in their doors.
 vec3 entrances(vec3 wall) {
 	vec3 light = vec3(0.0);
@@ -105,6 +118,11 @@ void fragment() {
 				EMISSION = window_life(EMISSION, room, v_rooms.z > 0.5, TIME);
 				EMISSION = ck_window(EMISSION, room, v_place.xz);
 			}
+		}
+		if (keep_neon > 0.0) {
+			// A tube is thinner than a texel and dim with the wall around it: up to its near strength.
+			vec3 tube = light * min(NEON_PEAK / max(peak, 0.001), NEON_LIFT);
+			EMISSION = mix(EMISSION, tube, keep_neon * neon_of(light, peak));
 		}
 		ROUGHNESS = 0.9;
 	} else {

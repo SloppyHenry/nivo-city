@@ -48,6 +48,7 @@ static func capture(core: ServerCore) -> Dictionary:
 		"markt": core.market,
 		"wohnungen": core.homes_state,
 		"parkanlagen": ParkingDesk.save(core),
+		DoorDesk.SECTION: DoorDesk.save(core),
 	}
 
 
@@ -59,6 +60,7 @@ static func apply(core: ServerCore, data: Dictionary) -> void:
 	var homes: Variant = data.get("wohnungen")
 	core.homes_state = HomeRules.sanitize(homes if homes is Dictionary else {})
 	ParkingDesk.restore(core, data.get("parkanlagen"))
+	DoorDesk.restore(core, data.get(DoorDesk.SECTION))
 	var players: Variant = data.get("spieler")
 	if not players is Dictionary:
 		return

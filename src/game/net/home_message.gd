@@ -85,7 +85,8 @@ const OPTIONAL: Dictionary = {
 	# `neue_raeume` {moebel, geld}: the house got new rooms since the owner was here last.
 	# `ziele`: goals reached by this change; `stand.wohnwert`: home value with parts and tips.
 	WOHNUNG_STAND: {"anfrage_id": W, "lager": L, "adresse": T, "ziele": L, "neue_raeume": M},
-	HAUS_STAND: {"anfrage_id": W},
+	# `schloss` {zu: [address], bis}: doors locked for this player ([DoorDesk]); only with locks.
+	HAUS_STAND: {"anfrage_id": W, "schloss": M},
 	IMMOBILIEN: {"anfrage_id": W},
 	MOEBEL_KATALOG: {"anfrage_id": W},
 	WOHNUNGEN_LISTE: {"anfrage_id": W},

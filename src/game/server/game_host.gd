@@ -250,6 +250,8 @@ func snapshot() -> Dictionary:
 	var parking := ParkingDesk.save(_core)
 	if not parking.is_empty():
 		out["parkanlagen"] = parking
+	if not DoorDesk.save(_core).is_empty():
+		out[DoorDesk.SECTION] = DoorDesk.save(_core).duplicate(true)
 	return out
 
 
@@ -259,6 +261,7 @@ func restore(data: Dictionary) -> void:
 	if homes is Dictionary:
 		_core.homes_state = HomeRules.sanitize(homes)
 	ParkingDesk.restore(_core, data.get("parkanlagen"))
+	DoorDesk.restore(_core, data.get(DoorDesk.SECTION))
 	_hub.deliver(_core.restore(GameMessage.LOCAL_PLAYER, data))
 
 

@@ -81,6 +81,10 @@ pub mod post;
 mod post_node;
 mod praesenz;
 pub mod ruf;
+pub mod tuerschloss;
+mod tuerschloss_node;
+#[cfg(test)]
+mod tuerschloss_tests;
 pub mod tuning;
 mod tuning_fahrwerte;
 pub mod tuning_garage;

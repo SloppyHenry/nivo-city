@@ -84,6 +84,19 @@ func connect_nodes(a: int, b: int) -> void:
 	_link(a, b)
 
 
+## Takes away every stretch through one of the [param areas] ([NoGo]) and the nodes
+## nobody can reach then.
+func keep_off(areas: Array[PackedVector2Array]) -> void:
+	if areas.is_empty():
+		return
+	for a: int in nodes.size():
+		for b: int in (neighbors[a] as Array[int]).duplicate():
+			if a < b and NoGo.crosses(PackedVector2Array([nodes[a], nodes[b]]), areas):
+				unlink(a, b)
+				_crossings.erase(_key(a, b))
+	drop_lonely()
+
+
 ## Takes the link between two nodes away.
 func unlink(a: int, b: int) -> void:
 	(neighbors[a] as Array[int]).erase(b)

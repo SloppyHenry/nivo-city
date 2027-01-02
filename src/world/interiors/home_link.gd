@@ -141,7 +141,11 @@ static func _visit(interiors: InteriorGame, client: GameClient, hud: Node) -> vo
 static func _wire_flats(flats: InteriorFlats, client: GameClient) -> void:
 	flats.my_id = client.state.player_id
 	client.welcomed.connect(func(s: ClientState) -> void: flats.my_id = s.player_id)
-	client.house_received.connect(flats.take_house)
+	client.house_received.connect(
+		func(house: String, sold: Dictionary, locks: Dictionary) -> void:
+			flats.locks.take(house, locks)
+			flats.take_house(house, sold)
+	)
 	var ask_house := func(house: String) -> void:
 		client.request(
 			func(id: int, me: String) -> Dictionary: return HomeMessage.house(id, me, house)

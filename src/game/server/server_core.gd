@@ -152,8 +152,7 @@ func restore_clock(section: Dictionary) -> void:
 ## IDs of the connected players.
 func connected_ids() -> Array[String]:
 	var out: Array[String] = []
-	for player: PlayerRecord in online():
-		out.append(player.id)
+	out.assign(online().map(func(p: PlayerRecord) -> String: return p.id))
 	return out
 
 
@@ -277,7 +276,8 @@ func _move(msg: Dictionary, player: PlayerRecord) -> Array[Dictionary]:
 	var mode := int(msg["modus"])
 	if not MovementRules.is_mode(mode):
 		return [GameMessage.error(ERR_MESSAGE, "Unbekannter Modus", msg)]
-	var no := boats.refusal(player, msg, pos, mode, clock.seconds)
+	var no := DoorDesk.refusal(self, player, msg)
+	no += boats.refusal(player, msg, pos, mode, clock.seconds)
 	if not no.is_empty():
 		return _reject(msg, player, no)
 	var known := MovementRules.checked(player, msg, free_jumps(player.id))
