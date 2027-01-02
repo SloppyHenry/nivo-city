@@ -32,6 +32,8 @@ var crossings := {}
 ## Arm ends per cluster: list of [angle position (Vector2), direction, left, right];
 ## arms without a sidewalk have left = right = -1 (nobody walks around them).
 var _ends := {}
+## No-go areas nobody walks or drives through ([NoGo]).
+var no_go: Array[PackedVector2Array] = []
 ## The asphalt the links keep off.
 var roads: RoadCover
 ## Everything solid (null: unknown), and the nodes along alleys.
@@ -59,6 +61,11 @@ static func build(
 	# A short piece between two merging streets can lie on asphalt completely.
 	out.graph.drop_lonely()
 	return out
+
+
+## The lanes that go with these sidewalks: same crossings, same no-go areas.
+func lane_net(sg: StreetGraph, plan: StreetPlanData, layout: TrafficLayout) -> LaneNet:
+	return LaneNet.build(sg, plan, layout, crossings, no_go)
 
 
 ## Width (m) of the strip people walk on along each side of a street: its sidewalk, or the
