@@ -175,6 +175,18 @@ func react(code: int, turn: float) -> void:
 	CigaretteProp.show_on(_v2, code == CitizenReact.SMOKE)
 
 
+## Clip in the water ([SwimClips]) at playback speed [param pace]; empty = on land again.
+func swim(clip: StringName, pace: float) -> void:
+	if _v2 != null:
+		_v2.swim(clip, pace)
+
+
+## Falling into the water [param owner] loses umbrella, hat and phone ([Flotsam]).
+func let_go(owner: Node3D) -> void:
+	if _v2 != null:
+		_v2.let_go(owner)
+
+
 ## Expression on the monitor head ([method V2CitizenBody.show_face]).
 func show_face(cell: String, blink: bool = true) -> void:
 	if _v2 != null:

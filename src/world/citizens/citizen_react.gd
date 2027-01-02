@@ -32,6 +32,11 @@ const HAIL := 14
 const DRUNK := 15
 ## Smokes in front of a pub or club ([CigaretteProp]).
 const SMOKE := 16
+## In the water (Rust `crowd_water`, shown by [CitizenSwim]): falling in and going under,
+## swimming, climbing out.
+const FALL := 17
+const SWIM := 18
+const ASHORE := 19
 ## Clip and playback speed while getting out of the way in the V2 body; as long as the
 ## movement of the simulation lasts (s, Rust `crowd_dodge::way`).
 const DODGE_CLIPS := {
@@ -49,7 +54,7 @@ const HEAD_MAX := 1.1
 
 ## Head turn for the display: [param turn] relative to the body (rad), limited.
 static func head_turn(code: int, turn: float) -> float:
-	if code in [NONE, PLAY, DRUNK, SMOKE] or frightened(code):
+	if code in [NONE, PLAY, DRUNK, SMOKE, FALL, SWIM, ASHORE] or frightened(code):
 		return 0.0
 	return clampf(wrapf(turn, -PI, PI), -HEAD_MAX, HEAD_MAX)
 
@@ -61,7 +66,7 @@ static func lean(code: int, phase: float) -> float:
 
 ## Whether someone with this reaction shows a frightened face ([CitizenFright]).
 static func frightened(code: int) -> bool:
-	return code in [FLEE, STARTLE] or (code >= SCARED and code <= STAGGER)
+	return code in [FLEE, STARTLE, FALL] or (code >= SCARED and code <= STAGGER)
 
 
 ## Code and head turn (rad) from the guest's reaction byte (flags >> 8).

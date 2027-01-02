@@ -12,6 +12,8 @@ const BLINK_S: float = 0.7
 const BLINK_STEER: float = 0.5
 ## Farther from the camera than this (m) the interior is not drawn.
 const INTERIOR_RANGE: float = 30.0
+## Meta of the car node that leads to this model ([method CarPlunge.light]).
+const LAMPS := &"lampen"
 ## Speed (m/s) to km/h for the speedometer needle.
 const KMH: float = 3.6
 ## Imported GLB lights (underglow): Blender watts are far too bright in Godot.
@@ -77,6 +79,7 @@ func build(car: Node3D, color: Color, typ: StringName = VehicleModels.PLAYER_TYP
 	if _needle != null:
 		_needle_meta = GlbMeta.extras(_needle)
 	car.set_meta(&"handy_anker", model.handy_anker)
+	car.set_meta(LAMPS, self)
 	look = CarLook.new()
 	look.setup(self, car)
 	SnowShelter.skip(car)
@@ -214,6 +217,15 @@ func _show_lights() -> void:
 		part.visible = steer_input < -BLINK_STEER and on
 	for part: Node3D in _blink_r:
 		part.visible = steer_input > BLINK_STEER and on
+
+
+## All lamps of a car in use, or none on one that is parked or sunk.
+func light(on: bool) -> void:
+	look.light(on)
+	if not on:
+		braking = false
+		steer_input = 0.0
+		_show_lights()
 
 
 ## Both indicators on or off (a parked car: found again, locked).
