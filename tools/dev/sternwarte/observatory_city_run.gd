@@ -111,7 +111,7 @@ func _standing() -> void:
 		if Vector3(at.x, 0.0, at.z).distance_to(MOUNTAIN) > MOUNTAIN_M:
 			continue
 		seen += 1
-		var off := at.y - DrawnGround.height_at(at.x, at.z)
+		var off := at.y - float(p.get_meta(&"lift", 0.0)) - DrawnGround.height_at(at.x, at.z)
 		if absf(off) > 0.25:
 			_check(false, "%s (%.1f, %.1f) %.2f m daneben" % [p.model, at.x, at.z, off])
 	_check(seen > 200, "Teile am Berg auf dem Boden: %d geprüft" % seen)
