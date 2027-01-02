@@ -30,6 +30,7 @@ static func of(plan_path: String, with_overrides: bool = true) -> PlanBasis:
 	var key := "%s|%s" % [plan_path, with_overrides]
 	if _active and _memo.has(key):
 		return _memo[key]
+	MapSource.map_for(plan_path)  # its subway stairs, before anything is planned around them
 	var b := PlanBasis.new()
 	b.ground = GroundHeight.new()
 	b.plan = StreetPlanData.load_file(plan_path, b.ground, with_overrides)

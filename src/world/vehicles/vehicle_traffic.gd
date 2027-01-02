@@ -246,7 +246,7 @@ func step(delta: float) -> void:
 	var tick: bool = _frame % ActivityLevel.COARSE_EVERY == 0
 	if _frame % LaneShift.EVERY == 0:
 		LaneShift.run(_lane_drivers())
-	var gaps := _native_gaps(pos, head)
+	var gaps := LaneGaps.pass_each_other(self, pos, head, _native_gaps(pos, head))
 	var queue := LaneGaps.of(vehicles)
 	for i: int in vehicles.size():
 		var lvl: int = _levels[i]

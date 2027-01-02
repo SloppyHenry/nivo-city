@@ -220,3 +220,17 @@ func test_lamps_clear_of_doors() -> void:
 	for p: Vector3 in out.positions:
 		assert_false(doors.blocks(p, GraphLampLayout.DOOR_RADIUS), "Laterne vor Eingang: %s" % p)
 	assert_eq(out.positions[1], Vector3(40.0, 0.0, 0.0))
+
+
+## Card 566: a street crossing 2 m before the end of a 232 m stretch still makes a junction.
+func test_crossing_close_to_the_end_of_a_long_street() -> void:
+	var long: Array[Vector3] = [Vector3(0, 0, 0), Vector3(232, 0, 0)]
+	var cross: Array[Vector3] = [Vector3(230, 0, -40), Vector3(230, 0, 40)]
+	var out := GraphGeometry.split_polylines(
+		[{"cls": 2, "points": long}, {"cls": 2, "points": cross}]
+	)
+	# end marks appear twice and leave pieces without length; only real pieces count
+	var real := out.filter(
+		func(e: Dictionary) -> bool: return e["points"][0].distance_to(e["points"][-1]) > 0.1
+	)
+	assert_eq(real.size(), 4, "both streets are cut at the crossing")
