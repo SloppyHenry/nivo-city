@@ -29,6 +29,12 @@ var _blue := NeonPalette.BLUE_LIGHT.lerp(NeonPalette.NEON_CYAN, 0.35)
 var _colors := PackedColorArray([NeonPalette.TAILLIGHT, NeonPalette.SIGNAL_YELLOW, _blue])
 
 
+## Lets [param body] stand in the light of the cars.
+static func figure(body: Node3D) -> Node3D:
+	body.add_to_group(FIGURES)
+	return body
+
+
 static func use(on: bool, tree: SceneTree) -> void:
 	enabled = on
 	for node: Node in tree.get_nodes_in_group(PATCHES):

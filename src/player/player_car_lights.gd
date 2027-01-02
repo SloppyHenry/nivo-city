@@ -62,7 +62,9 @@ func set_steer(steer: float) -> void:
 
 
 ## Switches the rear ground spot between normal taillight and brighter brake light energy.
-func set_braking(braking: bool) -> void:
+## The indicator follows [param steer].
+func set_braking(braking: bool, steer: float = 0.0) -> void:
+	set_steer(steer)
 	if _braking == braking:
 		return
 	_braking = braking

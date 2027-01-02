@@ -217,8 +217,7 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 		parts.steer_input = steer
 		parts.animate(physics, delta)
 		if lights != null:
-			lights.set_braking(parts.braking)
-			lights.set_steer(steer)
+			lights.set_braking(parts.braking, steer)
 	if walls != null:
 		physics.collide_walls(walls, half_extent)
 	else:
