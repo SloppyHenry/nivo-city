@@ -43,8 +43,13 @@ const SEATS: Array[String] = ["baumbank_rund", "parkbank_klassisch", "picknickti
 func _weg() -> void:
 	await _outdoors()
 	var path := _path()
-	_put_down(path[0])
-	await _wait(6.0)
+	# The server may still put the figure back to where it left the flat.
+	for i: int in 5:
+		_put_down(path[0])
+		await _wait(6.0)
+		var at := _modes.avatar.position
+		if Vector2(at.x, at.z).distance_to(path[0]) < 2.0:
+			break
 	var low := INF
 	var high := -INF
 	for p: Vector2 in path:
