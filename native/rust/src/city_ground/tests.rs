@@ -128,3 +128,10 @@ fn a_narrow_lawn_has_no_gaps() {
     let gap = x.windows(2).map(|w| w[1] - w[0]).fold(0.0, f32::max);
     assert!(gap < 1.2, "{gap}");
 }
+
+#[test]
+fn land_inside_the_outline_without_a_block_is_mown() {
+    let f = town();
+    assert_eq!(f.grass_at([102.0, 50.0]), Some((Grass::Lawn, 0.0)));
+    assert_eq!(f.grass_at([150.0, 50.0]), Some((Grass::Meadow, 0.0)));
+}

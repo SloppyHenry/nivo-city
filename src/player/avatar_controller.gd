@@ -210,19 +210,28 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 	if camera != null and camera.first_person:
 		yaw = camera.yaw
 	elif dir.length() > 0.01:
-		var turn := 1.0 - exp(-TURN_RATE * delta)
-		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), turn)
+		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), 1.0 - exp(-TURN_RATE * delta))
 	var speed := swim.speed(RUN_SPEED if run else WALK_SPEED, run)
-	var before: Vector3 = position
-	var to := _move(position, position + swim.fall.way(delta, dir * speed * delta))
+	var before := position
+	var to := _not_rammed(before, before + swim.fall.way(delta, dir * speed * delta), delta)
 	position = swim.resolve(before, to, dir, swim_keys, delta)
 	var way := position - before
 	stairs.step(way, delta, swim.in_water())
 	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
-	if body != null:
-		# Against a wall the figure stands still; the height of a step is no walking speed.
+	if body != null:  # against a wall it stands still; the height of a step is no walking speed
 		body.motion.move(Vector2(way.x, way.z).length() / delta if delta > 0.0 else 0.0)
+
+
+## A car pushes nobody along faster than they run: the server would refuse it ([MovementCheck]).
+func _not_rammed(from: Vector3, wish: Vector3, delta: float) -> Vector3:
+	var to := _move(from, wish)
+	var most := maxf(from.distance_to(wish), RUN_SPEED * delta)
+	var way := Vector2(to.x - from.x, to.z - from.z)
+	if way.length() <= most or _indoors(from):
+		return to
+	var at := Vector2(from.x, from.z) + way.limit_length(most)
+	return Vector3(at.x, _ground_y(at, to.y), at.y)
 
 
 func _look_with_stick(delta: float) -> void:

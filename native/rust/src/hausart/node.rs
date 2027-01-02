@@ -50,6 +50,13 @@ impl HouseKindNative {
         GString::from(innen(&model.to_string()).unwrap_or_default())
     }
 
+    /// Whether people live in flats of `model` ([`hat_wohnungen`]); not for models that are no houses.
+    #[func]
+    fn has_flats(model: GString) -> bool {
+        let modell = model.to_string();
+        art(&modell).is_some() && super::hat_wohnungen(&modell)
+    }
+
     /// The house `model` with the changes of its map entry (JSON, "" = none); "" for models
     /// that are no houses.
     #[func]
