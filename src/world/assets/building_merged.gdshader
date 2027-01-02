@@ -2,6 +2,7 @@ shader_type spatial;
 // One material for all surfaces of a building: vertex alpha = emission strength / energy_scale.
 render_mode cull_back;
 #include "res://assets/shaders/window_life.gdshaderinc"
+#include "res://assets/shaders/city_look.gdshaderinc"
 #include "res://assets/shaders/weather_snow.gdshaderinc"
 #include "res://assets/shaders/shop_room.gdshaderinc"
 #include "res://assets/shaders/shop_picture.gdshaderinc"
@@ -145,6 +146,10 @@ void fragment() {
 			NORMAL = normalize(NORMAL + t * tilt.x - b * tilt.y);
 		}
 	}
+	ALBEDO *= ck_shade(v_model.y, v_normal.y);
+	if (v_energy < 0.05) {
+		ALBEDO = mix(ck_wall(ALBEDO, v_place.xz), ALBEDO, foliage);
+	}
 	vec3 glow = COLOR.rgb * (v_energy + foliage * foliage_self_light);
 	float peak = max(glow.r, max(glow.g, glow.b));
 	bool neon = v_energy >= NEON_FROM;
@@ -176,7 +181,10 @@ void fragment() {
 				float face = out_side.x > out_side.z ? step(v_side.x, 0.0) : 2.0 + step(v_side.z, 0.0);
 				vec3 room = wl_room(floor(0.001 - UV.x), face, v_model.y, v_place);
 				EMISSION = window_life(EMISSION, room, mod(rule, 2.0) > 0.5, TIME);
+				EMISSION = ck_window(EMISSION, room, v_place.xz);
 			}
+		} else {
+			EMISSION = ck_storey(EMISSION, v_model.y, v_place.xz);
 		}
 	}
 	if (v_energy < 0.1 && v_model.y < ENTRANCE_UP + ENTRANCE_REACH) {
@@ -192,7 +200,7 @@ void fragment() {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
 		vec3 light = street_light(v_world, wn, wn, 1.0, 0.0).spread;
 		light += car_light(v_world, wn, wn, 1.0, 0.0).spread;
-		EMISSION += ALBEDO * light * SL_WALL;
+		EMISSION += ALBEDO * light * SL_WALL * ck_street(v_model.y);
 	}
 	ROUGHNESS = window ? 0.04 : 0.9;
 }

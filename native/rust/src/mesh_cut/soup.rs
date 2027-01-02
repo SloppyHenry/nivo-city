@@ -142,6 +142,21 @@ pub fn overlap(t: &[Corner; 3], b: &[f32; 4]) -> bool {
     a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
 }
 
+/// Side of the edge from `a` to `b` a corner lies on: negative inside an outline of this `turn`.
+fn beyond(a: [f32; 2], b: [f32; 2], turn: f32) -> impl Fn(&Corner) -> f32 {
+    let d = [b[0] - a[0], b[1] - a[1]];
+    move |c| turn * (d[1] * (c.p[0] - a[0]) - d[0] * (c.p[2] - a[1]))
+}
+
+/// Part of `tri` within the convex outline `hole` (xz).
+pub fn inside(tri: &[Corner; 3], hole: &[[f32; 2]]) -> Vec<Corner> {
+    let turn = shoelace(hole).signum();
+    let edges = hole.iter().zip(hole.iter().cycle().skip(1));
+    edges.fold(tri.to_vec(), |left, (a, b)| {
+        split(&left, beyond(*a, *b, turn)).1
+    })
+}
+
 /// Parts of `tri` outside of `hole`; None if they do not touch.
 fn outside(tri: &[Corner; 3], hole: &[[f32; 2]], turn: f32) -> Option<Vec<Vec<Corner>>> {
     if !overlap(tri, &bounds(hole.iter().copied())) {
@@ -151,10 +166,7 @@ fn outside(tri: &[Corner; 3], hole: &[[f32; 2]], turn: f32) -> Option<Vec<Vec<Co
     let mut out = Vec::new();
     for (i, a) in hole.iter().enumerate() {
         let b = hole[(i + 1) % hole.len()];
-        let d = [b[0] - a[0], b[1] - a[1]];
-        let (rest, within) = split(&inside, |c| {
-            turn * (d[1] * (c.p[0] - a[0]) - d[0] * (c.p[2] - a[1]))
-        });
+        let (rest, within) = split(&inside, beyond(*a, b, turn));
         if within.len() < 3 {
             return None;
         }

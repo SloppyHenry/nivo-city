@@ -5,6 +5,9 @@ extends RefCounted
 ## of the touched cells ([method flush]).
 ## Islands (scene instances) stay untouched and cannot be removed.
 
+## [param p] came, went or stands at another height.
+signal house_changed(p: GlbPlacement)
+
 ## Zelle (Vector2i) → Array[GlbPlacement].
 var _houses := {}
 var _kit := {}
@@ -149,8 +152,7 @@ func lift_area(box: Rect2) -> int:
 	return n
 
 
-## Moves [p] to the terrain height (difference to the last set height); what stands on a street
-## with stored heights is there already.
+## Moves [p] to the terrain height; what stands on a street with stored heights is there already.
 func _lift(p: GlbPlacement, house: bool) -> bool:
 	if ground == null or p.group == IslandPlanner.GROUP or p.on_profile:
 		return false
@@ -219,6 +221,7 @@ func _mark(p: GlbPlacement) -> void:
 		_plants.mark(p)
 		return
 	_dirty[cell_of(p)] = true
+	house_changed.emit(p)
 
 
 func _gone(p: GlbPlacement) -> bool:

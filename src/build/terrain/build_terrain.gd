@@ -64,6 +64,7 @@ func setup(
 	stroke.brush = brush
 	view.field = field
 	view.bed.store = roads.store
+	view.rooms.watch(houses.cells)
 	follow.field = field
 	scene.add_child(view)
 	dock.add_extra(bar)
@@ -95,8 +96,7 @@ func mark_synced() -> void:
 	_synced = _map.terrain
 
 
-## Pointer moved: [param hit] is the hit on the ground plane; on hills it is moved along the
-## ray onto the terrain so the brush stays under the mouse.
+## Pointer moved: [param hit] on the ground plane moves along the ray onto the terrain.
 func motion_cam(cam: Camera3D, screen: Vector2, hit: Vector2) -> void:
 	_pos = TerrainBrush.on_surface(field, cam, screen, hit) if follow.active else hit
 
