@@ -53,13 +53,14 @@ void fragment() {
 	ALBEDO = mix(color, snowy.color, snowy.amount);
 	ROUGHNESS = mix(mix(mix(0.8, 0.55, iron), mix(0.34, 0.24, iron), wet), 0.9, snowy.amount);
 	SPECULAR = 0.5;
+	EMISSION = ALBEDO * SL_CITY * (1.0 - snowy.amount);
 	if (street_light_grid.z + car_light_grid.z > 0.5) {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
 		vec3 eye = normalize(CAMERA_POSITION_WORLD - world_pos);
 		float open = 1.0 - snowy.amount;
 		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), wet * open);
 		StreetLight cl = car_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), cl_gloss(wet) * open);
-		EMISSION = sl_ground(ALBEDO) * (sl.spread + cl.spread) * SL_GROUND;
+		EMISSION += sl_ground(ALBEDO) * (sl.spread + cl.spread) * SL_GROUND;
 		EMISSION += min((sl.shine + cl.shine) * SL_SHINE, vec3(1.0));
 	}
 }

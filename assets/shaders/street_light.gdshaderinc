@@ -39,6 +39,9 @@ struct StreetLight {
 };
 
 // What ground of this color throws back: its light and dark, hardly its hue.
+// Light of the whole city on streets and sidewalks, so that they stay readable between the lamps.
+const vec3 SL_CITY = vec3(0.34, 0.30, 0.31);
+
 vec3 sl_ground(vec3 color) {
 	return mix(vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), color, SL_HUE);
 }

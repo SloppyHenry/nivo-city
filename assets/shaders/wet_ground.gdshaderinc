@@ -184,6 +184,7 @@ void fragment() {
 #ifndef ASPHALT_PATTERNS
 	SPECULAR = rough_stones ? mix(PR_SPECULAR, specular_amount, puddle) : SPECULAR;
 #endif
+	EMISSION = ALBEDO * SL_CITY * (1.0 - snow) * sqrt(AO);
 	if (street_light_grid.z > 0.5 || car_light_grid.z > 0.5) {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
 #ifndef ASPHALT_PATTERNS
@@ -208,7 +209,7 @@ void fragment() {
 #else
 		cl.shine *= CAR_ON_SLABS;
 #endif
-		EMISSION = (sl_ground(ALBEDO) * sl.spread + raked * cl.spread) * SL_GROUND;
+		EMISSION += (sl_ground(ALBEDO) * sl.spread + raked * cl.spread) * SL_GROUND;
 		EMISSION += min((sl.shine + cl.shine) * SL_SHINE, vec3(1.0));
 	}
 }

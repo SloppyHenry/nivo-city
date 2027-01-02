@@ -9,18 +9,16 @@ extends WorldEnvironment
 const DEFAULT_LOOK: NightLookConfig = preload("res://resources/config/night_look_default.tres")
 
 ## Godot's glow is weaker than the reference bloom (0.8), and the neon is meant to shine.
-const BASE_GLOW_INTENSITY: float = 1.25
+const BASE_GLOW_INTENSITY: float = 2.25
 ## Threshold before the glow: only light sources scatter (lamp heads, neon,
 ## headlights), not every lamp-lit facade. 0.5 let the lit walls of narrow
 ## streets glow as well. The windows have deep colors of their own: only neon and lamps scatter.
 const GLOW_THRESHOLD: float = 0.82
 ## Glow spread: the reference blur (radius 0.35) reaches several levels.
 ## Index 0 corresponds to level 1 of [Environment.glow_levels].
-## Spread: the first levels are stronger than the later ones, because the
-## reference puts its blur tightly around the bright cores. Level 1 lowered from 1.0 to 0.9
-## against the street blowing out; the wide levels 4–6 kept low so a lamp's halo
-## stays close to the lamp instead of fraying far into the sky.
-const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.7, 0.35, 0.1, 0.0]
+## Levels 2 to 4 carry the halo around neon; the wide levels 5 and 6 stay low so it
+## keeps close to its light instead of fraying far into the sky.
+const GLOW_LEVELS: PackedFloat32Array = [0.0, 1.0, 1.15, 0.95, 0.5, 0.15]
 ## Base haze: Godot mixes the whole image into the glow regardless of the threshold, which
 ## laid a beige veil over the streets.
 const GLOW_BLOOM: float = 0.0
