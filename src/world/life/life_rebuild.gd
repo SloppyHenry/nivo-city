@@ -85,7 +85,7 @@ func _change_lights() -> void:
 
 func _find_ways() -> void:
 	_walks = FootpathWalks.build(_graph, _layout, _solids, _plan, _life.walls)
-	_lanes = LaneNet.build(_graph, _plan, _layout, _walks.crossings)
+	_lanes = _walks.lane_net(_graph, _plan, _layout)
 
 
 func _change_cars() -> void:

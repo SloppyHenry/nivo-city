@@ -24,6 +24,8 @@ static func build(
 		SidewalkHouses.clear(walks, houses)
 	if plan != null:
 		join(walks, plan.roads)
+	walks.no_go = NoGo.areas()
+	walks.graph.keep_off(walks.no_go)
 	return walks
 
 

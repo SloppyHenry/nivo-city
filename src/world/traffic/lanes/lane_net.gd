@@ -78,8 +78,13 @@ var outgoing := {}
 
 ## Builds lanes and turn paths; traffic lights from [layout], crossings from
 ## [crossings] (Vector2i(node, edge) -> crossing, [member GraphSidewalks.crossings]).
+## Streets through one of the [param no_go] areas get no lanes ([NoGo]).
 static func build(
-	graph: StreetGraph, plan: StreetPlanData, layout: TrafficLayout, crossings: Dictionary = {}
+	graph: StreetGraph,
+	plan: StreetPlanData,
+	layout: TrafficLayout,
+	crossings: Dictionary = {},
+	no_go: Array[PackedVector2Array] = []
 ) -> LaneNet:
 	var net := LaneNet.new()
 	net._crossings = crossings
@@ -90,11 +95,25 @@ static func build(
 			net._lights[Vector2i(n, layout.vehicle_edges[k])] = k
 	for sp: StreetSpans.Span in StreetSpans.all(graph):
 		var e := graph.edges[sp.edge]
-		if CAR_CLASSES.has(e.cls) and sp.s1 - sp.s0 > 1.0:
+		if CAR_CLASSES.has(e.cls) and sp.s1 - sp.s0 > 1.0 and not _closed(e, sp, no_go):
 			net._add_lanes(e, sp)
 	LaneLinks.build(net, graph, plan, net._groups)
 	net.gate = JunctionGate.build(net)
 	return net
+
+
+## True if the middle of the span runs through one of the [param areas].
+static func _closed(
+	e: StreetGraph.Edge, sp: StreetSpans.Span, areas: Array[PackedVector2Array]
+) -> bool:
+	if areas.is_empty():
+		return false
+	var line := PackedVector2Array()
+	var count := maxi(1, ceili((sp.s1 - sp.s0) / 4.0))
+	for j: int in count + 1:
+		var p: Vector3 = StreetSpans.frame_at(e, lerpf(sp.s0, sp.s1, float(j) / count), 0.0)[0]
+		line.append(Vector2(p.x, p.z))
+	return NoGo.crosses(line, areas)
 
 
 ## Cluster per node: node area cluster from [StreetJunction], otherwise its own.
