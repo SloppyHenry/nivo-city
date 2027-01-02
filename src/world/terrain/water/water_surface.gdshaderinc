@@ -6,7 +6,11 @@
 // own. COLOR: r = depth 0..1, g = gradient 0..1, b = 1 river, a = half width / 64 m (rivers).
 
 #include "res://src/world/terrain/water/waves/water_waves.gdshaderinc"
+#include "res://src/world/terrain/water/waves/water_chop.gdshaderinc"
 #include "res://src/world/terrain/water/sea_cells.gdshaderinc"
+
+// z = wind ([WeatherView]).
+global uniform vec4 weather;
 
 uniform vec3 deep_color : source_color;
 uniform vec3 shallow_color : source_color;
@@ -58,14 +62,20 @@ vec2 wave(vec2 p) {
 	return texture(waves, p).xy * 2.0 - 1.0;
 }
 
-// Slope of the surface (x across, y along) at p in m; `run` = way of the current in m/s.
-vec2 slopes(vec2 p, float run) {
+// Slope of the surface (x across, y along) at p in m; `run` = way of the current in m/s, `wind`
+// 0..1. Four sizes turned against each other by odd angles never repeat together; gusts make
+// some patches rougher and others smooth.
+vec2 slopes(vec2 p, float run, float wind) {
 	const mat2 TURN = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
-	vec2 down = vec2(0.0, run * TIME);
-	vec2 s = wave((p - down) / 9.0) * 0.55;
-	s += wave((TURN * p + vec2(0.13, 0.11) * TIME - TURN * down * 0.55) / 4.3 + 0.37) * 0.45;
-	s += wave((p.yx - down.yx * 0.8) / 31.0 + 0.71) * 0.35;
-	return s;
+	const mat2 LEAN = mat2(vec2(0.938, -0.346), vec2(0.346, 0.938));
+	vec2 blow = run > 0.0 ? vec2(0.0) : chop_dir(0.0) * (0.12 + 0.6 * wind) * TIME;
+	vec2 down = vec2(0.0, run * TIME) + blow;
+	vec2 wide = wave((p.yx - down.yx * 0.8) / 31.0 + 0.71);
+	vec2 mid = wave((LEAN * (p - down * 0.9)) / 13.7 + wide * 0.05 + 0.19);
+	float gust = smoothstep(-0.45, 0.45, wide.x + 0.6 * mid.y);
+	vec2 s = wave((p - down) / 9.0) * mix(0.3, 0.6, gust);
+	s += wave((TURN * p + vec2(0.13, 0.11) * TIME - TURN * down * 0.55) / 4.3 + 0.37) * mix(0.3, 0.55, gust);
+	return (s + wide * 0.3 + mid * 0.25) * (1.0 + 0.6 * wind);
 }
 
 // Rapids: extra ripples whose speed follows the gradient. Two phases, so that a speed that

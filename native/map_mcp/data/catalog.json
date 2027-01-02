@@ -1128,7 +1128,7 @@
 				]
 			},
 			"bonn_villen/villa_backstein": {
-				"height": 20.75,
+				"height": 22.75,
 				"rect": [
 					-10.0,
 					-10.25,
@@ -4944,12 +4944,12 @@
 				]
 			},
 			"weltwahrzeichen/lumenbluete": {
-				"height": 143.0,
+				"height": 145.1,
 				"rect": [
-					-34.25,
-					-34.25,
-					68.5,
-					68.5
+					-33.0,
+					-34.0,
+					67.0,
+					67.0
 				]
 			},
 			"weltwahrzeichen/lumenwaechterin": {

@@ -19,7 +19,8 @@ static func list_url(base: String) -> String:
 	return clean_url(base) + "/server"
 
 
-## Entries from response [param body]: {name, adresse, spieler, max, karte, passwort}.
+## Entries from response [param body]: {name, adresse, spieler, max, karte, passwort, zu_neu}.
+## "zu_neu": the server's map needs a newer game (from `karte_format`, absent on older servers).
 static func parse(body: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var data: Variant = JSON.parse_string(body)
@@ -48,6 +49,7 @@ static func _entry(raw: Variant) -> Dictionary:
 		"max": clampi(int(d.get("max", 0)), 0, 1000),
 		"karte": ChatMessage.clean(str(d.get("karte", ""))).left(40),
 		"passwort": bool(d.get("passwort", false)),
+		"zu_neu": not MapFeatures.refusal({"format": d.get("karte_format")}).is_empty(),
 	}
 
 
@@ -60,4 +62,6 @@ static func line(entry: Dictionary, ping_ms: int) -> String:
 	if bool(entry["passwort"]):
 		parts.append("Passwort")
 	parts.append("%d ms" % ping_ms if ping_ms >= 0 else "… ms")
+	if bool(entry.get("zu_neu", false)):
+		parts.append("Karte zu neu – Spiel aktualisieren")
 	return "%s  %s" % [entry["name"], " · ".join(parts)]

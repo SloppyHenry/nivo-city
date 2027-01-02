@@ -127,7 +127,7 @@ static func clean(raw: Variant) -> Dictionary:
 		"mode": spot["modus"],
 		"place": spot.get("ort", {}),
 		"taken": TakenCar.clean(d.get("wagen")),
-		"posture": clampi(int(d.get("haltung", -1)), -1, AvatarSwim.Posture.DIVE),
+		"posture": clampi(int(d.get("haltung", -1)), -1, AvatarSwim.Posture.HEADER),
 		"jumps": posmod(int(d.get(JumpRules.FLAG, 0)), JumpRules.ROUND),
 		"height": float(d["hoehe"]) if d.get("hoehe") is float or d.get("hoehe") is int else NAN,
 	}

@@ -9,7 +9,8 @@ const STEP := 4.0
 
 static func add_all(into: SolidWorld, graph: StreetGraph, plan: StreetPlanData) -> void:
 	for poly: StreetPlanData.Poly in plan.bridges:
-		_edges(into, poly.points, 0.0, INF, StreetGraph.band_half(BridgeDecks.CLS))
+		var span := BridgeDecks.rails(plan, poly)
+		_edges(into, poly.points, span.x, span.y, StreetGraph.band_half(BridgeDecks.CLS))
 	var idx := plan.kind_index
 	if idx == null or not idx.active:
 		_old_bridges(into, graph)

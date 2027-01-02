@@ -108,3 +108,19 @@ func test_every_device_has_a_binding() -> void:
 		func(e: InputEvent) -> bool: return e is InputEventJoypadButton
 	)
 	assert_eq(pad.size(), 1, "next station on the pad")
+
+
+## The wheel moves the camera; it tunes only while the dial is open from a key.
+func test_wheel_tunes_only_after_a_key() -> void:
+	if not MusicRules.available():
+		return
+	var dial := _dial("fahrzeug")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	assert_false(dial.turn(wheel), "getting in shows the dial, the wheel stays with the camera")
+	dial.turn(_key(KEY_PERIOD))
+	assert_true(dial.turn(wheel), "open from a key")
+	dial._process(RadioDial.SHOW_SECONDS + 1.0)
+	assert_false(dial.turn(wheel), "closed again")
+	dial.free()

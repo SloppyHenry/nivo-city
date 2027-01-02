@@ -169,7 +169,7 @@ func floor_data(index: int, with_shell: bool) -> Dictionary:
 		"meshes": visual,
 		"huelle": shell_parts,
 		"decke": ceiling_parts,
-		"formen": [InteriorCollision.shape(faces)] as Array[Shape3D],
+		"formen": InteriorCollision.shapes(faces),
 		"lichter": _floor_lights(index, y0, y1),
 		"neon": _tubes,
 		"moebel": _furniture if index == 0 else [],

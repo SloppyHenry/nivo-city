@@ -35,7 +35,6 @@ var standing: Callable = Callable()
 var cars: VehicleTraffic = null
 ## The follow camera (doesn't rotate with the figure).
 var camera: OrbitCamera
-## Die sichtbare Figur.
 var body: Avatar
 ## Interiors: `func(from: Vector3, to: Vector3) -> Variant`; a Vector3 replaces
 ## the lot collision (walls, floor height), null means outdoors.
@@ -51,7 +50,7 @@ var jump := AvatarJump.new()
 ## Body and camera follow steps of a stair smoothly.
 var stairs := StairEase.new()
 ## Wading, swimming and diving ([AvatarSwim]); keys {"down", "up", "jump"} of this frame.
-var swim := AvatarSwim.new()
+var swim := AvatarSwim.new(jump)
 var swim_keys := {}
 var pose := SwimMotion.new()
 var last_position := Vector3.ZERO
@@ -86,7 +85,8 @@ func place(pos: Vector2, p_yaw: float, near_y: float = NAN) -> void:
 		var near := _ground_y(pos, at.y)
 		var free := solids.free_spot(pos, near, CarReach.boxes_near(cars, standing, pos))
 		at = Vector3(free.x, near, free.y)
-	position = _move(at, at)  # Jump: no wall check along the way
+	position = _move(at, at)  # no wall check along the way
+	position.y = swim.arrive(position, NAN if _indoors(at) else near_y)
 	stairs.reset()
 	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
@@ -109,7 +109,7 @@ static func wish_direction(input: Vector2, camera_yaw: float) -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
-	# In menus stick and keys belong to the menu (in multiplayer the world keeps running).
+	# In menus stick and keys belong to the menu.
 	var input := Vector2.ZERO
 	if MouseCapture.blocked(get_tree()):
 		GyroLook.rest()
@@ -209,19 +209,28 @@ func step(delta: float, dir: Vector2, run: bool) -> void:
 	if camera != null and camera.first_person:
 		yaw = camera.yaw
 	elif dir.length() > 0.01:
-		var turn := 1.0 - exp(-TURN_RATE * delta)
-		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), turn)
+		yaw = lerp_angle(yaw, atan2(dir.x, dir.y), 1.0 - exp(-TURN_RATE * delta))
 	var speed := swim.speed(RUN_SPEED if run else WALK_SPEED, run)
-	var before: Vector3 = position
-	var to := _move(position, position + Vector3(dir.x, 0.0, dir.y) * speed * delta)
+	var before := position
+	var to := _not_rammed(before, before + swim.fall.way(delta, dir * speed * delta), delta)
 	position = swim.resolve(before, to, dir, swim_keys, delta)
 	var way := position - before
 	stairs.step(way, delta, swim.in_water())
 	stairs.show_on(body, jump.height)
 	rotation = Vector3(0.0, yaw, 0.0)
-	if body != null:
-		# Against a wall the figure stands still; the height of a step is no walking speed.
+	if body != null:  # against a wall it stands still; the height of a step is no walking speed
 		body.motion.move(Vector2(way.x, way.z).length() / delta if delta > 0.0 else 0.0)
+
+
+## A car pushes nobody along faster than they run: the server would refuse it ([MovementCheck]).
+func _not_rammed(from: Vector3, wish: Vector3, delta: float) -> Vector3:
+	var to := _move(from, wish)
+	var most := maxf(from.distance_to(wish), RUN_SPEED * delta)
+	var way := Vector2(to.x - from.x, to.z - from.z)
+	if way.length() <= most or _indoors(from):
+		return to
+	var at := Vector2(from.x, from.z) + way.limit_length(most)
+	return Vector3(at.x, _ground_y(at, to.y), at.y)
 
 
 func _look_with_stick(delta: float) -> void:

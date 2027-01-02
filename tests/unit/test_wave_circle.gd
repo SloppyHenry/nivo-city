@@ -47,6 +47,8 @@ static func peak(r: RefCounted) -> float:
 ## Drops of a body of [param size] at [param pos] moving with [param vel], in cells.
 static func body_drops(size: float, pos: Vector2, vel: Vector2) -> Array[Vector4]:
 	var src := WaveSources.new()
+	# A swimmer pushes unevenly: the same place gets the same push, so that runs compare.
+	(src.get("_rng") as RandomNumberGenerator).seed = hash(pos)
 	var e := WaterOccupants.Entry.new()
 	var body := Node.new()
 	body.set_meta(WaveSources.SIZE_META, size)

@@ -10,6 +10,9 @@ extends RefCounted
 const FILE := "res://resources/world/building_meta.json"
 const VERSION := 1
 
+## Field of a large model: what it has on the ground ([BuildingOutline]).
+const PARTS := "parts"
+
 static var _models: Dictionary = {}
 static var _loaded := false
 

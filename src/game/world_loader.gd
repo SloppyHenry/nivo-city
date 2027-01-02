@@ -19,6 +19,9 @@ const BUILD_LIMIT_MS := 60000
 ## The first start after an update builds all models anew; giving up early would drop the
 ## player into an unfinished world.
 const SCENE_LIMIT_MS := 240000
+## A longer frame counts only this much (ms) towards [constant SCENE_LIMIT_MS]: planning a large
+## city is one frame of minutes, and the world is there in the next one.
+const LONG_FRAME_MS := 1000
 ## Work time per frame behind the loading screen (ms).
 const BUDGET_MS := 50
 
@@ -76,15 +79,24 @@ func _switch_to_play(build: BuildMode) -> void:
 
 ## Waits for the new scene and the end of the build mode setup.
 func _wait_for_build() -> BuildMode:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < SCENE_LIMIT_MS:
+	var last := Time.get_ticks_msec()
+	var waited := 0
+	while waited < SCENE_LIMIT_MS:
 		var scene := get_tree().current_scene
 		var build := (null if scene == null else scene.get_node_or_null("BuildMode")) as BuildMode
 		if build != null and build.game != null:
 			return build
 		await get_tree().process_frame
+		var now := Time.get_ticks_msec()
+		waited += waiting(now - last)
+		last = now
 	push_error("WorldLoader: Welt wurde nicht fertig")
 	return null
+
+
+## What a frame of [param frame_ms] counts as waiting (ms).
+static func waiting(frame_ms: int) -> int:
+	return mini(frame_ms, LONG_FRAME_MS)
 
 
 ## Works off everything that would otherwise follow after the first frame. The 3D image rests

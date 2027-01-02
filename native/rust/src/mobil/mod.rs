@@ -12,6 +12,7 @@ mod parken_tests;
 pub mod plan;
 pub mod route;
 pub mod saeulen;
+pub mod saeulen_gesetzt;
 pub mod taxi;
 pub mod taxi_fahrt;
 pub mod taxi_marken;
@@ -45,7 +46,10 @@ impl MobilNative {
     fn set_net(&mut self, raw: GString) -> i64 {
         let v: Value = serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null);
         self.netz = Netz::lesen(&v);
-        self.saeulen = saeulen::saeulen(&self.netz);
+        self.saeulen = saeulen_gesetzt::mit(
+            saeulen::saeulen(&self.netz),
+            saeulen_gesetzt::lesen(&v["ladesaeulen"]),
+        );
         // Stands marked in the map editor replace the automatic ones.
         let marken = taxi_marken::lesen(&v["haltepunkte"]);
         self.staende = if marken.is_empty() {
@@ -65,7 +69,13 @@ impl MobilNative {
         netz::hoehe_bekannt(&key.to_string())
     }
 
-    /// `[{id, name, x, z, yaw}]`.
+    /// Does the building or object model `key` have charging posts?
+    #[func]
+    fn has_posts(key: GString) -> bool {
+        saeulen_gesetzt::hat_saeulen(&key.to_string())
+    }
+
+    /// `[{id, name, x, z, yaw, gesetzt}]`.
     #[func]
     fn stations(&self) -> GString {
         GString::from(&json!(self.saeulen).to_string())

@@ -153,6 +153,11 @@ static func drawn_at(level: float) -> float:
 	return level if is_equal_approx(level, WorldGround.Y_WATER) else level - TerrainMesh.SINK
 
 
+## Height of the drawn surface at [param pos] over water of [param level], in a house pool too.
+static func surface_at(pos: Vector3, level: float) -> float:
+	return level if HousePools.at(pos) != null else drawn_at(level)
+
+
 ## true if the world map brought rivers or lakes ([method use_city]).
 static func has_city_water() -> bool:
 	return not _city_rivers.is_empty() or not _city_lakes.is_empty()

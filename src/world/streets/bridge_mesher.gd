@@ -42,20 +42,21 @@ static func build(
 	var glow := StreetMesher.Surface.new()
 	var k := kinds if kinds != null and kinds.active else null
 	for e: StreetGraph.Edge in graph.edges:
-		_run(deck, glow, e.points, StreetGraph.band_half(e.cls), ground, false, k)
+		_run(deck, glow, e.points, StreetGraph.band_half(e.cls), ground, Vector2.ZERO, k)
 	return {"deck": deck, "glow": glow}
 
 
 ## Fascia, railing and piers for a line [points] marked as a bridge
-## (flat too), e.g. from `plan.bridges`.
+## (flat too) between the stations [param span], e.g. from `plan.bridges`.
 static func add_marked(
 	deck: StreetMesher.Surface,
 	glow: StreetMesher.Surface,
 	points: Array[Vector3],
 	half: float,
-	ground: GroundHeight
+	ground: GroundHeight,
+	span: Vector2
 ) -> void:
-	_run(deck, glow, points, half, ground, true, null)
+	_run(deck, glow, points, half, ground, span, null)
 
 
 static func _run(
@@ -64,7 +65,7 @@ static func _run(
 	points: Array[Vector3],
 	half: float,
 	ground: GroundHeight,
-	forced: bool,
+	span: Vector2,
 	kinds: StreetKindIndex
 ) -> void:
 	var length := StreetMesher.path_length(points)
@@ -74,7 +75,9 @@ static func _run(
 		var at := StreetMesher.point_at(points, s)
 		var p: Vector3 = at[0]
 		var floor_y := ground.height_at(p.x, p.z)
-		samples.append([at, floor_y, forced or _is_bridge(p, floor_y, kinds)])
+		var marked := span.y > span.x
+		var on := s >= span.x and s <= span.y if marked else _is_bridge(p, floor_y, kinds)
+		samples.append([at, floor_y, on])
 		s += STEP
 	var next_post := 0.0
 	var modelled := kinds != null and BridgeRailModel.available()

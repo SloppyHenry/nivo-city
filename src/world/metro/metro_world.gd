@@ -69,6 +69,7 @@ func _build() -> void:
 		var station := MetroStation.create(h, layout, _color_of(h))
 		var modules := roundi(h.length / MetroKit.MODULE)
 		station.inside.add_child(MetroPosters.create(stations.size(), h.wall, modules))
+		station.inside.add_child(MetroFurniture.create(h, layout, func() -> float: return now))
 		station.inside.visible = false
 		stations.append(station)
 		add_child(station)

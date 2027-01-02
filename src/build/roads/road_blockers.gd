@@ -109,14 +109,13 @@ static func _boxes(area: Array[PackedVector2Array]) -> Array[Rect2]:
 static func _hits(p: GlbPlacement, area: Array[PackedVector2Array], boxes: Array[Rect2]) -> bool:
 	if p.footprint.is_empty():
 		return _point_in(Vector2(p.transform.origin.x, p.transform.origin.z), area, boxes)
-	var fb := Rect2(p.footprint[0], Vector2.ZERO)
-	for v: Vector2 in p.footprint:
-		fb = fb.expand(v)
-	for i: int in area.size():
-		if boxes[i].intersects(fb, true):
-			for part: PackedVector2Array in Geometry2D.intersect_polygons(p.footprint, area[i]):
-				if absf(GlbPlacement._area(part)) > 0.25:
-					return true
+	for foot: PackedVector2Array in p.outlines():
+		var fb := GlbPlacement.bounds(foot)
+		for i: int in area.size():
+			if boxes[i].intersects(fb, true):
+				for part: PackedVector2Array in Geometry2D.intersect_polygons(foot, area[i]):
+					if absf(GlbPlacement._area(part)) > 0.25:
+						return true
 	return false
 
 

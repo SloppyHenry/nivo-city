@@ -16,7 +16,7 @@ const DECK_OFF := 0.5
 
 ## Reported posture of [param msg] (DRY without one).
 static func posture_of(msg: Dictionary) -> int:
-	return clampi(int(msg.get("haltung", 0)), AvatarSwim.Posture.DRY, AvatarSwim.Posture.DIVE)
+	return clampi(int(msg.get("haltung", 0)), AvatarSwim.Posture.DRY, AvatarSwim.Posture.HEADER)
 
 
 ## Books the movement [param msg] for [param player] and takes over posture and height if they

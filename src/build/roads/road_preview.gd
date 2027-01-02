@@ -127,7 +127,10 @@ func _y(p: Vector2) -> float:
 func _show_blocks(found: Dictionary) -> void:
 	var polys: Array[PackedVector2Array] = []
 	for p: GlbPlacement in found.get("houses", []):
-		polys.append(p.footprint if not p.footprint.is_empty() else _square(_xz(p)))
+		if p.footprint.is_empty():
+			polys.append(_square(_xz(p)))
+		else:
+			polys.append_array(p.outlines())
 	for p: GlbPlacement in found.get("kit", []):
 		polys.append(_square(_xz(p)))
 	if polys.is_empty():

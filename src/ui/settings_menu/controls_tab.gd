@@ -12,7 +12,7 @@ const NO_GYRO := "Dieser Controller meldet keinen Gyro an das Spiel (Steam Input
 const LAYOUT := (
 	"Zu Fuß: L-Stick laufen · R-Stick umsehen · A rennen · X benutzen · Y einsteigen\n"
 	+ "Auto: RT Gas · LT Bremse/Rückwärts · L-Stick lenken · X Handbremse · R3 Hupe\n"
-	+ "Auto: L3 Innen-/Außenansicht\n"
+	+ "Auto: L3 Innen-/Außenansicht · R-Stick umsehen · RB Kameraabstand · LB Sender\n"
 	+ "Zu Fuß: RB Taxi rufen\n"
 	+ "Im Wasser: R3 abtauchen · A auftauchen, hochziehen (halten: ans Ufer)\n"
 	+ "Fenster: ← Aufträge · → Inventar · ↓ Karte · ↑ Chat (Mehrspieler) · RB Schicht-Spiel\n"
@@ -43,7 +43,11 @@ func _ready() -> void:
 	add_child(NeonMenuStyle.heading("Maus & Tastatur"))
 	_add_slider(0)
 	_add_toggle("invert_y", "Y-Achse umkehren")
-	_info_label(NeonPalette.UI_TEXT_DIM).text = "Zu Fuß: V oder das Mausrad wechselt Ich-/3. Person"
+	_info_label(NeonPalette.UI_TEXT_DIM).text = (
+		"Zu Fuß: V oder das Mausrad wechselt Ich-/3. Person\n"
+		+ "Fahrzeug: Maus umsehen, Mausrad Abstand, Komma und Punkt Sender (danach auch Mausrad)"
+	)
+	_add_toggle("car_camera_return", "Kamera schwenkt beim Fahren zurück")
 	_add_heading("Controller & Steam Deck")
 	_device = _info_label(NeonPalette.UI_TEXT)
 	_add_slider(1)

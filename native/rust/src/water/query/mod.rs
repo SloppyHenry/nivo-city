@@ -173,23 +173,41 @@ impl Scene {
         if let Some(lv) = self.rim_level(x, z, bed) {
             return still(lv);
         }
-        if g.height_at(x, z) < SEA {
+        // Right at a quay the grid may still be land where the water in front is dredged.
+        if g.height_at(x, z) < SEA || (!self.works.is_empty() && bed < SEA) {
             return still(SEA);
         }
         Sample::dry(bed)
     }
 
     /// City water that is seen at (x, z): the ground of the map does not lie over it, nor does the
-    /// map have painted water of its own there (a harbour basin belongs to the city water).
+    /// map have painted water of its own there or in the next cell, whose sheet reaches up to the
+    /// bank on another level (a harbour basin belongs to the city water).
     fn city_over(&self, x: f32, z: f32) -> Option<city::Hit> {
         let h = self.city_at(x, z)?;
-        let painted = !self.covered && self.painted(x, z) && !self.harbours.holds(x, z);
+        let painted = !self.covered && self.painted_near(x, z) && !self.harbours.holds(x, z);
         (!painted && !self.below_ground(x, z, h.level)).then_some(h)
     }
 
     fn painted(&self, x: f32, z: f32) -> bool {
         let cell = self.field.cell_index(x, z);
         cell.is_some_and(|c| self.field.water.get(c as usize).is_some_and(|w| *w != 0))
+    }
+
+    /// Painted water in the cell of (x, z) or one of its eight neighbours.
+    fn painted_near(&self, x: f32, z: f32) -> bool {
+        let f = &self.field;
+        let Some(c) = f.cell_index(x, z) else {
+            return false;
+        };
+        let (ix, iz) = (c % f.cols, c / f.cols);
+        ((iz - 1).max(0)..=(iz + 1).min(f.rows - 1)).any(|k| {
+            ((ix - 1).max(0)..=(ix + 1).min(f.cols - 1)).any(|i| {
+                f.water
+                    .get((k * f.cols + i) as usize)
+                    .is_some_and(|w| *w != 0)
+            })
+        })
     }
 
     /// City water with the harbour basins of the map; without them if `covered` (what the world

@@ -103,13 +103,12 @@ float block_grain(vec2 p) {
 	return fract(sin(dot(floor(p / TOP_METERS * 128.0), vec2(41.3, 289.1))) * 43758.5453);
 }
 
-Spots ground_spots(vec3 n, float spot) {
+Spots ground_spots(vec3 n, float spot, float grain) {
 	Spots s;
 	vec3 dx = dFdx(wpos);
 	vec3 dy = dFdy(wpos);
 	s.top = wpos.xz / TOP_METERS;
 	s.top_grad = vec4(dx.xz, dy.xz) / TOP_METERS;
-	float grain = block_grain(wpos.xz);
 	rock_plane(n, grain - 0.5, s.along, s.up);
 	s.side = vec2(dot(wpos, s.along), -dot(wpos, s.up)) / SIDE_METERS;
 	s.side_grad = vec4(dot(dx, s.along), -dot(dx, s.up), dot(dy, s.along), -dot(dy, s.up));
@@ -136,8 +135,8 @@ vec3 ground_relief(Spots s, int kind) {
 }
 
 // Colors of the three candidates (the third is the rock) from the patterns; the higher block wins.
-Ground mix_patterns(vec3 n, ivec3 kind, vec3 share, float spot) {
-	Spots s = ground_spots(n, spot);
+Ground mix_patterns(vec3 n, ivec3 kind, vec3 share, float spot, float grain) {
+	Spots s = ground_spots(n, spot, grain);
 	float best = max(share.x, max(share.y, share.z));
 	vec4 c[3];
 	vec3 lift = vec3(-9.0);
@@ -206,17 +205,12 @@ ivec3 strongest(vec4 w) {
 
 // Sand right at the water is mud, earth in the forest is forest floor. They turn in single
 // blocks, not along a line; only the look, so the grass rule (ground_shares) does not know it.
-int local_kind(int kind, float broad, float spot) {
-	if (detail < 3 || (kind != SAND && kind != EARTH) || ground_rect.z <= 0.0) {
-		return kind;
-	}
-	float grain = block_grain(wpos.xz);
+// place as in ground_shares, grain = random value of the block.
+int local_kind(int kind, vec2 place, float spot, float grain) {
 	if (kind == SAND) {
-		float near = texture(ground_near, (wpos.xz - ground_rect.xy) / ground_rect.zw).r;
-		return smoothstep(0.52, 0.64, near + (spot - 0.5) * 0.2) > grain ? MUD : SAND;
+		return smoothstep(0.52, 0.64, place.y + (spot - 0.5) * 0.2) > grain ? MUD : SAND;
 	}
-	float trees = soil_at(wpos.xz + vec2(broad - 0.5, spot - 0.5) * 14.0).y;
-	return smoothstep(0.3, 0.7, trees) > grain ? FLOOR : EARTH;
+	return kind == EARTH && smoothstep(0.3, 0.7, place.x) > grain ? FLOOR : kind;
 }
 
 vec3 mean_color(ivec3 kind, vec3 share) {
@@ -248,17 +242,19 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 	float broad = broad_at.r;
 	float spot = spot_at.r;
 	float rock;
-	vec4 w = ground_shares(steep, broad, spot, rock);
+	vec2 place;
+	vec4 w = ground_shares(steep, broad, spot, rock, place);
 	ivec3 kind = strongest(w);
 	// Hollows and ribs larger than the patterns: they keep hills readable from afar.
 	vec2 rough = (broad_at.gb - 0.5) * 0.9 + (spot_at.bg - 0.5) * 1.3;
 	vec4 crags = rock_crags(n);
 	n = normalize(n - vec3(rough.x, 0.0, rough.y) * (0.15 + 0.4 * steep) * (1.0 - rock) + crags.xyz * rock);
 	vec3 share = vec3(w[kind.x], w[kind.y], rock);
-	// Only for a kind that can show at all, see mix_patterns.
-	float least = max(share.x, max(share.y, share.z)) - LIFT - EDGE;
-	kind.x = share.x > least ? local_kind(kind.x, broad, spot) : kind.x;
-	kind.y = share.y > least ? local_kind(kind.y, broad, spot) : kind.y;
+	float grain = block_grain(wpos.xz);
+	if (detail >= 3) {
+		kind.x = local_kind(kind.x, place, spot, grain);
+		kind.y = local_kind(kind.y, place, spot, grain);
+	}
 	float far = layers == MIRROR_LAYERS || detail == 0 ? 1.0 : smoothstep(FADE.x, FADE.y, view_dist);
 	if (detail == 1) {
 		// Weak devices: only the strongest pattern.
@@ -269,7 +265,7 @@ Ground terrain_ground(vec4 col, float view_dist, uint layers) {
 	g.height = 0.5;
 	g.albedo = vec3(0.0);
 	if (far < 1.0) {
-		g = mix_patterns(n, kind, share, spot);
+		g = mix_patterns(n, kind, share, spot, grain);
 	}
 	if (far > 0.0) {
 		g.albedo = mix(g.albedo, mean_color(kind, share), far);
