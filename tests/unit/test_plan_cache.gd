@@ -141,3 +141,16 @@ func test_models_of_the_menu_are_there() -> void:
 		if not ResourceLoader.exists(BuildingAssets.path(key)):
 			gone[key] = true
 	assert_true(gone.is_empty(), "Modelle fehlen: %s" % ", ".join(gone.keys()))
+
+
+## The camera keeps its distance from walls: a house on the route pushed it into a back yard.
+func test_menu_flight_stays_on_the_streets() -> void:
+	var plan := CityPlan.load_ready(MenuCity.PLAN)
+	if plan == null:
+		return
+	var grid := FootprintGrid.from([] as Array[PackedVector2Array], plan.placements)
+	var track := CinematicPath.from_points(MenuCity.route())
+	for d: int in range(0, int(track.total), 4):
+		var at := track.sample(d)
+		var off := at.distance_to(grid.push_out(at, CinematicCamera.WALL_GAP))
+		assert_true(off < 8.5, "%s weicht %.1f m aus" % [at, off])  # the rounded turns need some
