@@ -19,6 +19,8 @@ const LAMPS := 9
 
 ## Off: light volumes and patches as before.
 static var enabled := false
+## Draft: blue light as two narrow turning beams instead of a wide glow.
+static var blue_beams := false
 static var _sources: Array[CarLightSource] = []
 
 var traffic: VehicleTraffic
@@ -105,7 +107,9 @@ func _hand_over(rows: PackedFloat32Array, eye: Vector3) -> void:
 	else:
 		_texture.update(image)
 	var grid: Vector3 = ClassDB.class_call_static(NATIVE, &"grid", eye)
-	RenderingServer.global_shader_parameter_set(GLOBAL_GRID, Vector4(grid.x, grid.y, grid.z, 0.0))
+	RenderingServer.global_shader_parameter_set(
+		GLOBAL_GRID, Vector4(grid.x, grid.y, grid.z, float(blue_beams))
+	)
 	var most := ClassDB.class_get_integer_constant(NATIVE, &"CARS")
 	var count := mini(rows.size() / ClassDB.class_get_integer_constant(NATIVE, &"ROW"), most)
 	if multimesh.instance_count != most * LAMPS:

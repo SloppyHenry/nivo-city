@@ -128,7 +128,9 @@ void cl_car(int at, vec3 q, vec3 n, vec3 eye, float rough, float gloss, inout St
 		float d = length(v);
 		// Two beams turning on the roof.
 		float turn = cos(atan(v.x, v.z) - (signs.z - 1.0) * TAU);
-		float light = 0.12 + pow(abs(turn), 10.0);
+		// Draft to choose from: a wide glow, or two clear narrow beams (w).
+		float wide = 0.12 + pow(abs(turn), 10.0);
+		float light = mix(wide, 0.03 + 2.2 * pow(abs(turn), 70.0), car_light_grid.w);
 		light *= (1.0 - smoothstep(5.0, 12.0, d)) / (1.0 + 0.06 * d * d);
 		vec3 blue = cl_texel(2).rgb;
 		sum.spread += blue * (light * CL_BLUE * amount * cl_facing(n, -v / d, ground));
