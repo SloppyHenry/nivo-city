@@ -13,7 +13,8 @@ const SMALL_PATHS: Array[String] = ["Lichtungspfad", "Nordpfad"]
 const STOP_M := 24.0
 const CAR_SPEED := 7.0
 const CAR_S := 150
-## Name -> eye and target in the world, heights over the ground there.
+## Name -> eye and target in the world, heights over the ground there, and maybe where the figure
+## stands.
 const PLACE: Array[Array] = [
 	["berg_ostring", Vector3(120, 2.2, 1142), Vector3(214, 14, 1280)],
 	["berg_stadt", Vector3(70, 14, 1010), Vector3(214, 14, 1280)],
@@ -23,11 +24,11 @@ const PLACE: Array[Array] = [
 	["berg_osten", Vector3(440, 70, 1190), Vector3(214, -10, 1275)],
 	["berg_weg", Vector3(200, 2.6, 1211), Vector3(150, 3, 1100)],
 	["berg_wald", Vector3(150, 2.2, 1221), Vector3(190, 1, 1210)],
-	["berg_einstieg", Vector3(66, 2.2, 1284), Vector3(80, 1, 1271)],
-	["berg_pavillon", Vector3(158, 2.4, 1212), Vector3(146, 1, 1203)],
-	["berg_aussicht", Vector3(271, 2.4, 1239), Vector3(262, 2, 1200)],
-	["berg_lichtung", Vector3(124, 2.3, 1308), Vector3(124, 0.6, 1322)],
-	["berg_nordpfad", Vector3(188, 2.2, 1165), Vector3(206, 2, 1180)],
+	["berg_einstieg", Vector3(67, 2.4, 1285.5), Vector3(79, 1, 1272), Vector2(74, 1277)],
+	["berg_pavillon", Vector3(155, 2.4, 1212), Vector3(145, 1.4, 1204), Vector2(149, 1207)],
+	["berg_aussicht", Vector3(271, 2.4, 1237.5), Vector3(266, 2, 1205), Vector2(269.5, 1231)],
+	["berg_lichtung", Vector3(124, 2.4, 1308), Vector3(124, 0.8, 1322), Vector2(125.5, 1315)],
+	["berg_nordpfad", Vector3(211, 2.2, 1163), Vector3(190, 2.5, 1177)],
 	["berg_waldrand", Vector3(100, 2.0, 1262), Vector3(113, 3, 1241)],
 	["berg_vorplatz", Vector3(222, 2.4, 1304), Vector3(214, 5, 1280)],
 	["berg_terrasse", Vector3(228, 7.0, 1289), Vector3(150, 0, 600)],
@@ -191,7 +192,10 @@ func _bilder() -> void:
 	for time: String in ["nacht", "tag"]:
 		await _clock(NIGHT if time == "nacht" else NOON)
 		for v: Array in PLACE:
-			_stand(_xf, Vector3(1.2, 0.1, -13.0))
+			if v.size() > 3:
+				_put_down(v[3] as Vector2)
+			else:
+				_stand(_xf, Vector3(1.2, 0.1, -13.0))
 			_look(_on_ground(v[1] as Vector3), _on_ground(v[2] as Vector3))
 			await _wait(PLACE_PICTURE_S)
 			await _picture("%s_%s" % [v[0], time])
