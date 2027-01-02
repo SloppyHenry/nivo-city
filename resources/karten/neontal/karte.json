@@ -40416,1675 +40416,9 @@
 			},
 			{
 				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 302.22,
-				"z": 1201.89,
-				"rot": 95.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 316.79,
-				"z": 1308.25,
-				"rot": 35.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 253.1,
-				"z": 1343.95,
-				"rot": 311.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 105.27,
-				"z": 1273.93,
-				"rot": 236.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 213.0,
-				"z": 1206.04,
-				"rot": 300.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 115.57,
-				"z": 1288.72,
-				"rot": 279.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 139.63,
-				"z": 1323.74,
-				"rot": 300.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 325.09,
-				"z": 1278.99,
-				"rot": 163.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 83.28,
-				"z": 1260.65,
-				"rot": 339.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 332.83,
-				"z": 1227.2,
-				"rot": 152.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 157.37,
-				"z": 1187.94,
-				"rot": 20.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 270.46,
-				"z": 1188.05,
-				"rot": 92.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 130.66,
-				"z": 1234.86,
-				"rot": 146.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 268.96,
-				"z": 1215.88,
-				"rot": 147.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 356.38,
-				"z": 1328.13,
-				"rot": 11.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 350.93,
-				"z": 1262.73,
-				"rot": 211.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 336.9,
-				"z": 1279.33,
-				"rot": 45.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 174.41,
-				"z": 1236.44,
-				"rot": 324.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 363.49,
-				"z": 1282.34,
-				"rot": 65.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 272.78,
-				"z": 1226.11,
-				"rot": 125.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 298.88,
-				"z": 1329.11,
-				"rot": 259.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 294.95,
-				"z": 1310.76,
-				"rot": 152.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 307.77,
-				"z": 1255.42,
-				"rot": 39.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 126.46,
-				"z": 1196.92,
-				"rot": 5.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 111.41,
-				"z": 1224.37,
-				"rot": 257.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 340.89,
-				"z": 1298.15,
-				"rot": 264.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 311.93,
-				"z": 1285.82,
-				"rot": 91.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 181.45,
-				"z": 1197.74,
-				"rot": 6.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 122.13,
-				"z": 1330.28,
-				"rot": 210.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 152.13,
-				"z": 1338.81,
-				"rot": 273.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 314.87,
-				"z": 1295.78,
-				"rot": 341.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 346.27,
-				"z": 1309.18,
-				"rot": 132.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 107.12,
-				"z": 1286.08,
-				"rot": 118.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 115.2,
-				"z": 1266.84,
-				"rot": 288.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 310.53,
-				"z": 1338.57,
-				"rot": 119.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 309.19,
-				"z": 1218.35,
-				"rot": 263.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 248.99,
-				"z": 1177.9,
-				"rot": 131.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 331.53,
-				"z": 1326.09,
-				"rot": 218.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 264.32,
-				"z": 1178.8,
-				"rot": 195.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 96.79,
-				"z": 1283.21,
-				"rot": 77.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 122.82,
-				"z": 1206.02,
-				"rot": 191.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 200.38,
-				"z": 1175.16,
-				"rot": 310.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 80.0,
-				"z": 1328.59,
-				"rot": 94.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 84.98,
-				"z": 1295.28,
-				"rot": 168.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 115.07,
-				"z": 1209.52,
-				"rot": 221.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 112.97,
-				"z": 1308.71,
-				"rot": 44.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 284.71,
-				"z": 1345.4,
-				"rot": 62.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 259.19,
-				"z": 1194.31,
-				"rot": 190.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 296.46,
-				"z": 1294.16,
-				"rot": 217.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 324.18,
-				"z": 1260.88,
-				"rot": 334.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 348.23,
-				"z": 1232.06,
-				"rot": 61.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 297.32,
-				"z": 1344.69,
-				"rot": 222.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 123.5,
-				"z": 1303.05,
-				"rot": 72.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 329.35,
-				"z": 1250.07,
-				"rot": 47.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 144.54,
-				"z": 1256.01,
-				"rot": 22.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 127.81,
-				"z": 1340.4,
-				"rot": 173.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 129.7,
-				"z": 1246.5,
-				"rot": 233.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 289.42,
-				"z": 1216.11,
-				"rot": 240.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 321.22,
-				"z": 1222.32,
-				"rot": 229.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 74.9,
-				"z": 1295.38,
-				"rot": 123.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 360.67,
-				"z": 1247.17,
-				"rot": 119.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 230.24,
-				"z": 1173.79,
-				"rot": 93.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 117.31,
-				"z": 1244.5,
-				"rot": 159.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 295.75,
-				"z": 1253.68,
-				"rot": 44.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 318.58,
-				"z": 1230.86,
-				"rot": 17.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 305.28,
-				"z": 1243.2,
-				"rot": 142.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 329.31,
-				"z": 1267.79,
-				"rot": 319.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 154.15,
-				"z": 1251.98,
-				"rot": 142.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 318.83,
-				"z": 1248.1,
-				"rot": 309.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 118.43,
-				"z": 1218.88,
-				"rot": 334.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 281.06,
-				"z": 1196.38,
-				"rot": 7.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 136.24,
-				"z": 1241.4,
-				"rot": 209.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 99.35,
-				"z": 1242.09,
-				"rot": 50.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 200.62,
-				"z": 1190.3,
-				"rot": 236.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 105.49,
-				"z": 1331.83,
-				"rot": 186.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 319.9,
-				"z": 1330.21,
-				"rot": 22.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 358.78,
-				"z": 1273.06,
-				"rot": 305.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 295.77,
-				"z": 1222.62,
-				"rot": 173.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 327.12,
-				"z": 1235.01,
-				"rot": 2.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 139.63,
-				"z": 1334.69,
-				"rot": 291.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 91.63,
-				"z": 1255.98,
-				"rot": 272.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 298.7,
-				"z": 1273.11,
-				"rot": 298.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 290.94,
-				"z": 1230.36,
-				"rot": 153.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 362.13,
-				"z": 1292.73,
-				"rot": 305.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 140.75,
-				"z": 1192.17,
-				"rot": 319.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 203.05,
-				"z": 1199.88,
-				"rot": 25.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 230.15,
-				"z": 1196.85,
-				"rot": 291.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 211.1,
-				"z": 1190.86,
-				"rot": 220.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 160.37,
-				"z": 1195.8,
-				"rot": 17.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 292.56,
-				"z": 1241.41,
-				"rot": 272.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 91.23,
-				"z": 1310.33,
-				"rot": 61.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 202.74,
-				"z": 1226.31,
-				"rot": 196.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 289.51,
-				"z": 1207.08,
-				"rot": 191.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 281.96,
-				"z": 1248.44,
-				"rot": 228.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 104.13,
-				"z": 1311.19,
-				"rot": 9.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 242.77,
-				"z": 1188.68,
-				"rot": 46.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 79.61,
-				"z": 1340.37,
-				"rot": 150.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 350.61,
-				"z": 1240.95,
-				"rot": 174.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 342.9,
-				"z": 1222.39,
-				"rot": 211.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 81.69,
-				"z": 1308.04,
-				"rot": 89.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 326.44,
-				"z": 1341.85,
-				"rot": 290.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 370.94,
-				"z": 1267.72,
-				"rot": 182.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 238.34,
-				"z": 1199.07,
-				"rot": 44.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 265.29,
-				"z": 1170.55,
-				"rot": 26.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 148.67,
-				"z": 1282.17,
-				"rot": 288.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 344.13,
-				"z": 1338.58,
-				"rot": 256.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 146.75,
-				"z": 1309.38,
-				"rot": 19.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 166.09,
-				"z": 1172.91,
-				"rot": 19.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 220.82,
-				"z": 1197.28,
-				"rot": 200.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 147.0,
-				"z": 1183.41,
-				"rot": 118.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 97.79,
-				"z": 1344.28,
-				"rot": 43.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 311.43,
-				"z": 1264.55,
-				"rot": 315.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 90.53,
-				"z": 1264.82,
-				"rot": 280.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 284.38,
-				"z": 1238.82,
-				"rot": 139.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 213.05,
-				"z": 1169.2,
-				"rot": 112.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 173.09,
-				"z": 1338.69,
-				"rot": 96.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 291.99,
-				"z": 1319.37,
-				"rot": 311.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 305.88,
-				"z": 1321.68,
-				"rot": 185.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 297.26,
-				"z": 1281.84,
-				"rot": 343.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 245.41,
-				"z": 1169.91,
-				"rot": 329.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 162.19,
-				"z": 1235.91,
-				"rot": 290.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 207.55,
-				"z": 1183.23,
-				"rot": 235.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 362.02,
-				"z": 1302.06,
-				"rot": 211.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 97.81,
-				"z": 1231.46,
-				"rot": 65.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 170.45,
-				"z": 1220.87,
-				"rot": 167.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 108.9,
-				"z": 1236.26,
-				"rot": 156.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 283.97,
-				"z": 1334.37,
-				"rot": 66.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 301.9,
-				"z": 1192.76,
-				"rot": 309.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 370.65,
-				"z": 1287.86,
-				"rot": 303.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 143.98,
-				"z": 1205.03,
-				"rot": 151.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 307.1,
-				"z": 1310.46,
-				"rot": 346.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 126.05,
-				"z": 1295.01,
-				"rot": 112.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
 				"x": 87.62,
 				"z": 1275.37,
 				"rot": 323.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 91.72,
-				"z": 1219.29,
-				"rot": 15.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 128.77,
-				"z": 1282.69,
-				"rot": 277.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 292.41,
-				"z": 1195.19,
-				"rot": 216.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 219.54,
-				"z": 1222.84,
-				"rot": 193.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 216.53,
-				"z": 1177.21,
-				"rot": 262.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 190.9,
-				"z": 1196.69,
-				"rot": 98.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 284.68,
-				"z": 1187.21,
-				"rot": 38.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 262.69,
-				"z": 1245.77,
-				"rot": 230.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 370.81,
-				"z": 1308.4,
-				"rot": 38.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 147.89,
-				"z": 1238.39,
-				"rot": 81.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 97.99,
-				"z": 1318.32,
-				"rot": 277.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 328.68,
-				"z": 1313.27,
-				"rot": 257.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 287.52,
-				"z": 1285.96,
-				"rot": 15.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 320.55,
-				"z": 1211.35,
-				"rot": 321.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 340.87,
-				"z": 1319.01,
-				"rot": 133.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 136.51,
-				"z": 1182.34,
-				"rot": 258.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 187.76,
-				"z": 1229.5,
-				"rot": 178.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 127.47,
-				"z": 1255.72,
-				"rot": 338.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 128.24,
-				"z": 1265.45,
-				"rot": 224.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 163.61,
-				"z": 1344.04,
-				"rot": 52.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 131.06,
-				"z": 1214.29,
-				"rot": 127.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 258.72,
-				"z": 1221.61,
-				"rot": 141.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 89.43,
-				"z": 1344.41,
-				"rot": 63.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 224.08,
-				"z": 1183.38,
-				"rot": 69.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 160.09,
-				"z": 1180.16,
-				"rot": 179.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 145.07,
-				"z": 1227.02,
-				"rot": 236.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 132.51,
-				"z": 1301.44,
-				"rot": 81.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 347.38,
-				"z": 1279.31,
-				"rot": 66.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 107.18,
-				"z": 1302.14,
-				"rot": 152.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 175.8,
-				"z": 1171.89,
-				"rot": 291.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 341.24,
-				"z": 1242.67,
-				"rot": 61.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 301.61,
-				"z": 1231.29,
-				"rot": 12.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 287.23,
-				"z": 1264.9,
-				"rot": 315.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 68.24,
-				"z": 1327.55,
-				"rot": 85.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 315.78,
-				"z": 1276.33,
-				"rot": 71.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 232.93,
-				"z": 1226.96,
-				"rot": 94.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 154.32,
-				"z": 1320.2,
-				"rot": 172.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 190.61,
-				"z": 1181.39,
-				"rot": 118.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 277.52,
-				"z": 1181.56,
-				"rot": 161.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 286.26,
-				"z": 1313.42,
-				"rot": 49.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 324.39,
-				"z": 1304.8,
-				"rot": 130.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 265.72,
-				"z": 1200.22,
-				"rot": 287.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 328.32,
-				"z": 1293.33,
-				"rot": 133.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 173.74,
-				"z": 1187.92,
-				"rot": 59.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 283.88,
-				"z": 1296.96,
-				"rot": 331.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 301.09,
-				"z": 1211.25,
-				"rot": 197.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 353.26,
-				"z": 1254.39,
-				"rot": 226.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 79.15,
-				"z": 1246.91,
-				"rot": 49.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 254.51,
-				"z": 1237.07,
-				"rot": 253.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 282.97,
-				"z": 1223.74,
-				"rot": 264.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 110.61,
-				"z": 1322.47,
-				"rot": 309.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 130.9,
-				"z": 1321.94,
-				"rot": 183.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 335.59,
-				"z": 1334.03,
-				"rot": 294.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 348.96,
-				"z": 1291.37,
-				"rot": 196.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 250.45,
-				"z": 1207.66,
-				"rot": 309.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 226.77,
-				"z": 1208.37,
-				"rot": 127.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 313.26,
-				"z": 1237.22,
-				"rot": 285.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 341.79,
-				"z": 1251.5,
-				"rot": 32.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 133.17,
-				"z": 1203.47,
-				"rot": 31.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 337.17,
-				"z": 1343.23,
-				"rot": 195.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 148.19,
-				"z": 1272.85,
-				"rot": 110.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 249.48,
-				"z": 1197.08,
-				"rot": 299.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 140.11,
-				"z": 1264.01,
-				"rot": 252.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 119.17,
-				"z": 1253.15,
-				"rot": 104.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 76.67,
-				"z": 1270.98,
-				"rot": 117.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 275.27,
-				"z": 1340.83,
-				"rot": 189.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 159.6,
-				"z": 1228.07,
-				"rot": 291.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 255.01,
-				"z": 1170.3,
-				"rot": 156.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 183.06,
-				"z": 1216.2,
-				"rot": 172.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 363.66,
-				"z": 1320.01,
-				"rot": 251.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 85.03,
-				"z": 1233.25,
-				"rot": 300.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 336.88,
-				"z": 1262.79,
-				"rot": 290.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 360.52,
-				"z": 1340.42,
-				"rot": 61.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 117.72,
-				"z": 1343.31,
-				"rot": 350.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 97.92,
-				"z": 1335.23,
-				"rot": 61.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 83.73,
-				"z": 1320.18,
-				"rot": 326.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 141.62,
-				"z": 1295.14,
-				"rot": 344.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 123.98,
-				"z": 1314.16,
-				"rot": 234.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 154.11,
-				"z": 1202.3,
-				"rot": 202.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 196.76,
-				"z": 1232.69,
-				"rot": 238.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 265.11,
-				"z": 1342.3,
-				"rot": 83.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 153.63,
-				"z": 1222.39,
-				"rot": 321.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 68.78,
-				"z": 1279.43,
-				"rot": 291.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 74.82,
-				"z": 1260.37,
-				"rot": 206.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 177.72,
-				"z": 1225.44,
-				"rot": 54.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 159.56,
-				"z": 1332.87,
-				"rot": 223.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 169.74,
-				"z": 1180.42,
-				"rot": 48.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 300.95,
-				"z": 1263.68,
-				"rot": 231.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 97.88,
-				"z": 1294.71,
-				"rot": 123.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 148.66,
-				"z": 1299.85,
-				"rot": 259.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 242.69,
-				"z": 1212.31,
-				"rot": 131.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 195.06,
-				"z": 1215.42,
-				"rot": 301.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 95.05,
-				"z": 1326.05,
-				"rot": 290.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 310.83,
-				"z": 1210.08,
-				"rot": 38.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 100.2,
-				"z": 1218.62,
-				"rot": 109.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 106.21,
-				"z": 1208.9,
-				"rot": 26.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 75.45,
-				"z": 1316.64,
-				"rot": 291.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 140.14,
-				"z": 1285.51,
-				"rot": 186.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 276.72,
-				"z": 1209.81,
-				"rot": 328.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 149.04,
-				"z": 1329.64,
-				"rot": 207.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 268.83,
-				"z": 1326.35,
-				"rot": 95.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 306.96,
-				"z": 1278.05,
-				"rot": 150.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 274.13,
-				"z": 1316.93,
-				"rot": 214.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 301.97,
-				"z": 1300.85,
-				"rot": 145.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 182.38,
-				"z": 1184.65,
-				"rot": 97.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 113.37,
-				"z": 1336.17,
-				"rot": 129.0,
 				"scale": 2.5
 			},
 			{
@@ -42096,569 +40430,16 @@
 			},
 			{
 				"key": "baeume/blockbirke_gruen",
-				"x": 293.77,
-				"z": 1183.9,
-				"rot": 246.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 225.73,
-				"z": 1166.91,
-				"rot": 109.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 256.54,
-				"z": 1184.48,
-				"rot": 339.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 110.15,
-				"z": 1259.53,
-				"rot": 143.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 116.89,
-				"z": 1279.43,
-				"rot": 167.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 258.89,
-				"z": 1210.6,
-				"rot": 109.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 365.24,
-				"z": 1255.31,
-				"rot": 210.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 288.25,
-				"z": 1275.04,
-				"rot": 83.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 149.73,
-				"z": 1191.82,
-				"rot": 107.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 360.32,
-				"z": 1264.76,
-				"rot": 322.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 179.61,
-				"z": 1345.63,
-				"rot": 276.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 68.28,
-				"z": 1341.1,
-				"rot": 112.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 356.26,
-				"z": 1313.24,
-				"rot": 38.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 290.41,
-				"z": 1328.42,
-				"rot": 137.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 313.3,
-				"z": 1199.61,
-				"rot": 76.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 90.09,
-				"z": 1243.58,
-				"rot": 279.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 342.08,
-				"z": 1328.09,
-				"rot": 192.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 88.28,
-				"z": 1336.01,
-				"rot": 69.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 183.24,
-				"z": 1175.95,
-				"rot": 57.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 280.49,
-				"z": 1306.58,
-				"rot": 137.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 234.71,
-				"z": 1185.84,
-				"rot": 319.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 71.0,
-				"z": 1304.2,
-				"rot": 48.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 351.91,
-				"z": 1320.33,
-				"rot": 102.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 170.36,
-				"z": 1197.66,
-				"rot": 307.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 323.2,
-				"z": 1319.74,
-				"rot": 157.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 243.62,
-				"z": 1230.72,
-				"rot": 13.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 143.09,
-				"z": 1342.62,
-				"rot": 300.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 344.56,
-				"z": 1268.8,
-				"rot": 136.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 65.84,
-				"z": 1313.85,
-				"rot": 28.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 353.07,
-				"z": 1345.34,
-				"rot": 34.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 308.82,
-				"z": 1227.03,
-				"rot": 190.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 336.4,
-				"z": 1307.78,
-				"rot": 91.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 262.05,
-				"z": 1333.13,
-				"rot": 243.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 157.64,
-				"z": 1243.41,
-				"rot": 99.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 94.4,
-				"z": 1302.64,
-				"rot": 100.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 310.69,
-				"z": 1329.31,
-				"rot": 156.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 321.68,
-				"z": 1286.87,
-				"rot": 90.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 137.3,
-				"z": 1276.0,
-				"rot": 189.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 144.16,
-				"z": 1246.46,
-				"rot": 182.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 371.6,
-				"z": 1297.31,
-				"rot": 309.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 354.87,
-				"z": 1285.1,
-				"rot": 170.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 139.3,
-				"z": 1313.52,
-				"rot": 147.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 238.09,
-				"z": 1344.42,
-				"rot": 54.0,
-				"scale": 2.7
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 115.56,
-				"z": 1297.71,
-				"rot": 138.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 106.48,
-				"z": 1345.76,
-				"rot": 45.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 130.1,
-				"z": 1189.07,
-				"rot": 127.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 306.45,
-				"z": 1292.49,
-				"rot": 213.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 336.43,
-				"z": 1216.97,
-				"rot": 8.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 130.36,
-				"z": 1330.18,
-				"rot": 302.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
 				"x": 284.26,
 				"z": 1257.11,
 				"rot": 351.0,
 				"scale": 2.3
 			},
 			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 276.73,
-				"z": 1329.33,
-				"rot": 67.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 118.73,
-				"z": 1321.18,
-				"rot": 53.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 189.42,
-				"z": 1168.91,
-				"rot": 83.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 353.36,
-				"z": 1300.85,
-				"rot": 162.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 220.52,
-				"z": 1231.07,
-				"rot": 123.0,
-				"scale": 2.6
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 136.9,
-				"z": 1228.03,
-				"rot": 104.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 211.85,
-				"z": 1229.32,
-				"rot": 15.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 135.81,
-				"z": 1256.98,
-				"rot": 210.0,
-				"scale": 2.5
-			},
-			{
 				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 317.91,
-				"z": 1344.95,
-				"rot": 259.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 249.79,
-				"z": 1218.92,
-				"rot": 300.0,
-				"scale": 1.9
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 238.99,
-				"z": 1178.16,
-				"rot": 239.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 204.45,
-				"z": 1167.43,
-				"rot": 16.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 98.77,
-				"z": 1250.3,
-				"rot": 41.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 116.26,
-				"z": 1200.89,
-				"rot": 343.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 190.82,
-				"z": 1345.69,
-				"rot": 262.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 338.3,
-				"z": 1289.34,
-				"rot": 316.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 351.39,
-				"z": 1334.71,
-				"rot": 172.0,
-				"scale": 2.9
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 289.13,
-				"z": 1304.68,
-				"rot": 169.0,
-				"scale": 2.3
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 84.13,
-				"z": 1222.99,
-				"rot": 208.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 90.37,
-				"z": 1289.07,
-				"rot": 326.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 235.29,
-				"z": 1207.55,
-				"rot": 248.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 124.82,
-				"z": 1274.16,
-				"rot": 190.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 272.5,
-				"z": 1260.51,
-				"rot": 212.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 96.12,
-				"z": 1209.9,
-				"rot": 354.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 314.71,
-				"z": 1319.6,
-				"rot": 221.0,
-				"scale": 2.1
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 273.87,
-				"z": 1201.17,
-				"rot": 223.0,
-				"scale": 2.8
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 371.77,
-				"z": 1276.47,
-				"rot": 119.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 292.05,
-				"z": 1337.7,
-				"rot": 29.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 133.81,
-				"z": 1291.02,
-				"rot": 3.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 316.28,
-				"z": 1257.48,
-				"rot": 350.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 337.2,
-				"z": 1235.5,
-				"rot": 261.0,
+				"x": 195.06,
+				"z": 1215.42,
+				"rot": 301.0,
 				"scale": 2.0
 			},
 			{
@@ -42669,53 +40450,123 @@
 				"scale": 2.1
 			},
 			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 117.31,
+				"z": 1244.5,
+				"rot": 159.0,
+				"scale": 2.4
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 249.79,
+				"z": 1218.92,
+				"rot": 300.0,
+				"scale": 1.9
+			},
+			{
 				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 167.71,
-				"z": 1229.27,
-				"rot": 167.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 282.21,
-				"z": 1321.58,
-				"rot": 245.0,
-				"scale": 2.4
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 73.09,
-				"z": 1334.43,
-				"rot": 156.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 328.98,
-				"z": 1211.88,
-				"rot": 239.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 220.96,
-				"z": 1345.22,
-				"rot": 264.0,
-				"scale": 2.0
-			},
-			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 77.59,
-				"z": 1238.66,
-				"rot": 11.0,
+				"x": 213.0,
+				"z": 1206.04,
+				"rot": 300.0,
 				"scale": 2.2
 			},
 			{
 				"key": "baeume/blockbirke_gruen",
-				"x": 72.33,
-				"z": 1252.51,
-				"rot": 166.0,
+				"x": 136.9,
+				"z": 1228.03,
+				"rot": 104.0,
+				"scale": 2.3
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 108.9,
+				"z": 1236.26,
+				"rot": 156.0,
+				"scale": 2.7
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 98.77,
+				"z": 1250.3,
+				"rot": 41.0,
 				"scale": 2.5
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 254.51,
+				"z": 1237.07,
+				"rot": 253.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 287.23,
+				"z": 1264.9,
+				"rot": 315.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 288.25,
+				"z": 1275.04,
+				"rot": 83.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 68.78,
+				"z": 1279.43,
+				"rot": 291.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 272.5,
+				"z": 1260.51,
+				"rot": 212.0,
+				"scale": 2.4
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 96.79,
+				"z": 1283.21,
+				"rot": 77.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 183.06,
+				"z": 1216.2,
+				"rot": 172.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 226.77,
+				"z": 1208.37,
+				"rot": 127.0,
+				"scale": 2.3
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 139.37,
+				"z": 1212.85,
+				"rot": 252.0,
+				"scale": 2.1
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 262.69,
+				"z": 1245.77,
+				"rot": 230.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 153.63,
+				"z": 1222.39,
+				"rot": 321.0,
+				"scale": 2.3
 			},
 			{
 				"key": "baeume/dachbaum_gruen",
@@ -42726,38 +40577,178 @@
 			},
 			{
 				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 320.3,
-				"z": 1268.93,
-				"rot": 56.0,
-				"scale": 2.5
-			},
-			{
-				"key": "baeume/dachbaum_gruen",
-				"x": 68.97,
-				"z": 1267.72,
-				"rot": 140.0,
+				"x": 243.62,
+				"z": 1230.72,
+				"rot": 13.0,
 				"scale": 2.4
 			},
 			{
 				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 256.71,
-				"z": 1202.19,
-				"rot": 71.0,
+				"x": 281.96,
+				"z": 1248.44,
+				"rot": 228.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 90.53,
+				"z": 1264.82,
+				"rot": 280.0,
 				"scale": 2.2
 			},
 			{
-				"key": "baeume/blockbirke_gruen",
-				"x": 139.37,
-				"z": 1212.85,
-				"rot": 252.0,
-				"scale": 2.1
+				"key": "baeume/dachbaum_gruen",
+				"x": 90.37,
+				"z": 1289.07,
+				"rot": 326.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 287.52,
+				"z": 1285.96,
+				"rot": 15.0,
+				"scale": 2.4
 			},
 			{
 				"key": "baeume/stufenbaum_breit_luft_gruen",
-				"x": 358.29,
-				"z": 1236.98,
-				"rot": 51.0,
+				"x": 130.66,
+				"z": 1234.86,
+				"rot": 146.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 242.69,
+				"z": 1212.31,
+				"rot": 131.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 110.15,
+				"z": 1259.53,
+				"rot": 143.0,
+				"scale": 2.4
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 145.07,
+				"z": 1227.02,
+				"rot": 236.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 258.72,
+				"z": 1221.61,
+				"rot": 141.0,
+				"scale": 2.4
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 131.06,
+				"z": 1214.29,
+				"rot": 127.0,
+				"scale": 2.1
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 232.93,
+				"z": 1226.96,
+				"rot": 94.0,
 				"scale": 2.7
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 219.54,
+				"z": 1222.84,
+				"rot": 193.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 170.45,
+				"z": 1220.87,
+				"rot": 167.0,
+				"scale": 2.3
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 105.27,
+				"z": 1273.93,
+				"rot": 236.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 91.63,
+				"z": 1255.98,
+				"rot": 272.0,
+				"scale": 2.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 235.29,
+				"z": 1207.55,
+				"rot": 248.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 283.88,
+				"z": 1296.96,
+				"rot": 331.0,
+				"scale": 2.1
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 99.35,
+				"z": 1242.09,
+				"rot": 50.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 74.9,
+				"z": 1295.38,
+				"rot": 123.0,
+				"scale": 2.3
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 203.05,
+				"z": 1199.88,
+				"rot": 25.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 84.98,
+				"z": 1295.28,
+				"rot": 168.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 118.43,
+				"z": 1218.88,
+				"rot": 334.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 181.45,
+				"z": 1197.74,
+				"rot": 6.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 154.11,
+				"z": 1202.3,
+				"rot": 202.0,
+				"scale": 2.1
 			},
 			{
 				"key": "baeume/stufenbaum_breit_gruen",
@@ -42767,46 +40758,655 @@
 				"scale": 2.7
 			},
 			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 134.23,
-				"z": 1345.81,
-				"rot": 215.0,
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 143.98,
+				"z": 1205.03,
+				"rot": 151.0,
 				"scale": 2.4
 			},
 			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 365.39,
-				"z": 1329.4,
-				"rot": 285.0,
+				"key": "baeume/blockbirke_gruen",
+				"x": 111.41,
+				"z": 1224.37,
+				"rot": 257.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 119.17,
+				"z": 1253.15,
+				"rot": 104.0,
 				"scale": 2.3
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 190.9,
+				"z": 1196.69,
+				"rot": 98.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 280.49,
+				"z": 1306.58,
+				"rot": 137.0,
+				"scale": 2.2
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 268.83,
+				"z": 1326.35,
+				"rot": 95.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 187.76,
+				"z": 1229.5,
+				"rot": 178.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 300.95,
+				"z": 1263.68,
+				"rot": 231.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 162.19,
+				"z": 1235.91,
+				"rot": 290.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 282.21,
+				"z": 1321.58,
+				"rot": 245.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 74.82,
+				"z": 1260.37,
+				"rot": 206.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 256.71,
+				"z": 1202.19,
+				"rot": 71.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 79.15,
+				"z": 1246.91,
+				"rot": 49.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 290.94,
+				"z": 1230.36,
+				"rot": 153.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 115.57,
+				"z": 1288.72,
+				"rot": 279.0,
+				"scale": 3.2
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 306.96,
+				"z": 1278.05,
+				"rot": 150.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 144.16,
+				"z": 1246.46,
+				"rot": 182.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 157.37,
+				"z": 1187.94,
+				"rot": 20.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 253.1,
+				"z": 1343.95,
+				"rot": 311.0,
+				"scale": 3.6
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 126.46,
+				"z": 1196.92,
+				"rot": 5.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 85.03,
+				"z": 1233.25,
+				"rot": 300.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 128.24,
+				"z": 1265.45,
+				"rot": 224.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 294.95,
+				"z": 1310.76,
+				"rot": 152.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 107.18,
+				"z": 1302.14,
+				"rot": 152.0,
+				"scale": 3.2
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 106.21,
+				"z": 1208.9,
+				"rot": 26.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 207.55,
+				"z": 1183.23,
+				"rot": 235.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 91.23,
+				"z": 1310.33,
+				"rot": 61.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 306.45,
+				"z": 1292.49,
+				"rot": 213.0,
+				"scale": 3.5
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 190.61,
+				"z": 1181.39,
+				"rot": 118.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 238.09,
+				"z": 1344.42,
+				"rot": 54.0,
+				"scale": 3.4
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 65.84,
+				"z": 1313.85,
+				"rot": 28.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 276.72,
+				"z": 1209.81,
+				"rot": 328.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 91.72,
+				"z": 1219.29,
+				"rot": 15.0,
+				"scale": 3.2
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 242.77,
+				"z": 1188.68,
+				"rot": 46.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 224.08,
+				"z": 1183.38,
+				"rot": 69.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 169.74,
+				"z": 1180.42,
+				"rot": 48.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 305.28,
+				"z": 1243.2,
+				"rot": 142.0,
+				"scale": 3.4
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 275.27,
+				"z": 1340.83,
+				"rot": 189.0,
+				"scale": 2.4
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 289.42,
+				"z": 1216.11,
+				"rot": 240.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 128.77,
+				"z": 1282.69,
+				"rot": 277.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 220.96,
+				"z": 1345.22,
+				"rot": 264.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 316.28,
+				"z": 1257.48,
+				"rot": 350.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 136.51,
+				"z": 1182.34,
+				"rot": 258.0,
+				"scale": 3.5
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 256.54,
+				"z": 1184.48,
+				"rot": 339.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 123.5,
+				"z": 1303.05,
+				"rot": 72.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 292.05,
+				"z": 1337.7,
+				"rot": 29.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 321.68,
+				"z": 1286.87,
+				"rot": 90.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 308.82,
+				"z": 1227.03,
+				"rot": 190.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 213.05,
+				"z": 1169.2,
+				"rot": 112.0,
+				"scale": 2.8
 			},
 			{
 				"key": "baeume/stufenbaum_breit_gruen",
 				"x": 152.69,
 				"z": 1261.07,
 				"rot": 184.0,
-				"scale": 2.2
-			},
-			{
-				"key": "baeume/stufenbaum_breit_gruen",
-				"x": 131.4,
-				"z": 1310.49,
-				"rot": 301.0,
-				"scale": 2.1
+				"scale": 2.8
 			},
 			{
 				"key": "baeume/blockbirke_gruen",
-				"x": 140.96,
-				"z": 1303.51,
-				"rot": 148.0,
+				"x": 305.88,
+				"z": 1321.68,
+				"rot": 185.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 68.24,
+				"z": 1327.55,
+				"rot": 85.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 281.06,
+				"z": 1196.38,
+				"rot": 7.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 316.79,
+				"z": 1308.25,
+				"rot": 35.0,
+				"scale": 3.4
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 95.05,
+				"z": 1326.05,
+				"rot": 290.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 110.61,
+				"z": 1322.47,
+				"rot": 309.0,
+				"scale": 3.5
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 329.31,
+				"z": 1267.79,
+				"rot": 319.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 245.41,
+				"z": 1169.91,
+				"rot": 329.0,
 				"scale": 2.5
 			},
 			{
 				"key": "baeume/stufenbaum_mittel_gruen",
-				"x": 146.15,
-				"z": 1318.16,
-				"rot": 76.0,
-				"scale": 2.2
+				"x": 329.35,
+				"z": 1250.07,
+				"rot": 47.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 141.62,
+				"z": 1295.14,
+				"rot": 344.0,
+				"scale": 3.6
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 190.82,
+				"z": 1345.69,
+				"rot": 262.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 302.22,
+				"z": 1201.89,
+				"rot": 95.0,
+				"scale": 3.6
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 277.52,
+				"z": 1181.56,
+				"rot": 161.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 148.67,
+				"z": 1282.17,
+				"rot": 288.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 327.12,
+				"z": 1235.01,
+				"rot": 2.0,
+				"scale": 3.5
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 336.9,
+				"z": 1279.33,
+				"rot": 45.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 79.61,
+				"z": 1340.37,
+				"rot": 150.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 265.29,
+				"z": 1170.55,
+				"rot": 26.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 310.53,
+				"z": 1338.57,
+				"rot": 119.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 130.9,
+				"z": 1321.94,
+				"rot": 183.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 173.09,
+				"z": 1338.69,
+				"rot": 96.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 320.55,
+				"z": 1211.35,
+				"rot": 321.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 293.77,
+				"z": 1183.9,
+				"rot": 246.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 113.37,
+				"z": 1336.17,
+				"rot": 129.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 336.4,
+				"z": 1307.78,
+				"rot": 91.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 97.79,
+				"z": 1344.28,
+				"rot": 43.0,
+				"scale": 3.0
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 146.75,
+				"z": 1309.38,
+				"rot": 19.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 341.24,
+				"z": 1242.67,
+				"rot": 61.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 159.56,
+				"z": 1332.87,
+				"rot": 223.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 331.53,
+				"z": 1326.09,
+				"rot": 218.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/stufenbaum_mittel_gruen",
+				"x": 348.96,
+				"z": 1291.37,
+				"rot": 196.0,
+				"scale": 3.4
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 350.93,
+				"z": 1262.73,
+				"rot": 211.0,
+				"scale": 2.8
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 336.43,
+				"z": 1216.97,
+				"rot": 8.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 127.81,
+				"z": 1340.4,
+				"rot": 173.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 326.44,
+				"z": 1341.85,
+				"rot": 290.0,
+				"scale": 2.5
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 351.91,
+				"z": 1320.33,
+				"rot": 102.0,
+				"scale": 2.6
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 143.09,
+				"z": 1342.62,
+				"rot": 300.0,
+				"scale": 3.2
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 360.67,
+				"z": 1247.17,
+				"rot": 119.0,
+				"scale": 3.4
+			},
+			{
+				"key": "baeume/dachbaum_gruen",
+				"x": 363.49,
+				"z": 1282.34,
+				"rot": 65.0,
+				"scale": 2.9
+			},
+			{
+				"key": "baeume/stufenbaum_breit_luft_gruen",
+				"x": 344.13,
+				"z": 1338.58,
+				"rot": 256.0,
+				"scale": 3.1
+			},
+			{
+				"key": "baeume/blockbirke_gruen",
+				"x": 362.02,
+				"z": 1302.06,
+				"rot": 211.0,
+				"scale": 2.4
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 370.94,
+				"z": 1267.72,
+				"rot": 182.0,
+				"scale": 3.4
+			},
+			{
+				"key": "baeume/stufenbaum_breit_gruen",
+				"x": 365.39,
+				"z": 1329.4,
+				"rot": 285.0,
+				"scale": 2.9
 			}
 		]
 	},
