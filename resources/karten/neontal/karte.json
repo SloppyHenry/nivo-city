@@ -40558,15 +40558,15 @@
 			},
 			{
 				"key": "props/parkbank_klassisch",
-				"x": 169.46,
-				"z": 1214.33,
+				"x": 169.59,
+				"z": 1215.16,
 				"rot": -170.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parkbank_klassisch",
-				"x": 261.89,
-				"z": 1239.5,
+				"x": 260.59,
+				"z": 1239.38,
 				"rot": 135.0,
 				"scale": 1.0
 			},
@@ -41776,85 +41776,85 @@
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 94.68,
-				"z": 1266.8,
+				"x": 93.93,
+				"z": 1266.52,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 112.54,
-				"z": 1245.87,
+				"x": 113.19,
+				"z": 1246.33,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 127.98,
-				"z": 1223.24,
+				"x": 127.54,
+				"z": 1222.58,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 155.0,
-				"z": 1217.65,
+				"x": 155.23,
+				"z": 1218.41,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 180.55,
-				"z": 1207.0,
+				"x": 180.45,
+				"z": 1206.21,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 207.04,
-				"z": 1207.89,
+				"x": 207.15,
+				"z": 1207.18,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 234.92,
-				"z": 1214.83,
+				"x": 235.25,
+				"z": 1214.1,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 258.73,
-				"z": 1237.05,
+				"x": 258.42,
+				"z": 1237.42,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 277.47,
-				"z": 1249.69,
+				"x": 278.14,
+				"z": 1249.26,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 278.92,
-				"z": 1276.57,
+				"x": 278.12,
+				"z": 1276.48,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 271.53,
-				"z": 1301.99,
+				"x": 273.04,
+				"z": 1301.21,
 				"rot": 0.0,
 				"scale": 1.0
 			},
 			{
 				"key": "props/parklaterne",
-				"x": 250.52,
-				"z": 1314.94,
+				"x": 250.62,
+				"z": 1314.15,
 				"rot": 0.0,
 				"scale": 1.0
 			},
