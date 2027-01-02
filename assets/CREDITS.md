@@ -25,6 +25,8 @@ by one, so that a new file without an entry is noticed (`tests/unit/test_license
 | `textures/labels/atlas.png` | Labels of invented drink and food brands (lettering in Inter, SIL Open Font License 1.1) | this project | MIT (`LICENSE`) | generated for this project | linked with `tools/dev/labels.py` |
 | `textures/konzert/*.png` | Pictures of the invented bands for the LED walls of the concert arena | this project | MIT (`LICENSE`) | generated for this project | |
 | `textures/led/*.png` | Moving pictures for LED walls | this project | MIT (`LICENSE`) | generated for this project | |
+| `textures/led/film_*.webp` | Short loops for the LED walls of the clubs | this project | MIT (`LICENSE`) | generated for this project | |
+| `models/bahnmoebel/*.glb` | Platform clock and departure board | this project | MIT (`LICENSE`) | made for this project | painted clock hands removed |
 | `textures/bilder/*` | Paintings, film posters, cinema screens, posters, signs, carpets and boards for frames and rooms (lettering in Inter, IBM Plex, Silkscreen and Press Start 2P, SIL Open Font License 1.1) | this project | MIT (`LICENSE`) | generated for this project | |
 | `textures/vinyls/atlas.png` | Vinyls, digits and lettering for tuned cars | this project | MIT (`LICENSE`) | drawn for this project | put together with `tools/tuning/vinyls.py` |
 | `textures/surfaces/*` | Seamless walls, floors and ceilings with relief (stickers on some with lettering in IBM Plex, SIL Open Font License 1.1) | this project | MIT (`LICENSE`) | generated for this project | copied and linked with `tools/dev/labels.py` |

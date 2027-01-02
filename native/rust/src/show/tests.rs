@@ -233,6 +233,23 @@ fn led_walls_change_pictures_but_never_blink() {
 }
 
 #[test]
+fn films_follow_the_beat_and_slow_down_for_fast_tracks() {
+    let at = |beats: f64, beat_s: f64, gentle: bool| {
+        let m = beat::Moment {
+            bar: 0,
+            beats,
+            beat_s,
+        };
+        screen::at("a", 7, &m, 0, &Desk::default(), gentle, 8).frame
+    };
+    assert_eq!(at(0.0, 0.6, false), 0.0);
+    assert_eq!(at(1.0, 0.6, false), 8.0);
+    assert_eq!(at(4.0, 0.6, false), 0.0);
+    assert_eq!(at(1.0, 0.4, false), 4.0);
+    assert_eq!(at(1.0, 0.6, true), 4.0);
+}
+
+#[test]
 fn led_walls_obey_desk_and_silence() {
     let title = "kevin_macleod_in_ether_vox";
     let half = wall(title, 9000, &Desk::read(r#"{"hell": 0.5}"#));

@@ -15,6 +15,7 @@ pub const SIDE: f32 = 0.85;
 /// Dog speed relative to the owner, and the least it trots at (m/s).
 const SPEED_FACTOR: f32 = 1.4;
 const MIN_PACE: f32 = 0.7;
+const SWIM_PACE: f32 = 1.5;
 /// A curious dog leans toward another dog this near (m), by up to this much (m).
 const CURIOUS_RANGE: f32 = 6.0;
 const CURIOUS_LEAN: f32 = 1.0;
@@ -62,7 +63,10 @@ fn step_dog(
         at[i][0] + h[0] * AHEAD + h[1] * SIDE,
         at[i][1] + h[1] * AHEAD - h[0] * SIDE,
     ];
-    let pace = ((w.speed * w.soc.pace) as f32).max(MIN_PACE) * SPEED_FACTOR * dt;
+    // In and out of the water it keeps up with its owner.
+    let wet = w.hit.phase == super::crowd_hit::Phase::Water || w.hit.wet.ashore;
+    let least = if wet { SWIM_PACE } else { MIN_PACE };
+    let pace = ((w.speed * w.soc.pace) as f32).max(least) * SPEED_FACTOR * dt;
     let d = c.walkers[i].dog.as_ref().unwrap();
     let goal = if d.act == Act::Walk {
         lean(c, i, rest, grid)

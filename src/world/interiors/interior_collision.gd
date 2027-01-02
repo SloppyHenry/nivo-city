@@ -7,6 +7,8 @@ extends RefCounted
 ## [const FLAT_LOW], otherwise the floor would be missing), and a flat ramp leads from
 ## the street onto the inner floor; otherwise the figure gets stuck at the threshold.
 
+## Triangles in one shape: more take longer to attach than a frame has time.
+const PART := 12000
 ## Half width and half depth of the passage (m), heights cut free.
 const PASS_HALF_WIDTH := 0.5
 const PASS_HALF_DEPTH := 0.9
@@ -39,6 +41,14 @@ static func faces_of(lists: Array, doors: Array, floor_top: float) -> PackedVect
 			_add_surface(surf[0], doors, out)
 	for d: Variant in doors:
 		_add_ramp(d as Dictionary, floor_top, out)
+	return out
+
+
+## [param face_list] in shapes of at most [constant PART] triangles each ([InteriorSolid]).
+static func shapes(face_list: PackedVector3Array) -> Array[Shape3D]:
+	var out: Array[Shape3D] = []
+	for from: int in range(0, maxi(face_list.size(), 1), PART * 3):
+		out.append(shape(face_list.slice(from, from + PART * 3)))
 	return out
 
 

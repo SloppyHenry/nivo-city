@@ -46,6 +46,7 @@ const STEPS := {
 		["Klick: Ecke", "f", "Tiefe"],
 		["Klick: zwei Punkte über das Tal", "", "Pegel"],
 		["Klick: Stufe in den Fluss", "", "Stufe"],
+		["Klick: Kante einer Kaimauer", "", ""],
 	],
 	&"zones":
 	[

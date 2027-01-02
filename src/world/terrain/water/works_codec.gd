@@ -3,7 +3,8 @@ extends RefCounted
 ## Water structures <-> map key `gelaende.wasserbau`:
 ## `{"stufe": m, "bauwerke": [{"art", "punkte": [[x, z], …], "krone", "pegel", "tiefe", …}]}`.
 ## Walls and quays add "seite" (±1), basins "offen" (edge indices without wall), dams
-## "strasse" (bool). A dam's lake is refilled from the heights on load.
+## "strasse" (bool). A dam's lake is refilled from the heights on load. `leitern`: ladders on the
+## walls ([WaterLadders]), [[x, z, degrees, krone, pegel], …].
 
 
 ## Dictionary for the map; empty if there is nothing to store.
@@ -31,7 +32,10 @@ static func encode(w: WaterWorks) -> Dictionary:
 			"staumauer":
 				e["strasse"] = bool(d.get("strasse", false))
 		out.append(e)
-	return {"stufe": snappedf(w.step, 0.01), "bauwerke": out}
+	var all := {"stufe": snappedf(w.step, 0.01), "bauwerke": out}
+	if not w.ladders.is_empty():
+		all["leitern"] = WaterLadders.encode(w.ladders)
+	return all
 
 
 ## Structures from [param v] on grid [param f]; null for broken data.
@@ -48,6 +52,10 @@ static func decode(v: Variant, f: HeightField) -> WaterWorks:
 		return null
 	if not list is Array or (list as Array).size() > WaterWorks.MAX_WORKS:
 		return null
+	var ladders: Variant = WaterLadders.decode(d.get("leitern", []))
+	if ladders == null:
+		return null
+	w.ladders.assign(ladders)
 	w.step = float(step)
 	for e: Variant in list as Array:
 		var one := _work(e)

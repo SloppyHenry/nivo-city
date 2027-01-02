@@ -63,7 +63,7 @@ func test_a_material_without_light_has_no_pass() -> void:
 	StreetLight.enabled = false
 
 
-func test_snow_gives_the_light_back() -> void:
+func test_snow_lies_on_the_light_and_goes_again() -> void:
 	StreetLight.enabled = true
 	var mat := StandardMaterial3D.new()
 	StreetLight.put_on(mat, Color.WHITE)
@@ -71,9 +71,11 @@ func test_snow_gives_the_light_back() -> void:
 	assert_true(light != null, "lit")
 	SnowLayer.put_on(mat)
 	SnowLayer.show_cover(1.0)
-	assert_true(mat.next_pass != light, "snow lies on it")
+	assert_eq(mat.next_pass, light, "the light stays below the snow")
+	assert_true(light.next_pass != null, "snow lies on it")
 	SnowLayer.show_cover(0.0)
-	assert_eq(mat.next_pass, light)
+	assert_eq(mat.next_pass, light, "only the light")
+	assert_true(light.next_pass == null, "no snow left")
 	StreetLight.enabled = false
 
 
@@ -83,8 +85,8 @@ func test_no_extra_pass_while_the_light_is_off() -> void:
 	StreetLight.put_on(mat, Color.WHITE)
 	assert_true(mat.next_pass == null, "off")
 	StreetLight.enabled = true
-	StreetLight._hang()
+	StreetLight.hang()
 	assert_eq(mat.next_pass, mat.get_meta(StreetLight.PASS), "on")
 	StreetLight.enabled = false
-	StreetLight._hang()
+	StreetLight.hang()
 	assert_true(mat.next_pass == null, "off again")

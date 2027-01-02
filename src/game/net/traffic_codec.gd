@@ -21,6 +21,10 @@ const HAZARD := 2
 const SIREN := 4
 const POLICE := 8
 const AMBULANCE := 16
+## Indicators and brake light.
+const LEFT := 32
+const RIGHT := 64
+const BRAKE := 128
 ## The person's second byte sits above the first in the flags (bits 8 to 15): reaction code in
 ## the low five bits ([CitizenReact]), head turn in eighths of a turn in the top three.
 const ACT_SHIFT := 8

@@ -98,7 +98,7 @@ static func _vehicle_dist(v: Vehicle, at: Vector2) -> float:
 
 
 static func _dist(car: PlayerCar, at: Vector2, at_y: float = NAN) -> float:
-	if car == null:
+	if car == null or car.water != null and car.water.engine_dead():
 		return INF
 	if not is_nan(at_y) and absf(car.position.y - at_y) > MAX_DY:
 		return INF

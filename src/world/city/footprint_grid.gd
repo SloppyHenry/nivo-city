@@ -33,7 +33,8 @@ func add_placed(placed: Array[GlbPlacement]) -> void:
 	for p: GlbPlacement in placed:
 		var key := YardModels.key_of(p)
 		if not YardModels.has(key) and not SolidShapes.GATES.has(key):
-			add(p.footprint, _top_of(p))
+			for part: PackedVector2Array in p.outlines():
+				add(part, _top_of(p))
 
 
 ## Top edge of [param p] from the near mesh; INF if the model is missing.

@@ -53,6 +53,7 @@ func step(delta: float) -> void:
 	if inside:
 		_seat()
 		return
+	VehicleZoom.poll_pad(false, boat.get_tree() if boat.is_inside_tree() else null)
 	_free = _free.lerp(_goal(), 1.0 - exp(-FOLLOW * delta))
 	var pivot := boat.position + Vector3(0.0, LOOK_HEIGHT + 0.6, 0.0)
 	var share := maxf(OrbitCamera.grid_share(walls, pivot, _free), 0.15)
@@ -73,8 +74,9 @@ func _ahead() -> Vector2:
 
 
 func _goal() -> Vector3:
-	var f := _ahead() * BACK
-	var y := boat.surface + HEIGHT - sin(head.look.y) * BACK
+	var back := BACK * VehicleZoom.of(false)
+	var f := _ahead() * back * cos(head.look.y)
+	var y := boat.surface + HEIGHT * VehicleZoom.of(false) - sin(head.look.y) * back
 	return Vector3(boat.position.x - f.x, y, boat.position.z - f.y)
 
 

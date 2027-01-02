@@ -64,7 +64,7 @@ func rebuild(f: HeightField, lake_mat: Material) -> void:
 		c.queue_free()
 	_falls = []
 	var works := f.waters.works
-	var now := [works.list.duplicate(true), works.step, f.heights]
+	var now := [works.list.duplicate(true), works.step, f.heights, works.ladders.duplicate(true)]
 	# The water falling over a dam makes waves, so dams always come anew.
 	if now != _built or works.list.any(func(w: Dictionary) -> bool: return w["art"] == "staumauer"):
 		_built = now
@@ -87,7 +87,17 @@ func _show_works(f: HeightField, lake_mat: Material) -> void:
 	for w: Dictionary in f.waters.works.list:
 		_add_work(f, w, lake_mat)
 		work_count += 1
+	_add_ladders(f.waters.works.ladders)
 	_pieces.show_parts(_parts)
+
+
+func _add_ladders(list: Array[Dictionary]) -> void:
+	var placed := WaterLadderMesh.parts(list)
+	_parts.append_array(placed)
+	if placed.is_empty() and not list.is_empty():
+		var bars := WaterLadderMesh.bars(list)
+		_add_tool(bars[0], _stone)
+		_add_tool(bars[1], _glow)
 
 
 ## Number of placed model instances (tests).

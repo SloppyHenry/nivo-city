@@ -16,6 +16,7 @@ const LOCK_TIME := 1.0
 const OBSTACLE_EVERY := 0.5
 ## Located from the phone: the horn sounds only this close to the player (m).
 const HORN_RANGE := 80.0
+const SUNK := "Dein Auto liegt im Wasser. Der Abschleppdienst holt es (Handy, Karte)."
 
 var client: GameClient
 var modes: PlayerModeSwitch
@@ -29,6 +30,8 @@ var _color := Color.WHITE
 var _built: Dictionary = {}
 var _near := false
 var _blink := 0.0
+## Its owner knows that it sank.
+var _told := false
 var _obstacle_wait := 0.0
 ## The car last got into and its number in the traffic, until the server refuses it.
 var _asked: Array = []
@@ -89,7 +92,7 @@ func show_state(state: ClientState) -> void:
 		_built = state.parking.duplicate()
 		var hour := fmod(state.clock_seconds / 3600.0, 24.0)
 		var density := float(_built["dichte"]) if int(_built["an"]) == 1 else 0.0
-		_net.set_kerb_blocked(ParkedSpotFilter.points(_life))
+		ParkedSpotFilter.apply(_net, _life)
 		city.build(_net.parked_cars(hour, OwnCarRules.PARK_SEED, density))
 		if _life != null:
 			NativeTraffic.set_parked(_life.vehicles, city.poses)
@@ -113,10 +116,21 @@ func _process(delta: float) -> void:
 	_find(delta)
 	if drive.own != null:
 		PhoneProp.mount(drive.own, {})
+		_tell_sunk(drive.own.water)
 	_obstacle_wait -= delta
 	if _obstacle_wait <= 0.0 and GameContext.net_mode != GameContext.Net.JOIN:
 		_obstacle_wait = OBSTACLE_EVERY
 		_share_obstacles()
+
+
+## Once the driver is out of the sinking car: who fetches it.
+func _tell_sunk(water: CarWater) -> void:
+	var sunk := water != null and water.engine_dead()
+	if sunk and not _told and modes.mode == PlayerModeSwitch.Mode.FUSS:
+		_told = true
+		_notice(SUNK)
+	elif not sunk:
+		_told = false
 
 
 ## Hazard lights when the owner on foot comes close, and while [member _blink] runs.
@@ -181,6 +195,10 @@ func _on_refused(code: String, text: String) -> void:
 	# In the traffic of this guest again; the server says whether and where it is to be seen.
 	if number >= 0:
 		TakenTraffic.restore(_life.vehicles, number)
+	_notice(text)
+
+
+func _notice(text: String) -> void:
 	var session := get_parent().get_node_or_null("GameSession") as GameSession
 	if session != null:
 		session.show_notice(text)

@@ -38,12 +38,13 @@ func _init(walk_in: bool = false) -> void:
 func show_floor(m: InteriorModel, data: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
 	model = m
+	var arriving := _walk_in and _floor_node == null
 	if _floor_node != null:
 		_floor_node.queue_free()
 	current_floor = int(data["etage"])
 	_floor_node = Node3D.new()
 	_floor_node.name = "Etage%d" % current_floor
-	var body := StaticBody3D.new()
+	var body := InteriorSolid.new()
 	body.name = "Kollision"
 	_floor_node.add_child(body)
 	for mesh: ArrayMesh in data["meshes"]:
@@ -70,10 +71,7 @@ func show_floor(m: InteriorModel, data: Dictionary) -> void:
 		InteriorLook.apply(ceil_mi)
 		_ceiling_node.add_child(ceil_mi)
 	_floor_node.add_child(_ceiling_node)
-	for shape: Shape3D in data["formen"]:
-		var cs := CollisionShape3D.new()
-		cs.shape = shape
-		body.add_child(cs)
+	body.take(data["formen"], arriving)
 	InteriorFurniture.add_shapes(data.get("moebel", []), body)
 	_add_lift_floors(body)
 	InteriorFurniture.place(data.get("moebel", []), _floor_node)

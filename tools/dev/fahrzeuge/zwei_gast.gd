@@ -87,7 +87,6 @@ func _drive_off(traffic: Node) -> void:
 	var size: float = 2.0 * best.call("half_length")
 	print("NACHT Anna fährt %s, %.1f m lang, war %.0f m weg" % [best.get("typ"), size, far])
 	var at := Vector2(best.position.x, best.position.z)
-	var yaw := best.rotation.y
 	drive.call("start", best)
 	var taken: Vector3 = drive.get("car").position
 	print(
@@ -96,8 +95,6 @@ func _drive_off(traffic: Node) -> void:
 			% Vector2(taken.x, taken.z).distance_to(at)
 		)
 	)
-	# A guest's car drivers do not know where the shown cars are.
-	drive.get("car").call("place", at, yaw)
 	await create_timer(3.0).timeout
 	if drive.get("car") == null:
 		print("NACHT FEHLER Anna: Server hat sie aus dem Auto geholt")

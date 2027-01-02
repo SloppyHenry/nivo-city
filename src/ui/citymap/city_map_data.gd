@@ -44,19 +44,22 @@ static func available() -> bool:
 	return ClassDB.class_exists(NATIVE)
 
 
-## The map of [param plan] with [param houses] and [param trees]; [param map] may be null.
+## The map of [param plan] with [param houses] and [param trees]; [param map] may be null, as may
+## the street network [param graph] ([CityMapGaps]).
 static func of(
 	plan: StreetPlanData,
 	houses: Array[GlbPlacement] = [],
 	trees: Array[GlbPlacement] = [],
-	map: MapData = null
+	map: MapData = null,
+	graph: StreetGraph = null
 ) -> CityMapData:
 	var out := CityMapData.new()
 	if plan == null or not available():
 		return out
-	out._read_streets(plan, map)
+	var gaps := CityMapGaps.new(plan, graph)
+	out._read_streets(plan, gaps, map)
 	out._measure(houses)
-	var shapes := CityMapShapes.new(plan, map, out)
+	var shapes := CityMapShapes.new(plan, map, out, gaps)
 	out.ground = shapes.ground()
 	out.base = shapes.base(trees)
 	out.houses = shapes.houses(houses, true)
@@ -66,6 +69,27 @@ static func of(
 	out.stretches = ClassDB.class_call_static(NATIVE, &"straights", out.streets, NAME_LEAST)
 	CityMapNames.fill(out, plan, houses, map)
 	return out
+
+
+## Solids of the world, set with [method drop_empty_berths].
+var solids: RefCounted = null
+
+
+## Takes the marks from berths where no boat can lie (the same test that places the boats).
+func drop_empty_berths(map: MapData, world_solids: RefCounted) -> void:
+	solids = world_solids
+	if map == null:
+		return
+	var usable := Array(BoatBerths.of(map, solids))
+	places = places.filter(
+		func(p: Dictionary) -> bool:
+			return (
+				p["kind"] != &"boot"
+				or usable.any(
+					func(v: Vector3) -> bool: return Vector2(v.x, v.y).distance_to(p["at"]) < 0.1
+				)
+			)
+	)
 
 
 ## Marks more places ({kind, name, at, art}); they show on every map.
@@ -81,14 +105,15 @@ func add_spots(kind: StringName, list: Array) -> void:
 			places.append({"kind": kind, "name": str(s.get("name", "")), "at": at})
 
 
-func _read_streets(plan: StreetPlanData, map: MapData = null) -> void:
+func _read_streets(plan: StreetPlanData, gaps: CityMapGaps, map: MapData) -> void:
 	StreetNames.fill_plan(plan, map)
 	var eng := MapWords.english()
 	for r: StreetPlanData.Poly in plan.roads:
 		if r.cls >= 0 and r.points.size() >= 2:
-			streets.append(flat(r.points))
-			classes.append(r.cls)
-			names.append(StreetNames.display(r.name, r.name_en, eng))
+			for line: PackedVector2Array in gaps.built(flat(r.points), r.cls):
+				streets.append(line)
+				classes.append(r.cls)
+				names.append(StreetNames.display(r.name, r.name_en, eng))
 
 
 func _measure(houses: Array[GlbPlacement]) -> void:

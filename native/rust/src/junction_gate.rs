@@ -44,6 +44,24 @@ impl JunctionGateNative {
         }
         out
     }
+
+    /// Oncoming turns at lights that must not be driven together, for the GDScript traffic;
+    /// the Rust traffic adds the same itself (`sim::turns`). The net as for `LaneSimNative`.
+    #[func]
+    fn oncoming(
+        points: Array<PackedVector3Array>,
+        kinds: PackedInt32Array,
+        speeds: PackedFloat64Array,
+        next: Array<PackedInt32Array>,
+        attrs: PackedInt32Array,
+    ) -> VarDictionary {
+        let net = crate::sim::node::net_from(points, kinds, speeds, next, attrs);
+        let mut out = VarDictionary::new();
+        for (link, hits) in crate::sim::turns::oncoming(&net) {
+            out.set(link, &PackedInt32Array::from(&hits[..]));
+        }
+        out
+    }
 }
 
 /// Turning path in the xz plane plus its bounding box.

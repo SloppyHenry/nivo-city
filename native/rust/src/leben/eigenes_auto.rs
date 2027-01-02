@@ -89,6 +89,19 @@ pub fn sichern(leben: &mut Leben, ersatz: Ort) -> bool {
     true
 }
 
+/// The parked car stands where it can't stay (in a house) and comes to `ziel`.
+pub fn umsetzen(leben: &mut Leben, ziel: Ort) -> Result<(), Fehler> {
+    if !endlich(&ziel) {
+        return Err(Fehler::AutoZuWeit);
+    }
+    let f = auto_mut(leben)?;
+    if !f.abgestellt {
+        return Err(Fehler::AutoUnterwegs);
+    }
+    f.setzen(ziel);
+    Ok(())
+}
+
 /// Where the tow service brings the car: near the own home if there is one, else near `spieler`.
 pub fn ziel_bei(leben: &Leben, spieler: (f64, f64)) -> (f64, f64) {
     wohnen::wohnung(leben).map_or(spieler, |w| (w.x, w.z))
@@ -150,6 +163,21 @@ mod tests {
         let f = eauto::auto(&l).unwrap();
         assert_eq!((f.x, f.z, f.yaw, f.abgestellt), (50.0, 60.0, 1.0, true));
         assert!(!sichern(&mut l, ort(0.0, 0.0)), "parked cars stay");
+    }
+
+    #[test]
+    fn only_a_parked_car_is_put_elsewhere() {
+        let mut l = leben();
+        let ziel = ort(7.0, 8.0);
+        assert_eq!(umsetzen(&mut l, ziel), Err(Fehler::AutoUnterwegs));
+        sichern(&mut l, ort(50.0, 60.0));
+        assert_eq!(
+            umsetzen(&mut l, ort(f64::NAN, 0.0)),
+            Err(Fehler::AutoZuWeit)
+        );
+        assert_eq!(umsetzen(&mut l, ziel), Ok(()));
+        let f = eauto::auto(&l).unwrap();
+        assert_eq!((f.x, f.z, f.abgestellt), (7.0, 8.0, true));
     }
 
     #[test]

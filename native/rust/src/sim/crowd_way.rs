@@ -18,6 +18,9 @@ const CELL: f32 = 8.0;
 pub const BODY_HALF: f32 = 0.3;
 /// Further than this (m) off the sidewalk band a person counts as on the roadway.
 const ROAD_FROM: f32 = 0.3;
+/// Houses are looked for every so many metres along a link and this far beside it (m).
+const SAMPLE: f32 = 0.5;
+const LOOK_ASIDE: f32 = 3.0;
 
 /// One link of the graph: its two nodes and whether it crosses the road.
 #[derive(Clone, Copy)]
@@ -25,6 +28,8 @@ struct Seg {
     a: u32,
     b: u32,
     crossing: bool,
+    /// Half width (m) houses beside it leave ([`Walkway::squeeze`]).
+    free: f32,
 }
 
 /// Nearest link to a point: index, share along it (0..1), distance.
@@ -43,6 +48,8 @@ pub struct Walkway {
     room: Vec<f32>,
     segs: Vec<Seg>,
     cells: HashMap<(i32, i32), Vec<u32>>,
+    /// Whether the houses beside the links are known.
+    pub squeezed: bool,
 }
 
 fn cell(p: [f32; 2]) -> (i32, i32) {
@@ -78,7 +85,12 @@ impl Walkway {
 
     fn insert(&mut self, graph: &Graph, a: u32, b: u32, crossing: bool) {
         let k = self.segs.len() as u32;
-        self.segs.push(Seg { a, b, crossing });
+        self.segs.push(Seg {
+            a,
+            b,
+            crossing,
+            free: f32::INFINITY,
+        });
         let (p, q) = (graph.nodes[a as usize], graph.nodes[b as usize]);
         let grow = self.room_of(a).max(self.room_of(b)) + 1.0;
         let lo = cell([p[0].min(q[0]) - grow, p[1].min(q[1]) - grow]);
@@ -86,6 +98,25 @@ impl Walkway {
         for cx in lo.0..=hi.0 {
             for cz in lo.1..=hi.1 {
                 self.cells.entry((cx, cz)).or_default().push(k);
+            }
+        }
+    }
+
+    /// Narrows the band where a house stands closer to the walking line, so nobody who steps
+    /// aside ends up in its wall. Lines that lead through a house (a passage) stay.
+    pub fn squeeze(&mut self, graph: &Graph, walls: &super::walls::Walls) {
+        self.squeezed = true;
+        for s in self.segs.iter_mut().filter(|s| !s.crossing) {
+            let (a, b) = (graph.nodes[s.a as usize], graph.nodes[s.b as usize]);
+            let d = sub(b, a);
+            let n = (dot(d, d).sqrt() / SAMPLE).ceil().max(1.0) as usize;
+            for k in 0..=n {
+                let t = k as f32 / n as f32;
+                let p = [a[0] + d[0] * t, a[1] + d[1] * t];
+                match walls.nearest(p, LOOK_ASIDE) {
+                    Some((_, far)) if far > 0.0 => s.free = s.free.min((far - BODY_HALF).max(0.0)),
+                    _ => {}
+                }
             }
         }
     }
@@ -163,7 +194,7 @@ impl Walkway {
     fn band(&self, n: Near) -> f32 {
         let s = self.segs[n.seg];
         let (ra, rb) = (self.room_of(s.a), self.room_of(s.b));
-        ra + (rb - ra) * n.t
+        (ra + (rb - ra) * n.t).min(s.free)
     }
 
     /// How far (m) `p` lies outside the sidewalk band (0 on it or where none is near).
@@ -224,7 +255,8 @@ impl Crowd {
     pub fn road_people(&self) -> Vec<[f32; 2]> {
         let mut out = Vec::new();
         for (i, w) in self.walkers.iter().enumerate() {
-            if w.parked || w.mood.rides() {
+            let swims = w.hit.phase == super::crowd_hit::Phase::Water;
+            if w.parked || w.mood.rides() || swims {
                 continue;
             }
             let lead = w.follow.map_or(i, |(l, _)| l);
@@ -242,6 +274,14 @@ impl Crowd {
             out.extend(w.hit.body(p).into_iter().filter(|&q| on_road(q)));
         }
         out
+    }
+
+    /// Where players walk or stand on the roadway.
+    pub fn road_players(&self) -> Vec<[f32; 2]> {
+        (self.wishes.players.iter())
+            .filter(|p| p.mode == super::wishes::ON_FOOT && !self.way.on(&self.graph, p.at))
+            .map(|p| p.at)
+            .collect()
     }
 
     /// Height of the street surface under `p` (0 on flat ground).

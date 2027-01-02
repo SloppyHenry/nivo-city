@@ -5,6 +5,7 @@ use godot::prelude::*;
 
 use super::crowd_node::CrowdSimNative;
 use super::stimulus::Cause;
+use crate::water::query::native::WaterQueryNative;
 
 #[godot_api(secondary)]
 impl CrowdSimNative {
@@ -72,6 +73,24 @@ impl CrowdSimNative {
         }
     }
 
+    /// The water of the map ([`super::crowd_water`]); null = none.
+    #[func]
+    fn set_water(&mut self, water: Option<Gd<WaterQueryNative>>) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.water = water.map(|w| -> super::crowd_water::Water {
+                Box::new(move |p| w.bind().scene().sample(p[0], p[1]))
+            });
+        }
+    }
+
+    /// Stairs and ladders out of the water: x, z, height (m) above the water they lead up to.
+    #[func]
+    fn set_exits(&mut self, exits: PackedVector3Array) {
+        if let Some(c) = self.crowd.as_mut() {
+            c.exits = exits.as_slice().iter().map(|e| [e.x, e.y, e.z]).collect();
+        }
+    }
+
     /// Where people are on the roadway (xz), for `TrafficSimNative.set_people`.
     #[func]
     fn road_people(&self) -> PackedVector2Array {
@@ -81,6 +100,15 @@ impl CrowdSimNative {
                     .into_iter()
                     .map(|p| Vector2::new(p[0], p[1])),
             )
+        })
+    }
+
+    /// Players on foot on the roadway (xz), for `TrafficSimNative.set_on_foot`.
+    #[func]
+    fn road_players(&self) -> PackedVector2Array {
+        self.crowd.as_ref().map_or(PackedVector2Array::new(), |c| {
+            let at = c.road_players().into_iter();
+            PackedVector2Array::from_iter(at.map(|p| Vector2::new(p[0], p[1])))
         })
     }
 }

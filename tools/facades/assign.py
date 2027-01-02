@@ -148,10 +148,6 @@ FIXED = {
         "vx_3a2a1a": "holzverschalung",
     },
     "villen/villa_lodge": {"class:grey": RUBBLE, "class:steep": "holzschindeln"},
-    "bonn_villen/villa_backstein": {
-        "vx_9a90a0": [PLASTER, ""], "vx_302e40": ["schiefer"] * 2, "vx_282636": ["schiefer"] * 2,
-        "vx_5e2c2a": BRICK, "vx_2a4a2a": "",
-    },
     "bonn_villen/villa_ocker": {
         "vx_9e94a4": [PLASTER, ""], "vx_343040": ["schiefer"] * 2, "vx_2c2836": ["schiefer"] * 2,
         "vx_6e5e48": "rauputz", "vx_2a4a2a": "",
@@ -287,6 +283,13 @@ FIXED = {
     "nachtleben/livemusik": {"vx_7a573c": "holzverschalung", "vx_694b34": ["holzverschalung", "bitumen"]},
     "freizeit/bowlingcenter": {"vx_1c1826": PANEL, "vx_1a1626": PANEL, "vx_24202e": ["", "bitumen"]},
     "laeden/moebelhaus": {"vx_2f5da8": "trapezblech"},
+    "laeden/": {"vx_2a2e36": PANEL, "vx_c3b9a7": "natursteinsockel"},
+    "laeden/schuhladen": {"vx_dcbfa7": PLASTER},
+    "laeden/baumarkt": {"vx_d9681e": "trapezblech", "vx_c35e1b": "trapezblech",
+        "vx_24406e": "trapezblech", "vx_2e4e82": "trapezblech"},
+    "laeden/drogerie": {"vx_f0eaf2": PLASTER},
+    "laeden/optiker": {"vx_a9c2d4": PLASTER},
+    "laeden/tierbedarf": {"vx_bfa6dc": PLASTER},
     "slums/container_2": {"class:vivid": "trapezblech", "class:grey": "trapezblech"},
     "slums/container_3": {"class:vivid": "trapezblech", "class:grey": "trapezblech"},
     "slums/container_4": {"class:vivid": "trapezblech", "class:grey": "trapezblech"},
@@ -294,6 +297,25 @@ FIXED = {
         "vx_6a3a22": "holzverschalung"},
     "campus/campus_tor": {"vx_6a3a2e": BRICK},
     "broadway/": {"vx_141018": "", "vx_181c28": PANEL, "vx_1e1826": PANEL, "vx_241a1a": "klinker"},
+    "wahrzeichen/rathaus": {
+        "vx_6c9a8c": ["kupfer"] * 2, "vx_9a9086": ASHLAR, "vx_aea398": ASHLAR, "vx_847b73": ASHLAR,
+        "vx_5e5650": ["granitsockel", "bitumen"], "vx_dccbaa": PLASTER, "vx_ede3d0": PLASTER,
+    },
+    "wahrzeichen/oper": {
+        "vx_6c9a8c": ["kupfer"] * 2, "vx_7a6e62": [ASHLAR, "bitumen"], "vx_ac9b80": [ASHLAR, "bitumen"],
+        "vx_c9b596": [ASHLAR, "gehwegplatten"], "vx_e3cdaa": [PLASTER, "gehwegplatten"], "vx_f0e6d2": PLASTER,
+        "vx_e6d8bc": PLASTER, "vx_ede3d0": PLASTER, "vx_5a4e48": PLASTER,
+    },
+    "bonn_villen/villa_backstein": {
+        **{"vx_" + c: ["schiefer"] * 2 for c in ("736b68", "69615e", "6e6663", "6c6461", "625a57", "79716d")},
+        **{"vx_" + c: BRICK for c in ("b35a45", "be6650", "a7503c", "aa5642")},
+        **{"vx_" + c: PLASTER for c in ("f0e2c4", "efe7da", "f8f4ea", "e4d7ba", "fcedce", "f6f0e2", "dcc79e")},
+        "vx_ead8b4": ASHLAR,
+        **{"vx_" + c: ["rauputz"] * 2 for c in ("84ac62", "8db56a", "5f8f4c", "6b9a56", "568546", "4e6355")},
+    },
+    "weltwahrzeichen/lumenbluete": {
+        **{"vx_" + c: ["rauputz"] * 2 for c in ("7fae6e", "6c9c60", "93be7c", "79a568", "85b774", "71a465", "67945b", "8cb476", "9ac882")},
+        **{"vx_" + c: [PLASTER] * 2 for c in ("f2b76c", "eaaa5e", "f2bf80", "f0b878", "f3e3b8", "e6a766", "f6cf9c", "d9a441")}},
 }  # fmt: skip
 
 

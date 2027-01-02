@@ -60,6 +60,24 @@ float sl_mirror(vec3 n, vec3 eye, vec3 to, float rough) {
 	return min(a * a / (d * d), 12.0) * (0.04 + 0.96 * edge) * max(dot(n, to), 0.0);
 }
 
+#ifdef SL_PAVING
+// The same on rough stones: drawn out into streaks along the view.
+float sl_streak(vec3 n, vec3 eye, vec3 to, float rough) {
+	float a = rough * rough;
+	vec2 wide = vec2(a * 0.7, a * 2.2);
+	vec3 h = normalize(to + eye);
+	vec3 side = normalize(cross(n, eye) + vec3(0.0001, 0.0, 0.0));
+	vec2 off = vec2(dot(h, side), dot(h, cross(side, n))) / wide;
+	float up = max(dot(h, n), 0.0);
+	float d = dot(off, off) + up * up;
+	float edge = pow(1.0 - max(dot(n, eye), 0.0), 5.0);
+	return min(1.0 / (wide.x * wide.y * d * d), 12.0) * (0.04 + 0.96 * edge) * max(dot(n, to), 0.0);
+}
+#define SL_STONES , Paving stones
+#else
+#define SL_STONES
+#endif
+
 // How much of the room lamp comes through a pane to p: its shape with the shadows of its bars,
 // softer with every meter. at = p seen from the foot of the pane: along, up, out.
 float sl_window(vec3 at, vec4 shape, out vec3 lamp) {
@@ -80,7 +98,7 @@ float sl_window(vec3 at, vec4 shape, out vec3 lamp) {
 
 // Light at p (world) on a face with normal n, seen from direction eye. rough: 0..1 of a wet
 // surface; gloss 0 = nothing is mirrored.
-StreetLight street_light(vec3 p, vec3 n, vec3 eye, float rough, float gloss) {
+StreetLight street_light(vec3 p, vec3 n, vec3 eye, float rough, float gloss SL_STONES) {
 	StreetLight sum;
 	sum.spread = vec3(0.0);
 	sum.shine = vec3(0.0);
@@ -153,8 +171,17 @@ StreetLight street_light(vec3 p, vec3 n, vec3 eye, float rough, float gloss) {
 		int c = int(place.w);
 		vec3 tint = vec3(float(c >> 16), float((c >> 8) & 255), float(c & 255)) / 255.0;
 		tint *= tint * (light * fade * fade * look.w);
+#ifdef SL_PAVING
+		tint *= paving_shade(stones, to);
+#endif
 		sum.spread += tint * sl_facing(n, to);
 		if (gloss > 0.0) {
+#ifdef SL_PAVING
+			if (paving_relief.y > 0.0) {
+				sum.shine += tint * (sl_streak(n, eye, to, rough) * gloss);
+				continue;
+			}
+#endif
 			sum.shine += tint * (sl_mirror(n, eye, to, rough) * gloss);
 		}
 	}

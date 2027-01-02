@@ -12,6 +12,7 @@ mod parken_tests;
 pub mod plan;
 pub mod route;
 pub mod saeulen;
+pub mod saeulen_gesetzt;
 pub mod taxi;
 pub mod taxi_fahrt;
 pub mod taxi_marken;
@@ -45,7 +46,10 @@ impl MobilNative {
     fn set_net(&mut self, raw: GString) -> i64 {
         let v: Value = serde_json::from_str(&raw.to_string()).unwrap_or(Value::Null);
         self.netz = Netz::lesen(&v);
-        self.saeulen = saeulen::saeulen(&self.netz);
+        self.saeulen = saeulen_gesetzt::mit(
+            saeulen::saeulen(&self.netz),
+            saeulen_gesetzt::lesen(&v["ladesaeulen"]),
+        );
         // Stands marked in the map editor replace the automatic ones.
         let marken = taxi_marken::lesen(&v["haltepunkte"]);
         self.staende = if marken.is_empty() {
@@ -65,7 +69,13 @@ impl MobilNative {
         netz::hoehe_bekannt(&key.to_string())
     }
 
-    /// `[{id, name, x, z, yaw}]`.
+    /// Does the building or object model `key` have charging posts?
+    #[func]
+    fn has_posts(key: GString) -> bool {
+        saeulen_gesetzt::hat_saeulen(&key.to_string())
+    }
+
+    /// `[{id, name, x, z, yaw, gesetzt}]`.
     #[func]
     fn stations(&self) -> GString {
         GString::from(&json!(self.saeulen).to_string())
@@ -147,6 +157,12 @@ impl MobilNative {
         GString::from(&json!(belegt).to_string())
     }
 
+    /// Every kerbside spot, occupied or not, as in `parked_cars`.
+    #[func]
+    fn kerb_spots(&mut self, seed: i64) -> GString {
+        GString::from(&json!(self.parkplaetze(seed)).to_string())
+    }
+
     /// The kerb spot closest to (x, z) within `max` m that stays free at `density` and
     /// where none of the cars `taken` stands: `[x, z, yaw]`, empty if none.
     #[func]
@@ -159,9 +175,7 @@ impl MobilNative {
         density: f64,
         taken: PackedVector2Array,
     ) -> PackedFloat64Array {
-        let besetzt: Vec<_> = (taken.as_slice().iter())
-            .map(|v| (f64::from(v.x), f64::from(v.y)))
-            .collect();
+        let besetzt = Self::punkte(&taken);
         let alle = self.parkplaetze(seed);
         match parken::freier_bei(alle, (x, z), max, density, &besetzt) {
             Some(p) => PackedFloat64Array::from(&[p.x, p.z, p.yaw][..]),
@@ -179,11 +193,7 @@ impl MobilNative {
     /// the same on the server and every client.
     #[func]
     fn set_kerb_blocked(&mut self, points: PackedVector2Array) {
-        self.gesperrt = points
-            .as_slice()
-            .iter()
-            .map(|v| (f64::from(v.x), f64::from(v.y)))
-            .collect();
+        self.gesperrt = Self::punkte(&points);
         self.parkplaetze = None;
     }
 
@@ -197,6 +207,11 @@ impl MobilNative {
             }
             alle
         })
+    }
+
+    fn punkte(raw: &PackedVector2Array) -> Vec<netz::Punkt> {
+        let xz = raw.as_slice().iter();
+        xz.map(|v| (f64::from(v.x), f64::from(v.y))).collect()
     }
 
     fn als_text(r: Option<taxi_weg::Weg>) -> GString {

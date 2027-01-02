@@ -99,6 +99,17 @@ func shifted(at: Callable, radius: float = 0.0) -> float:
 	return NAN
 
 
+## Every zone as a rectangle (xz).
+func outlines() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for zone: Dictionary in _zones:
+		var c: Vector2 = zone["c"]
+		var u := (zone["u"] as Vector2) * (zone["h"] as float)
+		var far := c + (zone["v"] as Vector2) * DEPTH
+		out.append(PackedVector2Array([c - u, c + u, far + u, far - u]))
+	return out
+
+
 ## Points covering every zone about [param step] m apart (xz), for checks done elsewhere.
 func sample_points(step: float = 1.0) -> PackedVector2Array:
 	var out := PackedVector2Array()

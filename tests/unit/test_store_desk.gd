@@ -216,3 +216,20 @@ func test_keys_for_keyboard_mouse_and_pad() -> void:
 	key.physical_keycode = KEY_R
 	key.pressed = true
 	assert_eq(StoreKeys.of(key), StoreKeys.Act.BACK)
+
+
+## With goods in hand the till wins over the goods on the wall behind it, wherever one looks.
+func test_goods_behind_the_till_are_not_in_the_way() -> void:
+	if not _ready_to_run():
+		return
+	for named: String in ["blumenladen=blumen", "weinhandlung=wein", "obstladen=obst"]:
+		var v := StoreView.create("x", "laeden/" + named, ShopRules.kind(named.get_slice("=", 1)))
+		(Engine.get_main_loop() as SceneTree).root.add_child(v)
+		var till: Dictionary = v.plan["kassen"][0]
+		var y := float(v.plan["boden"])
+		var feet := Vector3(float(till["kunde"][0]), y, float(till["kunde"][1]))
+		var eye := feet + Vector3(0.9, 2.3, -1.1)
+		for up: float in [0.6, 0.75, 0.9, 1.15]:
+			var dir := Vector3(float(till["x"]), y + up, float(till["z"])) - eye
+			assert_eq(StoreAim.pick(v, feet, eye, dir, true).get("art", ""), StoreAim.TILL, named)
+		v.free()

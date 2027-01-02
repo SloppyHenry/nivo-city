@@ -3,13 +3,13 @@ extends RefCounted
 ## Water tool of the map editor: "Fluss" (click points like a road; Enter, right click or
 ## "Fertig" finishes, Backspace or "Zurück" takes the last point back), "See" (click
 ## into a depression, it fills up to the chosen level above the clicked ground) and
-## structures ([WorksTool]: shore wall, quay, harbour basin, dam, waterfall).
-## Kinds also on Shift+1–7; removing is part of the demolish tool ([BuildDemolish]). The bodies live in the
+## structures ([WorksTool]: shore wall, quay, harbour basin, dam, waterfall, ladder on a wall).
+## Kinds also on Shift+1–8; removing is part of the demolish tool ([BuildDemolish]). The bodies live in the
 ## terrain ([member HeightField.waters]); every change is one undo step of the terrain.
 
-enum Mode { FLUSS, SEE, MAUER, KAI, BECKEN, STAUMAUER, WASSERFALL }
+enum Mode { FLUSS, SEE, MAUER, KAI, BECKEN, STAUMAUER, WASSERFALL, LEITER }
 const NAMES: Array[String] = [
-	"Fluss", "See", "Ufermauer", "Kai", "Hafenbecken", "Staumauer", "Wasserfall"
+	"Fluss", "See", "Ufermauer", "Kai", "Hafenbecken", "Staumauer", "Wasserfall", "Leiter"
 ]
 
 var bar := WaterBar.new()
@@ -124,6 +124,8 @@ func _click() -> void:
 			place_lake(_pos)
 		Mode.WASSERFALL:
 			WorksTool.fall_at(self, _pos)
+		Mode.LEITER:
+			WorksTool.ladder_at(self, _pos)
 		_:
 			points.append(_pos)
 			_update_preview()

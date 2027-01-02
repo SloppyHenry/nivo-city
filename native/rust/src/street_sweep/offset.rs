@@ -17,6 +17,8 @@ pub struct Station {
     pub s: f64,
     /// Sidewalk width added to the last profile knot.
     pub w: f64,
+    /// How far the outer edge of the sidewalk lies below its middle (m).
+    pub fall: f64,
 }
 
 fn sub(a: [f64; 2], b: [f64; 2]) -> [f64; 2] {

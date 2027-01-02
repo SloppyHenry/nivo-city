@@ -69,6 +69,7 @@ const TREES_FROM := 0.6
 const SLEEPERS_FROM := 1.2
 
 var _plan: StreetPlanData
+var _gaps: CityMapGaps
 var _map: MapData
 var _data: CityMapData
 var _native: RefCounted = ClassDB.instantiate(CityMapData.NATIVE)
@@ -78,8 +79,9 @@ var _bridges: Array[Array] = []
 var _tunnels: Array[Array] = []
 
 
-func _init(plan: StreetPlanData, map: MapData, data: CityMapData) -> void:
+func _init(plan: StreetPlanData, map: MapData, data: CityMapData, gaps: CityMapGaps = null) -> void:
 	_plan = plan
+	_gaps = gaps if gaps != null else CityMapGaps.new(plan)
 	_map = map
 	_data = data
 	for i: int in STREETS.size():
@@ -139,7 +141,7 @@ func _sort_in(r: StreetPlanData.Poly) -> void:
 		var all := _rows
 		if r.forced != StreetKind.GROUND:
 			all = _bridges if r.forced == StreetKind.BRIDGE else _tunnels
-		all[row].append(CityMapData.flat(r.points))
+		all[row].append_array(_gaps.built(CityMapData.flat(r.points), r.cls))
 		return
 	for part: Dictionary in StreetKind.pieces(r.points, r.kinds):
 		var points: Array[Vector3] = []
@@ -151,7 +153,7 @@ func _sort_in(r: StreetPlanData.Poly) -> void:
 			StreetKind.TUNNEL:
 				_tunnels[row].append(line)
 			_:
-				_rows[row].append(line)
+				_rows[row].append_array(_gaps.built(line, r.cls))
 
 
 func _add_areas() -> void:
@@ -209,11 +211,12 @@ func _add_houses(houses: Array[GlbPlacement], relief: bool) -> void:
 		var high := BuildingAssets.aabb(h.group + "/" + h.model).end.y
 		if high < PAVING_M:
 			high = 0.0
-		feet.append(h.footprint)
-		heights.append(high)
 		var t := pow(clampf(high / TOWER_M, 0.0, 1.0), 0.8)
 		var tone := MapPalette.HOUSE.lerp(MapPalette.TOWER, t)
-		fills.append(tone if high > 0.0 else MapPalette.SQUARE)
+		for part: PackedVector2Array in h.outlines():
+			feet.append(part)
+			heights.append(high)
+			fills.append(tone if high > 0.0 else MapPalette.SQUARE)
 	if feet.is_empty():
 		return
 	var lines: Array[PackedVector2Array] = []

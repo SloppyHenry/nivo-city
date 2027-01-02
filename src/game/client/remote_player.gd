@@ -6,11 +6,15 @@ extends Node3D
 ## Height of the name tag above the ground in m.
 ## Above the tallest head (1.15 × afro up to 1.94 m ≈ 2.23 m).
 const TAG_HEIGHT := 2.45
+## Slowing down by more than this (m/s²) shows their brake light.
+const BRAKING := 2.0
 
 var buffer := PoseBuffer.new()
 ## Swimming and diving as the server reports it (or as the water here suggests).
 var water := RemoteSwim.new()
 var hop := RemoteHop.new()
+## Their car falling into the water and sinking.
+var sinking := RemotePlunge.new()
 var body: Avatar
 var tag := Label3D.new()
 ## Like [enum PlayerModeSwitch.Mode]; comes with `mitspieler`.
@@ -29,6 +33,8 @@ var id := ""
 
 var _profile: Dictionary = {}
 var _color: Color
+var _lamps: CarLightSource
+var _speed := 0.0
 ## Last place below the ground, in the car or in the world.
 var _below := Vector3.ZERO
 ## The car taken over from the traffic they drive ([TakenCar]); {} = their own.
@@ -48,6 +54,7 @@ func setup(player_id: String, display_name: String, profile: Dictionary = {}) ->
 	rng.seed = player_id.hash()
 	_color = VehicleParts.random_color(rng)
 	body = Avatar.new()
+	body.add_to_group(CarLight.FIGURES)
 	add_child(body)
 	show_profile(profile if not profile.is_empty() else AvatarProfile.fallback(player_id))
 	tag.text = display_name
@@ -138,6 +145,8 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var near := position.y if visible and car != null and car.visible else INF
 	if driving and not is_nan(water.reported_y):
 		near = water.reported_y  # the level of a car park
+	if not driving and sinking.plunge != null:
+		sinking.leave(self)
 	_show_car(driving)
 	body.phone.show_phone({} if driving else phone)
 	if car != null:
@@ -147,6 +156,9 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	var before := position
 	position = Vector3(at.x, 0.0 if driving else ground, at.y)
 	rotation = Vector3(0.0, yaw, 0.0)
+	if driving and sinking.drive(self, at, yaw, delta, road):
+		visible = true
+		return
 	if driving and road != null:
 		var tilt := CarPose.solve(road, at, yaw, near)
 		position.y = tilt.x
@@ -158,6 +170,7 @@ func advance(time: float, delta: float, road: RoadHeight = null, ground := 0.0) 
 	if not driving:
 		position.y = water.height(position, delta, road)
 	var moved := position.distance_to(before) if visible else 0.0
+	_show_brake(moved, delta)
 	visible = true
 	if not driving:
 		body.motion.move(moved / delta if delta > 0.0 and moved > 0.001 else 0.0)
@@ -189,6 +202,15 @@ func _changed_type() -> bool:
 	return own and car_model.model.typ != TuningRules.car_type(car_plan)
 
 
+## The brake light goes by how they slow down.
+func _show_brake(moved: float, delta: float) -> void:
+	if _lamps == null or delta <= 0.0 or not is_instance_valid(_lamps):
+		return
+	var speed := lerpf(_speed, moved / delta, minf(1.0, delta * 8.0))
+	_lamps.braking = speed < 0.3 or (_speed - speed) / delta > BRAKING
+	_speed = speed
+
+
 ## Their own car in their color, the one taken over [param other], or the taxi they ride in.
 func _build_car(taxi: bool, other: Dictionary) -> void:
 	_taxi = taxi
@@ -206,3 +228,6 @@ func _build_car(taxi: bool, other: Dictionary) -> void:
 		car_model.build(car, Color.html(other["farbe"]), StringName(other["typ"]))
 	else:
 		car_model.build(car, _color, TuningRules.car_type(car_plan))
+	_lamps = CarLightSource.new()
+	_lamps.setup(car_model.model)
+	car.add_child(_lamps)

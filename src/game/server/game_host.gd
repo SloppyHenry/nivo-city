@@ -32,8 +32,6 @@ var service: ServiceBridge
 var _traffic: TrafficFeed
 ## What happens between players and people in the street; null without a city.
 var _street: StreetDesk
-## Points parked cars keep off ([ParkedSpotFilter]), from [method share_traffic].
-var _kerb := PackedVector2Array()
 ## The loaded world was last saved on this map ([method HomeMove.same_map]).
 var _same_map := true
 
@@ -109,7 +107,6 @@ func share_traffic(life: CityLife) -> void:
 	_core.city = life
 	_core.walls = life.walls
 	_street = StreetDesk.new(life)
-	_kerb = ParkedSpotFilter.points(life)
 	share_homes()
 
 
@@ -134,9 +131,10 @@ func share_homes() -> void:
 ## Charging stations and routes on [param graph] (dedicated servers).
 func share_streets(graph: StreetGraph, plan: StreetPlanData = null) -> void:
 	var buildings := CityPlan.load_or_plan(CityBuildings.PLAN).placements
-	_core.mobil = MobilNet.of(graph, buildings, plan)
-	# Parked cars keep off furniture and doorways, as on the clients.
-	_core.mobil.set_kerb_blocked(_kerb)
+	_core.mobil = MobilNet.of(graph, buildings, plan, MobilNet.map_objects())
+	# Parked cars keep off furniture, doorways and houses, as on the clients.
+	if _core.city != null:
+		ParkedSpotFilter.apply(_core.mobil, _core.city)
 
 
 ## Like [method share_streets] with a network that is already built; people and cars of
@@ -149,6 +147,7 @@ func share_mobil(net: MobilNet, life: CityLife = null) -> void:
 	_core.mobil = net
 	if life != null:
 		_core.walls = life.walls
+		ParkedSpotFilter.apply(net, life)
 		_street = StreetDesk.new(life)
 
 

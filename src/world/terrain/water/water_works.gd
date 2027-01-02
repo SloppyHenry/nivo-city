@@ -17,6 +17,8 @@ const MAX_POINTS := 500
 const STEP := 3.0
 
 var list: Array[Dictionary] = []
+## Ladders on the walls ([WaterLadders]).
+var ladders: Array[Dictionary] = []
 ## Drop from which a river step is drawn as a waterfall (smaller ones as rapids), in m.
 var step := STEP
 
@@ -25,7 +27,7 @@ var _lake_cells := {}
 
 
 func is_empty() -> bool:
-	return list.is_empty()
+	return list.is_empty() and ladders.is_empty()
 
 
 ## Adds [param w] (box is computed here).
@@ -109,6 +111,7 @@ func duplicate_works() -> WaterWorks:
 	var o := WaterWorks.new()
 	for w: Dictionary in list:
 		o.list.append(w.duplicate(true))
+	o.ladders = ladders.duplicate(true)
 	o.step = step
 	o.packed()
 	o._index()

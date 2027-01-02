@@ -69,6 +69,11 @@ func setup(p_traffic: VehicleTraffic) -> void:
 	_volumes = VehicleBeamVolumes.new()
 	add_child(_volumes)
 	_volumes.setup()
+	CarLight.replaces(beams)
+	CarLight.replaces(_volumes)
+	var light := CarLight.new()
+	add_child(light)
+	light.setup(p_traffic)
 	var wheels := VehicleWheels.new()
 	wheels.name = "VehicleWheels"
 	add_child(wheels)
@@ -283,8 +288,8 @@ func _fade_spot(spot: SpotLight3D, i: int, delta: float) -> void:
 	var car := _alive(_assigned[i])
 	if car == null:
 		_assigned[i] = null
-	var live: bool = car != null and car.visible
-	if car != null and not live and not _switching[i]:
+	var live: bool = car != null and car.visible and not CarLight.enabled
+	if car != null and not car.visible and not _switching[i]:
 		_switching[i] = true
 		_next[i] = null
 	spot.visible = live

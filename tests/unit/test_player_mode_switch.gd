@@ -274,3 +274,23 @@ func test_end_ride_keeps_vehicle_height_for_taxi_and_boat() -> void:
 		modes.end_ride(Vector2.ZERO, 0.0)
 		assert_almost_eq(modes.avatar.position.y, 6.0, 0.05, "mode %d keeps height" % int(as_mode))
 	root.free()
+
+
+## New game and loaded save: the game first sits the player in a car of the traffic, then puts
+## them on foot at their door. That car must not stand in the doorway.
+func test_put_on_foot_leaves_no_car_at_the_feet() -> void:
+	var drive := DriveController.new()
+	drive._city = CityLife.new()
+	drive.car = PlayerCar.new()
+	drive.car.position = Vector3(50, 0, 0)
+	drive.bring(Vector2(5, 5), 0.0, false)
+	assert_eq(drive.car.position, Vector3(50, 0, 0), "not taken along")
+	assert_true(drive.vanishes, "gone after getting out")
+	assert_eq(drive.number, -1)
+	drive.vanishes = false
+	drive.driving_own = true
+	drive.bring(Vector2(5, 5), 0.0, false)
+	assert_false(drive.vanishes, "the own car stays")
+	drive.car.free()
+	drive._city.free()
+	drive.free()

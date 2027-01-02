@@ -75,9 +75,7 @@ func _ready() -> void:
 	var life := get_parent().get_node_or_null("CityLife") as CityLife
 	if life != null:
 		road = life.road
-	var motion: Node = null
-	if get_tree() != null:
-		motion = get_tree().get_first_node_in_group("plant_motion")
+	var motion := get_tree().get_first_node_in_group("plant_motion")
 	if motion != null and motion.has_method("register"):
 		motion.call("register", self, TOUCH_RADIUS)
 
@@ -143,6 +141,8 @@ func apply_plan(plan: Dictionary) -> void:
 ## Puts the car at a spot facing [yaw] (0 = +z).
 func place(pos: Vector2, yaw: float, near: float = INF) -> void:
 	physics.place(pos, yaw)
+	if water != null:
+		water.reset()
 	apply_pose(near)
 	_snap_camera()
 
@@ -155,6 +155,7 @@ func park() -> void:
 	(get_node("Scheinwerfer") as SpotLight3D).visible = false
 	if lights != null:
 		lights.visible = false
+	parts.light(false)
 	camera.current = false
 
 
@@ -163,9 +164,10 @@ func unpark() -> void:
 	set_physics_process(true)
 	if engine.is_inside_tree():
 		engine.play()
-	(get_node("Scheinwerfer") as SpotLight3D).visible = true
+	(get_node("Scheinwerfer") as SpotLight3D).visible = not CarLight.enabled
 	if lights != null:
 		lights.visible = true
+	parts.light(true)
 	_snap_camera()
 	camera.make_current()
 
@@ -174,7 +176,6 @@ func is_parked() -> bool:
 	return not is_physics_processing()
 
 
-## Reads the controls and drives.
 ## View distance and field of view, also when they change during the ride.
 func _apply_view_options(section: StringName) -> void:
 	if section == &"graphics":
@@ -185,7 +186,9 @@ func _apply_view_options(section: StringName) -> void:
 func _physics_process(delta: float) -> void:
 	var throttle: float = Input.get_axis("car_back", "car_forward")
 	var steer: float = Input.get_axis("car_left", "car_right")
-	head.step(delta, Input.get_axis("camera_orbit_right", "camera_orbit_left"), inside)
+	var turn := Input.get_axis("camera_orbit_right", "camera_orbit_left")
+	head.stick(delta, inside)
+	head.step(delta, turn, inside, physics.speed)
 	look = head.look
 	var before := physics.speed
 	drive(delta, throttle, steer, Input.is_action_pressed("car_brake"))
@@ -194,21 +197,18 @@ func _physics_process(delta: float) -> void:
 	_update_sound(throttle)
 
 
-## The mouse turns the view while driving; it swings back once the mouse rests.
+## The mouse turns the view, the wheel changes the distance ([PlayerCarCamera]).
 func _unhandled_input(event: InputEvent) -> void:
-	var motion := event as InputEventMouseMotion
-	if motion == null or is_parked() or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		return
-	head.mouse(motion.screen_relative * AvatarController.MOUSE_SPEED, inside)
+	if not is_parked():
+		_cam.input(event)
 
 
 ## One driving step with given controls (also for tests).
 func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
-	if water != null and water.engine_dead():
-		throttle = 0.0
-		steer = 0.0
 	var before := physics.speed
 	physics.ground = VehicleBuild.ground(road, model, physics.position, physics.yaw, position.y)
+	if water != null and water.takes_over(delta, throttle):
+		return
 	physics.step(delta, throttle, steer, brake)
 	_driven = physics.native != null
 	if parts != null:
@@ -216,7 +216,7 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 		parts.steer_input = steer
 		parts.animate(physics, delta)
 		if lights != null:
-			lights.set_braking(parts.braking)
+			lights.set_braking(parts.braking, steer)
 	if walls != null:
 		physics.collide_walls(walls, half_extent)
 	else:

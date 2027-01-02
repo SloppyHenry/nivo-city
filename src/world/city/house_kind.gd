@@ -34,6 +34,13 @@ static func inside(key: String) -> String:
 	return str(ClassDB.class_call_static(NATIVE, &"inside", key))
 
 
+## Whether people live in flats of [param key]; offices, hotels and public houses have none.
+static func has_flats(key: String) -> bool:
+	if not ClassDB.class_has_method(NATIVE, &"has_flats"):
+		return false
+	return ClassDB.class_call_static(NATIVE, &"has_flats", key)
+
+
 ## [constant PUB] where guests sit in the shop of [param key], else [constant SHOP]; "" without one.
 static func sales_room(key: String) -> String:
 	if not is_shop(key):

@@ -123,6 +123,35 @@ func test_park_and_unpark() -> void:
 	car.free()
 
 
+## Red and amber glass of the model that still glows.
+func _tails_glow(car: Node3D) -> Array[bool]:
+	var out: Array[bool] = []
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		for i: int in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+			var base := mi.mesh.surface_get_material(i)
+			var glass := [CarLook.TAIL_MATERIAL, CarLook.AMBER_MATERIAL]
+			if base != null and base.resource_name in glass:
+				out.append((mi.get_active_material(i) as StandardMaterial3D).emission_enabled)
+	return out
+
+
+func test_tail_lights_go_out_when_parked_or_sunk() -> void:
+	var car: PlayerCar = _car()
+	var other: PlayerCar = _car()
+	assert_true(_tails_glow(car).has(true), "leuchten beim Fahren")
+	car.parts.braking = true
+	car.park()
+	assert_false(_tails_glow(car).has(true), "aus, wenn geparkt")
+	assert_false(car.parts.brake_lights[0].visible, "Bremslicht aus")
+	assert_false(_tails_glow(other).has(false), "das andere Auto leuchtet weiter")
+	car.unpark()
+	assert_false(_tails_glow(car).has(false), "wieder an")
+	CarPlunge.light(car, false)
+	assert_false(_tails_glow(car).has(true), "aus, wenn versunken")
+	car.free()
+	other.free()
+
+
 ## With real footprints the car only bounces off the slanted wall, not at the bounding rectangle.
 func test_walls_follow_rotated_building() -> void:
 	var car: PlayerCar = _car()

@@ -2,6 +2,8 @@ shader_type spatial;
 // Manholes, drains, patches and cracks on the asphalt ([StreetCovers]). UV: place on the cover,
 // plus twice its layer in x. Colors are brightened like the asphalt (wet_ground.gdshaderinc).
 #include "res://assets/shaders/weather_snow.gdshaderinc"
+#include "res://assets/shaders/car_light.gdshaderinc"
+#include "res://assets/shaders/road_relief.gdshaderinc"
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2DArray covers : source_color, filter_nearest_mipmap_anisotropic, repeat_disable;
@@ -47,7 +49,17 @@ void fragment() {
 	float wet = clamp(weather.x, 0.0, 1.0);
 	SnowGround snowy = snow_ground(world_pos, world_normal);
 	vec3 color = cover.rgb * gain * mix(1.0, iron_light, iron) * (1.0 - snowy.contact * 0.45);
+	color = iron > 0.5 ? color * (1.0 + RR_LIGHT * road_relief) : rr_tone(color);
 	ALBEDO = mix(color, snowy.color, snowy.amount);
 	ROUGHNESS = mix(mix(mix(0.8, 0.55, iron), mix(0.34, 0.24, iron), wet), 0.9, snowy.amount);
 	SPECULAR = 0.5;
+	if (street_light_grid.z + car_light_grid.z > 0.5) {
+		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
+		vec3 eye = normalize(CAMERA_POSITION_WORLD - world_pos);
+		float open = 1.0 - snowy.amount;
+		StreetLight sl = street_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), wet * open);
+		StreetLight cl = car_light(world_pos, wn, eye, max(ROUGHNESS, 0.2), cl_gloss(wet) * open);
+		EMISSION = sl_ground(ALBEDO) * (sl.spread + cl.spread) * SL_GROUND;
+		EMISSION += min((sl.shine + cl.shine) * SL_SHINE, vec3(1.0));
+	}
 }

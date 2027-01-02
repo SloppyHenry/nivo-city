@@ -104,6 +104,14 @@ func _enter(site: Dictionary) -> bool:
 ## Puts the figure at [param at] of the house, facing [param grad] (as in the plan).
 func _stand(frame: Transform3D, at: Vector3, grad: float) -> void:
 	var p := frame * at
+	# The shop map was made before the terrain lifted the houses: the loaded room knows better.
+	for id: int in _use.rooms.streamer.loaded():
+		var room := _use.rooms.streamer.room_of(id)
+		if room == null:
+			continue
+		var base := room.global_position
+		if Vector2(base.x - frame.origin.x, base.z - frame.origin.z).length() < 0.5:
+			p.y = base.y + at.y
 	_use.client.jump_next = true
 	_modes.avatar.position.y = p.y
 	var out := frame.basis * (Basis(Vector3.UP, deg_to_rad(grad)) * Vector3.FORWARD)
@@ -127,11 +135,12 @@ func _basket(shop: StoreView) -> void:
 func _take(shop: StoreView, form: String, count: int) -> int:
 	var wares := {}
 	var list: Array = shop.plan["faecher"]
+	var served := list.any(func(c: Dictionary) -> bool: return bool(c["bedient"]))
 	for i: int in list.size():
 		var c: Dictionary = list[i]
 		if wares.has(str(c["ware"])) or wares.size() >= count:
 			continue
-		if form == "theke" and wares.size() < 2 and not bool(c["bedient"]):
+		if served and form == "theke" and wares.size() < 2 and not bool(c["bedient"]):
 			continue
 		var before := _carried().size()
 		var out := Basis(Vector3.UP, deg_to_rad(float(c["grad"]))) * Vector3.FORWARD

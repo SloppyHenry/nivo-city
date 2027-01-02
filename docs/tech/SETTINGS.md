@@ -36,7 +36,7 @@ asks whether to keep the new display settings. Without confirmation the old valu
 | `glow` | Neon-Glow | float 0.0–2.0 | `1.0` | `Environment.glow_intensity` (× base value); above 1 it rises faster and `glow_hdr_threshold` falls, so small lights far away glow too (`HazeOptions`) |
 | `fog` | Nebel | float 0.0–1.0 (UI in %) | `0.4` | Depth fog up to `Camera3D.far`. Up to 40 % `Environment.fog_density` grows, above that also `fog_depth_curve` shrinks (the haze comes closer), `fog_light_energy` grows (the haze catches the city light) and the sky fades in too. The weather multiplies the density (`WeatherView`) |
 | `volumetric_fog` | Volumetrischer Nebel | bool | `false` | `Environment.volumetric_fog_enabled` (light cones in the haze) |
-| `light_quality` | Beleuchtung | `LOW` (8), `MEDIUM` (16), `HIGH` (24), `ULTRA` (40) = max. real lights at once | `HIGH` | `LightBudget` only enables the N lights closest to the camera, the rest use emission only. From `MEDIUM` on, lamps, signs, shop windows and entrances light ground, walls, people and vehicles in their own color and relief (`StreetLight`); `LOW` keeps the cheap patches of light on the ground |
+| `light_quality` | Beleuchtung | `LOW` (8), `MEDIUM` (16), `HIGH` (24), `ULTRA` (40) = max. real lights at once | `HIGH` | `LightBudget` only enables the N lights closest to the camera, the rest use emission only. From `MEDIUM` on, lamps, signs, shop windows and entrances light ground, walls, people and vehicles in their own color and relief (`StreetLight`), headlights, tail lights, indicators and blue lights of the cars do the same (`CarLight`), and the carriageway shows its grain and joints (`RoadRelief`); `LOW` keeps the cheap patches of light on the ground. From `HIGH` on the joints of sidewalks and squares are really deep near the camera (`PavingRelief`), `MEDIUM` only keeps their slopes, `LOW` goes without |
 | `shadows` | Schatten | `OFF`, `LOW`, `HIGH` | `LOW` | Moonlight shadows (LOW), farther moonlight shadows plus those of the 4 nearest street lamps (HIGH, `LightBudget`) |
 | `ssao` | Umgebungsverdeckung | bool | `true` | `Environment.ssao_enabled` |
 | `ssr` | Spiegelungen | bool | `true` | `Environment.ssr_enabled` (neon reflections on the wet streets); with `light_quality` `ULTRA` also the traced water reflections |
@@ -91,6 +91,9 @@ in the names of the pad in use). Concept: `docs/concepts/CONTROLLER.md`.
 | `prompts` | Tastensymbole | `AUTO`, `XBOX`, `PLAYSTATION`, `NINTENDO`, `DECK` | `AUTO` | Button names in all pad prompts (`PadGlyphs`); AUTO = from the pad in use, Deck on a Steam Deck |
 | `pad_hud` | Controller-HUD | `AUTO`, `ALWAYS`, `NEVER` (Automatisch, Immer, Nie) | `AUTO` (`ALWAYS` on first start on a Steam Deck) | Pad prompts and pad HUD (`PadDock`, window hints) follow the last used device, always or never |
 | `pad_buttons` | Belegung (Deck picture) | Dictionary physical button -> button whose job it does; regular buttons only swap among themselves, back buttons L4/L5/R4/R5 copy one; anything else gives `{}` | `{}` (default layout) | `ControlsApplier` rebinds every action, `PadBinds` maps raw pad presses and the prompts |
+| `car_zoom` | – (mouse wheel, touchpad, RB) | float 0.6–2.0 | `1.0` | Distance of the camera behind cars, motorbikes, taxis and boats (`VehicleZoom`) |
+| `big_zoom` | – (mouse wheel, touchpad, RB) | float 0.6–2.0 | `1.0` | The same for buses, trucks and other big vehicles |
+| `car_camera_return` | Kamera schwenkt beim Fahren zurück | bool | `true` | The camera swings back behind the vehicle after a short drive without looking around (`CarHead`) |
 
 ## Menu behavior
 

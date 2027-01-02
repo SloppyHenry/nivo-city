@@ -128,3 +128,35 @@ func test_words_in_both_languages() -> void:
 		assert_true(MapWords.WORDS.has(str(kind)), "Wort für %s" % kind)
 		assert_true(UiIcon.has_icon(MapPins.KINDS[kind][0]), "Symbol für %s" % kind)
 	TranslationServer.set_locale(before)
+
+
+## Between a Broadway square and the next junction the game leaves the street out and houses
+## stand there: the map must not draw it either.
+func test_shows_only_streets_that_are_built() -> void:
+	var plan := StreetPlanData.load_file(StreetBuilder.PLAN, GroundHeight.new())
+	var graph := StreetGraph.build(plan)
+	var data := CityMapData.of(plan, [], [], null, graph)
+	var gone := 0
+	for i: int in data.streets.size():
+		if not StreetGraph.GRAPH_CLASSES.has(data.classes[i]):
+			continue
+		var line := data.streets[i]
+		for k: int in line.size() - 1:
+			var steps := maxi(1, roundi(line[k].distance_to(line[k + 1]) / 4.0))
+			for s: int in steps:
+				var at := line[k].lerp(line[k + 1], (s + 0.5) / steps)
+				gone += 0 if _on_network(graph, at) else 1
+	assert_eq(gone, 0, "Stellen ohne Straße")
+	var at_podium := CityMapGaps.new(plan, graph).built(
+		PackedVector2Array([Vector2(18, -44), Vector2(220, -44)]), StreetGraph.Class.GRID
+	)
+	assert_eq(at_podium.size(), 1)
+	assert_almost_eq(at_podium[0][0].x, 88.0, 0.5)
+	assert_almost_eq(at_podium[0][-1].x, 220.0, 0.5)
+
+
+func _on_network(graph: StreetGraph, at: Vector2) -> bool:
+	for e: StreetGraph.Edge in graph.edges:
+		if StreetGraph.polyline_distance(at, e.points) < 4.0:
+			return true
+	return false

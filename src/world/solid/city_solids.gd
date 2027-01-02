@@ -109,11 +109,12 @@ static func refresh(
 	)
 
 
-## Bounding rectangle per building footprint (xz).
+## Bounding rectangles of what the buildings have on the ground (xz).
 static func building_rects(buildings: Array[GlbPlacement]) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for b: GlbPlacement in buildings:
 		if b.footprint.size() < 3 or YardModels.has(YardModels.key_of(b)):
 			continue
-		out.append(GlbPlacement.bounds(b.footprint))
+		for part: PackedVector2Array in b.outlines():
+			out.append(GlbPlacement.bounds(part))
 	return out

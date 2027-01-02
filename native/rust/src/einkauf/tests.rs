@@ -118,7 +118,11 @@ fn every_plan_can_be_walked() {
     assert!(leer.is_empty(), "no till or no goods: {leer:?}");
 }
 
-/// In the rooms the kinds really get, all their goods are on the shelves.
+/// So many different goods a small shop has at least before some of its range may be missing.
+const KLEINES_SORTIMENT: usize = 24;
+
+/// In the rooms the kinds really get, all their goods are on the shelves; a small room without
+/// space for everything has some of every group.
 #[test]
 fn the_shops_show_their_whole_range() {
     let eigene = [
@@ -153,7 +157,17 @@ fn the_shops_show_their_whole_range() {
             .map(|w| w.id.as_str())
             .filter(|w| !da.contains(w))
             .collect();
-        assert!(fehlt.is_empty(), "{id} in {modell} lacks {fehlt:?}");
+        let gruppen: HashSet<&str> = (a.sortiment.iter())
+            .filter(|w| da.contains(w.id.as_str()))
+            .map(|w| w.gruppe.as_str())
+            .collect();
+        let klein = modell == LOKAL && da.len() >= KLEINES_SORTIMENT;
+        let alles = (a.sortiment.iter()).all(|w| gruppen.contains(w.gruppe.as_str()));
+        assert!(
+            fehlt.is_empty() || klein && alles,
+            "{id} in {modell} has {}, lacks {fehlt:?}",
+            da.len()
+        );
     }
 }
 
