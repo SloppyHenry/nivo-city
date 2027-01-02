@@ -130,3 +130,16 @@ static func _bounds(node: Node3D) -> AABB:
 		var b := SeatPoint._frame(mi, node) * mi.get_aabb()
 		out = b if out.size == Vector3.ZERO else out.merge(b)
 	return out
+
+
+func test_the_older_series_has_points_on_its_cushions() -> void:
+	for teil: String in ["stuhl", "sessel", "sofa", "bett"]:
+		for grade: String in ["billig", "solide", "luxus"]:
+			var id := "%s_%s" % [teil, grade]
+			var path := "res://assets/models/innen/moebel/%s.glb" % id
+			var piece := (load(path) as PackedScene).instantiate() as Node3D
+			var kind := SeatPoint.BED if teil == "bett" else SeatPoint.SEAT
+			var at := SeatPoint.of(piece, id, kind)
+			assert_true(at != Vector3.INF, "%s has no point" % id)
+			assert_true(at.y > 0.35 and at.y < 0.65, "%s: %s" % [id, at])
+			piece.free()

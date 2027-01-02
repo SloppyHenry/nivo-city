@@ -23,7 +23,12 @@ const REACH_UP := 0.8
 const SAGGING := "liegestuhl"
 const BAR := 0.42
 
+## Points of the older furniture series, whose models have no nodes for them:
+## {teil: {kind: [x, y, z]}}.
+const OLDER := "res://resources/world/sitzpunkte_alt.json"
+
 static var _edges: Dictionary = {}
+static var _older: Dictionary = {}
 
 
 ## Point of [param kind] on [param piece] (catalogue id [param teil]) in the piece's space;
@@ -31,11 +36,18 @@ static var _edges: Dictionary = {}
 static func of(piece: Node3D, teil: String, kind: String) -> Vector3:
 	var node := _middle(piece, teil, kind)
 	if node == null:
-		return Vector3.INF
+		return _listed(teil, kind)
 	var at := _local(node, piece)
 	if teil.contains(SAGGING):
 		at.y = maxf(at.y, BAR)
 	return at if at.y > LOW else _on_top(piece, at)
+
+
+static func _listed(teil: String, kind: String) -> Vector3:
+	if _older.is_empty():
+		_older = JSON.parse_string(FileAccess.get_file_as_string(OLDER))
+	var at: Array = (_older.get(teil, {}) as Dictionary).get(kind, [])
+	return Vector3.INF if at.is_empty() else Vector3(at[0], at[1], at[2])
 
 
 ## Turn (rad about y) of that point against the front of the piece: beds that stand along a wall
