@@ -545,13 +545,23 @@
 					"kraftwerk/kw_werkstor",
 					"kraftwerk/kw_zaun_ecke",
 					"kraftwerk/kw_zaun_gerade",
+					"laeden/apotheke",
+					"laeden/blumenladen",
+					"laeden/drogerie",
 					"laeden/elektronik",
+					"laeden/fischladen",
 					"laeden/friseur",
+					"laeden/kaeseladen",
 					"laeden/kleidung_billig",
 					"laeden/kleidung_luxus",
 					"laeden/kleidung_solide",
+					"laeden/metzgerei",
 					"laeden/moebelhaus",
+					"laeden/obstladen",
+					"laeden/sportladen",
 					"laeden/tattoo_studio",
+					"laeden/tierbedarf",
+					"laeden/weinhandlung",
 					"little_italy/gelateria",
 					"little_italy/kirche_klein",
 					"little_italy/lichterkette_strasse",
@@ -3503,12 +3513,12 @@
 				]
 			},
 			"koeln_wahrzeichen/kranhaus_mitte": {
-				"height": 0.0,
+				"height": 64.25,
 				"rect": [
-					0.0,
-					0.0,
-					0.0,
-					0.0
+					-35.0,
+					-15.0,
+					70.0,
+					30.0
 				]
 			},
 			"koeln_wahrzeichen/kranhaus_nord": {
@@ -3844,6 +3854,33 @@
 					35.2
 				]
 			},
+			"laeden/apotheke": {
+				"height": 13.25,
+				"rect": [
+					-8.5,
+					-6.87,
+					17.0,
+					14.49
+				]
+			},
+			"laeden/blumenladen": {
+				"height": 10.75,
+				"rect": [
+					-7.5,
+					-6.87,
+					15.0,
+					14.49
+				]
+			},
+			"laeden/drogerie": {
+				"height": 9.5,
+				"rect": [
+					-11.0,
+					-9.5,
+					22.0,
+					19.88
+				]
+			},
 			"laeden/elektronik": {
 				"height": 6.75,
 				"rect": [
@@ -3853,6 +3890,15 @@
 					12.5
 				]
 			},
+			"laeden/fischladen": {
+				"height": 10.0,
+				"rect": [
+					-7.5,
+					-6.87,
+					15.0,
+					14.49
+				]
+			},
 			"laeden/friseur": {
 				"height": 6.0,
 				"rect": [
@@ -3860,6 +3906,15 @@
 					-4.5,
 					10.0,
 					9.5
+				]
+			},
+			"laeden/kaeseladen": {
+				"height": 9.75,
+				"rect": [
+					-7.5,
+					-6.87,
+					15.0,
+					14.49
 				]
 			},
 			"laeden/kleidung_billig": {
@@ -3889,6 +3944,15 @@
 					12.5
 				]
 			},
+			"laeden/metzgerei": {
+				"height": 10.25,
+				"rect": [
+					-8.0,
+					-6.87,
+					16.0,
+					14.49
+				]
+			},
 			"laeden/moebelhaus": {
 				"height": 7.25,
 				"rect": [
@@ -3898,6 +3962,24 @@
 					15.63
 				]
 			},
+			"laeden/obstladen": {
+				"height": 13.5,
+				"rect": [
+					-7.5,
+					-6.87,
+					15.0,
+					14.49
+				]
+			},
+			"laeden/sportladen": {
+				"height": 10.25,
+				"rect": [
+					-8.5,
+					-6.87,
+					17.0,
+					14.49
+				]
+			},
 			"laeden/tattoo_studio": {
 				"height": 6.0,
 				"rect": [
@@ -3905,6 +3987,24 @@
 					-4.5,
 					10.0,
 					9.5
+				]
+			},
+			"laeden/tierbedarf": {
+				"height": 10.25,
+				"rect": [
+					-8.5,
+					-6.87,
+					17.0,
+					14.49
+				]
+			},
+			"laeden/weinhandlung": {
+				"height": 11.25,
+				"rect": [
+					-7.5,
+					-6.87,
+					15.0,
+					14.49
 				]
 			},
 			"little_italy/gelateria": {

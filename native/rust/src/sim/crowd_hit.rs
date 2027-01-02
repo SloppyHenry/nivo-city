@@ -12,6 +12,7 @@ use super::crowd::Crowd;
 use super::crowd_dodge::{self, pick, target, way};
 use super::crowd_social;
 use super::crowd_visits;
+use super::crowd_water::{self, Wet};
 use super::walls::Walls;
 
 /// Half width and half length of the car plus the room a person takes (m).
@@ -98,6 +99,8 @@ pub enum Phase {
     Rise(f32),
     /// Walking back to where their way goes on.
     Back,
+    /// Fallen into the water, until they are ashore again ([`super::crowd_water`]).
+    Water,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -137,6 +140,8 @@ pub struct Hit {
     pub tilt: f32,
     /// Facing while the hit lasts (rad).
     pub yaw: f32,
+    /// In the water and on the way back from it.
+    pub wet: Wet,
 }
 
 impl Hit {
@@ -145,13 +150,15 @@ impl Hit {
         !matches!(self.phase, Phase::Free | Phase::Alert(_))
     }
 
-    /// Code for the display: 0 nothing, 1 jumping aside, 2 knocked out, 3 up again.
+    /// Code for the display: 0 nothing, 1 jumping aside, 2 knocked out, 3 up again,
+    /// 4 in the water.
     pub fn code(&self) -> u8 {
         match self.phase {
             Phase::Free | Phase::Alert(_) => 0,
             Phase::Dodge(_) => 1,
             Phase::Out(_) => 2,
             Phase::Rise(_) | Phase::Back => 3,
+            Phase::Water => 4,
         }
     }
 
@@ -352,7 +359,7 @@ impl Hit {
     /// One step of a running hit; `home` is where the person's way goes on.
     fn advance(&mut self, dt: f32, home: [f32; 2], walls: &Walls) {
         match self.phase {
-            Phase::Free | Phase::Alert(_) => {}
+            Phase::Free | Phase::Alert(_) | Phase::Water => {}
             Phase::Dodge(t) => {
                 let t = t + dt;
                 let way = super::crowd_dodge::way(self.style);
@@ -429,6 +436,58 @@ impl Hit {
         }
     }
 
+    /// Held by a railing at `at`: no further, only down.
+    pub(super) fn stop_at(&mut self, at: [f32; 2]) {
+        (self.at, self.to) = (at, at);
+        self.vel = [0.0; 2];
+        self.vy = self.vy.min(0.0);
+    }
+
+    /// Falls into the water with the speed of the throw or jump; returns the speed upwards.
+    pub(super) fn fall_in(&mut self) -> f32 {
+        let mut vy = 0.0;
+        match self.phase {
+            Phase::Out(_) => vy = self.vy,
+            Phase::Dodge(_) => {
+                let time = super::crowd_dodge::way(self.style).time * self.tempo;
+                let d = [self.to[0] - self.from[0], self.to[1] - self.from[1]];
+                self.vel = [d[0] / time * 0.5, d[1] / time * 0.5];
+            }
+            _ => self.vel = [BACK_SPEED * self.yaw.sin(), BACK_SPEED * self.yaw.cos()],
+        }
+        self.phase = Phase::Water;
+        (self.lean, self.vy, self.spin) = (None, 0.0, 0.0);
+        vy
+    }
+
+    /// Where the throw takes the body in `dt`; `slow` keeps a share of that speed.
+    pub(super) fn ahead(&self, dt: f32) -> [f32; 2] {
+        [self.at[0] + self.vel[0] * dt, self.at[1] + self.vel[1] * dt]
+    }
+
+    pub(super) fn slow(&mut self, keep: f32) {
+        self.vel = [self.vel[0] * keep, self.vel[1] * keep];
+    }
+
+    pub(super) fn turn_toward(&mut self, yaw: f32, step: f32) {
+        self.yaw = turn_to(self.yaw, yaw, step);
+    }
+
+    /// Start of the climb out of the water: where and how high.
+    pub(super) fn set_from(&mut self, at: [f32; 2], y: f32) {
+        (self.from, self.to) = (at, [y, 0.0]);
+    }
+
+    pub(super) fn start(&self) -> ([f32; 2], f32) {
+        (self.from, self.to[0])
+    }
+
+    /// On land again: back to the own way, unsteady at first.
+    pub(super) fn go_back(&mut self) {
+        self.phase = Phase::Back;
+        (self.back, self.dazed, self.tilt) = (0.0, false, 0.0);
+    }
+
     /// Walking speed back to the way: slow and unsteady at first after a knock-out.
     fn back_speed(&self) -> f32 {
         let long = if self.dazed { DAZED_LONG } else { DAZED_TIME };
@@ -471,7 +530,7 @@ pub(super) fn chance(id: i64, salt: u64) -> f32 {
 /// `ai`: an AI car, which never knocks anyone out (it shoves them aside) and is only a
 /// threat if it cannot stop in time.
 fn meet(h: &mut Hit, id: i64, p: [f32; 2], car: &Car, dt: f32, walls: &Walls, ai: bool) -> bool {
-    if matches!(h.phase, Phase::Out(_) | Phase::Rise(_)) {
+    if matches!(h.phase, Phase::Out(_) | Phase::Rise(_) | Phase::Water) {
         return false;
     }
     let rel = [p[0] - car.at[0], p[1] - car.at[1]];
@@ -570,7 +629,15 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
         if !was {
             h.yaw = w.yaw;
         }
-        h.advance(dt, home, &c.walls);
+        if h.phase == Phase::Water {
+            crowd_water::step(c, i, &mut h, dt);
+        } else {
+            h.advance(dt, home, &c.walls);
+            if was {
+                crowd_water::enter(c, i, &mut h, p);
+                crowd_water::walk_ashore(c, i, &mut h, dt);
+            }
+        }
         let begun = h.dodges;
         let inside = crowd_visits::pose(c, i).0 == super::crowd_places::Pose::Inside;
         let id = c.walkers[i].id;
@@ -598,10 +665,10 @@ pub fn step(c: &mut Crowd, delta: f64, run: &[bool]) {
         let w = &mut c.walkers[i];
         w.hit = h;
         if h.holds() {
-            w.moved = if h.phase == Phase::Back {
-                h.back_speed() * dt
-            } else {
-                0.0
+            w.moved = match h.phase {
+                Phase::Back => h.back_speed() * dt,
+                Phase::Water if h.wet.moves => (h.at[0] - p[0]).hypot(h.at[1] - p[1]),
+                _ => 0.0,
             };
             w.updated = true;
         }

@@ -63,6 +63,7 @@ pub mod crowd_trip;
 pub mod crowd_venue;
 pub mod crowd_visits;
 pub mod crowd_walker;
+pub mod crowd_water;
 pub mod crowd_way;
 pub mod crowd_weather;
 pub mod driver;

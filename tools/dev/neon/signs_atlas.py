@@ -1,7 +1,7 @@
 """Packs the neon sign pictures into one atlas and writes the motif list for CityNeon.
 
 Usage: uv run --with pillow python tools/dev/neon/signs_atlas.py <folder with liste.json>
-       ... signs_atlas.py --add <folder>   keeps the atlas and puts the pictures of shops below it
+       ... signs_atlas.py --add <folder>   keeps the atlas and puts the pictures of shops into free places
 """
 
 import json
@@ -78,14 +78,12 @@ def pack(folder: Path) -> None:
 
 
 def add(folder: Path) -> None:
-    """Puts the pictures of `folder` below those in the atlas; what is there keeps its place."""
+    """Puts the pictures of `folder` into free places; what is in the atlas keeps its own."""
     motifs = json.loads(LIST.read_text(encoding="utf-8"))
     known = {m["name"] for m in motifs}
     old = Image.open(ATLAS).convert("RGBA")
     atlas = Image.new("RGBA", (SIZE, TALL), (0, 0, 0, 0))
     atlas.paste(old, (0, 0))
-    y = max(m["rect"][1] + m["rect"][3] for m in motifs) + GAP
-    x = row = 0
     entries = json.loads((folder / "liste.json").read_text(encoding="utf-8"))
     pictures = [
         (Path(e["datei"]).stem, KINDS[e["art"]], Image.open(folder / e["datei"]).convert("RGBA"))
@@ -96,18 +94,32 @@ def add(folder: Path) -> None:
     for name, kind, picture in pictures:
         if name in known:
             sys.exit(f"{name} is in the atlas already")
-        if x + picture.width > SIZE:
-            x, y, row = 0, y + row + GAP, 0
-        if y + picture.height > TALL:
+        place = free([m["rect"] for m in motifs], picture.width, picture.height)
+        if place is None:
             sys.exit(f"atlas full at {name}")
+        x, y = place
         atlas.paste(picture, (x, y))
         rect = [x, y, picture.width, picture.height]
         glow = level(picture)
         motifs.append({"name": name, "kind": kind, "rect": rect, "level": glow})
-        x += picture.width + GAP
-        row = max(row, picture.height)
     save(atlas, motifs)
-    print(f"{len(motifs)} signs, {y + row} of {TALL} rows used")
+    rows = max(m["rect"][1] + m["rect"][3] for m in motifs)
+    print(f"{len(motifs)} signs, {rows} of {TALL} rows used")
+
+
+def free(taken: list, wide: int, high: int) -> tuple[int, int] | None:
+    """Topmost, then leftmost place for a picture that keeps GAP to all `taken` ones."""
+    for y in sorted({0} | {r[1] + r[3] + GAP for r in taken}):
+        for x in sorted({0} | {r[0] + r[2] + GAP for r in taken}):
+            if x + wide <= SIZE and y + high <= TALL and not any(
+                x < r[0] + r[2] + GAP
+                and r[0] < x + wide + GAP
+                and y < r[1] + r[3] + GAP
+                and r[1] < y + high + GAP
+                for r in taken
+            ):
+                return x, y
+    return None
 
 
 def blank() -> Image.Image:

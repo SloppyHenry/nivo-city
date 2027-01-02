@@ -189,6 +189,19 @@ pub fn pet(level: f32, bed: f32, size: f32, swimmer: bool) -> (f32, i32) {
     ((level - size * 0.7).max(bed), SWIM)
 }
 
+/// One step of an animal of body height `size` falling into and coming up in the water, feet at
+/// `y` rising with `vy`: (y, vy). Used while its owner is in the water.
+pub fn pet_step(y: f32, vy: f32, level: f32, bed: f32, size: f32, dt: f32) -> (f32, f32) {
+    let (rest, _) = pet(level, bed, size, true);
+    if y > rest + 0.02 && vy <= 0.0 && y > level {
+        let v = vy - 9.81 * dt;
+        return (y + v * dt, v);
+    }
+    // In the water the fall is braked and the animal bobs up to its height.
+    let v = (vy + (rest - y) * 14.0 * dt) * (-4.5 * dt).exp();
+    ((y + v * dt).max(bed), v)
+}
+
 /// Static interface for GDScript (`ClassDB.class_call_static`).
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -234,6 +247,13 @@ impl SwimNative {
     fn pet(level: f32, bed: f32, size: f32, swimmer: bool) -> Vector2 {
         let (y, p) = pet(level, bed, size, swimmer);
         Vector2::new(y, p as f32)
+    }
+
+    /// [feet height, speed upwards] after one step of a pet (see [`pet_step`]).
+    #[func]
+    fn pet_step(y: f32, vy: f32, level: f32, bed: f32, size: f32, dt: f32) -> Vector2 {
+        let (y, v) = pet_step(y, vy, level, bed, size, dt);
+        Vector2::new(y, v)
     }
 
     #[func]

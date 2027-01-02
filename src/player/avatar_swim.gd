@@ -18,8 +18,6 @@ const STEP_UP := 0.55
 const AHEAD := 0.6
 ## ... and for the edge of an indoor basin, whose wall stops the figure half a body before it.
 const RIM_AHEAD := 0.45
-## Pulling up takes this long (s), first up, then a step onto the edge.
-const CLIMB_TIME := 0.9
 ## Pressing against an edge this long pulls up without the jump key (s).
 const PUSH_TO_CLIMB := 0.35
 ## Pressing on without getting anywhere this long offers the help (s); holding jump this long
@@ -41,6 +39,8 @@ var help_offered := false
 var fall := FigureFall.new()
 ## Below the ground there is no water.
 var off := false
+## Hangs at a ladder ([WorksLadder]): the water does nothing to the figure.
+var held := false
 ## The figure holds an underwater scooter ([DiveGear]).
 var scooter := false
 ## Dry ground for the help: `func(x, z, near) -> float` (the figure's own ground).
@@ -49,9 +49,7 @@ var ground: Callable = Callable()
 ## only while the figure is in a house ([InteriorGame]).
 var rim: Callable = Callable()
 
-var _climb_t := -1.0
-var _climb_from := Vector3.ZERO
-var _climb_to := Vector3.ZERO
+var _climb := SwimClimb.new()
 var _push := 0.0
 var _stuck := 0.0
 var _hold := 0.0
@@ -99,7 +97,7 @@ func is_swimming() -> bool:
 
 
 func is_climbing() -> bool:
-	return _climb_t >= 0.0
+	return _climb.active()
 
 
 ## Comes into the water at [param at] with the feet at height [param y] (out of a sinking car, off
@@ -120,6 +118,12 @@ func arrive(at: Vector3, y: float) -> float:
 		return maxf(y, s.bed)
 	_set_posture(Posture.SWIM)
 	return float_y
+
+
+## Out of the water onto a ladder.
+func let_go() -> void:
+	fall.stop()
+	_set_posture(Posture.DRY)
 
 
 func _starts_fall(from: Vector3, to: Vector3, delta: float) -> bool:
@@ -171,8 +175,8 @@ func can_jump() -> bool:
 ## Where the figure ends up after walking from [param from] to [param to] (`to.y` = ground
 ## there): walls in the water, pulling up, floating and diving, drift.
 func resolve(from: Vector3, to: Vector3, dir: Vector2, keys: Dictionary, delta: float) -> Vector3:
-	if off or is_climbing():
-		return to if off else _climbing(delta)
+	if off or held or is_climbing():
+		return to if off or held else _climbing(delta)
 	if fall.active or _starts_fall(from, to, delta):
 		return _falling(Vector3(from.x, from.y + fall.lift(), from.z), to, keys, delta)
 	var s := WaterQuery.at(to)
@@ -248,26 +252,19 @@ func _against_edge(
 		return
 	_push += delta
 	if climbable and (bool(keys.get("jump", false)) or _push >= PUSH_TO_CLIMB):
-		_climb_from = from
 		var step := Vector2(to.x - from.x, to.z - from.z).normalized() * AHEAD
-		_climb_to = Vector3(to.x + step.x, to.y, to.z + step.y)
+		var onto := Vector3(to.x + step.x, to.y, to.z + step.y)
 		if ground.is_valid():
-			_climb_to.y = float(ground.call(_climb_to.x, _climb_to.z, to.y))
-		_climb_t = 0.0
+			onto.y = float(ground.call(onto.x, onto.z, to.y))
+		_climb.start(from, onto)
 		_push = 0.0
 
 
 func _climbing(delta: float) -> Vector3:
-	_climb_t += delta / CLIMB_TIME
-	var t := minf(_climb_t, 1.0)
-	var up := Vector3(_climb_from.x, _climb_to.y, _climb_from.z)
-	var p := _climb_from.lerp(up, minf(t / 0.6, 1.0))
-	if t > 0.6:
-		p = up.lerp(_climb_to, (t - 0.6) / 0.4)
-	if _climb_t >= 1.0:
-		_climb_t = -1.0
+	var p := _climb.step(delta)
+	if not _climb.active():
 		_set_posture(Posture.DRY)
-		water = WaterQuery.at(_climb_to)
+		water = WaterQuery.at(_climb.to)
 	return p
 
 

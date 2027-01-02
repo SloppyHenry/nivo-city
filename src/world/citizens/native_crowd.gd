@@ -104,8 +104,24 @@ static func step(s: CitizenSpawner, levels: Array[int], delta: float) -> void:
 	if s.lights_controller != null:
 		times = s.lights_controller.cycle_times()
 	_send_bumpers(s, delta)
+	_send_water(s)
 	s.crowd.call(&"step", delta, times, lv)
 	apply(s, delta, false, levels)
+
+
+## The water people fall into, whenever the lookup is a new one, and the stairs out of it.
+static func _send_water(s: CitizenSpawner) -> void:
+	if not s.crowd.has_method(&"set_water"):
+		return
+	var water := WaterQuery.native()
+	var id := 0 if water == null else water.get_instance_id()
+	if int(s.get_meta(&"water_id", -1)) != id:
+		s.set_meta(&"water_id", id)
+		s.crowd.call(&"set_water", water)
+	var ways := WaterQuery.ways_out()
+	if s.get_meta(&"water_ways", PackedVector3Array()) != ways:
+		s.set_meta(&"water_ways", ways)
+		s.crowd.call(&"set_exits", ways)
 
 
 ## The player on foot ([member CitizenSpawner.bumper]) with the velocity since the last step.

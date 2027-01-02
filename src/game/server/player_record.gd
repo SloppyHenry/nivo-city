@@ -78,6 +78,8 @@ var drive_y := NAN
 var car_y := NAN
 ## Drives a borrowed car, not the own one ([OwnCarDesk]); not saved.
 var borrowed_car: bool = false
+## The place of the own car was looked at since the record was loaded ([OwnCarDesk]); not saved.
+var car_checked: bool = false
 ## So many reports on foot may still follow after getting in ([OwnCarDesk]); not saved.
 var boarding: int = 0
 ## The car taken over from the traffic {typ, farbe} while driving it, and the last one left
@@ -183,5 +185,6 @@ func restore(sections: Dictionary) -> void:
 	musik = sections["musik"] if sections.has("musik") else MusicRules.sanitize({})
 	tiere = sections.get("tiere", {})
 	beziehungen = sections.get("beziehungen", {})
+	car_checked = false
 	has_position = false
 	has_spot = false
