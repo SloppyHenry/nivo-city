@@ -25,7 +25,7 @@ const PLACE: Array[Array] = [
 	["berg_weg", Vector3(200, 2.6, 1211), Vector3(150, 3, 1100)],
 	["berg_wald", Vector3(150, 2.2, 1221), Vector3(190, 1, 1210)],
 	["berg_einstieg", Vector3(67, 2.4, 1285.5), Vector3(79, 1, 1272), Vector2(74, 1277)],
-	["berg_pavillon", Vector3(155, 2.4, 1212), Vector3(145, 1.4, 1204), Vector2(149, 1207)],
+	["berg_pavillon", Vector3(159, 2.4, 1212), Vector3(149, 1.4, 1204), Vector2(153, 1207)],
 	["berg_aussicht", Vector3(271, 2.4, 1237.5), Vector3(266, 2, 1205), Vector2(269.5, 1231)],
 	["berg_lichtung", Vector3(124, 2.4, 1308), Vector3(124, 0.8, 1322), Vector2(125.5, 1315)],
 	["berg_nordpfad", Vector3(211, 2.2, 1163), Vector3(190, 2.5, 1177)],
