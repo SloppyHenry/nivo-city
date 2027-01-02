@@ -31,6 +31,8 @@ use crate::interior::wohnung::{self, Adresse, Stil};
 
 /// A house of the same model this close to the old place is the same house, only moved (m).
 const NAH: f64 = 25.0;
+/// Middle and origin of one house are at most this far apart (m).
+const GLEICH: f64 = 7.0;
 /// So far (m) a vanished house looks for one of its model: within the quarter a home keeps its
 /// floor, its door and all its furniture in another house of the same kind.
 const VIERTEL: f64 = 250.0;
@@ -276,6 +278,24 @@ fn naechstes<'a>(alt: &str, haeuser: impl Iterator<Item = &'a Haus>) -> Option<&
         })
         .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)))
         .map(|p| p.1)
+}
+
+/// Whether the ids `a` and `b` name one house. The server names a home by the middle of its
+/// footprint, the game by the origin of the model.
+pub fn gleiches_haus(a: &str, b: &str) -> bool {
+    let teile = |id: &str| {
+        let (modell, ort) = id.split_once('@')?;
+        let (x, z) = ort.split_once(',')?;
+        Some((
+            modell.to_string(),
+            x.parse::<f64>().ok()?,
+            z.parse::<f64>().ok()?,
+        ))
+    };
+    match (teile(a), teile(b)) {
+        (Some(a), Some(b)) => a.0 == b.0 && (a.1 - b.1).hypot(a.2 - b.2) < GLEICH,
+        _ => false,
+    }
 }
 
 /// Whether `a` names a unit of a building with these door counts.

@@ -30,7 +30,7 @@ signal home_received(owner_id: String, state: Dictionary)
 ## Answers for one player: taxi price/ride, car located, visit news, bought-flat states, a resident.
 signal taxi_answered(msg: Dictionary)
 ## Who owns which apartment of a house (`haus_stand`).
-signal house_received(house_id: String, flats: Dictionary)
+signal house_received(house_id: String, flats: Dictionary, locks: Dictionary)
 ## Where another player's own car stands {x, z, yaw}; {} while it is driven.
 signal parked_received(player_id: String, spot: Dictionary)
 
@@ -251,7 +251,7 @@ func _on_message(msg: Dictionary) -> void:
 		var type when type in StageMessage.ANSWERS:
 			_take_answer(msg)
 		HomeMessage.HAUS_STAND:
-			house_received.emit(str(msg["haus"]), msg["wohnungen"])
+			house_received.emit(str(msg["haus"]), msg["wohnungen"], msg.get("schloss", {}))
 		HomeMessage.WOHNUNG_STAND:
 			if str(msg["spieler_id"]) == state.player_id:
 				state.storage = msg.get("lager", state.storage)

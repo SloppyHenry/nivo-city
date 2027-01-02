@@ -220,6 +220,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 		out["wohnungen"] = d["wohnungen"]
 	if d.get("parkanlagen") is Dictionary:
 		out["parkanlagen"] = d["parkanlagen"]
+	if d.get(DoorDesk.SECTION) is Dictionary:
+		out[DoorDesk.SECTION] = d[DoorDesk.SECTION]
 	return out
 
 

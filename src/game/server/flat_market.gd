@@ -22,21 +22,35 @@ const AREAS := {
 	"wahrzeichen": "Innenstadt",
 }
 
+static var _counts: Dictionary = {}
+
 ## {haus, modell, lage, x, z, zaehlung: PackedInt32Array}.
 var houses: Array[Dictionary] = []
 var _offers: Dictionary = {}
 
 
+## Doors per floor of every model; read once.
+static func _units() -> Dictionary:
+	if _counts.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(UNITS))
+		_counts = data if data is Dictionary else {}
+	return _counts
+
+
+## Apartment doors per floor of [param model_key], a whole house as minus its storeys; [] for
+## models without.
+static func doors_of(model_key: String) -> PackedInt32Array:
+	return PackedInt32Array(_units().get(model_key, []))
+
+
 static func of(placements: Array[GlbPlacement]) -> FlatMarket:
 	var market := FlatMarket.new()
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(UNITS))
-	if not data is Dictionary:
-		return market
+	var data := _units()
 	for p: GlbPlacement in placements:
 		var key := "%s/%s" % [p.group, p.model]
-		if not (data as Dictionary).has(key) or not FlatDoors.has_flats(key):
+		if not data.has(key) or not FlatDoors.has_flats(key):
 			continue
-		var counts := PackedInt32Array((data as Dictionary)[key])
+		var counts := doors_of(key)
 		(
 			market
 			. houses

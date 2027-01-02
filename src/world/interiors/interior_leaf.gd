@@ -53,6 +53,26 @@ func lock(label: String, inward: Vector3, color: Color) -> void:
 	_block()
 
 
+## Middle of the closed leaf at the floor (world).
+func middle() -> Vector3:
+	return to_global(_middle)
+
+
+## Whether the closed leaf runs along x.
+func is_along_x() -> bool:
+	return absf(_middle.x) > absf(_middle.z)
+
+
+## Holds the door shut for whoever is not behind it in direction [param inward] (room local);
+## zero lets go again.
+func hold(inward: Vector3) -> void:
+	_inward = inward
+	if inward != Vector3.ZERO and _shape == null:
+		_block()
+	if inward == Vector3.ZERO and _shape != null:
+		_shape.disabled = true
+
+
 ## Makes the shut leaf solid.
 func _block() -> void:
 	var box := (_hinge.get_child(0) as MeshInstance3D).mesh.get_aabb()
@@ -68,7 +88,7 @@ func _block() -> void:
 
 ## Text on the plate field of the leaf: hallway side ([param side] 1) or the back (-1).
 func _add_plate(text: String, color: Color, side: float) -> Label3D:
-	var along_x := absf(_middle.x) > absf(_middle.z)
+	var along_x := is_along_x()
 	var face := Vector3(0, 0, _field.z) if along_x else Vector3(_field.x, 0, 0)
 	var out := face.normalized() * side
 	var label := DoorModels.plate(text, color, out)
@@ -90,7 +110,10 @@ func _process(_delta: float) -> void:
 	var f := RevolvingDoors.focus
 	if _inward != Vector3.ZERO:
 		# Whoever stands inside anyway must be able to walk out.
-		_shape.disabled = is_open or (f.is_finite() and (to_local(f) - _middle).dot(_inward) > 0.0)
+		var behind := f.is_finite() and (to_local(f) - _middle).dot(_inward) > 0.0
+		_shape.disabled = is_open or behind
+		if _plate == null and is_open != (behind and _reaches(f)):
+			swing(not is_open)
 		return
 	var near := _reaches(f)
 	for other: Vector3 in RevolvingDoors.others:
