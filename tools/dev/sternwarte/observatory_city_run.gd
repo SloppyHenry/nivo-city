@@ -7,6 +7,8 @@ extends "res://tools/dev/sternwarte/observatory_probe_lauf.gd"
 const FOOT := Vector2(64, 1286)
 const DOOR := Vector2(214, 1292)
 const PATH_NAME := "Sternwartenweg"
+## The small paths: to the clearing in the south west and up the north side.
+const SMALL_PATHS: Array[String] = ["Lichtungspfad", "Nordpfad"]
 ## The drive: how close to the door, at which speed (m/s) and for how long at most (s).
 const STOP_M := 24.0
 const CAR_SPEED := 7.0
@@ -21,6 +23,12 @@ const PLACE: Array[Array] = [
 	["berg_osten", Vector3(440, 70, 1190), Vector3(214, -10, 1275)],
 	["berg_weg", Vector3(200, 2.6, 1211), Vector3(150, 3, 1100)],
 	["berg_wald", Vector3(150, 2.2, 1221), Vector3(190, 1, 1210)],
+	["berg_einstieg", Vector3(66, 2.2, 1284), Vector3(80, 1, 1271)],
+	["berg_pavillon", Vector3(158, 2.4, 1212), Vector3(146, 1, 1203)],
+	["berg_aussicht", Vector3(271, 2.4, 1239), Vector3(262, 2, 1200)],
+	["berg_lichtung", Vector3(124, 2.3, 1308), Vector3(124, 0.6, 1322)],
+	["berg_nordpfad", Vector3(188, 2.2, 1165), Vector3(206, 2, 1180)],
+	["berg_waldrand", Vector3(100, 2.0, 1262), Vector3(113, 3, 1241)],
 	["berg_vorplatz", Vector3(222, 2.4, 1304), Vector3(214, 5, 1280)],
 	["berg_terrasse", Vector3(228, 7.0, 1289), Vector3(150, 0, 600)],
 ]
@@ -51,8 +59,24 @@ func _weg() -> void:
 	)
 	_check(absf(_here(_xf).y) < 0.3, "vor der Tür auf Hausebene: %s" % _here(_xf))
 	_ground()
+	for small: String in SMALL_PATHS:
+		await _small_path(small)
 	await super._weg()
 	await _car()
+
+
+## On foot along the small path [param title], from its beginning to its end.
+func _small_path(title: String) -> void:
+	var path := _points(title)
+	_put_down(path[0])
+	await _wait(1.0)
+	for p: Vector2 in path:
+		for i: int in 2:
+			await _walk_to(Vector3(p.x, 0.0, p.y))
+			await _wait(0.4)
+		var at := _modes.avatar.position
+		_check(Vector2(at.x, at.z).distance_to(p) < 0.45, "%s %s, jetzt %s" % [title, p, at])
+	_check(path.size() > 4, "%s mit %d Wegpunkten gegangen" % [title, path.size()])
 
 
 ## By car up the path to [constant STOP_M] before the door, steered like a player would.
@@ -102,13 +126,20 @@ static func _heading(from: Vector2, to: Vector2) -> float:
 ## Every other point of the path on the map from the junction to the door.
 static func _path() -> Array[Vector2]:
 	var out: Array[Vector2] = [FOOT]
+	out.append_array(_points(PATH_NAME))
+	out.append(DOOR)
+	return out
+
+
+## Every other point of the path [param title] on the map.
+static func _points(title: String) -> Array[Vector2]:
+	var out: Array[Vector2] = []
 	var file := FileAccess.get_file_as_string(MapSource.NEONTAL_DIR.path_join("karte.json"))
 	for s: Dictionary in (JSON.parse_string(file) as Dictionary)["segmente"]:
-		if s["name"] == PATH_NAME:
+		if s["name"] == title:
 			var points: Array = s["points"]
 			for i: int in range(1, points.size(), 2):
 				out.append(Vector2(points[i][0], points[i][1]))
-	out.append(DOOR)
 	return out
 
 
