@@ -24,6 +24,9 @@ static func record(key: String) -> Dictionary:
 		has_lettering(key)
 	)
 	out.merge(places(key))
+	var rooms := HouseGroundRooms.record(key, gltf_nodes(key))
+	if not rooms.is_empty():
+		out[HouseGroundRooms.META] = rooms
 	var parts := BuildingOutline.cut(key)
 	if not parts.is_empty():
 		out[BuildingMeta.PARTS] = BuildingOutline.encode(parts)

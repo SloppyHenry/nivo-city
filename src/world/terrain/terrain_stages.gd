@@ -17,8 +17,10 @@ const LIMITS: Array[Vector4] = [
 ]
 
 
-## Mesh of the grid [param arrays]; with an opening for stairs in it the grid stays as it is.
-static func mesh(arrays: Array) -> ArrayMesh:
+## Mesh of the grid [param arrays] without the [param rooms] ([method HouseGroundRooms.in_box])
+## it reaches into; with an opening for stairs in it the grid stays as it is. Far stages keep the
+## ground of the rooms: from there the house hides it.
+static func mesh(arrays: Array, rooms: Array = []) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	var whole: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var cut := GroundOpenings.cut(arrays)
@@ -26,7 +28,7 @@ static func mesh(arrays: Array) -> ArrayMesh:
 	if (cut[Mesh.ARRAY_INDEX] as PackedInt32Array).size() == whole.size():
 		stages = _stages(arrays)
 	if stages.is_empty():
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cut)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, HouseGroundRooms.cut(cut, rooms))
 		return out
 	arrays[Mesh.ARRAY_INDEX] = stages[0]
 	var far := {}
@@ -36,7 +38,8 @@ static func mesh(arrays: Array) -> ArrayMesh:
 		if index.size() < last * 0.8:
 			far[LIMITS[i].x] = index
 			last = index.size()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], far)
+	var open := HouseGroundRooms.cut(arrays, rooms)
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, open, [], far)
 	return out
 
 

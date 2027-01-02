@@ -62,6 +62,17 @@ fn every_model_stands_in_exactly_one_list() {
 }
 
 #[test]
+fn every_kind_of_shop_has_a_business_of_its_own() {
+    for a in crate::leben::geschaeft::ARTEN
+        .iter()
+        .filter(|a| a.id != "automat")
+    {
+        let hat = geschaefte().values().any(|g| g.waren == a.id);
+        assert!(hat, "{}: its goods would stand under another sign", a.id);
+    }
+}
+
+#[test]
 fn every_shop_is_complete() {
     let schilder = lesen(&projekt("resources/config/city_neon_signs.json"));
     let motiv = |name: &str, kind: &str| {

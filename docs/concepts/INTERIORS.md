@@ -115,6 +115,10 @@ room can still be walked to, and every place taken, is checked by
 `tools/dev/innenraum/moebel_wege.gd` (headless, all pubs and clubs, `haeuser` for all open houses
 that are sold whole, or the given houses).
 
+On a slope a house stands on the lowest point of its ground. `HouseGroundRooms` takes the drawn
+terrain out of the rooms on the ground floor (`zimmer` in `building_meta.json`, from `raeume` of the
+model) wherever it lies above their floor; the heights of the terrain stay as they are.
+
 ## 6. Light inside (always night)
 
 - The `OmniLight3D` from the GLB, but only those of the current floor (by height); shadows off, at
