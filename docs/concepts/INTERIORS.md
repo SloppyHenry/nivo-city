@@ -112,7 +112,8 @@ build per floor.
 
 Furniture from the list of a house (`HouseFurniture`) blocks with its own boxes. Whether every
 room can still be walked to, and every place taken, is checked by
-`tools/dev/innenraum/moebel_wege.gd` (headless, all pubs and clubs or the given houses).
+`tools/dev/innenraum/moebel_wege.gd` (headless, all pubs and clubs, `haeuser` for all open houses
+that are sold whole, or the given houses).
 
 ## 6. Light inside (always night)
 

@@ -3,12 +3,15 @@ extends SceneTree
 ## furniture, and which places for players ([NightVenues]) are out of reach.
 ##   godot --headless --path . --script tools/dev/start.gd -- \
 ##     res://tools/dev/innenraum/moebel_wege.gd [key,key…]
-## Without keys: all night life houses; `leer` as a word of its own: without the furniture.
+## Without keys: all night life houses; `haeuser`: all houses sold whole whose rooms are open;
+## `leer` as a word of its own: without the furniture.
 ## End: "MOEBEL WEGE ERGEBNIS ok|<n> Fehler".
 
 const HOUSE := preload("res://tools/dev/innenraum/bewegung_haus.gd")
 ## A cell this close to the height of a room's floor belongs to it (m).
 const LEVEL := 0.7
+## A bay or niche narrower than this is part of its room, nobody has to stand in it (m).
+const NICHE := 1.0
 ## Give up after so many cells.
 const CELLS := 250000
 
@@ -27,6 +30,8 @@ func _run() -> void:
 	var bare := args.has("leer")
 	args.erase("leer")
 	var keys := Array(NightlifeModels.all() if args.is_empty() else str(args[0]).split(","))
+	if args.has("haeuser"):
+		keys = HouseDoors.open_models()
 	for key: String in keys:
 		var house := HOUSE.new()
 		house.bare = bare
@@ -53,6 +58,8 @@ func _rooms(h: HOUSE) -> void:
 		var x: Array = r["x"]
 		var y: Array = r["y"]
 		var area := Rect2(x[0], -float(y[1]), x[1] - x[0], y[1] - y[0])
+		if bool(r.get("nische", false)) and minf(area.size.x, area.size.y) < NICHE:
+			continue
 		var level := float(r["boden_z"])
 		var inside := cells.filter(
 			func(p: Vector3) -> bool:
@@ -69,6 +76,8 @@ func _places(h: HOUSE) -> void:
 	var count := 0
 	var venues := NightVenues.new()
 	venues.add(h.key, Transform3D.IDENTITY)
+	if venues.list.is_empty():  # no seats and beds for players
+		return
 	var v := venues.list[0]
 	for i: int in v.stands.size():
 		var s: Dictionary = v.stands[i]
