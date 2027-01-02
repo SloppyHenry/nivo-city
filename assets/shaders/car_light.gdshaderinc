@@ -15,7 +15,7 @@ const int CL_CELL_TEXELS = 2;
 const int CL_CAR_TEXELS = 6;
 // Strength of the beams, tail lamps, indicators and blue light.
 const float CL_BEAM = 1.9;
-const float CL_TAIL = 0.8;
+const float CL_TAIL = 1.5;
 const float CL_BLINK = 0.7;
 const float CL_BLUE = 3.4;
 // Walls and cars face the lamps, the road only just: they need less.
