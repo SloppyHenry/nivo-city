@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --path . --resolution 1280x720 --script tools/dev/start.gd -- \
 ##     res://tools/dev/licht/auto_licht.gd
 ## With --ampel: cars waiting at a light ([code]auto_ampel.gd[/code]).
+## With --kosten: what light and relief of the carriageway cost ([code]auto_kosten.gd[/code]).
 ## Images: user://auto_licht/*.png.
 
 
@@ -17,8 +18,10 @@ func _run() -> void:
 	setup.call(&"isolate", "user://auto_licht/")
 	change_scene_to_file("res://src/world/world.tscn")
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
-	var waiting := OS.get_cmdline_user_args().has("--ampel")
-	var path := "res://tools/dev/licht/%s.gd" % ("auto_ampel" if waiting else "auto_licht_lauf")
+	var args := OS.get_cmdline_user_args()
+	var which := "auto_ampel" if args.has("--ampel") else "auto_licht_lauf"
+	which = "auto_kosten" if args.has("--kosten") else which
+	var path := "res://tools/dev/licht/%s.gd" % which
 	var lauf: Node = (load(path) as GDScript).new()
 	root.add_child(lauf)
 	await lauf.call(&"start")

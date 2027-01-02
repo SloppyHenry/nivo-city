@@ -195,6 +195,7 @@ static func wet_slabs() -> ShaderMaterial:
 	mat.set_shader_parameter("puddle_from", SLAB_PUDDLE_FROM)
 	mat.set_shader_parameter("slabs", 1.0)
 	PavingRelief.put_on(mat)
+	RoadRelief.follow_settings()
 	return mat
 
 
