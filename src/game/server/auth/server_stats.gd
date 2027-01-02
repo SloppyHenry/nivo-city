@@ -54,7 +54,7 @@ func sample(
 
 ## Percent of one core since the last call; −1 if unknown.
 func _cpu(seconds: float) -> float:
-	var text := FileAccess.get_file_as_string("/proc/self/stat")
+	var text := SystemFile.line("/proc/self/stat")
 	if text.is_empty():
 		return -1.0
 	var fields := text.substr(text.rfind(")") + 2).split(" ")

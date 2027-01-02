@@ -102,6 +102,4 @@ static func _pad_names() -> Array:
 
 
 static func _dmi(file: String) -> String:
-	if OS.get_name() != "Linux" or not FileAccess.file_exists(DMI_DIR + file):
-		return ""
-	return FileAccess.get_file_as_string(DMI_DIR + file)
+	return SystemFile.line(DMI_DIR + file) if OS.get_name() == "Linux" else ""
