@@ -2,7 +2,7 @@ class_name PavingRelief
 extends RefCounted
 ## Relief of the sidewalk slabs ([code]paving_relief.gdshaderinc[/code]): stones of different
 ## height with deep joints, for every light. From light quality "high" on the joints near the camera
-## are really deep (parallax), below only the slopes are left.
+## are really deep (parallax), at "medium" only the slopes are left, "low" goes without.
 
 const NATIVE := &"PavingNative"
 const PARAMETER := &"paving_relief"
@@ -48,7 +48,9 @@ static func show() -> void:
 static func relief_at(quality: SettingsOptions.Quality) -> Vector2:
 	if quality >= SettingsOptions.Quality.HIGH:
 		return wanted
-	return Vector2(0.0, wanted.y)
+	if quality == SettingsOptions.Quality.MEDIUM:
+		return Vector2(0.0, wanted.y)
+	return Vector2.ZERO
 
 
 static func _on_settings(section: StringName) -> void:

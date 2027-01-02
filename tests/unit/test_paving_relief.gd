@@ -18,4 +18,5 @@ func test_deep_joints_only_from_high_light_quality_on() -> void:
 	var flat := PavingRelief.relief_at(SettingsOptions.Quality.MEDIUM)
 	assert_eq(flat.x, 0.0)
 	assert_eq(flat.y, PavingRelief.RELIEF.y, "the slopes stay")
+	assert_eq(PavingRelief.relief_at(SettingsOptions.Quality.LOW), Vector2.ZERO, "off")
 	PavingRelief.use(before)
