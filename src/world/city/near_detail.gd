@@ -8,8 +8,9 @@ extends RefCounted
 ## A stack of houses switches as a whole. The distance counts from its closest house, so a stack
 ## whose houses are all further away costs nothing more.
 
-## Least distance (m) for a house in a picture of [constant LINES] lines.
-const HOUSE := 50.0
+## Least distance (m) for a house in a picture of [constant LINES] lines. Measured on the Mac: up to
+## 50 m ([constant MARGIN] included) 0.4 ms at most in the old town, up to 60 m 0.8 ms.
+const HOUSE := 45.0
 const LINES := 720.0
 ## Small things (building site, front yard) have small details: this many times their longest edge,
 ## but at least [constant SMALL] m.
