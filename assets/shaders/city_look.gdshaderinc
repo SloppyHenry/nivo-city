@@ -23,22 +23,36 @@ const float CK_DIM = 0.62;
 // Lamps of the street light the walls up to here (m).
 const vec2 CK_STREET = vec2(2.5, 8.0);
 
-// Light of a pane of `room` in the house at `seat` (x, z): never brighter than before.
-vec3 ck_window(vec3 light, vec3 room, vec2 seat) {
+// `light` in the color `tone`, never brighter than before.
+vec3 ck_tint(vec3 light, vec3 tone) {
+	float peak = max(light.r, max(light.g, light.b));
+	return tone * min(dot(light, CK_LUMA) / dot(tone, CK_LUMA), peak * 1.1);
+}
+
+// The main lamp color of the house at `seat` (x, z).
+vec3 ck_main(vec2 seat) {
 	float house = wl_hash(vec3(seat, 13.0));
+	return house < 0.4 ? CK_AMBER : (house < 0.78 ? CK_HONEY : CK_ORANGE);
+}
+
+// Light of a pane of `room` in the house at `seat`.
+vec3 ck_window(vec3 light, vec3 room, vec2 seat) {
 	float pick = wl_hash(room + 8.1);
-	vec3 tone = house < 0.4 ? CK_AMBER : (house < 0.78 ? CK_HONEY : CK_ORANGE);
+	vec3 tone = ck_main(seat);
 	tone = pick > 0.60 ? CK_AMBER : tone;
 	tone = pick > 0.74 ? CK_HONEY : tone;
 	tone = pick > 0.88 ? CK_ORANGE : tone;
 	tone = pick > 0.90 ? CK_GREEN : tone;
 	tone = pick > 0.935 ? CK_TEAL : tone;
 	tone = pick > 0.97 ? CK_ROSE : tone;
-	float peak = max(light.r, max(light.g, light.b));
-	float even = dot(light, CK_LUMA) / dot(tone, CK_LUMA);
 	float level = mix(CK_DIM, 1.0, wl_hash(room + 1.9));
 	level *= wl_hash(room + 5.3) < CK_DARK_SHARE ? CK_DARK : 1.0;
-	return mix(light, tone * min(even, peak * 1.1) * level, city_look);
+	return mix(light, ck_tint(light, tone) * level, city_look);
+}
+
+// A pane below the lowest storey with rooms (shops, halls): always lit, in the house's color.
+vec3 ck_below(vec3 light, vec2 seat) {
+	return mix(light, ck_tint(light, ck_main(seat)), city_look);
 }
 
 // A pane that belongs to no room: one color per storey.
