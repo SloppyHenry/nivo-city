@@ -73,6 +73,7 @@ func test_only_the_lowest_quality_goes_without() -> void:
 		assert_true(RoadRelief.wanted(quality as SettingsOptions.Quality))
 	assert_false(RoadRelief.wanted(SettingsOptions.Quality.LOW))
 	Settings.data.graphics.light_quality = before
+	Settings.changed.disconnect(CarLight._on_settings)  # else a later test turns it on again
 	CarLight.use(false, Engine.get_main_loop() as SceneTree)
 
 
