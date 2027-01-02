@@ -68,6 +68,27 @@ static func of(
 	return out
 
 
+## Solids of the world, set with [method drop_empty_berths].
+var solids: RefCounted = null
+
+
+## Takes the marks from berths where no boat can lie (the same test that places the boats).
+func drop_empty_berths(map: MapData, world_solids: RefCounted) -> void:
+	solids = world_solids
+	if map == null:
+		return
+	var usable := Array(BoatBerths.of(map, solids))
+	places = places.filter(
+		func(p: Dictionary) -> bool:
+			return (
+				p["kind"] != &"boot"
+				or usable.any(
+					func(v: Vector3) -> bool: return Vector2(v.x, v.y).distance_to(p["at"]) < 0.1
+				)
+			)
+	)
+
+
 ## Marks more places ({kind, name, at, art}); they show on every map.
 func add_places(list: Array[Dictionary]) -> void:
 	places.append_array(list)

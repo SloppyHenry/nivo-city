@@ -36,5 +36,6 @@ static func renewed(
 		trees = city.placements + city.kit
 	var out := CityMapData.of(plan, houses, trees, map)
 	if old != null:
+		out.drop_empty_berths(map, old.solids)
 		out.add_places(old.places.filter(func(p: Dictionary) -> bool: return p["kind"] in KEPT))
 	return out

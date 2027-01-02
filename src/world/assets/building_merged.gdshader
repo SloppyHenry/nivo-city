@@ -53,6 +53,7 @@ varying float v_energy;
 varying vec3 v_model;
 varying vec3 v_ray;
 varying flat vec2 v_shift;
+varying flat vec3 v_place;
 varying vec3 v_world;
 varying vec3 v_normal;
 varying vec3 v_side;
@@ -66,6 +67,7 @@ void vertex() {
 	v_model = VERTEX;
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_side = NORMAL;
+	v_place = MODEL_MATRIX[3].xyz;
 	v_lamps = INSTANCE_CUSTOM;
 	v_ray = (v_world - CAMERA_POSITION_WORLD) * mat3(MODEL_MATRIX);
 	// Big tiles start elsewhere on every house, in steps of a brick.
@@ -166,7 +168,16 @@ void fragment() {
 				COLOR.r);
 		ALBEDO = vec3(0.02);
 	} else if (window) {
-		EMISSION = window_life(EMISSION, wl_room(v_world), TIME);
+		if (UV.x < -0.5) {
+			// UV: room with its fraction and 2 * lowest storey + 1 (+ 1 in flats), both negative.
+			float rule = floor(0.5 - UV.y) - 1.0;
+			if (v_model.y > floor(rule * 0.5) * WL_STOREY) {
+				vec3 out_side = abs(v_side);
+				float face = out_side.x > out_side.z ? step(v_side.x, 0.0) : 2.0 + step(v_side.z, 0.0);
+				vec3 room = wl_room(floor(0.001 - UV.x), face, v_model.y, v_place);
+				EMISSION = window_life(EMISSION, room, mod(rule, 2.0) > 0.5, TIME);
+			}
+		}
 	}
 	if (v_energy < 0.1 && v_model.y < ENTRANCE_UP + ENTRANCE_REACH) {
 		for (int i = 0; i < 2; i++) {

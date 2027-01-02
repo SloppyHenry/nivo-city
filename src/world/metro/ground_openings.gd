@@ -13,6 +13,7 @@ const RAIL_HALF := 0.08
 ## Ground beside the railing and in front of the stairs that nothing is planned on (m).
 const BESIDE := 0.5
 const WAY := 3.0
+const SAMPLE := 1.0
 
 static var _holes := PackedVector2Array()
 static var _at: Array[Transform3D] = []
@@ -75,6 +76,20 @@ static func outlines() -> Array[PackedVector2Array]:
 			var p := xf * Vector3(c.x, 0.0, c.y)
 			one.append(Vector2(p.x, p.z))
 		out.append(one)
+	return out
+
+
+## Points all over [method outlines], no further apart than [constant SAMPLE], for rules that
+## only know points (parked cars, waiting taxis).
+static func sample_points() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for one: PackedVector2Array in outlines():
+		var across := ceili(one[0].distance_to(one[1]) / SAMPLE)
+		var along := ceili(one[0].distance_to(one[3]) / SAMPLE)
+		for i: int in across + 1:
+			for k: int in along + 1:
+				var t := float(k) / along
+				out.append(one[0].lerp(one[3], t).lerp(one[1].lerp(one[2], t), float(i) / across))
 	return out
 
 

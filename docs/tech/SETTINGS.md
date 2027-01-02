@@ -91,6 +91,9 @@ in the names of the pad in use). Concept: `docs/concepts/CONTROLLER.md`.
 | `prompts` | Tastensymbole | `AUTO`, `XBOX`, `PLAYSTATION`, `NINTENDO`, `DECK` | `AUTO` | Button names in all pad prompts (`PadGlyphs`); AUTO = from the pad in use, Deck on a Steam Deck |
 | `pad_hud` | Controller-HUD | `AUTO`, `ALWAYS`, `NEVER` (Automatisch, Immer, Nie) | `AUTO` (`ALWAYS` on first start on a Steam Deck) | Pad prompts and pad HUD (`PadDock`, window hints) follow the last used device, always or never |
 | `pad_buttons` | Belegung (Deck picture) | Dictionary physical button -> button whose job it does; regular buttons only swap among themselves, back buttons L4/L5/R4/R5 copy one; anything else gives `{}` | `{}` (default layout) | `ControlsApplier` rebinds every action, `PadBinds` maps raw pad presses and the prompts |
+| `car_zoom` | – (mouse wheel, touchpad, RB) | float 0.6–2.0 | `1.0` | Distance of the camera behind cars, motorbikes, taxis and boats (`VehicleZoom`) |
+| `big_zoom` | – (mouse wheel, touchpad, RB) | float 0.6–2.0 | `1.0` | The same for buses, trucks and other big vehicles |
+| `car_camera_return` | Kamera schwenkt beim Fahren zurück | bool | `true` | The camera swings back behind the vehicle after a short drive without looking around (`CarHead`) |
 
 ## Menu behavior
 
