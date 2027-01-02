@@ -8,6 +8,8 @@ extends Node3D
 var _beam: MultiMeshInstance3D = null
 var _tail: MultiMeshInstance3D = null
 var _braking: bool = false
+## What the lamps throw on everything around ([CarLight]).
+var source := CarLightSource.new()
 var headlight_color: Color = NeonPalette.HEADLIGHT
 var beam_custom: Color = Color.BLACK
 var tail_custom: Color = Color.BLACK
@@ -24,6 +26,7 @@ static func build_spot(pos: Vector3) -> SpotLight3D:
 	light.light_energy = PlayerCar.LIGHT_ENERGY
 	light.light_specular = PlayerCar.LIGHT_SPECULAR
 	light.light_color = NeonPalette.HEADLIGHT
+	CarLight.replaces(light)
 	return light
 
 
@@ -33,24 +36,39 @@ func setup(model: VehicleModels.Model) -> void:
 		[] as Array[Vector3] if model == null else model.scheinwerfer_m
 	)
 	var half_len: float = 0.5 * model.laenge_m if model != null else VehicleLights.HALF_CAR_LENGTH
+	source.setup(model)
+	add_child(source)
 	_beam = _build_volume(lamps)
 	add_child(_beam)
 	_tail = _build_tail(half_len)
 	add_child(_tail)
+	CarLight.replaces(_beam)
+	CarLight.replaces(_tail)
 
 
 ## Sets the headlight cone colour (matches the tuned headlamp or default [constant NeonPalette.HEADLIGHT]).
 func set_headlight_color(color: Color) -> void:
 	headlight_color = color
+	source.color = color
 	if _beam != null and _beam.multimesh != null:
 		_beam.multimesh.set_instance_color(0, color)
 
 
+## Shows the indicator on the side of [param steer] on the road too.
+func set_steer(steer: float) -> void:
+	source.signs = 0
+	if absf(steer) > PlayerCarModel.BLINK_STEER:
+		source.signs = CarLightSource.LEFT if steer < 0.0 else CarLightSource.RIGHT
+
+
 ## Switches the rear ground spot between normal taillight and brighter brake light energy.
-func set_braking(braking: bool) -> void:
+## The indicator follows [param steer].
+func set_braking(braking: bool, steer: float = 0.0) -> void:
+	set_steer(steer)
 	if _braking == braking:
 		return
 	_braking = braking
+	source.braking = braking
 	tail_custom = VehicleLights.beam_data(
 		VehicleLights.rear_energy(braking), VehicleLights.REAR_OPACITY
 	)

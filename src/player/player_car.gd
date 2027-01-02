@@ -165,7 +165,7 @@ func unpark() -> void:
 	set_physics_process(true)
 	if engine.is_inside_tree():
 		engine.play()
-	(get_node("Scheinwerfer") as SpotLight3D).visible = true
+	(get_node("Scheinwerfer") as SpotLight3D).visible = not CarLight.enabled
 	if lights != null:
 		lights.visible = true
 	_snap_camera()
@@ -217,7 +217,7 @@ func drive(delta: float, throttle: float, steer: float, brake: bool) -> void:
 		parts.steer_input = steer
 		parts.animate(physics, delta)
 		if lights != null:
-			lights.set_braking(parts.braking)
+			lights.set_braking(parts.braking, steer)
 	if walls != null:
 		physics.collide_walls(walls, half_extent)
 	else:

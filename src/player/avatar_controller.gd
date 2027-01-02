@@ -60,7 +60,7 @@ var last_position := Vector3.ZERO
 func setup(p_lots: Array[Rect2], profile: Dictionary = {}) -> void:
 	lots = p_lots
 	body = Avatar.new()
-	add_child(body)
+	add_child(CarLight.figure(body))
 	show_profile(profile)
 	camera = OrbitCamera.new()
 	camera.top_level = true

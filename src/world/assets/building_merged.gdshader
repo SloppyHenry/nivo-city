@@ -6,7 +6,7 @@ render_mode cull_back;
 #include "res://assets/shaders/shop_room.gdshaderinc"
 #include "res://assets/shaders/shop_picture.gdshaderinc"
 #include "res://assets/shaders/entrance_light.gdshaderinc"
-#include "res://assets/shaders/street_light.gdshaderinc"
+#include "res://assets/shaders/car_light.gdshaderinc"
 
 uniform float energy_scale = 4.0;
 // Foliage (green-dominant vertex colors, e.g. street trees in the kit): green
@@ -188,9 +188,11 @@ void fragment() {
 			}
 		}
 	}
-	if (v_energy < 0.1 && street_light_grid.z > 0.5 && length(v_ray) < STREET_LIGHT_TO) {
+	if (v_energy < 0.1 && street_light_grid.z + car_light_grid.z > 0.5 && length(v_ray) < STREET_LIGHT_TO) {
 		vec3 wn = mat3(INV_VIEW_MATRIX) * NORMAL;
-		EMISSION += ALBEDO * street_light(v_world, wn, wn, 1.0, 0.0).spread * SL_WALL;
+		vec3 light = street_light(v_world, wn, wn, 1.0, 0.0).spread;
+		light += car_light(v_world, wn, wn, 1.0, 0.0).spread;
+		EMISSION += ALBEDO * light * SL_WALL;
 	}
 	ROUGHNESS = window ? 0.04 : 0.9;
 }

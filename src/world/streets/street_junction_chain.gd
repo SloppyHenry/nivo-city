@@ -24,6 +24,36 @@ static func end_profiles(chain: PackedInt32Array, tags: PackedInt32Array, mouths
 	return out
 
 
+## Fall of the outer edge per station of a run: each arm keeps its own at its mouth, the corner
+## between them takes the smaller one.
+static func falls(
+	chain: PackedInt32Array, tags: PackedInt32Array, mouths: Array
+) -> PackedFloat64Array:
+	var n := chain.size()
+	var ends: Array[float] = [-1.0, -1.0]
+	for k: int in 2:
+		var t := tags[chain[k * (n - 1)]]
+		if t >= 0:
+			ends[k] = (mouths[t / 2] as StreetJunctionMesh.Mouth).fall
+	var first := maxf(ends[0] if ends[0] >= 0.0 else ends[1], 0.0)
+	var last := maxf(ends[1] if ends[1] >= 0.0 else ends[0], 0.0)
+	var out := PackedFloat64Array()
+	out.resize(n)
+	out.fill(minf(first, last))
+	out[0] = first
+	out[n - 1] = last
+	return out
+
+
+## Gives the stations of [param st] from number [param from] on the fall [param fall]; returns
+## how many there are now.
+static func lower(st: PackedFloat64Array, from: int, fall: float) -> int:
+	var n := st.size() / StreetSweep.STRIDE
+	for i: int in range(from, n):
+		st[(i + 1) * StreetSweep.STRIDE - 1] = fall
+	return n
+
+
 ## Sidewalk width per station of a run ([param ends]: [method end_profiles]). Between two
 ## different widths each arm keeps its own up to the corner; there the outer edge follows
 ## the outer outline [param hull] of the cluster, a smooth curve from one arm's edge to the
