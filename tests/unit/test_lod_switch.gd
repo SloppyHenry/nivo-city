@@ -58,3 +58,34 @@ func test_apartment_window_counts_only_for_a_camera_inside() -> void:
 	assert_eq(LodSwitch.eye_for(street), street, "ohne Wohnung: die Kamera")
 	assert_eq(LodSwitch.eye_for(Vector3.INF), Vector3.INF, "weder noch")
 	LodSwitch.watch_from = before
+
+
+## A house whose near stages are built close to the inner limit shows exactly one stage: built in
+## the frame of a jump it used to vanish, built some frames later two stages stood in each other.
+func test_a_house_built_near_the_inner_limit_shows_one_stage() -> void:
+	for inner: float in [78.0, 120.0]:
+		for d: float in [50.0, 64.0, 70.0, 77.0, 79.0, 92.0, 119.0, 121.0, 134.0, 156.0, 180.0]:
+			_check_one_stage(inner, d, false)
+			_check_one_stage(inner, d, true)
+
+
+func _check_one_stage(inner: float, d: float, later: bool) -> void:
+	var lod := LodSwitch.new()
+	var far := Node3D.new()
+	var near := Node3D.new()
+	var mid := Node3D.new()
+	far.set_meta(NearStages.META_ALONE, true)
+	lod.add(far, Vector3.ZERO, 140.0, true)
+	lod.update(Vector3(400.0, 0.0, 0.0))
+	if later:
+		lod.update(Vector3(d, 0.0, 0.0))
+	lod.add_band(mid, Vector3.ZERO, inner, 140.0)
+	lod.add(near, Vector3.ZERO, inner, false)
+	lod.joined(far, [near, mid])
+	for x: float in [d, d + 4.0, d - 4.0, d]:
+		lod.update(Vector3(x, 0.0, 0.0))
+		var shown := int(near.visible) + int(mid.visible) + int(far.visible)
+		var what := "at %.0f m, inner limit %.0f m, built later: %s" % [x, inner, later]
+		assert_eq(shown, 1, what)
+	for node: Node in [near, mid, far, lod]:
+		node.free()
