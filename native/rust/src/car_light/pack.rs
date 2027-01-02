@@ -55,11 +55,10 @@ pub fn pack(
     }
     out[3] = cars.len() as f32;
     let from = corner(eye);
-    for cell in 0..CELLS * CELLS {
-        let mid = [cell % CELLS, cell / CELLS].map(|k| (k as f32 + 0.5) * CELL);
-        let mid = [from[0] + mid[0], from[1] + mid[1]];
+    for (cell, mut near) in near_cells(&cars, from).into_iter().enumerate() {
         let at = (HEAD + cell * CELL_TEXELS) * PARTS;
-        for (k, nr) in strongest(&cars, mid).into_iter().enumerate() {
+        near.sort_by(|a, b| b.0.total_cmp(&a.0));
+        for (k, (_, nr)) in near.into_iter().take(PER_CELL).enumerate() {
             out[at + k] = (nr + 1) as f32;
         }
     }
@@ -71,14 +70,30 @@ pub fn pack(
     out
 }
 
-/// Numbers of the cars that light the cell around `mid`, the strongest first.
-fn strongest(cars: &[&Row], mid: [f32; 2]) -> Vec<usize> {
-    let mut near: Vec<(f32, usize)> = (cars.iter().enumerate())
-        .filter_map(|(i, c)| weight(c, mid).map(|w| (w, i)))
-        .collect();
-    near.sort_by(|a, b| b.0.total_cmp(&a.0));
-    near.truncate(PER_CELL);
-    near.into_iter().map(|(_, i)| i).collect()
+/// The cars that light each cell of the grid at `from`, as strength and number. A car looks only
+/// at the cells around it, as most of the grid lies out of its reach.
+fn near_cells(cars: &[&Row], from: [f32; 2]) -> Vec<Vec<(f32, usize)>> {
+    let mut out = vec![Vec::new(); CELLS * CELLS];
+    for (nr, car) in cars.iter().enumerate() {
+        let long = (car.front + AHEAD).max(car.rear + BACK).max(BLUE_REACH);
+        let reach = long + ASIDE + 2.0 * CELL;
+        let cells = |axis: usize, at: f32| {
+            let end = |v: f32| ((v - from[axis]) / CELL).clamp(0.0, CELLS as f32) as usize;
+            end(at - reach)..end(at + reach)
+        };
+        for z in cells(1, car.at[2]) {
+            for x in cells(0, car.at[0]) {
+                if let Some(w) = weight(car, middle(from, [x, z])) {
+                    out[z * CELLS + x].push((w, nr));
+                }
+            }
+        }
+    }
+    out
+}
+
+fn middle(from: [f32; 2], cell: [usize; 2]) -> [f32; 2] {
+    [0, 1].map(|i| from[i] + (cell[i] as f32 + 0.5) * CELL)
 }
 
 /// How much of a car's light may arrive in the cell around `mid`; none out of its reach.
@@ -161,6 +176,29 @@ mod tests {
         assert!(data[3] as usize <= CARS);
         let here = in_cell(&data, [0.0; 2], [0.0, 30.0]);
         assert!(here.len() <= PER_CELL && here.contains(&4), "{here:?}");
+    }
+
+    #[test]
+    fn a_car_finds_every_cell_it_lights() {
+        let cars: Vec<Row> = (0..60)
+            .map(|i| {
+                let turn = i as f32 * 0.7;
+                let mut c = car(turn.sin() * i as f32 * 2.1, turn.cos() * i as f32 * 1.9);
+                c.face = [(turn * 3.0).sin(), (turn * 3.0).cos()];
+                c.signs = if i % 7 == 0 { BLUE } else { 0 };
+                c
+            })
+            .collect();
+        let cars: Vec<&Row> = cars.iter().collect();
+        let from = corner([3.0, -5.0]);
+        for (cell, found) in near_cells(&cars, from).into_iter().enumerate() {
+            let mid = middle(from, [cell % CELLS, cell / CELLS]);
+            let all = cars.iter().enumerate();
+            let all: Vec<_> = all
+                .filter_map(|(i, c)| weight(c, mid).map(|w| (w, i)))
+                .collect();
+            assert_eq!(found, all, "cell {cell}");
+        }
     }
 
     #[test]

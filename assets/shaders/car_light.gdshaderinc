@@ -15,7 +15,7 @@ const int CL_CELL_TEXELS = 2;
 const int CL_CAR_TEXELS = 6;
 // Strength of the beams, tail lamps, indicators and blue light.
 const float CL_BEAM = 1.9;
-const float CL_TAIL = 0.8;
+const float CL_TAIL = 1.5;
 const float CL_BLINK = 0.7;
 const float CL_BLUE = 3.4;
 // Walls and cars face the lamps, the road only just: they need less.
@@ -128,7 +128,8 @@ void cl_car(int at, vec3 q, vec3 n, vec3 eye, float rough, float gloss, inout St
 		float d = length(v);
 		// Two beams turning on the roof.
 		float turn = cos(atan(v.x, v.z) - (signs.z - 1.0) * TAU);
-		float light = 0.12 + pow(abs(turn), 10.0);
+		// Two clear narrow beams that turn.
+		float light = 0.03 + 2.2 * pow(abs(turn), 70.0);
 		light *= (1.0 - smoothstep(5.0, 12.0, d)) / (1.0 + 0.06 * d * d);
 		vec3 blue = cl_texel(2).rgb;
 		sum.spread += blue * (light * CL_BLUE * amount * cl_facing(n, -v / d, ground));
