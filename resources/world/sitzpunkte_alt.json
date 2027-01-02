@@ -1,0 +1,14 @@
+{
+	"stuhl_billig": {"sitz": [0.0, 0.50, 0.0]},
+	"stuhl_solide": {"sitz": [0.0, 0.55, 0.0]},
+	"stuhl_luxus": {"sitz": [0.0, 0.55, -0.1]},
+	"sessel_billig": {"sitz": [0.0, 0.45, -0.1]},
+	"sessel_solide": {"sitz": [0.0, 0.43, 0.0]},
+	"sessel_luxus": {"sitz": [0.0, 0.42, -0.2]},
+	"sofa_billig": {"sitz": [0.0, 0.45, -0.1]},
+	"sofa_solide": {"sitz": [0.0, 0.45, -0.1]},
+	"sofa_luxus": {"sitz": [0.0, 0.42, -0.2]},
+	"bett_billig": {"liege": [0.0, 0.38, 0.0]},
+	"bett_solide": {"liege": [0.0, 0.60, 0.0]},
+	"bett_luxus": {"liege": [0.0, 0.60, 0.0]}
+}
