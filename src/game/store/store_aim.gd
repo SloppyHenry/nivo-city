@@ -20,6 +20,8 @@ const ANGLE_WIDE := 0.95
 ## With goods in hand the till counts as so much closer to the middle: a service counter often
 ## stands right behind it.
 const TILL_PULL := 0.35
+## As wide to each side (m) the wall behind a till belongs to the staff.
+const BESIDE_TILL := 1.2
 ## Compartments behind the figure are out of reach.
 const EYES := 1.45
 
@@ -37,6 +39,8 @@ static func pick(
 	var best := {}
 	var best_a := INF
 	for t: Dictionary in _near(view, f):
+		if loaded and t["art"] == SHELF and _behind_till(view, int(t["i"]), f):
+			continue
 		var a := d.angle_to((t["at"] as Vector3) - e)
 		if a > (ANGLE if t["art"] == SHELF else ANGLE_WIDE):
 			continue
@@ -138,6 +142,23 @@ static func _shelves(view: StoreView, f: Vector3) -> Array[Dictionary]:
 			continue
 		out.append({"art": SHELF, "i": i, "at": point_of(view, i)})
 	return out
+
+
+## Does compartment [param i] stand behind a till at which the customer [param f] waits? Who has
+## goods in hand and looks at the counter wants to pay, not the goods on the wall behind it.
+static func _behind_till(view: StoreView, i: int, f: Vector3) -> bool:
+	var c := view.compartment(i)
+	if bool(c["bedient"]):
+		return false
+	var at := Vector2(float(c["x"]) - f.x, float(c["z"]) - f.z)
+	for k: Dictionary in view.plan["kassen"]:
+		if _flat(f, float(k["kunde"][0]), float(k["kunde"][1])) > REACH_TILL:
+			continue
+		var till := Vector2(float(k["x"]) - f.x, float(k["z"]) - f.z)
+		var past := at.dot(till.normalized()) - till.length()
+		if past > 0.3 and absf(at.cross(till.normalized())) < BESIDE_TILL:
+			return true
+	return false
 
 
 ## Goods are taken from the front of a shelf, not through its back.

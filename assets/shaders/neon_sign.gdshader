@@ -7,11 +7,11 @@ render_mode unshaded, shadows_disabled;
 
 uniform sampler2D atlas : source_color, filter_nearest_mipmap, repeat_disable;
 // Place of every picture in the atlas (0..1): x, y, width, height.
-uniform vec4 pictures[160];
+uniform vec4 pictures[192];
 // Dying letter of every picture: its field (0..1 within the picture) and how it dies:
 // 0 none, 1 flickers now and then, 2 nearly dead, 3 swells tiredly.
-uniform vec4 letters[160];
-uniform float dying[160];
+uniform vec4 letters[192];
+uniform float dying[192];
 // Share of the houses whose sign has its letter dying.
 const float BROKEN = 0.25;
 uniform float energy = 1.2;
