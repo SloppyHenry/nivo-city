@@ -19,15 +19,17 @@ const FOG_LIGHT_RISE: float = 0.6
 const GLOW_POWER: float = 1.5
 ## Share of the glow threshold left at the strongest glow: small lights far away join in.
 const GLOW_THRESHOLD_FULL: float = 0.55
+## Threshold a glow above the default goes to under a closed snow cover: lit snow is brighter
+## than any window and would wash the whole picture white.
+const GLOW_THRESHOLD_SNOW: float = 1.0
+
+## How far the snow cover is closed, 0..1 ([WeatherView]).
+static var snow_closed: float = 0.0
 
 
 ## Writes both options to [param env].
 static func apply(env: Environment, graphics: GraphicsSettings, look: NightLookConfig) -> void:
-	env.glow_enabled = graphics.glow > 0.0
-	env.glow_intensity = look.glow_intensity * glow_strength(graphics.glow)
-	env.glow_hdr_threshold = (
-		look.glow_threshold * lerpf(1.0, GLOW_THRESHOLD_FULL, clampf(graphics.glow - 1.0, 0.0, 1.0))
-	)
+	apply_glow(env, graphics.glow, look)
 	env.fog_enabled = graphics.fog > 0.0
 	env.fog_density = minf(fog_amount(graphics.fog), 1.0)
 	env.fog_depth_curve = fog_curve(graphics.fog, look.fog_depth_curve)
@@ -35,6 +37,17 @@ static func apply(env: Environment, graphics: GraphicsSettings, look: NightLookC
 	env.fog_light_color = look.fog_color.lerp(NeonPalette.FOG_LIT, sqrt(_extra(graphics.fog)))
 	env.fog_light_energy = fog_light(graphics.fog)
 	env.fog_sky_affect = FOG_SKY_FULL * _extra(graphics.fog)
+
+
+## Writes the option `glow` to [param env]. Under snow it keeps to the default strength.
+static func apply_glow(env: Environment, glow: float, look: NightLookConfig) -> void:
+	var extra := clampf(glow - 1.0, 0.0, 1.0)
+	env.glow_enabled = glow > 0.0
+	env.glow_intensity = (
+		look.glow_intensity * glow_strength(lerpf(glow, minf(glow, 1.0), snow_closed))
+	)
+	var clear := look.glow_threshold * lerpf(1.0, GLOW_THRESHOLD_FULL, extra)
+	env.glow_hdr_threshold = lerpf(clear, GLOW_THRESHOLD_SNOW, snow_closed * extra)
 
 
 ## Factor on the glow of the look; 1 at the default.
