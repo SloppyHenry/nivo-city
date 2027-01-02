@@ -11,15 +11,17 @@ func test_houses_stay_detailed_close_by() -> void:
 
 
 func test_a_model_may_ask_for_more() -> void:
-	assert_eq(NearDetail.until("altstadt/haus_hoch", 400.0), 400.0)
-	assert_true(NearDetail.until("altstadt/haus_hoch", 35.0) >= 60.0, "not at 35 m any more")
+	assert_eq(NearDetail.until("altstadt/haus_baecker", 400.0), 400.0)
+	assert_true(NearDetail.until("altstadt/haus_baecker", 35.0) >= 60.0, "not at 35 m any more")
 
 
 ## A mid stage without the tiles of its walls shows as a plain grey wall.
 func test_mid_stages_keep_their_tiles() -> void:
-	for key: String in ["altstadt/haus_hoch", "laeden/apotheke"]:
+	for key: String in ["altstadt/haus_baecker", "altstadt/haus_buch"]:
+		assert_true(BuildingAssets.exists(key) and FacadeTiles.has(key), key + " has tiles")
 		var mid := BuildingAssets.mid_mesh(key)
-		if mid == null or not FacadeTiles.has(key):
+		assert_true(mid != null, key + " has a mid stage")
+		if mid == null:
 			continue
 		var tiled := false
 		for s: int in mid.get_surface_count():
