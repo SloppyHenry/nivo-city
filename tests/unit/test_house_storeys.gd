@@ -26,6 +26,8 @@ const OPEN: Array[String] = [
 	"chinatown/teehaus_wohnen",
 	"hinterhoefe/hinterhaus",
 	"kulturmeile/plattenladen_wohnen",
+	"slums/huette_anbau",
+	"slums/huette_klein",
 	"villen/villa_artdeco",
 	"villen/villa_backstein",
 	"villen/villa_modern",
