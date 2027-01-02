@@ -92,7 +92,7 @@ func show_state(state: ClientState) -> void:
 		_built = state.parking.duplicate()
 		var hour := fmod(state.clock_seconds / 3600.0, 24.0)
 		var density := float(_built["dichte"]) if int(_built["an"]) == 1 else 0.0
-		_net.set_kerb_blocked(ParkedSpotFilter.points(_life))
+		ParkedSpotFilter.apply(_net, _life)
 		city.build(_net.parked_cars(hour, OwnCarRules.PARK_SEED, density))
 		if _life != null:
 			NativeTraffic.set_parked(_life.vehicles, city.poses)

@@ -68,7 +68,7 @@ static func answer(core: ServerCore, msg: Dictionary, player: PlayerRecord) -> A
 
 
 ## After an accepted position: a car that is neither driven nor parked (join, lost connection)
-## is parked where it was last seen, a brand-new one at a free kerb spot.
+## is parked where it was last seen, a brand-new one or one in a house at a free kerb spot.
 ## Reports on foot that were still waiting when the player got in ([MovementThrottle]) do not
 ## count as having got out again.
 static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
@@ -81,16 +81,40 @@ static func moved(core: ServerCore, player: PlayerRecord) -> Array[Dictionary]:
 	if player.borrowed_car and not _in_car(player) and player.last_mode != _AUTO:
 		player.borrowed_car = false
 	var own := OwnCarRules.car(player.leben)
-	if _driving_own(player) or own.is_empty() or bool(own.get("abgestellt", false)):
+	if _driving_own(player) or own.is_empty():
 		return []
-	var spot := _free_spot(core, player, core.wall_clock.call())
+	var now: int = core.wall_clock.call()
+	var parked := bool(own.get("abgestellt", false))
+	if parked and not _in_house(core, player):
+		return []
+	var near := OwnCarRules.tow_reference(player.leben, player.position, now)
+	if parked:
+		near = Vector2(float(own["x"]), float(own["z"]))
+	var spot := _free_spot(core, player, near)
 	if spot == Vector3.INF:
 		spot = _aside(core, player)
-	var result := OwnCarRules.settle_parked(player.leben, spot, core.wall_clock.call())
+	var result := (
+		OwnCarRules.resettle(player.leben, spot, now)
+		if parked
+		else OwnCarRules.settle_parked(player.leben, spot, now)
+	)
 	# With the next tick: an accepted movement itself stays without an answer.
 	core.profiles.add(LifeDesk.take(core, player, result))
 	core.profiles.changed(player, core.online())
 	return []
+
+
+## Once per loaded record: does the parked own car stand in a house or on its steps? The map may
+## have changed since. Car parks are no houses.
+static func _in_house(core: ServerCore, player: PlayerRecord) -> bool:
+	if player.car_checked or core.walls == null:
+		return false
+	player.car_checked = true
+	var spot := OwnCarRules.parked_spot(player.leben)
+	var at := Vector2(float(spot["x"]), float(spot["z"]))
+	if ParkingDecks.covers(at):
+		return false
+	return ParkedSpotFilter.in_house(core.walls, at, float(spot["yaw"]))
 
 
 ## Takes the car [param msg] names out of the traffic; the reason if the player can't have it.
@@ -141,11 +165,14 @@ static func _leave_standing(core: ServerCore, player: PlayerRecord) -> void:
 
 
 ## Without a kerb spot (a map without streets): beside the player, not on top of them and
-## never in a house.
+## never in a house or its doorway.
 static func _aside(core: ServerCore, player: PlayerRecord) -> Vector3:
 	var side := Vector2(cos(player.yaw), -sin(player.yaw)) * NO_KERB_ASIDE
 	var at := player.position + side
 	if core.walls != null and ClassDB.class_exists(BuildingSnap.NATIVE):
+		var taken := core.walls.polys()
+		if core.mobil != null:
+			taken.append_array(core.mobil.kept_free)
 		var free: PackedVector2Array = ClassDB.class_call_static(
 			BuildingSnap.NATIVE,
 			&"free_spot",
@@ -153,7 +180,7 @@ static func _aside(core: ServerCore, player: PlayerRecord) -> Vector3:
 			rad_to_deg(player.yaw),
 			CAR_ROOM,
 			PackedFloat32Array(),
-			core.walls.polys(),
+			taken,
 			ASIDE_REACH
 		)
 		at = at if free.is_empty() else free[0]
@@ -166,7 +193,8 @@ static func _tow(
 ) -> Array[Dictionary]:
 	if _driving_own(player):
 		return [GameMessage.error(ERR_CAR, "Du fährst gerade dein Auto", msg)]
-	var spot := _free_spot(core, player, now)
+	var near := OwnCarRules.tow_reference(player.leben, player.position, now)
+	var spot := _free_spot(core, player, near)
 	if spot == Vector3.INF:
 		return [GameMessage.error(ERR_CAR, NO_SPOT_TEXT, msg)]
 	var result := OwnCarRules.tow(player.leben, spot, player.wallet.cash, now)
@@ -209,10 +237,9 @@ static func _in_car(player: PlayerRecord) -> bool:
 	return player.mode == _AUTO
 
 
-static func _free_spot(core: ServerCore, player: PlayerRecord, now: int) -> Vector3:
+static func _free_spot(core: ServerCore, player: PlayerRecord, near: Vector2) -> Vector3:
 	if core.mobil == null:
 		return Vector3.INF
-	var near := OwnCarRules.tow_reference(player.leben, player.position, now)
 	var density := ParkingSetting.server.density if ParkingSetting.server.enabled else 0.0
 	var reach := OwnCarRules.TOW_RANGE
 	var taken := _others(core, player)

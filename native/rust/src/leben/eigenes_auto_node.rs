@@ -48,6 +48,14 @@ impl OwnCarNative {
         })
     }
 
+    /// Puts the parked car, which stands in a house, at (x, z, yaw), free of charge.
+    #[func]
+    fn resettle(raw: GString, x: f64, z: f64, yaw: f64, now: i64) -> GString {
+        change_with(&raw, now, |leben, _| {
+            eigenes_auto::umsetzen(leben, Ort { x, z, yaw }).map(|()| None)
+        })
+    }
+
     /// Tows the car to (x, z, yaw); `cash` may be paid, `kosten` is the price to book.
     #[func]
     fn tow(raw: GString, x: f64, z: f64, yaw: f64, cash: i64, now: i64) -> GString {
