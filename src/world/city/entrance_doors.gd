@@ -88,7 +88,8 @@ func _process(delta: float) -> void:
 		var c: Vector3 = l["center"]
 		var near := Vector2(focus.x - c.x, focus.z - c.z).length() <= RADIUS_M
 		var open: float = l["open"]
-		var target := 1.0 if near and (l["gate"] or l.get("room", false)) else 0.0
+		var free: bool = (l["gate"] or l.get("room", false)) and not DoorLocks.holds(l["house"])
+		var target := 1.0 if near and free else 0.0
 		idle = idle and not near and is_zero_approx(open)
 		if is_equal_approx(open, target):
 			continue

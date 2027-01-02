@@ -46,6 +46,8 @@ static func plate(house_flats: Dictionary, address: String, my_id: String) -> Co
 ## May the player walk in? NPC homes can be viewed, own ones once nobody else lives there;
 ## houses that are only sold whole are open to everybody.
 static func can_enter(info: Dictionary) -> bool:
+	if info.has("schloss"):  # the server decides
+		return not info["schloss"]
 	if FlatDoors.is_whole(str(info.get("adresse", ""))):
 		return true
 	match str(info.get("wer", NPC)):
@@ -129,6 +131,8 @@ static func hint(info: Dictionary, unit: String, inside: bool, now: int) -> Arra
 	if info.get("wer") == MINE:
 		keys.append("R: Verkaufen (%s)" % UiFormat.money(int(info.get("preis", 0)) * 9 / 10))
 	var head := summary(info, unit, now)
+	if not inside and bool(info.get("schloss", false)):
+		head += "\n" + DoorLocks.text()
 	var out: Array[String] = [
 		head + ("\n" + " · ".join(keys) if not keys.is_empty() else ""),
 		head + ("\n" + " · ".join(pad) if not pad.is_empty() else ""),

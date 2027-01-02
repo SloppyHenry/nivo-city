@@ -205,6 +205,22 @@ client always agree:
   door), also after a game start at home. A house without hallways leads back to its street door.
   The model is loaded in the background while the figure stands at the door.
 
+### Locks
+
+`DoorDesk` (rules in Rust, `tuerschloss.rs`) decides per door and player. Locked are apartment
+doors, the street door of a home that is sold whole, and in a shop house the door to the stairs;
+shops and the stairwells of apartment houses are open. A door is open for its owner unless a tenant
+lives there, for the player living there, for whoever may visit the owner, for viewing while it is for sale, and for a
+while after `DoorDesk.open`: for one visitor somebody let in, or for everybody with a broken lock.
+Coming in gives no right to furnish or sell.
+
+`haus_stand` carries `schloss` `{zu, bis}` for the asking player; `DoorLocks` holds those doors
+shut, and whoever is inside can always leave. The server refuses a movement into a locked house;
+of a flat it only knows the floor, so there the door of the game is the lock. Opened doors are
+saved as `tueren`.
+
+The locks are off (`schloesser` in the admin's server settings): a locked door needs a bell first.
+
 ## 8b. Homes after a map change
 
 A house id holds model and rounded place, so a shifted, replaced or removed house would leave

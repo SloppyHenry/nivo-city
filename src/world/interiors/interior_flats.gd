@@ -26,6 +26,8 @@ var my_id := ""
 var houses: Dictionary = {}
 ## Open apartment in the streamer, -1 if none.
 var house_doors := HouseDoors.new()
+## Doors locked for the player ([DoorLocks]).
+var locks := DoorLocks.new()
 var site := -1
 var address := ""
 var busy := false
@@ -48,6 +50,7 @@ func setup(streamer: InteriorStreamer, hud: CanvasLayer) -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(_fade)
 	hud.add_child(_message)
+	add_child(locks.for_flats(self, streamer))
 
 
 ## Shows a refusal of the server for a few seconds.
@@ -115,7 +118,7 @@ func door_at(b_site: int, house_id: String, p: Vector3) -> Dictionary:
 
 func info_of(flat_address: String) -> Dictionary:
 	var house := flat_address.get_slice("#", 0)
-	return FlatInfo.of(flat_address, houses.get(house, {}), my_id)
+	return locks.mark(FlatInfo.of(flat_address, houses.get(house, {}), my_id))
 
 
 ## Hint at door [d], or at the apartment door from inside ([d] = {}).

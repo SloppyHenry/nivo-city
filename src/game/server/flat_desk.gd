@@ -120,9 +120,13 @@ static func sold_in(core: ServerCore, house: String) -> Dictionary:
 
 
 static func _state(core: ServerCore, to_player: String, house: String) -> Dictionary:
-	return {
+	var out := {
 		"typ": HomeMessage.HAUS_STAND,
 		"spieler_id": to_player,
 		"haus": house,
 		"wohnungen": sold_in(core, house),
 	}
+	var locks := DoorDesk.of_house(core, core.record(to_player), house)
+	if not locks.is_empty():
+		out["schloss"] = locks
+	return out
