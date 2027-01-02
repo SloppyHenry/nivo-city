@@ -165,6 +165,25 @@ func test_parse_keeps_valid_entries() -> void:
 	assert_eq(ServerDirectory.line(list[0], 42), "Nachtstadt  3/16 · Nivo · Passwort · 42 ms")
 
 
+func test_server_with_a_newer_map_is_marked() -> void:
+	var newer := {"version": MapData.VERSION + 1, "braucht": []}
+	var unknown := {"version": 3, "braucht": ["zukunft"]}
+	var fine := {"version": MapData.VERSION, "braucht": [MapFeatures.GAME_STATE]}
+	var entries: Array = []
+	for needs: Variant in [newer, unknown, fine, null]:
+		entries.append({"name": "S", "adresse": "wss://x", "karte_format": needs})
+	var list := ServerDirectory.parse(JSON.stringify({"server": entries}))
+	assert_eq(list.map(func(e: Dictionary) -> bool: return e["zu_neu"]), [true, true, false, false])
+	assert_true(ServerDirectory.line(list[0], 5).ends_with("Karte zu neu – Spiel aktualisieren"))
+	assert_false(ServerDirectory.line(list[2], 5).contains("zu neu"))
+
+
+func test_metrics_carry_what_the_map_needs() -> void:
+	var needs := {"version": 3, "braucht": ["wasserbau"]}
+	assert_eq(ServerStats.new().sample(0, 0, 0, "a", 1, needs)["karte_format"], needs)
+	assert_false(ServerStats.new().sample(0, 0, 0, "a", 1).has("karte_format"))
+
+
 func test_parse_rejects_garbage() -> void:
 	assert_true(ServerDirectory.parse("nein").is_empty())
 	assert_true(ServerDirectory.parse('{"server": 5}').is_empty())

@@ -93,6 +93,8 @@ func show_entries(list_entries: Array[Dictionary]) -> void:
 		var b := Button.new()
 		b.text = ServerDirectory.line(entry, -1)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if bool(entry.get("zu_neu", false)):
+			b.add_theme_color_override(&"font_color", NeonPalette.UI_TEXT_DIM)
 		b.pressed.connect(func() -> void: chosen.emit(str(entry["adresse"])))
 		_rows.add_child(b)
 		_ping(entry, b)
