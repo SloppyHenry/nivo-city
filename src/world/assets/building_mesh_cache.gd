@@ -8,7 +8,7 @@ extends Resource
 
 const DIR := "user://cache/modelle"
 ## Raise when flattening or merging changes, so stored meshes are built anew.
-const MESH_VERSION := 25
+const MESH_VERSION := 27
 ## Separates model key and hash in the file name (doesn't occur in keys).
 const SEP := "~"
 ## Versions per model that may stay, so checkouts and languages in parallel use
