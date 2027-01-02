@@ -28,6 +28,8 @@ func _shoot(sky: String) -> void:
 		_look(_spots()[view])
 		await _wait(2.0)
 		await _rounds("%s_%s" % [view, sky])
+	_wear("neu")
+	_script_time()
 	_wear("jetzt")
 	get_tree().paused = false
 
@@ -35,6 +37,29 @@ func _shoot(sky: String) -> void:
 func _wear(look: String) -> void:
 	CarLight.use(look != "jetzt", get_tree())
 	RoadRelief.use(look == "neu_fahrbahn")
+
+
+## Time of the script behind the light, in parts (ms per frame).
+func _script_time() -> void:
+	var light := _life.find_children("*", "CarLight", true, false)[0] as CarLight
+	var eye := _cam.global_position
+	var rows := light._traffic_rows()
+	var parts: Dictionary[String, Callable] = {
+		"Autos": light._traffic_rows,
+		"Figuren": light._figures.bind(eye),
+		"Figuren suchen": func() -> void: _look_again(light, eye),
+		"Uebergabe": light._hand_over.bind(rows, eye),
+	}
+	for part: String in parts:
+		var from := Time.get_ticks_usec()
+		for i: int in 200:
+			parts[part].call()
+		print("GEHWEG MITTEL Skript %s: %.3f ms" % [part, (Time.get_ticks_usec() - from) / 2e5])
+
+
+func _look_again(light: CarLight, eye: Vector3) -> void:
+	light._next_look = -1.0
+	light._look_around(eye)
 
 
 func _rounds(label: String) -> void:

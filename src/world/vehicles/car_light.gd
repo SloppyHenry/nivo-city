@@ -12,6 +12,9 @@ const GLOBAL_CARS := &"car_lights"
 const PATCHES := &"car_light_patches"
 ## People who cast a shadow in the beams, besides the citizens.
 const FIGURES := &"car_light_figures"
+## Seconds between two looks for citizens nearby, and how far beyond the range they count (m).
+const LOOK_EVERY := 0.25
+const LOOK_MARGIN := 15.0
 ## Farther away nobody looks for shadows (m).
 const FIGURES_TO := 45.0
 ## Lamps per car as in the glow shader.
@@ -26,6 +29,9 @@ static var _sources: Array[CarLightSource] = []
 var traffic: VehicleTraffic
 var _texture: ImageTexture
 var _time := 0.0
+## Citizens around the camera as of the last look; they may be gone by now.
+var _near: Array[Citizen] = []
+var _next_look := 0.0
 ## On the dark road the pure blue would only look navy.
 var _blue := NeonPalette.BLUE_LIGHT.lerp(NeonPalette.NEON_CYAN, 0.35)
 var _colors := PackedColorArray([NeonPalette.TAILLIGHT, NeonPalette.SIGNAL_YELLOW, _blue])
@@ -125,12 +131,27 @@ func _figures(eye: Vector3) -> PackedVector3Array:
 		var at := (node as Node3D).global_position
 		if (node as Node3D).is_visible_in_tree() and at.distance_to(eye) < FIGURES_TO:
 			out.append(at)
-	var life := traffic.get_parent() as CityLife if traffic != null else null
-	if life != null and life.citizens != null:
-		for one: Citizen in life.citizens.citizens:
-			if one.visible and one.global_position.distance_to(eye) < FIGURES_TO:
-				out.append(one.global_position)
+	_look_around(eye)
+	for i: int in _near.size():
+		if is_instance_valid(_near[i]) and _near[i].visible:
+			var at := _near[i].global_position
+			if at.distance_to(eye) < FIGURES_TO:
+				out.append(at)
 	return out
+
+
+## Picks the citizens who may come into the beams: now and then only, as a city has hundreds.
+func _look_around(eye: Vector3) -> void:
+	if _time < _next_look and _time >= _next_look - LOOK_EVERY:
+		return
+	_next_look = _time + LOOK_EVERY
+	_near.clear()
+	var life := traffic.get_parent() as CityLife if traffic != null else null
+	if life == null or life.citizens == null:
+		return
+	for one: Citizen in life.citizens.citizens:
+		if one.global_position.distance_to(eye) < FIGURES_TO + LOOK_MARGIN:
+			_near.append(one)
 
 
 ## The AI cars: from the simulation, or as the host tells them.
