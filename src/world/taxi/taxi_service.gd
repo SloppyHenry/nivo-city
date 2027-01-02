@@ -119,6 +119,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("car_view") or event.is_action_pressed("toggle_view"):
 			_inside = not _inside
 			_trip.car.set_inside(_inside)
+		elif not _inside and VehicleZoom.take(event, false, get_tree()):
+			pass
 		elif TaxiSeat.wants_out(event):
 			_trip.halt()
 			_get_out()

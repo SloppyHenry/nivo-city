@@ -12,7 +12,8 @@ const DRIVE_HINT: Array = [
 	["W/S", "Gas"],
 	["A/D", "lenken"],
 	["Leertaste", "Bremse"],
-	["Q/E", "umsehen"],
+	["Maus", "umsehen"],
+	["Mausrad", "Abstand"],
 	["V", "Innen/Außen"],
 	["F", "aussteigen"]
 ]
@@ -31,6 +32,7 @@ const PAD_DRIVE_HINT: Array = [
 	["RT/LT", "Gas"],
 	["L-Stick", "lenken"],
 	["X", "Bremse"],
+	["RB", "Abstand"],
 	["View", "Innen/Außen"],
 	["Y", "aussteigen"]
 ]

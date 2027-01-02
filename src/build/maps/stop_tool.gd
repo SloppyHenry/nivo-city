@@ -13,6 +13,8 @@ const NEAR_M := 8.0
 ## The posts stand this far beside the roadway line, towards the kerb of the stop (m).
 const SIDE_M := 4.0
 const COLORS := {"taxi": NeonPalette.NEON_YELLOW, "bus": NeonPalette.NEON_CYAN}
+## A subway entrance this near to a stop (along the street, from the roadway line) is in its way (m).
+const STAIRS_NEAR := Vector2(13.0, 20.0)
 const NAMES := {"taxi": "Taxistand", "bus": "Bushaltestelle"}
 
 var active := false
@@ -94,8 +96,26 @@ func input(event: InputEvent) -> bool:
 		return true
 	map.stops.append(stop)
 	_record("%s setzen" % NAMES[kind], before)
-	message.emit("%s gesetzt" % NAMES[kind])
+	var hint := " · U-Bahn-Eingang im Weg, besser woanders" if stairs_near(map, stop) else ""
+	message.emit("%s gesetzt%s" % [NAMES[kind], hint])
 	return true
+
+
+## Does a subway entrance of [param on] lie at the kerb of [param stop]?
+static func stairs_near(on: MapData, stop: Dictionary) -> bool:
+	var layout := MetroLayout.of(on)
+	if layout == null:
+		return false
+	var d := StreetStops.direction(stop)
+	var at := Vector2(float(stop["x"]), float(stop["z"]))
+	return layout.shafts.any(
+		func(s: MetroLayout.Shaft) -> bool:
+			var way := Vector2(s.xf.origin.x, s.xf.origin.z) - at
+			var side := way.dot(Vector2(-d.y, d.x))
+			return (
+				s.used and absf(way.dot(d)) < STAIRS_NEAR.x and side > 0.0 and side < STAIRS_NEAR.y
+			)
+	)
 
 
 ## Rebuilds the posts from [member MapData.stops].

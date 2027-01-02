@@ -35,6 +35,8 @@ var _in_car := false
 ## In the own home the radio plays too: keys tune it, the dial only shows on a key press.
 var _at_home := false
 var _left := 0.0
+## Opened by a key: only then the wheel tunes too, otherwise it moves the camera ([VehicleZoom]).
+var _by_key := false
 var _settle := -1.0
 ## > 0: tuned in, the answer is still to come.
 var _waiting := 0.0
@@ -145,7 +147,8 @@ func turn(event: InputEvent) -> bool:
 	elif event.is_action_pressed("radio_next"):
 		step = 1
 	var wheel := event as InputEventMouseButton
-	if _in_car and wheel != null and wheel.pressed:
+	_by_key = _by_key and _left > 0.0 or step != 0
+	if _in_car and _by_key and wheel != null and wheel.pressed:
 		if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
 			step = -1
 		elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
