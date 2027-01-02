@@ -190,7 +190,8 @@ func report(car: Node3D) -> void:
 ## Lamps of [param car] on or off, its light cones too.
 static func light(car: Node3D, on: bool) -> void:
 	for l: Node in car.find_children("*", "Light3D", true, false):
-		(l as Light3D).visible = on
+		var replaced := CarLight.enabled and l.is_in_group(CarLight.PATCHES)
+		(l as Light3D).visible = on and not replaced
 	for cone: Node in car.find_children("*", "PlayerCarLights", true, false):
 		(cone as Node3D).visible = on
 	var parts := car.get_meta(PlayerCarModel.LAMPS, null) as PlayerCarModel
