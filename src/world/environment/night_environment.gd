@@ -12,20 +12,18 @@ const DEFAULT_LOOK: NightLookConfig = preload("res://resources/config/night_look
 const BASE_GLOW_INTENSITY: float = 1.25
 ## Threshold before the glow: only light sources scatter (lamp heads, neon,
 ## headlights), not every lamp-lit facade. 0.5 let the lit walls of narrow
-## streets glow as well; 0.9 cut off the window glow of the buildings
-## entirely. 0.7 lets lit windows bloom again while lamp-lit walls stay below.
-const GLOW_THRESHOLD: float = 0.6
+## streets glow as well. The windows have deep colors of their own: only neon and lamps scatter.
+const GLOW_THRESHOLD: float = 0.82
 ## Glow spread: the reference blur (radius 0.35) reaches several levels.
 ## Index 0 corresponds to level 1 of [Environment.glow_levels].
 ## Spread: the first levels are stronger than the later ones, because the
 ## reference puts its blur tightly around the bright cores. Level 1 lowered from 1.0 to 0.9
 ## against the street blowing out; the wide levels 4–6 kept low so a lamp's halo
 ## stays close to the lamp instead of fraying far into the sky.
-const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.75, 0.45, 0.25, 0.12]
-## Base haze: Godot mixes the whole image into the glow regardless of the
-## threshold. 0.24 laid a milky white veil over narrow streets; with
-## the warm glow map 0.16 gives a soft beige haze instead.
-const GLOW_BLOOM: float = 0.08
+const GLOW_LEVELS: PackedFloat32Array = [0.0, 0.9, 0.7, 0.35, 0.1, 0.0]
+## Base haze: Godot mixes the whole image into the glow regardless of the threshold, which
+## laid a beige veil over the streets.
+const GLOW_BLOOM: float = 0.0
 ## How strongly the glow is tinted with [constant NeonPalette.CITY_GLOW_TINT].
 ## Upper limit of the brightness a pixel feeds into the glow. Default 12 let
 ## a lamp head right in front of the camera flood the whole picture.
@@ -40,10 +38,12 @@ const GLOW_BLEND_MODE := Environment.GLOW_BLEND_MODE_ADDITIVE
 const FOG_DEPTH_CURVE: float = 0.2
 ## Godot has no hemisphere light. The ambient light is the sum of the
 ## sky share (0.55 as in the reference) and the fill color (0.35 as in the reference).
-## Kept low: unlit facades stay dark, windows, neon and lamps carry the light.
+## The walls themselves are dark ([CityLook]); it keeps figures and ground readable between lamps.
 const AMBIENT_SKY_ENERGY: float = 0.55
 const AMBIENT_FILL_ENERGY: float = 0.35
-const AMBIENT_ENERGY: float = 0.42
+const AMBIENT_ENERGY: float = 0.71
+## Share of the ambient occlusion on the direct light: feet and corners of houses are darker.
+const SSAO_ON_LIGHT: float = 0.5
 ## ACES as in the reference, with its exposure 0.9. The reference clips its
 ## bright cores (basic materials × 2.6 turn white); Godot's ACES pushes
 ## the same values below 1.0. The cores in "street_lamps" are
@@ -174,6 +174,7 @@ func _create_environment() -> Environment:
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = 0.0
+	env.ssao_light_affect = SSAO_ON_LIGHT
 	env.ssr_max_steps = SSR_STEPS
 	env.ssr_fade_in = SSR_FADE_IN
 	env.ssr_fade_out = SSR_FADE_OUT

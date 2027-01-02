@@ -40,6 +40,8 @@ var _cut := GroundCut.new()
 var _sea := SeaView.new()
 ## Keeps the terrain below the streets.
 var bed := StreetBed.new()
+## Keeps the terrain out of the rooms of the houses.
+var rooms := HouseGroundRooms.new()
 
 
 func _ready() -> void:
@@ -127,7 +129,7 @@ func process() -> void:
 	if _showing >= 0:
 		_show_fine(INF if WorldLoadScreen.is_active() else SHOW_MS)
 	elif _task < 0 and _prep < 0 and not hold:
-		mark_fine(bed.outdated(SHOW_MS))
+		mark_fine(bed.outdated(SHOW_MS) + rooms.outdated(field))
 		if not _pending.is_empty():
 			_start_fine()
 
@@ -138,7 +140,7 @@ func is_busy() -> bool:
 		or _prep >= 0
 		or _showing >= 0
 		or not _pending.is_empty()
-		or not (hold or bed.is_settled())
+		or not (hold or (bed.is_settled() and rooms.is_settled()))
 		or (_kit != null and _kit.is_busy())
 	)
 
@@ -239,7 +241,7 @@ func _set_tile(t: Vector2i, arrays: Array) -> void:
 	a[Mesh.ARRAY_NORMAL] = arrays[1]
 	a[Mesh.ARRAY_COLOR] = arrays[2]
 	a[Mesh.ARRAY_INDEX] = arrays[3]
-	var mesh := TerrainStages.mesh(a)
+	var mesh := TerrainStages.mesh(a, rooms.in_box(field.tile_rect(t)))
 	if inst == null:
 		inst = MeshInstance3D.new()
 		inst.name = "T_%d_%d" % [t.x, t.y]

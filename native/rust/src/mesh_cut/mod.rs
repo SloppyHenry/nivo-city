@@ -2,6 +2,7 @@
 //! terrain keep their own meshers and are cut right before they are shown.
 
 pub mod lining;
+pub mod rooms;
 pub mod soup;
 #[cfg(test)]
 mod tests;
@@ -132,6 +133,31 @@ impl MeshCutNative {
         }
         hit.into_iter().for_each(|h| s.cut(h));
         write(&s, &arrays)
+    }
+
+    /// Mesh arrays `arrays` of the terrain without the rooms `outlines` (four corners in xz each)
+    /// it reaches into, `floors` are their heights; the very same arrays if there are none.
+    /// Corners keep their numbers, new ones follow behind.
+    #[func]
+    fn rooms(
+        arrays: VarArray,
+        outlines: PackedVector2Array,
+        floors: PackedFloat32Array,
+    ) -> VarArray {
+        let quads = outlines.as_slice().as_chunks::<4>().0.iter();
+        let rooms: Vec<rooms::Room> = quads
+            .zip(floors.as_slice())
+            .map(|(q, &floor)| rooms::Room {
+                outline: q.map(|v| [v.x, v.y]),
+                floor,
+            })
+            .collect();
+        let mut s = read(&arrays);
+        if rooms::open(&mut s, &rooms) {
+            write(&s, &arrays)
+        } else {
+            arrays
+        }
     }
 
     /// The upright triangle `points` without the triangles `cutters` (three points each, xz).

@@ -202,7 +202,7 @@ func _process(_delta: float) -> void:
 ## AI cars on the lane network; number by traffic density.
 func _build_vehicles(graph: StreetGraph, plan: StreetPlanData, rng: RandomNumberGenerator) -> void:
 	var steps := StepQueue.new()
-	add_vehicles(LaneNet.build(graph, plan, traffic_layout, walks.crossings), rng, steps)
+	add_vehicles(walks.lane_net(graph, plan, traffic_layout), rng, steps)
 	steps.finish()
 
 
