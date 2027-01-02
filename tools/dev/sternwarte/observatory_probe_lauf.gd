@@ -1,7 +1,7 @@
 extends "res://tools/dev/kraftwerk/kraftwerk_lauf.gd"
 ## Sequence for [code]observatory_probe.gd[/code].
 
-const PARTS: Array[String] = ["weg", "geraete", "spieler", "bilder", "zeit"]
+const PARTS: Array[String] = ["weg", "sitzen", "geraete", "spieler", "bilder", "zeit"]
 const KEY := Observatory.KEY
 const PICTURES := "res://.tmp/shots/sternwarte/"
 ## Way through the house: goal, and the height to be at when there (m).
@@ -114,6 +114,11 @@ func _weg() -> void:
 		await _go(step[0], step[1])
 	await _walk_to(_xf * Vector3(17.0, 0, 0))
 	_check(_here(_xf).x < 15.3 and _here(_xf).y > 4.4, "Geländer hält: %s" % _here(_xf))
+
+
+## Only the mountain of the bundled city has benches.
+func _sitzen() -> void:
+	pass
 
 
 func _goal(device: String) -> int:

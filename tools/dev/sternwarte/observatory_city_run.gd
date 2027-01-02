@@ -34,6 +34,10 @@ const PLACE: Array[Array] = [
 	["berg_terrasse", Vector3(228, 7.0, 1289), Vector3(150, 0, 600)],
 ]
 const PLACE_PICTURE_S := 6.0
+## Around this place, so far (m), every bench and table must offer its seats.
+const MOUNTAIN := Vector3(214, 0, 1280)
+const MOUNTAIN_M := 165.0
+const SEATS: Array[String] = ["baumbank_rund", "parkbank_klassisch", "picknicktisch"]
 
 
 func _weg() -> void:
@@ -64,6 +68,31 @@ func _weg() -> void:
 		await _small_path(small)
 	await super._weg()
 	await _car()
+
+
+## Sits down with the use key on every bench and table of the mountain and gets up again.
+func _sitzen() -> void:
+	await _clock(NIGHT)
+	await _outdoors()
+	var seen := 0
+	for v: NightVenues.Venue in _use.venues.list:
+		var flat := Vector3(v.at.x, 0.0, v.at.y)
+		if not v.model.get_file() in SEATS or flat.distance_to(MOUNTAIN) > MOUNTAIN_M:
+			continue
+		seen += 1
+		_put_down(v.at)
+		await _wait(5.0)
+		var i := seen % v.stands.size()
+		_put(v.spot(i) + v.xf.basis * Vector3(0.0, 0.1, 0.0), v)
+		await _wait(1.5)
+		_key()
+		await _wait(1.5)
+		_check(_use.is_seated(), "%s bei %s, Platz %d" % [v.model.get_file(), v.at, i])
+		await _picture("sitzen_%d" % seen)
+		_use.escape_close()
+		await _wait(0.8)
+		_check(not _use.is_seated(), "wieder aufgestanden")
+	_check(seen >= 10, "Bänke und Tische am Berg: %d" % seen)
 
 
 ## On foot along the small path [param title], from its beginning to its end.
