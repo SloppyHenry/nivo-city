@@ -13,6 +13,8 @@ const float LAMP_HEAD = 4.6;
 const float LAMP_STRENGTH = 1.2;
 // Share that reaches faces turned away from the lamp, thrown back by the bright ground.
 const float LAMP_BOUNCE = 0.25;
+// Light of the whole street on paint that no lamp faces, so that its color can still be told.
+const float LAMP_CITY = 0.13;
 
 vec3 lamps_above(vec3 p, vec3 n) {
 	if (street_light_grid.z > 0.5) {
@@ -50,5 +52,6 @@ vec3 lamps_above(vec3 p, vec3 n) {
 // Of the lamps and the other cars; p and n in the world.
 vec3 lamp_light(vec3 p, vec3 n) {
 	vec3 cars = car_light(p, n, vec3(0.0, 1.0, 0.0), 1.0, 0.0).spread;
-	return cars * SL_VEHICLE + lamps_above(p, n);
+	float city = car_light_grid.z > 0.5 ? LAMP_CITY * (0.75 + 0.25 * n.y) : 0.0;
+	return cars * SL_VEHICLE + lamps_above(p, n) + city;
 }
