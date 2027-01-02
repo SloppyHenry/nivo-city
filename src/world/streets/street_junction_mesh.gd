@@ -26,6 +26,8 @@ class Mouth:
 	var nb := Vector2.ZERO
 	var y := 0.0
 	var cls := 0
+	## Of the outer edge of its sidewalk ([StreetRim]).
+	var fall := 0.0
 
 
 ## Builds roadway, curb and sidewalk of cluster [cl] into [meshes].
@@ -101,6 +103,7 @@ static func mouths_of(graph: StreetGraph, cl: StreetJunction.Cluster, jd: Dictio
 			m.nb = -left
 			m.y = p.y + StreetMesher.Y_OFFSET
 			m.cls = e.cls
+			m.fall = StreetRim.fall_at(graph, p, e.cls)
 			out.append(m)
 	return out
 
@@ -232,8 +235,12 @@ static func _sweep(
 	var sign := 1.0 if StreetJunctionChain.area_signed(ring) > 0.0 else -1.0
 	var ends := StreetJunctionChain.end_profiles(chain, tags, mouths)
 	var walks := StreetJunctionChain.walks(ring, chain, ends, sign, hull)
+	var falls := StreetJunctionChain.falls(chain, tags, mouths)
+	var done := 0
 	var st := PackedFloat64Array()
 	for q: int in chain.size():
+		if q > 0:
+			done = StreetJunctionChain.lower(st, done, falls[q - 1])
 		var j := chain[q]
 		var s := maxf(ends[0], ends[2])
 		var w := walks[q]
@@ -250,4 +257,5 @@ static func _sweep(
 		if d1 == Vector2.ZERO:
 			d1 = d2
 		StreetJunctionChain.corner(st, b, ys[j], d1, d2, sign, s, w)
+	StreetJunctionChain.lower(st, done, falls[falls.size() - 1])
 	StreetSweep.emit(meshes, st)

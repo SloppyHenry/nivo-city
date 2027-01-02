@@ -70,7 +70,7 @@ func _filter_parts(root: Node3D) -> void:
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var gi := node as GeometryInstance3D
 		var n := String(gi.name)
-		if n.ends_with("_fern") or n.ends_with(BuildingAssets.MITTE):
+		if StageNodes.is_stage(gi, root):
 			gi.visible = false
 		elif not show_outer_shell and n.ends_with("_aussen"):
 			gi.visible = false

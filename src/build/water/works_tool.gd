@@ -2,8 +2,8 @@ class_name WorksTool
 extends RefCounted
 ## The structure kinds of the water tool ([BuildWater]): shore wall and quay along the drawn
 ## line, harbour basin over the drawn polygon (inland on flat ground: [CityBasin]), dam across
-## two points, waterfall set into a river by a click. Each change is one undo step through
-## [method BuildWater.commit].
+## two points, waterfall set into a river and ladder set on a wall by a click. Each change is
+## one undo step through [method BuildWater.commit].
 
 const LABELS := {
 	BuildWater.Mode.MAUER: "Ufermauer",
@@ -65,6 +65,23 @@ static func fall_at(bw: BuildWater, p: Vector2) -> bool:
 	bw.commit("Stufenhöhe", before, Rect2())
 	bw.bar.set_status("Stufen ab %.1f m werden Wasserfälle" % step)
 	return false
+
+
+## Ladder on the edge of the water closest to [param p], from the quay down into the water.
+static func ladder_at(bw: BuildWater, p: Vector2) -> bool:
+	var f := bw.field()
+	if bw._m.terrain.is_busy():
+		return false
+	WaterQuery.use_field(f)
+	var l := WaterLadders.place(p)
+	if l.is_empty() or f.waters.works.ladders.size() >= WaterLadders.MAX:
+		bw.bar.set_status("Leiter: hier ist keine Mauer am Wasser")
+		return false
+	var before := bw.begin()
+	f.waters.add_ladder(l)
+	bw.commit("Leiter", before, Rect2(l["at"], Vector2.ZERO).grow(1.0))
+	bw.bar.set_status("Leiter: %.1f m über dem Wasser" % (l["krone"] - l["pegel"]))
+	return true
 
 
 ## Index of the river closest to [param p] within its half width plus [constant FALL_PICK]; -1.

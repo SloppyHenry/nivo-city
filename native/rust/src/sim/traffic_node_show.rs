@@ -38,7 +38,35 @@ pub(super) struct Show {
     style: Style,
 }
 
+/// Where the lamps of one car are, in the frame of the traffic node.
+pub(super) struct Lamps {
+    pub at: Transform3D,
+    /// Frame of a bent rear section.
+    pub tail: Option<Transform3D>,
+    pub half: f32,
+    pub front: f32,
+    pub rear: f32,
+}
+
 impl Show {
+    pub(super) fn head_color(&self) -> [f32; 3] {
+        let c = self.style.head.srgb_to_linear();
+        [c.r, c.g, c.b]
+    }
+
+    pub(super) fn lamps(&self) -> impl Iterator<Item = Lamps> {
+        self.cars.iter().map(|c| {
+            let (beam, rear) = (&c.beam, &c.rear);
+            Lamps {
+                at: c.node.get_transform(),
+                tail: c.tail,
+                half: c.lamps,
+                front: beam.origin.z - beam.basis.col_c().length() * 0.5,
+                rear: -rear.origin.z - rear.basis.col_c().length() * 0.5,
+            }
+        })
+    }
+
     pub(super) fn remove(&mut self, i: usize) {
         if i < self.cars.len() {
             self.cars.remove(i);

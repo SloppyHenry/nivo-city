@@ -24,6 +24,9 @@ const HOOK := "*_kupplung"
 const HOOK_GAP := 0.075
 ## Glow energy of a recoloured headlight.
 const HEADLIGHT_ENERGY := 2.0
+## Glowing red of the tail lights and amber of the indicator glass in every vehicle model.
+const TAIL_MATERIAL := "vx_neon_ff241b"
+const AMBER_MATERIAL := "vx_neon_ff9410"
 ## Second paint colours this close in hue to the paint are a shade of it (sills); others such as
 ## a black roof keep their own colour.
 const SHADE_HUE := 0.06
@@ -44,6 +47,7 @@ var _second: Array[StandardMaterial3D] = []
 var _model_paint := Color.WHITE
 var _base := Color.WHITE
 var _heads: Array[StandardMaterial3D] = []
+var _tails: Array[StandardMaterial3D] = []
 var _glass: Array[StandardMaterial3D] = []
 var _glass_base: Array[Color] = []
 var _wheel_y: Array[float] = []
@@ -130,6 +134,12 @@ func apply(plan: Dictionary, values: Dictionary) -> void:
 		_vinyl.apply({}, coat, mat)
 
 
+## Headlights and tail lights glow, or are plain glass on a parked or sunken car.
+func light(on: bool) -> void:
+	for mat: StandardMaterial3D in _heads + _tails:
+		mat.emission_enabled = on
+
+
 ## Which second paint colours are shades of the paint and how bright.
 func _find_shades() -> void:
 	for mat: StandardMaterial3D in _second:
@@ -172,6 +182,9 @@ func _sort(mat: StandardMaterial3D, mi: MeshInstance3D, s: int, role: String) ->
 		if not _glass.has(mat):
 			_glass.append(mat)
 			_glass_base.append(mat.albedo_color)
+	elif name in [TAIL_MATERIAL, AMBER_MATERIAL]:
+		if not _tails.has(mat):
+			_tails.append(mat)
 	elif role.is_empty() and name.begins_with("vx_neon_") and mat.albedo_color.s < 0.2:
 		if not _heads.has(mat) and not mi.name.contains("_armaturen"):
 			_heads.append(mat)

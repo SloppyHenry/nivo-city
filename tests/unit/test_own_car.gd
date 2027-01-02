@@ -57,6 +57,51 @@ func test_a_new_car_gets_a_kerb_spot() -> void:
 	assert_true(_at(spot).distance_to(Vector2(100, 0)) < OwnCarRules.TOW_RANGE, "nearby")
 
 
+## The map changed: a house stands where the car was left.
+func test_a_parked_car_in_a_house_comes_to_the_kerb_once() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _ready_core()
+	var house := FootprintGrid.new()
+	house.add(
+		PackedVector2Array([Vector2(60, 20), Vector2(90, 20), Vector2(90, 40), Vector2(60, 40)])
+	)
+	core.walls = house
+	var inside := Vector2(75, 22)
+	var player := core.record(ID)
+	player.leben = OwnCarRules.resettle(player.leben, Vector3(inside.x, inside.y, 1.0), 0)["leben"]
+	assert_eq(_at(_spot(core)), inside)
+	player.car_checked = false
+	_go(core, Vector2(104, 0), M.FUSS)
+	var spot := _spot(core)
+	assert_false(
+		ParkedSpotFilter.in_house(house, _at(spot), float(spot["yaw"])), "out of the house"
+	)
+	assert_almost_eq(absf(float(spot["z"])), 4.1, 0.11, "at the kerb")
+	assert_true(_at(spot).distance_to(inside) < 40.0, "near where it was")
+	_go(core, Vector2(108, 0), M.FUSS)
+	assert_eq(_at(_spot(core)), _at(spot), "stays there")
+
+
+func test_without_a_kerb_the_car_keeps_off_doorways() -> void:
+	if not OwnCarRules.available() or not MobilNet.available():
+		return
+	var core := _core()
+	core.walls = FootprintGrid.new()
+	var all := PackedVector2Array()
+	for c: Dictionary in core.mobil.kerb_spots(OwnCarRules.PARK_SEED):
+		all.append(Vector2(float(c["x"]), float(c["z"])))
+	core.mobil.set_kerb_blocked(all)
+	var door := PackedVector2Array(
+		[Vector2(104, -3), Vector2(108, -3), Vector2(108, 3), Vector2(104, 3)]
+	)
+	core.mobil.kept_free = [door]
+	_go(core, Vector2(100, 0), M.FUSS)
+	var spot := _spot(core)
+	var car := ParkedSpotFilter.outline(_at(spot), float(spot["yaw"]))
+	assert_true(Geometry2D.intersect_polygons(car, door).is_empty(), str(spot))
+
+
 func test_two_new_cars_do_not_share_a_spot() -> void:
 	if not OwnCarRules.available() or not MobilNet.available():
 		return

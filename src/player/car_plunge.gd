@@ -193,3 +193,6 @@ static func light(car: Node3D, on: bool) -> void:
 		(l as Light3D).visible = on
 	for cone: Node in car.find_children("*", "PlayerCarLights", true, false):
 		(cone as Node3D).visible = on
+	var parts := car.get_meta(PlayerCarModel.LAMPS, null) as PlayerCarModel
+	if parts != null:
+		parts.light(on)

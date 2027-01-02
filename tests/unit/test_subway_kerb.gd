@@ -52,7 +52,7 @@ func _check_map(dir: String) -> void:
 	assert_true(points.size() > 1, "%s has stairs" % dir)
 	assert_eq(posts.size(), 1, "the posts of the citizens stay as they are")
 	net.set_kerb_blocked(points)
-	var cars := net.parked_cars(0.0, OwnCarRules.PARK_SEED, 100.0)
+	var cars := net.kerb_spots(OwnCarRules.PARK_SEED)
 	assert_true(cars.size() > 0, "%s has parked cars" % dir)
 	var bad := PackedStringArray()
 	for hole: PackedVector2Array in stairs:
