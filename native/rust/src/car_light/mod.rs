@@ -44,7 +44,10 @@ impl CarLightNative {
             .map(|p| [p.x, p.y, p.z])
             .collect();
         let data = pack::pack(&cars, &figures, [eye.x, eye.z], lit, time);
-        let bytes: Vec<u8> = data.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let mut bytes = Vec::with_capacity(data.len() * 4);
+        for v in &data {
+            bytes.extend_from_slice(&v.to_le_bytes());
+        }
         PackedByteArray::from(bytes)
     }
 

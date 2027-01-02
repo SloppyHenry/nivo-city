@@ -29,9 +29,10 @@ func test_a_row_arrives_in_the_texture() -> void:
 
 func test_patches_show_only_while_it_is_off() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
+	CarLight.use(false, tree)
 	var patch := Node3D.new()
 	CarLight.replaces(patch)
-	assert_true(patch.visible, "off by default")
+	assert_true(patch.visible, "off")
 	CarLight.use(true, tree)
 	CarLight.replaces(patch)
 	assert_false(patch.visible, "built while it is on")
@@ -42,6 +43,21 @@ func test_patches_show_only_while_it_is_off() -> void:
 	CarLight.replaces(patch)
 	assert_true(patch.visible and mat.next_pass == null)
 	patch.free()
+
+
+func test_only_the_lowest_quality_goes_without() -> void:
+	var before := Settings.data.graphics.light_quality
+	Settings.data.graphics.light_quality = SettingsOptions.Quality.LOW
+	CarLight.follow_settings()
+	assert_false(CarLight.enabled)
+	for quality: int in [SettingsOptions.Quality.MEDIUM, SettingsOptions.Quality.ULTRA]:
+		Settings.data.graphics.light_quality = quality as SettingsOptions.Quality
+		Settings.changed.emit(&"graphics")
+		assert_true(CarLight.enabled, "follows while the game runs")
+		assert_true(RoadRelief.wanted(quality as SettingsOptions.Quality))
+	assert_false(RoadRelief.wanted(SettingsOptions.Quality.LOW))
+	Settings.data.graphics.light_quality = before
+	CarLight.use(false, Engine.get_main_loop() as SceneTree)
 
 
 func test_a_car_without_light_is_dark() -> void:

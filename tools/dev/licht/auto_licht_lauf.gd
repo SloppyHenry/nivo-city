@@ -3,8 +3,6 @@ extends "res://tools/dev/licht/gehweg_licht_lauf.gd"
 ## then the traffic of the city for the time a frame takes.
 
 const SHOTS := "user://auto_licht/"
-## Turns of the blue light per second, as in Rust.
-const TURN_HZ := 1.1
 const WHITE := Color(0.85, 0.85, 0.85)
 const RED := Color(0.75, 0.1, 0.08)
 const YELLOW := Color(0.9, 0.65, 0.1)
@@ -59,23 +57,8 @@ func _shoot(sky: String) -> void:
 		await _wait(1.0)
 		for view: String in _spots():
 			await _picture(_spots()[view], "%s_%s_%s" % [view, sky, "neu" if on else "jetzt"])
-	await _turning(light[0] as CarLight, sky)
 	CarLight.use(false, get_tree())
 	get_tree().paused = false
-
-
-## The blue light in both drafts at three moments of a turn.
-func _turning(light: CarLight, sky: String) -> void:
-	light.set_process(false)
-	for beams: bool in [false, true]:
-		CarLight.blue_beams = beams
-		for moment: int in 3:
-			light.set(&"_time", moment / 6.0 / TURN_HZ)
-			light.call(&"_process", 0.0)
-			var draft := "strahl" if beams else "breit"
-			await _picture(_spots()["einsatz"], "blau_%s_%s_%d" % [sky, draft, moment])
-	CarLight.blue_beams = false
-	light.set_process(true)
 
 
 ## Middle of the longest lane near [constant PLACE], +z ahead.

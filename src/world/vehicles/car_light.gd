@@ -20,10 +20,8 @@ const FIGURES_TO := 45.0
 ## Lamps per car as in the glow shader.
 const LAMPS := 9
 
-## Off: light volumes and patches as before.
+## Off: light volumes and patches instead ([method follow_settings]).
 static var enabled := false
-## Draft: blue light as two narrow turning beams instead of a wide glow.
-static var blue_beams := false
 static var _sources: Array[CarLightSource] = []
 
 var traffic: VehicleTraffic
@@ -50,6 +48,23 @@ static func use(on: bool, tree: SceneTree) -> void:
 	StreetLight.hang()
 	if not on:
 		RenderingServer.global_shader_parameter_set(GLOBAL_GRID, Vector4.ZERO)
+
+
+## On unless the option `light_quality` is at its lowest; changes with it.
+static func follow_settings() -> void:
+	if not Settings.changed.is_connected(_on_settings):
+		Settings.changed.connect(_on_settings)
+	_on_settings(&"graphics")
+
+
+static func wanted(quality: SettingsOptions.Quality) -> bool:
+	return quality != SettingsOptions.Quality.LOW
+
+
+static func _on_settings(section: StringName) -> void:
+	var on := wanted(Settings.data.graphics.light_quality)
+	if section == &"graphics" and on != enabled:
+		use(on, Engine.get_main_loop() as SceneTree)
 
 
 ## [param node] draws a patch of light the shaders replace.
@@ -81,6 +96,7 @@ func setup(p_traffic: VehicleTraffic) -> void:
 	# The lamps find their places themselves, so nothing may be culled by the quads.
 	custom_aabb = AABB(Vector3.ONE * -1e5, Vector3.ONE * 2e5)
 	visible = false
+	follow_settings()
 
 
 func _exit_tree() -> void:
@@ -113,9 +129,7 @@ func _hand_over(rows: PackedFloat32Array, eye: Vector3) -> void:
 	else:
 		_texture.update(image)
 	var grid: Vector3 = ClassDB.class_call_static(NATIVE, &"grid", eye)
-	RenderingServer.global_shader_parameter_set(
-		GLOBAL_GRID, Vector4(grid.x, grid.y, grid.z, float(blue_beams))
-	)
+	RenderingServer.global_shader_parameter_set(GLOBAL_GRID, Vector4(grid.x, grid.y, grid.z, 0.0))
 	var most := ClassDB.class_get_integer_constant(NATIVE, &"CARS")
 	var count := mini(rows.size() / ClassDB.class_get_integer_constant(NATIVE, &"ROW"), most)
 	if multimesh.instance_count != most * LAMPS:
